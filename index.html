@@ -11162,7 +11162,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='847ae7b94c';
+var UPDB='0e76bf6a2c';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -26382,10 +26382,10 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     let dv=0; if(t.d){ const lo=i===0?850:t.min, hi=T[i+1].min, w=(hi-lo)/t.d; dv=Math.max(1,Math.min(t.d,t.d-Math.floor(Math.max(0,e-lo)/w))); }
     return {i:i,t:t,dv:dv,lab:t.n+(dv?' '+RO[dv]:''),e:e}; }
   const myEr=()=>{ try{ if(S.ta&&window.TA_ELO) return TA_ELO.get(); }catch(e){} return (S.ta&&S.ta.er)||1000; };
-  const badge=(e,sz)=>{ const r=rk(e); sz=sz||44; return '<span class="rkb" style="--c:'+r.t.c+';width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz*0.5)+'px">'+r.t.ic+'</span>'; };
+  const badge=(e,sz)=>{ const r=rk(e); sz=sz||44; return '<img class="rki" src="hf/rk/r'+r.i+'.webp?v=1" alt="'+r.t.n+'" style="width:'+Math.round(sz*1.15)+'px;height:'+Math.round(sz*1.15)+'px">'; };
   window.RK={tiers:T,of:rk,badge:badge,my:myEr,season:sno,left:leftTxt};
   const st=document.createElement('style');
-  st.textContent='.rkb{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6,transparent 55%),radial-gradient(var(--c),#2a1608 92%);border:2px solid var(--c);box-shadow:0 0 10px var(--c),inset 0 0 6px #0008;flex:none;line-height:1}'+
+  st.textContent='.rki{flex:none;object-fit:contain;filter:drop-shadow(0 2px 4px #000a);vertical-align:middle;margin:-'+0+'px}.rkb{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6,transparent 55%),radial-gradient(var(--c),#2a1608 92%);border:2px solid var(--c);box-shadow:0 0 10px var(--c),inset 0 0 6px #0008;flex:none;line-height:1}'+
     '.seab{display:flex;align-items:center;gap:10px;margin:6px 0 8px;padding:10px 12px;border-radius:12px;background:linear-gradient(100deg,#3a1d0c,#6b2a12 55%,#2a1608);border:2px solid #e9c15a;box-shadow:0 0 12px #e9c15a55;cursor:pointer;color:#fff3cf}'+
     '.seab b{color:#ffd770;font-size:15px}.seab small{display:block;opacity:.85;font-size:11px}.seab .sx{margin-left:auto;text-align:right}'+
     '.sea table{width:100%;border-collapse:collapse;font-size:12px}.sea td{padding:5px 4px;border-bottom:1px solid #fff2}.sea .me{background:#ffd77022}';
