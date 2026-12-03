@@ -11165,7 +11165,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='6ea2226c2f';
+var UPDB='a376aa25c5';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -21249,7 +21249,7 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
     const A=S.ta, ids=(defOk(A)?A.def:(A.team||[])).filter(id=>S.heroes[id]);
     if(ids.length<3){ DG.w='баг дутуу'; return Promise.resolve(); }
     const {F,db}=FBM, uid=CL.uid, m=M();
-    const h=ids.map(id=>({id:id,lv:(typeof hlv==='function'?hlv(id):1),p:Math.round(heroPower(id))}));
+    const h=ids.map(id=>{ const o={id:id,lv:(typeof hlv==='function'?hlv(id):1),p:Math.round(heroPower(id))}; try{ const b=window.ARREL?ARREL(id):null; if(b){ o.ra=Math.round(b.a*1000)/1000; o.rh=Math.round(b.h*1000)/1000; o.rd=Math.round(b.d*10)/10; } o.sl=[0,1,2,3].map(i=>skLv(id,i)); }catch(e){} return o; });
     const er=erGet(), mp=(m.n>0)?er:0, tpv=defOk(A)?Math.floor(ids.reduce((s,id)=>s+heroPower(id),0)):Math.round(X.teamPow());
     const rec={a:uid,g:'t',u:uid,n:myName(),tp:tpv,h:h,r:Math.random(),mi:m.mi,mp:mp,er:er,w:A.w||0,l:A.l||0,mn:m.n||0,sc:m.mi*MB+mp,t:Date.now()};
     pq=pq.then(async()=>{ const ref=F.doc(db,'duel','ta_'+uid); try{ await F.deleteDoc(ref); }catch(e){} await F.setDoc(ref,rec); DG.w='ok'; }).catch(e=>{ DG.w='АЛДАА: '+ec(e); });
@@ -21456,7 +21456,7 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
     if(!o.bot&&A.rm&&A.rm[o.u]&&Date.now()-A.rm[o.u]<RMT){ say('Энэ тоглогчтой 60 минутын дотор дахин тулахгүй. Шинэчил'); TS.t=0; return; }
     const P=Math.max(120,X.teamPow()), E={pc:{cav:0,archer:0,foot:0},n:'Багийн арена: '+o.n,p:o.tp,g:Math.round(o.tp*0.15),m:Math.round(o.tp*0.04),bi:0,rep:false,hs:A.team.slice(),slots:3,back:'tarena'};
     { const L=(o.h||[]).filter(h=>HEROES.find(x=>x.id===h.id)), sum=L.reduce((a,x)=>a+(x.p||0),0)||1, k=o.tp/sum;
-      E.fr=1; E.eh=L.map(h=>({id:h.id,lv:h.lv||1,p:Math.max(1,(h.p||1)*k)})); }
+      E.fr=1; E.eh=L.map(h=>Object.assign({id:h.id,lv:h.lv||1,p:Math.max(1,(h.p||1)*k)},window.taX?taX(h):{})); }
     const apply=win=>{ const Rm=erGet(), pt=taPt(o,P), d=win?pt[0]:-pt[1]; A.er=Math.max(0,Rm+d); A.pk=Math.max(A.pk||A.er,A.er); A.en=(A.en||0)+1; const m=M(); m.n=(m.n||0)+1; m.p=Math.max(0,m.p+d);
       if(!o.bot){ A.rm=A.rm||{}; const now=Date.now(); A.rm[o.u]=now; Object.keys(A.rm).forEach(k=>{ if(now-A.rm[k]>2*RMT) delete A.rm[k]; }); }
       if(o.bot&&typeof o.i==='number') bdLearn(o.i,win);
@@ -21486,6 +21486,7 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
       en.forEach((u,k)=>{ if(u.hh) return; u.hh=1; const h=E.eh[k]; if(!h){ u.hp=0; u.max=0; u.dead=true; return; }
         const he=HEROES.find(x=>x.id===h.id), t=(typeof htype==='function')?htype(h.id):'cav', dd=BTDEF[t]||BTDEF.cav, st=stat(cls(h.id),h.p), mx=st.hp*(typeof ARHP!=='undefined'?ARHP:1);
         u.type=t; u.d=dd; u.id=h.id; u.elv=h.lv||1; if(he) u.name=he.n; u.hp=mx; u.max=mx; u.atk=st.atk; u.pw0=h.p; u.cd=Math.random()*dd.cd; u.arn=0;
+        if(h.rh){ u.hp*=1+h.rh; u.max*=1+h.rh; } if(h.ra) u.atk*=1+h.ra; if(h.rd) u.rdef=h.rd; u.esl=h.sl||[1,1,1,1];
         try{ const bv=BTV[t]||BTV.cav; u.key=h.id==='chinggis'?'u_general':bv[(h.id.length+k)%bv.length]; }catch(e){} });
       BT.units=BT.units.filter(u=>!(u.side===1&&u.dead)); BT.e0=BT.units.filter(u=>u.side===1).reduce((a,u)=>a+u.max,0); }
     if(pt) return; /* босоо горимд зураг тайрагддаг тул анхны байрлалыг хэвээр үлдээнэ */
@@ -21698,7 +21699,7 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
     const A=S.ta, H=(L||[]).slice(0,3); if(!H.length){ say('Найзад баатар алга'); return; }
     const o={n:nm,tp:tot,h:H,bot:false,u:'fr'};
     const E={pc:{cav:0,archer:0,foot:0},n:nm+' · 3vs3',p:tot,g:0,m:0,bi:0,rep:false,hs:A.team.slice(),slots:3,back:'soc',frd:o};
-    E.fr=1; E.eh=H.map(h=>({id:h.id,lv:h.lv||1,p:Math.max(1,h.p||1)}));
+    E.fr=1; E.eh=H.map(h=>Object.assign({id:h.id,lv:h.lv||1,p:Math.max(1,h.p||1)},window.taX?taX(h):{}));
     if(v&&v.sp) E.sp=v.sp; if(v&&v.im) E.img=v.im;
     E.cb=()=>{ try{ say('🏆 '+nm+'-г 3vs3 тулаанд ялав!'); }catch(e){} };
     E.cbl=()=>{ try{ say('Ялагдлаа. '+nm+' илүү хүчтэй байна'); }catch(e){} };
@@ -26744,6 +26745,16 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
       const list=[]; list.push({y:cy-0.01,f:()=>{ ctx.save(); ctx.globalAlpha=0.9; ctx.strokeStyle='#ffd34d'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.ellipse(cx,cy,SZ.tree*0.62*k,SZ.tree*0.26*k,0,0,Math.PI*2); ctx.stroke(); ctx.globalAlpha=0.25; ctx.fillStyle='#ffd34d'; ctx.fill(); ctx.restore(); }});
       list.push({y:cy+0.01,f:()=>{ ctx.save(); ctx.globalAlpha=1; try{ treeDraw(tr,th); }catch(e){} ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=0.3+0.2*Math.sin(t*6); try{ treeDraw(tr,th); }catch(e){} ctx.restore(); }});
       list.forEach(o=>o.f()); }catch(e){} return R; };
+})();
+</script>
+<script id="tafair">
+/* Багийн арена: эсрэг тоглогчийн дурсгал (сахиус) болон чадварын түвшинг тооцно (өмнө нь миний чадварын түвшин хэрэглэгддэг байсан) */
+(function(){
+  window.taX=function(h){ const n=(v,mx)=>{ v=+v; return isFinite(v)?Math.max(0,Math.min(mx,v)):0; };
+    let sl=Array.isArray(h&&h.sl)?h.sl.slice(0,4).map(v=>Math.max(1,Math.min(10,Math.floor(+v)||1))):[1,1,1,1]; while(sl.length<4) sl.push(1);
+    return {ra:n(h&&h.ra,1),rh:n(h&&h.rh,1),rd:n(h&&h.rd,60),sl:sl}; };
+  const _ea=window.taEnAct; if(typeof _ea==='function') window.taEnAct=function(u){ const sl=u&&u.esl; if(!sl) return _ea.apply(this,arguments);
+    const o=window.skLv; window.skLv=function(id,i){ return id===u.id?(sl[i]||1):o(id,i); }; try{ return _ea.apply(this,arguments); } finally{ window.skLv=o; } };
 })();
 </script>
 </body>
