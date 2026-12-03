@@ -11162,7 +11162,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='913a337eae';
+var UPDB='384710aa11';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -26374,7 +26374,13 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
 (function(){
   const T=[{n:'Дайчин',ic:'🪖',min:0,d:3,c:'#c9a878'},{n:'Аравтын дарга',ic:'🗡',min:1100,d:3,c:'#e0a060'},{n:'Зуутын дарга',ic:'🛡',min:1300,d:4,c:'#d6e0ea'},
     {n:'Мянгатын дарга',ic:'⚔',min:1500,d:5,c:'#ffd24a'},{n:'Түмэнтийн ноён',ic:'🐎',min:1700,d:5,c:'#7fe3d4'},{n:'Баатар',ic:'🦅',min:1900,d:5,c:'#8fc0ff'},{n:'Их Хаан',ic:'👑',min:2100,d:0,c:'#ff8a5a'}];
-  const REW=[[2000,5],[5000,10],[10000,20],[20000,35],[35000,50],[50000,80],[80000,120]], JN=20, JA=50, S0=2026*12+11;
+  const REW=[[2000,5],[5000,10],[10000,20],[20000,35],[35000,50],[50000,80],[80000,120]], S0=2026*12+11;
+  /* Улирлын аялал (ML Journey): энэ улиралд тоглосон 3vs3 тулааны тоогоор шат шатны шагнал */
+  const JR=[{n:5,g:2000,a:0,t:'2,000 🪙'},{n:10,g:0,a:10,t:'10 Алт'},{n:20,g:5000,a:20,t:'20 Алт + 5,000 🪙'},{n:40,g:0,a:30,t:'30 Алт'},{n:60,g:10000,a:50,t:'50 Алт + 10,000 🪙'}], JN=60;
+  const jc=()=>{ const A=S.ta=S.ta||{}; if(!A.jc||A.jc.m!==mi()) A.jc={m:mi(),c:[]}; return A.jc; };
+  const jNext=n=>{ const c=jc().c; return JR.find(j=>c.indexOf(j.n)<0)||null; };
+  const jCan=n=>JR.filter(j=>n>=j.n&&jc().c.indexOf(j.n)<0).length;
+  window.seaJ=function(k){ try{ const n=(S.ta&&S.ta.en)||0, j=JR.find(x=>x.n===k), c=jc().c; if(!j||n<j.n||c.indexOf(k)>=0) return; c.push(k); S.res.gold+=j.g; S.res.alt+=j.a; try{ sfx('ok'); }catch(e){} say('🧭 Улирлын аялал '+k+' тулаан: +'+j.t); try{ save(); }catch(e){} try{ refresh(); }catch(e){} try{ fillM(); }catch(e){} }catch(e){} };
   const RO=['','I','II','III','IV','V'];
   const nowL=()=>new Date(Date.now()+8*36e5), mi=()=>{ const d=nowL(); return d.getUTCFullYear()*12+d.getUTCMonth(); };
   const sno=m=>Math.max(1,(m==null?mi():m)-S0+1);
@@ -26389,27 +26395,33 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   const st=document.createElement('style');
   st.textContent='.rki{flex:none;object-fit:contain;filter:drop-shadow(0 2px 4px #000a);vertical-align:middle;margin:-'+0+'px}.rkb{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6,transparent 55%),radial-gradient(var(--c),#2a1608 92%);border:2px solid var(--c);box-shadow:0 0 10px var(--c),inset 0 0 6px #0008;flex:none;line-height:1}'+
     '.seab{display:flex;align-items:center;gap:10px;margin:6px 0 8px;padding:12px 12px;min-height:66px;border-radius:12px;background:linear-gradient(90deg,#140804f2 0%,#140804c0 45%,#14080420 75%,#14080400),url(hf/rk/s1_bn.webp?v=1) right 30%/cover;border:2px solid #e9c15a;box-shadow:0 0 12px #e9c15a55;cursor:pointer;color:#fff3cf}'+
-    '.seab b{color:#ffd770;font-size:15px;text-shadow:0 1px 3px #000}.seab small{display:block;opacity:.95;font-size:11px;text-shadow:0 1px 2px #000}.seab .sx{margin-left:auto;text-align:right;background:#0009;border-radius:8px;padding:4px 7px}'+
+    '.seab b{color:#ffd770;font-size:15px;text-shadow:0 1px 3px #000}.seab small{display:block;opacity:.95;font-size:11px;text-shadow:0 1px 2px #000}.seab .sx{margin-left:auto;text-align:right;background:#0009;border-radius:8px;padding:4px 7px;white-space:nowrap;flex:none}.seab>div:nth-child(2){min-width:0}'+
     '.seahd{height:118px;margin:-4px -2px 8px;border-radius:12px;border:2px solid #e9c15a;background:linear-gradient(90deg,#140804e6 0%,#14080488 45%,#14080400 70%),url(hf/rk/s1_bn.webp?v=1) right 30%/cover;display:flex;flex-direction:column;justify-content:center;padding:0 14px;color:#fff3cf;text-shadow:0 2px 4px #000}.seahd b{font-size:22px;color:#ffd770;letter-spacing:.5px}.seahd small{font-size:12px}'+
     'body.seabg #modal .box{border-image-source:url(hf/cmap_frame.webp?v=1)!important;border-image-slice:120 fill!important;background:#160904 url(hf/rk/s1_bg.webp?v=1) center top/100% auto no-repeat!important;background-clip:padding-box!important;box-shadow:none!important}body.seabg #modal .card{background:rgba(20,8,4,.62)!important}'+
+    '.jtr{display:flex;gap:4px;margin-top:8px}.jn{flex:1;min-width:0;text-align:center;background:#0006;border:1px solid #7a5a2a;border-radius:9px;padding:6px 2px;opacity:.75}.jn.ok{opacity:1;border-color:#ffd770;box-shadow:0 0 8px #ffd77066}.jn.got{opacity:1;border-color:#6fd04a}.jc{font-weight:900;color:#ffd770;font-size:15px}.jt{font-size:10px;line-height:1.2;min-height:24px;color:#fff3cf}.jb{display:block;font-size:10px;margin-top:3px;color:#e8d6a8}button.jb{width:100%;font-size:11px!important;padding:2px!important;min-height:0!important}.jn.got .jb{color:#8fe39a}'+
     '.sea table{width:100%;border-collapse:collapse;font-size:12px}.sea td{padding:5px 4px;border-bottom:1px solid #fff2}.sea .me{background:#ffd77022}';
   document.head.appendChild(st);
   /* улирал дуусах үед (S.ta.es өөр сар болоход erGet дотроос дуудагдана) */
   window.seaEnd=function(A){ try{ if(A.es==null) return; S.sea=S.sea||{h:[]}; if(S.sea.h.some(x=>x.m===A.es)) return;
-      const er=A.er||1000, pk=Math.max(A.pk||er,er), n=A.en||0, r=rk(er), rw=REW[r.i], jn=n>=JN;
-      S.sea.h.push({m:A.es,s:sno(A.es),er:er,pk:pk,n:n}); S.res.gold+=rw[0]; S.res.alt+=rw[1]+(jn?JA:0);
-      try{ mailAdd('🏆 '+sno(A.es)+'-р улирал дууслаа','Таны цол: '+r.t.ic+' '+r.lab+' ('+er+' Эло)<br>Шагнал: +'+rw[0]+' 🪙 · +'+rw[1]+' Алт'+(jn?'<br>Улирлын аялал ('+JN+' тулаан): +'+JA+' Алт':'')); }catch(e){}
+      const er=A.er||1000, pk=Math.max(A.pk||er,er), n=A.en||0, r=rk(er), rw=REW[r.i];
+      let jg=0, ja=0; try{ const c=(A.jc&&A.jc.m===A.es)?A.jc.c:[]; JR.forEach(j=>{ if(n>=j.n&&c.indexOf(j.n)<0){ jg+=j.g; ja+=j.a; } }); }catch(e){} const jn=jg+ja>0;
+      S.sea.h.push({m:A.es,s:sno(A.es),er:er,pk:pk,n:n}); S.res.gold+=rw[0]+jg; S.res.alt+=rw[1]+ja;
+      try{ mailAdd('🏆 '+sno(A.es)+'-р улирал дууслаа','Таны цол: '+r.t.ic+' '+r.lab+' ('+er+' Эло)<br>Шагнал: +'+rw[0]+' 🪙 · +'+rw[1]+' Алт'+(jn?'<br>Аваагүй үлдсэн аяллын шагнал: +'+jg+' 🪙 · +'+ja+' Алт':'')); }catch(e){}
       try{ say('🏆 '+sno(A.es)+'-р улирал дууслаа: '+r.lab+' · +'+rw[0]+' 🪙'); }catch(e){} }catch(e){} };
   setInterval(()=>{ try{ if(S&&S.ta) myEr(); }catch(e){} },60000);
   /* Цэсний «Тулалдаан» хэсэгт улирлын баннер */
   function banner(){ const e=myEr(), r=rk(e), n=(S.ta&&S.ta.en)||0;
-    return '<div class="seab" onclick="openM(\'season\')">'+badge(e,46)+'<div><b>'+sno()+'-р улирал</b><small>⚔ 3 vs 3 Багийн арена</small><small>'+r.lab+' · '+e+' Эло</small></div><div class="sx"><b style="font-size:13px">⏳ '+leftTxt()+'</b><small>Аялал '+Math.min(n,JN)+'/'+JN+'</small></div></div>'; }
+    return '<div class="seab" onclick="openM(\'season\')">'+badge(e,46)+'<div><b>'+sno()+'-р улирал</b><small>⚔ 3 vs 3 Багийн арена</small><small>'+r.lab+' · '+e+' Эло</small></div><div class="sx"><b style="font-size:13px">⏳ '+leftTxt()+'</b><small>'+(jCan(n)?'<b style="color:#8fe39a;font-size:11px">🎁 Шагнал авах</b>':'🧭 Аялал '+n+'/'+((jNext(n)||{n:JN}).n))+'</small></div></div>'; }
   const _m=menuHTML; menuHTML=function(){ const h=_m.apply(this,arguments); try{ const i=h.indexOf('Тулалдаан'); if(i<0) return banner()+h; let j=h.lastIndexOf('<',i); while(j>0&&!/^<(div|h3|h4|b)/.test(h.slice(j,j+4))) j=h.lastIndexOf('<',j-1); return h.slice(0,j)+banner()+h.slice(j); }catch(e){ return h; } };
   /* улирлын цонх */
+  function jHTML(n){ const c=jc().c;
+    let h='<div class="card sea"><b>🧭 Улирлын аялал</b> <span class="sm">· энэ улиралд '+n+' тулаан (3 vs 3)</span><div class="jtr">';
+    JR.forEach(j=>{ const got=c.indexOf(j.n)>=0, ok=n>=j.n; h+='<div class="jn'+(got?' got':ok?' ok':'')+'"><div class="jc">'+j.n+'</div><div class="jt">'+j.t+'</div>'+(got?'<span class="jb">✓ Авсан</span>':ok?'<button class="btn jb" onclick="seaJ('+j.n+')">Авах</button>':'<span class="jb">'+n+'/'+j.n+'</span>')+'</div>'; });
+    return h+'</div><div style="height:6px;border-radius:3px;background:#0008;margin-top:6px;overflow:hidden"><div style="height:100%;width:'+Math.min(100,100*n/JN)+'%;background:linear-gradient(90deg,#c9972b,#ffd770)"></div></div><div class="sm" style="margin-top:4px">Ялсан, ялагдсан аль ч тулаан тоологдоно. Аваагүй шагнал улирлын эцэст шууданд ирнэ.</div></div>'; }
   function seaHTML(){ const e=myEr(), r=rk(e), n=(S.ta&&S.ta.en)||0, pk=Math.max((S.ta&&S.ta.pk)||e,e);
     let h='<h2>🏆 '+sno()+'-р улирал</h2><div class="seahd"><b>Тэмүжиний мандал</b><small>'+sno()+'-р улирал · ⚔ 3 vs 3 Багийн арена</small><small>⏳ '+leftTxt()+' үлдсэн</small></div><div class="card sea"><div style="display:flex;align-items:center;gap:12px">'+badge(e,64)+'<div><b style="font-size:17px;color:'+r.t.c+'">'+r.lab+'</b><div class="sm">'+e+' Эло · энэ улирлын дээд: '+rk(pk).lab+'</div><div class="sm">⏳ Дуусахад '+leftTxt()+'</div></div></div>'+
       '<div class="sm" style="margin-top:8px"><b style="color:#ffd770">⚔ Улирлын тулаан = 3 vs 3 Багийн арена.</b> Цэс → Тэмцээн → Багийн арена. Ялахад Эло нэмэгдэж, ялагдахад хасагдана. Улирал сар бүр шинэчлэгдэж, Эло хагасаар 1000 руу буцна.</div>'+
-      '<div style="margin-top:8px"><b>🧭 Улирлын аялал</b> · '+Math.min(n,JN)+'/'+JN+' тулаан<div style="height:8px;border-radius:4px;background:#0008;margin-top:4px;overflow:hidden"><div style="height:100%;width:'+Math.min(100,100*n/JN)+'%;background:linear-gradient(90deg,#c9972b,#ffd770)"></div></div><div class="sm">'+JN+' тулаан тоглоход улирлын эцэст +'+JA+' Алт</div></div></div>';
+      '</div>'+jHTML(n);
     h+='<div class="card sea"><b>Цол ба улирлын шагнал</b><table>'+T.map((t,i)=>'<tr class="'+(i===r.i?'me':'')+'"><td>'+badge(t.min||700,26)+'</td><td><b style="color:'+t.c+'">'+t.n+'</b><div class="sm">'+(t.d?t.d+' шат · ':'')+t.min+'+ Эло</div></td><td style="text-align:right">'+REW[i][0].toLocaleString()+' 🪙<br>'+REW[i][1]+' Алт</td></tr>').join('')+'</table></div>';
     const hs=(S.sea&&S.sea.h)||[]; if(hs.length) h+='<div class="card sea"><b>Улирлын түүх</b><table>'+hs.slice().reverse().map(x=>'<tr><td>'+x.s+'-р улирал</td><td>'+badge(x.er,22)+' '+rk(x.er).lab+'</td><td style="text-align:right">'+x.er+' Эло</td></tr>').join('')+'</table></div>';
     h+='<button class="btn" style="width:100%" onclick="openM(\'arena\')">⚔ 3 vs 3 тулалдах</button>';
