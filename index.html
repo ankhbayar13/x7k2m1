@@ -11165,7 +11165,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='a376aa25c5';
+var UPDB='3d9d5d29d3';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -26541,12 +26541,13 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   if(typeof jamBuy==='function'){ const a=jamBuy; jamBuy=function(){ const w=(typeof jamOwn==='function')&&jamOwn(); const r=a.apply(this,arguments); try{ if(!w&&jamOwn()) post('skin','Жамуха'); }catch(e){} return r; }; }
   if(typeof jamGet==='function'){ const a=jamGet; jamGet=function(){ const w=(typeof jamOwn==='function')&&jamOwn(); const r=a.apply(this,arguments); try{ if(!w&&jamOwn()) post('skin','Жамуха'); }catch(e){} return r; }; }
   if(typeof grantPack==='function'){ const a=grantPack; grantPack=function(id){ const w=!!(S.pass&&S.pass.vip); const r=a.apply(this,arguments); try{ if(id==='passvip'&&!w&&S.pass&&S.pass.vip) post('pass','Хааны пасс'); }catch(e){} return r; }; }
+  if(typeof sumShow==='function'){ const a=sumShow; sumShow=function(got){ try{ const g=(got||[]).filter(x=>x&&x.s>=4).sort((p,q)=>q.s-p.s)[0]; if(g) post('skin','H'+g.s+':'+String(g.n||(g.h&&g.h.n)||'').slice(0,30)); }catch(e){} return a.apply(this,arguments); }; }
   if(typeof campWin==='function'){ const a=campWin; campWin=function(ci,s){ let w=true; try{ cpInit(); w=!!S.camp.join[ci]; }catch(e){} const r=a.apply(this,arguments); try{ if(!w&&S.camp.join[ci]) post('conq',(CAMP[ci]||{}).n||''); }catch(e){} return r; }; }
   /* унших */
   async function load(){ try{ if(typeof FBM==='undefined'||!FBM||!FBM.db) return; const {F,db}=FBM; const q=await F.getDocs(F.query(F.collection(db,'feed'),F.orderBy('t','desc'),F.limit(20)));
       LIST=q.docs.map(d=>d.data()).filter(x=>x&&x.n&&x.e); build(); }catch(e){} }
   function items(){ const a=[];
-    LIST.forEach(x=>{ const n='<b>'+esc(x.n)+'</b>'; if(x.e==='skin') a.push('🌟 '+n+' Жамухыг авлаа'); else if(x.e==='pass') a.push('🎫 '+n+' Хааны пасс авлаа'); else if(x.e==='conq') a.push('⚔ '+n+' '+esc(x.x)+' улсыг эзэллээ'); });
+    LIST.forEach(x=>{ const n='<b>'+esc(x.n)+'</b>'; if(x.e==='skin'){ const m=/^H([45]):(.+)$/.exec(String(x.x||'')); if(m) a.push((m[1]==='5'?'🌟 ':'💜 ')+n+' Баатрын хайрцгаас <b style="color:'+(m[1]==='5'?'#ffc94a':'#c79bff')+'">'+(m[1]==='5'?'Домогт':'Эрхэм')+' баатар</b> '+esc(m[2])+' унагаалаа'); else a.push('🌟 '+n+' Жамухыг авлаа'); } else if(x.e==='pass') a.push('🎫 '+n+' Хааны пасс авлаа'); else if(x.e==='conq') a.push('⚔ '+n+' '+esc(x.x)+' улсыг эзэллээ'); });
     try{ if(typeof jamOn==='function'&&jamOn()) a.unshift('⏳ Жамухын эвент дуусахад <b>'+jamLeftTxt()+'</b>'); }catch(e){}
     try{ if(window.RK) a.push('🏆 '+RK.season()+'-р улирал дуусахад <b>'+RK.left()+'</b> · ⚔ 3 vs 3 Багийн арена'); }catch(e){}
     return a; }
