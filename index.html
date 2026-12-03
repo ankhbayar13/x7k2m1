@@ -11162,7 +11162,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='113c30a5f1';
+var UPDB='23b17bfc0b';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -26349,7 +26349,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
       if(!S.camp.done[KEY]) PICK=0;
       else if(!skip&&!PICK){ const w=rs()[KEY]||0, st=n=>'⭐'.repeat(n);
         let h='<b>🔁 Дахин тоглох · '+(s+1)+'-р алхам</b><div class="sm" style="margin:4px 0 8px">Шагнал маш бага: зөвхөн бага зэрэг мөнгө, мах. Дурсгал, Алт өгөхгүй.'+(w?'<br>Ялсан: '+st(w):'')+'</div><div style="display:flex;flex-direction:column;gap:6px">';
-        [1,2,3].forEach(l=>{ const L=LV[l], lk=l===3&&w<2; h+='<button class="btn" style="width:100%;'+(lk?'opacity:.5':'')+'" onclick="campRp('+ci+','+s+','+l+')">'+L.n+' · дайсан ×'+L.m+' · мөнгө '+Math.round(L.g*100)+'%'+(lk?' 🔒':'')+(w>=l?' '+st(l):'')+'</button>'; });
+        [1,2,3].forEach(l=>{ const L=LV[l], lk=l===3&&w<2; h+='<button class="btn" style="width:100%;'+(lk?'opacity:.5':'')+'" onclick="campRp('+ci+','+s+','+l+')">'+L.n+' · мөнгө '+Math.round(L.g*100)+'%'+(lk?' 🔒':'')+(w>=l?' '+st(l):'')+'</button>'; });
         h+='</div>'; if(typeof dxAsk==='function'){ dxAsk(h,'Болих',function(){}); return; } }
     }catch(e){}
     return _cs.apply(this,arguments); };
@@ -26362,7 +26362,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   const _ch=cmapHTML; cmapHTML=function(ci){ const h=_ch.apply(this,arguments); try{ const n=CSN(ci); let any=false, row='';
       for(let s=0;s<n;s++){ if(!S.camp.done[ci+':'+s]) continue; any=true; const w=rs()[ci+':'+s]||0; row+='<span style="white-space:nowrap;margin-right:8px">'+(s+1)+': '+(w?'⭐'.repeat(w):'—')+'</span>'; }
       return h+'<div class="card sm" style="font-size:13px"><b>🔥💧🌪 Элемент</b> · Ус › Гал › Салхи › Ус. Давуутай цохилт ×1.5, сул талтай ×0.75. Дайсны цэрэг бүр өөр элементтэй, тулаанд толгой дээр нь харагдана.'+
-        (any?'<br><b>🔁 Дахин тоглох</b> · дууссан алхмыг дарж 🟢 Сул ×1 / 🟡 Дунд ×5 / 🔴 Хүчтэй ×10 сонгоно. Шагнал маш бага (мөнгө 10–30%).<br>'+row:'')+'</div>'; }catch(e){ return h; } };
+        (any?'<br><b>🔁 Дахин тоглох</b> · дууссан алхмыг дарж 🟢 Сул / 🟡 Дунд / 🔴 Хүчтэй сонгоно. Шагнал маш бага (мөнгө 10–30%).<br>'+row:'')+'</div>'; }catch(e){ return h; } };
 })();
 </script>
 </body>
