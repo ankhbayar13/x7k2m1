@@ -11164,7 +11164,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='ba0ff401c9';
+var UPDB='5d0c73610c';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -26490,6 +26490,49 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
         '<div class="card"><b>Улирлын түүх</b>'+(hs.length?hs.slice().reverse().map(x=>'<div class="row" style="margin-top:6px;align-items:center"><span>'+x.s+'-р улирал</span><span>'+RK.badge(x.er,22)+' '+RK.of(x.er).lab+' · '+x.er+'</span></div>').join(''):'<div class="sm" style="margin-top:6px">Одоогоор дууссан улирал алга. 1-р улирал энэ сарын эцэст дуусна.</div>')+'</div>');
       h+=pane(3,old.replace(/^<h2>[^<]*<\/h2>/,''));
       return '<h2>Миний хөрөг</h2>'+h; }catch(x){ return old; } };
+})();
+</script>
+<script id="ticker">
+/* Урсдаг мэдээ: Жамуха авсан / Пасс авсан / улс эзэлсэн тоглогчид (Firestore feed/) + Жамухын эвент, улирлын үлдсэн хугацаа */
+(function(){
+  let LIST=[], last=0, off=false;
+  const esc=t=>String(t||'').replace(/[<>&"]/g,'');
+  const nm=()=>esc(((S.prof&&S.prof.name)||'Хаан')).slice(0,20);
+  function post(e,x){ try{ const d={u:(typeof CL!=='undefined'&&CL.uid)||'',n:nm(),e:e,x:esc(x||'').slice(0,40),t:Date.now()}; LIST.unshift(d); sig=''; build();
+      if(typeof FBM==='undefined'||!FBM||!FBM.db||!d.u) return; const {F,db}=FBM;
+      F.addDoc(F.collection(db,'feed'),d).catch(()=>{}); }catch(err){} }
+  window.feedPost=post;
+  /* үйлдлүүдийг барих */
+  if(typeof jamBuy==='function'){ const a=jamBuy; jamBuy=function(){ const w=(typeof jamOwn==='function')&&jamOwn(); const r=a.apply(this,arguments); try{ if(!w&&jamOwn()) post('skin','Жамуха'); }catch(e){} return r; }; }
+  if(typeof jamGet==='function'){ const a=jamGet; jamGet=function(){ const w=(typeof jamOwn==='function')&&jamOwn(); const r=a.apply(this,arguments); try{ if(!w&&jamOwn()) post('skin','Жамуха'); }catch(e){} return r; }; }
+  if(typeof grantPack==='function'){ const a=grantPack; grantPack=function(id){ const w=!!(S.pass&&S.pass.vip); const r=a.apply(this,arguments); try{ if(id==='passvip'&&!w&&S.pass&&S.pass.vip) post('pass','Хааны пасс'); }catch(e){} return r; }; }
+  if(typeof campWin==='function'){ const a=campWin; campWin=function(ci,s){ let w=true; try{ cpInit(); w=!!S.camp.join[ci]; }catch(e){} const r=a.apply(this,arguments); try{ if(!w&&S.camp.join[ci]) post('conq',(CAMP[ci]||{}).n||''); }catch(e){} return r; }; }
+  /* унших */
+  async function load(){ try{ if(typeof FBM==='undefined'||!FBM||!FBM.db) return; const {F,db}=FBM; const q=await F.getDocs(F.query(F.collection(db,'feed'),F.orderBy('t','desc'),F.limit(20)));
+      LIST=q.docs.map(d=>d.data()).filter(x=>x&&x.n&&x.e); build(); }catch(e){} }
+  function items(){ const a=[];
+    LIST.forEach(x=>{ const n='<b>'+esc(x.n)+'</b>'; if(x.e==='skin') a.push('🌟 '+n+' Жамухыг авлаа'); else if(x.e==='pass') a.push('🎫 '+n+' Хааны пасс авлаа'); else if(x.e==='conq') a.push('⚔ '+n+' '+esc(x.x)+' улсыг эзэллээ'); });
+    try{ if(typeof jamOn==='function'&&jamOn()) a.unshift('⏳ Жамухын эвент дуусахад <b>'+jamLeftTxt()+'</b>'); }catch(e){}
+    try{ if(window.RK) a.push('🏆 '+RK.season()+'-р улирал дуусахад <b>'+RK.left()+'</b> · ⚔ 3 vs 3 Багийн арена'); }catch(e){}
+    return a; }
+  const st=document.createElement('style');
+  st.textContent='#tick{position:fixed;z-index:3;left:84px;right:78px;height:20px;overflow:hidden;border-radius:10px;background:linear-gradient(90deg,#1a0c04cc,#3a1a08e6 50%,#1a0c04cc);border:1px solid #c9972b99;box-shadow:0 2px 6px #0008;pointer-events:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}'+
+    '#tick .tk{position:absolute;top:0;left:0;white-space:nowrap;font:12px/20px sans-serif;color:#fff3cf;text-shadow:0 1px 2px #000;will-change:transform}#tick .tk b{color:#ffd770}#tick .tk i{font-style:normal;color:#c9972b;margin:0 12px}'+
+    '#tickx{position:absolute;right:0;top:0;width:20px;height:20px;line-height:20px;text-align:center;font-size:11px;color:#e8d6a8;background:#2a1608;cursor:pointer;z-index:2}'+
+    'body.splon #tick,body.btlon #tick{display:none}';
+  document.head.appendChild(st);
+  let el=null, tk=null, an=null, sig='';
+  function ensure(){ if(off) return null; if(!el){ el=document.createElement('div'); el.id='tick'; el.innerHTML='<div class="tk"></div><span id="tickx" title="Хаах">✕</span>'; document.body.appendChild(el); tk=el.querySelector('.tk');
+      el.querySelector('#tickx').onclick=e=>{ e.stopPropagation(); off=true; el.remove(); el=null; }; }
+    const r=document.getElementById('res'); if(r){ const b=r.getBoundingClientRect(); el.style.top=Math.round(b.bottom+3)+'px'; } return el; }
+  function build(){ if(!ensure()) return; const a=items(); if(!a.length){ el.style.display='none'; return; } el.style.display='';
+    const h=a.join('<i>◆</i>'); if(h===sig&&an) return; sig=h; tk.innerHTML=h;
+    const W=el.clientWidth||240, w=tk.scrollWidth||400, dur=Math.max(8,(W+w)/45)*1000;
+    if(an) an.cancel(); an=tk.animate([{transform:'translateX('+W+'px)'},{transform:'translateX('+(-w)+'px)'}],{duration:dur,iterations:Infinity}); }
+  function tick(){ try{ const btl=!!document.getElementById('btl'), modal=(document.getElementById('modal')||{}).style; ensure(); if(!el) return;
+      const hide=btl||(modal&&modal.display==='flex')||document.documentElement.classList.contains('splon'); el.style.visibility=hide?'hidden':'visible';
+      if(Date.now()-last>120000){ last=Date.now(); load(); } }catch(e){} }
+  setTimeout(()=>{ build(); tick(); setInterval(tick,1500); setInterval(()=>{ sig=''; build(); },60000); },4000);
 })();
 </script>
 </body>
