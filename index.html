@@ -11165,7 +11165,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='7eb2908410';
+var UPDB='730bf5a56f';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -26611,6 +26611,21 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
       if(!c){ c=document.createElement('div'); c.className='rc'; c.id='rstone'; if(ws&&ws.nextSibling) el.insertBefore(c,ws.nextSibling); else el.appendChild(c); } c.innerHTML=html; try{ if(window.resFit) resFit(); }catch(e){} }catch(e){} return r; };
   /* хэрэм: Lv6+ модны оронд чулуу */
   window.hrmStone=true;
+})();
+</script>
+<script id="stonebuild">
+/* Шинэ барилга барих: нээгдэх түвшин (BREQ) 5–8 → +20% мод, 9+ → +20% мод +20% чулуу (карьер өөрөө чулуугүй) */
+(function(){
+  window.bNeedRes=function(k){ const d=BUILD[k]; if(!d||!d.cost) return {wood:0,stone:0}; const q=(typeof BREQ!=='undefined'&&BREQ[k])||1, c=d.cost;
+    return {wood:q>=5?Math.round(c*0.2):0, stone:(q>=9&&k!=='quarry')?Math.round(c*0.2):0}; };
+  const lack=k=>{ const r=bNeedRes(k), m=[]; if((S.res.wood||0)<r.wood) m.push('мод '+f(Math.ceil(r.wood-(S.res.wood||0)))); if((S.res.stone||0)<r.stone) m.push('чулуу '+f(Math.ceil(r.stone-(S.res.stone||0)))); return m; };
+  const _sp=startPlace; startPlace=function(k){ try{ if(!(S.sites[k]||(S.bld[k]||0)>0)&&S.bld.ger>=((BREQ[k])||1)){ const m=lack(k); if(m.length){ say('🪨 Барихад '+m.join(', ')+' дутуу'); try{ sfx('err'); }catch(e){} return; } } }catch(e){} return _sp.apply(this,arguments); };
+  const _cp=confirmPlace; confirmPlace=function(){ let k=null, mv=true, g0=S.res.gold; try{ if(placing){ k=placing.k; mv=!!(placing.move||placing.pen); } }catch(e){}
+    if(k&&!mv){ const m=lack(k); if(m.length){ say('🪨 Барихад '+m.join(', ')+' дутуу'); try{ sfx('err'); }catch(e){} return; } }
+    const r=_cp.apply(this,arguments);
+    try{ if(k&&!mv&&S.res.gold<g0){ const n=bNeedRes(k); S.res.wood-=n.wood; S.res.stone=(S.res.stone||0)-n.stone; refresh(); } }catch(e){} return r; };
+  const add=k=>{ const r=bNeedRes(k), R=(v,h)=>'<b style="color:'+(h<v?'#ff6b5e':'inherit')+'">'+f(v)+'</b>'; let o=''; if(r.wood) o+=' · '+R(r.wood,S.res.wood||0)+' 🪵'; if(r.stone) o+=' · '+R(r.stone,S.res.stone||0)+' 🪨'; return o; };
+  const _mc=modalContent; modalContent=function(){ let h=_mc.apply(this,arguments); try{ if(typeof h==='string'&&h.indexOf('startPlace(')>=0) h=h.replace(/startPlace\(\\?'(\w+)\\?'\)">Барих · ([^<]*?) 🪙<\/button>/g,(m0,k,g)=>{ const a=add(k); return a?m0.replace(' 🪙</button>',' 🪙<br><small>'+a.slice(3)+'</small></button>'):m0; }); }catch(e){} return h; };
 })();
 </script>
 </body>
