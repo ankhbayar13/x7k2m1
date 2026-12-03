@@ -11165,7 +11165,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='ec4c74683f';
+var UPDB='233b72a11f';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -26765,6 +26765,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   const SHG={id:ID,start:ST,end:EN,need:60,login:2,win:3,week:5,price:2000};
   /* ---- баатар ---- */
   HEROES.push({id:ID,n:'Шиги Хутуг',s:4,lim:1});
+  try{ if(HFULL.indexOf(ID)<0) HFULL.push(ID); }catch(e){}
   try{ HTYPE[ID]='archer'; }catch(e){}
   try{ const _hc=window.hcls; window.hcls=function(id){ return id===ID?'support':_hc(id); }; }catch(e){}
   SPRDATA['hp_'+ID]=[P+'hp.webp'+V,384,384]; try{ const im=new Image(); im.src=P+'hp.webp'+V; SPR['hp_'+ID]={img:im,iw:384,ih:384}; }catch(e){}
