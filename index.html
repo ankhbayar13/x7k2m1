@@ -11162,7 +11162,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='0e76bf6a2c';
+var UPDB='d54af36e24';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -21233,7 +21233,9 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
   const eloD=(Rm,Ro,K)=>{ const E=1/(1+Math.pow(10,(Ro-Rm)/400)); return [Math.max(1,Math.round(K*(1-E))),Math.max(1,Math.round(K*E))]; };
   const KF=()=>((S.ta.en||0)<10?40:32);
   const seasonDays=()=>{ const d=nowL(), y=d.getUTCFullYear(), m=d.getUTCMonth(); return Math.max(1,Math.ceil((Date.UTC(y,m+1,1)-d.getTime())/864e5)); };
-  window.TA_ELO={get:erGet,league:leagueOf,delta:eloD,opp:oppEr};
+  /* Эло: Сул ялбал +5 / ялагдвал −30, Адил ±20, Хүчтэй +35 / −10 (сулыг ялж амархан Эло өсгөхөөс сэргийлнэ) */
+  const taPt=(o,P)=>{ const r=(o&&o.tp||0)/Math.max(1,P); return r<0.96?[5,30]:(r<1.06?[20,20]:[35,10]); };
+  window.TA_ELO={get:erGet,league:leagueOf,delta:eloD,opp:oppEr,pt:taPt};
   const defOk=A=>Array.isArray(A.def)&&A.def.length===3&&A.def.every(id=>S.heroes[id]);
 
   /* ---------- Сүүдэр багаа Firestore руу хадгалах ---------- */
@@ -21337,7 +21339,7 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
     h+='<div class="t2pk" id="t2pk"><div class="t2fl">'+FL.map(x=>'<button class="'+(flt===x[0]?'on':'')+'" onclick="taFlt(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div><div class="t2g" id="t2g">'
       +(list.length?list.map(id=>{ const on2=A.team.indexOf(id)>=0; return '<div class="t2gc'+(on2?' on':'')+'" onclick="taTog(\''+id+'\')">'+pimg(id,'t2gp')+elImg(id,'left:2px;top:2px;width:30%;height:auto')+(on2?'<i class="t2ck">✓</i>':'')+'<span class="t2gv">'+f(heroPower(id))+'</span></div>'; }).join(''):'<div class="t2em">Энэ төрлийн баатар алга</div>')+'</div></div>';
     /* VS */
-    const o=TS.opp[TS.sel==null?1:TS.sel], op=o?o.tp:0, pt=o?eloD(erGet(),oppEr(o,P),KF()):[0,0];
+    const o=TS.opp[TS.sel==null?1:TS.sel], op=o?o.tp:0, pt=o?taPt(o,P):[0,0];
     const mine=A.team.map(id=>pimg(id,'t2vp')).join('');
     const enemy=o?(o.h||[]).slice(0,3).map(x=>pimg(x.id,'t2vp')).join(''):'';
     h+='<div class="t2v"><div class="t2vl"><div class="t2vt">Миний баг</div><div class="t2vw">'+f(X.teamPow())+'</div><div class="t2vr">'+mine+'</div></div>'
@@ -21452,7 +21454,7 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
     const P=Math.max(120,X.teamPow()), E={pc:{cav:0,archer:0,foot:0},n:'Багийн арена: '+o.n,p:o.tp,g:Math.round(o.tp*0.15),m:Math.round(o.tp*0.04),bi:0,rep:false,hs:A.team.slice(),slots:3,back:'tarena'};
     { const L=(o.h||[]).filter(h=>HEROES.find(x=>x.id===h.id)), sum=L.reduce((a,x)=>a+(x.p||0),0)||1, k=o.tp/sum;
       E.fr=1; E.eh=L.map(h=>({id:h.id,lv:h.lv||1,p:Math.max(1,(h.p||1)*k)})); }
-    const apply=win=>{ const Rm=erGet(), pt=eloD(Rm,oppEr(o,P),KF()), d=win?pt[0]:-pt[1]; A.er=Math.max(0,Rm+d); A.pk=Math.max(A.pk||A.er,A.er); A.en=(A.en||0)+1; const m=M(); m.n=(m.n||0)+1; m.p=Math.max(0,m.p+d);
+    const apply=win=>{ const Rm=erGet(), pt=taPt(o,P), d=win?pt[0]:-pt[1]; A.er=Math.max(0,Rm+d); A.pk=Math.max(A.pk||A.er,A.er); A.en=(A.en||0)+1; const m=M(); m.n=(m.n||0)+1; m.p=Math.max(0,m.p+d);
       if(!o.bot){ A.rm=A.rm||{}; const now=Date.now(); A.rm[o.u]=now; Object.keys(A.rm).forEach(k=>{ if(now-A.rm[k]>2*RMT) delete A.rm[k]; }); }
       if(o.bot&&typeof o.i==='number') bdLearn(o.i,win);
       if(win){ A.w++; S.res.alt+=1; try{ passAdd(5); }catch(e){} } else A.l++;
