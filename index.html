@@ -11134,6 +11134,7 @@ cn=function(n){ n=Math.floor(n||0); if(n>=999950000) return (n/1e9).toFixed(1)+'
     for(let i=0;i<4;i++){ const tot=cells.reduce((a,c)=>a+c.getBoundingClientRect().width,0)+(cells.length-1)*2; if(tot<=avail+0.5) break; k=Math.max(0.62,k*avail/tot*0.98); bar.style.setProperty('--k',k.toFixed(3)); } }
   const _u=updateHUD; updateHUD=function(){ const r=_u.apply(this,arguments); try{ fit(); }catch(e){} return r; };
   window.addEventListener('resize',()=>{ sig=''; try{ fit(); }catch(e){} });
+  window.resFit=fit;
 })();
 
 
@@ -11164,7 +11165,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='6904603100';
+var UPDB='7eb2908410';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -25808,7 +25809,9 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   var maxHP=function(lv){ return lv>0?100+60*lv:0; };
   var baseB=function(lv){ return lv<=0?0:lv<=5?0.05+0.025*(lv-1):lv<=10?0.20+0.0375*(lv-6):0.40+0.05*(lv-11); };
   window.hrmBonus=function(){ var h=st(); if(!h.lv) return 0; return baseB(h.lv)*Math.max(0,Math.min(1,h.hp/maxHP(h.lv))); };
-  var cost=function(lv){ var m=lv>=11?5:lv>=6?2:1; return {gold:Math.round(400*Math.pow(lv,1.6)/10)*10*m,wood:Math.round(40*Math.pow(lv,1.3))*m}; };
+  var cost=function(lv){ var m=lv>=11?5:lv>=6?2:1, w=Math.round(40*Math.pow(lv,1.3))*m; return {gold:Math.round(400*Math.pow(lv,1.6)/10)*10*m,wood:lv>=6?0:w,stone:lv>=6?w:0}; };
+  var rN=function(c){ return (c.wood?f(c.wood)+' мод':'')+(c.stone?f(c.stone)+' 🪨 чулуу':''); };
+  var rOk=function(c){ return (S.res.gold||0)>=c.gold&&(S.res.wood||0)>=(c.wood||0)&&(S.res.stone||0)>=(c.stone||0); };
   var DIM=[null,{H:8.5,T:2.6},{H:9.5,T:3.4},{H:12,T:4.4}];
   var hsh=function(a,b){ var x=Math.sin(a*127.1+b*311.7)*43758.5453; return x-Math.floor(x); };
   var dmgF=function(){ var h=st(); if(!h.lv) return 0; var r=h.hp/maxHP(h.lv); return r>=0.999?0:Math.min(0.95,(1-r)*0.8+(r<=0?0.15:0)); };
@@ -25957,11 +25960,11 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     }catch(e){ return _fl.apply(this,arguments); } };
   /* ---------- засвар ---------- */
   /* Засвар хугацаатай: hrmFix() → h.fx={t0,t1,from}; явцын дагуу HP өснө. 1 мин = 10 Алт хурдасгана */
-  var fixCost=function(h){ var M=maxHP(h.lv), dmg=Math.max(0,M-h.hp), steps=Math.ceil(dmg/Math.max(1,Math.round(M*0.01))); return {gold:h.lv*6*Math.max(1,Math.round(M*0.01))*steps, wood:Math.max(1,Math.round(h.lv*0.5*Math.max(1,Math.round(M*0.01))))*steps}; };
+  var fixCost=function(h){ var M=maxHP(h.lv), dmg=Math.max(0,M-h.hp), steps=Math.ceil(dmg/Math.max(1,Math.round(M*0.01))); var q=Math.max(1,Math.round(h.lv*0.5*Math.max(1,Math.round(M*0.01))))*steps; return {gold:h.lv*6*Math.max(1,Math.round(M*0.01))*steps, wood:h.lv>=6?0:q, stone:h.lv>=6?q:0}; };
   var fixMs=function(h){ var M=maxHP(h.lv), f=M?Math.max(0,M-h.hp)/M:0, k=[1,1,1.5,2][tierOf(h.lv)]; return Math.max(60000,Math.round(f*3600000*k)); };
   window.hrmFix=function(){ var h=st(); if(!h.lv||h.fx) return; var M=maxHP(h.lv); if(h.hp>=M) return; var c=fixCost(h);
-    if((S.res.gold||0)<c.gold||(S.res.wood||0)<c.wood){ say('🧱 Засахад '+f(c.gold)+' 🪙 · '+f(c.wood)+' мод хэрэгтэй'); try{ sfx('err'); }catch(e){} return; }
-    S.res.gold-=c.gold; S.res.wood-=c.wood; var now=Date.now(); h.fx={t0:now,t1:now+fixMs(h),from:h.hp}; h.rep=1; try{ sfx('build'); }catch(e){} say('🔨 Хэрэм засварлаж эхэллээ'); try{ save(); refresh(); fillM(); }catch(e){} };
+    if(!rOk(c)){ say('🧱 Засахад '+f(c.gold)+' 🪙 · '+rN(c)+' хэрэгтэй'); try{ sfx('err'); }catch(e){} return; }
+    S.res.gold-=c.gold; S.res.wood-=(c.wood||0); S.res.stone=(S.res.stone||0)-(c.stone||0); var now=Date.now(); h.fx={t0:now,t1:now+fixMs(h),from:h.hp}; h.rep=1; try{ sfx('build'); }catch(e){} say('🔨 Хэрэм засварлаж эхэллээ'); try{ save(); refresh(); fillM(); }catch(e){} };
   window.hrmFast=function(){ var h=st(); if(!h.fx) return; var m=Math.ceil(Math.max(0,h.fx.t1-Date.now())/60000), a=m*10; if((S.res.alt||0)<a){ say('Алт хүрэхгүй ('+a+' хэрэгтэй)'); try{ sfx('err'); }catch(e){} return; }
     S.res.alt-=a; h.fx.t1=Date.now(); fxStep(); try{ save(); refresh(); fillM(); }catch(e){} };
   function fxStep(){ var h=st(); if(!h.lv){ h.fx=null; h.rep=0; return; } var M=maxHP(h.lv); if(!h.fx){ h.rep=0; return; } var now=Date.now(), pr=Math.min(1,(now-h.fx.t0)/Math.max(1,h.fx.t1-h.fx.t0));
@@ -25986,8 +25989,8 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   /* ---------- барилгын цэс ---------- */
   var pct=function(v){ return Math.round(v*100); };
   window.hrmUp=function(){ var h=st(); if(h.lv>=MAXL) return; if(h.lv>=(S.bld.ger||1)){ say('Эхлээд Гол гэрээ Lv '+(h.lv+1)+' болго'); try{ sfx('err'); }catch(e){} return; }
-    var c=cost(h.lv+1); if((S.res.gold||0)<c.gold||(S.res.wood||0)<c.wood){ say('Мод/зоос хүрэхгүй байна'); try{ sfx('err'); }catch(e){} return; }
-    S.res.gold-=c.gold; S.res.wood-=c.wood; var t0=tierOf(h.lv); h.lv++; h.hp=maxHP(h.lv); geom.c=null; try{ sfx('build'); vib(30); }catch(e){}
+    var c=cost(h.lv+1); if(!rOk(c)){ say((c.stone?'Чулуу':'Мод')+'/зоос хүрэхгүй байна'); try{ sfx('err'); }catch(e){} return; }
+    S.res.gold-=c.gold; S.res.wood-=(c.wood||0); S.res.stone=(S.res.stone||0)-(c.stone||0); var t0=tierOf(h.lv); h.lv++; h.hp=maxHP(h.lv); geom.c=null; try{ sfx('build'); vib(30); }catch(e){}
     var t1=tierOf(h.lv); say(t1!==t0?'🧱 '+TN[t1]+' боллоо!':'🧱 Хэрэм Lv '+h.lv); try{ save(); refresh(); fillM(); }catch(e){} };
   window.hrmGo=function(){ try{ closeM(); }catch(e){} var G=geom(), q=G.gates[0], q2=G.gates[1]||q; if(q){ cam.x=q.cx-W/Z*0.55; cam.y=(q.y+q2.y)/2-H/Z*0.5; try{ clampCam(); }catch(e){} } };
   window.heremHTML=function(){ var h=st(), t=tierOf(h.lv), M=maxHP(h.lv), r=M?h.hp/M:0, nx=h.lv<MAXL?cost(h.lv+1):null, can=h.lv<(S.bld.ger||1);
@@ -25998,12 +26001,12 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
       x+='<div class="card"><div class="row" style="align-items:center"><div style="flex:1"><b>'+(dm>0?'🔧 '+dm+'% гэмтэлтэй':'✅ Бүрэн бүтэн')+'</b><div class="sm">Хамгаалалт: +'+pct(hrmBonus())+'% / +'+pct(baseB(h.lv))+'%</div></div></div>';
       if(h.fx){ var left=Math.max(0,h.fx.t1-Date.now()), pr=Math.min(1,(Date.now()-h.fx.t0)/Math.max(1,h.fx.t1-h.fx.t0)), al=Math.ceil(left/60000)*10;
         x+='<div class="sm" style="margin-top:6px">🔨 Засварлаж байна · <b>'+tm(left)+'</b> үлдсэн</div><div class="bar" style="height:8px;margin:4px 0"><i style="width:'+Math.round(pr*100)+'%;background:linear-gradient(90deg,#c9972b,#ffd770)"></i></div><button class="btn" style="width:100%" onclick="hrmFast()">⚡ Хурдасгах · '+al+' Алт</button>'; }
-      else if(dm>0){ var fc=fixCost(h); x+='<div class="sm" style="margin-top:6px">Засварын хугацаа: <b>'+tm(fixMs(h))+'</b> · '+f(fc.gold)+' 🪙 · '+f(fc.wood)+' мод</div><button class="btn" style="width:100%;margin-top:6px" onclick="hrmFix()">🔨 Засуулах</button>'; }
+      else if(dm>0){ var fc=fixCost(h); x+='<div class="sm" style="margin-top:6px">Засварын хугацаа: <b>'+tm(fixMs(h))+'</b> · '+f(fc.gold)+' 🪙 · '+rN(fc)+'</div><button class="btn" style="width:100%;margin-top:6px" onclick="hrmFix()">🔨 Засуулах</button>'; }
       x+='</div>';
       var lg=h.log||[], ago=function(t){ var m=Math.floor((Date.now()-t)/60000); return m<1?'дөнгөж сая':m<60?m+' мин өмнө':m<1440?Math.floor(m/60)+' цагийн өмнө':Math.floor(m/1440)+' өдрийн өмнө'; };
       x+='<div class="card"><b>⚔ Дайралтын түүх</b>'+(lg.length?lg.map(function(e){ return '<div class="row" style="margin-top:6px;align-items:center;font-size:13px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(e.w?'🛡':'💥')+' <b>'+String(e.n).replace(/[<>]/g,'')+'</b><div class="sm">'+ago(e.t)+' · '+(e.w?'Няцаасан':'Давж орсон')+'</div></span><b style="color:'+(e.w?'#ffb347':'#ff6a4a')+'">−'+e.p+'%</b></div>'; }).join(''):'<div class="sm" style="margin-top:6px">Одоогоор дайралт бүртгэгдээгүй байна.</div>')+'</div>'; }
 
-    if(nx){ x+='<div class="card"><div class="row"><div style="flex:1"><b>'+(h.lv?'Lv '+(h.lv+1)+' болгох':'Хэрэм барих')+'</b>'+(tierOf(h.lv+1)!==t?'<div class="sm" style="color:#ffd770">→ '+TN[tierOf(h.lv+1)]+'</div>':'')+'<div class="sm">'+f(nx.gold)+' 🪙 · '+f(nx.wood)+' мод · хамгаалалт +'+pct(baseB(h.lv+1))+'%</div>'+(can?'':'<div class="sm" style="color:#ff8a7a">🔒 Гол гэр Lv '+(h.lv+1)+' хэрэгтэй</div>')+'</div><button class="btn" '+(can?'':'disabled')+' onclick="hrmUp()">'+(h.lv?'⬆ Ахиулах':'Барих')+'</button></div></div>'; }
+    if(nx){ x+='<div class="card"><div class="row"><div style="flex:1"><b>'+(h.lv?'Lv '+(h.lv+1)+' болгох':'Хэрэм барих')+'</b>'+(tierOf(h.lv+1)!==t?'<div class="sm" style="color:#ffd770">→ '+TN[tierOf(h.lv+1)]+'</div>':'')+'<div class="sm">'+f(nx.gold)+' 🪙 · '+rN(nx)+' · хамгаалалт +'+pct(baseB(h.lv+1))+'%</div>'+(can?'':'<div class="sm" style="color:#ff8a7a">🔒 Гол гэр Lv '+(h.lv+1)+' хэрэгтэй</div>')+'</div><button class="btn" '+(can?'':'disabled')+' onclick="hrmUp()">'+(h.lv?'⬆ Ахиулах':'Барих')+'</button></div></div>'; }
     x+='<div class="card sm">• Lv 1–5 модон хашлага, Lv 6–10 чулуун хана, Lv 11–15 их хэрэм.<br>• Дээрэмчид, тоглогчид дайрахад хэрэм эвдэрнэ: няцаавал −5–10%, давж орвол −25–40%.<br>• Эвдэрсэн хэмжээгээр хамгаалалт буурна. Нурвал хамгаалалтгүй.<br>• «Засуулах» дарж мод, зоосоор засна (гэмтлээс хамаарч 1 мин – 2 цаг, Алт-аар хурдасгана).<br>• Өдөр бүр орж ирвэл 12 цаг 🛡 хамгаалалттай. Хэрэм нурсан + 24 цаг ороогүй бол дайрагч нөөцийн <b>50%</b>-ийг авна.</div>';
     if(h.lv) x+='<button class="btn" onclick="hrmGo()">👁 Хэрмээ харах</button>';
     return x; };
@@ -26564,6 +26567,50 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
       const hide=btl||(modal&&modal.display==='flex')||document.documentElement.classList.contains('splon'); el.style.visibility=hide?'hidden':'visible';
       if(Date.now()-last>120000){ last=Date.now(); load(); } }catch(e){} }
   setTimeout(()=>{ build(); tick(); setInterval(tick,1500); setInterval(()=>{ sig=''; build(); },60000); },4000);
+})();
+</script>
+<script id="stone">
+/* Чулуу: шинэ нөөц (S.res.stone), Чулууны карьер (quarry, Гол гэр Lv6) минут тутам олборлоно.
+   Барилга ахиулах: Lv5–8 мөнгө+мод, Lv9–12 +чулуу (бага), Lv13+ +чулуу (их). Хэрэм: чулуун хана / их хэрэм модны оронд чулуу. */
+(function(){
+  if(typeof BUILD==='undefined') return;
+  S.res.stone=S.res.stone||0;
+  const SRC='hf/sq/qry1.webp?v=1';
+  try{ const im=new Image(); im.src=SRC; SPRDATA.qry1=[SRC,320,210]; SPR.qry1={img:im,iw:320,ih:210}; }catch(e){}
+  function reg(){ try{
+    if(!BUILD.quarry){ BUILD.quarry={n:'Чулууны карьер',spr:'qry1',w:30,cost:2000,up:400,desc:'Уулнаас чулуу олборлоно. Чулуун хана, их хэрэм, Lv 9-өөс дээш барилгад чулуу хэрэгтэй.'};
+      if(BKEYS.indexOf('quarry')<0) BKEYS.push('quarry');
+      try{ TSET.quarry=['qry1','qry1','qry1']; TW2.quarry=[30,34,38]; }catch(e){}
+      try{ BREQ.quarry=6; BRAR.quarry='blue'; }catch(e){}
+      try{ const t=BTABS[0][2]; if(t.indexOf('quarry')<0){ const i=t.indexOf('modcex'); t.splice(i>=0?i+1:t.length,0,'quarry'); } }catch(e){}
+      try{ UPEFF.quarry=L=>'Чулуу +'+qRate(L)+'/мин'; }catch(e){} }
+    if(S&&S.bld&&S.bld.quarry==null) S.bld.quarry=0;
+    if(S&&S.res&&S.res.stone==null) S.res.stone=0;
+  }catch(e){} }
+  reg(); setInterval(reg,1500);
+  const qRate=L=>L>0?3+3*L:0;
+  window.stoneRate=()=>qRate((S.bld&&S.bld.quarry)||0);
+  /* олборлолт: секунд тутам, оффлайн үед ч (хамгийн ихдээ 12 цаг) */
+  let last=Date.now();
+  try{ if(S.stT){ const off=Math.min(12*36e5,Math.max(0,Date.now()-S.stT)); S.res.stone+=stoneRate()*off/60000; } }catch(e){}
+  setInterval(()=>{ try{ const now=Date.now(), dt=Math.min(60000,now-last); last=now; S.res.stone=(S.res.stone||0)+stoneRate()*dt/60000; S.stT=now; }catch(e){} },1000);
+  /* ---- барилгын үнэ ---- */
+  window.upNeedRes=function(k){ const L=(S.bld[k]||0), n=L+1, c=upCost(k); if(!c||!BUILD[k]||!BUILD[k].up) return {wood:0,stone:0};
+    const w=n>=13?0.08:n>=9?0.06:n>=5?0.05:0, st=n>=13?0.06:n>=9?0.03:0; return {wood:Math.round(c*w),stone:Math.round(c*st)}; };
+  const tx=(k)=>{ const r=upNeedRes(k); let o=''; if(r.wood) o+=' · '+f(r.wood)+' 🪵'; if(r.stone) o+=' · '+f(r.stone)+' 🪨'; return o; };
+  const lack=(k)=>{ const r=upNeedRes(k), m=[]; if((S.res.wood||0)<r.wood) m.push('мод '+f(Math.ceil(r.wood-(S.res.wood||0)))); if((S.res.stone||0)<r.stone) m.push('чулуу '+f(Math.ceil(r.stone-(S.res.stone||0)))); return m; };
+  const _up=upgrade; upgrade=function(k){ try{ if(!(S.upg&&S.upg[k])&&!S.sites[k]&&S.bld[k]<MAXB&&!upBlock(k)&&S.res.gold>=upCost(k)){ const m=lack(k); if(m.length){ say('🪨 '+m.join(', ')+' дутуу'); try{ sfx('err'); }catch(e){} return; } } }catch(e){}
+    const had=!!(S.upg&&S.upg[k]); const r=upNeedRes(k); const out=_up.apply(this,arguments);
+    try{ if(!had&&S.upg&&S.upg[k]){ S.res.wood-=r.wood; S.res.stone-=r.stone; refresh(); } }catch(e){} return out; };
+  /* ахиулах товч, цонхонд мод/чулуу харуулах */
+  const _uh=upCard; if(typeof upCard==="function") upCard=function(k){ let h=_uh.apply(this,arguments); try{ const add=tx(k); if(add){ h=h.replace(/(Сайжруулах<br>[^<]*🪙)/,'$1<br><small>'+add.slice(3)+'</small>'); const m=lack(k); if(m.length) h=h.replace('</h3>','</h3><div class="sm" style="color:#ff9a7a">🪨 '+m.join(', ')+' дутуу</div>'); } }catch(e){} return h; };
+  /* нөөцийн мөрөнд чулуу */
+  const _hud=updateHUD; updateHUD=function(){ const r=_hud.apply(this,arguments); try{ const el=document.getElementById('res'); if(!el) return r; if(!((S.bld&&S.bld.quarry)>0)&&!(S.res.stone>0)) return r;
+      let c=document.getElementById('rstone'); const ws=[...el.children].find(x=>x.innerHTML.indexOf('🪵')>=0||x===el.children[4]);
+      const html='<div class="ri"><span class="em">🪨</span></div><div class="rv"><span>'+cn(S.res.stone||0)+'</span>'+(stoneRate()?'<small>+'+stoneRate()+'/м</small>':'')+'</div>';
+      if(!c){ c=document.createElement('div'); c.className='rc'; c.id='rstone'; if(ws&&ws.nextSibling) el.insertBefore(c,ws.nextSibling); else el.appendChild(c); } c.innerHTML=html; try{ if(window.resFit) resFit(); }catch(e){} }catch(e){} return r; };
+  /* хэрэм: Lv6+ модны оронд чулуу */
+  window.hrmStone=true;
 })();
 </script>
 </body>
