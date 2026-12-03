@@ -11164,7 +11164,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='9376195ff8';
+var UPDB='6904603100';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -25956,18 +25956,28 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
       if(h.rep&&k>0){ var hs=G.segs.find(function(s){ return s.h; }); if(hs){ var wx=hs.a+(hs.b-hs.a)*0.37, wy=hs.y+2; if(wx>x0&&wx<x1&&wy>y0&&wy<y1) list.push({y:wy,f:function(){ var key='jb3_'+(Math.floor(tm*2.4)%2); if(SPR[key]){ var w=SZ[key]*0.9; spr(key,wx-w/2,wy-sprH(key)*0.9,w); } }}); } }
     }catch(e){ return _fl.apply(this,arguments); } };
   /* ---------- засвар ---------- */
-  setInterval(function(){ try{ var h=st(); if(!h.lv) { h.rep=0; return; } var M=maxHP(h.lv); if(h.hp>=M){ h.hp=M; h.rep=0; return; }
-      var step=Math.max(1,Math.round(M*0.01)), cg=h.lv*6*step, cw=Math.max(1,Math.round(h.lv*0.5*step));
-      if((S.res.gold||0)>=cg&&(S.res.wood||0)>=cw){ S.res.gold-=cg; S.res.wood-=cw; h.hp=Math.min(M,h.hp+step); h.rep=1; } else { if(h.rep!==2){ h.rep=2; try{ say('🧱 Хэрмээ засахад мод/зоос хүрэхгүй байна'); }catch(e){} } } }catch(e){} },2000);
-  window.hrmHit=function(p,why){ var h=st(); if(!h.lv) return 0; var M=maxHP(h.lv), d=Math.round(M*p); h.hp=Math.max(0,h.hp-d); try{ say('🧱 '+(why||'Дайралт')+': хэрэм эвдэрлээ −'+Math.round(p*100)+'%'+(h.hp<=0?' · НУРЛАА!':'')); }catch(e){} try{ save(); }catch(e){} return d; };
+  /* Засвар хугацаатай: hrmFix() → h.fx={t0,t1,from}; явцын дагуу HP өснө. 1 мин = 10 Алт хурдасгана */
+  var fixCost=function(h){ var M=maxHP(h.lv), dmg=Math.max(0,M-h.hp), steps=Math.ceil(dmg/Math.max(1,Math.round(M*0.01))); return {gold:h.lv*6*Math.max(1,Math.round(M*0.01))*steps, wood:Math.max(1,Math.round(h.lv*0.5*Math.max(1,Math.round(M*0.01))))*steps}; };
+  var fixMs=function(h){ var M=maxHP(h.lv), f=M?Math.max(0,M-h.hp)/M:0, k=[1,1,1.5,2][tierOf(h.lv)]; return Math.max(60000,Math.round(f*3600000*k)); };
+  window.hrmFix=function(){ var h=st(); if(!h.lv||h.fx) return; var M=maxHP(h.lv); if(h.hp>=M) return; var c=fixCost(h);
+    if((S.res.gold||0)<c.gold||(S.res.wood||0)<c.wood){ say('🧱 Засахад '+f(c.gold)+' 🪙 · '+f(c.wood)+' мод хэрэгтэй'); try{ sfx('err'); }catch(e){} return; }
+    S.res.gold-=c.gold; S.res.wood-=c.wood; var now=Date.now(); h.fx={t0:now,t1:now+fixMs(h),from:h.hp}; h.rep=1; try{ sfx('build'); }catch(e){} say('🔨 Хэрэм засварлаж эхэллээ'); try{ save(); refresh(); fillM(); }catch(e){} };
+  window.hrmFast=function(){ var h=st(); if(!h.fx) return; var m=Math.ceil(Math.max(0,h.fx.t1-Date.now())/60000), a=m*10; if((S.res.alt||0)<a){ say('Алт хүрэхгүй ('+a+' хэрэгтэй)'); try{ sfx('err'); }catch(e){} return; }
+    S.res.alt-=a; h.fx.t1=Date.now(); fxStep(); try{ save(); refresh(); fillM(); }catch(e){} };
+  function fxStep(){ var h=st(); if(!h.lv){ h.fx=null; h.rep=0; return; } var M=maxHP(h.lv); if(!h.fx){ h.rep=0; return; } var now=Date.now(), pr=Math.min(1,(now-h.fx.t0)/Math.max(1,h.fx.t1-h.fx.t0));
+    h.hp=Math.min(M,Math.round(h.fx.from+(M-h.fx.from)*pr)); h.rep=1;
+    if(pr>=1){ h.hp=M; h.fx=null; h.rep=0; try{ say('🧱 Хэрэм засагдаж дууслаа'); sfx('ok'); save(); }catch(e){} try{ if(cur==='herem') fillM(); }catch(e){} } }
+  setInterval(function(){ try{ fxStep(); }catch(e){} },2000);
+  window.hrmHit=function(p,why,who,won){ var h=st(); if(!h.lv) return 0; var M=maxHP(h.lv), d=Math.round(M*p); h.hp=Math.max(0,h.hp-d); if(h.fx) h.fx.from=Math.max(0,h.fx.from-d);
+    try{ h.log=h.log||[]; h.log.unshift({t:Date.now(),n:String(who||'Дээрэмчид').slice(0,20),p:Math.round(p*100),w:won?1:0}); h.log=h.log.slice(0,10); }catch(e){} try{ say('🧱 '+(why||'Дайралт')+': хэрэм эвдэрлээ −'+Math.round(p*100)+'%'+(h.hp<=0?' · НУРЛАА!':'')); }catch(e){} try{ save(); }catch(e){} return d; };
   /* ---------- тоглоомын үр нөлөө ---------- */
   if(typeof defMul==='function'){ var _dm=defMul; defMul=function(){ return _dm.apply(this,arguments)*(1+hrmBonus()); }; }
   var R=function(a,b){ return a+Math.random()*(b-a); };
   raidDef=function(){ var r=window._rp; $('rpop').style.display='none'; startBattle(0,{n:r.name,fc:(r.tag==='bandit'?'b':(r.name.length%5)),p:r.p,g:Math.round(r.p*0.5),m:Math.round(r.p*0.1),bi:5,
-      cb:function(){ addXP(30); say('Хамгаалалт амжилттай!'); if(r.tag==='clan'){ S.rp=(S.rp||0)+5; } hrmHit(R(0.05,0.10),'Дээрэмчдийг няцаалаа'); refresh(); },
-      cbl:function(){ hrmHit(R(0.25,0.40),'Дээрэмчид давлаа'); refresh(); }}); };
-  var _rp=raidPay; raidPay=function(){ var r=_rp.apply(this,arguments); hrmHit(R(0.25,0.40),'Дээрэмчид орж ирлээ'); return r; };
-  var _ma=mailAdd; mailAdd=function(t,b){ var r=_ma.apply(this,arguments); try{ if(t==='⚠ Дээрэм'){ var m=/\((\d+)%\)/.exec(String(b||'')), p=m?+m[1]:25; hrmHit(p>=50?R(0.35,0.45):R(0.25,0.35),'Тоглогч дээрэмдлээ'); } }catch(e){} return r; };
+      cb:function(){ addXP(30); say('Хамгаалалт амжилттай!'); if(r.tag==='clan'){ S.rp=(S.rp||0)+5; } hrmHit(R(0.05,0.10),'Дээрэмчдийг няцаалаа',r.name,1); refresh(); },
+      cbl:function(){ hrmHit(R(0.25,0.40),'Дээрэмчид давлаа',r.name,0); refresh(); }}); };
+  var _rp=raidPay; raidPay=function(){ var r=_rp.apply(this,arguments); hrmHit(R(0.25,0.40),'Дээрэмчид орж ирлээ',(window._rp||{}).name,0); return r; };
+  var _ma=mailAdd; mailAdd=function(t,b){ var r=_ma.apply(this,arguments); try{ if(t==='⚠ Дээрэм'){ var m=/\((\d+)%\)/.exec(String(b||'')), p=m?+m[1]:25; var wn=/Таныг (.+?) дээрэмдлээ/.exec(String(b||'')); hrmHit(p>=50?R(0.35,0.45):R(0.25,0.35),'Тоглогч дээрэмдлээ',wn?wn[1]:'Тоглогч',0); } }catch(e){} return r; };
   var _ss=socSnap; socSnap=function(){ var o=_ss.apply(this,arguments); try{ var b=hrmBonus(); if(b>0) o.hw=Math.round(b*100)/100; }catch(e){} return o; };
   var hwOf=function(e){ return e&&e.hw!=null?e.hw:(e&&e.v&&e.v.hw)||0; };
   if(typeof wmLootPct==='function'){ var _lp=wmLootPct; wmLootPct=function(e){ var p=_lp.apply(this,arguments); var hw=hwOf(e); return p>0&&hw>0?Math.max(5,Math.round(p*(1-hw))):p; }; }
@@ -25984,8 +25994,17 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     var x='<h2>🧱 Хэрэм</h2><div class="card" style="text-align:center"><img src="'+hrmThumb(Math.max(1,tierOf(h.lv||1)))+'" style="width:180px;max-width:100%;'+(h.lv?'':'opacity:.45;filter:grayscale(.6)')+'"><h3>'+(h.lv?TN[t]+' · Lv '+h.lv+'/'+MAXL:'Баригдаагүй')+'</h3>';
     if(h.lv) x+='<div class="bar" style="height:10px;margin:6px 0"><i style="width:'+Math.round(r*100)+'%;background:'+(r>0.6?'#6fd04a':r>0.3?'#ffb347':'#ff5a3a')+'"></i></div><div class="sm">Бат бөх: <b>'+h.hp+'/'+M+'</b>'+(h.hp<=0?' · <b style="color:#ff8a7a">НУРСАН</b>':h.rep===1?' · 🔨 Засварлаж байна':h.rep===2?' · ⚠ Засах мод/зоос хүрэхгүй':'')+'</div><div class="sm">Хамгаалалт: <b>+'+pct(hrmBonus())+'%</b> (бүтэн үед +'+pct(baseB(h.lv))+'%) · Дээрмийн алдагдал −'+pct(hrmBonus())+'%</div><div class="sm">Хаалга 4 · Харуул 8 · Эргүүлийн харваач 30</div>';
     x+='</div>';
+    if(h.lv){ var dm=Math.round((1-r)*100), tm=function(ms){ var mm=Math.ceil(ms/60000); return mm>=60?Math.floor(mm/60)+'ц '+(mm%60)+'м':mm+' мин'; };
+      x+='<div class="card"><div class="row" style="align-items:center"><div style="flex:1"><b>'+(dm>0?'🔧 '+dm+'% гэмтэлтэй':'✅ Бүрэн бүтэн')+'</b><div class="sm">Хамгаалалт: +'+pct(hrmBonus())+'% / +'+pct(baseB(h.lv))+'%</div></div></div>';
+      if(h.fx){ var left=Math.max(0,h.fx.t1-Date.now()), pr=Math.min(1,(Date.now()-h.fx.t0)/Math.max(1,h.fx.t1-h.fx.t0)), al=Math.ceil(left/60000)*10;
+        x+='<div class="sm" style="margin-top:6px">🔨 Засварлаж байна · <b>'+tm(left)+'</b> үлдсэн</div><div class="bar" style="height:8px;margin:4px 0"><i style="width:'+Math.round(pr*100)+'%;background:linear-gradient(90deg,#c9972b,#ffd770)"></i></div><button class="btn" style="width:100%" onclick="hrmFast()">⚡ Хурдасгах · '+al+' Алт</button>'; }
+      else if(dm>0){ var fc=fixCost(h); x+='<div class="sm" style="margin-top:6px">Засварын хугацаа: <b>'+tm(fixMs(h))+'</b> · '+f(fc.gold)+' 🪙 · '+f(fc.wood)+' мод</div><button class="btn" style="width:100%;margin-top:6px" onclick="hrmFix()">🔨 Засуулах</button>'; }
+      x+='</div>';
+      var lg=h.log||[], ago=function(t){ var m=Math.floor((Date.now()-t)/60000); return m<1?'дөнгөж сая':m<60?m+' мин өмнө':m<1440?Math.floor(m/60)+' цагийн өмнө':Math.floor(m/1440)+' өдрийн өмнө'; };
+      x+='<div class="card"><b>⚔ Дайралтын түүх</b>'+(lg.length?lg.map(function(e){ return '<div class="row" style="margin-top:6px;align-items:center;font-size:13px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(e.w?'🛡':'💥')+' <b>'+String(e.n).replace(/[<>]/g,'')+'</b><div class="sm">'+ago(e.t)+' · '+(e.w?'Няцаасан':'Давж орсон')+'</div></span><b style="color:'+(e.w?'#ffb347':'#ff6a4a')+'">−'+e.p+'%</b></div>'; }).join(''):'<div class="sm" style="margin-top:6px">Одоогоор дайралт бүртгэгдээгүй байна.</div>')+'</div>'; }
+
     if(nx){ x+='<div class="card"><div class="row"><div style="flex:1"><b>'+(h.lv?'Lv '+(h.lv+1)+' болгох':'Хэрэм барих')+'</b>'+(tierOf(h.lv+1)!==t?'<div class="sm" style="color:#ffd770">→ '+TN[tierOf(h.lv+1)]+'</div>':'')+'<div class="sm">'+f(nx.gold)+' 🪙 · '+f(nx.wood)+' мод · хамгаалалт +'+pct(baseB(h.lv+1))+'%</div>'+(can?'':'<div class="sm" style="color:#ff8a7a">🔒 Гол гэр Lv '+(h.lv+1)+' хэрэгтэй</div>')+'</div><button class="btn" '+(can?'':'disabled')+' onclick="hrmUp()">'+(h.lv?'⬆ Ахиулах':'Барих')+'</button></div></div>'; }
-    x+='<div class="card sm">• Lv 1–5 модон хашлага, Lv 6–10 чулуун хана, Lv 11–15 их хэрэм.<br>• Дээрэмчид, тоглогчид дайрахад хэрэм эвдэрнэ: няцаавал −5–10%, давж орвол −25–40%.<br>• Эвдэрсэн хэмжээгээр хамгаалалт буурна. Нурвал хамгаалалтгүй.<br>• Ажилчид мод, зоосоор автоматаар засна.<br>• Өдөр бүр орж ирвэл 12 цаг 🛡 хамгаалалттай. Хэрэм нурсан + 24 цаг ороогүй бол дайрагч нөөцийн <b>50%</b>-ийг авна.</div>';
+    x+='<div class="card sm">• Lv 1–5 модон хашлага, Lv 6–10 чулуун хана, Lv 11–15 их хэрэм.<br>• Дээрэмчид, тоглогчид дайрахад хэрэм эвдэрнэ: няцаавал −5–10%, давж орвол −25–40%.<br>• Эвдэрсэн хэмжээгээр хамгаалалт буурна. Нурвал хамгаалалтгүй.<br>• «Засуулах» дарж мод, зоосоор засна (гэмтлээс хамаарч 1 мин – 2 цаг, Алт-аар хурдасгана).<br>• Өдөр бүр орж ирвэл 12 цаг 🛡 хамгаалалттай. Хэрэм нурсан + 24 цаг ороогүй бол дайрагч нөөцийн <b>50%</b>-ийг авна.</div>';
     if(h.lv) x+='<button class="btn" onclick="hrmGo()">👁 Хэрмээ харах</button>';
     return x; };
   var _mc=modalContent; modalContent=function(k){ if(k==='herem') return heremHTML(); return _mc.apply(this,arguments); };
@@ -25995,6 +26014,10 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
       (h.lv?'<i class="blv">'+h.lv+'</i>':'')+'<img class="fr" src="'+SPRDATA[lk?'bf3':'bf2'][0]+'">'+(lk?'<img class="lockimg" src="'+SPRDATA.ui_lock[0]+'">':'')+'</div>'; }
   var _bc=bcard; bcard=function(k){ if(k==='herem'){ var h=card(); if(typeof bCanNew==='function'&&bCanNew('herem')){ var i=h.lastIndexOf('</div>'); h=h.slice(0,i)+'<b class="rdot"></b>'+h.slice(i); } return h; } return _bc.apply(this,arguments); };
   try{ var T2=BTABS[2][2]; if(T2.indexOf('herem')<0) T2.unshift('herem'); }catch(e){}
+  /* тосгоны зураг дээр хэрэм / хаалга дарахад цонх нээгдэнэ */
+  if(typeof tap==='function'){ var _tp=tap; tap=function(x,y){ try{ var h=st(); if(h.lv&&!placing&&cur===null){ var G=geom(), t=tierOf(h.lv), WH_=(typeof hrmWallTop==='function'?hrmWallTop(t):DIM[t].H)+4, WT=(DIM[t].T||3)+6, hit=false;
+          (G.segs||[]).forEach(function(g){ if(hit) return; if(g.h){ if(x>=g.a&&x<=g.b&&y>=g.y-WH_&&y<=g.y+5) hit=true; } else { if(Math.abs(x-g.x)<=WT&&y>=g.a-WH_&&y<=g.b+5) hit=true; } });
+          if(hit){ openM('herem'); return; } } }catch(e){} return _tp.apply(this,arguments); }; }
   if(typeof bCanNew==='function'){ var _bn=bCanNew; window.bCanNew=bCanNew=function(k){ if(k==='herem') return !st().lv&&(S.bld.ger||1)>=2; return _bn.apply(this,arguments); }; }
 })();
 </script>
