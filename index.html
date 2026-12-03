@@ -3066,8 +3066,8 @@ function btDraw(t){
 const E_isCamp=e=>!!e.cb;
 function btFinish(win){
   BT.done=true; BT.win=win; sfx(win?'win':'lose'); vib(win?[60,40,60]:[120]); const e=BT.e; let h=''; let lossTxt=''; (BT.tr||[]).forEach(T=>{ const n=Math.floor(S.res[T.k]||0), keep=Math.floor(n*(1-btLossRate(win)*((e.pc&&e.pc[T.ty]!=null)?e.pc[T.ty]:1))); if(n>keep){ const _w=woundAdd(T,n-keep); lossTxt+=T.n+' -'+(n-keep)+(_w?' (шархтан '+_w+')':'')+'  '; } S.res[T.k]=keep; });
-  if(win){ qh('win',1); passAdd(10); const rp=!!e.rep, G=Math.round((rp?Math.round(e.g*0.2):e.g)*evBonus().g), M=rp?Math.round(e.m*0.2):e.m; S.res.gold+=G; S.res.meat+=M; if(BT.i===S.won&&!E_isCamp(e)) S.won++; let extra=''; if(Math.random()<0.45){ const pool=RELICS.filter(r=>r.s<=1); const r=pool[Math.floor(Math.random()*pool.length)]||RELICS[RELICS.length-1]; S.relics[r.id]=(S.relics[r.id]||0)+1; extra='<div class="brl">'+ico('vf_star',22)+' '+ico(r.ic,48)+'<br>'+r.n+' олдлоо!</div>'; }
-    h='<div>'+ico('fx16',72)+'</div><h2>Ялалт!</h2><div>+'+G+' 🪙 · +'+M+' мах</div>'+(rp?'<div class="sm">Өмнө нь ялсан тул шагнал 20%</div>':'')+lootAnimals(Math.min(3,1+Math.floor((e.bi||0)/2)),rp)+extra; }
+  if(win){ qh('win',1); passAdd(10); const rp=!!e.rep, rf=e.rgf||0.2, G=Math.round((rp?Math.round(e.g*rf):e.g)*evBonus().g), M=rp?Math.round(e.m*rf):e.m; S.res.gold+=G; S.res.meat+=M; if(BT.i===S.won&&!E_isCamp(e)) S.won++; let extra=''; if(!rp&&Math.random()<0.45){ const pool=RELICS.filter(r=>r.s<=1); const r=pool[Math.floor(Math.random()*pool.length)]||RELICS[RELICS.length-1]; S.relics[r.id]=(S.relics[r.id]||0)+1; extra='<div class="brl">'+ico('vf_star',22)+' '+ico(r.ic,48)+'<br>'+r.n+' олдлоо!</div>'; }
+    h='<div>'+ico('fx16',72)+'</div><h2>Ялалт!</h2><div>+'+G+' 🪙 · +'+M+' мах</div>'+(rp?'<div class="sm">Дахин тоглосон тул шагнал '+Math.round(rf*100)+'%</div>':lootAnimals(Math.min(3,1+Math.floor((e.bi||0)/2)),rp))+extra; }
   else { const loss=Math.floor(S.res.meat*0.2); S.res.meat-=loss; h='<div>'+ico('fx17',72)+'</div><h2>Ялагдлаа</h2><div>'+loss+' мах алдлаа. Баатраа хүчжүүлээд дахин оролд.</div>'; }
   $('bres').innerHTML=h+(lossTxt?'<div class="sm" style="margin-top:6px">Цэрэг алдсан: '+lossTxt+'</div>':'')+'<button class="btn" onclick="btEnd()">Үргэлжлүүлэх</button>'; $('bres').style.display='block'; refresh();
 }
@@ -5514,7 +5514,7 @@ function arMod(u,tg,dmg,var5,mode){
   let v=dmg*(var5?(0.95+Math.random()*0.1):1)*(crit?ARCRM:1)*(1-D/(D+100));
   return {v:Math.max(1,v),miss:false,crit:crit}; }
 function turnHit(u,tg){
-  let dmg=u.atk*((BT.e&&BT.e.hbf)?(0.95+Math.random()*0.1):(0.9+Math.random()*0.2))*TMUL; if(u.bAtk&&u.bAtk.t>BT.t) dmg*=u.bAtk.m; if(tg.shT>BT.t) dmg*=0.5; const _em=(BT.e&&BT.e.hbf&&u.id&&tg.id&&window.btElMul)?window.btElMul(u.id,tg.id):(BTBEAT[u.type]===tg.type?1.5:1); const big=_em>1; if(_em!==1) dmg*=_em;
+  let dmg=u.atk*((BT.e&&BT.e.hbf)?(0.95+Math.random()*0.1):(0.9+Math.random()*0.2))*TMUL; if(u.bAtk&&u.bAtk.t>BT.t) dmg*=u.bAtk.m; if(tg.shT>BT.t) dmg*=0.5; const _em0=window.uElMul?window.uElMul(u,tg):null, _em=(_em0!=null)?_em0:(BTBEAT[u.type]===tg.type?1.5:1); const big=_em>1; if(_em!==1) dmg*=_em;
   let _cr=false; if(BT.e&&BT.e.hbf){ const _r=arMod(u,tg,dmg); if(_r.miss){ u.hit=0.25; BT.dm.push({x:tg.x,y:tg.y-30,t:0,v:0,miss:1,big:false,side:u.side}); sfx('hit',30); return; } dmg=_r.v; _cr=_r.crit; if(_cr){ BT.shake=Math.min(1,BT.shake+0.25); } }
   tg.hp-=dmg; if(u.id&&!u.side) u.dd=(u.dd||0)+dmg; if(tg.id&&!tg.side) tg.tkn=(tg.tkn||0)+dmg; u.hit=0.25; tg.hurt=0.3; chgRev(tg); if(big){ sfx('big',90); vib(15); } else sfx(u.type==='archer'?'bow':u.type==='heavy'?'slash':'hit',70);
   if(tg.hp<=0&&!tg.dead) tg.dead=BT.t; if(big) BT.shake=Math.min(1,BT.shake+0.35);
@@ -11162,7 +11162,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='1540dac91d';
+var UPDB='113c30a5f1';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -16925,7 +16925,7 @@ window.skMul=function(id,i){ return 1+SKLM*(skLv(id,i)-1); };
     const maxAtk=Math.max.apply(null,fo.map(x=>x.atk||1));
     const dmgEst=(m,tg,tr,pc)=>{ const D=tr?0:(ARDEF[tg.type]||24)*(pc?0.5:1); return u.atk*m*(1-D/(D+100)); };
     const tgScore=(tg,est,ex)=>{ let s=100*Math.min(1,est/Math.max(1,tg.hp)); if(est>=tg.hp) s+=80; else if(tg.hp<tg.max*0.25) s+=30;
-      const em=(u.id&&tg.id&&window.btElMul)?window.btElMul(u.id,tg.id):1; if(em>1) s+=15; else if(em<1) s-=10;
+      const em=(window.uElMul&&window.uElMul(u,tg)!=null)?window.uElMul(u,tg):1; if(em>1) s+=15; else if(em<1) s-=10;
       s+=10*(tg.atk||0)/maxAtk; if(ex){ if(arBleed(tg)) s+=40; if(tg.hp<=tg.max*ex[0]) s+=30; } return s; };
     const debuf=(x,sp)=>{ let s=0; if(sp.dot&&!(x.dots&&x.dots.filter(q=>q.n>0).length>=3)) s+=20; if(sp.st&&!(x.stun>0)) s+=25; if(sp.wk&&!(x.wk>t)) s+=10; if(sp.vu&&!(x.vu&&x.vu.t>t)) s+=15; return s; };
     const opts=[];
@@ -17085,7 +17085,7 @@ window.skMul=function(id,i){ return 1+SKLM*(skLv(id,i)-1); };
         BT.units.forEach(u=>{
           if(u.hp<=0||u.sup||u.tk) return;
           const x=u.x-44, y=u.y-H-5;
-          if(BT.e&&BT.e.hbf&&u.id&&window.taEl){ const im=elIm(window.taEl(u.id)); if(im&&im.complete&&im.naturalWidth){
+          if(window.uEl&&window.uEl(u)){ const im=elIm(window.uEl(u)); if(im&&im.complete&&im.naturalWidth){
             c.shadowColor='#000'; c.shadowBlur=3; c.drawImage(im,u.x-20-14+6,u.y-H-10.4-14,28,28); c.shadowBlur=0; return; } }
           c.beginPath(); c.arc(x,y,9,0,Math.PI*2);
           if(!u.side){ c.fillStyle='#2c6e1c'; c.fill(); c.lineWidth=2; c.strokeStyle='#ffd770'; c.stroke(); c.fillStyle='#fff'; c.font='11px sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(({heavy:'🛡',cav:'⚔',foot:'⚔',archer:'🏹',support:'✨'})[(typeof hcls==='function'?hcls(u.id):u.type)]||'⚔',x,y+1); }
@@ -18917,7 +18917,7 @@ body.sh2fs #modal .box>.x{position:fixed!important;left:10px!important;right:aut
     const r=_th.apply(this,arguments);
     try{
       if(BT&&tg){
-        const big=(BT.e&&BT.e.hbf&&u.id&&tg.id&&window.btElMul)?window.btElMul(u.id,tg.id)>1:((typeof BTBEAT!=='undefined')&&BTBEAT[u.type]===tg.type);
+        const _m=window.uElMul?window.uElMul(u,tg):null, big=(_m!=null)?_m>1:((typeof BTBEAT!=='undefined')&&BTBEAT[u.type]===tg.type);
         const L=BT.hv||(BT.hv=[]); if(L.length>=MAXH) L.shift();
         L.push({x:tg.x,y:tg.y-20,t0:now(),dir:(tg.x>=u.x?1:-1),k:u.type,big:!!big,mine:!u.side,seed:Math.random()*1000});
       }
@@ -26322,6 +26322,47 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
             /* 3+ дайсантай бол арын нэг нь дэмжигч (бөө / шашны хүн) */
             if(en.length>=3&&na.length>=2){ const u=na[na.length-1]; u.ev='x'+g+'s'; u.name={st:'Бөө',ca:'Лам',cn:'Даос мэргэн',is:'Дервиш',eu:'Санваартан',jp:'Оньмёжи',kr:'Лам',se:'Лам'}[g]||'Дэмжигч'; } } } } }catch(x){}
     return _d.apply(this,arguments); };
+})();
+</script>
+<script id="campel">
+/* Түүхэн аян: 1) Гал / Ус / Салхи элемент (дайсны цэрэг бүр санамсаргүй элементтэй, баатрууд аренагийнхаа элементтэй).
+   2) Дууссан алхмыг дахин тоглох: Сул ×1 (мөнгө 10%), Дунд ×5 (20%), Хүчтэй ×10 (30%). Дурсгал, мал, Алт, XP өгөхгүй. S.camp.rs[ci:s]=ялсан хамгийн өндөр түвшин (1-3) */
+(function(){
+  const ELW={water:'fire',fire:'wind',wind:'water'}, EL=['fire','water','wind'];
+  const isCamp=()=>{ try{ return !!(BT&&BT.e&&!BT.e.hbf&&typeof BT.e.back==='string'&&BT.e.back.indexOf('cmap:')===0); }catch(e){ return false; } };
+  const on=()=>{ try{ return !!(BT&&BT.e&&(BT.e.hbf||isCamp())); }catch(e){ return false; } };
+  window.uEl=function(u){ if(!u||u.sup||!on()) return null; if(isCamp()&&u.side){ if(!u.el) u.el=EL[Math.floor(Math.random()*3)]; return u.el; } if(u.id&&window.taEl) return window.taEl(u.id); return null; };
+  window.uElMul=function(u,tg){ const a=window.uEl(u), b=window.uEl(tg); if(!a||!b) return null; return ELW[a]===b?1.5:(ELW[b]===a?0.75:1); };
+  /* баатар сонгох үеэр ч толгой дээр элемент харагдана */
+  const IM={}; const im=k=>{ if(!IM[k]){ IM[k]=new Image(); IM[k].src='hf/sq/el_'+k+'.webp?v=1'; } return IM[k]; };
+  const _d=btDraw; btDraw=function(){ const r=_d.apply(this,arguments); try{ if(isCamp()&&BT.wait&&!BT.vs&&BT.ctx){ const c=BT.ctx, H=(typeof STDH!=='undefined'?STDH:74); c.save(); c.setTransform(BT.dp||1,0,0,BT.dp||1,0,0);
+        BT.units.forEach(u=>{ if(u.hp<=0||u.sup) return; const k=window.uEl(u), m=k&&im(k); if(m&&m.complete&&m.naturalWidth) c.drawImage(m,u.x-11,u.y-H-34,22,22); }); c.restore(); } }catch(e){} return r; };
+  /* ---- дахин тоглох түвшин ---- */
+  const LV=[null,{n:'🟢 Сул',m:1,g:0.1},{n:'🟡 Дунд',m:5,g:0.2},{n:'🔴 Хүчтэй',m:10,g:0.3}];
+  const rs=()=>{ cpInit(); return S.camp.rs=S.camp.rs||{}; };
+  let PICK=0, KEY='';
+  window.campRp=function(ci,s,lv){ try{ const o=document.getElementById('askov'); if(o) o.remove(); }catch(e){}
+    if(lv===3&&(rs()[ci+':'+s]||0)<2){ say('🔴 Хүчтэйг нээхийн тулд энэ алхмыг Дунд түвшинд ял'); try{ sfx('err'); }catch(e){} return; }
+    PICK=lv; campStart(ci,s); };
+  const _cs=campStart;
+  campStart=function(ci,s,skip){ try{ cpInit(); KEY=ci+':'+s;
+      if(!S.camp.done[KEY]) PICK=0;
+      else if(!skip&&!PICK){ const w=rs()[KEY]||0, st=n=>'⭐'.repeat(n);
+        let h='<b>🔁 Дахин тоглох · '+(s+1)+'-р алхам</b><div class="sm" style="margin:4px 0 8px">Шагнал маш бага: зөвхөн бага зэрэг мөнгө, мах. Дурсгал, Алт өгөхгүй.'+(w?'<br>Ялсан: '+st(w):'')+'</div><div style="display:flex;flex-direction:column;gap:6px">';
+        [1,2,3].forEach(l=>{ const L=LV[l], lk=l===3&&w<2; h+='<button class="btn" style="width:100%;'+(lk?'opacity:.5':'')+'" onclick="campRp('+ci+','+s+','+l+')">'+L.n+' · дайсан ×'+L.m+' · мөнгө '+Math.round(L.g*100)+'%'+(lk?' 🔒':'')+(w>=l?' '+st(l):'')+'</button>'; });
+        h+='</div>'; if(typeof dxAsk==='function'){ dxAsk(h,'Болих',function(){}); return; } }
+    }catch(e){}
+    return _cs.apply(this,arguments); };
+  const _sb=startBattle;
+  startBattle=function(i,e){ try{ if(e&&e.rep&&typeof e.back==='string'&&e.back.indexOf('cmap:')===0){ const lv=PICK||1, L=LV[lv], ks=KEY; PICK=0;
+        e.p=Math.round(e.p*L.m); e.rgf=L.g; e.rlv=lv; if(L.m>1) e.n=(e.n||'')+' · '+L.n;
+        const cb=e.cb; e.cb=function(){ try{ if(cb) cb.apply(this,arguments); }catch(x){} try{ if(ks){ const r=rs(); r[ks]=Math.max(r[ks]||0,lv); save(); } }catch(x){} }; } }catch(x){}
+    return _sb.apply(this,arguments); };
+  /* бүлгийн цонхонд тайлбар + од */
+  const _ch=cmapHTML; cmapHTML=function(ci){ const h=_ch.apply(this,arguments); try{ const n=CSN(ci); let any=false, row='';
+      for(let s=0;s<n;s++){ if(!S.camp.done[ci+':'+s]) continue; any=true; const w=rs()[ci+':'+s]||0; row+='<span style="white-space:nowrap;margin-right:8px">'+(s+1)+': '+(w?'⭐'.repeat(w):'—')+'</span>'; }
+      return h+'<div class="card sm" style="font-size:13px"><b>🔥💧🌪 Элемент</b> · Ус › Гал › Салхи › Ус. Давуутай цохилт ×1.5, сул талтай ×0.75. Дайсны цэрэг бүр өөр элементтэй, тулаанд толгой дээр нь харагдана.'+
+        (any?'<br><b>🔁 Дахин тоглох</b> · дууссан алхмыг дарж 🟢 Сул ×1 / 🟡 Дунд ×5 / 🔴 Хүчтэй ×10 сонгоно. Шагнал маш бага (мөнгө 10–30%).<br>'+row:'')+'</div>'; }catch(e){ return h; } };
 })();
 </script>
 </body>
