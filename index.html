@@ -11165,7 +11165,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='730bf5a56f';
+var UPDB='e7a2e9b2a7';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -26575,12 +26575,11 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
 (function(){
   if(typeof BUILD==='undefined') return;
   S.res.stone=S.res.stone||0;
-  const SRC='hf/sq/qry1.webp?v=1';
-  try{ const im=new Image(); im.src=SRC; SPRDATA.qry1=[SRC,320,210]; SPR.qry1={img:im,iw:320,ih:210}; }catch(e){}
+  [['qry1',440,319],['qry2',440,373],['qry3',440,356]].forEach(([id,w,h])=>{ try{ const SRC='hf/sq/'+id+'.webp?v=2', im=new Image(); im.src=SRC; SPRDATA[id]=[SRC,w,h]; SPR[id]={img:im,iw:w,ih:h}; }catch(e){} });
   function reg(){ try{
     if(!BUILD.quarry){ BUILD.quarry={n:'Чулууны карьер',spr:'qry1',w:30,cost:2000,up:400,desc:'Уулнаас чулуу олборлоно. Чулуун хана, их хэрэм, Lv 9-өөс дээш барилгад чулуу хэрэгтэй.'};
       if(BKEYS.indexOf('quarry')<0) BKEYS.push('quarry');
-      try{ TSET.quarry=['qry1','qry1','qry1']; TW2.quarry=[30,34,38]; }catch(e){}
+      try{ TSET.quarry=['qry1','qry2','qry3']; TW2.quarry=[30,34,38]; }catch(e){}
       try{ BREQ.quarry=6; BRAR.quarry='blue'; }catch(e){}
       try{ const t=BTABS[0][2]; if(t.indexOf('quarry')<0){ const i=t.indexOf('modcex'); t.splice(i>=0?i+1:t.length,0,'quarry'); } }catch(e){}
       try{ UPEFF.quarry=L=>'Чулуу +'+qRate(L)+'/мин'; }catch(e){} }
