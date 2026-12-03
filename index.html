@@ -11164,7 +11164,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='5d0c73610c';
+var UPDB='9376195ff8';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -26455,16 +26455,24 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     '.pml .sh{position:absolute;inset:0;background:linear-gradient(90deg,#120802f0 25%,#12080255 60%,#12080299)}'+
     '.pml .in{position:relative;display:flex;align-items:center;gap:10px;padding:12px}'+
     '.pml .av{width:74px;height:74px;border-radius:50%;overflow:hidden;border:3px solid #ffd770;box-shadow:0 0 12px #ffd77088;flex:none;background:#3b2815}.pml .av img{width:100%;height:100%;object-fit:cover;object-position:top}'+
+    '.avw{position:relative;flex:none}.av2{position:absolute;border-radius:50%;overflow:hidden;background:#3b2815}.av2 img{width:100%;height:100%;object-fit:cover;object-position:top}.avfr{position:absolute;left:0;top:0;pointer-events:none}'+
     '.pml .nm{font-size:18px;font-weight:900;color:#fff3cf;text-shadow:0 2px 3px #000;line-height:1.1}.pml .sb{font-size:12px;color:#e8d6a8;margin-top:3px}'+
     '.pml .rk{margin-left:auto;text-align:center;flex:none}.pml .rk div{font-size:11px;color:#fff3cf;margin-top:3px;max-width:86px;line-height:1.15}'+
     '.ptab{display:flex;gap:4px;margin:0 0 8px}.ptab span{flex:1;text-align:center;padding:7px 2px;border-radius:9px;background:#3b2815;border:1px solid #7a5a2a;color:#e8d6a8;font-weight:bold;font-size:13px;cursor:pointer}.ptab span.on{background:linear-gradient(#ffd75a,#c98a12);color:#3a2208;border-color:#ffe9a0}'+
     '.pgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.pgrid div{background:#0005;border:1px solid #c9972b66;border-radius:10px;padding:8px 4px;text-align:center}.pgrid b{display:block;font-size:19px;color:#ffd770}.pgrid small{font-size:11px;color:#e8d6a8}'+
-    '.phc{display:flex;gap:6px}.phc>div{flex:1;min-width:0;background:#0005;border:1px solid #c9972b66;border-radius:10px;overflow:hidden;text-align:center;padding-bottom:6px}.phc .im{height:96px;overflow:hidden}.phc .im img{width:100%!important;height:100%!important;object-fit:cover;object-position:top}.phc b{display:block;font-size:13px;color:#fff3cf;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.phc small{font-size:11px;color:#e8d6a8}';
+    '.phc{display:flex;gap:6px}.phc>div{flex:1;min-width:0;background:#0005;border:1px solid #c9972b66;border-radius:10px;overflow:hidden;text-align:center;padding-bottom:6px}.phc .im{aspect-ratio:1/1;overflow:hidden}.phc .im img{width:100%!important;height:100%!important;object-fit:cover;object-position:top}.phc b{display:block;font-size:13px;color:#fff3cf;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.phc small{font-size:11px;color:#e8d6a8}';
   document.head.appendChild(st);
   let TAB=0; window.pfTab=function(i){ TAB=i; document.querySelectorAll('.ptab span').forEach((e,k)=>e.classList.toggle('on',k===i)); document.querySelectorAll('.ppane').forEach((e,k)=>e.style.display=k===i?'block':'none'); };
   const pc=(w,b)=>b?Math.round(100*w/b)+'%':'—';
   const hn=id=>{ try{ return (HEROES.find(h=>h.id===id)||{}).n||id; }catch(e){ return id; } };
   const himg=(id,px)=>{ try{ return hdImg(id,0,'',px); }catch(e){ return ''; } };
+  /* баннерын хөрөг: сонгосон хүрээтэй (HUD-тэй ижил тооцоо) */
+  function avFr(src){ try{ const L=S.pl||1, ft=L<5?0:L<10?1:L<20?2:L<30?3:4, pf=(typeof pfxHud==='function')?pfxHud():null, nh=(typeof HUDN!=='undefined'&&HUDN);
+      const fh=pf?pf.geo:nh?HUDF:PFH[ft], fs=pf?pf.src:nh?HUDN.ring:PFR[ft], A=64, W=A/(2*fh[2])*1.04, x=fh[0]*W, y=fh[1]*W;
+      const bw=Math.max(A,W), bh=Math.max(A,W*(fh[3]||1)), ox=(bw-W)/2, oy=Math.max(0,(bh-W*(fh[3]||1))/2);
+      return '<div class="avw" style="width:'+Math.round(Math.min(bw,96))+'px;height:'+Math.round(Math.min(bh,96))+'px"><div style="position:absolute;left:50%;top:50%;width:'+W+'px;height:'+(W*(fh[3]||1))+'px;transform:translate(-50%,-50%) scale('+Math.min(1,96/Math.max(W,W*(fh[3]||1)))+')">'+
+        '<div class="av2" style="left:'+(x-A/2)+'px;top:'+(y-A/2)+'px;width:'+A+'px;height:'+A+'px"><img src="'+src+'"></div><img class="avfr" src="'+fs+'" style="width:'+W+'px"></div></div>'; }
+    catch(e){ return '<div class="av"><img src="'+src+'"></div>'; } }
   const _p=profHTML;
   profHTML=function(){ const old=_p.apply(this,arguments); try{
       const p=P(), e=RK.my(), r=RK.of(e), src=S.prof.img||((SPRDATA[S.prof.sp]||SPRDATA.npc1)[0]);
@@ -26473,7 +26481,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
       const bgId=tops[0]||strong[0];
       const pid=(typeof myPid==='function')?myPid():0, cln=(S.clan!=null&&S.clan>=0&&typeof CLN!=='undefined'&&CLN[S.clan])?CLN[S.clan].n:'';
       let h='<div class="pml"><div class="bg">'+(bgId?himg(bgId,400):'')+'</div><div class="sh"></div><div class="in">'+
-        '<div class="av"><img src="'+src+'"></div><div style="min-width:0"><div class="nm">'+String(S.prof.name||'Хаан').replace(/</g,'')+'</div>'+
+        avFr(src)+'<div style="min-width:0"><div class="nm">'+String(S.prof.name||'Хаан').replace(/</g,'')+'</div>'+
         '<div class="sb">'+(pid?'ID #'+pid+' · ':'')+'Түвшин '+(S.pl||1)+'</div><div class="sb">⚔ '+f(totalPower())+(cln?' · 🏰 '+cln:'')+'</div></div>'+
         '<div class="rk">'+RK.badge(e,54)+'<div><b style="color:'+r.t.c+'">'+r.lab+'</b><br>'+e+' Эло</div></div></div></div>';
       h+='<div class="ptab">'+['Ерөнхий','Баатрууд','Улирал','Хөрөг'].map((t,i)=>'<span class="'+(i===TAB?'on':'')+'" onclick="pfTab('+i+')">'+t+'</span>').join('')+'</div>';
