@@ -672,6 +672,8 @@ function cpInit(){ if(!S.camp) S.camp={done:{},join:{}}; }
 function joinedN(){ return S.camp?Object.keys(S.camp.join).length:0; }
 function stepP0(ci,s){ const idx=ci*4+s; return ci<8?Math.round(120*Math.pow(1.11,idx)):Math.round(3386*Math.pow(1.09,(ci-8)*4+s)); }
 const CPOFF=ci=>{ let o=0; for(let k=13;k<ci;k++) o+=CSN(k); return o; };
+/* Шагналын суурь: 1-13 бүлэг = дайсны хүч; 14+ бүлэг 13-р бүлгийн сүүлчийн алхмаас жигд (×1.0229/алхам) үргэлжилнэ — бүлэг хооронд үсрэлтгүй */
+function campRwP(ci,s){ if(ci<13) return stepP(ci,s); const n=CSN(ci), b=stepP0(12,3)*Math.pow(1.0229,CPOFF(ci)+s+1); return Math.round(s===n-1?b*1.5:b); }
 function stepP(ci,s){
   const n=CSN(ci);
   if(ci<13) return s<4?stepP0(ci,s):Math.round(stepP0(ci,3)*1.5);          /* 5-р тулаан = босс (×1.5) */
@@ -687,7 +689,7 @@ function campStart(ci,s){
   if(!stOpen(ci,s)){ say('Эхлээд өмнөх алхмыг дуусга'); return; }
   if(!Object.keys(S.heroes).length){ say('Эхлээд баатар дууд'); return; }
   const t=CAMP[ci], p=stepP(ci,s); closeM();
-  startBattle(0,{n:t.n+': '+(s===CSN(ci)-1?'БОСС · '+t.who:stName(ci,s)),fc:t.fc,p:p,g:Math.round(p*0.45),m:Math.round(p*0.12),bi:Math.min(6,Math.floor((ci*4+Math.min(s,3))/4)),cb:()=>campWin(ci,s),back:'cmap:'+ci});
+  startBattle(0,{n:t.n+': '+(s===CSN(ci)-1?'БОСС · '+t.who:stName(ci,s)),fc:t.fc,p:p,g:Math.round(campRwP(ci,s)*0.45),m:Math.round(campRwP(ci,s)*0.12),bi:Math.min(6,Math.floor((ci*4+Math.min(s,3))/4)),cb:()=>campWin(ci,s),back:'cmap:'+ci});
 }
 function campWin(ci,s){
   cpInit(); if(S.camp.done[ci+':'+s]) return; S.camp.done[ci+':'+s]=1; addXP(15+s*5);
@@ -742,7 +744,7 @@ function cmapHTML(ci){
    '<div class="mapw" style="aspect-ratio:3/4"><img src="'+m.url+'" class="mapi" style="inset:0;width:100%;height:100%">'+nb+'</div>';
   h+='<div class="card">';
   for(let s=0;s<CSN(ci);s++){ const p=stepP(ci,s), P=totalPower(), done=!!S.camp.done[ci+':'+s], open=stOpen(ci,s), ratio=P/p, lv=ratio>=1.3?'Амархан':ratio>=0.9?'Тэнцүү':ratio>=0.6?'Хэцүү':'Маш хэцүү';
-    h+='<div class="row" style="margin-bottom:6px"><div><b>'+(s+1)+'. '+(s===CSN(ci)-1?'👑 БОСС · '+t.who:stName(ci,s))+(done?' ✓':'')+'</b><div class="sm">Дайсны хүч '+f(p)+' · '+lv+(ratio<0.9?' <b style="color:#ff8a7a">⚠ Хүч дутуу</b>':'')+' · +'+f(Math.round(p*0.45))+' 🪙</div></div><button class="btn red" '+(open?'':'disabled')+' onclick="campStart('+ci+','+s+')">'+(done?'Дахин':open?'Дайрах':'🔒')+'</button></div>'; }
+    h+='<div class="row" style="margin-bottom:6px"><div><b>'+(s+1)+'. '+(s===CSN(ci)-1?'👑 БОСС · '+t.who:stName(ci,s))+(done?' ✓':'')+'</b><div class="sm">Дайсны хүч '+f(p)+' · '+lv+(ratio<0.9?' <b style="color:#ff8a7a">⚠ Хүч дутуу</b>':'')+' · +'+f(Math.round(campRwP(ci,s)*0.45))+' 🪙</div></div><button class="btn red" '+(open?'':'disabled')+' onclick="campStart('+ci+','+s+')">'+(done?'Дахин':open?'Дайрах':'🔒')+'</button></div>'; }
   { const _nx=Array.from({length:CSN(ci)},(_,q)=>q).find(s=>!S.camp.done[ci+':'+s]&&stOpen(ci,s)); if(_nx!=null){ const _w=weakBox(totalPower(),stepP(ci,_nx)*0.9); if(_w) h+=_w; } }
   h+='<div class="sm">Тэргүүнийг ялбал аймаг нэгдэнэ: +'+f(1000*(ci+1))+' 🪙, +'+(3+ci)+' Алт'+(t.hero?', баатар '+((HEROES.find(x=>x.id===t.hero)||{}).n||''):'')+'.</div></div>';
   if(!op) h+='<div class="card sm">Энэ мап одоохондоо хаалттай. Өмнөх аймгийг нэгтгэ.</div>';
@@ -3292,7 +3294,7 @@ function campStart(ci,s,skip){
   if(!skip){ scard(ci,s,()=>campStart(ci,s,1)); return; }
   if(!stmSpend()) return;
   const t=CAMP[ci], p=stepP(ci,s); closeM();
-  startBattle(0,{n:t.n+': '+(s===CSN(ci)-1?'БОСС · '+t.who:stName(ci,s)),fc:t.fc,p:p,g:Math.round(p*0.45),m:Math.round(p*0.12),bi:Math.min(6,Math.floor((ci*4+Math.min(s,3))/4)),req:t.req,hb:cpHb(ci),rep:!!(S.camp&&S.camp.done&&S.camp.done[ci+':'+s]),cb:()=>campWin(ci,s),back:'cmap:'+ci,map:ci===5?5:BIOMAP[t.bio]});
+  startBattle(0,{n:t.n+': '+(s===CSN(ci)-1?'БОСС · '+t.who:stName(ci,s)),fc:t.fc,p:p,g:Math.round(campRwP(ci,s)*0.45),m:Math.round(campRwP(ci,s)*0.12),bi:Math.min(6,Math.floor((ci*4+Math.min(s,3))/4)),req:t.req,hb:cpHb(ci),rep:!!(S.camp&&S.camp.done&&S.camp.done[ci+':'+s]),cb:()=>campWin(ci,s),back:'cmap:'+ci,map:ci===5?5:BIOMAP[t.bio]});
 }
 function btLayout(U,W,H,e){
   const cols=s=>s?{heavy:0.62,foot:0.62,cav:0.73,archer:0.85}:{heavy:0.38,foot:0.38,cav:0.27,archer:0.15};
@@ -11162,7 +11164,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='e15e92295c';
+var UPDB='ba0ff401c9';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -14719,7 +14721,7 @@ rkGiftOf=function(l){ return {alt:[0,0,50,60,70,80,90,100,200,300,400][l]||0, go
   function finish(win){
     if(G.done) return; G.done=true; G.act=null; upd();
     const g=G, ci=g.ci, s=g.s, p=g.p; let G1=0, M1=0;
-    if(win){ try{ G1=Math.round(Math.round(p*.45)*(g.rep?.2:1)*evBonus().g); M1=Math.round(Math.round(p*.12)*(g.rep?.2:1)); S.res.gold+=G1; S.res.meat+=M1; }catch(e){}
+    if(win){ try{ const rp_=(typeof campRwP==='function')?campRwP(ci,s):p; G1=Math.round(Math.round(rp_*.45)*(g.rep?.2:1)*evBonus().g); M1=Math.round(Math.round(rp_*.12)*(g.rep?.2:1)); S.res.gold+=G1; S.res.meat+=M1; }catch(e){}
       try{ qh('win',1); passAdd(10); }catch(e){} sfxs('win'); }
     else sfxs('lose');
     const o=document.createElement('div'); o.className='nvrs';
