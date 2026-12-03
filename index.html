@@ -11165,7 +11165,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='23755824d0';
+var UPDB='b55c72123f';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -26631,22 +26631,33 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
 <script id="stoneart">
 /* Чулуу: уурхайн хажууд олборлох уул (3 төлөв), ажилчид (4 кадр), агуулахын овоолго */
 (function(){
-  const L=[['st_d1',360,311],['st_d2',360,277],['st_d3',360,223],['st_p1',200,177],['st_p2',200,162],['st_p3',200,173],['st_w1',218,234],['st_w2',218,234],['st_w3',218,234],['st_w4',218,234]];
-  L.forEach(([id,w,h])=>{ try{ const im=new Image(); im.src='hf/sq/'+id+'.webp?v=1'; SPR[id]={img:im,iw:w,ih:h}; SPRDATA[id]=[im.src,w,h]; }catch(e){} });
+  const IMS=[['st_d1',360,311],['st_d2',360,277],['st_d3',360,223],['st_p1',200,177],['st_p2',200,162],['st_p3',200,173],['st_w1',218,234],['st_w2',218,234],['st_w3',218,234],['st_w4',218,234]];
+  IMS.forEach(([id,w,h])=>{ try{ const im=new Image(); im.src='hf/sq/'+id+'.webp?v=1'; SPR[id]={img:im,iw:w,ih:h}; SPRDATA[id]=[im.src,w,h]; }catch(e){} });
   const CYC=20*60e3;
   window.stDep=function(){ const q=Date.now()%CYC/CYC; return q<0.45?1:q<0.85?2:3; };
-  function geo(){ const r=brect('quarry'); if(!r) return null; const dw=r.w*0.62, dh=dw*SPR.st_d1.ih/SPR.st_d1.iw, base=r.y+r.sh*0.96;
-    return {r, dw, dx:r.x-dw*0.72, base}; }
+  /* уул+ажилчдын эзлэх талбай: барилгууд давхцахгүй */
+  const zoneAt=(x,y,w,sh,side)=>{ const e=w*0.62; return side>0?{x:x+w,y:y,w:e,h:sh+w*0.16}:{x:x-e,y:y,w:e,h:sh+w*0.16}; };
+  const hitOther=(z,skip)=>{ if(z.x<2||z.x+z.w>WW-2||z.y<48||z.y+z.h>WH-8) return true;
+    for(const j of BKEYS){ if(j===skip||j==='quarry'||!S.pos[j]) continue; const b=brect(j); if(b&&ovl(z,b,4)) return true; }
+    for(const q of L.ponds) if(ovl(z,q,0)) return true; for(const q of L.peaks) if(ovl(z,q,0)) return true; return false; };
+  window.qSide=function(){ const r=brect('quarry'); if(!r) return -1; if(!hitOther(zoneAt(r.x,r.y,r.w,r.sh,-1))) return -1; if(!hitOther(zoneAt(r.x,r.y,r.w,r.sh,1))) return 1; return -1; };
+  window.qZone=function(){ const r=brect('quarry'); return r?zoneAt(r.x,r.y,r.w,r.sh,qSide()):null; };
+  const _fs=freeSpot; freeSpot=function(k,x,y){ if(!_fs.apply(this,arguments)) return false; try{
+    if(k==='quarry'){ const d=bdims('quarry',(placing&&placing.move&&placing.k==='quarry')?undefined:1); return !hitOther(zoneAt(x,y,d.w,d.h,-1))||!hitOther(zoneAt(x,y,d.w,d.h,1)); }
+    if(S.pos.quarry&&(S.bld.quarry||0)>0){ const d=bdims(k,(placing&&placing.move&&placing.k===k)?undefined:1), rc={x,y,w:d.w,h:d.h+(BUILD[k].extra||0)}, z=qZone(); if(z&&ovl(rc,z,4)) return false; }
+  }catch(e){} return true; };
+  function geo(){ const r=brect('quarry'); if(!r) return null; const dw=r.w*0.62, base=r.y+r.sh*0.96, sd=qSide();
+    return {r, dw, sd, dx:sd>0?r.x+r.w-dw*0.28:r.x-dw*0.72, base}; }
   const _fl=fenceList; fenceList=function(list,vis){ _fl.apply(this,arguments); try{
     const L0=(S.bld&&S.bld.quarry)||0; if(!L0||!S.pos.quarry||(S.sites&&S.sites.quarry)||(placing&&placing.move&&placing.k==='quarry')) return;
     const g=geo(); if(!g) return; const t=performance.now()/1000, r=g.r;
     const dk='st_d'+stDep(), ds=SPR[dk], dh=g.dw*ds.ih/ds.iw;
     if(vis(g.dx,g.base-dh,g.dw,dh)) list.push({y:g.base-2,f:()=>{ try{ shadow(g.dx+g.dw/2,g.base-1,g.dw*0.7); }catch(e){} spr(dk,g.dx,g.base-dh,g.dw); }});
     const n=L0>=15?3:L0>=8?2:1, ww=r.w*0.30, wh=ww*234/218;
-    const P=[[g.dx+g.dw*0.05,g.base+wh*0.30,0],[r.x-ww*0.35,r.y+r.sh+wh*0.18,1],[g.dx-ww*0.55,g.base-wh*0.05,1]];
+    const P=g.sd>0?[[g.dx+g.dw*0.95-ww,g.base+wh*0.30,1],[r.x+r.w-ww*0.65,r.y+r.sh+wh*0.18,0],[g.dx+g.dw-ww*0.45,g.base-wh*0.05,0]]:[[g.dx+g.dw*0.05,g.base+wh*0.30,0],[r.x-ww*0.35,r.y+r.sh+wh*0.18,1],[g.dx-ww*0.55,g.base-wh*0.05,1]];
     for(let i=0;i<n;i++){ const [x,yb,fl]=P[i], fr=1+Math.floor(t*6+i*1.7)%4, y=yb-wh;
       if(vis(x,y,ww,wh)) list.push({y:yb,f:()=>spr('st_w'+fr,x,y,ww,!!fl)}); }
-    const st=S.res.stone||0; if(st>=50){ const pk=st>=5000?'st_p3':st>=1000?'st_p2':'st_p1', pw=r.w*(st>=5000?0.30:0.24), ps=SPR[pk], ph=pw*ps.ih/ps.iw, px=r.x+r.w*0.70, pb=r.y+r.sh+ph*0.25;
+    const st=S.res.stone||0; if(st>=50){ const pk=st>=5000?'st_p3':st>=1000?'st_p2':'st_p1', pw=r.w*(st>=5000?0.30:0.24), ps=SPR[pk], ph=pw*ps.ih/ps.iw, px=g.sd>0?r.x+r.w*0.05:r.x+r.w*0.70, pb=r.y+r.sh+ph*0.25;
       if(vis(px,pb-ph,pw,ph)) list.push({y:pb,f:()=>spr(pk,px,pb-ph,pw)}); }
   }catch(e){} };
 })();
