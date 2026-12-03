@@ -8155,7 +8155,7 @@ const JAMBAN="data:image/webp;base64,UklGRnycAQBXRUJQVlA4IHCcAQCwtASdASroA8MBPlU
 
 /* 181: Жамуха — 45 өдрийн онцгой баатар (цэс, хэлтэрхий, худалдан авалт, «Анд андгай» чадвар) */
 const JAM={id:'jamukha',start:Date.UTC(2026,9,28,16,0,0),days:45,need:120,price:2000,dsh:15,min:200,login:1,win:2,week:5,box:200,boxN:10,boxMax:3};
-JAM.end=Date.UTC(2026,11,3,16,0,0); JAM.days=Math.round((JAM.end-JAM.start)/864e5); /* 2026-12-04 00:00 УБ-д дуусна */ JAM.spPrice=200; JAM.spMax=Infinity;
+JAM.end=Date.UTC(2026,11,5,16,0,0); JAM.days=Math.round((JAM.end-JAM.start)/864e5); /* 2 өдөр сунгав: 2026-12-06 00:00 УБ-д дуусна */ JAM.spPrice=200; JAM.spMax=Infinity;
 HEROES.push({id:'jamukha',n:'Жамуха',s:4,lim:1});
 HSK.jamukha=['anda','Анд андгай','Чингис хаан багт байвал хоёулаа +40% цохилт (8с), 12% эдгээнэ, бусад +10%. Ганцаараа бол бүх цэрэгт +20% (8с)',14,1];
 SKI.anda=['🤝','Анд андгай']; try{ SKIC.anda='🤝'; }catch(e){}
@@ -11162,7 +11162,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='23b17bfc0b';
+var UPDB='dc8cfbf27e';
 (function(){
   const K='updTry';
   const _go=updGo;
