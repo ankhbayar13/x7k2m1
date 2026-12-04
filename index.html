@@ -11121,17 +11121,18 @@ function rzBtns(){ const R=RT, bx=$('rbt'); if(!bx||!R) return;
 cn=function(n){ n=Math.floor(n||0); if(n>=999950000) return (n/1e9).toFixed(1)+'B'; if(n>=999950) return (n/1e6).toFixed(1)+'M'; if(n>=1e3) return (n/1e3).toFixed(n>=99950?0:1)+'K'; return n.toLocaleString('en-US'); };
 (function(){
   const st=document.createElement('style'); st.id='cssResFit';
-  st.textContent='#res{--k:1}#res .rc{flex:0 1 auto!important;min-width:0!important;gap:calc(2px*var(--k))!important}'
+  st.textContent='#res{--k:1}#res .rc{flex:0 0 auto!important;min-width:0!important;margin-right:calc(1px*var(--k))!important;gap:calc(2px*var(--k))!important}'
     +'#res .ri{width:calc(18px*var(--k))!important;height:calc(18px*var(--k))!important;flex:0 0 auto!important}#res .ri img{width:100%!important;height:100%!important}'
     +'#res .ri .em,#res .ri .coin{font-size:calc(14px*var(--k))!important}'
-    +'#res .rv{min-width:0}#res .rv span{font-size:calc(10.5px*var(--k))!important;white-space:nowrap}#res .rv small{font-size:calc(7.5px*var(--k))!important;white-space:nowrap}';
+    +'#res .rv{min-width:0;white-space:nowrap}#res .rv span{font-size:calc(10.5px*var(--k))!important;white-space:nowrap}#res .rv small{font-size:calc(7.5px*var(--k))!important;white-space:nowrap}';
   document.head.appendChild(st);
   let sig='', w0=0;
   function fit(){ const bar=document.getElementById('res'); if(!bar) return; const cs=getComputedStyle(bar), avail=bar.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight); if(avail<=0) return;
     const cells=[...bar.querySelectorAll('.rc')]; if(!cells.length) return;
-    const s=cells.map(c=>c.textContent).join('|')+'|'+Math.round(avail); if(s===sig) return; sig=s;
+    bar.querySelectorAll('.rc,.rc *').forEach(e=>{ if(!e.classList.contains('nofit')) e.classList.add('nofit'); ['font-size','letter-spacing','white-space','overflow-wrap'].forEach(p=>{ if(e.style.getPropertyValue(p)) e.style.removeProperty(p); }); });
+    const s=cells.map(c=>{ const v=c.querySelector('.rv span'); return v?v.textContent:''; }).join('|')+'|'+Math.round(avail); if(s===sig) return; sig=s;
     let k=1; bar.style.setProperty('--k','1');
-    for(let i=0;i<4;i++){ const tot=cells.reduce((a,c)=>a+c.getBoundingClientRect().width,0)+(cells.length-1)*2; if(tot<=avail+0.5) break; k=Math.max(0.62,k*avail/tot*0.98); bar.style.setProperty('--k',k.toFixed(3)); } }
+    for(let i=0;i<4;i++){ const tot=cells.reduce((a,c)=>a+Math.max(c.getBoundingClientRect().width,c.scrollWidth),0)+cells.length*(1+1*k); if(tot<=avail+0.5) break; k=Math.max(0.62,k*avail/tot*0.98); bar.style.setProperty('--k',k.toFixed(3)); } }
   const _u=updateHUD; updateHUD=function(){ const r=_u.apply(this,arguments); try{ fit(); }catch(e){} return r; };
   window.addEventListener('resize',()=>{ sig=''; try{ fit(); }catch(e){} });
   window.resFit=fit;
@@ -11165,7 +11166,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='7dcb6c3f8e';
+var UPDB='2fe897de26';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -12390,7 +12391,7 @@ bcard=function(k){
   function save(e){ e._tfO={}; PR.forEach(p=>{ e._tfO[p]=[e.style.getPropertyValue(p),e.style.getPropertyPriority(p)]; }); }
   function restore(e){ if(!e._tfO) return; PR.forEach(p=>{ const o=e._tfO[p]; if(o[0]) e.style.setProperty(p,o[0],o[1]); else e.style.removeProperty(p); }); e._tfOn=0; }
   function fit(e){
-    if(SKIP[e.tagName]||e.classList.contains('nofit')||!hasOwn(e)) return;
+    if(SKIP[e.tagName]||e.classList.contains('nofit')||!hasOwn(e)||(e.closest&&e.closest('#res'))) return;
     const txt=e.textContent;
     if(e._tfT!==undefined&&e._tfT!==txt&&e._tfOn) restore(e);        // текст солигдсон бол анхны хэмжээнээс дахин эхэлнэ
     if(e._tfO===undefined) save(e);
