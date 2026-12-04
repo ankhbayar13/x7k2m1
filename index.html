@@ -11166,7 +11166,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='8f7db202c3';
+var UPDB='ea0d976755';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27015,6 +27015,37 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   const _sv=socView; socView=function(){ let h=_sv.apply(this,arguments); try{ const r=CL.sv, me=r&&r.id===CL.uid, cs=me?{bn:on('bn'),bg:on('bg')}:((r&&r.v&&r.v.cs)||{});
       if(cs.bn){ const i=h.indexOf('<div class="card"'); if(i>=0) h=h.slice(0,i)+'<div class="card" style="background:linear-gradient(#0007,#000c),url('+COS.bn.img+') center/cover;'+h.slice(i+'<div class="card"'.length).replace(/^ style="/,''); }
       if(cs.bg) h='<div class="cosbg" style="padding:6px 4px;border-radius:12px;background:linear-gradient(#0000,#0004),url('+COS.bg.img+') center top/cover">'+h+'</div>'; }catch(e){} return h; };
+})();
+</script>
+<script id="khspark">
+/* Их Хааны хүрээ (s1k): алтан гэрэл импульс + гүйх гялбаа + гялсхийх одод — хүрээ харагдах бүх газар */
+(function(){
+  const st=document.createElement('style'); st.textContent=
+   'img[src*="pfc_s1k"],img[src*="pfc_kh."]{animation:khglow 2.4s ease-in-out infinite}@keyframes khglow{0%,100%{filter:drop-shadow(0 0 2px #ffcf4a88) brightness(1)}50%{filter:drop-shadow(0 0 7px #ffd75acc) brightness(1.13)}}'+
+   '.khsp{position:absolute;pointer-events:none;z-index:5;width:14px;height:14px;margin:-7px 0 0 -7px;background:radial-gradient(circle,#fff 0 14%,#fff6c0 26%,#ffd24a99 46%,transparent 72%);animation:khs .9s ease-out forwards}'+
+   '.khsp:before,.khsp:after{content:"";position:absolute;left:50%;top:50%;width:2px;height:150%;margin:-75% 0 0 -1px;background:linear-gradient(transparent,#fff,transparent)}.khsp:after{transform:rotate(90deg)}'+
+   '@keyframes khs{0%{transform:scale(0) rotate(0);opacity:0}30%{transform:scale(1.15) rotate(30deg);opacity:1}100%{transform:scale(0) rotate(80deg);opacity:0}}'+
+   '.khsh{position:absolute;pointer-events:none;z-index:4;overflow:hidden;border-radius:50%}.khsh i{position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(90deg,transparent,#fff7c866,transparent);transform:rotate(25deg);animation:khr 3.2s ease-in-out infinite}@keyframes khr{0%,55%{left:-60%}100%{left:130%}}';
+  document.head.appendChild(st);
+  function tick(){ try{ const L=[...document.querySelectorAll('img[src*="pfc_s1k"],img[src*="pfc_kh."]')].filter(i=>i.offsetParent&&i.offsetWidth>12).slice(0,8);
+    L.forEach(im=>{ const p=im.parentElement; if(!p) return; if(getComputedStyle(p).position==='static') p.style.position='relative';
+      const x=im.offsetLeft, y=im.offsetTop, w=im.offsetWidth, h=im.offsetHeight;
+      if(!p.querySelector(':scope>.khsh')){ const s=document.createElement('div'); s.className='khsh'; s.innerHTML='<i></i>'; p.appendChild(s); }
+      const sh=p.querySelector(':scope>.khsh'); sh.style.cssText='left:'+(x+w*0.06)+'px;top:'+(y+h*0.06)+'px;width:'+(w*0.88)+'px;height:'+(w*0.88)+'px';
+      if(Math.random()<0.75){ const a=Math.random()*Math.PI*2, r=w*(0.36+Math.random()*0.1), sp=document.createElement('div'); sp.className='khsp';
+        const sz=Math.max(10,Math.min(24,w*0.16)); sp.style.cssText='left:'+(x+w/2+Math.cos(a)*r)+'px;top:'+(y+w*0.5+Math.sin(a)*r)+'px;width:'+sz+'px;height:'+sz+'px;margin:'+(-sz/2)+'px 0 0 '+(-sz/2)+'px';
+        p.appendChild(sp); setTimeout(()=>sp.remove(),950); } }); }catch(e){} }
+  /* VIP (Хааны шагнал) тоглогчийн нэр: алтан-цэнхэр гялбаа + цэнхэр одод */
+  const st2=document.createElement('style'); st2.textContent='.vipn{position:relative;overflow:visible!important}.vipn .vt{background:linear-gradient(100deg,#ffe58a 0%,#fff 18%,#8fd0ff 34%,#ffe58a 52%,#ffffff 66%,#6fb8ff 82%,#ffe58a 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:vipt 3.5s linear infinite;filter:drop-shadow(0 0 3px #4aa8ffaa) drop-shadow(0 1px 1px #000);font-weight:900;text-shadow:none!important}.vipn{text-shadow:none!important}@keyframes vipt{to{background-position:-250% 0}}'+
+   '.vipn{box-shadow:0 0 8px #3d9bff99,inset 0 0 6px #3d9bff55!important}.khsp.b{background:radial-gradient(circle,#fff 0 14%,#cfeaff 26%,#4aa8ff99 46%,transparent 72%)}.khsp.b:before,.khsp.b:after{background:linear-gradient(transparent,#e6f4ff,transparent)}';
+  document.head.appendChild(st2);
+  const vip=()=>{ try{ return !!(S.pass&&S.pass.vip); }catch(e){ return false; } };
+  function vtick(){ try{ const on=vip(); ['pname'].concat([...document.querySelectorAll('.pml .nm')].map((e,i)=>{ e.id=e.id||('vipnm'+i); return e.id; })).forEach(id=>{ const e=document.getElementById(id); if(!e) return;
+      if(!on){ if(e.classList.contains('vipn')){ e.classList.remove('vipn'); const t=e.querySelector('.vt'); if(t) e.textContent=t.textContent; } return; }
+      e.classList.add('vipn'); const t=e.querySelector('.vt'); if(!t||t.textContent!==e.textContent){ const tx=e.textContent; e.innerHTML='<span class="vt"></span>'; e.firstChild.textContent=tx; }
+      if(!e.offsetParent||Math.random()<0.35) return; const w=e.offsetWidth, h=e.offsetHeight, sp=document.createElement('div'); sp.className='khsp b'; const sz=Math.max(8,Math.min(14,h*0.7));
+      sp.style.cssText='left:'+(w*(0.08+Math.random()*0.84))+'px;top:'+(h*(Math.random()<0.5?0.1:0.9))+'px;width:'+sz+'px;height:'+sz+'px;margin:'+(-sz/2)+'px 0 0 '+(-sz/2)+'px'; e.appendChild(sp); setTimeout(()=>sp.remove(),950); }); }catch(e){} }
+  setInterval(()=>{ if(!document.hidden) vtick(); },380);
 })();
 </script>
 </body>
