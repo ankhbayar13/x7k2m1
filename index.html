@@ -11166,7 +11166,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='7d45792991';
+var UPDB='252e9e6de3';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27039,7 +27039,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   const st2=document.createElement('style'); st2.textContent='.vipn{position:relative;overflow:visible!important}.vipn{background:linear-gradient(100deg,#ffe58a 0%,#fff 18%,#8fd0ff 34%,#ffe58a 52%,#ffffff 66%,#6fb8ff 82%,#ffe58a 100%)!important;background-size:250% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;animation:vipt 3.5s linear infinite;filter:drop-shadow(0 0 3px #4aa8ffaa) drop-shadow(0 1px 1px #000);font-weight:900;text-shadow:none!important}.vipn{text-shadow:none!important}@keyframes vipt{to{background-position:-250% 0}}@keyframes vipg{0%,100%{filter:drop-shadow(0 0 2px #4aa8ff88)}50%{filter:drop-shadow(0 0 7px #6fc0ffdd) brightness(1.15)}}'+
    '#pname.vipn{transform:translateY(7px);background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#fff4c8!important;text-shadow:0 0 5px #4aa8ff,0 0 2px #2a6fd6,0 1px 1px #000!important;animation:vipg 2.2s ease-in-out infinite!important;border-image:none!important;border-color:transparent!important;box-shadow:none!important;isolation:isolate;z-index:1;font-size:10px!important;letter-spacing:-.2px}#pname.vipn:before{content:\"\";position:absolute;z-index:-1;pointer-events:none;left:var(--vx,0);top:var(--vy,0);width:var(--vw,0);height:var(--vh,0);background:url(hf/vip_plate.webp?v=1) 0 0/100% 100% no-repeat}.pml .nm.vipn{filter:drop-shadow(0 0 6px #3d9bffaa)}.khsp.b{background:radial-gradient(circle,#fff 0 14%,#cfeaff 26%,#4aa8ff99 46%,transparent 72%)}.khsp.b:before,.khsp.b:after{background:linear-gradient(transparent,#e6f4ff,transparent)}';
   document.head.appendChild(st2);
-  const vip=()=>{ try{ return !!(S.pass&&S.pass.vip); }catch(e){ return false; } };
+  const vip=()=>{ try{ return window.vipLux?vipLux():!!(S.pass&&S.pass.vip); }catch(e){ return false; } };
   function vtick(){ try{ const on=vip(); [document.getElementById('pname')].concat([...document.querySelectorAll('.pml .nm')]).forEach(e=>{ if(!e) return;
       if(!on){ e.classList.remove('vipn'); return; }
       e.classList.add('vipn');
@@ -27048,6 +27048,22 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
       if(!e.offsetParent||Math.random()<0.35) return; const w=e.offsetWidth, h=e.offsetHeight, sp=document.createElement('div'); sp.className='khsp b'; const sz=Math.max(8,Math.min(14,h*0.7));
       sp.style.cssText='left:'+(w*(0.08+Math.random()*0.84))+'px;top:'+(h*(Math.random()<0.5?0.1:0.9))+'px;width:'+sz+'px;height:'+sz+'px;margin:'+(-sz/2)+'px 0 0 '+(-sz/2)+'px'; e.appendChild(sp); setTimeout(()=>sp.remove(),950); }); }catch(e){} }
   setInterval(()=>{ if(!document.hidden) vtick(); },380);
+})();
+</script>
+<script id="vip20">
+/* Хааны шагнал: шатны шагнал улирлаар (хэвээр). VIP тансаг (Хааны хүрээ, VIP нэрийн хавтан) — худалдаж авснаас 20 хоног, дахин авбал нэмэгдэнэ. */
+(function(){
+  const D20=20*864e5, now=()=>{ try{ return srvNow(); }catch(e){ return Date.now(); } };
+  window.vipLux=function(){ return (S.vipLux||0)>now(); };
+  window.vipLuxLeft=function(){ return Math.max(0,(S.vipLux||0)-now()); };
+  const _g=grantPack; grantPack=function(id){ const r=_g.apply(this,arguments); try{ if(id==='passvip'){ S.vipLux=Math.max(now(),S.vipLux||0)+D20; S.chf=S.chf||{}; const x=S.chf.kh||(S.chf.kh={n:0,u:0,p:0}); if(!x.p) x.u=Math.max(x.u||0,S.vipLux); if(!S.pfx) S.pfx='kh'; try{ save(); }catch(e){} try{ clPushL(true); }catch(e){} } }catch(e){} return r; };
+  /* хуучин VIP-үүд: одоогийн улиралд идэвхтэй бол дуусах хугацааг улирлын төгсгөлөөр тооцно (нэг удаа) */
+  setTimeout(()=>{ try{ if(S.pass&&S.pass.vip&&!S.vipLux){ let e=0; try{ e=passSeason().end; }catch(x){} S.vipLux=Math.max(e,now()+864e5); save(); } }catch(e){} },5000);
+  /* Хааны хүрээ: 1-р шатны шагналаар өгөхдөө улирлын төгсгөл биш VIP-ийн хугацаагаар */
+  setInterval(()=>{ try{ const x=S.chf&&S.chf.kh; if(x&&!x.p&&vipLux()&&(x.u||0)<S.vipLux){ x.u=S.vipLux; } }catch(e){} },5000);
+  /* buyReal('passvip'): улирал дуусахад 5 хоногоос бага үлдсэн бол анхааруулга */
+  const _b=buyReal; buyReal=function(id){ try{ if(id==='passvip'&&!window._vipOk){ const l=passSeason().left; if(l<5*864e5){ const d=Math.max(1,Math.ceil(l/864e5)); const a=arguments, t=this;
+          dxAsk('⚠ Хааны шагналын улирал <b>'+d+' хоногийн</b> дараа дуусна.<br><span class="sm">Шатны шагнал тэр хүртэл хүчинтэй. 👑 Хааны хүрээ, VIP нэрийн хавтан худалдаж авснаас хойш <b>20 хоног</b> хүчинтэй.</span>','Худалдаж авах',()=>{ window._vipOk=1; try{ _b.apply(t,a); }finally{ window._vipOk=0; } },'Болих'); return; } } }catch(e){} return _b.apply(this,arguments); };
 })();
 </script>
 </body>
