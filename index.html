@@ -3170,7 +3170,7 @@ function wmTap(px,py){
 function wmSheet(){
   const sh=$('wmsheet'); if(!sh) return; if(!WMS){ sh.style.display='none'; return; } const e=WMS==='city'?{id:'city',t:'city'}:wmEnt(WMS); if(!e){ sh.style.display='none'; return; }
   const pw=totalPower(); let h='';
-  if(e.t==='city'){ h='<h3>🏠 Таны тосгон</h3><div class="sm">Цуваа: '+wmSt().m.length+'/'+wmMax()+' · Хүч '+f(pw)+'</div><button class="btn" onclick="wmShut()">Тосгон руу буцах</button>'; }
+  if(e.t==='city'){ h='<h3>🏠 Таны тосгон</h3><div class="sm">Цуваа: '+wmSt().m.length+'/'+wmMax()+' · Хүч '+f(pw)+'</div><button class="btn" onclick="wmShut()">Тосгон руу буцах</button>'+(function(){ try{ const k=S.tpHome; if(k!=null&&k>=0&&CLN[k]&&k!==S.clan) return '<button class="btn red" style="display:block;width:100%;margin-top:6px" onclick="tpBack()">🏠 Нутагруугаа нүүх · '+CLN[k].n+'</button>'; }catch(e){} return ''; })(); }
   else { const d=wmTrip(e), cd=wmCd(e.id), busy=wmSt().m.some(m=>m.tid===e.id);
     if(e.t==='node'){ const rt=WM_RT[e.rt]; h='<h3>'+ico(rt.ic,26)+' '+rt.n+' · Lv '+e.lv+'</h3><div class="sm">Цуглуулах: ~'+Math.round(rt.g*e.lv*(1+Math.min(2,pw/1500)))+' · Зам '+wmFmt(d)+' (очих) + 0:20 + '+wmFmt(d)+' (буцах)</div><button class="btn" '+(cd||busy?'disabled':'')+' onclick="wmSend(\''+e.id+'\')">'+(cd?'⏳ '+wmFmt(cd):busy?'Цуваа явж байна':'Цуглуулах')+'</button>'; }
     else if(e.t==='chest'){ h='<h3>💎 Нуугдсан эрдэнэс</h3><div class="sm">Алт, Алт болор, заримдаа сахиус. Зам '+wmFmt(d)+' (очих) + 0:10 + '+wmFmt(d)+' (буцах)</div><button class="btn" '+(busy?'disabled':'')+' onclick="wmSend(\''+e.id+'\')">Цуваа илгээх</button>'; }
@@ -11165,7 +11165,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='3fd0e3d293';
+var UPDB='7dcb6c3f8e';
 (function(){
   const K='updTry';
   const _go=updGo;
