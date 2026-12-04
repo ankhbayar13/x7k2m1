@@ -11166,7 +11166,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='37a93edfa1';
+var UPDB='ace56f5bbe';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -26992,6 +26992,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   /* ---- Улирлын чимэглэл ---- */
   const COS={bn:{n:'Сорхон шарын баннер',img:P+'bn_s1.webp'+V,req:'Түмэнтийн ноён'},bg:{n:'Ноосон тэрэгний шөнө (дэвсгэр)',img:P+'bg_s1.webp'+V,req:'Баатар'}};
   const own=k=>!!((S.cos||{})[k])||isAdm();
+  { const st=document.createElement('style'); st.textContent='.cosbg .card{background:rgba(18,9,3,.32)!important;border-image-slice:44!important;box-shadow:none!important}.cosbg .pgrid div,.cosbg .phc>div{background:rgba(0,0,0,.28)!important}.cosbg .ptab span:not(.on),.cosbg .ftab span:not(.on){background:rgba(40,25,12,.7)}'; document.head.appendChild(st); }
   function grantSeason(A){ try{ if(A.es!==S0) return; const er=A.er||1000, pk=Math.max(A.pk||er,er), i=RK.of(pk).i, got=[]; S.cos=S.cos||{};
       const fr=(id)=>{ try{ chfGrant(id,3650); const x=(S.chf||{})[id]; if(x){ x.p=1; } got.push(chfName(id)); }catch(e){} };
       if(i>=3) fr('s1'); if(i>=4&&!S.cos.bn){ S.cos.bn=1; got.push(COS.bn.n); } if(i>=5&&!S.cos.bg){ S.cos.bg=1; got.push(COS.bg.n); } if(i>=6) fr('s1k');
@@ -27007,13 +27008,13 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
       const row=k=>{ const o=own(k), a=on(k); return '<div class="row" style="align-items:center;gap:8px;margin-top:6px"><img src="'+COS[k].img+'" style="width:'+(k==='bn'?'66px':'30px')+';height:44px;object-fit:cover;border-radius:6px;border:1px solid #c9972b;flex:none;'+(o?'':'filter:grayscale(1) brightness(.5)')+'"><span class="sm" style="flex:1">'+COS[k].n+(o?'':'<br>🔒 1-р улиралд '+COS[k].req+'+ цол')+'</span>'+(o?'<button class="btn'+(a?'':' red')+'" style="flex:none;padding:4px 10px" onclick="cosSel(\''+k+'\')">'+(a?'✓ Тавьсан':'Тавих')+'</button>':'')+'</div>'; };
       const card='<div class="card"><b>🎨 Улирлын чимэглэл</b><div class="sm">Хүрээг дээрх зураг дээр дарж сонгоно.</div>'+row('bn')+row('bg')+'</div>';
       const k='Статистик 2026-12-03-аас хойш тоологдож байна</div></div>'; if(h.indexOf(k)>=0) h=h.replace(k,k+card);
-      if(on('bg')) h=h.replace(/^(<h2>[^<]*<\/h2>)/,'$1<div style="margin:0 -4px;padding:6px 4px;border-radius:12px;background:linear-gradient(#0006,#000a),url('+COS.bg.img+') center top/cover">')+'</div>';
+      if(on('bg')) h=h.replace(/^(<h2>[^<]*<\/h2>)/,'$1<div class="cosbg" style="margin:0 -4px;padding:6px 4px;border-radius:12px;background:linear-gradient(#0000,#0004),url('+COS.bg.img+') center top/cover">')+'</div>';
     }catch(e){} return h; };
   /* Бусдад харагдах */
   const _ss=socSnap; socSnap=function(){ const o=_ss.apply(this,arguments); try{ const c={}; if(on('bn')) c.bn=1; if(on('bg')) c.bg=1; if(c.bn||c.bg) o.cs=c; }catch(e){} return o; };
   const _sv=socView; socView=function(){ let h=_sv.apply(this,arguments); try{ const r=CL.sv, me=r&&r.id===CL.uid, cs=me?{bn:on('bn'),bg:on('bg')}:((r&&r.v&&r.v.cs)||{});
       if(cs.bn){ const i=h.indexOf('<div class="card"'); if(i>=0) h=h.slice(0,i)+'<div class="card" style="background:linear-gradient(#0007,#000c),url('+COS.bn.img+') center/cover;'+h.slice(i+'<div class="card"'.length).replace(/^ style="/,''); }
-      if(cs.bg) h='<div style="padding:6px 4px;border-radius:12px;background:linear-gradient(#0006,#000a),url('+COS.bg.img+') center top/cover">'+h+'</div>'; }catch(e){} return h; };
+      if(cs.bg) h='<div class="cosbg" style="padding:6px 4px;border-radius:12px;background:linear-gradient(#0000,#0004),url('+COS.bg.img+') center top/cover">'+h+'</div>'; }catch(e){} return h; };
 })();
 </script>
 </body>
