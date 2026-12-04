@@ -11166,7 +11166,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='5c35b9d1e5';
+var UPDB='e90baefde1';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -18244,7 +18244,7 @@ body:has(#alv) #ckov{z-index:88!important}
   })();
 
   /* Өнөөдрийн баатар: байгаа баатруудаас өдөр бүр ээлжлэн */
-  function feat(){ const ids=HEROES.map(h=>h.id).filter(id=>S.heroes&&S.heroes[id]); if(!ids.length) return null; const n=Math.floor((Date.now()+8*36e5)/864e5); return ids[n%ids.length]; }
+  function feat(){ const ids=HEROES.filter(h=>h.s<5&&!h.lim).map(h=>h.id).filter(id=>S.heroes&&S.heroes[id]); if(!ids.length) return null; const n=Math.floor((Date.now()+8*36e5)/864e5); return ids[n%ids.length]; }
   const hname=id=>{ try{ return HEROES.find(x=>x.id===id).n; }catch(e){ return id; } };
   function giveShard(n){ const id=feat(); if(!id){ say('Баатар алга'); return false; } S.sh=S.sh||{}; S.sh[id]=(S.sh[id]||0)+n; let up=0; try{ up=window.starAuto?starAuto(id):0; }catch(e){} (window.sayAny||say)(hname(id)+' хэлтэрхий +'+n+(up?' · '+starOf(id)+' одтой боллоо!':'')); if(up){ try{ sfx('lvl'); }catch(e){} } return true; }
   const giveAll=g=>{ Object.keys(g).forEach(k=>{ if(IK[k]) itAdd(k,g[k]); else if(k==='stn') stnGain(g[k]); else if(k==='gold'||k==='wood'||k==='grain'||k==='meat') S.res[k]=(S.res[k]||0)+g[k]; }); };
