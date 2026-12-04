@@ -11172,7 +11172,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='5bd220de23';
+var UPDB='8db99c8437';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27217,5 +27217,14 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
 @keyframes khglowb{0%,100%{filter:drop-shadow(0 0 2px #4aa8ff88) brightness(1)}50%{filter:drop-shadow(0 0 8px #5ab8ffdd) brightness(1.12)}}
 .khsh.b i{background:linear-gradient(90deg,transparent,#cfe9ff77,transparent)!important}
 </style>
+<script id="pfxbtn">
+/* Хөрөг: «Зураг солих»-ийн доор «Хүрээ солих» товч */
+(function(){
+  const st=document.createElement('style'); st.textContent='.pfxB{position:absolute;right:-8px;bottom:-16px;z-index:4;font-size:11px;background:#3b2815ee;border:1px solid #c9972b;border-radius:9px;padding:1px 7px;color:#ffd770;cursor:pointer;white-space:nowrap}.pfRing:has(>.pfxB){margin-bottom:12px}';
+  document.head.appendChild(st);
+  setInterval(()=>{ try{ document.querySelectorAll('.pfRing').forEach(r=>{ if(r.querySelector(':scope>.pfxB')) return; const b=document.createElement('div'); b.className='pfxB'; b.textContent='🖼 Хүрээ солих';
+    b.addEventListener('click',e=>{ e.stopPropagation(); e.preventDefault(); try{ pfxOpen(); }catch(x){} }); r.appendChild(b); }); }catch(e){} },400);
+})();
+</script>
 </body>
 </html>
