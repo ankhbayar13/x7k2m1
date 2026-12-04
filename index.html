@@ -11166,7 +11166,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='76229e66f4';
+var UPDB='744faefc68';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -23941,10 +23941,10 @@ window.RINGAR=0.4557291666666667;
    Нөөцөө зарна (хүссэн бараа нь өндөр үнэтэй), 1★ сахиус үргэлж, 2★ сахиус ховор (1 ширхэг, их үнэтэй) зарна. */
 (function(){
   var M=[
-    {id:'jin',  w:45, n:'Алтан улсын наймаачин', from:'Урд зүгээс, Алтан улс ба Тангутаар дамжин ирлээ.', goods:'Торго, цай, төмөр', want:['meat','wool','tos'], hi:1.9, p2:0.12, c1:[24000,30000], c2:[56000,62000]},
-    {id:'uig',  w:32, n:'Уйгур, Хорезмын наймаачин', from:'Баруун зүгээс, Уйгурын нутаг ба Хорезмоор дамжин ирлээ.', goods:'Үнэт чулуу, нандин даавуу', want:['esgii','wool','aaruul'], hi:2.0, p2:0.18, c1:[24000,30000], c2:[56000,62000]},
-    {id:'arab', w:13, n:'Арабын наймаачин', from:'Алс баруунаас, Перс ба Хорезмоор дамжин ирлээ.', goods:'Ховор эдлэл, дарс, нэрс', want:['airag','tos','buuz'], hi:2.3, p2:0.30, c1:[24000,30000], c2:[56000,62000]},
-    {id:'eur',  w:10, n:'Европын наймаачин', from:'Алс баруун Европоос, Франц, Ромын ба Византиар дамжин ирлээ.', goods:'Ховор эдлэл, хуяг, дарс', want:['airag','tos','buuz'], hi:2.5, p2:1, c1:[30000,36000], c2:[68000,76000]}
+    {id:'jin',  w:45, n:'Алтан улсын наймаачин', from:'Урд зүгээс, Алтан улс ба Тангутаар дамжин ирлээ.', goods:'Торго, цай, төмөр', want:['meat','wool','tos'], hi:1.9, p2:0.12, c1:[24000,30000], c2:[56000,62000], p3:0, c3:[0,0]},
+    {id:'uig',  w:32, n:'Уйгур, Хорезмын наймаачин', from:'Баруун зүгээс, Уйгурын нутаг ба Хорезмоор дамжин ирлээ.', goods:'Үнэт чулуу, нандин даавуу', want:['esgii','wool','aaruul'], hi:2.0, p2:0.18, c1:[24000,30000], c2:[56000,62000], p3:0.03, c3:[160000,180000]},
+    {id:'arab', w:13, n:'Арабын наймаачин', from:'Алс баруунаас, Перс ба Хорезмоор дамжин ирлээ.', goods:'Ховор эдлэл, дарс, нэрс', want:['airag','tos','buuz'], hi:2.3, p2:0.30, c1:[24000,30000], c2:[56000,62000], p3:0.08, c3:[160000,180000]},
+    {id:'eur',  w:10, n:'Европын наймаачин', from:'Алс баруун Европоос, Франц, Ромын ба Византиар дамжин ирлээ.', goods:'Ховор эдлэл, хуяг, дарс', want:['airag','tos','buuz'], hi:2.5, p2:1, c1:[30000,36000], c2:[68000,76000], p3:0.15, c3:[200000,230000]}
   ];
   window.SILK_M=M;
   function rp(a){ return Math.round((a[0]+Math.random()*(a[1]-a[0]))/100)*100; }
@@ -23955,6 +23955,7 @@ window.RINGAR=0.4557291666666667;
       var o=[], p1=RELICS.filter(function(x){ return x.s===1; }), p2=RELICS.filter(function(x){ return x.s===2; });
       if(p1.length){ var x1=p1[Math.floor(Math.random()*p1.length)]; o.push({id:x1.id,s:1,price:rp(m.c1),sold:0}); }
       if(p2.length&&Math.random()<m.p2){ var x2=p2[Math.floor(Math.random()*p2.length)]; o.push({id:x2.id,s:2,price:rp(m.c2),sold:0}); c.has2=1; }
+      var p3=RELICS.filter(function(x){ return x.s===3; }); if(p3.length&&m.p3&&Math.random()<m.p3){ var x3=p3[Math.floor(Math.random()*p3.length)]; o.push({id:x3.id,s:3,price:rp(m.c3),sold:0}); c.has3=1; }
       c.offers=o;
     }catch(e){ console.error(e); }
   };
@@ -23976,7 +23977,7 @@ window.RINGAR=0.4557291666666667;
       h+='<div class="card"><h3>Сахиус</h3>';
       car.offers.forEach(function(o,i){ var r=RELICS.find(function(x){ return x.id===o.id; }); if(!r) return;
         var can=!o.sold&&(S.res.gold||0)>=o.price;
-        h+='<div class="row" style="margin-top:6px"><div>'+ico(r.ic,40)+' <b>'+r.n+'</b> '+stars(r.s)+'<div class="sm">'+(r.st==='atk'?'Цохилт':'Бие')+' +'+r.v+'%'+(r.s===2?' · ховор':'')+'</div></div>'
+        h+='<div class="row" style="margin-top:6px"><div>'+ico(r.ic,40)+' <b>'+r.n+'</b> '+stars(r.s)+'<div class="sm">'+(r.st==='atk'?'Цохилт':'Бие')+' +'+r.v+'%'+(r.s===3?' · <b style="color:#ffcf4a">маш ховор</b>':r.s===2?' · ховор':'')+'</div></div>'
           +'<button class="btn" '+(can?'':'disabled')+' onclick="silkBuy('+i+')">'+(o.sold?'Авсан':f(o.price)+' 🪙')+'</button></div>'; });
       h+='</div>';
     }
