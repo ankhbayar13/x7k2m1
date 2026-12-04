@@ -11172,7 +11172,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='c49dd4c52d';
+var UPDB='df2e5c3cca';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27113,6 +27113,49 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   const _mc=modalContent; modalContent=function(k){ let h=_mc.apply(this,arguments); try{ if(k==='season'&&mi()===S0&&typeof h==='string'){
       const key='<div class="card sea"><b>Цол ба улирлын шагнал</b>'; const i=h.indexOf(key); if(i>=0) h=h.slice(0,i)+card()+h.slice(i);
       let j=0; h=h.replace(/ Алт<\/td><\/tr>/g,m=>{ const x=X[j++]||[]; return x.length?' Алт<div class="s1x">'+x.map(u=>'<img src="hf/'+u+'">').join('')+'</div></td></tr>':m; }); } }catch(e){} return h; };
+})();
+</script>
+<script id="invquest">
+/* Даалгаврын цэс: Бүртгүүлэх (100 Алт) + Найзаа урь (0/20) карт, урилгын 5 алхам */
+(function(){
+  const reg=()=>{ try{ return !!(CL&&CL.email); }catch(e){ return false; } };
+  const STEPS=[
+    '«📤 Холбоос илгээх» дарж <b>өөрийн холбоосоо</b> найздаа явуул.',
+    'Найз чинь <b>зөвхөн таны илгээсэн холбоосоор</b> орж тоглоно. Өөрөө сайт руу орвол тоологдохгүй.',
+    'Найз <b>имэйл эсвэл Google-ээр бүртгүүлнэ</b>.',
+    'Найз <b>5-р түвшинд</b> хүрнэ.',
+    '«🎁 Шагнал авах» дарж шагналаа ав.'];
+  const stepsHTML=()=>'<ol class="ivq-st">'+STEPS.map(s=>'<li>'+s+'</li>').join('')+'</ol>';
+  (function(){ const st=document.createElement('style'); st.textContent=
+    '.ivq-st{margin:6px 0 4px;padding-left:20px;font-size:12.5px;line-height:1.45;color:#f1e4c4}.ivq-st li{margin:2px 0}.ivq-st b{color:#ffd770}'+
+    '.ivq-bar{height:7px;border-radius:4px;background:#0008;margin:6px 0 2px;overflow:hidden}.ivq-bar i{display:block;height:100%;background:linear-gradient(90deg,#c9972b,#ffd770)}'+
+    '.ivq-rw{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;margin-top:3px}.ivq-rw b{color:#ffd770}';
+    document.head.appendChild(st); })();
+  window.invQClaim=function(){ try{ inviteFriend(); }catch(e){} try{ invCheck(); }catch(e){} };
+  function cards(){
+    let h='';
+    if(!reg()){
+      h+='<div class="card" style="border:1px solid #c9972b"><h3>☁ Бүртгүүлэх — 🎁 100 Алт</h3>'
+        +'<div class="sm" style="line-height:1.45">Имэйл эсвэл Google-ээр бүртгүүлбэл <b style="color:#ffd770">100 Алт</b> бэлэг. Утас солиход ч тоглоом алдагдахгүй. Бүртгэлгүй бол чатад бичих боломжгүй.</div>'
+        +'<button class="btn" style="width:100%;margin-top:8px" onclick="regGo()">Бүртгүүлэх</button></div>';
+    }
+    const n=Math.min(20,(S.inv&&S.inv.n)||0);
+    h+='<div class="card"><h3>👥 Найзаа урь <span class="sm">('+n+'/20)</span></h3>'
+      +'<div class="ivq-bar"><i style="width:'+Math.round(n/20*100)+'%"></i></div>'
+      +stepsHTML()
+      +'<div class="ivq-rw"><span>Найз бүрт танд</span><b>💎 50 Алт + 🪵 5,000 Мод</b></div>'
+      +'<div class="ivq-rw"><span>Найзад</span><b>💎 20 Алт</b></div>'
+      +'<div class="sm" style="margin-top:3px">Хамгийн ихдээ 20 найз тоологдоно.</div>'
+      +'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn red" style="flex:1" onclick="inviteShare()">📤 Холбоос илгээх</button><button class="btn" style="flex:1" onclick="invQClaim()">🎁 Шагнал авах</button></div></div>';
+    return h;
+  }
+  const _qh=questsHTML;
+  questsHTML=function(){ const h=_qh.apply(this,arguments); try{ return h+cards(); }catch(e){ console.log('invq',e); return h; } };
+  const _if=window.inviteFriend;
+  window.inviteFriend=function(){ const r=_if.apply(this,arguments);
+    try{ const b=document.querySelector('#invm .invb'); const s=b&&b.querySelector('.sm');
+      if(s){ s.outerHTML='<div class="sm" style="margin-bottom:2px">Яаж шагнал авах вэ:</div>'+stepsHTML(); } }catch(e){}
+    return r; };
 })();
 </script>
 </body>
