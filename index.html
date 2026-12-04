@@ -3170,7 +3170,7 @@ function wmTap(px,py){
 function wmSheet(){
   const sh=$('wmsheet'); if(!sh) return; if(!WMS){ sh.style.display='none'; return; } const e=WMS==='city'?{id:'city',t:'city'}:wmEnt(WMS); if(!e){ sh.style.display='none'; return; }
   const pw=totalPower(); let h='';
-  if(e.t==='city'){ h='<h3>🏠 Таны тосгон</h3><div class="sm">Цуваа: '+wmSt().m.length+'/'+wmMax()+' · Хүч '+f(pw)+'</div><button class="btn" onclick="wmShut()">Тосгон руу буцах</button>'+(function(){ try{ const k=S.tpHome; if(k!=null&&k>=0&&CLN[k]&&k!==S.clan) return '<button class="btn red" style="display:block;width:100%;margin-top:6px" onclick="tpBack()">🏠 Нутагруугаа нүүх · '+CLN[k].n+'</button>'; }catch(e){} return ''; })(); }
+  if(e.t==='city'){ h='<h3>🏠 Таны тосгон</h3><div class="sm">Цуваа: '+wmSt().m.length+'/'+wmMax()+' · Хүч '+f(pw)+'</div><button class="btn" onclick="wmShut()">Тосгон руу буцах</button>'+(function(){ try{ if(window.wmBackCan&&wmBackCan()) return '<button class="btn red" style="display:block;width:100%;margin-top:6px" onclick="wmBackGo()">🏠 Анх байсан газартаа буцах (үнэгүй)</button>'; }catch(e){} return ''; })()+(function(){ try{ const k=S.tpHome; if(k!=null&&k>=0&&CLN[k]&&k!==S.clan) return '<button class="btn red" style="display:block;width:100%;margin-top:6px" onclick="tpBack()">🏠 Нутагруугаа нүүх · '+CLN[k].n+'</button>'; }catch(e){} return ''; })(); }
   else { const d=wmTrip(e), cd=wmCd(e.id), busy=wmSt().m.some(m=>m.tid===e.id);
     if(e.t==='node'){ const rt=WM_RT[e.rt]; h='<h3>'+ico(rt.ic,26)+' '+rt.n+' · Lv '+e.lv+'</h3><div class="sm">Цуглуулах: ~'+Math.round(rt.g*e.lv*(1+Math.min(2,pw/1500)))+' · Зам '+wmFmt(d)+' (очих) + 0:20 + '+wmFmt(d)+' (буцах)</div><button class="btn" '+(cd||busy?'disabled':'')+' onclick="wmSend(\''+e.id+'\')">'+(cd?'⏳ '+wmFmt(cd):busy?'Цуваа явж байна':'Цуглуулах')+'</button>'; }
     else if(e.t==='chest'){ h='<h3>💎 Нуугдсан эрдэнэс</h3><div class="sm">Алт, Алт болор, заримдаа сахиус. Зам '+wmFmt(d)+' (очих) + 0:10 + '+wmFmt(d)+' (буцах)</div><button class="btn" '+(busy?'disabled':'')+' onclick="wmSend(\''+e.id+'\')">Цуваа илгээх</button>'; }
@@ -11166,7 +11166,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='c168907288';
+var UPDB='4c355c97f8';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -25624,7 +25624,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   window.wmMvGo=function(){ var c=MV.c; if(!c) return; var bad=okAt(c.x,c.y); if(bad){ say(bad); return; }
     if(wmSt().m.length){ say('Эхлээд цуваа буцаж ирэхийг хүлээнэ үү'); return; }
     if(((S.it&&S.it.tp)||0)<1){ say('Нүүлгэгч алга'); return; }
-    var go=function(){ var C=wmGen().C, m=mins(C,c); S.it.tp--; S.wmMv={fx:C.x,fy:C.y,tx:c.x,ty:c.y,t0:Date.now(),d:m*60000}; MV.pick=0; MV.c=null; var sh=$('wmsheet'); if(sh) sh.style.display='none'; try{ sfx('build'); }catch(e){} say('🚚 Нүүдэл эхэллээ · '+fmt(m*60000)); try{ save(); }catch(e){} };
+    var go=function(){ var C=wmGen().C, m=mins(C,c); S.it.tp--; if(!S.wmBack) S.wmBack={x:Math.round(C.x),y:Math.round(C.y)}; S.wmBackOk=1; S.wmMv={fx:C.x,fy:C.y,tx:c.x,ty:c.y,t0:Date.now(),d:m*60000}; MV.pick=0; MV.c=null; var sh=$('wmsheet'); if(sh) sh.style.display='none'; try{ sfx('build'); }catch(e){} say('🚚 Нүүдэл эхэллээ · '+fmt(m*60000)); try{ save(); }catch(e){} };
     var hs=hostile(c.x,c.y); if(hs>=0&&typeof dxAsk==='function') dxAsk('Энэ бол <b>'+CLN[hs].n+'</b> кланы нутаг.<br><span class="sm">Энд байх хугацаанд хамгаалалт −50% болно. Нүүх үү?</span>','Нүүх',go,'Болих'); else go(); };
   /* хурдасгах */
   var left=function(){ var m=mv(); return m?Math.max(0,m.t0+m.d-Date.now()):0; };
@@ -25635,6 +25635,13 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   function arrive(){ var m=mv(); if(!m||Date.now()<m.t0+m.d) return; S.wmHome={x:Math.round(m.tx),y:Math.round(m.ty)}; S.wmMv=null; WMD=null; try{ wmGen(); if(document.getElementById('wmap')) wmHome(); }catch(e){}
     var hs=wmHostile(); say('🏠 Тосгон шинэ газартаа ирлээ'+(hs>=0?' · ⚠ '+CLN[hs].n+' кланы нутаг, хамгаалалт −50%':'')); try{ sfx('win'); }catch(e){} try{ mailAdd('Нүүдэл дууслаа','Тосгон шинэ газартаа буулаа.'); }catch(e){} try{ save(); }catch(e){} try{ if(typeof clPushL==='function') clPushL(true); }catch(e){} }
   setInterval(function(){ try{ arrive(); bar(); }catch(e){} },1000);
+  /* Анх байсан газартаа буцах: нүүлгэгчээр нүүсний дараа 1 удаа үнэгүй */
+  function origin(){ if(S.wmBack) return S.wmBack; var h=S.wmHome; try{ S.wmHome=null; WMD=null; var C=wmGen().C; return {x:Math.round(C.x),y:Math.round(C.y)}; }finally{ S.wmHome=h; WMD=null; try{ wmGen(); }catch(e){} } }
+  window.wmBackCan=function(){ try{ if(!S.wmHome||mv()) return false; if(S.wmBackOk===0) return false; var o=origin(), C=wmGen().C; return Math.hypot(o.x-C.x,o.y-C.y)>60; }catch(e){ return false; } };
+  window.wmBackGo=function(){ if(!wmBackCan()) return; if(wmSt().m.length){ say('Эхлээд цуваа буцаж ирэхийг хүлээнэ үү'); return; }
+    var o=origin(), C=wmGen().C, m=mins(C,o);
+    var go=function(){ S.wmBackOk=0; S.wmMv={fx:C.x,fy:C.y,tx:o.x,ty:o.y,t0:Date.now(),d:m*60000}; S.wmBack=null; WMS=null; try{ wmSheet(); }catch(e){} try{ sfx('build'); }catch(e){} say('🏠 Анх байсан газар руугаа буцаж байна · '+fmt(m*60000)); try{ save(); }catch(e){} };
+    if(typeof dxAsk==='function') dxAsk('Анх байсан газартаа буцах уу?<br><span class="sm">Үнэгүй, нэг удаа. Аян: '+fmt(m*60000)+'</span>','Буцах',go,'Болих'); else go(); };
   function bar(){ var m=mv(), w=document.getElementById('wmap'), b=document.getElementById('wmmvb');
     if(!m||!w){ if(b) b.remove(); return; }
     if(!b){ b=document.createElement('div'); b.id='wmmvb'; b.style.cssText='position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 118px);z-index:30;background:rgba(30,18,8,.94);border:2px solid #c9972b;border-radius:10px;padding:6px 10px;color:#ffe9b0;font:bold 13px sans-serif;display:flex;gap:8px;align-items:center;white-space:nowrap'; w.appendChild(b); }
