@@ -11166,7 +11166,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='e90baefde1';
+var UPDB='c168907288';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -14738,10 +14738,10 @@ rkGiftOf=function(l){ return {alt:[0,0,50,60,70,80,90,100,200,300,400][l]||0, go
       try{ refresh(); }catch(e){} setTimeout(()=>openM('cmap:'+ci),60); };
   }
 
-  /* campStart: 23–25-р бүлгийн алхам бүр далайн тулаан */
+  /* campStart: 23–25-р бүлгийн эхний 4 алхам далайн тулаан, үлдсэн нь хуурай газрын 5vs5 */
   const _cs=campStart;
   campStart=function(ci,s,skip){
-    if(!NAVY.has(ci)||!skip) return _cs.apply(this,arguments);
+    if(!NAVY.has(ci)||s>=4||!skip) return _cs.apply(this,arguments);   /* 1–4: далай, 5–10: эрэгт буугаад 5vs5 */
     if(!stmSpend()) return; closeM(); window.navyStart(ci,s);
   };
   window.navyTest=function(ci,s){ window.navyStart(ci,s); return G; };
