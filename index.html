@@ -11166,7 +11166,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='252e9e6de3';
+var UPDB='7012444381';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -14398,12 +14398,12 @@ rkGiftOf=function(l){ return {alt:[0,0,50,60,70,80,90,100,200,300,400][l]||0, go
   /* 3) Чат: бусдын хүрээг lb/{uid}-ээс нэг удаа уншиж кэшлэнэ */
   const PXC={}; let pxBusy=0;
   async function pxFetch(uids){ if(pxBusy||!CL||!CL.ok||!FBM) return; const miss=uids.filter(u=>u&&u!==CL.uid&&!(u in PXC)); if(!miss.length) return; pxBusy=1; let hit=0;
-    try{ const {F,db}=FBM; await Promise.all(miss.slice(0,40).map(async u=>{ PXC[u]={}; try{ const s=await F.getDoc(F.doc(db,'lb',u)); if(s.exists()){ const v=(s.data()||{}).v||{}; if(byId(v.px)){ PXC[u]={px:v.px}; hit++; } } }catch(e){} })); }catch(e){}
+    try{ const {F,db}=FBM; await Promise.all(miss.slice(0,40).map(async u=>{ PXC[u]={}; try{ const s=await F.getDoc(F.doc(db,'lb',u)); if(s.exists()){ const v=(s.data()||{}).v||{}; if(byId(v.px)||(v.vl||0)>Date.now()){ PXC[u]={px:byId(v.px)?v.px:'',vl:v.vl||0}; hit++; } } }catch(e){} })); }catch(e){}
     pxBusy=0; if(hit&&CHT&&CHT.on){ try{ chatDraw(); }catch(e){} } }
   const _cd=chatDraw;
   chatDraw=function(){ const r=_cd.apply(this,arguments);
     try{ const l=document.getElementById('chl2'); if(!l) return r; const ms=CHT.msgs.filter(m=>!CHT.hid[m.uid]); const rows=l.querySelectorAll('.kM');
-      rows.forEach((row,i)=>{ const m=ms[i]; if(!m) return; const fid=(m.uid===CL.uid)?pxMe():((PXC[m.uid]||{}).px||''); if(!fid) return; const im=row.querySelector(':scope>img'); if(!im) return; const w=document.createElement('div'); w.innerHTML=slot(im.getAttribute('src'),fid,34,26); if(w.firstChild) im.replaceWith(w.firstChild); });
+      rows.forEach((row,i)=>{ const m=ms[i]; if(!m) return; try{ const vl=(m.uid===CL.uid)?(S.vipLux||0):((PXC[m.uid]||{}).vl||0), kn=row.querySelector('.kN'); if(kn&&vl>Date.now()&&!kn.classList.contains('vipnm')){ kn.classList.add('vipnm'); kn.insertAdjacentHTML('afterbegin','<span class="vipcr">👑</span>'); } }catch(e){} const fid=(m.uid===CL.uid)?pxMe():((PXC[m.uid]||{}).px||''); if(!fid) return; const im=row.querySelector(':scope>img'); if(!im) return; const w=document.createElement('div'); w.innerHTML=slot(im.getAttribute('src'),fid,34,26); if(w.firstChild) im.replaceWith(w.firstChild); });
       pxFetch(ms.map(m=>m.uid)); }catch(e){}
     return r; };
 
@@ -27064,6 +27064,18 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   /* buyReal('passvip'): улирал дуусахад 5 хоногоос бага үлдсэн бол анхааруулга */
   const _b=buyReal; buyReal=function(id){ try{ if(id==='passvip'&&!window._vipOk){ const l=passSeason().left; if(l<5*864e5){ const d=Math.max(1,Math.ceil(l/864e5)); const a=arguments, t=this;
           dxAsk('⚠ Хааны шагналын улирал <b>'+d+' хоногийн</b> дараа дуусна.<br><span class="sm">Шатны шагнал тэр хүртэл хүчинтэй. 👑 Хааны хүрээ, VIP нэрийн хавтан худалдаж авснаас хойш <b>20 хоног</b> хүчинтэй.</span>','Худалдаж авах',()=>{ window._vipOk=1; try{ _b.apply(t,a); }finally{ window._vipOk=0; } },'Болих'); return; } } }catch(e){} return _b.apply(this,arguments); };
+})();
+</script>
+<script id="vipshow">
+/* VIP-ийн нэрийг бусдад харуулах: socSnap.vl (дуусах хугацаа) → чат, найзын жагсаалт/дээд жагсаалт, найзын профайл */
+(function(){
+  const st=document.createElement('style'); st.textContent='.vipnm,.vipnm b{background:linear-gradient(100deg,#ffe58a 0%,#fff 18%,#8fd0ff 34%,#ffe58a 52%,#fff 66%,#6fb8ff 82%,#ffe58a 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:vipt 3.5s linear infinite;text-shadow:none!important;filter:drop-shadow(0 0 3px #4aa8ffaa)}.vipnm i,.vipnm s,.vipnm u{-webkit-text-fill-color:initial}.vipnm i{color:#cfe6ff}.vipnm s{color:#c9b38a}.vipcr{-webkit-text-fill-color:initial;color:initial;margin-right:2px;font-size:.9em}'+
+   '.vipbig{display:inline-block;position:relative;padding:14px 34px 10px;margin:4px 0 2px;background:url(hf/vip_plate.webp?v=1) center/100% 100% no-repeat;filter:drop-shadow(0 0 6px #3d9bffaa)}.vipbig span{color:#fff4c8;text-shadow:0 0 6px #4aa8ff,0 1px 1px #000;font-size:19px;font-weight:900}';
+  document.head.appendChild(st);
+  const _ss=socSnap; socSnap=function(){ const o=_ss.apply(this,arguments); try{ if(window.vipLux&&vipLux()) o.vl=S.vipLux; }catch(e){} return o; };
+  const vOf=x=>{ try{ if(x.id===CL.uid) return S.vipLux||0; const v=x.v||((CL.fd&&CL.fd[x.id])||{}).v||{}; return v.vl||0; }catch(e){ return 0; } };
+  const _sr=socRow; socRow=function(x){ let h=_sr.apply(this,arguments); try{ if(vOf(x)>Date.now()) h=h.replace('<b>'+esc2(x.n)+'</b>','<b class="vipnm"><span class="vipcr">👑</span>'+esc2(x.n)+'</b>'); }catch(e){} return h; };
+  const _sv=socView; socView=function(){ let h=_sv.apply(this,arguments); try{ const r=CL.sv; if(r&&vOf(r)>Date.now()){ const k='<div style="font-size:20px;font-weight:bold;color:#ffd770;overflow-wrap:anywhere">'+esc2(r.n)+'</div>'; if(h.indexOf(k)>=0) h=h.replace(k,'<div class="vipbig"><span>'+esc2(r.n)+'</span></div>'); } }catch(e){} return h; };
 })();
 </script>
 </body>
