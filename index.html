@@ -11166,7 +11166,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='1a3117ccac';
+var UPDB='19443930bf';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -26882,6 +26882,73 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   const _r=window.actRows; window.actRows=function(){ let s=_r.apply(this,arguments); return s.replace(/<span class="sm" style="flex:1;min-width:0;overflow-wrap:anywhere">/g,'<span class="sm" style="flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer" onclick="admPl(this.dataset.u)" data-u="__U__">'); };
   /* uid-г мөр бүрт тавих */
   const _r2=window.actRows; window.actRows=function(){ const L=CL.act||[], q=(CL.acq||'').replace('#','').toLowerCase(); const S3=L.filter(x=>!q||String(x.n||'').toLowerCase().includes(q)||String(x.pid||pidOf(x.id)).includes(q)); let i=0; return _r2.apply(this,arguments).replace(/__U__/g,()=>{ const x=S3[i++]; return x?esc2(x.id):''; }); };
+})();
+</script>
+<script id="socprof">
+/* Бусдын профайл: «Миний хөрөг» маягийн табууд (Ерөнхий · Баатрууд · Улирал · Гэр), барилгын товч мэдээлэл, профайл нууцлах (🔒 зөвхөн найз/админ харна) */
+(function(){
+  const pc=(w,b)=>b?Math.round(100*w/b)+'%':'—';
+  const hn=id=>{ try{ return (HEROES.find(h=>h.id===id)||{}).n||id; }catch(e){ return id; } };
+  const himg=(id,px)=>{ try{ return hdImg(id,0,'',px); }catch(e){ return ''; } };
+  /* өөрийн нийтэд харагдах статистик */
+  const _ss=socSnap; socSnap=function(){ const o=_ss.apply(this,arguments); try{
+      const p=S.pst||{}, m=k=>(p.m&&p.m[k])||[0,0], H=p.h||{};
+      const tops=Object.keys(H).filter(id=>S.heroes[id]).sort((a,b)=>H[b][0]-H[a][0]).slice(0,3).map(id=>[id,H[id][0],H[id][1]]);
+      const strong=Object.keys(S.heroes||{}).filter(id=>HEROES.find(h=>h.id===id)).sort((a,b)=>heroPower(b)-heroPower(a)).slice(0,3).map(id=>[id,Math.round(heroPower(id))]);
+      let er=0; try{ er=RK.my(); }catch(e){}
+      o.pf={b:p.b||0,w:p.w||0,ms:p.ms||0,ta:m('ta'),cp:m('cp'),hc:Object.keys(S.heroes||{}).length,tp:tops,sg:strong,er:er,sh:((S.sea&&S.sea.h)||[]).slice(-4).map(x=>[x.s,x.er])};
+      if(S.pvt) o.pv=1; }catch(e){} return o; };
+  /* табууд */
+  let FT=0; window.fpTab=function(i){ FT=i; document.querySelectorAll('.ftab span').forEach((e,k)=>e.classList.toggle('on',k===i)); document.querySelectorAll('.fpane').forEach((e,k)=>e.style.display=k===i?'block':'none'); };
+  const st=document.createElement('style'); st.textContent='.ftab{display:flex;gap:4px;margin:8px 0}.ftab span{flex:1;text-align:center;padding:7px 2px;border-radius:9px;background:#3b2815;border:1px solid #7a5a2a;color:#e8d6a8;font-weight:bold;font-size:13px;cursor:pointer}.ftab span.on{background:linear-gradient(#ffd75a,#c98a12);color:#3a2208;border-color:#ffe9a0}.fprk{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}.fprk b{font-size:14px}';
+  document.head.appendChild(st);
+  let lastId=null;
+  const _sv=socView; socView=function(){ let h=_sv.apply(this,arguments); try{
+      const r=CL.sv; if(!r) return h; const me=r.id===CL.uid, v=r.v||{};
+      if(lastId!==r.id){ lastId=r.id; FT=0; }
+      const T=document.createElement('div'); T.innerHTML=h;
+      const kids=[...T.children], top=kids.find(e=>e.classList&&e.classList.contains('card'));
+      if(!top) return h;
+      const pre=kids.slice(0,kids.indexOf(top)), rest=kids.slice(kids.indexOf(top)+1);
+      const out=pre.map(e=>e.outerHTML).join('')+top.outerHTML;
+      const lock=!me&&v.pv&&!isFr(r.id)&&!isAdm();
+      if(lock) return out+'<div class="card" style="text-align:center"><div style="font-size:30px">🔒</div><b>Энэ тоглогч профайлаа нууцалсан</b><div class="sm" style="margin-top:4px">Найз болсны дараа дэлгэрэнгүй мэдээлэл харагдана.</div></div>';
+      const pf=v.pf;
+      /* Гэр: товч */
+      let home=null, heroes=null; const others=[];
+      rest.forEach(e=>{ const t=(e.querySelector&&e.querySelector('h3'))?e.querySelector('h3').textContent:''; if(/^🏠\s*Гэр/.test(t)) home=e; else if(/^⚔\s*Баатрууд/.test(t)) heroes=e; else others.push(e); });
+      const b=v.b||{}, bk=Object.keys(b).filter(k=>b[k]>0&&k!=='ger'), avg=bk.length?Math.round(bk.reduce((a,k)=>a+(+b[k]||0),0)/bk.length):0;
+      const homeH='<div class="card"><h3>🏠 Гэр</h3><div class="pgrid"><div><b>Lv '+(b.ger||1)+'</b><small>Гол гэр</small></div><div><b>'+bk.length+'</b><small>Барилга<br>дундаж Lv '+avg+'</small></div><div><b>'+(v.z||0)+'</b><small>Нээсэн газар</small></div></div>'+(v.w?'<div class="sm" style="text-align:center;margin-top:6px">Ялсан тулаан: '+f(v.w)+'</div>':'')+'</div>';
+      const pane=(i,c)=>'<div class="fpane" style="display:'+(i===FT?'block':'none')+'">'+c+'</div>';
+      let g;
+      if(pf){ const ta=pf.ta||[0,0], cp=pf.cp||[0,0];
+        g='<div class="card"><div class="pgrid"><div><b>'+(pf.b||0)+'</b><small>Нийт тулаан</small></div><div><b>'+pc(pf.w||0,pf.b||0)+'</b><small>Ялалтын хувь</small></div><div><b>'+(pf.ms||0)+'</b><small>Дээд цуврал</small></div></div>'+
+          '<div class="pgrid" style="margin-top:6px"><div><b>'+ta[1]+'</b><small>Багийн арена ялалт<br>'+pc(ta[1],ta[0])+'</small></div><div><b>'+cp[1]+'</b><small>Түүхэн аян ялалт<br>'+pc(cp[1],cp[0])+'</small></div><div><b>'+(pf.hc||0)+'</b><small>Баатар</small></div></div></div>';
+      } else g='<div class="card"><div class="sm" style="text-align:center">Энэ тоглогчийн статистик хараахан алга. Тоглогч шинэ хувилбараар тоглоход харагдана.</div></div>';
+      g+=homeH;
+      const card=(id,sub)=>'<div><div class="im">'+himg(id,120)+'</div><b>'+hn(id)+'</b><small>'+sub+'</small></div>';
+      let hh='';
+      if(pf&&pf.tp&&pf.tp.length) hh+='<div class="card"><b>Хамгийн их тулалдсан</b><div class="phc" style="margin-top:6px">'+pf.tp.filter(x=>HEROES.find(h=>h.id===x[0])).map(x=>card(x[0],x[1]+' тулаан · '+pc(x[2],x[1]))).join('')+'</div></div>';
+      if(pf&&pf.sg&&pf.sg.length) hh+='<div class="card"><b>Хамгийн хүчтэй</b><div class="phc" style="margin-top:6px">'+pf.sg.filter(x=>HEROES.find(h=>h.id===x[0])).map(x=>card(x[0],'⚔ '+f(x[1]))).join('')+'</div></div>';
+      hh+=heroes?heroes.outerHTML:'';
+      if(!hh) hh='<div class="card"><div class="sm">Баатар алга</div></div>';
+      let ss='';
+      if(pf&&pf.er){ let rr=null; try{ rr=RK.of(pf.er); }catch(e){}
+        ss+='<div class="card"><div class="fprk">'+(rr?RK.badge(pf.er,52):'')+'<div><b style="color:'+(rr?rr.t.c:'#ffd770')+'">'+(function(){ try{ return RK.season()+'-р улирал · '+rr.lab; }catch(e){ return ''; } })()+'</b><div class="sm">'+pf.er+' Эло</div></div></div></div>';
+        ss+='<div class="card"><b>Улирлын түүх</b>'+((pf.sh||[]).length?pf.sh.slice().reverse().map(x=>'<div class="row" style="margin-top:6px;align-items:center"><span>'+x[0]+'-р улирал</span><span>'+RK.badge(x[1],22)+' '+RK.of(x[1]).lab+' · '+x[1]+'</span></div>').join(''):'<div class="sm" style="margin-top:6px">Дууссан улирал алга</div>')+'</div>';
+      } else ss='<div class="card"><div class="sm" style="text-align:center">Улирлын мэдээлэл алга</div></div>';
+      const oth=others.map(e=>e.outerHTML).join('');
+      const tabs=['Ерөнхий','Баатрууд','Улирал'].concat(oth?['Бусад']:[]);
+      let res=out+'<div class="ftab">'+tabs.map((t,i)=>'<span class="'+(i===FT?'on':'')+'" onclick="fpTab('+i+')">'+t+'</span>').join('')+'</div>'+pane(0,g)+pane(1,hh)+pane(2,ss)+(oth?pane(3,oth):'');
+      if(FT>=tabs.length) FT=0;
+      if(!me&&v.pv) res=res.replace('<div class="ftab">','<div class="sm" style="text-align:center;margin-top:6px">🔒 Нууцалсан профайл · '+(isAdm()&&!isFr(r.id)?'админ тул харагдаж байна':'найз тул харагдаж байна')+'</div><div class="ftab">');
+      return res; }catch(e){ return h; } };
+  /* Миний хөрөг: нууцлах тохиргоо */
+  window.pvtTog=function(){ S.pvt=!S.pvt; try{ save(); }catch(e){} try{ clPushL(true); }catch(e){} say(S.pvt?'🔒 Профайл нууцлагдлаа: зөвхөн найзууд харна':'🔓 Профайл нээлттэй боллоо'); try{ fillM(); }catch(e){} };
+  const _ph=profHTML; profHTML=function(){ let h=_ph.apply(this,arguments); try{
+      const card='<div class="card" style="display:flex;align-items:center;gap:8px"><div style="flex:1"><b>'+(S.pvt?'🔒 Профайл нууцалсан':'🔓 Профайл нээлттэй')+'</b><div class="sm">'+(S.pvt?'Бусад тоглогч зөвхөн нэр, хүрээ, зургийг харна. Найзууд бүгдийг харна.':'Хэн ч таны статистик, баатрууд, гэрийг харж болно.')+'</div></div><button class="btn'+(S.pvt?'':' red')+'" style="flex:none" onclick="pvtTog()">'+(S.pvt?'Нээх':'Нууцлах')+'</button></div>';
+      const k='Статистик 2026-12-03-аас хойш тоологдож байна</div></div>';
+      if(h.indexOf(k)>=0) h=h.replace(k,k+card); }catch(e){} return h; };
 })();
 </script>
 </body>
