@@ -11166,7 +11166,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='2fe897de26';
+var UPDB='17deeaf01b';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -26666,7 +26666,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     const p=stSite(); const t=performance.now()/1000;
     if(p){ const kk=p.x+','+p.y+','+L.trees.length; if(clr.k!==kk){ const z=zone(p.x,p.y), th=sprH('tree'), m=4; const n0=L.trees.length; L.trees=L.trees.filter(tr=>!(tr.x+SZ.tree>z.x-m&&tr.x<z.x+z.w+m&&tr.y+th>z.y-m&&tr.y+th*0.6<z.y+z.h+m)); if(L.trees.length!==n0){ try{ if(typeof propsBuild==='function') propsBuild(); }catch(e){} try{ for(const k in gCache) delete gCache[k]; }catch(e){} } clr.k=p.x+','+p.y+','+L.trees.length; } }
     if(p){ const dk='st_d'+stDep(), ds=SPR[dk], dh=DW*ds.ih/ds.iw, base=p.y+DH;
-      if(vis(p.x,base-dh,DW,dh)) list.push({y:base-2,f:()=>{ try{ shadow(p.x+DW/2,base-1,DW*0.7); }catch(e){} spr(dk,p.x,base-dh,DW); }});
+      if(vis(p.x,base-dh,DW,dh)) list.push({y:base-2,f:()=>{ spr(dk,p.x,base-dh,DW); }});
       const n=L0>=15?3:L0>=8?2:1;
       const P=[[p.x-WWk*0.55,base+WHk*0.10,0],[p.x+DW-WWk*0.45,base+WHk*0.12,1],[p.x+DW*0.5-WWk*0.5,base+WHk*0.35,0]];
       for(let i=0;i<n;i++){ const [x,yb,fl]=P[i], fr=1+Math.floor(t*6+i*1.7)%4, y=yb-WHk;
@@ -26821,5 +26821,36 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
 })();
 </script>
 <style id="norate">#res .rv small{display:none!important}</style>
+<script id="admall">
+/* Админ: БҮХ тоглогчийг (lb) хуудаслан татна. Зөвхөн «🔄 Шинэчлэх» товч дарахад нэг удаа уншина (автоматаар уншихгүй). */
+(function(){
+  actFetch=async function(force){ if(force!=='btn') return; if(!isAdm()||!CL.ok||ACT.busy) return; ACT.busy=1; CL.actErr=null; try{ if(cur==='cloud') fillM(); }catch(e){}
+    try{ const {F,db}=FBM; let all=[], last=null;
+      for(let i=0;i<200;i++){ const a=[F.collection(db,'lb'),F.orderBy(F.documentId()),F.limit(500)]; if(last) a.push(F.startAfter(last)); const s=await F.getDocs(F.query.apply(F,a));
+        s.docs.forEach(d=>all.push(Object.assign({id:d.id},d.data()))); if(s.docs.length<500) break; last=s.docs[s.docs.length-1]; }
+      CL.act=all.slice().sort((a,b)=>(b.t||0)-(a.t||0)); CL.admAll=all.slice().sort((a,b)=>(b.p||0)-(a.p||0)); ACT.t=Date.now(); }
+    catch(e){ CL.actErr=(e&&(e.code||e.message))||'алдаа'; }
+    ACT.busy=0; try{ if(cur==='cloud') fillM(); }catch(e){} };
+  const tm=t=>{ try{ const d=new Date(t+8*36e5); return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0'); }catch(e){ return ''; } };
+  actHTML=function(){ const L=CL.act, now=wmNow(), dot=t=>{ const m=(now-(t||0))/60000; return m<=5?'🟢':m<=60?'🟡':m<=1440?'🟠':'⚪'; };
+    let h='<div class="card" style="margin:8px 0;border-color:#6fd04a"><h3 style="margin:0 0 4px">👥 Бүх тоглогч</h3>';
+    const btn='<button class="btn" style="margin-top:6px" '+(ACT.busy?'disabled':'')+' onclick="actFetch(\'btn\')">'+(ACT.busy?'⏳ Ачаалж байна…':'🔄 Шинэчлэх')+'</button>';
+    if(CL.actErr) h+='<div class="sm" style="color:#ffb08a">Ачаалж чадсангүй: '+esc2(CL.actErr)+'</div>';
+    if(!L){ return h+'<div class="sm">Тоглогчдын мэдээллийг харахын тулд «Шинэчлэх» дарна уу. Дарах бүрт бүх тоглогчийг нэг удаа уншина.</div>'+btn+'</div>'; }
+    const c=m=>L.filter(x=>(now-(x.t||0))<=m*60000).length;
+    const R=(a,b)=>'<div class="row" style="padding:2px 0"><span class="sm">'+a+'</span><b>'+b+'</b></div>';
+    h+=R('Нийт тоглогч (бүх цаг)',f(L.length))+R('✉ Бүртгэлтэй',f(L.filter(x=>x.r).length))+R('🟢 Одоо онлайн (5 мин)',c(5))+R('🟡 Сүүлийн 1 цаг',c(60))+R('🟠 Сүүлийн 24 цаг',c(1440))+R('Сүүлийн 7 хоног',c(10080))+R('Сүүлийн 30 хоног',c(43200));
+    h+='<input id="actq" oninput="actQ()" placeholder="Нэр эсвэл ID хайх" value="'+esc2(CL.acq||'')+'" style="'+_inp+'"><div id="actl" style="margin-top:6px;max-height:360px;overflow-y:auto">'+actRows()+'</div>';
+    h+='<div class="sm" style="opacity:.7;margin-top:4px">Сүүлд орсон цагаар эрэмбэлсэн. Шинэчилсэн: '+tm(ACT.t)+'</div>'+btn;
+    return h+'</div>'; };
+  window.actRows=function(){ const L=CL.act||[], now=wmNow(), q=(CL.acq||'').replace('#','').toLowerCase(), dot=t=>{ const m=(now-(t||0))/60000; return m<=5?'🟢':m<=60?'🟡':m<=1440?'🟠':'⚪'; };
+    const S2=L.filter(x=>!q||String(x.n||'').toLowerCase().includes(q)||String(x.pid||pidOf(x.id)).includes(q)); if(!S2.length) return '<div class="sm">Олдсонгүй</div>';
+    return S2.map(x=>{ const p=x.pid||pidOf(x.id); return '<div class="row" style="padding:3px 0;gap:4px"><span class="sm" style="flex:1;min-width:0;overflow-wrap:anywhere">'+dot(x.t)+' <b style="color:#ffd770">#'+p+'</b> '+esc2(x.n)+(x.id===CL.uid?' (та)':'')+' · Lv '+(x.l||1)+' · ⚔'+f(x.p||0)+' '+(x.r?'✉':'👤')+' · <span style="opacity:.8">'+(x.t?actAgo(x.t)+' өмнө':'—')+'</span></span><button class="btn" style="padding:2px 8px" onclick="admTo('+p+')">🎁</button><button class="btn red" style="padding:2px 8px" onclick="adminDel(\'lb\',\''+x.id+'\')">✕</button></div>'; }).join(''); };
+  window.actQ=function(){ CL.acq=(($('actq')||{}).value||'').trim(); const el=$('actl'); if(el) el.innerHTML=actRows(); };
+  /* хуучин «Тоглогчид (80)» жагсаалтыг дээрхтэй нэгтгэв: автоматаар уншихгүй */
+  admList=function(){ return ''; };
+  const _a=adminHTML; adminHTML=function(){ CL.lbReq=1; return _a.apply(this,arguments); };
+})();
+</script>
 </body>
 </html>
