@@ -11166,7 +11166,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='17deeaf01b';
+var UPDB='1a3117ccac';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -26850,6 +26850,38 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   /* хуучин «Тоглогчид (80)» жагсаалтыг дээрхтэй нэгтгэв: автоматаар уншихгүй */
   admList=function(){ return ''; };
   const _a=adminHTML; adminHTML=function(){ CL.lbReq=1; return _a.apply(this,arguments); };
+})();
+</script>
+<script id="admpl">
+/* Админ: жагсаалтын тоглогч дээр дарахад тэр тоглогчийн дэлгэрэнгүй (saves/{uid}-аас, зөвхөн дарахад 1 удаа уншина) */
+(function(){
+  const st=document.createElement('style'); st.textContent='#apov{position:fixed;inset:0;z-index:80;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}#apov .apb{width:min(96vw,420px);max-height:88vh;overflow-y:auto;background:#2a1a0d;border:2px solid #d9a83a;border-radius:12px;padding:12px;color:#f3e2b6;font:13px sans-serif}#apov h3{margin:0 0 6px;color:#ffd770;font-size:16px}#apov h4{margin:10px 0 4px;color:#ffd770;font-size:13px;border-bottom:1px solid #6b4a20;padding-bottom:2px}#apov .g{display:grid;grid-template-columns:1fr auto;gap:2px 10px}#apov .g b{text-align:right}#apov .tg{display:inline-block;background:#3b2612;border:1px solid #6b4a20;border-radius:6px;padding:1px 6px;margin:2px;font-size:12px}';
+  document.head.appendChild(st);
+  const RN={meat:'Мах',milk:'Сүү',wool:'Ноос',grain:'Тариа',wood:'Мод',stone:'Чулуу',gold:'Зоос',alt:'Алт',airag:'Айраг',aaruul:'Ааруул',tos:'Тос',esgii:'Эсгий',buuz:'Бууз',hushuu:'Хуушуур',t_cav:'Морьт',t_arc:'Харваач',t_spr:'Явган'};
+  const tm=t=>{ if(!t) return '—'; const d=new Date(t+8*36e5); return d.getUTCFullYear()+'/'+(d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0'); };
+  const hn=id=>{ try{ return (HEROES.find(h=>h.id===id)||{}).n||id; }catch(e){ return id; } };
+  const bn=k=>{ try{ return (BUILD[k]&&BUILD[k].n)||k; }catch(e){ return k; } };
+  function close(){ const o=document.getElementById('apov'); if(o) o.remove(); }
+  function show(html){ close(); const o=document.createElement('div'); o.id='apov'; o.innerHTML='<div class="apb">'+html+'<div style="text-align:center;margin-top:10px"><button class="btn" onclick="document.getElementById(\'apov\').remove()">Хаах</button></div></div>'; o.addEventListener('click',e=>{ if(e.target===o) close(); }); document.body.appendChild(o); }
+  window.admPl=async function(uid){ if(!isAdm()) return; const x=(CL.act||[]).find(a=>a.id===uid)||{}; const p=x.pid||pidOf(uid);
+    const head='<h3>#'+p+' '+esc2(x.n||'')+'</h3>'; show(head+'<div class="sm">Ачаалж байна…</div>');
+    let o=null, t=0, err='';
+    try{ const {F,db}=FBM; const d=await F.getDoc(F.doc(db,'saves',uid)); if(d.exists()){ const v=d.data(); t=v.t||0; const u=acUnpack(v.d); o=u&&u.o; if(!o) err='Хадгалалтыг уншиж чадсангүй'; } else err='Серверт хадгалалт алга'; }
+    catch(e){ err=(e&&(e.code||e.message))||'алдаа'; }
+    let h=head; const G=a=>'<div class="g">'+a.map(r=>'<span>'+r[0]+'</span><b>'+r[1]+'</b>').join('')+'</div>';
+    h+=G([['Хүч','⚔ '+f(x.p||0)],['Түвшин','Lv '+(x.l||1)],['Бүртгэл',x.r?'✉ Имэйлтэй':'👤 Зочин'],['Сүүлд орсон',x.t?actAgo(x.t)+' өмнө':'—'],['Сервер хадгалсан',tm(t)]]);
+    if(err){ show(h+'<div class="sm" style="color:#ffb08a;margin-top:8px">'+esc2(err)+'</div>'); return; }
+    const S2=o; let cl='—'; try{ if(S2.clan!=null&&S2.clan>=0&&CLN[S2.clan]) cl=CLN[S2.clan].n; }catch(e){}
+    h+='<h4>Үндсэн</h4>'+G([['Нэр',esc2((S2.prof&&S2.prof.name)||x.n||'—')],['Гол гэр','Lv '+((S2.bld&&S2.bld.ger)||0)],['Клан',esc2(cl)],['Анх орсон',tm(S2.guestT0||S2.t0||0)],['Төлбөр хийсэн',S2.paid?'Тийм ('+S2.paid+')':'Үгүй'],['VIP',S2.vip?esc2(JSON.stringify(S2.vip)).slice(0,40):'—'],['Аян (бүлэг)',S2.camp!=null?esc2(String(typeof S2.camp==='object'?(S2.camp.c||S2.camp.ch||Object.keys(S2.camp).length):S2.camp)):'—']]);
+    const R=S2.res||{}; const rr=Object.keys(R).filter(k=>(+R[k]||0)>0&&!/^t_/.test(k)).map(k=>[RN[k]||k,f(R[k])]); if(rr.length) h+='<h4>Нөөц</h4>'+G(rr);
+    const tr=Object.keys(R).filter(k=>/^t_/.test(k)&&(+R[k]||0)>0).map(k=>[RN[k]||k,f(R[k])]); if(tr.length) h+='<h4>Цэрэг</h4>'+G(tr);
+    const HH=S2.heroes||{}, hk=Object.keys(HH).filter(k=>HH[k]); h+='<h4>Баатрууд ('+hk.length+')</h4>'+(hk.length?hk.map(k=>{ let s=''; try{ const z=(S2.hst||S2.stars||{})[k]; if(z) s=' ★'+z; }catch(e){} return '<span class="tg">'+esc2(hn(k))+' · '+(typeof HH[k]==='number'?'Lv '+HH[k]:'✓')+s+'</span>'; }).join(''):'<div class="sm">Алга</div>');
+    const B=S2.bld||{}, bk=Object.keys(B).filter(k=>(+B[k]||0)>0); h+='<h4>Барилгууд ('+bk.length+')</h4>'+(bk.length?bk.map(k=>'<span class="tg">'+esc2(bn(k))+' '+B[k]+'</span>').join(''):'<div class="sm">Алга</div>');
+    const IT=S2.it||{}, ik=Object.keys(IT).filter(k=>(+IT[k]||0)>0); if(ik.length) h+='<h4>Эд зүйл</h4>'+ik.map(k=>'<span class="tg">'+esc2(k)+' ×'+IT[k]+'</span>').join('');
+    show(h); };
+  const _r=window.actRows; window.actRows=function(){ let s=_r.apply(this,arguments); return s.replace(/<span class="sm" style="flex:1;min-width:0;overflow-wrap:anywhere">/g,'<span class="sm" style="flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer" onclick="admPl(this.dataset.u)" data-u="__U__">'); };
+  /* uid-г мөр бүрт тавих */
+  const _r2=window.actRows; window.actRows=function(){ const L=CL.act||[], q=(CL.acq||'').replace('#','').toLowerCase(); const S3=L.filter(x=>!q||String(x.n||'').toLowerCase().includes(q)||String(x.pid||pidOf(x.id)).includes(q)); let i=0; return _r2.apply(this,arguments).replace(/__U__/g,()=>{ const x=S3[i++]; return x?esc2(x.id):''; }); };
 })();
 </script>
 </body>
