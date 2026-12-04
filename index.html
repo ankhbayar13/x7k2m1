@@ -5343,20 +5343,26 @@ var BART={f:'meat',t:'wood'}, BRK=['meat','milk','wool','grain','wood'];
 function brLoss(){ return Math.max(0.1,0.3-0.015*((S.bld.market||1)-1)); }
 function brGet(n){ return Math.floor(n*ITEMS[BART.f].p*(1-brLoss())/ITEMS[BART.t].p); }
 function brSet(w,k){ BART[w]=k; refresh(); }
+function brDay(){ return new Date(Date.now()+8*36e5).toISOString().slice(0,10); }
+function brLim(){ return 5000+2000*((S.bld.market||1)-1); }
+function brUsed(){ var b=S.brd; return (b&&b.d===brDay())?(b.n||0):0; }
+function brLeft(){ return Math.max(0,brLim()-brUsed()); }
 function brDo(n){
   var f=BART.f, t=BART.t; if(f===t){ say('Өөр материал сонго'); return; }
-  var have=Math.floor(S.res[f]||0); if(n==='all') n=have; n=Math.min(n,have); if(n<1){ say('Материал дутуу'); return; }
+  var lf=brLeft(); if(lf<1){ say('Өнөөдрийн солилцооны хязгаар дүүрсэн. Маргааш дахин солилцоно.'); return; }
+  var have=Math.floor(S.res[f]||0); if(n==='all') n=have; n=Math.min(n,have,lf); if(n<1){ say('Материал дутуу'); return; }
   var get=brGet(n), room=Math.floor(cap()-(S.res[t]||0));
   if(room<1){ say('Агуулах дүүрэн! Хорго барь.'); return; }
   if(get>room){ get=room; n=Math.min(have,Math.ceil(get*ITEMS[t].p/(ITEMS[f].p*(1-brLoss())))); }
   if(get<1){ say('Хэт бага'); return; }
-  S.res[f]-=n; S.res[t]=(S.res[t]||0)+get; say(n+' '+ITEMS[f].n+' → '+get+' '+ITEMS[t].n); try{ sfx('coin'); }catch(e){} refresh();
+  S.res[f]-=n; S.res[t]=(S.res[t]||0)+get; S.brd={d:brDay(),n:brUsed()+n}; say(n+' '+ITEMS[f].n+' → '+get+' '+ITEMS[t].n); try{ sfx('coin'); }catch(e){} refresh();
 }
 function barterHTML(){
   if(!BART||BART.f===BART.t) BART.t=BRK.find(function(x){return x!==BART.f;});
   function chips(w){ return BRK.map(function(k){ var on=BART[w]===k; return '<button class="btn" style="flex:1 1 0;min-width:0;padding:2px 0;opacity:'+(on?1:0.5)+';'+(on?'outline:2px solid #ffd770;':'')+'" onclick="brSet(\''+w+'\',\''+k+'\')">'+iconHTML(k,22)+'</button>'; }).join(' '); }
-  var have=Math.floor(S.res[BART.f]||0), n10=brGet(10);
+  var lf=brLeft(), have=Math.min(Math.floor(S.res[BART.f]||0),lf), n10=brGet(10);
   return '<div class="card"><h3 class="rb">Солилцоо</h3><div class="sm" style="text-align:center">Хураамж <b>'+Math.round(brLoss()*100)+'%</b> · Захын түвшин өсөхөд буурна</div>'
+   +'<div class="sm" style="text-align:center;margin-top:3px">Өнөөдөр: <b style="color:'+(lf<1?'#ff7a6a':'#ffd770')+'">'+brUsed().toLocaleString('en-US')+' / '+brLim().toLocaleString('en-US')+'</b>'+(lf<1?' · Маргааш дахин солилцоно':' · Зах түвшин бүрт +2,000')+'</div>'
    +'<div class="sm" style="margin-top:6px">Өгөх: '+iconHTML(BART.f,20)+' <b>'+ITEMS[BART.f].n+'</b> <span class="sm">('+have+')</span></div><div style="display:flex;gap:3px;margin:3px 0">'+chips('f')+'</div>'
    +'<div class="sm">Авах: '+iconHTML(BART.t,20)+' <b>'+ITEMS[BART.t].n+'</b> <span class="sm">('+Math.floor(S.res[BART.t]||0)+')</span></div><div style="display:flex;gap:3px;margin:3px 0">'+chips('t')+'</div>'
    +'<div class="sm" style="text-align:center;margin:4px 0">1. Дээр өгөх, 2. доор авах материалаа сонго. 3. Хэдийг солихоо дар:</div>'
@@ -11166,7 +11172,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='744faefc68';
+var UPDB='c49dd4c52d';
 (function(){
   const K='updTry';
   const _go=updGo;
