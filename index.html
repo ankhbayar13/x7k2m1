@@ -11166,7 +11166,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='7012444381';
+var UPDB='5c35b9d1e5';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27076,6 +27076,29 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   const vOf=x=>{ try{ if(x.id===CL.uid) return S.vipLux||0; const v=x.v||((CL.fd&&CL.fd[x.id])||{}).v||{}; return v.vl||0; }catch(e){ return 0; } };
   const _sr=socRow; socRow=function(x){ let h=_sr.apply(this,arguments); try{ if(vOf(x)>Date.now()) h=h.replace('<b>'+esc2(x.n)+'</b>','<b class="vipnm"><span class="vipcr">👑</span>'+esc2(x.n)+'</b>'); }catch(e){} return h; };
   const _sv=socView; socView=function(){ let h=_sv.apply(this,arguments); try{ const r=CL.sv; if(r&&vOf(r)>Date.now()){ const k='<div style="font-size:20px;font-weight:bold;color:#ffd770;overflow-wrap:anywhere">'+esc2(r.n)+'</div>'; if(h.indexOf(k)>=0) h=h.replace(k,'<div class="vipbig"><span>'+esc2(r.n)+'</span></div>'); } }catch(e){} return h; };
+})();
+</script>
+<script id="s1show">
+/* 1-р улирлын онцгой шагналууд улирлын цонхонд: Сорхон шар (аялал 20), S1 хүрээ, баннер, дэвсгэр, Их Хааны хүрээ */
+(function(){
+  const P='hf/srk/', V='?v=1', S0=2026*12+11;
+  const mi=()=>{ const d=new Date(Date.now()+8*36e5); return d.getUTCFullYear()*12+d.getUTCMonth(); };
+  const st=document.createElement('style'); st.textContent='.s1r{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #fff1}.s1r:last-child{border:0}.s1r .im{flex:none;width:58px;height:58px;display:flex;align-items:center;justify-content:center}.s1r .im img{max-width:100%;max-height:100%;border-radius:8px}.s1r b{color:#ffd770}.s1r .ok{color:#8fe39a;font-weight:bold}.s1r .no{color:#c9b38a}.s1x{display:flex;justify-content:flex-end;gap:3px;margin-top:3px}.s1x img{width:22px;height:22px;object-fit:contain;border-radius:4px}';
+  document.head.appendChild(st);
+  function card(){ const n=(S.ta&&S.ta.en)||0, e=(window.RK?RK.my():1000), pk=Math.max((S.ta&&S.ta.pk)||e,e), ri=RK.of(pk).i, got=!!(S.heroes&&S.heroes.sorkhan);
+    const row=(img,nm,how,ok,prog)=>'<div class="s1r"><div class="im">'+img+'</div><div style="flex:1;min-width:0"><b>'+nm+'</b><div class="sm">'+how+'</div><div class="sm '+(ok?'ok':'no')+'">'+prog+'</div></div></div>';
+    let h='<div class="card sea"><b>🎁 1-р улирлын онцгой шагнал</b><div class="sm" style="margin-bottom:4px">Зөвхөн энэ улиралд авна. Дараагийн улиралд өөр шагнал гарна.</div>';
+    h+=row('<img src="'+P+'hp.webp'+V+'" style="border:2px solid #4aa8ff">','🛡 Сорхон шар (Ховор баатар)','Улирлын аялалд 20 тулаан тоглоод «20» хайрцгийг нээ.',got,got?'✓ Авсан':'Явц: '+Math.min(n,20)+'/20 тулаан');
+    const fr=(id,nm,how,need)=>row('<img src="hf/pfc_'+id+'.webp?v=1">',nm,how,ri>=need,ri>=need?'✓ Цол хүрсэн · улирал дуусахад олгогдоно':'Одоо: '+RK.of(pk).lab);
+    h+=fr('s1','🔘 «Тэмүжиний мандал» хүрээ (S1)','Улирлыг <b style="color:#ffd24a">Мянгатын дарга</b>+ цолтой дуусга. Үүрд.',3);
+    h+=row('<img src="'+P+'bn_s1.webp'+V+'" style="width:58px;height:40px;object-fit:cover">','🖼 Сорхон шарын баннер','Улирлыг <b style="color:#7fe3d4">Түмэнтийн ноён</b>+ цолтой дуусга. Профайлын дээд хэсэгт.',ri>=4,ri>=4?'✓ Цол хүрсэн · улирал дуусахад олгогдоно':'Одоо: '+RK.of(pk).lab);
+    h+=row('<img src="'+P+'bg_s1.webp'+V+'" style="width:34px;height:58px;object-fit:cover">','🏯 Ноосон тэрэгний шөнө (дэвсгэр)','Улирлыг <b style="color:#8fc0ff">Баатар</b>+ цолтой дуусга. Профайлын арын зураг.',ri>=5,ri>=5?'✓ Цол хүрсэн · улирал дуусахад олгогдоно':'Одоо: '+RK.of(pk).lab);
+    h+=fr('s1k','👑 Их Хааны хүрээ · S1 (гялтгана)','Улирлыг <b style="color:#ff8a5a">Их Хаан</b> цолтой дуусга. Үүрд.',6);
+    return h+'<div class="sm" style="margin-top:4px">Цол нь энэ улиралд хүрсэн <b>хамгийн дээд</b> цолоор тооцогдоно.</div></div>'; }
+  const X=[[],[],[],['pfc_s1.webp?v=1'],['pfc_s1.webp?v=1','srk/bn_s1.webp'+V],['pfc_s1.webp?v=1','srk/bn_s1.webp'+V,'srk/bg_s1.webp'+V],['pfc_s1k.webp?v=1','srk/bn_s1.webp'+V,'srk/bg_s1.webp'+V]];
+  const _mc=modalContent; modalContent=function(k){ let h=_mc.apply(this,arguments); try{ if(k==='season'&&mi()===S0&&typeof h==='string'){
+      const key='<div class="card sea"><b>Цол ба улирлын шагнал</b>'; const i=h.indexOf(key); if(i>=0) h=h.slice(0,i)+card()+h.slice(i);
+      let j=0; h=h.replace(/ Алт<\/td><\/tr>/g,m=>{ const x=X[j++]||[]; return x.length?' Алт<div class="s1x">'+x.map(u=>'<img src="hf/'+u+'">').join('')+'</div></td></tr>':m; }); } }catch(e){} return h; };
 })();
 </script>
 </body>
