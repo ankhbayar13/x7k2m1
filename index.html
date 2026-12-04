@@ -9889,7 +9889,7 @@ function wevBout(){ const s=wsSt(); if(!s.run) return; window.WEVB=1; try{ wrest
   const _p=ndPlayCards; ndPlayCards=function(){ let h=_p.apply(this,arguments);
     try{ const parts=h.split(D); let out=parts[0];
       for(let i=1;i<parts.length;i++){ let c=parts[i], w=c.indexOf('wrestOpen()')>=0;
-        if(w){ const fe=(typeof nfeeOf==='function')?nfeeOf('wrest'):0; c=c.replace(/onclick="wrestOpen\(\)">[^<]*</,'onclick="WCH=0;wrestOpen()">Дадлага'+(fe?' · '+f(fe)+' 🪙':'')+'<');
+        if(w){ const fe=(typeof nfeeOf==='function')?nfeeOf('wrest'):0; c=c.replace(/onclick="wrestOpen\(\)">[^<]*</,'onclick="WCH=0;wrestOpen()">Дадлага · үнэгүй<');
           out+='<div class="card" style="border-color:#ffd770"><h3 class="rb">🏟 Бөхийн наадам</h3><div class="sm" style="text-align:center">'+wtLine()+'</div><div style="text-align:center;margin-top:4px"><button class="btn" style="background:#5b3d1e" onclick="wtShowRewards()">📜 Цол, шагнал</button></div>'+wtEvents()+'<div class="sm" style="text-align:center;margin-top:6px;opacity:.8">Доорх «Дадлага» цолд нөлөөлөхгүй, зөвхөн алт өгнө.</div></div>'; }
         out+=D+c; }
       h=out; }catch(e){} return h; };
@@ -11172,7 +11172,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='c53d8dfb38';
+var UPDB='5193c319f3';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -21827,7 +21827,7 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
       it+=(j?'<i class="ndx-ar"></i>':'')+'<div class="ndx-li'+(own?'':' lock')+(cur?' cur':'')+'"><div class="ndx-lb">'+(window.WRB?'<img src="'+WRB[idx]+'">':'')+'</div><div class="ndx-lq">'+nm+'</div></div>'; });
     h+='<div class="ndx-e ndx-ls" id="ndx-ls" style="'+pc(T,70,990,1060,136)+'"><div class="ndx-lr">'+it+'</div></div>';
     const off=(s.run&&0);
-    h+=el(T,'ndx-bt ndx-g ndx-big',335,1146,530,102,'Дадлага'+(fe?' · '+fmt(fe)+coin:''),'',"WCH=0;wrestOpen()");
+    h+=el(T,'ndx-bt ndx-g ndx-big',335,1146,530,102,'Дадлага · үнэгүй','',"WCH=0;wrestOpen()");
     return h+'</div>'; }
 
   /* ---------- CSS ---------- */
@@ -27241,5 +27241,15 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
 #ndx .ndx-b .ndx-sh{font-size:3.6cqw!important}
 }
 </style>
+<script id="wrfree">
+/* Бөхийн дадлага (наадам биш энгийн барилдаан) үнэгүй */
+(function(){
+  const _w=wrestOpen;
+  wrestOpen=function(){ if(window.WEVB||typeof nfeeOf!=='function') return _w.apply(this,arguments);
+    const c=nfeeOf('wrest')||0; S.res.gold=(S.res.gold||0)+c; const g1=S.res.gold; let r;
+    try{ r=_w.apply(this,arguments); } finally{ if(S.res.gold===g1-c){ if(S.nfee) S.nfee.wrest=0; } else S.res.gold-=c; try{ refresh(); }catch(e){} }
+    return r; };
+})();
+</script>
 </body>
 </html>
