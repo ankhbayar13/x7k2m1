@@ -11172,7 +11172,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='4e85324e84';
+var UPDB='85dfb20cfc';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27057,7 +27057,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   function vtick(){ try{ const on=vip(); [document.getElementById('pname')].concat([...document.querySelectorAll('.pml .nm')]).forEach(e=>{ if(!e) return;
       if(!on){ e.classList.remove('vipn'); return; }
       e.classList.add('vipn');
-      if(e.id==='pname'&&e.offsetParent){ const R=e.getBoundingClientRect(), bl=e.clientLeft, bt=e.clientTop, W=R.width/0.74, H=W*177/600, cy=R.height/2-bt;
+      if(e.id==='pname'&&e.offsetParent){ const R=e.getBoundingClientRect(), bl=e.clientLeft, bt=e.clientTop, W=Math.min(R.width/0.74,Math.max(80,2*(R.left+R.width/2)-4)), H=W*177/600, cy=R.height/2-bt;
         e.style.setProperty('--vw',W+'px'); e.style.setProperty('--vh',H+'px'); e.style.setProperty('--vx',(R.width/2-bl-W*0.4995)+'px'); e.style.setProperty('--vy',(cy-H*0.605)+'px'); }
       if(!e.offsetParent||Math.random()<0.35) return; const w=e.offsetWidth, h=e.offsetHeight, sp=document.createElement('div'); sp.className='khsp b'; const sz=Math.max(8,Math.min(14,h*0.7));
       sp.style.cssText='left:'+(w*(0.08+Math.random()*0.84))+'px;top:'+(h*(Math.random()<0.5?0.1:0.9))+'px;width:'+sz+'px;height:'+sz+'px;margin:'+(-sz/2)+'px 0 0 '+(-sz/2)+'px'; e.appendChild(sp); setTimeout(()=>sp.remove(),950); }); }catch(e){} }
@@ -27208,5 +27208,11 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{ act=null; PV.clear(); },true));
 })();
 </script>
+<style id="khfix">
+img[src*="pfc_kh."]{background:radial-gradient(ellipse 50% 50% at 49.84% 53.71%,rgba(0,0,0,0) 43.6%,#24160b 44.2%,#24160b 60%,rgba(0,0,0,0) 61%)!important}
+body #pcard:has(#pname.vipn){left:14px!important}
+#pcard .pi:has(#pname.vipn){transform:none!important}
+#pcard #pname.pl.pn.vipn{border-left-width:0!important;border-right-width:0!important;padding-left:0!important;padding-right:0!important;text-align:center!important;justify-content:center!important}
+</style>
 </body>
 </html>
