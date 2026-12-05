@@ -11172,7 +11172,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='72671ab671';
+var UPDB='38c39ac091';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27404,6 +27404,16 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     b.innerHTML='<span><img class="mi" src="hf/gh/chest.webp?v=1" style="width:40px;height:40px"></span>Бэлэг<em style="position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;line-height:14px;background:#e03a2c;border:2px solid #fff;color:#fff;border-radius:9px;font-size:11px;padding:0 3px;font-style:normal;text-align:center;box-sizing:border-box"></em>';
     rc.insertBefore(b,rc.firstChild); upd(); }
   setInterval(()=>{ try{ if(typeof S!=='undefined'&&S&&S.res){ addBtn(); upd(); } }catch(e){} },1500);
+})();
+</script>
+<script id="camhome">
+/* Тоглоом эхлэхэд камер Гол гэр дээр төвлөрнө (үүлнээс хадгалалт ачаалагдсан, дэлгэцийн хэмжээ өөрчлөгдсөн ч). Тоглогч газрын зургийг хөдөлгөсөн бол оролцохгүй. */
+(function(){
+  let touched=false; const t0=Date.now();
+  ['pointerdown','touchstart','wheel'].forEach(t=>document.addEventListener(t,e=>{ if(e.target&&e.target.id==='cv') touched=true; },{capture:true,passive:true}));
+  function home(){ try{ const r=brect('ger'); let x,y; if(r){ x=r.x+r.w/2; y=r.y+(r.sh||r.h)/2; } else { const g=S.pos.ger; x=g.x+15; y=g.y+12; }
+      const nx=x-(W/Z)/2, ny=y-(H/Z)/2; if(Math.abs(cam.x-nx)>2||Math.abs(cam.y-ny)>2){ cam.x=nx; cam.y=ny; clampCam(); } }catch(e){} }
+  const iv=setInterval(()=>{ if(touched||Date.now()-t0>12000||document.getElementById('lvov')){ clearInterval(iv); return; } if(typeof S!=='undefined'&&S&&S.pos&&S.pos.ger&&typeof cam!=='undefined') home(); },400);
 })();
 </script>
 </body>
