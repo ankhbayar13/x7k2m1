@@ -11172,7 +11172,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='bc4bb6cb4f';
+var UPDB='4033009a70';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -25575,13 +25575,13 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     if(typeof S==='undefined'||!S) return;
     /* эрхийг эхний даалгавар (өвгөнтэй танилцах) дуусмагц өгнө — баатрын жагсаалт нээхийг хүлээхгүй */
     if(!S.fsGot&&S.met){ S.fsGot=1; S.fsum=(S.fsum||0)+2; try{ mailAdd('Тавтай морилно уу','2 удаа үнэгүй баатар дуудах эрх өглөө! Доорх «Баатар» → «Дуудах».'); }catch(e){} try{ say('🎁 2 удаа үнэгүй баатар дуудах эрх авлаа! Доорх «Баатар» товчийг дар'); }catch(e){} }
-    var k=n(), on=k>0&&!busy(), lab='🎁 '+k+' үнэгүй';
+    var k=n(), on=k>0&&!busy(), lab=(window.tr||String)('🎁 '+k+' үнэгүй');
     document.querySelectorAll('.fsHint').forEach(function(e){ if(!on) e.classList.remove('fsHint'); });
     if(!on) return;
     var mOpen=(function(){ var m=document.getElementById('modal'); return m&&m.style.display==='flex'; })();
     var mb=document.querySelectorAll('#menu button')[2]; if(mb){ var want=!mOpen&&!document.getElementById('hs'); mb.classList.toggle('fsHint',want); if(want) mb.setAttribute('data-fs',lab); }
     document.querySelectorAll('[onclick*="openM(\'summon\')"]').forEach(function(e){ if(e.closest('#menu')) return; e.classList.add('fsHint'); e.setAttribute('data-fs',lab); });
-    document.querySelectorAll('[onclick="summon(1,1)"]').forEach(function(e){ e.classList.add('fsHint'); e.setAttribute('data-fs','Энд дар'); });
+    document.querySelectorAll('[onclick="summon(1,1)"]').forEach(function(e){ e.classList.add('fsHint'); e.setAttribute('data-fs',(window.tr||String)('Энд дар')); });
     addTk();
   }catch(e){} }
   function addTk(){ try{ var k=n(); var t=document.getElementById('tasks'); if(!t) return; var d=t.querySelector('.fsTk'); if(!(k>0)){ if(d) d.remove(); return; } if(!d){ d=document.createElement('div'); d.className='tk fsTk'; d.style.cssText='pointer-events:auto;cursor:pointer;margin-top:4px'; d.onclick=function(ev){ ev.stopPropagation(); try{ openM('summon'); }catch(e){} }; t.appendChild(d); } d.textContent='🎁 '+k+' үнэгүй баатар дууд → энд дар'; }catch(e){} }
@@ -27473,6 +27473,47 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   P.measureText=function(t){ if(D&&typeof t==='string'&&CY.test(t)) arguments[0]=tr(t); return mt.apply(this,arguments); };
   const v=(typeof UPDB!=='undefined'?UPDB:Date.now());
   fetch('lang/en.json?v='+v).then(r=>r.json()).then(j=>{ D=j; walk(document.body); mo.observe(document.body,{childList:true,subtree:true,characterData:true}); document.title=tr(document.title); }).catch(e=>console.log('i18n',e));
+})();
+</script>
+<script id="langui">
+/* Хэл солих: эхлэл дэлгэцийн баруун дээд буланд MN/EN товч, Cloud цонхонд «Хэл» хэсэг. Анхдагч нь үргэлж монгол. EN үед монгол бичигтэй зургийг en/ хавтасны англи хувилбараар солино. */
+(function(){
+  var L=window.LANG||'mn';
+  /* --- зураг солих (EN) --- */
+  if(L==='en'){
+    var RX=/(^|[^\w\/])((?:hf\/(?:sq\/menu_card|sq\/menu_chess|mn_hural|mn_nt|mn_zasag|splash_go|splash_login|splash_mb2|splash_pc2|sum_panel|ch(?:[1-9]|[12]\d|30))|rts\/shu_hdr)\.webp)/g;
+    var sw=function(s){ return (typeof s==='string'&&s.indexOf('.webp')>=0)?s.replace(RX,'$1en/$2'):s; };
+    window.enImg=sw;
+    try{ var _f=window.fetch; window.fetch=function(u,o){ if(typeof u==='string'&&/^(\.\/)?menu\.bin(\?|$)/.test(u)) u='en/'+u.replace(/^\.\//,''); return _f.call(this,u,o); }; }catch(e){}
+    try{ var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
+      Object.defineProperty(HTMLImageElement.prototype,'src',{get:d.get,set:function(v){ d.set.call(this,sw(v)); },configurable:true}); }catch(e){}
+    var fixEl=function(n){ if(!n||n.nodeType!==1) return;
+      if(n.tagName==='STYLE'){ var t=n.textContent, u=sw(t); if(u!==t) n.textContent=u; return; }
+      var st=n.getAttribute&&n.getAttribute('style'); if(st&&st.indexOf('.webp')>=0){ var s2=sw(st); if(s2!==st) n.setAttribute('style',s2); }
+      if(n.tagName==='IMG'){ var a=n.getAttribute('src'); if(a){ var b=sw(a); if(b!==a) n.setAttribute('src',b); } } };
+    var all=function(root){ fixEl(root); if(root.querySelectorAll) root.querySelectorAll('style,[style*=".webp"],img').forEach(fixEl); };
+    all(document.documentElement);
+    new MutationObserver(function(ms){ ms.forEach(function(m){ if(m.type==='attributes') fixEl(m.target); else m.addedNodes.forEach(function(n){ if(n.nodeType===1) all(n); else if(n.nodeType===3&&n.parentNode&&n.parentNode.tagName==='STYLE') fixEl(n.parentNode); }); }); })
+      .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','src']});
+  }
+  /* --- эхлэл дэлгэцийн товч --- */
+  var css=document.createElement('style'); css.textContent=
+    '#lgsw{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:99999;display:flex;border:1.5px solid #c9972b;border-radius:18px;overflow:hidden;background:rgba(20,12,6,.78);box-shadow:0 2px 8px rgba(0,0,0,.5);font:800 13px/1 sans-serif}'+
+    '#lgsw b{padding:8px 11px;color:#e8d3a0;cursor:pointer;-webkit-tap-highlight-color:transparent}#lgsw b.on{background:linear-gradient(#ffd770,#c9972b);color:#2a1604}'+
+    '.lgrow{display:flex;gap:8px;margin-top:6px}.lgrow .btn{flex:1}.lgrow .btn.on{background:linear-gradient(#ffd770,#c9972b)!important;color:#2a1604!important}';
+  document.head.appendChild(css);
+  window.pickLang=function(l){ if(l===(window.LANG||'mn')) return; setLang(l); };
+  function addSw(){ var sp=document.getElementById('splash'); if(!sp||document.getElementById('lgsw')) return;
+    var d=document.createElement('div'); d.id='lgsw';
+    d.innerHTML='<b data-l="mn" class="'+(L==='mn'?'on':'')+'">MN</b><b data-l="en" class="'+(L==='en'?'on':'')+'">EN</b>';
+    d.addEventListener('click',function(e){ var t=e.target.closest('b'); if(t){ e.stopPropagation(); pickLang(t.dataset.l); } });
+    d.addEventListener('pointerdown',function(e){ e.stopPropagation(); });
+    sp.appendChild(d); }
+  addSw(); document.addEventListener('DOMContentLoaded',addSw);
+  /* --- Cloud цонх --- */
+  if(typeof cloudHTML==='function'){ var _c=cloudHTML; cloudHTML=function(){ var h=_c.apply(this,arguments);
+    var card='<div class="card" id="lgcard"><h3>🌐 Хэл / Language</h3><div class="lgrow"><button class="btn'+(L==='mn'?' on':'')+'" onclick="pickLang(\'mn\')">Монгол</button><button class="btn'+(L==='en'?' on':'')+'" onclick="pickLang(\'en\')">English</button></div></div>';
+    var i=h.indexOf('</h2>'); return i>=0? h.slice(0,i+5)+card+h.slice(i+5) : card+h; }; }
 })();
 </script>
 </body>
