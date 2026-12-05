@@ -11172,7 +11172,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='5193c319f3';
+var UPDB='301a0c4579';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27249,6 +27249,161 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     const c=nfeeOf('wrest')||0; S.res.gold=(S.res.gold||0)+c; const g1=S.res.gold; let r;
     try{ r=_w.apply(this,arguments); } finally{ if(S.res.gold===g1-c){ if(S.nfee) S.nfee.wrest=0; } else S.res.gold-=c; try{ refresh(); }catch(e){} }
     return r; };
+})();
+</script>
+<script id="gifthub">
+/* 🎁 Бэлгийн төв: Шинэ тоглогч 7 хоног · Өдөр бүр нэвтрэх (28) · Түвшний шагнал · бусад бэлгийн холбоос. Баруун баганад товч + улаан тоо. */
+(function(){
+  const day=()=>new Date(Date.now()+8*36e5).toISOString().slice(0,10);
+  const mon=()=>day().slice(0,7);
+  const G=()=>{ S.gift=S.gift||{}; const g=S.gift; g.d7=g.d7||{n:0,l:''}; if(!g.cal||g.cal.m!==mon()) g.cal={m:mon(),n:0,l:''}; g.lv=g.lv||{}; return g; };
+  const fmt=n=>Math.round(n).toLocaleString('en-US');
+  /* шагнал: [төрөл, тоо, нэмэлт]  g=зоос a=Алт w=мод m=мах it=хурдасгагч r=сахиус(од) h=баатар сонгох */
+  const D7=[
+    [['g',5000],['a',20],['m',2000]],
+    [['it',3,'b1'],['w',3000]],
+    [['r',1,1],['g',10000]],
+    [['a',50]],
+    [['it',3,'r1'],['it',3,'t1']],
+    [['r',1,2],['g',15000]],
+    [['h',1],['a',100]]
+  ];
+  const CAL=d=>{ if(d===7) return [['a',30],['r',1,1]]; if(d===14) return [['a',50],['it',1,'b8']]; if(d===21) return [['a',60],['r',2,1]]; if(d===28) return [['a',100],['r',1,2]];
+    return [[['g',2000]],[['w',1500]],[['a',5]],[['m',1500]],[['it',1,'b1']],[['g',3000]]][(d%7)-1]; };
+  const LV=[[5,[['g',3000],['a',10]]],[10,[['g',8000],['a',20]]],[15,[['it',1,'b8'],['a',30]]],[20,[['r',1,1],['a',50]]],[25,[['g',20000],['it',1,'r8']]],[30,[['r',1,2],['a',80]]],[35,[['g',50000],['a',100]]],[40,[['r',2,2],['a',150]]],[50,[['a',300]]]];
+  const ITN={b1:'Барилга 1ц',b8:'Барилга 8ц',r1:'Судалгаа 1ц',r8:'Судалгаа 8ц',t1:'Цэрэг 1ц',t8:'Цэрэг 8ц'};
+  const ITI={b:'m_barilga',r:'ic_res',t:'m_dain'};
+  const im=(k,px)=>{ try{ return ico(k,px)||''; }catch(e){ return ''; } };
+  function icoOf(x,px){
+    const t=x[0];
+    if(t==='g') return im('nd_gold',px)||'🪙'; if(t==='a') return im('nd_alt',px)||'💎';
+    if(t==='w') return im('rs_wood',px)||'🪵'; if(t==='m') return im('rs_meat',px)||'🍖';
+    if(t==='it') return im(ITI[x[2][0]],px)||'⏩';
+    if(t==='r') return '<span style="font-size:'+Math.round(px*.8)+'px">🏺</span>';
+    if(t==='h') return '<span style="font-size:'+Math.round(px*.8)+'px">🦸</span>';
+    return '🎁'; }
+  function lbl(x){ const t=x[0];
+    if(t==='g') return 'Зоос'; if(t==='a') return 'Алт'; if(t==='w') return 'Мод'; if(t==='m') return 'Мах';
+    if(t==='it') return ITN[x[2]]||'Хурдасгагч'; if(t==='r') return x[2]+'★ сахиус'; if(t==='h') return '3★ баатар'; return ''; }
+  function cellH(x){ return '<div class="gh-c" title="'+lbl(x)+'"><div class="gh-i">'+icoOf(x,34)+'</div><b>'+(x[0]==='h'?'Сонгох':fmt(x[1]))+'</b><small>'+lbl(x)+'</small></div>'; }
+  const RES={g:'gold',a:'alt',w:'wood',m:'meat'};
+  function grant(list,title,sub){
+    const it=[]; let hero=false;
+    list.forEach(x=>{ const t=x[0];
+      if(RES[t]){ S.res[RES[t]]=(S.res[RES[t]]||0)+x[1]; it.push({k:RES[t],n:x[1],l:lbl(x)}); }
+      else if(t==='it'){ S.it=S.it||{}; S.it[x[2]]=(S.it[x[2]]||0)+x[1]; it.push({k:'item',n:x[1],l:ITN[x[2]]}); }
+      else if(t==='r'){ for(let i=0;i<x[1];i++){ const p=RELICS.filter(r=>r.s===x[2]); const r=p[Math.floor(Math.random()*p.length)]; if(r){ S.relics[r.id]=(S.relics[r.id]||0)+1; it.push({k:'relic',n:1,l:x[2]+'★ '+(r.n||'сахиус')}); } } }
+      else if(t==='h') hero=true; });
+    try{ save(); }catch(e){} try{ refresh(); }catch(e){}
+    const show=()=>{ try{ rwShow({t:title,s:sub,it:it}); }catch(e){ say(title); } };
+    if(hero) pickHero(show); else show();
+    upd(); }
+  /* 7 дахь өдөр: 3★ баатар сонгох */
+  function pickHero(after){
+    const all=HEROES.filter(h=>h.s===3&&!h.lim); let c=all.filter(h=>!S.heroes[h.id]); if(c.length<3) c=c.concat(all.filter(h=>S.heroes[h.id])); c=c.slice(0,3);
+    const o=document.createElement('div'); o.id='ghpick';
+    o.innerHTML='<div class="gh-pb"><div class="gh-pt">🦸 3★ баатраа сонго</div><div class="gh-ps">Нэгийг нь сонгоно. Байгаа баатар бол хэлтэрхий болно.</div><div class="gh-pl">'+
+      c.map(h=>'<div class="gh-ph" data-id="'+h.id+'"><div class="gh-pp">'+(typeof hdImg==='function'?hdImg(h.id,0,'',86):'')+'</div><b>'+h.n+'</b><small>'+(S.heroes[h.id]?'Байгаа · хэлтэрхий':'Шинэ')+'</small></div>').join('')+'</div></div>';
+    document.body.appendChild(o);
+    o.querySelectorAll('.gh-ph').forEach(e=>e.addEventListener('click',()=>{ const id=e.getAttribute('data-id'); try{ giveHero(id); }catch(x){} try{ save(); }catch(x){} o.remove(); say('🦸 '+(HEROES.find(h=>h.id===id)||{}).n+' баатар авлаа!'); after(); render(); }));
+  }
+  /* төлөв */
+  const d7Can=()=>{ const g=G().d7; return g.n<7&&g.l!==day(); };
+  const calCan=()=>{ const g=G().cal; return g.n<28&&g.l!==day(); };
+  const pl=()=>S.pl||1;
+  const lvCan=()=>LV.filter(([l])=>pl()>=l&&!G().lv[l]).length;
+  const count=()=>(d7Can()?1:0)+(calCan()?1:0)+lvCan();
+  window.ghClaim=function(k,i){
+    const g=G();
+    if(k==='d7'){ if(!d7Can()||i!==g.d7.n) return; const r=D7[i]; g.d7.n++; g.d7.l=day(); grant(r,'🎁 Шинэ тоглогч · '+(i+1)+'-р өдөр','Маргааш дахин ороорой'); }
+    else if(k==='cal'){ if(!calCan()||i!==g.cal.n) return; g.cal.n++; g.cal.l=day(); grant(CAL(i+1),'📅 Өдөр бүр нэвтрэх · '+(i+1)+'-р өдөр',''); }
+    else if(k==='lv'){ const L=LV[i]; if(!L||pl()<L[0]||g.lv[L[0]]) return; g.lv[L[0]]=1; grant(L[1],'⭐ Түвшний шагнал · Lv '+L[0],''); }
+    render(); };
+  /* харагдах байдал */
+  const st=document.createElement('style'); st.textContent=
+   '#ghov{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:10px}'+
+   '#ghov .gh-b{position:relative;width:min(96vw,460px);height:min(88vh,760px);display:flex;flex-direction:column;border:8px solid transparent;border-image:url(rts/ui_rect.webp?v=1) 95 fill/22px stretch;background:url(rts/ui_felt.webp?v=1) center/320px;background-clip:padding-box;border-radius:6px;box-shadow:0 10px 40px #000;color:#f3e3bf;font-family:Georgia,serif}'+
+   '#ghov .gh-h{text-align:center;padding:12px 40px 6px;font:700 22px Georgia,serif;color:#ffd770;text-shadow:0 2px 0 #000}'+
+   '#ghov .gh-x{position:absolute;right:6px;top:6px;width:34px;height:34px;border-radius:50%;border:2px solid #e8c36a;background:radial-gradient(#c0392b,#7a1a12);color:#fff;font:700 18px sans-serif;cursor:pointer}'+
+   '#ghov .gh-w{flex:1;display:flex;min-height:0;gap:6px;padding:0 8px 10px}'+
+   '#ghov .gh-t{flex:none;width:92px;display:flex;flex-direction:column;gap:6px;overflow-y:auto}'+
+   '#ghov .gh-t button{position:relative;padding:9px 4px;border-radius:9px;border:2px solid #7a5a2a;background:linear-gradient(#5a3a1c,#3a2410);color:#f1dfb5;font:700 12px/1.2 Georgia,serif;cursor:pointer}'+
+   '#ghov .gh-t button.on{border-color:#ffd770;background:linear-gradient(#c0582a,#8a2e14);color:#fff;box-shadow:0 0 10px rgba(255,180,80,.55)}'+
+   '#ghov .gh-t em{position:absolute;right:-5px;top:-6px;min-width:17px;height:17px;border-radius:9px;background:#e03a2c;border:2px solid #fff;color:#fff;font:700 10px/13px sans-serif;font-style:normal;text-align:center;padding:0 3px}'+
+   '#ghov .gh-m{flex:1;min-width:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}'+
+   '#ghov .gh-r{border-radius:10px;border:2px solid #8a6630;background:rgba(40,24,10,.78);padding:6px 8px 8px}'+
+   '#ghov .gh-r.now{border-color:#ffd770;box-shadow:0 0 12px rgba(255,200,80,.5)}'+
+   '#ghov .gh-r.done{opacity:.55}'+
+   '#ghov .gh-rh{text-align:center;font:700 14px Georgia,serif;color:#ffd770;margin-bottom:5px}'+
+   '#ghov .gh-rr{display:flex;align-items:center;gap:6px}'+
+   '#ghov .gh-cs{flex:1;display:flex;gap:5px;flex-wrap:wrap}'+
+   '#ghov .gh-c{width:58px;border-radius:8px;border:2px solid #c9972b;background:radial-gradient(#6a4a22,#2e1c0c);text-align:center;padding:3px 1px 2px}'+
+   '#ghov .gh-i{height:36px;display:flex;align-items:center;justify-content:center}'+
+   '#ghov .gh-c b{display:block;font:700 12px sans-serif;color:#fff;text-shadow:0 1px 0 #000}'+
+   '#ghov .gh-c small{display:block;font:9px/1.1 sans-serif;color:#e8d6b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+   '#ghov .gh-btn{flex:none;min-width:68px;padding:9px 6px;border-radius:10px;border:2px solid #b07a20;background:linear-gradient(#ffe6a0,#e0a840);color:#4a2400;font:700 14px Georgia,serif;cursor:pointer}'+
+   '#ghov .gh-btn.off{background:linear-gradient(#6a5a44,#4a3c2c);color:#cdbf9f;border-color:#6a5a44;cursor:default}'+
+   '#ghov .gh-btn.ok{background:none;border-color:transparent;color:#7fe08a;font-size:20px}'+
+   '#ghov .gh-cal{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}'+
+   '#ghov .gh-d{position:relative;border-radius:8px;border:2px solid #8a6630;background:rgba(40,24,10,.8);text-align:center;padding:3px 2px 4px;font:700 11px Georgia,serif;color:#e8d6b0}'+
+   '#ghov .gh-d.big{border-color:#c88bff;background:rgba(50,20,70,.8)}'+
+   '#ghov .gh-d.now{border-color:#ffd770;box-shadow:0 0 10px rgba(255,200,80,.6);cursor:pointer}'+
+   '#ghov .gh-d.got::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);border-radius:6px;color:#7fe08a;font-size:24px}'+
+   '#ghov .gh-d .gh-i{height:30px}#ghov .gh-d b{display:block;font:700 11px sans-serif;color:#fff}'+
+   '#ghov .gh-nt{font:12px/1.4 sans-serif;color:#d9c9a0;text-align:center;padding:2px 4px}'+
+   '#ghov .gh-lk{display:flex;align-items:center;gap:10px;border-radius:10px;border:2px solid #8a6630;background:rgba(40,24,10,.78);padding:10px}'+
+   '#ghov .gh-lk .e{font-size:30px}#ghov .gh-lk div{flex:1}#ghov .gh-lk b{display:block;color:#ffd770;font-size:15px}#ghov .gh-lk small{display:block;font:12px/1.3 sans-serif;color:#e0d2b0}'+
+   '#ghpick{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center}'+
+   '#ghpick .gh-pb{width:min(94vw,420px);padding:18px 14px;border:8px solid transparent;border-image:url(rts/ui_rect.webp?v=1) 95 fill/22px stretch;background:url(rts/ui_felt.webp?v=1) center/320px;background-clip:padding-box;text-align:center;color:#f3e3bf}'+
+   '#ghpick .gh-pt{font:700 20px Georgia,serif;color:#ffd770}#ghpick .gh-ps{font:12px sans-serif;margin:4px 0 12px;color:#e0d2b0}'+
+   '#ghpick .gh-pl{display:flex;gap:8px;justify-content:center}'+
+   '#ghpick .gh-ph{flex:1;border-radius:10px;border:2px solid #c9972b;background:rgba(40,24,10,.85);padding:8px 4px;cursor:pointer}'+
+   '#ghpick .gh-ph:active{transform:scale(.96)}#ghpick .gh-pp{height:90px;display:flex;align-items:center;justify-content:center;overflow:hidden}'+
+   '#ghpick .gh-ph b{display:block;color:#ffd770;font-size:13px;margin-top:4px}#ghpick .gh-ph small{display:block;font-size:10px;color:#cdbf9f}'+
+   '@media (max-height:720px){#rcol button .mi{width:32px!important;height:32px!important}}#rcol #ghbtn{display:flex!important;order:2!important}#rcol #ghbtn em{display:block!important}#rcol #ghbtn em:empty{display:none!important}#rcol #ghbtn .gh-e{font-size:30px;line-height:38px;height:38px;display:block}';
+  document.head.appendChild(st);
+  let tab='d7';
+  function tabs(){ const g=G(); const T=[];
+    if(g.d7.n<7) T.push(['d7','Шинэ тоглогч<br>7 хоног',d7Can()?1:0]);
+    T.push(['cal','Өдөр бүр<br>нэвтрэх',calCan()?1:0],['lv','Түвшний<br>шагнал',lvCan()],['dq','Өдрийн<br>даалгавар',0],['wh','Өдрийн<br>хүрд',0],['fr','Найз ба<br>бүртгэл',0],['vip','VIP',0]);
+    if(!T.find(t=>t[0]===tab)) tab=T[0][0]; return T; }
+  function body(){ const g=G();
+    if(tab==='d7'){ let h='<div class="gh-nt">Өдөр бүр нэвтэрч бэлгээ ав. 7 дахь өдөр <b style="color:#ffd770">3★ баатар</b> сонгож авна!</div>';
+      D7.forEach((r,i)=>{ const done=i<g.d7.n, now=i===g.d7.n&&d7Can();
+        h+='<div class="gh-r'+(done?' done':'')+(now?' now':'')+'"><div class="gh-rh">— '+(i+1)+'-р өдөр —</div><div class="gh-rr"><div class="gh-cs">'+r.map(cellH).join('')+'</div>'+
+          (done?'<button class="gh-btn ok">✓</button>':now?'<button class="gh-btn" onclick="ghClaim(\'d7\','+i+')">Авах</button>':'<button class="gh-btn off">'+(i===g.d7.n?'Маргааш':'Түгжээтэй')+'</button>')+'</div></div>'; });
+      return h; }
+    if(tab==='cal'){ let h='<div class="gh-nt">Сар бүр шинэчлэгдэнэ · Нэвтэрсэн өдөр бүр 1 бэлэг · 7, 14, 21, 28 дахь өдөр том бэлэг</div><div class="gh-cal">';
+      for(let d=1;d<=28;d++){ const r=CAL(d), got=d<=g.cal.n, now=d===g.cal.n+1&&calCan(), big=d%7===0;
+        h+='<div class="gh-d'+(big?' big':'')+(got?' got':'')+(now?' now':'')+'"'+(now?' onclick="ghClaim(\'cal\','+(d-1)+')"':'')+'>'+d+'-р өдөр<div class="gh-i">'+icoOf(r[0],26)+(r[1]?icoOf(r[1],20):'')+'</div><b>'+(r[0][0]==='r'?r[0][2]+'★':fmt(r[0][1]))+(r[1]?' +'+(r[1][0]==='r'?r[1][2]+'★':fmt(r[1][1])):'')+'</b></div>'; }
+      return h+'</div>'+(calCan()?'<div class="gh-nt" style="color:#ffd770">Тодорсон өдөр дээр дарж ав!</div>':'<div class="gh-nt">Өнөөдрийн бэлгээ авсан. Маргааш ороорой!</div>'); }
+    if(tab==='lv'){ let h='<div class="gh-nt">Таны түвшин: <b style="color:#ffd770">Lv '+pl()+'</b></div>';
+      LV.forEach(([l,r],i)=>{ const done=!!g.lv[l], can=pl()>=l&&!done;
+        h+='<div class="gh-r'+(done?' done':'')+(can?' now':'')+'"><div class="gh-rh">— Түвшин '+l+' —</div><div class="gh-rr"><div class="gh-cs">'+r.map(cellH).join('')+'</div>'+
+          (done?'<button class="gh-btn ok">✓</button>':can?'<button class="gh-btn" onclick="ghClaim(\'lv\','+i+')">Авах</button>':'<button class="gh-btn off">Lv '+l+'</button>')+'</div></div>'; });
+      return h; }
+    const L=(e,t,s,b,f)=>'<div class="gh-lk"><span class="e">'+e+'</span><div><b>'+t+'</b><small>'+s+'</small></div><button class="gh-btn" onclick="ghClose();'+f+'">'+b+'</button></div>';
+    if(tab==='dq') return L('📜','Өдрийн даалгавар','Өдөр бүр 5 даалгавар биелүүлээд хайрцаг ав: 300 зоос, 5 Алт, сахиус','Нээх',"openM('quests')");
+    if(tab==='wh') return L('🎡','Өдрийн бэлэг хүрд','Өдөрт 1 удаа үнэгүй хүрд эргүүлнэ','Эргүүлэх',"openM('patrol')");
+    if(tab==='fr'){ let h=''; try{ if(!(CL&&CL.email)) h+=L('☁','Бүртгүүлэх · 100 Алт','Имэйл эсвэл Google-ээр бүртгүүлбэл 100 Алт бэлэг','Бүртгүүлэх','regGo()'); }catch(e){}
+      return h+L('👥','Найзаа урь ('+Math.min(20,(S.inv&&S.inv.n)||0)+'/20)','Найз бүрт 50 Алт + 5,000 Мод. Найз чинь таны холбоосоор орж, бүртгүүлээд 5-р түвшинд хүрнэ.','Урих','inviteFriend()'); }
+    if(tab==='vip'){ let on=false; try{ on=vipLux(); }catch(e){} return L('👑','VIP · 20 хоног',on?'Идэвхтэй · '+Math.ceil(vipLuxLeft()/864e5)+' хоног үлдсэн':'Хааны хүрээ, гялалзсан нэрийн хавтан, VIP давуу эрх','Харах',"S.shTab='pk';openM('shop')"); }
+    return ''; }
+  function render(){ const o=document.getElementById('ghov'); if(!o) return; const T=tabs();
+    o.querySelector('.gh-t').innerHTML=T.map(t=>'<button class="'+(t[0]===tab?'on':'')+'" onclick="ghTab(\''+t[0]+'\')">'+t[1]+(t[2]?'<em>'+t[2]+'</em>':'')+'</button>').join('');
+    const m=o.querySelector('.gh-m'); const sc=m.scrollTop; m.innerHTML=body(); m.scrollTop=sc; }
+  window.ghTab=function(t){ tab=t; render(); const m=document.querySelector('#ghov .gh-m'); if(m) m.scrollTop=0; };
+  window.ghClose=function(){ const o=document.getElementById('ghov'); if(o) o.remove(); };
+  window.ghOpen=function(){ ghClose(); const o=document.createElement('div'); o.id='ghov';
+    o.innerHTML='<div class="gh-b"><button class="gh-x" onclick="ghClose()">✕</button><div class="gh-h">🎁 Бэлгийн төв</div><div class="gh-w"><div class="gh-t"></div><div class="gh-m"></div></div></div>';
+    o.addEventListener('click',e=>{ if(e.target===o) ghClose(); }); document.body.appendChild(o);
+    const T=tabs(); const c=T.find(t=>t[2]); tab=c?c[0]:T[0][0]; render(); };
+  function upd(){ try{ const b=document.getElementById('ghbtn'); if(!b) return; const n=count(); const e=b.querySelector('em'); e.textContent=n||''; e.style.display=n?'':'none'; }catch(e){} }
+  function addBtn(){ const rc=document.getElementById('rcol'); if(!rc||document.getElementById('ghbtn')) return;
+    const b=document.createElement('button'); b.id='ghbtn'; b.setAttribute('onclick','ghOpen()');
+    const ic=im('ui2_chest',38); b.innerHTML='<span>'+(ic?ic.replace('<img ','<img class="mi" '):'<i class="gh-e">🎁</i>')+'</span>Бэлэг<em style="position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;line-height:14px;background:#e03a2c;border:2px solid #fff;color:#fff;border-radius:9px;font-size:11px;padding:0 3px;font-style:normal;text-align:center;box-sizing:border-box"></em>';
+    rc.insertBefore(b,rc.firstChild); upd(); }
+  setInterval(()=>{ try{ if(typeof S!=='undefined'&&S&&S.res){ addBtn(); upd(); } }catch(e){} },1500);
 })();
 </script>
 </body>
