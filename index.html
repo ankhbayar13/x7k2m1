@@ -11172,7 +11172,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='16bb819b18';
+var UPDB='d17d6ac4b3';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27394,6 +27394,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
         '<div class="gh-vh">VIP авбал юу авах вэ?</div>'+
         B('<img src="hf/pfc_kh.webp?v=3">','👑 Хааны хүрээ','Цэнхэр гэрэлтэй, гялалзсан одтой тусгай хүрээ · 20 хоног')+
         B('<img src="hf/vip_plate.webp?v=1" style="width:56px">','✨ VIP нэрийн хавтан','Профайл, чат, найзын жагсаалтад нэр чинь гялалзана · 20 хоног')+
+        B('<span style="font-size:26px">🏺</span>','★★★★ 4 одтой сахиус','VIP авахад 4 одтой сахиусаас 1-ийг шууд авна')+
         B('<span style="font-size:26px">💎</span>','Хааны шагналын шат · 630 Алт','Улирлын 20 шатны Хааны шагнал: нийт 630 Алт + 4 сахиус')+
         B('<span style="font-size:26px">🎁</span>','Шатны дээд шагнал','20-р шатанд 200 Алт + сахиус')+
         '<div class="gh-vnt">Дахин авбал хугацаа нь дээрээ <b>+20 хоног</b> нэмэгдэнэ.</div>'+
@@ -27426,6 +27427,10 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       const nx=x-(W/Z)/2, ny=y-(H/Z)/2; if(Math.abs(cam.x-nx)>2||Math.abs(cam.y-ny)>2){ cam.x=nx; cam.y=ny; clampCam(); } }catch(e){} }
   const iv=setInterval(()=>{ if(touched||Date.now()-t0>12000||document.getElementById('lvov')){ clearInterval(iv); return; } if(typeof S!=='undefined'&&S&&S.pos&&S.pos.ger&&typeof cam!=='undefined') home(); },400);
 })();
+</script>
+<script id="vip4r">
+/* VIP (passvip) авахад 4★ сахиус 1 ширхэг */
+(function(){ const _g=grantPack; grantPack=function(id){ const r=_g.apply(this,arguments); try{ if(id==='passvip'){ const p=RELICS.filter(x=>x.s===4); const x=p[Math.floor(Math.random()*p.length)]; if(x){ S.relics[x.id]=(S.relics[x.id]||0)+1; try{ save(); }catch(e){} setTimeout(()=>{ try{ rwShow({t:'👑 VIP',s:'4 одтой сахиус',it:[{k:'relic',n:1,l:'★★★★ '+x.n}]}); }catch(e){ say('★★★★ '+x.n+' сахиус авлаа!'); } },1200); } } }catch(e){} return r; }; })();
 </script>
 </body>
 </html>
