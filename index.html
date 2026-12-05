@@ -11172,7 +11172,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='f16130040c';
+var UPDB='41e7c2cb42';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27514,6 +27514,22 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   if(typeof cloudHTML==='function'){ var _c=cloudHTML; cloudHTML=function(){ var h=_c.apply(this,arguments);
     var card='<div class="card" id="lgcard"><h3>🌐 Хэл / Language</h3><div class="lgrow"><button class="btn'+(L==='mn'?' on':'')+'" onclick="pickLang(\'mn\')">Монгол</button><button class="btn'+(L==='en'?' on':'')+'" onclick="pickLang(\'en\')">English</button></div></div>';
     var i=h.indexOf('</h2>'); return i>=0? h.slice(0,i+5)+card+h.slice(i+5) : card+h; }; }
+})();
+</script>
+<script id="jwbg">
+/* Эвентийн хүрдний ард баатрын (Шиги Хутуг / Жамуха) том зураг */
+(function(){
+  var st=document.createElement('style'); st.textContent=
+    '.jwbg{position:relative;overflow:hidden;margin:0 -2px;padding-bottom:6px}'+
+    '.jwbg>.jbgi{position:absolute;inset:0;background-repeat:no-repeat;background-position:50% 18%;background-size:auto 128%;opacity:.55;pointer-events:none;z-index:0}'+
+    '.jwbg>.jbgv{position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 60% 48% at 50% 46%,rgba(27,17,9,.15),rgba(27,17,9,.55) 70%,rgba(27,17,9,.92)),linear-gradient(#1b1109 0,rgba(27,17,9,0) 14%,rgba(27,17,9,0) 80%,#1b1109 100%)}'+
+    '.jwbg>*:not(.jbgi):not(.jbgv){position:relative;z-index:1}';
+  document.head.appendChild(st);
+  function wrap(){ if(typeof jamWheelHTML!=='function'||jamWheelHTML._bg) return;
+    var _w=jamWheelHTML; jamWheelHTML=function(){ var h=_w.apply(this,arguments), id=(typeof JAM!=='undefined'&&JAM.id)||'jamukha';
+      return '<div class="jwbg"><div class="jbgi" style="background-image:url(hf/'+id+'.webp)"></div><div class="jbgv"></div>'+h+'</div>'; };
+    jamWheelHTML._bg=1; }
+  wrap(); setTimeout(wrap,3000);
 })();
 </script>
 </body>
