@@ -11172,7 +11172,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='d17d6ac4b3';
+var UPDB='82f3ec9082';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27291,7 +27291,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     list.forEach(x=>{ const t=x[0];
       if(RES[t]){ S.res[RES[t]]=(S.res[RES[t]]||0)+x[1]; it.push({k:RES[t],n:x[1],l:lbl(x)}); }
       else if(t==='it'){ S.it=S.it||{}; S.it[x[2]]=(S.it[x[2]]||0)+x[1]; it.push({k:'item',n:x[1],l:ITN[x[2]]}); }
-      else if(t==='r'){ for(let i=0;i<x[1];i++){ const p=RELICS.filter(r=>r.s===x[2]); const r=p[Math.floor(Math.random()*p.length)]; if(r){ S.relics[r.id]=(S.relics[r.id]||0)+1; it.push({k:'relic',n:1,l:x[2]+'★ '+(r.n||'сахиус')}); } } }
+      else if(t==='r'){ for(let i=0;i<x[1];i++){ const p=RELICS.filter(r=>r.s===x[2]); const r=p[Math.floor(Math.random()*p.length)]; if(r){ S.relics[r.id]=(S.relics[r.id]||0)+1; it.push({k:'relic',n:1,l:x[2]+'★ '+(r.n||'сахиус'),img:(SPRDATA[r.ic]||[])[0]}); } } }
       else if(t==='h') hero=true; });
     try{ save(); }catch(e){} try{ refresh(); }catch(e){}
     const show=()=>{ try{ rwShow({t:title,s:sub,it:it}); }catch(e){ say(title); } };
@@ -27430,7 +27430,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
 </script>
 <script id="vip4r">
 /* VIP (passvip) авахад 4★ сахиус 1 ширхэг */
-(function(){ const _g=grantPack; grantPack=function(id){ const r=_g.apply(this,arguments); try{ if(id==='passvip'){ const p=RELICS.filter(x=>x.s===4); const x=p[Math.floor(Math.random()*p.length)]; if(x){ S.relics[x.id]=(S.relics[x.id]||0)+1; try{ save(); }catch(e){} setTimeout(()=>{ try{ rwShow({t:'👑 VIP',s:'4 одтой сахиус',it:[{k:'relic',n:1,l:'★★★★ '+x.n}]}); }catch(e){ say('★★★★ '+x.n+' сахиус авлаа!'); } },1200); } } }catch(e){} return r; }; })();
+(function(){ const _g=grantPack; grantPack=function(id){ const r=_g.apply(this,arguments); try{ if(id==='passvip'){ const p=RELICS.filter(x=>x.s===4); const x=p[Math.floor(Math.random()*p.length)]; if(x){ S.relics[x.id]=(S.relics[x.id]||0)+1; try{ save(); }catch(e){} setTimeout(()=>{ try{ rwShow({t:'👑 VIP',s:'4 одтой сахиус',it:[{k:'relic',n:1,l:'★★★★ '+x.n,img:(SPRDATA[x.ic]||[])[0]}]}); }catch(e){ say('★★★★ '+x.n+' сахиус авлаа!'); } },1200); } } }catch(e){} return r; }; })();
 </script>
 </body>
 </html>
