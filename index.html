@@ -3523,7 +3523,7 @@ const MENU=[
  {t:'⚔ Тулалдаан',i:[['🗺','Түүхэн аян',"openM('camp')"],['🏟','Тэмцээн',"openM('arena')"],['🏇','Наадам',"openM('naadam')"],['🌍','Дэлхий',"openM('wmap')"],['','Картын тулаан',"cardOpen()"],['','Шатрын арена',"chessOpen()"]]},
  {t:'📈 Хөгжил',i:[['🔬','Судалгаа',"openM('res')"],['🏆','Дайн',"openM('dain')"],['📜','Даалгавар',"openM('quests')",'q'],['📦','Захиалга',"openM('orders')"]]},
  {t:'💰 Хөрөнгө',i:[['🎒','Цүнх',"openM('bag')"],['🏚','Агуулах',"openM('agh')"],['💎','Дэлгүүр',"openM('shop')"],['⚡','Нөөц нэмэх',"openM('sup')"]]},
- {t:'⚙ Бусад',i:[['✉','Шуудан',"openM('mail')",'m'],['📣','Найзаа урь',"inviteFriend()"],['🎵','Хөгжим',"musVolOpen()"],['👤','Хөрөг',"openM('profile')"],['☁','Cloud',"openM('cloud')"],['⚔','Хүч',"openM('pwr')"],['👑','Хааны зэрэг',"openM('rank')",'r']]}];
+ {t:'⚙ Бусад',i:[['✉','Шуудан',"openM('mail')",'m'],['📣','Найзаа урь',"inviteFriend()"],['🎵','Хөгжим',"musVolOpen()"],['🌐',((function(){ try{ return localStorage.getItem('dxx_lang')==='en'; }catch(e){ return false; } })()?'Монгол хэл':'English'),"setLang(window.LANG==='en'?'mn':'en')"],['👤','Хөрөг',"openM('profile')"],['☁','Cloud',"openM('cloud')"],['⚔','Хүч',"openM('pwr')"],['👑','Хааны зэрэг',"openM('rank')",'r']]}];
 const MIC={'Түүхэн аян':'ic_camp','Тэмцээн':'ic_arena','Наадам':'ic_naadam','Дэлхий':'ic_world','Судалгаа':'ic_res','Дайн':'ic_cup','Даалгавар':'ic_quest','Захиалга':'ic_orders','Цүнх':'ic_bag','Агуулах':'ic_agh','Дэлгүүр':'ic_shop','Нөөц нэмэх':'ic_sup','Шуудан':'ic_mail','Хөгжим':'ic_music','Хөрөг':'ic_prof','Cloud':'ic_cloud','Хүч':'ic_power'};
 const MSEC={'Тулалдаан':'sec_battle','Хөгжил':'sec_grow','Хөрөнгө':'ic_sup','Бусад':'sec_other'};
 function menuHTMLold(){ const mb=(S.mail||[]).filter(m=>!m.r).length, qb=(typeof qBadge==='function')?qBadge():0;
@@ -11172,7 +11172,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='82f3ec9082';
+var UPDB='32339b66f5';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27431,6 +27431,49 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
 <script id="vip4r">
 /* VIP (passvip) авахад 4★ сахиус 1 ширхэг */
 (function(){ const _g=grantPack; grantPack=function(id){ const r=_g.apply(this,arguments); try{ if(id==='passvip'){ const p=RELICS.filter(x=>x.s===4); const x=p[Math.floor(Math.random()*p.length)]; if(x){ S.relics[x.id]=(S.relics[x.id]||0)+1; try{ save(); }catch(e){} setTimeout(()=>{ try{ rwShow({t:'👑 VIP',s:'4 одтой сахиус',it:[{k:'relic',n:1,l:'★★★★ '+x.n,img:(SPRDATA[x.ic]||[])[0]}]}); }catch(e){ say('★★★★ '+x.n+' сахиус авлаа!'); } },1200); } } }catch(e){} return r; }; })();
+</script>
+<script id="i18n">
+/* Хэл солих (MN/EN). EN үед lang/en.json толь бичгээр DOM-ын текст, placeholder/title, canvas текстийг орчуулна. Толь: монгол текст (тоог # болгосон) → англи. */
+(function(){
+  let L='mn'; try{ L=localStorage.getItem('dxx_lang')||'mn'; }catch(e){}
+  window.LANG=L;
+  window.setLang=function(l){ try{ localStorage.setItem('dxx_lang',l); }catch(e){} location.reload(); };
+  if(L!=='en') return;
+  document.documentElement.lang='en';
+  const CY=/[А-Яа-яӨөҮүЁё]/, NUM=/\d[\d,.]*/g;
+  let D=null; const C=new Map();
+  function tr(s){
+    if(!D||!s||!CY.test(s)) return s;
+    if(C.has(s)) return C.get(s);
+    const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s), core=m[2].replace(/\s+/g,' ');
+    const nums=core.match(NUM)||[], key=core.replace(NUM,'#');
+    let out=D[key];
+    if(out==null){ // хэсэгчлэн: " · " болон ": " -аар хувааж орчуулах
+      const parts=core.split(/( · |: | — | \| |, )/);
+      if(parts.length>1){ let ok=false; out=parts.map(p=>{ if(!CY.test(p)) return p; const k=p.replace(NUM,'#'), v=D[k]; if(v==null) return p; ok=true; let i=0; const ns=p.match(NUM)||[]; return v.replace(/#/g,()=>ns[i++]!=null?ns[i-1]:'#'); }).join(''); if(!ok) out=null; else { C.set(s,m[1]+out+m[3]); return m[1]+out+m[3]; } }
+    }
+    if(out==null){ const q=/^([^А-Яа-яӨөҮүЁё\d]*)([\s\S]*?)([^А-Яа-яӨөҮүЁё\d]*)$/.exec(core); if(q&&(q[1]||q[3])&&q[2]){ const k2=q[2].replace(NUM,'#'), v2=D[k2]; if(v2!=null){ const n2=q[2].match(NUM)||[]; let j=0; out=q[1]+v2.replace(/#/g,()=>n2[j]!=null?n2[j++]:'#')+q[3]; const r=m[1]+out+m[3]; C.set(s,r); return r; } } }
+    if(out==null){ C.set(s,s); return s; }
+    let i=0; out=out.replace(/#/g,()=>nums[i]!=null?nums[i++]:'#');
+    const r=m[1]+out+m[3]; C.set(s,r); return r; }
+  window.tr=tr;
+  function walk(n){
+    if(n.nodeType===3){ const v=n.nodeValue; if(CY.test(v)){ const t=tr(v); if(t!==v) n.nodeValue=t; } return; }
+    if(n.nodeType!==1) return; const tg=n.tagName; if(tg==='SCRIPT'||tg==='STYLE') return;
+    if(n.placeholder&&CY.test(n.placeholder)) n.placeholder=tr(n.placeholder);
+    if(n.title&&CY.test(n.title)) n.title=tr(n.title);
+    for(let c=n.firstChild;c;c=c.nextSibling) walk(c); }
+  let q=[], sch=false;
+  function flush(){ sch=false; const a=q; q=[]; a.forEach(walk); }
+  const mo=new MutationObserver(ms=>{ if(!D) return; for(const m of ms){ if(m.type==='characterData') q.push(m.target); else m.addedNodes.forEach(n=>q.push(n)); } if(!sch){ sch=true; Promise.resolve().then(flush); } });
+  // canvas
+  const P=CanvasRenderingContext2D.prototype, ft=P.fillText, st=P.strokeText, mt=P.measureText;
+  P.fillText=function(t){ if(D&&typeof t==='string'&&CY.test(t)) arguments[0]=tr(t); return ft.apply(this,arguments); };
+  P.strokeText=function(t){ if(D&&typeof t==='string'&&CY.test(t)) arguments[0]=tr(t); return st.apply(this,arguments); };
+  P.measureText=function(t){ if(D&&typeof t==='string'&&CY.test(t)) arguments[0]=tr(t); return mt.apply(this,arguments); };
+  const v=(typeof UPDB!=='undefined'?UPDB:Date.now());
+  fetch('lang/en.json?v='+v).then(r=>r.json()).then(j=>{ D=j; walk(document.body); mo.observe(document.body,{childList:true,subtree:true,characterData:true}); document.title=tr(document.title); }).catch(e=>console.log('i18n',e));
+})();
 </script>
 </body>
 </html>
