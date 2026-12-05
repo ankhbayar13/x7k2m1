@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="mn">
 <head>
+<script>window.EN_OFF=true;/* Англи хэл түр хаалттай: true→false болговол буцаж нээгдэнэ */</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>@media(min-aspect-ratio:5/4){#splash{background-image:url(hf/splash_pc2.webp)!important;background-position:50% 50%!important}}#splash .go{background:url(hf/splash_go.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:transparent!important;text-shadow:none!important;font-size:0!important;letter-spacing:0!important;width:min(90%,350px)!important;aspect-ratio:2094/675;padding:0!important;margin:0 auto!important;animation:gopz 2.4s ease-in-out infinite!important;overflow:visible!important;filter:drop-shadow(0 4px 8px #000a)}#splash .go:before,#splash .go:after,#splash .go i{display:none!important}@keyframes gopz{50%{transform:scale(1.045)}}#spLog{background:url(hf/splash_login.webp) center/100% 100% no-repeat!important;color:transparent!important;text-shadow:none!important;font-size:0!important;width:min(92%,350px);aspect-ratio:2127/256;padding:0!important;margin:14px auto 0!important}#spLog u{color:transparent!important}#spLog.lw{background:none!important;aspect-ratio:auto;font-size:14px!important;color:#ffeab5!important;padding:6px!important}</style>
@@ -3523,7 +3525,7 @@ const MENU=[
  {t:'⚔ Тулалдаан',i:[['🗺','Түүхэн аян',"openM('camp')"],['🏟','Тэмцээн',"openM('arena')"],['🏇','Наадам',"openM('naadam')"],['🌍','Дэлхий',"openM('wmap')"],['','Картын тулаан',"cardOpen()"],['','Шатрын арена',"chessOpen()"]]},
  {t:'📈 Хөгжил',i:[['🔬','Судалгаа',"openM('res')"],['🏆','Дайн',"openM('dain')"],['📜','Даалгавар',"openM('quests')",'q'],['📦','Захиалга',"openM('orders')"]]},
  {t:'💰 Хөрөнгө',i:[['🎒','Цүнх',"openM('bag')"],['🏚','Агуулах',"openM('agh')"],['💎','Дэлгүүр',"openM('shop')"],['⚡','Нөөц нэмэх',"openM('sup')"]]},
- {t:'⚙ Бусад',i:[['✉','Шуудан',"openM('mail')",'m'],['📣','Найзаа урь',"inviteFriend()"],['🎵','Хөгжим',"musVolOpen()"],['🌐',((function(){ try{ return localStorage.getItem('dxx_lang')==='en'; }catch(e){ return false; } })()?'Монгол хэл':'English'),"setLang(window.LANG==='en'?'mn':'en')"],['👤','Хөрөг',"openM('profile')"],['☁','Cloud',"openM('cloud')"],['⚔','Хүч',"openM('pwr')"],['👑','Хааны зэрэг',"openM('rank')",'r']]}];
+ {t:'⚙ Бусад',i:[['✉','Шуудан',"openM('mail')",'m'],['📣','Найзаа урь',"inviteFriend()"],['🎵','Хөгжим',"musVolOpen()"]].concat(window.EN_OFF?[]:[['🌐',((function(){ try{ return localStorage.getItem('dxx_lang')==='en'; }catch(e){ return false; } })()?'Монгол хэл':'English'),"setLang(window.LANG==='en'?'mn':'en')"]]).concat([['👤','Хөрөг',"openM('profile')"],['☁','Cloud',"openM('cloud')"],['⚔','Хүч',"openM('pwr')"],['👑','Хааны зэрэг',"openM('rank')",'r']])}];
 const MIC={'Түүхэн аян':'ic_camp','Тэмцээн':'ic_arena','Наадам':'ic_naadam','Дэлхий':'ic_world','Судалгаа':'ic_res','Дайн':'ic_cup','Даалгавар':'ic_quest','Захиалга':'ic_orders','Цүнх':'ic_bag','Агуулах':'ic_agh','Дэлгүүр':'ic_shop','Нөөц нэмэх':'ic_sup','Шуудан':'ic_mail','Хөгжим':'ic_music','Хөрөг':'ic_prof','Cloud':'ic_cloud','Хүч':'ic_power'};
 const MSEC={'Тулалдаан':'sec_battle','Хөгжил':'sec_grow','Хөрөнгө':'ic_sup','Бусад':'sec_other'};
 function menuHTMLold(){ const mb=(S.mail||[]).filter(m=>!m.r).length, qb=(typeof qBadge==='function')?qBadge():0;
@@ -11172,7 +11174,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='c3154b14c3';
+var UPDB='4d508150a9';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27435,7 +27437,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
 <script id="i18n">
 /* Хэл солих (MN/EN). EN үед lang/en.json толь бичгээр DOM-ын текст, placeholder/title, canvas текстийг орчуулна. Толь: монгол текст (тоог # болгосон) → англи. */
 (function(){
-  let L='mn'; try{ L=localStorage.getItem('dxx_lang')||'mn'; }catch(e){}
+  let L='mn'; try{ L=localStorage.getItem('dxx_lang')||'mn'; }catch(e){} if(window.EN_OFF) L='mn';
   window.LANG=L;
   window.setLang=function(l){ try{ localStorage.setItem('dxx_lang',l); }catch(e){} location.reload(); };
   if(L!=='en') return;
@@ -27503,7 +27505,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     '.lgrow{display:flex;gap:8px;margin-top:6px}.lgrow .btn{flex:1}.lgrow .btn.on{background:linear-gradient(#ffd770,#c9972b)!important;color:#2a1604!important}';
   document.head.appendChild(css);
   window.pickLang=function(l){ if(l===(window.LANG||'mn')) return; setLang(l); };
-  function addSw(){ var sp=document.getElementById('splash'); if(!sp||document.getElementById('lgsw')) return;
+  function addSw(){ if(window.EN_OFF) return; var sp=document.getElementById('splash'); if(!sp||document.getElementById('lgsw')) return;
     var d=document.createElement('div'); d.id='lgsw';
     d.innerHTML='<b data-l="mn" class="'+(L==='mn'?'on':'')+'">MN</b><b data-l="en" class="'+(L==='en'?'on':'')+'">EN</b>';
     d.addEventListener('click',function(e){ var t=e.target.closest('b'); if(t){ e.stopPropagation(); pickLang(t.dataset.l); } });
@@ -27511,7 +27513,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     sp.appendChild(d); }
   addSw(); document.addEventListener('DOMContentLoaded',addSw);
   /* --- Cloud цонх --- */
-  if(typeof cloudHTML==='function'){ var _c=cloudHTML; cloudHTML=function(){ var h=_c.apply(this,arguments);
+  if(!window.EN_OFF&&typeof cloudHTML==='function'){ var _c=cloudHTML; cloudHTML=function(){ var h=_c.apply(this,arguments);
     var card='<div class="card" id="lgcard"><h3>🌐 Хэл / Language</h3><div class="lgrow"><button class="btn'+(L==='mn'?' on':'')+'" onclick="pickLang(\'mn\')">Монгол</button><button class="btn'+(L==='en'?' on':'')+'" onclick="pickLang(\'en\')">English</button></div></div>';
     var i=h.indexOf('</h2>'); return i>=0? h.slice(0,i+5)+card+h.slice(i+5) : card+h; }; }
 })();
