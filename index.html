@@ -698,7 +698,9 @@ function campWin(ci,s){
   if(s===CSN(ci)-1){ const t=CAMP[ci], first=!S.camp.join[ci]; S.camp.join[ci]=1; const g=Math.round(1000*(ci+1)*(first?1:0.5)), a=Math.round((3+ci)*(first?1:0.5)); S.res.gold+=g; S.res.alt+=a; if(t.hero&&first) giveHero(t.hero); addXP(first?80:40); const rlx=first?campRelic(ci):null;
     const hn=(HEROES.find(x=>x.id===t.hero)||{}).n||'';
     let ex=''; if(first&&joinedN()===8) ex='<div style="margin-top:8px;color:#ffd770"><b>8 аймаг нэгдлээ! Их Монгол Улс байгуулагдлаа.</b><br>Одоо том аймгууд гарч ирлээ.</div>'; if(first&&joinedN()===13) ex='<div style="margin-top:8px;color:#ffd770"><b>Бүх аймаг нэгдлээ!</b><br>Дэлхийн ертөнцийн рейтинг нээгдлээ.</div>';
-    pop(first?t.n+' нэгдлээ!':'👑 '+t.n+': босс ялагдлаа!',storyImg(ci)+ico(t.ic,56)+ico(t.ld,56)+(first?'<div style="margin-top:6px">'+t.en+'</div>':'')+'<div style="margin-top:8px">+'+f(g)+' 🪙 · +'+a+' Алт<br>'+(t.hero&&first?ico('hp_'+t.hero,40)+' '+hn+' нэгдлээ<br>':'')+(first?'Үйлдвэрлэл +3%':'')+(rlx?'<br>'+ico(rlx.ic,28)+' '+rlx.n+' '+stars(rlx.s):'')+'</div>'+ex);
+    if(window.rwShow){ const it=[{k:'gold',n:g,l:'Зоос'},{k:'alt',n:a,l:'Алт'}]; if(rlx){ let im=''; try{ im=(SPRDATA[rlx.ic]||[])[0]||''; }catch(e){} it.push({k:'relic',n:1,l:rlx.n+' '+'★'.repeat(rlx.s||1),img:im}); }
+      rwShow({t:first?'🏆 '+t.n+' нэгдлээ!':'👑 '+t.n+': босс ялагдлаа!',s:first?t.en:'Дахин ялалт (шагнал ×0.5)',it:it,note:(first?'⚙ Үйлдвэрлэл +3%'+(t.hero?' · 🦸 '+hn+' танд нэгдлээ!':''):'')+(ex?'<br>'+ex.replace(/<[^>]+>/g,' '):'')}); }
+    else pop(first?t.n+' нэгдлээ!':'👑 '+t.n+': босс ялагдлаа!',storyImg(ci)+ico(t.ic,56)+ico(t.ld,56)+(first?'<div style="margin-top:6px">'+t.en+'</div>':'')+'<div style="margin-top:8px">+'+f(g)+' 🪙 · +'+a+' Алт<br>'+(t.hero&&first?ico('hp_'+t.hero,40)+' '+hn+' нэгдлээ<br>':'')+(first?'Үйлдвэрлэл +3%':'')+(rlx?'<br>'+ico(rlx.ic,28)+' '+rlx.n+' '+stars(rlx.s):'')+'</div>'+ex);
   }
   refresh();
 }
@@ -11174,7 +11176,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='2a793a384b';
+var UPDB='dc2701e54a';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -13357,7 +13359,7 @@ SPRDATA['em30']=['data:image/webp;base64,UklGRiI3AABXRUJQVlA4WAoAAAAQAAAAvwAAvwA
   setInterval(()=>{ try{
     if(typeof S==='undefined'||!S||!S.hpick||BT) return;
     const pp=document.getElementById('pop'); if(pp&&pp.style.display==='flex') return;
-    if(document.getElementById('tutov')||document.getElementById('scard')) return;
+    if(document.getElementById('tutov')||document.getElementById('scard')||document.getElementById('rwov')||document.getElementById('boxov')||document.getElementById('cpend')) return;
     hpOpen();
   }catch(e){} },1500);
 
@@ -13369,7 +13371,7 @@ SPRDATA['em30']=['data:image/webp;base64,UklGRiI3AABXRUJQVlA4WAoAAAAQAAAAvwAAvwA
     try{
       if(first&&fin&&HPICK.includes(ci)&&!S.hpick){
         const pool=ownable().sort((a,b)=>(b.s-a.s)+(Math.random()-0.5)*3).slice(0,3).map(h=>h.id);
-        S.hpick={ci:ci,o:pool}; setTimeout(hpOpen,1200);
+        S.hpick={ci:ci,o:pool};
       }
     }catch(e){ console.log('campWin30',e); }
     return r;
@@ -13905,7 +13907,7 @@ heroListHTML=function(){
 
   // шинэ баатар ирэхэд: тэмдэглээд, шууд харуулна
   function reveal(id,nw,up){ const h=HEROES.find(x=>x.id===id); if(!h) return; let tries=0;
-    const go=()=>{ const blocked=(typeof BT!=='undefined'&&BT)||document.getElementById('boxov')||document.getElementById('hpk');
+    const go=()=>{ const blocked=(typeof BT!=='undefined'&&BT)||document.getElementById('boxov')||document.getElementById('hpk')||document.getElementById('rwov')||document.getElementById('cpend')||document.getElementById('lvov');
       if(blocked&&tries++<50) return setTimeout(go,600);
       try{ sumShow([{h:h,nw:nw,s:h.s,n:h.n,up:nw?0:up,st:starOf(id)}]); }catch(e){} };
     setTimeout(go,700); }
@@ -25078,7 +25080,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
       function close(){ if(done) return; done=true; var ics=[].slice.call(w.querySelectorAll('.it .ic')); liftHud(its.length*140+1200);
         ics.forEach(function(ic,i){ fly(ic,its[i],i); ic.style.visibility='hidden'; });
         var bx=w.querySelector('.bx'); bx.style.transform='scale(.85)'; bx.style.opacity='0'; w.querySelector('.dm').style.opacity='0'; w.querySelector('.ry').style.opacity='0'; w.style.pointerEvents='none';
-        setTimeout(function(){ w.remove(); try{ updateHUD(); }catch(e){} }, its.length*140+1000); }
+        setTimeout(function(){ w.remove(); try{ updateHUD(); }catch(e){} try{ if(o.cb) o.cb(); }catch(e){} }, its.length*140+1000); }
       w.querySelector('.x').addEventListener('click',function(e){ e.stopPropagation(); close(); });
       w.querySelector('.dm').addEventListener('click',function(e){ e.stopPropagation(); close(); });
     }catch(e){ try{ console.error(e); }catch(x){} }
