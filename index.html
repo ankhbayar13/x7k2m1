@@ -11174,7 +11174,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='1c1b496c3c';
+var UPDB='2a793a384b';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27559,8 +27559,23 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   async function cpLoad(){ try{ if(!CL.ok) return; const {F,db}=FBM; const s=await F.getDocs(F.query(F.collection(db,'lb'),F.orderBy('cp','desc'),F.limit(40))), seen={};
       LB=s.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>{ if(!x.r||!(x.cp>0)) return false; const k=String(x.n||'').trim().toLowerCase(); if(seen[k]) return false; seen[k]=1; return true; }).slice(0,10); LBT=Date.now(); }catch(e){ LB=[]; LBT=-1; console.log('cpLb',e); }
     cpRender(); }
+  let TAB='top';
+  window.cpTab=function(t){ TAB=t; cpRender(); };
+  function rwHTML(){ const J=(S.camp&&S.camp.join)||{}, HR={2:'Хөхчү',6:'Жочи',9:'Бэлгүтэй',12:'Мухулай'}, HP=[15,19,24], RL=[13,17,21,25];
+    let h='<div class="cpl-n" style="margin-top:0">Бүлэг бүрийг анх дуусгахад:</div>';
+    for(let ci=0;ci<CAMP.length;ci++){ const t=CAMP[ci], ex=[];
+      if(HR[ci]) ex.push('🦸 '+HR[ci]); if(HP.includes(ci)) ex.push('🎖 Баатар сонгох'); if(ci<13||RL.includes(ci)) ex.push('🏺 Сахиус');
+      if(ci===CAMP.length-1) ex.push('🖼 Их Хааны аян хүрээ','💎 500 Алт','🏺 5★ сахиус','🎖 Баатар сонгох');
+      h+='<div class="cpl-r'+(J[ci]?' dn':'')+(ci===CAMP.length-1?' fin':'')+'"><i>'+(J[ci]?'✓':(ci+1))+'</i><span style="white-space:normal"><b style="color:#f3e2bf">'+esc(t.n)+'</b><small>'+fN(1000*(ci+1))+' 🪙 · '+(3+ci)+' Алт · '+fN((CSN(ci)-1)*campBase(ci,0)+campBase(ci,CSN(ci)-1))+' оноо'+(ex.length?'<br>'+ex.join(' · '):'')+'</small></span></div>'; }
+    return h; }
   function cpRender(){ const o=document.getElementById('cplb'); if(!o) return; const me=campPts(), ri=LB&&CL.uid?LB.findIndex(x=>x.id===CL.uid):-1;
-    let h='<div class="cpl-h">🏆 Түүхэн аяны Топ 10</div>';
+    let h='<div class="cpl-h">📜 Түүхэн аян</div><div class="cpl-tb">'+[['top','🏆 Топ 10'],['rw','🎁 Шагнал'],['pt','📊 Оноо']].map(x=>'<button class="'+(TAB===x[0]?'on':'')+'" onclick="cpTab(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>';
+    if(TAB==='rw'){ o.querySelector('.cpl-b').innerHTML=h+rwHTML(); return; }
+    if(TAB==='pt'){ o.querySelector('.cpl-b').innerHTML=h+'<div class="cpl-me"><span>Таны оноо</span><b>'+fN(me)+'</b></div>'+
+      '<div class="cpl-r"><i>⚔</i><span style="white-space:normal">Алхам бүрийг анх ялахад: <b style="color:#ffd770">бүлгийн дугаар × 10</b><small>1-р бүлэг 10 · 15-р бүлэг 150 · 30-р бүлэг 300</small></span></div>'+
+      '<div class="cpl-r"><i>👑</i><span style="white-space:normal">Босс (сүүлийн тулаан): <b style="color:#ffd770">×3</b><small>30-р бүлгийн босс 900 оноо</small></span></div>'+
+      '<div class="cpl-r"><i>🔁</i><span style="white-space:normal">Дахин тоглох: 🟢 Сул ×0.5 · 🟡 Дунд ×1 · 🔴 Хүчтэй ×2<small>Алхам бүрийн түвшин бүрээс 1 удаа</small></span></div>'+
+      '<div class="cpl-n">Хамгийн их оноотой 10 тоглогч Топ 10-д гарна.</div>'; return; }
     h+='<div class="cpl-me"><span>Таны оноо</span><b>'+fN(me)+'</b><span>Таны байр</span><b>'+(LB?(ri>=0?(ri+1)+'-р':'Топ 10-д ороогүй'):'…')+'</b></div>';
     if(!CL.ok) h+='<div class="cpl-n">Интернэт холбогдоогүй байна.</div>';
     else if(!LB) h+='<div class="cpl-n">Ачаалж байна…</div>';
@@ -27582,7 +27597,9 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
    '.cpl-me{display:grid;grid-template-columns:1fr auto;gap:4px 10px;background:#0006;border:1px solid #6a4a22;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13px}.cpl-me b{color:#ffd770;text-align:right}'+
    '.cpl-r{display:flex;align-items:center;gap:8px;padding:8px 10px;margin:4px 0;border-radius:10px;background:#3a2716;border:1px solid #5c3f20}.cpl-r.me{border-color:#ffd770;background:#4a3214}'+
    '.cpl-r i{font-style:normal;width:30px;text-align:center;font-weight:900;color:#c9a46a;font-size:15px}.cpl-r i.p1,.cpl-r i.p2,.cpl-r i.p3{font-size:20px}.cpl-r span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:bold}.cpl-r b{color:#ffd770}'+
-   '.cpl-n{text-align:center;font-size:12px;color:#c9a46a;margin:10px 2px 2px;line-height:1.4}';
+   '.cpl-n{text-align:center;font-size:12px;color:#c9a46a;margin:10px 2px 2px;line-height:1.4}'+
+   '.cpl-tb{display:flex;gap:4px;margin:-2px 0 10px}.cpl-tb button{flex:1;padding:8px 2px;border-radius:9px;border:1px solid #6a4a22;background:#2b1d12;color:#c9a46a;font-weight:bold;font-size:13px}.cpl-tb button.on{background:linear-gradient(#e0a93a,#a8741c);color:#2b1706;border-color:#ffd770}'+
+   '.cpl-r small{display:block;font-weight:normal;font-size:11px;color:#c9a46a;margin-top:2px}.cpl-r.dn{opacity:.6}.cpl-r.dn i{color:#9fe08a}.cpl-r.fin{border-color:#ffd770;background:linear-gradient(90deg,#5a3a10,#3a2716)}';
   document.head.appendChild(st);
   /* Хааны зэрэг, Найзуудын Топ цонхонд товч */
   try{ const _rk=rkHTML; rkHTML=function(){ return _rk.apply(this,arguments)+'<div class="card"><button class="btn" style="width:100%" onclick="cpLbOpen()">📜 Түүхэн аяны Топ 10 · '+fN(campPts())+' оноо</button></div>'; }; }catch(e){}
