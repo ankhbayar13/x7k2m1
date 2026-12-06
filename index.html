@@ -11176,7 +11176,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='855235fe92';
+var UPDB='3237a0693a';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27553,7 +27553,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   /* --- оноо нэмэгдэхэд мэдэгдэл, анх удаа өмнөх онооны мэдэгдэл --- */
   function cpWatch(){ try{ if(typeof S==='undefined'||!S||!S.res) return; const p=campPts();
       if(S.cpp==null){ S.cpp=p; if(p>0) setTimeout(()=>{ try{ pop('🏅 Түүхэн аяны оноо','<div style="font-size:15px">Таны өмнө давсан бүлгүүдэд <b style="color:#ffd770">'+fN(p)+'</b> оноо тооцогдлоо.</div><div class="sm" style="margin-top:8px">Бүлгийн тулаан бүр оноо өгнө. Сүүлийн бүлгүүд илүү их оноотой. Дууссан алхмыг 🟢 Сул / 🟡 Дунд / 🔴 Хүчтэй түвшинд дахин ялбал нэмэлт оноо авна.</div><button class="btn" style="margin-top:10px" onclick="cpLbOpen()">🏆 Топ 10 харах</button>'); }catch(e){} },3000); try{ save(); }catch(e){} return; }
-      if(p>S.cpp){ const d=p-S.cpp; S.cpp=p; say('🏅 Түүхэн аяны оноо +'+fN(d)); try{ save(); }catch(e){} } }catch(e){} }
+      if(p>S.cpp){ const d=p-S.cpp; S.cpp=p; say('🏅 Түүхэн аяны оноо +'+fN(d)); try{ save(); }catch(e){} try{ if(CL.ok&&typeof clPush==='function'&&Date.now()-(window._cpPT||0)>180000){ window._cpPT=Date.now(); setTimeout(()=>{ try{ S.cpPushed=campPts(); clPush(true); }catch(e){} },4000); } }catch(e){} } }catch(e){} }
   setInterval(cpWatch,2000);
 
   /* --- Топ 10 --- */
@@ -27589,8 +27589,8 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   window.cpLbOpen=function(){ let o=document.getElementById('cplb'); if(o) o.remove(); o=document.createElement('div'); o.id='cplb';
     o.innerHTML='<div class="cpl-w"><button class="cpl-x" onclick="document.getElementById(\'cplb\').remove()">✕</button><div class="cpl-b"></div></div>';
     o.addEventListener('click',e=>{ if(e.target===o) o.remove(); }); document.body.appendChild(o);
-    try{ if(typeof clPushL==='function') clPushL(true); }catch(e){}
-    cpRender(); if(!LB||Date.now()-LBT>60000) cpLoad(); };
+    let pushed=Promise.resolve(); try{ if(CL.ok&&(S.cpPushed!==campPts())&&typeof clPush==='function'){ S.cpPushed=campPts(); pushed=Promise.resolve(clPush(true)).catch(()=>{}); } }catch(e){}
+    cpRender(); if(!LB||Date.now()-LBT>60000) pushed.then(()=>cpLoad()); };
   const st=document.createElement('style'); st.textContent=
    '#cplb{position:fixed;inset:0;z-index:200;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px}'+
    '.cpl-w{position:relative;width:100%;max-width:400px;max-height:88vh;overflow:auto;background:linear-gradient(#2e1f12,#1b1109);border:3px solid #c9972b;border-radius:16px;box-shadow:0 0 30px #000,inset 0 0 18px #0008;padding:14px 12px;color:#f3e2bf}'+
