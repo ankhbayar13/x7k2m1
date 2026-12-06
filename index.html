@@ -11176,7 +11176,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='dc2701e54a';
+var UPDB='5dd52ac4cd';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27571,7 +27571,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       h+='<div class="cpl-r'+(J[ci]?' dn':'')+(ci===CAMP.length-1?' fin':'')+'"><i>'+(J[ci]?'✓':(ci+1))+'</i><span style="white-space:normal"><b style="color:#f3e2bf">'+esc(t.n)+'</b><small>'+fN(1000*(ci+1))+' 🪙 · '+(3+ci)+' Алт · '+fN((CSN(ci)-1)*campBase(ci,0)+campBase(ci,CSN(ci)-1))+' оноо'+(ex.length?'<br>'+ex.join(' · '):'')+'</small></span></div>'; }
     return h; }
   function cpRender(){ const o=document.getElementById('cplb'); if(!o) return; const me=campPts(), ri=LB&&CL.uid?LB.findIndex(x=>x.id===CL.uid):-1;
-    let h='<div class="cpl-h">📜 Түүхэн аян</div><div class="cpl-tb">'+[['top','🏆 Топ 10'],['rw','🎁 Шагнал'],['pt','📊 Оноо']].map(x=>'<button class="'+(TAB===x[0]?'on':'')+'" onclick="cpTab(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>';
+    let h='<div class="cpl-h">Түүхэн аян</div><div class="cpl-tb">'+[['top','🏆 Топ 10'],['rw','🎁 Шагнал'],['pt','📊 Оноо']].map(x=>'<button class="'+(TAB===x[0]?'on':'')+'" onclick="cpTab(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>';
     if(TAB==='rw'){ o.querySelector('.cpl-b').innerHTML=h+rwHTML(); return; }
     if(TAB==='pt'){ o.querySelector('.cpl-b').innerHTML=h+'<div class="cpl-me"><span>Таны оноо</span><b>'+fN(me)+'</b></div>'+
       '<div class="cpl-r"><i>⚔</i><span style="white-space:normal">Алхам бүрийг анх ялахад: <b style="color:#ffd770">бүлгийн дугаар × 10</b><small>1-р бүлэг 10 · 15-р бүлэг 150 · 30-р бүлэг 300</small></span></div>'+
@@ -27603,6 +27603,22 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
    '.cpl-tb{display:flex;gap:4px;margin:-2px 0 10px}.cpl-tb button{flex:1;padding:8px 2px;border-radius:9px;border:1px solid #6a4a22;background:#2b1d12;color:#c9a46a;font-weight:bold;font-size:13px}.cpl-tb button.on{background:linear-gradient(#e0a93a,#a8741c);color:#2b1706;border-color:#ffd770}'+
    '.cpl-r small{display:block;font-weight:normal;font-size:11px;color:#c9a46a;margin-top:2px}.cpl-r.dn{opacity:.6}.cpl-r.dn i{color:#9fe08a}.cpl-r.fin{border-color:#ffd770;background:linear-gradient(90deg,#5a3a10,#3a2716)}';
   document.head.appendChild(st);
+
+  const st4=document.createElement('style'); st4.textContent=
+   '.cpl-w{border:8px solid transparent!important;border-image:url(rts/ui_rect.webp?v=1) 95 fill/22px stretch!important;background:url(rts/ui_felt.webp?v=1) center/320px!important;background-clip:padding-box!important;border-radius:6px!important;padding:6px 10px 12px!important;box-shadow:0 10px 40px #000c!important;max-width:420px!important;overflow:visible!important;display:flex;flex-direction:column;max-height:86vh!important}'+
+   '.cpl-b{display:flex;flex-direction:column;min-height:0;flex:1;overflow-y:auto;padding:0 2px}'+
+   '.cpl-x{right:-4px!important;top:-4px!important;width:34px!important;height:34px!important;border:2px solid #e8c36a!important;background:radial-gradient(#c0392b,#7a1a12)!important;color:#fff!important;font:700 17px sans-serif!important;z-index:3;box-shadow:0 2px 6px #000}'+
+   '.cpl-h{position:relative;width:86%;margin:-2px auto 4px!important;aspect-ratio:900/287;background:url(hf/gh/ttl.webp?v=1) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;padding:5.5% 0 0;font:700 19px Georgia,serif!important;color:#ffe9a8!important;text-shadow:0 2px 0 #3a1a00,0 0 8px #000!important}'+
+   '.cpl-tb{gap:2px!important;margin:0 0 8px!important}.cpl-tb button{height:46px;padding:9px 2px 2px!important;border:0!important;border-radius:0!important;background:url(hf/gh/tab.webp?v=1) center/100% 100% no-repeat!important;color:#f1dfb5!important;font:700 12px Georgia,serif!important;text-shadow:0 1px 0 #000}'+
+   '.cpl-tb button.on{background:url(hf/gh/tab_on.webp?v=1) center/100% 100% no-repeat!important;color:#fff!important}'+
+   '.cpl-b>.cpl-me,.cpl-b>.cpl-r,.cpl-b>.cpl-n{flex:none}'+
+   '.cpl-sc{flex:1;min-height:0;overflow-y:auto;padding-right:2px}'+
+   '.cpl-me{background:linear-gradient(#3a2412e6,#24160be6)!important;border:2px solid #c9972b!important;box-shadow:inset 0 0 10px #000a}'+
+   '.cpl-r{background:linear-gradient(90deg,#4a2f16f0,#2e1c0cf0)!important;border:1.5px solid #8a6630!important;box-shadow:inset 0 1px 0 #ffd77022,0 2px 4px #0006}'+
+   '.cpl-r i{display:flex;align-items:center;justify-content:center;width:30px;height:30px;flex:none;border-radius:50%;background:radial-gradient(#6a4a22,#2e1c0c);border:2px solid #c9972b;color:#ffe9a8!important;font-size:13px!important}'+
+   '.cpl-r i.p1,.cpl-r i.p2,.cpl-r i.p3{background:none;border:0;font-size:22px!important}.cpl-r.dn i{background:radial-gradient(#3f6a22,#1c2e0c);border-color:#9fe08a}'+
+   '.cpl-r.me{border-color:#ffd770!important;box-shadow:0 0 10px #ffd77066}.cpl-r.fin{border-color:#ffd770!important;background:linear-gradient(90deg,#7a5214,#3a2716)!important;box-shadow:0 0 12px #ffb43a66}';
+  document.head.appendChild(st4);
   /* Хааны зэрэг, Найзуудын Топ цонхонд товч */
   try{ const _rk=rkHTML; rkHTML=function(){ return _rk.apply(this,arguments)+'<div class="card"><button class="btn" style="width:100%" onclick="cpLbOpen()">📜 Түүхэн аяны Топ 10 · '+fN(campPts())+' оноо</button></div>'; }; }catch(e){}
 
