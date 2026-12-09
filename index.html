@@ -26560,7 +26560,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   const nm=()=>esc(((S.prof&&S.prof.name)||'Хаан')).slice(0,20);
   function post(e,x){ try{ const d={u:(typeof CL!=='undefined'&&CL.uid)||'',n:nm(),e:e,x:esc(x||'').slice(0,40),t:Date.now()}; LIST.unshift(d); sig=''; build();
       if(typeof FBM==='undefined'||!FBM||!FBM.db||!d.u) return; const {F,db}=FBM;
-      let sp=''; try{ sp=chSp(); }catch(e){} F.addDoc(F.collection(db,'feed'),sp?Object.assign({},d,{x:d.x+'~'+sp}):d).catch(()=>{}); }catch(err){} }
+      let sp=''; try{ sp=chSp(); }catch(e){} F.addDoc(F.collection(db,'feed'),sp?Object.assign({},d,{x:d.x+'~'+sp+'~'+(S.pl||1)}):d).catch(()=>{}); }catch(err){} }
   window.feedPost=post;
   /* үйлдлүүдийг барих */
   if(typeof jamBuy==='function'){ const a=jamBuy; jamBuy=function(){ const w=(typeof jamOwn==='function')&&jamOwn(); const r=a.apply(this,arguments); try{ if(!w&&jamOwn()) post('skin',JAM.id==='shigi'?'Шиги Хутуг':'Жамуха'); }catch(e){} return r; }; }
@@ -26570,7 +26570,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   if(typeof campWin==='function'){ const a=campWin; campWin=function(ci,s){ let w=true; try{ cpInit(); w=!!S.camp.join[ci]; }catch(e){} const r=a.apply(this,arguments); try{ if(!w&&S.camp.join[ci]) post('conq',(CAMP[ci]||{}).n||''); }catch(e){} return r; }; }
   /* унших */
   async function load(){ try{ if(typeof FBM==='undefined'||!FBM||!FBM.db) return; const {F,db}=FBM; const q=await F.getDocs(F.query(F.collection(db,'feed'),F.orderBy('t','desc'),F.limit(20)));
-      LIST=q.docs.map(d=>d.data()).filter(x=>x&&x.n&&x.e).map(x=>{ const m=/^(.*)~((?:npc\d+|hp_[A-Za-z0-9_]+))$/.exec(String(x.x||'')); if(m){ x.x=m[1]; x.sp=m[2]; } return x; }); build(); }catch(e){} }
+      LIST=q.docs.map(d=>d.data()).filter(x=>x&&x.n&&x.e).map(x=>{ const m=/^(.*)~((?:npc\d+|hp_[A-Za-z0-9_]+))(?:~(\d+))?$/.exec(String(x.x||'')); if(m){ x.x=m[1]; x.sp=m[2]; if(m[3]) x.lv=+m[3]; } return x; }); build(); }catch(e){} }
   function items(){ const a=[];
     LIST.forEach(x=>{ const n='<b>'+esc(x.n)+'</b>'; if(x.e==='skin'){ const m=/^H([45]):(.+)$/.exec(String(x.x||'')); if(m) a.push((m[1]==='5'?'🌟 ':'💜 ')+n+' Баатрын хайрцгаас <b style="color:'+(m[1]==='5'?'#ffc94a':'#c79bff')+'">'+(m[1]==='5'?'Домогт':'Эрхэм')+' баатар</b> '+esc(m[2])+' унагаалаа'); else if(x.x==='Шиги Хутуг') a.push('📘 '+n+' Шиги Хутугийг авлаа'); else a.push('🌟 '+n+' Жамухыг авлаа'); } else if(x.e==='pass') a.push('🎫 '+n+' Хааны пасс авлаа'); else if(x.e==='conq') a.push('⚔ '+n+' '+esc(x.x)+' улсыг эзэллээ'); else if(x.e==='join') a.push('👥 '+n+' '+esc(x.x)+' аймагт нэгдлээ! Тавтай морил!'); });
     try{ if(typeof jamOn==='function'&&jamOn()) a.unshift('⏳ '+(JAM.id==='shigi'?'Шиги Хутугийн':'Жамухын')+' эвент дуусахад <b>'+jamLeftTxt()+'</b>'); }catch(e){}
@@ -26650,9 +26650,12 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     if(x.e==='conq') return {t:n+' '+esc(x.x)+' улсыг эзэллээ',c:'sys'};
     if(x.e==='skin'){ const m=/^H([45]):(.+)$/.exec(String(x.x||'')); if(m) return {t:n+' Баатрын хайрцгаас '+(m[1]==='5'?'Домогт':'Эрхэм')+' баатар '+esc(m[2])+' унагаалаа',c:'sys'}; return {t:n+' '+esc(x.x)+'-г авлаа',c:'sys'}; }
     return null; }
+  function avL(sp,lv){ let src=''; try{ src=chAv({sp:sp||'npc1'}); }catch(e){}
+    try{ if(!lv||typeof PFH==='undefined'||typeof PFR==='undefined') throw 0; const ft=lv<5?0:lv<10?1:lv<20?2:lv<30?3:4, fh=PFH[ft], fs=PFR[ft], A=40, W=A/(2*fh[2])*1.04, x=fh[0]*W, y=fh[1]*W, H=W*(fh[3]||1), bw=Math.max(A,W), bh=Math.max(A,H);
+      return '<div style="position:relative;flex:none;width:'+Math.round(bw)+'px;height:'+Math.round(bh)+'px;margin:0 4px"><div style="position:absolute;left:50%;top:50%;width:'+W+'px;height:'+H+'px;transform:translate(-50%,-50%)"><div style="position:absolute;left:'+(x-A/2)+'px;top:'+(y-A/2)+'px;width:'+A+'px;height:'+A+'px;border-radius:50%;overflow:hidden"><img src="'+src+'" style="width:100%!important;height:100%!important;object-fit:cover;object-position:top;border:0!important;border-radius:0!important"></div><img src="'+fs+'" style="position:absolute;left:0;top:0;width:'+W+'px!important;height:'+H+'px!important;pointer-events:none;border:0!important;border-radius:0!important;background:none!important"></div></div>'; }
+    catch(e){ return '<img src="'+src+'">'; } }
   function ayRow(x,hist){ const r=evTxt(x); if(!r) return ''; const tm=(!hist&&x.t)?' <span class="ayt">'+fdT(x.t)+'</span>':'';
-    let av=''; try{ av=chAv({sp:x.sp||'npc1'}); }catch(e){}
-    return '<div class="kM ay"><img src="'+av+'"><div class="kB '+r.c+'">'+r.t+tm+'</div></div>'; }
+    return '<div class="kM ay">'+avL(x.sp||'npc1',x.lv)+'<div class="kB '+r.c+'">'+r.t+tm+'</div></div>'; }
   window.ayDraw=function(){ const l=document.getElementById('chl2'); if(!l||CHT.tab!=='ay') return;
     const live=ALLF.slice().sort((p,q)=>(p.t||0)-(q.t||0)), seen={}; live.forEach(x=>{ if(x.e==='join') seen[x.n+'|'+x.x]=1; });
     const old=HIST.filter(x=>x&&x.n&&x.x&&!seen[x.n+'|'+x.x]).slice(0,40).reverse();
@@ -26681,7 +26684,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     if(l){ let tm=0; new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(()=>{ try{ applySub(); }catch(e){} },40); }).observe(l,{childList:true}); }
   })();
   function listen(){ try{ if(started||typeof FBM==='undefined'||!FBM||!FBM.db) return; started=1; const {F,db}=FBM;
-      unsub=F.onSnapshot(F.query(F.collection(db,'feed'),F.orderBy('t','desc'),F.limit(30)),s=>{ const a=s.docs.map(d=>d.data()).map(x=>{ const m=/^(.*)~((?:npc\d+|hp_[A-Za-z0-9_]+))$/.exec(String((x&&x.x)||'')); if(m){ x.x=m[1]; x.sp=m[2]; } return x; }); ALLF=a.filter(x=>x&&x.n&&x.e); LIST=a.filter(x=>x&&x.e==='join'); render(); vis(); try{ if(CHT.tab==='ay') ayDraw(); }catch(e){} },()=>{ started=0; }); }catch(e){ started=0; } }
+      unsub=F.onSnapshot(F.query(F.collection(db,'feed'),F.orderBy('t','desc'),F.limit(30)),s=>{ const a=s.docs.map(d=>d.data()).map(x=>{ const m=/^(.*)~((?:npc\d+|hp_[A-Za-z0-9_]+))(?:~(\d+))?$/.exec(String((x&&x.x)||'')); if(m){ x.x=m[1]; x.sp=m[2]; if(m[3]) x.lv=+m[3]; } return x; }); ALLF=a.filter(x=>x&&x.n&&x.e); LIST=a.filter(x=>x&&x.e==='join'); render(); vis(); try{ if(CHT.tab==='ay') ayDraw(); }catch(e){} },()=>{ started=0; }); }catch(e){ started=0; } }
   /* S.clan өөрчлөгдөхийг барих: орж ирсэн тоглогчийг feed-д бичнэ */
   function watch(){ try{ const c=(S&&S.clan!=null)?S.clan:-1;
       if(prev===undefined){ prev=c; return; }
