@@ -11176,7 +11176,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='b5d0163c49';
+var UPDB='e3f0b018ca';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27879,10 +27879,24 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     if(PEND){ const l=PEND; PEND=null; show(l,'Үргэлжлүүл'); return; }
     const ch=S.chap||0, sn=seen();
     if(!sn.init){ sn.init=1; for(let k=0;k<ch;k++) sn['i'+k]=1; try{ save(); }catch(e){} }
-    if(ch>=CHAP.length||!INTRO[ch]||sn['i'+ch]) return;
-    sn['i'+ch]=1; try{ save(); }catch(e){}
-    show(INTRO[ch],'Эхэлье');
+    if(ch>=CHAP.length) return;
+    if(INTRO[ch]&&!sn['i'+ch]){ sn['i'+ch]=1; try{ save(); }catch(e){} show(INTRO[ch],'Эхэлье'); return; }
+    taskTip(ch,sn);
   }catch(e){} }
+  const TOPEN=['Хаан минь, одоо ингэе:','Дараагийн алхам:','Хаан минь, сонсоорой:','Одоо үүнийг хийе:'];
+  function taskTip(ch,sn){
+    if(!S.met||(typeof _vis==='function'&&_vis('modal'))) return;
+    const c=CHAP[ch]; if(!c||(typeof chDone==='function'&&chDone(c))) return;
+    const o=c.t.find(i=>{ try{ return !TASKS[i].ok(); }catch(e){ return false; } }); if(o==null||sn['t'+o]) return;
+    sn['t'+o]=1; try{ save(); }catch(e){}
+    let hw=null; try{ hw=(typeof window.taskHow==='function')?window.taskHow(o):null; }catch(e){}
+    const T=(hw&&hw[0])||TASKS[o].t, H=hw&&hw[1];
+    const L=[TOPEN[o%TOPEN.length]+' «'+T+'».']; if(H) L.push(String(H).replace(/^👉\s*/,''));
+    show(L,'Ойлголоо');
+  }
+  (function hintHand(){ const u=(typeof IC!=='undefined'&&IC)?IC.gi_point_d:''; if(!u){ setTimeout(hintHand,800); return; }
+    const s2=document.createElement('style'); s2.textContent='#menu button.hint::before{content:""!important;top:-44px!important;width:26px;height:42px;background:url('+u+') center/contain no-repeat;filter:drop-shadow(0 2px 3px #000a);pointer-events:none}'; document.head.appendChild(s2); })();
+  window.stTaskTip=function(){ try{ const sn=seen(); taskTip(S.chap||0,sn); }catch(e){} };
   setInterval(tick,1500);
   const _cc=window.claimChap||claimChap;
   claimChap=function(){ const c0=S.chap||0; _cc.apply(this,arguments);
@@ -27918,11 +27932,12 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   const st=document.createElement('style');
   st.textContent='#gdar{position:fixed;z-index:320;pointer-events:none;display:none;flex-direction:column;align-items:center;transform:translateX(-50%)}'+
   '#gdar .gl{background:#ffd24a;color:#3a2410;font-weight:700;font-size:13px;padding:3px 9px;border-radius:10px;border:2px solid #8a5a14;white-space:nowrap}'+
-  '#gdar .ga{font-size:38px;line-height:1;animation:gdb .7s ease-in-out infinite alternate;filter:drop-shadow(0 2px 3px #000a)}'+
+  '#gdar .ga{width:30px;height:49px;background:center/contain no-repeat;animation:gdb .7s ease-in-out infinite alternate;filter:drop-shadow(0 2px 3px #000a)}'+
+  '#gdar .ga.up{transform-origin:center}'+
   '@keyframes gdb{from{transform:translateY(0)}to{transform:translateY(10px)}}'+
   '#gdar .gx{pointer-events:auto;margin-left:6px;padding:0 4px;color:#8a5a14;cursor:pointer}';
   document.head.appendChild(st);
-  const A=document.createElement('div'); A.id='gdar'; A.innerHTML='<div class="gl"><span class="gt"></span><span class="gx">✕</span></div><div class="ga">👇</div>'; document.body.appendChild(A);
+  const A=document.createElement('div'); A.id='gdar'; A.innerHTML='<div class="gl"><span class="gt"></span><span class="gx">✕</span></div><div class="ga"></div>'; document.body.appendChild(A);
   A.querySelector('.gx').onclick=function(e){ e.stopPropagation(); gd().off=1; try{ save(); }catch(er){} hide(); try{ say('Заах сумыг унтраалаа'); }catch(er){} };
   function gd(){ S.gd=S.gd||{}; return S.gd; }
   function hide(){ A.style.display='none'; }
@@ -27941,9 +27956,9 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     A.querySelector('.gt').textContent=G.steps[idx].t;
     A.style.display='flex';
     A.style.flexDirection=below?'column-reverse':'column';
-    A.querySelector('.ga').textContent=below?'☝':'👇';
+    const gi=(typeof IC!=='undefined'&&IC)?IC[below?'gi_point_u':'gi_point_d']:''; const ga=A.querySelector('.ga'); if(gi&&ga.dataset.u!==gi){ ga.dataset.u=gi; ga.style.backgroundImage='url('+gi+')'; }
     const hw=(A.offsetWidth||120)/2+6; A.style.left=Math.max(hw,Math.min(innerWidth-hw,r.left+r.width/2))+'px';
-    A.style.top=below?(r.bottom+2)+'px':Math.max(2,r.top-70)+'px';
+    A.style.top=below?(r.bottom+2)+'px':Math.max(2,r.top-82)+'px';
   }catch(e){} }
   setInterval(tick,300);
   document.addEventListener('click',function(ev){ try{
