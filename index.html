@@ -27961,6 +27961,25 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     A.style.top=below?(r.bottom+2)+'px':Math.max(2,r.top-82)+'px';
   }catch(e){} }
   setInterval(tick,300);
+  /* Заасан хэсгээс бусдыг бүдгэрүүлэх (spotlight): шинэ зорилт гарахад 6 сек, дарвал арилна */
+  const SP=document.createElement('div'); SP.id='gdsp'; document.body.appendChild(SP);
+  (function(){ const s=document.createElement('style'); s.textContent='#gdsp{position:fixed;z-index:318;pointer-events:none;border-radius:14px;box-shadow:0 0 0 200vmax rgba(0,0,0,.5),0 0 14px 4px #ffd24acc inset;opacity:0;transition:opacity .35s,left .25s,top .25s,width .25s,height .25s}#gdsp.on{opacity:1}'; document.head.appendChild(s); })();
+  let spEl=null, spT=0, spOff=false;
+  function spTarget(){
+    if(typeof S==='undefined'||!S||!S.tutDone||busy()) return null;
+    if(A.style.display==='flex'&&lastEl&&vis(lastEl)) return lastEl;
+    const hs=[...document.querySelectorAll('.hint')].filter(vis); return hs[0]||null;
+  }
+  function spTick(){ try{
+    const el=spTarget();
+    if(el!==spEl){ spEl=el; spT=Date.now(); spOff=false; }
+    if(!el||spOff||Date.now()-spT>6000){ SP.classList.remove('on'); return; }
+    const r=el.getBoundingClientRect(), p=6, up=el.classList.contains('hint')?44:0;
+    SP.style.left=(r.left-p)+'px'; SP.style.top=(r.top-p-up)+'px'; SP.style.width=(r.width+p*2)+'px'; SP.style.height=(r.height+p*2+up)+'px';
+    SP.classList.add('on');
+  }catch(e){} }
+  setInterval(spTick,200);
+  document.addEventListener('pointerdown',function(){ if(SP.classList.contains('on')){ spOff=true; SP.classList.remove('on'); } },true);
   document.addEventListener('click',function(ev){ try{
     if(!curG||curStep<0) return; const s=curG.steps[curStep]; if(!s.fin) return;
     const el=s.f(); if(el&&(el===ev.target||el.contains(ev.target))){ gd()[curG.k]=1; try{ save(); }catch(e){} lastEl=null; }
