@@ -26600,7 +26600,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
 /* Нэгдлийн мэдээ: доод цэсийн дээр 2 мөр "X аймагт нэгдлээ! Тавтай морил!" (Firestore feed/, e:'join'). Дарвал чат нээгдэнэ. + Чатыг томруулсан загвар */
 (function(){
   const esc=t=>String(t||'').replace(/[<>&"]/g,'');
-  let LIST=[], HIST=[], idx=0, prev, el=null, sig='', unsub=null, started=0, hLoad=0;
+  let LIST=[], HIST=[], idx=0, prev, el=null, sig='', unsub=null, started=0, hLoad=0, ALLF=[];
   const st=document.createElement('style');
   st.textContent=
     '#jfeed{position:fixed;left:0;right:0;z-index:4;display:none;align-items:center;gap:10px;padding:5px 12px;box-sizing:border-box;background:linear-gradient(#2b1d12f2,#1d130af2);border-top:2px solid #c9972b;border-bottom:1px solid #c9972b66;color:#ffd770;font:700 13.5px/1.35 sans-serif;text-shadow:0 1px 2px #000;cursor:pointer;-webkit-tap-highlight-color:transparent}'+
@@ -26611,7 +26611,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     /* чат: том, цэвэрхэн */
     '#chat .kP{width:min(98vw,560px)!important;height:min(92vh,840px)!important}'+
     '#chat .kH{font-size:19px!important;padding:11px 14px!important}#chat .kH button{font-size:17px!important;padding:3px 12px!important}'+
-    '#chtabs{padding:8px 10px!important;gap:8px!important}#chtabs button{font-size:15px!important;padding:10px 2px!important;border-radius:11px!important}'+
+    '#chtabs{padding:8px 6px!important;gap:3px!important}#chtabs button{font-size:13px!important;padding:10px 0!important;border-radius:11px!important;min-width:0!important;flex:1 1 0!important;overflow:hidden;white-space:nowrap}'+
     '#chat .kL{padding:12px 10px!important;gap:12px!important}'+
     '#chat .kM{gap:10px!important}#chat .kM img{width:48px!important;height:56px!important;border-radius:9px!important}'+
     '#chat .kB{font-size:16px!important;line-height:1.38!important;padding:8px 13px!important;border-radius:13px!important;max-width:calc(100% - 60px)!important;border:1px solid #c9972b44;box-shadow:0 1px 3px #0006}'+
@@ -26619,7 +26619,11 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     '#chat .kM.me .kB{border-color:#e0b24a99}'+
     '#chat .kF{padding:10px!important;gap:8px!important}#chat .kF input{font-size:17px!important;padding:12px!important;border-radius:11px!important}#chat .kF button{font-size:17px!important;padding:0 20px!important;border-radius:11px!important}'+
     '#chat .kE{font-size:15px!important}'+
-    '#chat .jhist{flex:none;background:#2a1b0ecc;border:1px solid #c9972b66;border-radius:11px;padding:8px 11px;font-size:13.5px;line-height:1.5;color:#e8d3a0;max-height:34%;overflow-y:auto}#chat .jhist b{color:#ffd770}#chat .jht{font-weight:900;color:#ffd770;font-size:14.5px;margin-bottom:3px}';
+    '#chat .kB{background:#f7f0dd!important;color:#2b1d12!important;border:1px solid #d9c48f!important}#chat .kM.me .kB{background:#dcebc8!important;border-color:#b5cf96!important}'+
+    '#chat .kN{color:#6a3d12!important}#chat .kN i{color:#2b6cb0!important}#chat .kN s{color:#8a7a5a!important}#chat .kB.sys{background:#4a3a2a!important;color:#fff3cf!important;border-color:#c9972b88!important}#chat .kB.sys .kN{color:#ffd770!important}#chat .kB.jn{font-weight:800;color:#7a4a08!important}'+
+    '#chat .kA button{background:#e9dcb5!important;color:#4a2f0c!important;border-color:#b8993f!important}'+
+    '#chat .jsub{display:flex;gap:6px;margin-bottom:8px}#chat .jsub button{flex:1;padding:9px 2px;border-radius:10px;border:2px solid #7a5a22;background:#2b1d12;color:#e8d3a0;font-weight:900;font-size:14px}#chat .jsub button.on{background:linear-gradient(#f0c24a,#b97d12);border-color:#f6e3a0;color:#3b2200}'+
+    '#chat .jhistX{flex:none;background:#2a1b0ecc;border:1px solid #c9972b66;border-radius:11px;padding:8px 11px;font-size:13.5px;line-height:1.5;color:#e8d3a0;max-height:34%;overflow-y:auto}#chat .jhist b{color:#ffd770}#chat .jht{font-weight:900;color:#ffd770;font-size:14.5px;margin-bottom:3px}';
   document.head.appendChild(st);
   function ensure(){ if(el) return el; el=document.createElement('div'); el.id='jfeed'; el.innerHTML='<span class="jg">🌐</span><div class="jl"></div>'; el.onclick=()=>{ try{ chatOpen(); }catch(e){} }; document.body.appendChild(el); return el; }
   function all(){ const seen={}, o=[]; LIST.concat(HIST).forEach(x=>{ if(!x||!x.n||!x.x) return; const k=x.n+'|'+x.x; if(seen[k]) return; seen[k]=1; o.push(x); }); return o; }
@@ -26634,13 +26638,47 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
       if(c&&c.a&&Date.now()-c.t<21600000){ HIST=c.a; hLoad=1; render(); return; } hLoad=1; const {F,db}=FBM;
       F.getDocs(F.query(F.collection(db,'lb'),F.orderBy('t','desc'),F.limit(150))).then(sn=>{ const a=[]; sn.docs.forEach(d=>{ const x=d.data(); if(x&&x.n&&x.cl!=null&&x.cl>=0&&typeof CLN!=='undefined'&&CLN[x.cl]) a.push({n:esc(x.n).slice(0,14),e:'join',x:CLN[x.cl].n,t:+x.t||0}); });
         HIST=a; try{ localStorage.setItem('jfh',JSON.stringify({t:Date.now(),a:a})); }catch(e){} render(); try{ if(typeof chatDraw==='function'&&document.getElementById('chat').style.display==='flex') chatDraw(); }catch(e){} }).catch(()=>{ hLoad=0; }); }catch(e){ hLoad=0; } }
-  /* нийтийн чатны дээр нэгдсэн тоглогчдын жагсаалт */
-  try{ const _cd=chatDraw; chatDraw=function(sc){ _cd.apply(this,arguments); try{ if(CHT.room!=null||CHT.tab!=='pub') return; const l=document.getElementById('chl2'); if(!l) return; const a=all().slice(0,40); if(!a.length) return;
-        const dist=l.scrollHeight-l.scrollTop-l.clientHeight; const box=document.createElement('div'); box.className='jhist';
-        box.innerHTML='<div class="jht">👥 Хаант улсад нэгдсэн тоглогчид</div>'+a.map(x=>'<div>🌿 <b>'+esc(x.n)+'</b> '+esc(x.x)+' аймагт нэгдсэн</div>').join('');
-        l.insertBefore(box,l.firstChild); if(sc===true||sc===2||dist<80) l.scrollTop=l.scrollHeight; else l.scrollTop=l.scrollHeight-l.clientHeight-dist; }catch(e){} }; }catch(e){}
+
+  /* ---- Аймаг таб: нэгдсэн мэдээ + системийн зарлал, зурвас шиг ---- */
+  function fdT(t){ try{ const d=new Date(t); if(!+d) return ''; const z=n=>String(n).padStart(2,'0'); return z(d.getDate())+'.'+z(d.getMonth()+1)+' '+z(d.getHours())+':'+z(d.getMinutes()); }catch(e){ return ''; } }
+  function evTxt(x){ const n='<b>'+esc(x.n)+'</b>';
+    if(x.e==='join') return {t:n+' '+esc(x.x)+' аймагт нэгдлээ! Тавтай морил!',c:'jn'};
+    if(x.e==='pass') return {t:'🎫 '+n+' Хааны пасс авлаа',c:'sys'};
+    if(x.e==='conq') return {t:'⚔ '+n+' '+esc(x.x)+' улсыг эзэллээ',c:'sys'};
+    if(x.e==='skin'){ const m=/^H([45]):(.+)$/.exec(String(x.x||'')); if(m) return {t:(m[1]==='5'?'🌟 ':'💜 ')+n+' Баатрын хайрцгаас '+(m[1]==='5'?'Домогт':'Эрхэм')+' баатар '+esc(m[2])+' унагаалаа',c:'sys'}; return {t:'🌟 '+n+' '+esc(x.x)+'-г авлаа',c:'sys'}; }
+    return null; }
+  function ayRow(x,hist){ const r=evTxt(x); if(!r) return ''; const sys=r.c==='sys';
+    const av=(typeof chAv==='function')?chAv({sp:'npc1'}):'';
+    return '<div class="kM"><img src="'+av+'"><div class="kB '+r.c+'"><div class="kN">'+(sys?'📢 Мэдээ':esc(x.n))+(hist?'':'<s>'+fdT(x.t)+'</s>')+'</div>'+r.t+'</div></div>'; }
+  window.ayDraw=function(){ const l=document.getElementById('chl2'); if(!l||CHT.tab!=='ay') return;
+    const live=ALLF.slice().sort((p,q)=>(p.t||0)-(q.t||0)), seen={}; live.forEach(x=>{ if(x.e==='join') seen[x.n+'|'+x.x]=1; });
+    const old=HIST.filter(x=>x&&x.n&&x.x&&!seen[x.n+'|'+x.x]).slice(0,40).reverse();
+    const rows=old.map(x=>ayRow(x,true)).concat(live.map(x=>ayRow(x,false))).join('');
+    const near=l.scrollHeight-l.scrollTop-l.clientHeight<80, first=!l.querySelector('.kM');
+    l.innerHTML=rows||'<div class="kE">Мэдээ ачаалж байна…</div>'; if(first||near) l.scrollTop=l.scrollHeight; };
+  /* табууд: Дэлхий / Аймаг / Клан / Хувийн */
+  (function(){ const tb=document.getElementById('chtabs'); if(!tb||tb.querySelector('[data-t=ay]')) return;
+    const bs={pub:'Дэлхий',clan:'Клан',fr:'Хувийн'}; tb.querySelectorAll('button').forEach(b=>{ const k=b.getAttribute('data-t'); if(bs[k]) b.textContent=bs[k]; });
+    const ab=document.createElement('button'); ab.setAttribute('data-t','ay'); ab.textContent='Аймаг'; const pb=tb.querySelector('[data-t=pub]'); tb.insertBefore(ab,pb?pb.nextSibling:null);
+    const _t=window.chTab; window.chTab=function(t){ if(t!=='ay'){ return _t.apply(this,arguments); }
+      const c=document.getElementById('chat'), P=c.querySelector('.kP'), kf=P.querySelector('.kF'), kh=P.querySelector('.kH span');
+      try{ if(CHT.unsub){ CHT.unsub(); CHT.unsub=null; } }catch(e){} const pin=document.getElementById('chpin'); if(pin) pin.remove(); const dm=document.getElementById('chdm'); if(dm) dm.style.display='none';
+      CHT.tab='ay'; CHT.room=null; CHT.msgs=[]; CHT.sel=null; CHT.dm=null; CHT.on=1; kf.style.display='none'; kh.textContent='💬 Аймгийн мэдээ';
+      tb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.getAttribute('data-t')==='ay')); const l=document.getElementById('chl2'); if(l) l.innerHTML='<div class="kE">Мэдээ ачаалж байна…</div>'; ayDraw(); };
+    tb.querySelectorAll('button').forEach(x=>{ x.onclick=()=>window.chTab(x.getAttribute('data-t')); });
+    /* Хувийн: Мессеж / Найзууд / Бүлгүүд */
+    let sub='msg'; const l=document.getElementById('chl2');
+    function subBar(){ return '<div class="jsub"><button data-s="msg" class="'+(sub==='msg'?'on':'')+'">Мессеж</button><button data-s="fr" class="'+(sub==='fr'?'on':'')+'">Найзууд</button><button data-s="gr" class="'+(sub==='gr'?'on':'')+'">Бүлгүүд</button></div>'; }
+    function applySub(){ if(CHT.tab!=='fr'||CHT.dm||!l) return; const fr=l.querySelector('#chfr'); if(!fr&&!l.querySelector('.kE')) return;
+      let bar=l.querySelector('.jsub'); if(!bar){ l.insertAdjacentHTML('afterbegin',subBar()); bar=l.querySelector('.jsub'); bar.querySelectorAll('button').forEach(b=>{ b.onclick=()=>{ sub=b.getAttribute('data-s'); applySub(); }; }); }
+      bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.getAttribute('data-s')===sub));
+      let vis=0; if(fr){ fr.style.display=sub==='gr'?'none':''; fr.querySelectorAll('.fr').forEach(r=>{ const sp=r.querySelectorAll('span')[0]; const had=sp&&/·\s*\S+/.test(sp.textContent); const hide=(sub==='msg'&&!had); r.style.display=hide?'none':''; if(!hide) vis++; }); }
+      const want=sub==='gr'?'👥 Бүлэг чат удахгүй нэмэгдэнэ.':(fr&&sub==='msg'&&!vis?'Хувийн мессеж одоохондоо алга.<br>«Найзууд» хэсгээс найзаа сонгоод бичээрэй.':'');
+      let note=l.querySelector('.jnote'); if(!want){ if(note) note.remove(); } else if(!note){ l.insertAdjacentHTML('beforeend','<div class="kE jnote">'+want+'</div>'); } else if(note.innerHTML!==want){ note.innerHTML=want; } }
+    if(l){ let tm=0; new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(()=>{ try{ applySub(); }catch(e){} },40); }).observe(l,{childList:true}); }
+  })();
   function listen(){ try{ if(started||typeof FBM==='undefined'||!FBM||!FBM.db) return; started=1; const {F,db}=FBM;
-      unsub=F.onSnapshot(F.query(F.collection(db,'feed'),F.orderBy('t','desc'),F.limit(30)),s=>{ const a=s.docs.map(d=>d.data()); LIST=a.filter(x=>x&&x.e==='join'); render(); vis(); },()=>{ started=0; }); }catch(e){ started=0; } }
+      unsub=F.onSnapshot(F.query(F.collection(db,'feed'),F.orderBy('t','desc'),F.limit(30)),s=>{ const a=s.docs.map(d=>d.data()); ALLF=a.filter(x=>x&&x.n&&x.e); LIST=a.filter(x=>x&&x.e==='join'); render(); vis(); try{ if(CHT.tab==='ay') ayDraw(); }catch(e){} },()=>{ started=0; }); }catch(e){ started=0; } }
   /* S.clan өөрчлөгдөхийг барих: орж ирсэн тоглогчийг feed-д бичнэ */
   function watch(){ try{ const c=(S&&S.clan!=null)?S.clan:-1;
       if(prev===undefined){ prev=c; return; }
