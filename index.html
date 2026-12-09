@@ -26572,7 +26572,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   async function load(){ try{ if(typeof FBM==='undefined'||!FBM||!FBM.db) return; const {F,db}=FBM; const q=await F.getDocs(F.query(F.collection(db,'feed'),F.orderBy('t','desc'),F.limit(20)));
       LIST=q.docs.map(d=>d.data()).filter(x=>x&&x.n&&x.e); build(); }catch(e){} }
   function items(){ const a=[];
-    LIST.forEach(x=>{ const n='<b>'+esc(x.n)+'</b>'; if(x.e==='skin'){ const m=/^H([45]):(.+)$/.exec(String(x.x||'')); if(m) a.push((m[1]==='5'?'🌟 ':'💜 ')+n+' Баатрын хайрцгаас <b style="color:'+(m[1]==='5'?'#ffc94a':'#c79bff')+'">'+(m[1]==='5'?'Домогт':'Эрхэм')+' баатар</b> '+esc(m[2])+' унагаалаа'); else if(x.x==='Шиги Хутуг') a.push('📘 '+n+' Шиги Хутугийг авлаа'); else a.push('🌟 '+n+' Жамухыг авлаа'); } else if(x.e==='pass') a.push('🎫 '+n+' Хааны пасс авлаа'); else if(x.e==='conq') a.push('⚔ '+n+' '+esc(x.x)+' улсыг эзэллээ'); });
+    LIST.forEach(x=>{ const n='<b>'+esc(x.n)+'</b>'; if(x.e==='skin'){ const m=/^H([45]):(.+)$/.exec(String(x.x||'')); if(m) a.push((m[1]==='5'?'🌟 ':'💜 ')+n+' Баатрын хайрцгаас <b style="color:'+(m[1]==='5'?'#ffc94a':'#c79bff')+'">'+(m[1]==='5'?'Домогт':'Эрхэм')+' баатар</b> '+esc(m[2])+' унагаалаа'); else if(x.x==='Шиги Хутуг') a.push('📘 '+n+' Шиги Хутугийг авлаа'); else a.push('🌟 '+n+' Жамухыг авлаа'); } else if(x.e==='pass') a.push('🎫 '+n+' Хааны пасс авлаа'); else if(x.e==='conq') a.push('⚔ '+n+' '+esc(x.x)+' улсыг эзэллээ'); else if(x.e==='join') a.push('👥 '+n+' '+esc(x.x)+' аймагт нэгдлээ! Тавтай морил!'); });
     try{ if(typeof jamOn==='function'&&jamOn()) a.unshift('⏳ '+(JAM.id==='shigi'?'Шиги Хутугийн':'Жамухын')+' эвент дуусахад <b>'+jamLeftTxt()+'</b>'); }catch(e){}
     try{ if(window.RK) a.push('🏆 '+RK.season()+'-р улирал дуусахад <b>'+RK.left()+'</b> · ⚔ 3 vs 3 Багийн арена'); }catch(e){}
     return a; }
@@ -26594,6 +26594,60 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
       const hide=btl||(modal&&modal.display==='flex')||document.documentElement.classList.contains('splon'); el.style.visibility=hide?'hidden':'visible';
       if(Date.now()-last>120000){ last=Date.now(); load(); } }catch(e){} }
   setTimeout(()=>{ build(); tick(); setInterval(tick,1500); setInterval(()=>{ sig=''; build(); },60000); },4000);
+})();
+</script>
+<script id="joinfeed">
+/* Нэгдлийн мэдээ: доод цэсийн дээр 2 мөр "X аймагт нэгдлээ! Тавтай морил!" (Firestore feed/, e:'join'). Дарвал чат нээгдэнэ. + Чатыг томруулсан загвар */
+(function(){
+  const esc=t=>String(t||'').replace(/[<>&"]/g,'');
+  let LIST=[], HIST=[], idx=0, prev, el=null, sig='', unsub=null, started=0, hLoad=0;
+  const st=document.createElement('style');
+  st.textContent=
+    '#jfeed{position:fixed;left:0;right:0;z-index:4;display:none;align-items:center;gap:10px;padding:5px 12px;box-sizing:border-box;background:linear-gradient(#2b1d12f2,#1d130af2);border-top:2px solid #c9972b;border-bottom:1px solid #c9972b66;color:#ffd770;font:700 13.5px/1.35 sans-serif;text-shadow:0 1px 2px #000;cursor:pointer;-webkit-tap-highlight-color:transparent}'+
+    '#jfeed .jg{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #e8d3a0;display:flex;align-items:center;justify-content:center;font-size:15px;color:#e8d3a0;background:#0003}'+
+    '#jfeed .jl{flex:1;min-width:0;overflow:hidden}#jfeed .jl div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:jfin .5s ease-out}#jfeed b{color:#fff3cf}'+
+    '@keyframes jfin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}'+
+    'body.splon #jfeed,body.btlon #jfeed{display:none!important}'+
+    /* чат: том, цэвэрхэн */
+    '#chat .kP{width:min(98vw,560px)!important;height:min(92vh,840px)!important}'+
+    '#chat .kH{font-size:19px!important;padding:11px 14px!important}#chat .kH button{font-size:17px!important;padding:3px 12px!important}'+
+    '#chtabs{padding:8px 10px!important;gap:8px!important}#chtabs button{font-size:15px!important;padding:10px 2px!important;border-radius:11px!important}'+
+    '#chat .kL{padding:12px 10px!important;gap:12px!important}'+
+    '#chat .kM{gap:10px!important}#chat .kM img{width:48px!important;height:56px!important;border-radius:9px!important}'+
+    '#chat .kB{font-size:16px!important;line-height:1.38!important;padding:8px 13px!important;border-radius:13px!important;max-width:calc(100% - 60px)!important;border:1px solid #c9972b44;box-shadow:0 1px 3px #0006}'+
+    '#chat .kN{font-size:13px!important;margin-bottom:3px}#chat .kN s{font-size:11px!important}'+
+    '#chat .kM.me .kB{border-color:#e0b24a99}'+
+    '#chat .kF{padding:10px!important;gap:8px!important}#chat .kF input{font-size:17px!important;padding:12px!important;border-radius:11px!important}#chat .kF button{font-size:17px!important;padding:0 20px!important;border-radius:11px!important}'+
+    '#chat .kE{font-size:15px!important}'+
+    '#chat .jhist{flex:none;background:#2a1b0ecc;border:1px solid #c9972b66;border-radius:11px;padding:8px 11px;font-size:13.5px;line-height:1.5;color:#e8d3a0;max-height:34%;overflow-y:auto}#chat .jhist b{color:#ffd770}#chat .jht{font-weight:900;color:#ffd770;font-size:14.5px;margin-bottom:3px}';
+  document.head.appendChild(st);
+  function ensure(){ if(el) return el; el=document.createElement('div'); el.id='jfeed'; el.innerHTML='<span class="jg">🌐</span><div class="jl"></div>'; el.onclick=()=>{ try{ chatOpen(); }catch(e){} }; document.body.appendChild(el); return el; }
+  function all(){ const seen={}, o=[]; LIST.concat(HIST).forEach(x=>{ if(!x||!x.n||!x.x) return; const k=x.n+'|'+x.x; if(seen[k]) return; seen[k]=1; o.push(x); }); return o; }
+  function lines(){ const a=all(); if(!a.length) return ''; const n=Math.min(2,a.length), r=[]; for(let i=0;i<n;i++) r.push(a[(idx+i)%a.length]); return r.map(x=>'<div><b>'+esc(x.n)+'</b> '+esc(x.x)+' аймагт нэгдлээ! Тавтай морил!</div>').join(''); }
+  function place(){ if(!el) return; const m=document.getElementById('menu'); el.style.bottom=(m?m.offsetHeight:0)+'px'; }
+  function render(){ try{ ensure(); const h=lines(); if(h!==sig){ sig=h; el.querySelector('.jl').innerHTML=h; } place(); }catch(e){} }
+  function vis(){ try{ if(!el) return; const btl=!!document.getElementById('btl'), modal=(document.getElementById('modal')||{}).style, bar=document.getElementById('bar');
+      const hide=!sig||btl||(modal&&modal.display==='flex')||document.documentElement.classList.contains('splon')||(bar&&bar.style.display&&bar.style.display!=='none')||(document.getElementById('chat')||{style:{}}).style.display==='flex';
+      el.style.display=hide?'none':'flex'; place(); }catch(e){} }
+  /* хуучин тоглогчид: lb-ээс аймаг сонгосон хүмүүс (6 цаг кэшлэнэ) */
+  function histLoad(){ try{ if(hLoad||typeof FBM==='undefined'||!FBM||!FBM.db) return; let c=null; try{ c=JSON.parse(localStorage.getItem('jfh')||'null'); }catch(e){}
+      if(c&&c.a&&Date.now()-c.t<21600000){ HIST=c.a; hLoad=1; render(); return; } hLoad=1; const {F,db}=FBM;
+      F.getDocs(F.query(F.collection(db,'lb'),F.orderBy('t','desc'),F.limit(150))).then(sn=>{ const a=[]; sn.docs.forEach(d=>{ const x=d.data(); if(x&&x.n&&x.cl!=null&&x.cl>=0&&typeof CLN!=='undefined'&&CLN[x.cl]) a.push({n:esc(x.n).slice(0,14),e:'join',x:CLN[x.cl].n,t:+x.t||0}); });
+        HIST=a; try{ localStorage.setItem('jfh',JSON.stringify({t:Date.now(),a:a})); }catch(e){} render(); try{ if(typeof chatDraw==='function'&&document.getElementById('chat').style.display==='flex') chatDraw(); }catch(e){} }).catch(()=>{ hLoad=0; }); }catch(e){ hLoad=0; } }
+  /* нийтийн чатны дээр нэгдсэн тоглогчдын жагсаалт */
+  try{ const _cd=chatDraw; chatDraw=function(sc){ _cd.apply(this,arguments); try{ if(CHT.room!=null||CHT.tab!=='pub') return; const l=document.getElementById('chl2'); if(!l) return; const a=all().slice(0,40); if(!a.length) return;
+        const dist=l.scrollHeight-l.scrollTop-l.clientHeight; const box=document.createElement('div'); box.className='jhist';
+        box.innerHTML='<div class="jht">👥 Хаант улсад нэгдсэн тоглогчид</div>'+a.map(x=>'<div>🌿 <b>'+esc(x.n)+'</b> '+esc(x.x)+' аймагт нэгдсэн</div>').join('');
+        l.insertBefore(box,l.firstChild); if(sc===true||sc===2||dist<80) l.scrollTop=l.scrollHeight; else l.scrollTop=l.scrollHeight-l.clientHeight-dist; }catch(e){} }; }catch(e){}
+  function listen(){ try{ if(started||typeof FBM==='undefined'||!FBM||!FBM.db) return; started=1; const {F,db}=FBM;
+      unsub=F.onSnapshot(F.query(F.collection(db,'feed'),F.orderBy('t','desc'),F.limit(30)),s=>{ const a=s.docs.map(d=>d.data()); LIST=a.filter(x=>x&&x.e==='join'); render(); vis(); },()=>{ started=0; }); }catch(e){ started=0; } }
+  /* S.clan өөрчлөгдөхийг барих: орж ирсэн тоглогчийг feed-д бичнэ */
+  function watch(){ try{ const c=(S&&S.clan!=null)?S.clan:-1;
+      if(prev===undefined){ prev=c; return; }
+      if(c>=0&&c!==prev){ const nm=(typeof CLN!=='undefined'&&CLN[c]&&CLN[c].n)||''; if(nm&&typeof window.feedPost==='function') window.feedPost('join',nm); prev=c; setTimeout(()=>{ render(); vis(); },400);
+        const me=esc((S.prof&&S.prof.name)||'Хаан').slice(0,20); idx=0; LIST.unshift({n:me,e:'join',x:esc(nm).slice(0,40),t:Date.now()}); render(); }
+      else if(c!==prev) prev=c; }catch(e){} }
+  setTimeout(()=>{ prev=(S&&S.clan!=null)?S.clan:-1; render(); setInterval(()=>{ listen(); histLoad(); watch(); vis(); },1500); setInterval(()=>{ idx++; sig=''; render(); },5000); },5000);
 })();
 </script>
 <script id="stone">
