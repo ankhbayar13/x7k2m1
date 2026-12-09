@@ -26623,6 +26623,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     '#chat .kE{font-size:15px!important}'+
     '#chat .kB{background:#f7f0dd!important;color:#2b1d12!important;border:1px solid #d9c48f!important}#chat .kM.me .kB{background:#dcebc8!important;border-color:#b5cf96!important}'+
     '#chat .kN{color:#6a3d12!important}#chat .kN i{color:#2b6cb0!important}#chat .kN s{color:#8a7a5a!important}#chat .kB.sys{background:#4a3a2a!important;color:#fff3cf!important;border-color:#c9972b88!important}#chat .kB.sys .kN{color:#ffd770!important}#chat .kB.jn{font-weight:800;color:#7a4a08!important}'+
+    '#chat .kM.ay .kB{max-width:100%!important;width:100%;box-sizing:border-box;font-size:14px!important;font-weight:700;padding:7px 12px!important}#chat .kM.ay .ayt{color:#a8957a;font-size:11px;font-weight:400;margin-left:6px}#chat .kB.sys .ayt{color:#c9b890}'+
     '#chat .kA button{background:#e9dcb5!important;color:#4a2f0c!important;border-color:#b8993f!important}'+
     '#chat .jsub{display:flex;gap:6px;margin-bottom:8px}#chat .jsub button{flex:1;padding:9px 2px;border-radius:10px;border:2px solid #7a5a22;background:#2b1d12;color:#e8d3a0;font-weight:900;font-size:14px}#chat .jsub button.on{background:linear-gradient(#f0c24a,#b97d12);border-color:#f6e3a0;color:#3b2200}'+
     '#chat .jhistX{flex:none;background:#2a1b0ecc;border:1px solid #c9972b66;border-radius:11px;padding:8px 11px;font-size:13.5px;line-height:1.5;color:#e8d3a0;max-height:34%;overflow-y:auto}#chat .jhist b{color:#ffd770}#chat .jht{font-weight:900;color:#ffd770;font-size:14.5px;margin-bottom:3px}';
@@ -26645,13 +26646,12 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   function fdT(t){ try{ const d=new Date(t); if(!+d) return ''; const z=n=>String(n).padStart(2,'0'); return z(d.getDate())+'.'+z(d.getMonth()+1)+' '+z(d.getHours())+':'+z(d.getMinutes()); }catch(e){ return ''; } }
   function evTxt(x){ const n='<b>'+esc(x.n)+'</b>';
     if(x.e==='join') return {t:n+' '+esc(x.x)+' аймагт нэгдлээ! Тавтай морил!',c:'jn'};
-    if(x.e==='pass') return {t:'🎫 '+n+' Хааны пасс авлаа',c:'sys'};
-    if(x.e==='conq') return {t:'⚔ '+n+' '+esc(x.x)+' улсыг эзэллээ',c:'sys'};
-    if(x.e==='skin'){ const m=/^H([45]):(.+)$/.exec(String(x.x||'')); if(m) return {t:(m[1]==='5'?'🌟 ':'💜 ')+n+' Баатрын хайрцгаас '+(m[1]==='5'?'Домогт':'Эрхэм')+' баатар '+esc(m[2])+' унагаалаа',c:'sys'}; return {t:'🌟 '+n+' '+esc(x.x)+'-г авлаа',c:'sys'}; }
+    if(x.e==='pass') return {t:n+' Хааны пасс авлаа',c:'sys'};
+    if(x.e==='conq') return {t:n+' '+esc(x.x)+' улсыг эзэллээ',c:'sys'};
+    if(x.e==='skin'){ const m=/^H([45]):(.+)$/.exec(String(x.x||'')); if(m) return {t:n+' Баатрын хайрцгаас '+(m[1]==='5'?'Домогт':'Эрхэм')+' баатар '+esc(m[2])+' унагаалаа',c:'sys'}; return {t:n+' '+esc(x.x)+'-г авлаа',c:'sys'}; }
     return null; }
-  function ayRow(x,hist){ const r=evTxt(x); if(!r) return ''; const sys=r.c==='sys';
-    const av=(typeof chAv==='function')?chAv({sp:'npc1'}):'';
-    return '<div class="kM"><img src="'+av+'"><div class="kB '+r.c+'"><div class="kN">'+(sys?'📢 Мэдээ':esc(x.n))+(hist?'':'<s>'+fdT(x.t)+'</s>')+'</div>'+r.t+'</div></div>'; }
+  function ayRow(x,hist){ const r=evTxt(x); if(!r) return ''; const tm=(!hist&&x.t)?' <span class="ayt">'+fdT(x.t)+'</span>':'';
+    return '<div class="kM ay"><div class="kB '+r.c+'">'+r.t+tm+'</div></div>'; }
   window.ayDraw=function(){ const l=document.getElementById('chl2'); if(!l||CHT.tab!=='ay') return;
     const live=ALLF.slice().sort((p,q)=>(p.t||0)-(q.t||0)), seen={}; live.forEach(x=>{ if(x.e==='join') seen[x.n+'|'+x.x]=1; });
     const old=HIST.filter(x=>x&&x.n&&x.x&&!seen[x.n+'|'+x.x]).slice(0,40).reverse();
