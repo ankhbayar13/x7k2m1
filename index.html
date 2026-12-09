@@ -11176,7 +11176,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='e3f0b018ca';
+var UPDB='b22f39e167';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27872,7 +27872,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   }
   function seen(){ S.story=S.story||{}; return S.story; }
   function _vis(id){ const e=document.getElementById(id); if(!e) return false; const c=getComputedStyle(e); return c.display!=='none'&&c.visibility!=='hidden'; }
-  function busy(){ if(typeof BT!=='undefined'&&BT) return true; return ['splash','tutov','askov','lvup','lvov','rwov','cpend','boxov','hpk','jamov','gate','nmov','wrsov','stov'].some(_vis); }
+  function busy(){ if(typeof BT!=='undefined'&&BT) return true; return ['splash','tutov','askov','lvup','lvov','rwov','cpend','boxov','hpk','jamov','gate','nmov','wrsov','stscn','stov'].some(_vis); }
   let PEND=null;
   function tick(){ try{
     if(typeof S==='undefined'||!S||!S.tutDone||busy()) return;
@@ -27942,7 +27942,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   function gd(){ S.gd=S.gd||{}; return S.gd; }
   function hide(){ A.style.display='none'; }
   function _vis(id){ const e=document.getElementById(id); if(!e) return false; const c=getComputedStyle(e); return c.display!=='none'&&c.visibility!=='hidden'; }
-  function busy(){ if(typeof BT!=='undefined'&&BT) return true; return ['splash','tutov','askov','lvup','lvov','rwov','cpend','boxov','hpk','jamov','gate','nmov','wrsov','stov','coach'].some(_vis); }
+  function busy(){ if(typeof BT!=='undefined'&&BT) return true; return ['splash','tutov','askov','lvup','lvov','rwov','cpend','boxov','hpk','jamov','gate','nmov','wrsov','stscn','stov','coach'].some(_vis); }
   let curG=null, curStep=-1, lastEl=null;
   function pick(){ const g=gd(); for(const G of GOALS){ if(g[G.k]) continue; let ok=false; try{ ok=G.ok(); }catch(e){} if(ok) return G; } return null; }
   function tick(){ try{
@@ -27984,6 +27984,127 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     if(!curG||curStep<0) return; const s=curG.steps[curStep]; if(!s.fin) return;
     const el=s.f(); if(el&&(el===ev.target||el.contains(ev.target))){ gd()[curG.k]=1; try{ save(); }catch(e){} lastEl=null; }
   }catch(e){} },true);
+})();
+</script>
+<script>
+/* p34/scene.js — Бүтэн дэлгэцийн түүхэн яриа: Түүхэн аяны бүлэгт анх орох, Дэлхийн улс руу анх дайрахад */
+(function(){
+  const st=document.createElement('style');
+  st.textContent='#stscn{position:fixed;inset:0;z-index:2147482000;background:#120c07;overflow:hidden;font-family:inherit;animation:scIn .35s ease-out;-webkit-user-select:none;user-select:none}'+
+  '@keyframes scIn{from{opacity:0}to{opacity:1}}'+
+  '#stscn .bg{position:absolute;inset:-4%;background:center/cover no-repeat;filter:brightness(.62) saturate(.9);animation:scKb 26s ease-in-out infinite alternate}'+
+  '@keyframes scKb{from{transform:scale(1)}to{transform:scale(1.08) translate(-1.5%,-1%)}}'+
+  '#stscn .vg{position:absolute;inset:0;background:linear-gradient(#0008,transparent 22%,transparent 55%,#000c 88%)}'+
+  '#stscn .ttl{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 70px);text-align:center;color:#ffe3a0;font:900 26px Georgia,serif;letter-spacing:.5px;text-shadow:0 2px 10px #000,0 0 18px #c98a2a88;opacity:0;transition:opacity .8s}'+
+  '#stscn .ttl small{display:block;font:600 14px sans-serif;color:#e8d4b0;margin-top:6px;letter-spacing:1px}'+
+  '#stscn .ttl.on{opacity:1}'+
+  '#stscn .ch{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);height:min(64vh,620px);width:min(78vw,430px);background:bottom/contain no-repeat;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s;opacity:0;filter:drop-shadow(0 0 14px #000c);pointer-events:none}'+
+  '#stscn .ch.r{right:-4%;transform:translateX(40%)}#stscn .ch.l{left:-4%;transform:translateX(-40%)}'+
+  '#stscn .ch.on{opacity:1;transform:none}'+
+  '#stscn .md{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 230px);width:min(46vw,210px);aspect-ratio:1;border-radius:50%;border:4px solid #c9972b;box-shadow:0 0 0 3px #3a2410,0 0 30px #000,0 0 26px #b8282888;overflow:hidden;background:#2a1a10;opacity:0;transition:transform .45s,opacity .45s;display:flex;align-items:center;justify-content:center}'+
+  '#stscn .md.l{left:7%;transform:translateX(-60%)}#stscn .md.r{right:7%;transform:translateX(60%)}#stscn .md.on{opacity:1;transform:none}'+
+  '#stscn .md img{width:100%!important;height:100%!important;object-fit:cover}'+
+  '#stscn .scbx{position:absolute;z-index:2;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);min-height:150px;background:linear-gradient(#2f241bf2,#221911f5);border:2px solid #a07a48;border-radius:8px;box-shadow:0 8px 30px #000c;padding:30px 20px 34px;box-sizing:border-box;max-width:640px;margin:0 auto}'+
+  '#stscn .nm{position:absolute;top:-22px;background:linear-gradient(#5c4634,#3f2f22);color:#f4e6cc;font-weight:800;font-size:16px;padding:7px 22px;border:2px solid #a07a48;border-radius:6px 6px 2px 2px;white-space:nowrap;max-width:70%;overflow:hidden;text-overflow:ellipsis}'+
+  '#stscn .nm.r{right:22px}#stscn .nm.l{left:22px}#stscn .nm.c{left:50%;transform:translateX(-50%)}'+
+  '#stscn .tx{color:#f3e8d6;font-size:16px;line-height:1.5;font-weight:600;min-height:72px}'+
+  '#stscn .nx{position:absolute;right:16px;bottom:8px;color:#d8a85a;font-size:22px;font-weight:900;animation:scNx .8s ease-in-out infinite alternate}'+
+  '@keyframes scNx{from{transform:translateX(0)}to{transform:translateX(5px)}}'+
+  '#stscn .pg{position:absolute;left:20px;bottom:12px;color:#a8865a;font-size:11px}'+
+  '#stscn .sk{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 14px);background:linear-gradient(#6b5545,#3f2f24);color:#fff;font-weight:800;font-size:15px;border:2px solid #2a1c12;border-radius:8px;padding:8px 18px;box-shadow:inset 0 1px 0 #fff3,0 3px 8px #0009;cursor:pointer;z-index:3}';
+  document.head.appendChild(st);
+
+  const HIMG=id=>'hf/'+id+'.webp';
+  const HN=id=>{ try{ return (HEROES.find(x=>x.id===id)||{}).n||id; }catch(e){ return id; } };
+  const HAS=new Set(['chinggis','mukhulai','zev','borchi','boorchu','khasar','jelme','subeedei','jochi','tolui','ogodei','shigi','jamukha','borte','chagadai','khubilai','belgutei','khukhchu','haiyun','hulan','oelun','sorkh','sorkhan','yelu','harvaach','arav']);
+  const pickH=id=>HAS.has(id)?id:'chinggis';
+  function chunk(t){ const s=String(t||'').replace(/\s+/g,' ').trim(); if(!s) return []; const parts=s.match(/[^.!?]+[.!?]+["»)]?\s*|[^.!?]+$/g)||[s]; const out=[]; let cur='';
+    parts.forEach(p=>{ p=p.trim(); if(!p) return; if((cur+' '+p).trim().length>170&&cur){ out.push(cur.trim()); cur=p; } else cur=(cur+' '+p).trim(); }); if(cur) out.push(cur.trim()); return out.slice(0,3); }
+
+  /* L: [{who:'Нэр', side:'r'|'l'|'c', img:'url', ld:'icon'}, text] */
+  function scene(o,done){
+    if(document.getElementById('stscn')){ done&&done(); return; }
+    const el=document.createElement('div'); el.id='stscn';
+    el.innerHTML='<div class="bg"></div><div class="vg"></div><div class="ttl"></div><div class="ch l"></div><div class="ch r"></div><div class="md l"></div><div class="md r"></div>'+
+      '<div class="scbx"><div class="nm r"></div><div class="tx"></div><span class="pg"></span><span class="nx">»</span></div><button class="sk">Алгасах »</button>';
+    document.body.appendChild(el);
+    el.querySelector('.bg').style.backgroundImage='url('+o.bg+')';
+    const T=el.querySelector('.ttl'); T.innerHTML=o.title+(o.sub?'<small>'+o.sub+'</small>':''); setTimeout(()=>T.classList.add('on'),60);
+    const chL=el.querySelector('.ch.l'), chR=el.querySelector('.ch.r'), mdL=el.querySelector('.md.l'), mdR=el.querySelector('.md.r'), nm=el.querySelector('.nm'), tx=el.querySelector('.tx'), pg=el.querySelector('.pg');
+    let i=-1, tm=null, full='';
+    function end(){ clearInterval(tm); el.style.transition='opacity .3s'; el.style.opacity='0'; setTimeout(()=>{ el.remove(); try{ done&&done(); }catch(e){} },300); }
+    function step(){
+      if(tm){ clearInterval(tm); tm=null; tx.textContent=full; return; }
+      i++; if(i>=o.lines.length){ end(); return; }
+      const [sp,txt]=o.lines[i]; full=txt;
+      if(i>0) T.classList.remove('on');
+      [chL,chR,mdL,mdR].forEach(x=>x.classList.remove('on'));
+      if(sp.img){ const c=sp.side==='l'?chL:chR; if(c.dataset.u!==sp.img){ c.dataset.u=sp.img; c.style.backgroundImage='url('+sp.img+')'; } c.classList.add('on'); }
+      else if(sp.ld){ const m=sp.side==='r'?mdR:mdL; if(m.dataset.u!==sp.ld){ m.dataset.u=sp.ld; try{ m.innerHTML=ico(sp.ld,200); }catch(e){ m.innerHTML=''; } } m.classList.add('on'); }
+      nm.className='nm '+(sp.side||'r'); nm.textContent=sp.who; nm.style.display=sp.who?'':'none';
+      pg.textContent=(i+1)+'/'+o.lines.length;
+      let n=0; tx.textContent=''; tm=setInterval(()=>{ n+=2; tx.textContent=full.slice(0,n); if(n>=full.length){ clearInterval(tm); tm=null; } },24);
+      try{ sfx&&sfx('tap'); }catch(e){}
+    }
+    el.addEventListener('click',e=>{ if(e.target.classList.contains('sk')){ e.stopPropagation(); end(); return; } step(); });
+    setTimeout(step,i<0?500:0);
+  }
+  window.stScene=scene;
+  function seen(){ S.story=S.story||{}; return S.story; }
+
+  /* ---------- Түүхэн аян ---------- */
+  const BIO={steppe:'rts/bg_steppe.webp',forest:'rts/bg_camp_su.webp',mountain:'rts/bg_clan_c.webp',lake:'rts/bg_summer.webp',desert:'rts/bg_arab.webp',farm:'rts/bg_china.webp'};
+  const TAUNT=['Тал нутгийн хүү минь, миний нутагт хөл тавьж зүрхлэв үү? Ирээд үз!','Миний цэрэг хэзээ ч бөхийж байгаагүй. Чи ч биднийг дийлэхгүй!','Хүчээ үнэлж мэдээрэй. Энэ газар чиний булш болно!','Бид бууж өгөхгүй. Сүүлчийн хүнээ хүртэл тулалдана!'];
+  const BRAVE=['Хаан минь, би бэлэн байна. Тушаал өгвөл урагшилъя!','Мөнх тэнгэр бидэнтэй хамт. Түүх биднийг хүлээж байна!','Цэргүүд мориндоо мордлоо. Ялалт бидний талд!','Нэгэн сэтгэлээр давшвал ямар ч хэрэм нурна, Хаан минь!'];
+  function campScene(ci,done){
+    const t=CAMP[ci]; if(!t){ done(); return; } let k={}; try{ k=CHST[ci]||{}; }catch(e){}
+    const NAR={who:'Шиги Хутуг · Түүхч',side:'r',img:HIMG('shigi')};
+    const L=[]; chunk(k.why||t.st).forEach(s=>L.push([NAR,s]));
+    if(t.st&&k.why) { const c=chunk(t.st); if(c[0]) L.push([NAR,c[0]]); }
+    L.push([{who:t.who,side:'l',ld:t.ld},TAUNT[ci%TAUNT.length]]);
+    const hid=pickH(t.req); L.push([{who:HN(hid),side:'r',img:HIMG(hid)},BRAVE[ci%BRAVE.length]]);
+    scene({bg:BIO[t.bio]||BIO.steppe,title:(ci+1)+'-р бүлэг · '+t.n,sub:(t.river||'')+(t.who?' · '+t.who:''),lines:L},done);
+  }
+  const _ce=window.chsEnter||chsEnter;
+  chsEnter=function(){ try{ const ci=CHI; if(chOpen(ci)&&!admOn()&&!seen()['c'+ci]){ seen()['c'+ci]=1; try{ save(); }catch(e){} const a=arguments, th=this; campScene(ci,()=>_ce.apply(th,a)); return; }
+      if(chOpen(ci)&&admOn()&&!seen()['c'+ci]){ seen()['c'+ci]=1; const a=arguments, th=this; campScene(ci,()=>_ce.apply(th,a)); return; } }catch(e){}
+    return _ce.apply(this,arguments); };
+  window.chsEnter=chsEnter;
+
+  /* ---------- Дэлхийн улс руу анх дайрах ---------- */
+  const WST={
+    'Татар':['Татарууд Есүхэй баатрыг найрын хоолонд хор хийж хөнөөсөн. Тэд Буйр нуурын хавиар дахин хүчээ цуглуулж байна.','Монголчууд хэзээ ч Татарын дээр гарахгүй!','Эцгийн өшөөг авах цаг ирлээ. Урагшаа!','lake'],
+    'Тайчууд':['Тайчуудын Таргутай Хирилтуг залуу Тэмүжинг дөнгөлж байсан. Одоо тэд Онон голын ойд нуугдаж байна.','Дөнгөнөөс мултарсан хүүхэд хаан болох гэж үү? Инээдтэй юм!','Хуучин өрийг төлүүлье, Хаан минь!','forest'],
+    'Мэргид':['Мэргидүүд Бөртэ хатныг хулгайлж байсан. Сэлэнгийн ойд тэд дахин зэвсэглэж байна.','Сэлэнгийн ой бол бидний гэр. Энд чи төөрнө!','Бөртэ хатны өшөөг мартаагүй. Ойг нэвтлэн давшъя!','forest'],
+    'Хэрэйд':['Хэрэйдийн Ван хан нэгэн цагт эцгийн анд байлаа. Гэвч тэр бидэнд урваж, Туул голын хөвөөнд цэрэг цуглуулав.','Би чамайг хүү шигээ өсгөсөн. Одоо надтай сөргөлдөх үү?','Урвасан андад өршөөл байхгүй. Тулалдъя!','steppe'],
+    'Найман':['Алтайн хавийн Найман улс бичиг соёлтой, олон цэрэгтэй. Таян хан биднийг үл тоож байна.','Монголчууд ямааны үнэртэй малчид. Тэднийг сумаар угтана!','Малчны хүч юу болохыг харуулъя, Хаан минь!','mountain'],
+    'Жалайр':['Хэрлэн голын Жалайр овог манай хилийн дэргэд нутаглана. Тэднийг нэгтгэвэл тал нутаг бэхжинэ.','Бид хэнд ч албат болохгүй!','Нэгдсэн тал нутаг хүчтэй. Тэднийг өөрсдийн талд татъя!','steppe'],
+    'Хонгирад':['Бөртэ хатны төрсөн нутаг Хонгирад. Тэдний зарим ноёд бидний эсрэг эвсэлд нэгдсэн байна.','Хонгирадын охид алдартай, харин эрчүүд нь ч бас зоригтой!','Хадам нутгийнхаа ноёдыг ухааруулъя!','lake'],
+    'Мангуд':['Мангудын баатрууд ширүүн, айх гэж юуг ч мэддэггүй. Тэдний хүчийг өөрсдийн болгох хэрэгтэй.','Мангуд хэзээ ч ухрахгүй!','Ширүүн баатрууд бидний талд байвал илүү сайн. Ялж нэгтгэе!','steppe'],
+    'Уйгур':['Уйгурууд бичиг үсэг, худалдаагаар алдартай. Турфаны хотууд баян, хэрэм нь бат.','Манай хэрэм зуун жил зогссон. Та нар юу ч хийж чадахгүй!','Хэрэм хичнээн бат ч, тэвчээр бидэнд бий. Бүслэе!','desert'],
+    'Тангуд':['Тангуд улс Шар мөрний хавьд цайз олонтой. Тэд Монголын өмнөд замыг хааж байна.','Манай цайзууд хэзээ ч унаж байгаагүй!','Цайз бүрийг нэг нэгээр нь авъя, Хаан минь!','desert'],
+    'Алтан улс':['Алтан улс тал нутгийн аймгуудаас алба авч, биднийг хооронд нь хагалан бутаргаж ирсэн. Одоо хариу барих цаг ирлээ.','Нүүдэлчид Алтан хаанд бөхийх ёстой!','Бид хэнд ч бөхийхгүй. Их хэрмийг давъя!','farm'],
+    'Сүн':['Өмнөд Сүн улс өргөн уудам, хүн ам олонтой. Тэдний мөрөн, хотууд хүчтэй хамгаалалттай.','Янцзы мөрнийг давж чадахгүй ээ, нүүдэлчид минь!','Мөрөн ч, хэрэм ч биднийг зогсоохгүй!','farm'],
+    'Кипчак':['Кипчакууд баруун талын өргөн тал нутгийн эзэд. Тэд манай дайснуудыг нууж хамгаалсан.','Тал нутаг бидний гэр, та нар энд зочин!','Баруун талыг ч Монголын нутаг болгоё!','steppe'],
+    'Хорезм':['Хорезмын шах Монголын элч, худалдаачдыг хөнөөсөн. Энэ доромжлолыг уучилж болохгүй.','Би Исламын ертөнцийн хамгийн хүчтэй шах. Нүүдэлчид надад юу ч хийж чадахгүй!','Элчийн цусыг хариулах цаг ирлээ. Урагшаа!','desert'],
+    'Орос':['Оросын вант улсууд хойд зүгийн ой, цасан нутагт хотуудаа бэхжүүлсэн.','Өвлийн хүйтэн та нарыг устгана!','Монгол морь цаснаас айдаггүй. Давшъя!','snow']
+  };
+  const WBG=Object.assign({},BIO,{snow:'rts/bg_rus.webp'});
+  const GEN=['mukhulai','zev','subeedei','jelme','borchi','khasar'];
+  function ldOf(n){ try{ const c=CAMP.find(t=>t.n===n||n.indexOf(t.n)===0); return c&&c.ld; }catch(e){ return null; } }
+  function worldScene(e,done){
+    const n=String(e.n||''), d=WST[n]||[n+' улс бидний замд саад болж байна. Тэднийг ялбал нутаг маань улам өргөжинө.','Манай нутагт хөл тавьсан хүн амьд буцахгүй!','Хаан минь, тушаал өгвөл давшъя!','steppe'];
+    const NAR={who:'Шиги Хутуг · Түүхч',side:'r',img:HIMG('shigi')};
+    const gid=GEN[(wmRI(e)||0)%GEN.length], ld=ldOf(n);
+    const L=[]; chunk(d[0]).forEach(s=>L.push([NAR,s]));
+    L.push([ld?{who:n+'-ын захирагч',side:'l',ld:ld}:{who:n+'-ын захирагч',side:'c'},d[1]]);
+    L.push([{who:HN(gid),side:'r',img:HIMG(gid)},d[2]]);
+    scene({bg:WBG[d[3]]||WBG.steppe,title:'⚔ '+n,sub:'Анхны дайралт',lines:L},done);
+  }
+  const _wb=window.wmBattle||wmBattle;
+  wmBattle=function(e,tc,mm){ try{ if(e&&e.t==='kingdom'){ const stt=wmSt(), key='w'+(e.n||e.id); if(!(stt.st&&stt.st['w'+e.id])&&!seen()[key]){ seen()[key]=1; try{ save(); }catch(er){} const a=arguments, th=this; worldScene(e,()=>_wb.apply(th,a)); return; } } }catch(er){}
+    return _wb.apply(this,arguments); };
+  window.wmBattle=wmBattle;
 })();
 </script>
 </body>
