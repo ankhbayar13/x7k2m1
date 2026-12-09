@@ -26639,7 +26639,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   /* хуучин тоглогчид: lb-ээс аймаг сонгосон хүмүүс (6 цаг кэшлэнэ) */
   function histLoad(){ try{ if(hLoad||typeof FBM==='undefined'||!FBM||!FBM.db) return; let c=null; try{ c=JSON.parse(localStorage.getItem('jfh')||'null'); }catch(e){}
       if(c&&c.a&&Date.now()-c.t<21600000){ HIST=c.a; hLoad=1; render(); return; } hLoad=1; const {F,db}=FBM;
-      F.getDocs(F.query(F.collection(db,'lb'),F.orderBy('t','desc'),F.limit(150))).then(sn=>{ const a=[]; sn.docs.forEach(d=>{ const x=d.data(); if(x&&x.n&&x.cl!=null&&x.cl>=0&&typeof CLN!=='undefined'&&CLN[x.cl]) a.push({n:esc(x.n).slice(0,14),e:'join',x:CLN[x.cl].n,t:+x.t||0}); });
+      F.getDocs(F.query(F.collection(db,'lb'),F.orderBy('t','desc'),F.limit(150))).then(sn=>{ const a=[]; sn.docs.forEach(d=>{ const x=d.data(); if(x&&x.n&&x.cl!=null&&x.cl>=0&&typeof CLN!=='undefined'&&CLN[x.cl]) a.push({n:esc(x.n).slice(0,14),e:'join',x:CLN[x.cl].n,t:+x.t||0,lv:(+x.l|0)||0}); });
         HIST=a; try{ localStorage.setItem('jfh',JSON.stringify({t:Date.now(),a:a})); }catch(e){} render(); try{ if(typeof chatDraw==='function'&&document.getElementById('chat').style.display==='flex') chatDraw(); }catch(e){} }).catch(()=>{ hLoad=0; }); }catch(e){ hLoad=0; } }
 
   /* ---- Аймаг таб: нэгдсэн мэдээ + системийн зарлал, зурвас шиг ---- */
@@ -26683,8 +26683,13 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
       let note=l.querySelector('.jnote'); if(!want){ if(note) note.remove(); } else if(!note){ l.insertAdjacentHTML('beforeend','<div class="kE jnote">'+want+'</div>'); } else if(note.innerHTML!==want){ note.innerHTML=want; } }
     if(l){ let tm=0; new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(()=>{ try{ applySub(); }catch(e){} },40); }).observe(l,{childList:true}); }
   })();
+  /* хуучин мэдээнд түвшин: lb/{uid}.l-ээс авна (6 цаг кэш) */
+  function lvFill(){ try{ if(typeof FBM==='undefined'||!FBM||!FBM.db) return; const {F,db}=FBM, now=Date.now(); let c={}; try{ c=JSON.parse(localStorage.getItem('jfl')||'{}')||{}; }catch(e){}
+      const need=[]; ALLF.forEach(x=>{ if(x.lv||!x.u) return; const e=c[x.u]; if(e&&now-e[1]<21600000){ if(e[0]) x.lv=e[0]; } else if(need.indexOf(x.u)<0&&need.length<30) need.push(x.u); });
+      if(!need.length) return;
+      Promise.all(need.map(u=>F.getDoc(F.doc(db,'lb',u)).then(d=>{ c[u]=[d.exists()?((+d.data().l|0)||1):0,now]; }).catch(()=>{}))).then(()=>{ try{ localStorage.setItem('jfl',JSON.stringify(c)); }catch(e){} ALLF.forEach(x=>{ if(!x.lv&&x.u&&c[x.u]&&c[x.u][0]) x.lv=c[x.u][0]; }); try{ if(CHT.tab==='ay') ayDraw(); }catch(e){} }); }catch(e){} }
   function listen(){ try{ if(started||typeof FBM==='undefined'||!FBM||!FBM.db) return; started=1; const {F,db}=FBM;
-      unsub=F.onSnapshot(F.query(F.collection(db,'feed'),F.orderBy('t','desc'),F.limit(30)),s=>{ const a=s.docs.map(d=>d.data()).map(x=>{ const m=/^(.*)~((?:npc\d+|hp_[A-Za-z0-9_]+))(?:~(\d+))?$/.exec(String((x&&x.x)||'')); if(m){ x.x=m[1]; x.sp=m[2]; if(m[3]) x.lv=+m[3]; } return x; }); ALLF=a.filter(x=>x&&x.n&&x.e); LIST=a.filter(x=>x&&x.e==='join'); render(); vis(); try{ if(CHT.tab==='ay') ayDraw(); }catch(e){} },()=>{ started=0; }); }catch(e){ started=0; } }
+      unsub=F.onSnapshot(F.query(F.collection(db,'feed'),F.orderBy('t','desc'),F.limit(30)),s=>{ const a=s.docs.map(d=>d.data()).map(x=>{ const m=/^(.*)~((?:npc\d+|hp_[A-Za-z0-9_]+))(?:~(\d+))?$/.exec(String((x&&x.x)||'')); if(m){ x.x=m[1]; x.sp=m[2]; if(m[3]) x.lv=+m[3]; } return x; }); ALLF=a.filter(x=>x&&x.n&&x.e); LIST=a.filter(x=>x&&x.e==='join'); lvFill(); render(); vis(); try{ if(CHT.tab==='ay') ayDraw(); }catch(e){} },()=>{ started=0; }); }catch(e){ started=0; } }
   /* S.clan өөрчлөгдөхийг барих: орж ирсэн тоглогчийг feed-д бичнэ */
   function watch(){ try{ const c=(S&&S.clan!=null)?S.clan:-1;
       if(prev===undefined){ prev=c; return; }
