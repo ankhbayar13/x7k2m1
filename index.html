@@ -11209,7 +11209,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='c7d23d9011';
+var UPDB='32750d9050';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27020,11 +27020,11 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     const R=(a,b)=>'<div class="row" style="padding:2px 0"><span class="sm">'+a+'</span><b>'+b+'</b></div>';
     h+=R('Нийт тоглогч (бүх цаг)',f(L.length))+R('✉ Бүртгэлтэй',f(L.filter(x=>x.r).length))+R('🟢 Одоо онлайн (5 мин)',c(5))+R('🟡 Сүүлийн 1 цаг',c(60))+R('🟠 Сүүлийн 24 цаг',c(1440))+R('Сүүлийн 7 хоног',c(10080))+R('Сүүлийн 30 хоног',c(43200));
     h+='<input id="actq" oninput="actQ()" placeholder="Нэр эсвэл ID хайх" value="'+esc2(CL.acq||'')+'" style="'+_inp+'"><div id="actl" style="margin-top:6px;max-height:360px;overflow-y:auto">'+actRows()+'</div>';
-    h+=btn;
+    h+='<div class="sm" style="opacity:.7;margin-top:4px">Сүүлд орсон цагаар эрэмбэлсэн. Шинэчилсэн: '+tm(ACT.t)+'</div>'+btn;
     return h+'</div>'; };
   window.actRows=function(){ const L=CL.act||[], now=wmNow(), q=(CL.acq||'').replace('#','').toLowerCase(), dot=t=>{ const m=(now-(t||0))/60000; return m<=5?'🟢':m<=60?'🟡':m<=1440?'🟠':'⚪'; };
     const S2=L.filter(x=>!q||String(x.n||'').toLowerCase().includes(q)||String(x.pid||pidOf(x.id)).includes(q)); if(!S2.length) return '<div class="sm">Олдсонгүй</div>';
-    return S2.map(x=>{ const p=x.pid||pidOf(x.id); return '<div class="row" style="padding:3px 0;gap:4px"><span class="sm" style="flex:1;min-width:0;overflow-wrap:anywhere">'+dot(x.t)+' <b style="color:#ffd770">#'+p+'</b> '+esc2(x.n)+(x.id===CL.uid?' (та)':'')+'<br><span style="color:#cfe8ff">🕒 Сүүлд орсон: <b>'+(x.t?tm(x.t):'—')+'</b></span>'+(x.t?' <span style="opacity:.7">('+actAgo(x.t)+' өмнө)</span>':'')+'</span><button class="btn" style="padding:2px 8px" onclick="admTo('+p+')">🎁</button><button class="btn red" style="padding:2px 8px" onclick="adminDel(\'lb\',\''+x.id+'\')">✕</button></div>'; }).join(''); };
+    return S2.map(x=>{ const p=x.pid||pidOf(x.id); return '<div class="row" style="padding:3px 0;gap:4px"><span class="sm" style="flex:1;min-width:0;overflow-wrap:anywhere">'+dot(x.t)+' <b style="color:#ffd770">#'+p+'</b> '+esc2(x.n)+(x.id===CL.uid?' (та)':'')+' · Lv '+(x.l||1)+' · ⚔'+f(x.p||0)+' '+(x.r?'✉':'👤')+'<br><span style="color:#cfe8ff">🕒 Сүүлд орсон: <b>'+(x.t?tm(x.t):'—')+'</b></span>'+(x.t?' <span style="opacity:.7">('+actAgo(x.t)+' өмнө)</span>':'')+'</span><button class="btn" style="padding:2px 8px" onclick="admTo('+p+')">🎁</button><button class="btn red" style="padding:2px 8px" onclick="adminDel(\'lb\',\''+x.id+'\')">✕</button></div>'; }).join(''); };
   window.actQ=function(){ CL.acq=(($('actq')||{}).value||'').trim(); const el=$('actl'); if(el) el.innerHTML=actRows(); };
   /* хуучин «Тоглогчид (80)» жагсаалтыг дээрхтэй нэгтгэв: автоматаар уншихгүй */
   admList=function(){ return ''; };
