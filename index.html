@@ -11209,7 +11209,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='87c0466d5f';
+var UPDB='7ca8ae4ff5';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28313,9 +28313,9 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     let art=''; try{ const src=(S.prof&&S.prof.img)||((SPRDATA[(S.prof||{}).sp]||SPRDATA.npc1)[0]); art='<div class="br3-av">'+(window.avFrHTML?avFrHTML(src):'<img src="'+src+'">')+'</div>'; }catch(e){}
     let bd='';
     if(W.tab===0){ bd='<div class="br2-tl">'+(W.tiles.length?W.tiles.map((t,i)=>'<div class="br3-t" style="animation-delay:'+(0.15+i*0.12)+'s"><span>'+t.ic+'</span><b>'+fm(t.n)+'</b></div>').join(''):'<div class="br2-em">'+(W.win?'Шагнал алга':'Ялагдсан тул шагнал алга')+'</div>')+'</div>'+
-        (W.notes.length?'<div class="br2-ls" style="color:#ffd9a0">'+W.notes.join('<br>')+'</div>':''); }
+''; }
     else { const key=W.tab===1?'dd':'tk', col=W.tab===1?'linear-gradient(#58d6c4,#2a9d8f)':'linear-gradient(#f4b860,#d98b2b)', mx=Math.max.apply(null,W.gs.map(g=>g[key]).concat([0]));
-      bd=W.gs.map(g=>row(g,mx,key,col)).join('')||'<div class="br2-em">Мэдээлэл алга</div>'; }
+      bd=(W.gs.map(g=>row(g,mx,key,col)).join('')||'<div class="br2-em">Мэдээлэл алга</div>')+((W.tab===2&&W.notes.length)?'<div class="br2-ls" style="color:#ffd9a0">'+W.notes.join('<br>')+'</div>':''); }
     o.innerHTML='<div class="br3-fx"></div><div class="br2-hd '+(W.win?'w':'l')+'">'+art+'<div class="br3-rb"><h1>'+(W.win?'Ялалт':(W.to?'Цаг дууслаа':'Ялагдал'))+'</h1></div><div class="br2-st">'+W.n.replace(/</g,'')+'</div></div>'+
       '<div class="br2-tb">'+[['ic_rw','Шагнал'],['ic_dd','Өгсөн хохирол'],['ic_tk','Авсан хохирол']].map((t,i)=>'<button class="'+(W.tab===i?'on':'')+'" onclick="wrTab('+i+')"><img src="hf/br/'+t[0]+'.webp" alt="">'+t[1]+'</button>').join('')+'</div>'+
       '<div class="br2-bx"><div class="br3-in">'+bd+'</div></div>'+
@@ -28325,7 +28325,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   st.textContent='#wres.br2{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;color:#fff;text-align:center;overflow:hidden}'+
     '#wres.br2.br3w{background:#140c06 url(hf/br/bg_w.webp) center top/cover no-repeat}#wres.br2.br3l{background:#0a0e14 url(hf/br/bg_l.webp) center top/cover no-repeat}'+
     '#wres.br2:before{content:"";position:absolute;inset:0;background:linear-gradient(#0000 30%,#0007 55%,#000a);pointer-events:none}#wres.br2>*{position:relative}'+
-    '#wres .br3-av{display:none}#wres.br2.sm .br3-rb{width:300px}#wres.br2.sm .br3-rb h1{font-size:24px!important}#wres.br2.sm .br2-hd{height:96px}#wres .br2-bt{width:auto!important;justify-content:center}#wres .br2-b{flex:none;width:150px;aspect-ratio:420/129;padding:0!important;font-size:14px!important}#wres .br2-bt{padding:2px 0!important}#rts.iso #wres{zoom:1}.br3-hr{max-width:460px;margin-left:auto!important;margin-right:auto!important}.br2.sm .br2-bx{padding:8% 7% 6%!important;flex:1 1 0;min-height:0;aspect-ratio:900/671;width:auto;max-width:94%;align-self:center;margin:4px auto 0}.br2.sm .br2-tb,.br2.sm .br2-bt{width:min(94%,520px);align-self:center;box-sizing:border-box;margin-left:auto!important;margin-right:auto!important}.br2.sm .br2-ls{font-size:10px;margin-top:4px}.br2.sm .br3-t b{font-size:12px!important}.br2.sm .br3-hr{max-width:380px;margin-bottom:4px}';
+    '#wres .br3-av{display:none}#wres.br2.sm.br3w,.br2.sm#bres.br3w{background-image:url(hf/br/bgh_w.webp)!important;background-position:center!important}#wres.br2.sm.br3l,.br2.sm#bres.br3l{background-image:url(hf/br/bgh_l.webp)!important;background-position:center!important}#wres.br2.sm .br3-rb{width:300px}#wres.br2.sm .br3-rb h1{font-size:24px!important}#wres.br2.sm .br2-hd{height:96px}#wres .br2-bt{width:auto!important;justify-content:center}#wres .br2-b{flex:none;width:150px;aspect-ratio:420/129;padding:0!important;font-size:14px!important}#wres .br2-bt{padding:2px 0!important}#rts.iso #wres{zoom:1}.br3-hr{max-width:460px;margin-left:auto!important;margin-right:auto!important}.br2.sm .br2-bx{padding:8% 7% 6%!important;flex:1 1 0;min-height:0;aspect-ratio:900/671;width:auto;max-width:94%;align-self:center;margin:4px auto 0}.br2.sm .br2-tb,.br2.sm .br2-bt{width:min(94%,520px);align-self:center;box-sizing:border-box;margin-left:auto!important;margin-right:auto!important}.br2.sm .br2-ls{font-size:10px;margin-top:4px}.br2.sm .br3-t b{font-size:12px!important}.br2.sm .br3-t{width:30%!important;max-width:74px;height:auto!important;aspect-ratio:1}.br2.sm .br2-tl{gap:3%!important;flex-wrap:nowrap!important}.br2.sm .br3-hr{max-width:380px;margin-bottom:4px}';
   document.head.appendChild(st);
 })();
 </script>
