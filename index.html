@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="mn">
 <head>
-<script>window.__lastIn=Date.now();['pointerdown','pointermove','touchstart','touchmove','wheel','keydown'].forEach(function(e){addEventListener(e,function(){window.__lastIn=Date.now();},{passive:true,capture:true});});window.EN_OFF=true;/* Англи хэл түр хаалттай: true→false болговол буцаж нээгдэнэ */</script>
+<script>window.NO_GER_REST=true;window.DOG_HERD=true;window.__lastIn=Date.now();['pointerdown','pointermove','touchstart','touchmove','wheel','keydown'].forEach(function(e){addEventListener(e,function(){window.__lastIn=Date.now();},{passive:true,capture:true});});window.EN_OFF=true;/* Англи хэл түр хаалттай: true→false болговол буцаж нээгдэнэ */</script>
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -1767,7 +1767,8 @@ function update(dt){
         e.icon=null;
       }
       if(e.wait>0){ e.wait-=dt; e.moving=false; return; }
-      if(moveTo(e,dt)){ e.wait=2+Math.random()*5; const a=Math.random()*6.283, rr2=Math.random()*e.r; e.tx=e.hx+Math.cos(a)*rr2; e.ty=e.hy+Math.sin(a)*rr2*0.6; }
+      if(!e.friend&&wetAt(e.hx+10,e.hy+10,20)){ for(let k=0;k<30;k++){ const a=Math.random()*6.283, d=120+k*12, nx=e.hx+Math.cos(a)*d, ny=e.hy+Math.sin(a)*d; if(nx>20&&ny>70&&nx<WW-40&&ny<WH-70&&!wetAt(nx+10,ny+10,30)){ e.hx=nx; e.hy=ny; e.tx=nx; e.ty=ny; e.x=nx; e.y=ny; break; } } }
+      if(moveTo(e,dt)){ e.wait=2+Math.random()*5; for(let k=0;k<8;k++){ const a=Math.random()*6.283, rr2=Math.random()*e.r, nx=e.hx+Math.cos(a)*rr2, ny=e.hy+Math.sin(a)*rr2*0.6; if(!wetAt(nx+10,ny+10)||k===7){ e.tx=nx; e.ty=ny; if(k===7&&wetAt(nx+10,ny+10)){ e.tx=e.x; e.ty=e.y; } break; } } }
       return;
     }
     if(e.wait>0){ e.wait-=dt; e.moving=false; return; }
@@ -1787,7 +1788,7 @@ function update(dt){
   if(S.farm.stage!==2) update.ripe=false;
 }
 function ensureGuards(){
-  const g=S.pos&&S.pos.ger; if(!g) return; const wantG=0, wantH=0, wantD=2;
+  const g=S.pos&&S.pos.ger; if(!g) return; const wantG=0, wantH=0, wantD=window.DOG_HERD?Math.max(2,Math.min(6,(function(){ const t={}; ents.forEach(a=>{ if(a.kind==='animal') t[a.type]=1; }); return Object.keys(t).length; })())):2;
   const have=t=>ents.filter(e=>e.kind==='wild'&&e.friend&&e.type===t).length;
   const GNM=['Тулга','Цогт','Дорж','Баяр','Бат'], HNM=['Мэргэн','Сэлэнгэ','Хүрэл','Алдар'], DNM=['Цагаан','Бор','Алаг','Шар'];
   const mk=(type,nm,dx,dy,rr)=>{ const hx=g.x+dx, hy=g.y+dy; const nn=type==='guard'?GNM[Math.min(have('guard'),GNM.length-1)]:type==='hunter'?HNM[Math.min(have('hunter'),HNM.length-1)]:DNM[Math.min(have('dog')-2,DNM.length-1)<0?0:Math.min(have('dog')-2,DNM.length-1)]; ents.push({kind:'wild',friend:1,name:nn,role:type==='guard'?'Харуул-анчин':type==='hunter'?'Анчин':'Нохой',type,x:hx,y:hy,tx:hx,ty:hy,hx,hy,r:rr,dir:1,wait:Math.random()*3,moving:false,speed:5}); };
@@ -1795,6 +1796,7 @@ function ensureGuards(){
   while(have('hunter')<wantH&&n++<12) mk('hunter','Анчин '+have('hunter'),-30-have('hunter')*8,30,52);
   while(have('dog')<wantD&&n++<18) mk('dog','Нохой',-14+have('dog')*14,8,18);
 }
+function wetAt(x,y,m){ m=m==null?14:m; try{ return (L.ponds||[]).some(q=>x>q.x-m&&x<q.x+q.w+m&&y>q.y-m&&y<q.y+q.h+m); }catch(e){ return false; } }
 function initWild(){
   for(let i=ents.length-1;i>=0;i--) if(ents[i].kind==='wild') ents.splice(i,1);
   const r=rng(77);
@@ -1803,7 +1805,7 @@ function initWild(){
     for(let i=0;i<n;i++){
       let hx,hy,t=0;
       const pred=(type==='wolf'||type==='bear'||type==='lynx'), bx=(S.pos&&S.pos.ger?S.pos.ger.x:WW/2), by=(S.pos&&S.pos.ger?S.pos.ger.y:2.5*ZH);
-      do{ hx=20+r()*(WW-40); hy=70+r()*(WH-140); t++; } while(t<60 && ((hx>ZW-30&&hx<2*ZW+30&&hy>2*ZH-30&&hy<3*ZH+30)||(pred&&Math.hypot(hx-bx,hy-by)<(type==='bear'?260:190))));
+      do{ hx=20+r()*(WW-40); hy=70+r()*(WH-140); t++; } while(t<60 && ((hx>ZW-30&&hx<2*ZW+30&&hy>2*ZH-30&&hy<3*ZH+30)||wetAt(hx,hy,40)||(pred&&Math.hypot(hx-bx,hy-by)<(type==='bear'?260:190))));
       ents.push({kind:'wild',type,x:hx,y:hy,tx:hx,ty:hy,hx,hy,r:22,dir:1,wait:r()*3,moving:false,speed:4+r()*3});
     }
   });
@@ -8621,7 +8623,20 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; s
 
   function nlCancel(e){ if(!e._nl) return; if(e._nl.ic&&e.icon===e._nl.ic) e.icon=null; e._nl=null; e.speed=5; }
 
+  /* нохой бүр нэг сүргийн хажууд байнга явна */
+  function herdDog(e,dt){
+    const types=[]; ents.forEach(a=>{ if(a.kind==='animal'&&types.indexOf(a.type)<0) types.push(a.type); }); if(!types.length) return false;
+    const dogs=ents.filter(q=>q.kind==='wild'&&q.friend&&q.type==='dog'), nth=Math.max(0,dogs.indexOf(e)), ty=types[nth%types.length];
+    const herd=ents.filter(a=>a.kind==='animal'&&a.type===ty); if(!herd.length) return false;
+    let cx=0,cy=0; herd.forEach(a=>{ cx+=a.x; cy+=a.y; }); cx/=herd.length; cy/=herd.length;
+    let s=e._hd; if(!s||s.ty!==ty) s=e._hd={ty:ty,a:Math.random()*6.283,t:0};
+    s.t-=dt; e.speed=6;
+    const tx=cx+Math.cos(s.a)*26, ty2=cy+Math.sin(s.a)*16;
+    if(s.t<=0||Math.hypot(e.tx-tx,e.ty-ty2)>60){ s.a+=0.6+Math.random()*0.9; s.t=2+Math.random()*2.5; e.tx=tx; e.ty=ty2; }
+    return true;
+  }
   function dogStep(e,dt){
+    if(window.DOG_HERD){ const r=herdDog(e,dt); if(r) return r; }
     const R=penRing(); if(!R){ if(e._nl) nlCancel(e); return false; }
     let s=e._nl; if(!s||s.k!=='dog'){ // хамгийн ойр цэгээс эхэлнэ, нохой бүр өөр чиглэлд
       let bi=0,bd=1e9; R.forEach((q,i)=>{ const d=Math.hypot(q.x-e.x,q.y-e.y); if(d<bd){ bd=d; bi=i; } });
@@ -9187,10 +9202,12 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; s
     e.icon=ic; e.say=say0?{t:say0,ttl:2.4,delay:0}:null;
   }
   function goHome(e,kind,until,ic,say0){
+    if(window.NO_GER_REST) return false;
     const gl=gerList(); const k=homeKey(e,gl); if(!k) return false;
     const sp=spotAt(e,k,rankIn(e,k,gl),0); if(!sp) return false; mkPost(e,kind,ic,sp.x,sp.y,until,say0); return true; }
   /* хоол: хүн бүр өөрийн гэрийнхээ дэргэд (5 гэрт тархана), нэг дор бөөгнөрөхгүй. Хоол ~10 сек */
   function goMeal(e,until){
+    if(window.NO_GER_REST) return false;
     const gl=gerList(); const k=homeKey(e,gl); if(!k) return false;
     const sp=spotAt(e,k,rankIn(e,k,gl),16); if(!sp) return false;
     mkPost(e,'meal','🍲',sp.x,sp.y,until,'Хоол идье!'); return true; }
@@ -11209,7 +11226,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='dbbd29bd27';
+var UPDB='b15d626ebb';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -12023,7 +12040,7 @@ bcard=function(k){
 
   const _wp=wpPick;
   wpPick=function(e){
-    try{ if(e.kind==='person'&&jobOf(e)&&(typeof dayPhase==='function')&&dayPhase()==='work'&&Math.random()<0.85){ const s=spot(e,jobOf(e)); if(s) return s; } }catch(x){}
+    try{ if(e.kind==='person'&&jobOf(e)&&(window.NO_GER_REST||((typeof dayPhase==='function')&&dayPhase()==='work'))&&Math.random()<0.85){ const s=spot(e,jobOf(e)); if(s) return s; } }catch(x){}
     return _wp.apply(this,arguments);
   };
 
@@ -12032,8 +12049,8 @@ bcard=function(k){
   const _up=update;
   update=function(dt){
     /* шинээр гарч ирсэн (тоглоом ачаалсан) ажилчдыг ажлын газарт нь шууд байрлуулна */
-    try{ const work=(typeof dayPhase==='function')&&dayPhase()==='work'; ents.forEach(e=>{ if(e.kind!=='person'||e._placed) return; e._placed=1; if(!work) return; const J=jobOf(e); if(!J) return; const s=spot(e,J); if(s){ e.x=s.x; e.y=s.y; e.tx=s.x; e.ty=s.y; e.moving=false; e.wait=1+Math.random()*3; } }); }catch(x){}
-    try{ tm+=dt; if(tm>=1){ const step=tm; tm=0; const work=(typeof dayPhase==='function')&&dayPhase()==='work';
+    try{ const work=(typeof dayPhase==='function')&&dayPhase()==='work'; ents.forEach(e=>{ if(e.kind!=='person'||e._placed) return; e._placed=1; if(!work&&!window.NO_GER_REST) return; const J=jobOf(e); if(!J) return; const s=spot(e,J); if(s){ e.x=s.x; e.y=s.y; e.tx=s.x; e.ty=s.y; e.moving=false; e.wait=1+Math.random()*3; } }); }catch(x){}
+    try{ tm+=dt; if(tm>=1){ const step=tm; tm=0; const work=window.NO_GER_REST||((typeof dayPhase==='function')&&dayPhase()==='work');
       ppl().forEach(e=>{ const J=jobOf(e); if(!J) return; const c=center(J);
         const near=!!(work&&c&&!e._in&&!e.task&&!e.post&&Math.hypot(e.x+entCx(e)-c.x,e.y+entH(e)-c.y)<c.R);
         e._wp=(e._wp||0)+((near?1:0)-(e._wp||0))*0.25*step;
@@ -12084,7 +12101,7 @@ bcard=function(k){
   /* тоглоомд орж ирэхэд (ажлын цагт) ажилчид гэрээс гарахгүй, шууд ажлын газартаа байна */
   { const _up2=update;
     update=function(){
-      try{ const work=(typeof dayPhase==='function')&&dayPhase()==='work';
+      try{ const work=window.NO_GER_REST||((typeof dayPhase==='function')&&dayPhase()==='work');
         ppl().forEach(e=>{ if(e._pl) return; e._pl=1; if(!work) return; const J=jobOf(e); if(!J) return; const s=spot(e,J); if(!s) return;
           e.x=s.x; e.y=s.y; e.tx=s.x; e.ty=s.y; e._in=false; e.task=null; e.moving=false; e.wait=Math.random()*4; }); }catch(x){}
       return _up2.apply(this,arguments); }; }
