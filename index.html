@@ -11198,7 +11198,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='4fbf235e2b';
+var UPDB='a7c31e9d52';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28214,6 +28214,14 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     o.innerHTML=h;
   };
   const _l=ckList; ckList=function(){ _l.apply(this,arguments); try{ ckRankFetch(false).then(()=>ckRender()); }catch(e){} };
+})();
+</script>
+<script id="lbbeat">
+/* Админы жагсаалтад "сүүлд орсон цаг" зөв харагдахын тулд: орох, буцаж орох, мөн тоглож байх үед 2 минут тутам lb.t-г шинэчилнэ. */
+(function(){ var last=0;
+  function beat(){ try{ if(document.hidden||window._clR||window.dxxMaintOn||typeof CL==='undefined'||!CL.ok||!CL.uid||!CL.sync||!FBM||Date.now()-last<110000) return; last=Date.now(); var F=FBM.F; F.updateDoc(F.doc(FBM.db,'lb',CL.uid),{t:wmNow()}).catch(function(){ last=0; }); }catch(e){} }
+  setInterval(beat,15000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden){ last=0; setTimeout(beat,1500); } });
 })();
 </script>
 </body>
