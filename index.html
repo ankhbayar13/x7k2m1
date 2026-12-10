@@ -1247,7 +1247,7 @@ function groundSet(){
   G.dirt=[mk('gd0'),mk('gd1')];
   gCache[sk]=G; return G;
 }
-function groundDraw(){
+function groundDrawTo(ctx){
   const vw=W/Z, vh=H/Z, G=groundSet();
   if(!G){ ctx.fillStyle=({summer:'#6b8a35',autumn:'#8a7a38',winter:'#dfe6ee',spring:'#78963f'})[seasonK()]||'#6b8a35'; ctx.fillRect(cam.x-1,cam.y-1,vw+2,vh+2); return; }
   const m=new DOMMatrix(); const _gs=G.nw?28/768:GTW/256; m.scaleSelf(_gs,_gs); G.pat.setTransform(m);
@@ -1259,6 +1259,17 @@ function groundDraw(){
     const k=GVAR[Math.floor(gHash(i,j,2)*GVAR.length)], px=(i+0.5+(gHash(i,j,3)-0.5)*0.9)*CS, py=(j+0.5+(gHash(i,j,4)-0.5)*0.9)*CS, sz=PS*(0.8+0.4*gHash(i,j,5));
     ctx.drawImage(G.patch[k],px-sz/2,py-sz/2,sz,sz);
   }
+}
+/* газрын давхаргыг кэшлэнэ: камер/томруулга/улирал өөрчлөгдөөгүй бол дахин зурахгүй (утсыг халаахгүй) */
+const GDC={c:null,g:null,k:''};
+function groundDraw(){
+  if(window.GD_NOCACHE) return groundDrawTo(ctx);
+  const cv=ctx.canvas, G=groundSet(), tr=ctx.getTransform();
+  const k=[tr.a,tr.d,tr.e.toFixed(1),tr.f.toFixed(1),cv.width,cv.height,seasonK(),G?(G.nw?2:1):0,G&&G.pat?1:0].join('|');
+  if(!GDC.c){ GDC.c=document.createElement('canvas'); GDC.g=GDC.c.getContext('2d'); }
+  if(GDC.c.width!==cv.width||GDC.c.height!==cv.height){ GDC.c.width=cv.width; GDC.c.height=cv.height; GDC.k=''; }
+  if(k!==GDC.k){ const g=GDC.g; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); g.setTransform(tr); g.imageSmoothingEnabled=ctx.imageSmoothingEnabled; groundDrawTo(g); GDC.k=k; }
+  ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(GDC.c,0,0); ctx.restore();
 }
 function roadBake(){
   const sk=seasonK(), G=groundSet(); if(!ROADS.length||!G){ RC=null; return; }
@@ -11198,7 +11209,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='92a160642c';
+var UPDB='2c3b248089';
 (function(){
   const K='updTry';
   const _go=updGo;
