@@ -11198,7 +11198,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='a9727fc623';
+var UPDB='d5faf0f31e';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -19278,15 +19278,28 @@ body.sh2fs #modal .box>.x{position:fixed!important;left:10px!important;right:aut
     if(!T||T.w<tw){ if(typeof CL!=='undefined'&&CL.ok) trResolve(tw); }
     return (T&&T.k>=0)?{k:T.k,w:T.w}:null; }catch(e){ return null; } };
   const TIMG=new Image(); TIMG.src='rts/trophy_mon.webp?v=1'; window.ctTrophyImg=TIMG;
-  window.ctTrRect=function(){ try{ const H=ctHolder(); if(!H) return null; const i=H.k, q=CLN[i]; if(!q) return null; const my=wmClanId(), ok=WMT.ok&&wmS('wm_hq0'), s=ok?wmS('wm_hq'+i):null, isMy=i===my, ww=s?(isMy?0.85:0.78)*s.iw:0, hh=s?ww*s.ih/s.iw:0, qx=isMy&&s?q.x-190:q.x, qy=isMy&&s?q.y-175:q.y, mx=qx+(s?ww*0.04:0), my2=qy+(s?hh*0.44:140); return {x:mx,y:my2-60,w:150,h:170,k:i}; }catch(e){ return null; } };
+  /* цомыг кланы төвийн ойролцоох цэвэр тал газар дээр (нуур, гол, бусад объектоос зайтай) байрлуулна */
+  function trSpot(i,qx,qy,ww,hh){ try{ const D=(typeof WMD!=='undefined')&&WMD; if(!D) return null; D._tp=D._tp||{}; if(D._tp[i]) return D._tp[i];
+    const obs=[].concat(D.nodes||[],D.camps||[],D.chests||[],D.ks||[],D.decor||[]).filter(o=>o&&o.x!=null);
+    const lk=D.lakes||[], riv=(typeof WM_RIV!=='undefined')?WM_RIV:[], W=(typeof WM_W!=='undefined')?WM_W:3200, H=(typeof WM_H!=='undefined')?WM_H:4400;
+    const ok=(x,y)=>{ if(x<150||y<250||x>W-150||y>H-120) return false;
+      if(lk.some(l=>x>l.x-220&&x<l.x+l.w*1.6+220&&y>l.y-220&&y<l.y+l.h*1.6+160)) return false;
+      if(riv.some(p=>Math.hypot(p[0]-x,p[1]-y)<130)) return false;
+      if(obs.some(o=>Math.hypot(o.x-x,o.y-y)<(o.k==='mt'?230:120))) return false;
+      if(CLN.some((c,j)=>Math.hypot(c.x-x,(c.y-y)*1.2)<(j===i?Math.max(220,ww*0.62):320))) return false; return true; };
+    const R=Math.max(260,ww*0.7), ang=[180,200,160,220,140,240,120,270,0,20,340,40,320,90];
+    for(const rr of [R,R*1.35,R*1.7,R*2.1]) for(const a of ang){ const x=qx+Math.cos(a*Math.PI/180)*rr, y=qy+Math.sin(a*Math.PI/180)*rr*0.7; if(ok(x,y)) return (D._tp[i]={x:x,y:y}); }
+    return (D._tp[i]={x:qx-R,y:qy}); }catch(e){ return null; } }
+  window.ctTrSpot=trSpot;
+  window.ctTrRect=function(){ try{ const H=ctHolder(); if(!H) return null; const i=H.k, q=CLN[i]; if(!q) return null; const my=wmClanId(), ok=WMT.ok&&wmS('wm_hq0'), s=ok?wmS('wm_hq'+i):null, isMy=i===my, ww=s?(isMy?0.85:0.78)*s.iw:0, hh=s?ww*s.ih/s.iw:0, qx=isMy&&s?q.x-190:q.x, qy=isMy&&s?q.y-175:q.y, _sp=trSpot(i,qx,qy,ww||300,hh||300), mx=_sp?_sp.x:qx-300, my2=_sp?_sp.y:qy; return {x:mx,y:my2-60,w:150,h:170,k:i}; }catch(e){ return null; } };
   /* газрын зураг дээр: ялсан кланы төвийн дээр алтан цом */
   if(typeof wmClanDraw==='function'){ const _wd=wmClanDraw; wmClanDraw=function(c,D,z,t,vis,items){
     _wd.apply(this,arguments);
     try{ const H=ctHolder(); if(!H||!TIMG.complete||!TIMG.naturalWidth) return; const i=H.k, q=CLN[i]; if(!q) return;
       const my=wmClanId(), ok=WMT.ok&&wmS('wm_hq0'), s=ok?wmS('wm_hq'+i):null, isMy=i===my, ww=s?(isMy?0.85:0.78)*s.iw:0, hh=s?ww*s.ih/s.iw:0, qx=isMy&&s?q.x-190:q.x, qy=isMy&&s?q.y-175:q.y;
-      if(!vis(qx,qy,320)) return;
-      /* сахиус: кланы төвийн баруун талд зогсоно */
-      const th=210, tw=th*TIMG.naturalWidth/TIMG.naturalHeight, mx=qx+(s?ww*0.04:0), my2=qy+(s?hh*0.44:140);
+      /* цом: ойролцоох цэвэр тал газар */
+      const th=210, tw=th*TIMG.naturalWidth/TIMG.naturalHeight, _sp=trSpot(i,qx,qy,ww||300,hh||300), mx=_sp?_sp.x:qx-300, my2=_sp?_sp.y:qy;
+      if(!vis(mx,my2,260)) return;
       items.push({y:1e5+my2,f:()=>{ c.save(); const pu=0.5+0.5*Math.sin(t*2.2);
         c.globalAlpha=0.16+0.1*pu; c.fillStyle='#ffd770'; c.beginPath(); c.ellipse(mx,my2-th*0.55,tw*0.5,th*0.5,0,0,7); c.fill(); c.globalAlpha=1;
         c.drawImage(TIMG,mx-tw/2,my2-th*0.9,tw,th);
