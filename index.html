@@ -11198,7 +11198,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='a7c31e9d52';
+var UPDB='a9727fc623';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -19278,7 +19278,7 @@ body.sh2fs #modal .box>.x{position:fixed!important;left:10px!important;right:aut
     if(!T||T.w<tw){ if(typeof CL!=='undefined'&&CL.ok) trResolve(tw); }
     return (T&&T.k>=0)?{k:T.k,w:T.w}:null; }catch(e){ return null; } };
   const TIMG=new Image(); TIMG.src='rts/trophy_mon.webp?v=1'; window.ctTrophyImg=TIMG;
-  window.ctTrRect=function(){ try{ const H=ctHolder(); if(!H) return null; const i=H.k, q=CLN[i]; if(!q) return null; const my=wmClanId(), ok=WMT.ok&&wmS('wm_hq0'), s=ok?wmS('wm_hq'+i):null, isMy=i===my, ww=s?(isMy?0.85:0.78)*s.iw:0, hh=s?ww*s.ih/s.iw:0, qx=isMy&&s?q.x-190:q.x, qy=isMy&&s?q.y-175:q.y, mx=qx+(s?ww*0.74:160), my2=qy+(s?hh*0.06:30); return {x:mx,y:my2-60,w:150,h:170,k:i}; }catch(e){ return null; } };
+  window.ctTrRect=function(){ try{ const H=ctHolder(); if(!H) return null; const i=H.k, q=CLN[i]; if(!q) return null; const my=wmClanId(), ok=WMT.ok&&wmS('wm_hq0'), s=ok?wmS('wm_hq'+i):null, isMy=i===my, ww=s?(isMy?0.85:0.78)*s.iw:0, hh=s?ww*s.ih/s.iw:0, qx=isMy&&s?q.x-190:q.x, qy=isMy&&s?q.y-175:q.y, mx=qx+(s?ww*0.04:0), my2=qy+(s?hh*0.44:140); return {x:mx,y:my2-60,w:150,h:170,k:i}; }catch(e){ return null; } };
   /* газрын зураг дээр: ялсан кланы төвийн дээр алтан цом */
   if(typeof wmClanDraw==='function'){ const _wd=wmClanDraw; wmClanDraw=function(c,D,z,t,vis,items){
     _wd.apply(this,arguments);
@@ -19286,7 +19286,7 @@ body.sh2fs #modal .box>.x{position:fixed!important;left:10px!important;right:aut
       const my=wmClanId(), ok=WMT.ok&&wmS('wm_hq0'), s=ok?wmS('wm_hq'+i):null, isMy=i===my, ww=s?(isMy?0.85:0.78)*s.iw:0, hh=s?ww*s.ih/s.iw:0, qx=isMy&&s?q.x-190:q.x, qy=isMy&&s?q.y-175:q.y;
       if(!vis(qx,qy,320)) return;
       /* сахиус: кланы төвийн баруун талд зогсоно */
-      const th=210, tw=th*TIMG.naturalWidth/TIMG.naturalHeight, mx=qx+(s?ww*0.74:160), my2=qy+(s?hh*0.06:30);
+      const th=210, tw=th*TIMG.naturalWidth/TIMG.naturalHeight, mx=qx+(s?ww*0.04:0), my2=qy+(s?hh*0.44:140);
       items.push({y:1e5+my2,f:()=>{ c.save(); const pu=0.5+0.5*Math.sin(t*2.2);
         c.globalAlpha=0.16+0.1*pu; c.fillStyle='#ffd770'; c.beginPath(); c.ellipse(mx,my2-th*0.55,tw*0.5,th*0.5,0,0,7); c.fill(); c.globalAlpha=1;
         c.drawImage(TIMG,mx-tw/2,my2-th*0.9,tw,th);
