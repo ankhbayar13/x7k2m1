@@ -11176,7 +11176,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='a1c26ce28c';
+var UPDB='5bc458e02d';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27946,7 +27946,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   let curG=null, curStep=-1, lastEl=null;
   function pick(){ const g=gd(); for(const G of GOALS){ if(g[G.k]) continue; let ok=false; try{ ok=G.ok(); }catch(e){} if(ok) return G; } return null; }
   function tick(){ try{
-    if(typeof S==='undefined'||!S||!S.tutDone||!S.met||(S.chap||0)<2||gd().off||busy()||[...document.querySelectorAll('.hint')].some(vis)){ hide(); return; }
+    if(typeof S==='undefined'||!S||!S.tutDone||!S.met||(S.chap||0)<2||(S.chap||0)>=CHAP.length||(S.pl||1)>10||gd().off||busy()||[...document.querySelectorAll('.hint')].some(vis)){ hide(); return; }
     const G=pick(); if(!G){ hide(); return; }
     let idx=-1, el=null; for(let i=G.steps.length-1;i>=0;i--){ let e=null; try{ e=G.steps[i].f(); }catch(er){} if(e){ idx=i; el=e; break; } }
     if(!el){ hide(); return; }
