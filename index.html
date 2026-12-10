@@ -7061,7 +7061,29 @@ async function ckTitle(k,uid,ti){
   finally{ CKD.busy=0; ckRender(); }
 }
 
-var CKX={kc:null};
+var CKX={kc:null,gc:null};
+function ckGiveAsk(k,uid){
+  if(CKX.gc!==uid){ CKX.gc=uid; CKX.kc=null; ckRender(); setTimeout(()=>{ if(CKX.gc===uid){ CKX.gc=null; ckRender(); } },5000); return; }
+  CKX.gc=null; ckGive(k,uid);
+}
+async function ckGive(k,uid){
+  if(!ckOn()||CKD.busy) return;
+  const d=CKD.docs[k]; if(!d||d.ow!==CL.uid||uid===d.ow) return;
+  const m=(CKD.mem[k]||[]).find(x=>x.id===uid); if(!m||ckKicked(d,uid)){ say('Энэ тоглогч кланы гишүүн биш байна'); return; }
+  CKD.busy=1; const nm=String(m.n||'Хаан').slice(0,14);
+  try{
+    const {F,db}=FBM, ref=F.doc(db,'clans','c'+k); let tt={};
+    await F.runTransaction(db,async tx=>{
+      const s=await tx.get(ref); if(!s.exists()||s.data().ow!==CL.uid) throw new Error('notowner');
+      tt=Object.assign({},s.data().tt||{}); delete tt[uid];
+      tx.update(ref,{ow:uid,on:nm,tt:tt});
+    });
+    d.ow=uid; d.on=nm; d.tt=tt; S.ckOwn=null; try{ save(); }catch(e){}
+    say('👑 '+nm+' одоо '+CLN[k].n+' кланы Хаан боллоо'); try{ sfx('ok'); }catch(e){} try{ ckLog(k,'give',nm); }catch(e){}
+    try{ clPushL(true); }catch(e){} try{ refresh(); }catch(e){}
+  }catch(e){ say('Хаан шилжүүлж чадсангүй'); try{ sfx('err'); }catch(x){} }
+  finally{ CKD.busy=0; ckRender(); }
+}
 function ckKickAsk(k,uid){
   if(CKX.kc!==uid){ CKX.kc=uid; ckRender(); setTimeout(()=>{ if(CKX.kc===uid){ CKX.kc=null; ckRender(); } },4500); return; }
   CKX.kc=null; ckKick(k,uid);
@@ -7221,7 +7243,7 @@ function ckRender(){
       const tsel=(isOwner&&!own)?'<select onchange="ckTitle('+k+',\''+x.id+'\',this.value)" style="font-size:11px;background:#3b2815;color:#ffe9b0;border:1px solid #c9972b;border-radius:6px;max-width:92px">'+CK_TT.map((t,j)=>'<option value="'+j+'"'+(j===ti?' selected':'')+'>'+(t||'Цолгүй')+'</option>').join('')+'</select>':(own?'<span style="font-size:11px;color:#ffd770;border:1px solid #c9972b;border-radius:6px;padding:0 5px">Хаан</span>':(ti?'<span style="font-size:11px;color:#9be07a;border:1px solid #5a8a4a;border-radius:6px;padding:0 5px">'+CK_TT[ti]+'</span>':''));
       h+='<div style="display:flex;align-items:center;gap:6px;padding:5px 2px;border-top:1px solid #5b3d1e66'+(x.id===me?';background:rgba(255,215,112,.08)':'')+'"><span style="width:20px;text-align:center;opacity:.7">'+(i+1)+'</span><span style="width:8px;height:8px;border-radius:4px;background:'+(onl?'#5fe06a':'#6b6b6b')+';flex:none"></span>'
         +'<div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(own?'👑 ':'')+'<b>'+esc2(String(x.n||'Тоглогч').slice(0,14))+'</b>'+(x.id===me?' <span class="sm">(чи)</span>':'')+'</div><div class="sm">'+(x.l?'Lv '+x.l+' · ':'')+(ag&&!onl?ag+' өмнө':onl?'онлайн':'')+'</div></div>'
-        +tsel+((isOwner&&!own)?'<button class="btn" onclick="ckKickAsk('+k+',\''+x.id+'\')" style="padding:1px 7px;font-size:11px;'+(CKX.kc===x.id?'color:#ffd0c8;font-weight:900':'')+'">'+(CKX.kc===x.id?'⚠ Хасах?':'✕')+'</button>':'')+'<b style="min-width:54px;text-align:right;color:#ffd770">⚔ '+cn(x.p||0)+'</b></div>';
+        +((isOwner&&!own)?'<button class="btn" onclick="ckGiveAsk('+k+',\''+x.id+'\')" title="Хаан шилжүүлэх" style="padding:1px 7px;font-size:11px;'+(CKX.gc===x.id?'color:#ffe08a;font-weight:900;background:#7a5a10':'')+'">'+(CKX.gc===x.id?'⚠ Хаан болгох?':'👑')+'</button>':'')+tsel+((isOwner&&!own)?'<button class="btn" onclick="ckKickAsk('+k+',\''+x.id+'\')" style="padding:1px 7px;font-size:11px;'+(CKX.kc===x.id?'color:#ffd0c8;font-weight:900':'')+'">'+(CKX.kc===x.id?'⚠ Хасах?':'✕')+'</button>':'')+'<b style="min-width:54px;text-align:right;color:#ffd770">⚔ '+cn(x.p||0)+'</b></div>';
     });
   }
   o.innerHTML=wrap(h);
@@ -7831,7 +7853,7 @@ ckRender=function(){
     const tsel=(isOwner&&!own)?'<select onchange="ckTitle('+k+',\''+x.id+'\',this.value)" style="font-size:11px;background:#3b2815;color:#ffe9b0;border:1px solid #c9972b;border-radius:6px;max-width:84px">'+CK_TT.map((t,j)=>'<option value="'+j+'"'+(j===ti?' selected':'')+'>'+(t||'Цолгүй')+'</option>').join('')+'</select>':(own?'<span class="ckchip ckgold" style="font-size:10px">Хаан</span>':(ti?'<span class="ckchip ckgrn" style="font-size:10px">'+CK_TT[ti]+'</span>':''));
     h+='<div class="ckm'+(x.id===me?' me':'')+'"><span class="rk">'+(['🥇','🥈','🥉'][i]||(i+1))+'</span><span class="dot" style="background:'+(onl?'#5fe06a':'#6b6b6b')+'"></span>'
       +'<div style="flex:1;min-width:0" onclick="ckInfo('+k+',\''+x.id+'\')"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(own?'👑 ':'')+'<b>'+esc2(String(x.n||'Тоглогч').slice(0,14))+'</b>'+(x.id===me?' <span class="sm">(чи)</span>':'')+' <span class="sm">ℹ</span></div><div class="sm">'+(x.l?'Lv '+x.l+' · ':'')+(ag&&!onl?ag+' өмнө':onl?'онлайн':'')+'</div><div class="pb"><i style="width:'+Math.max(3,Math.round((x.p||0)/mx*100))+'%"></i></div></div>'
-      +tsel+((isOwner&&!own)?'<button class="btn" onclick="ckKickAsk('+k+',\''+x.id+'\')" style="padding:1px 7px;font-size:11px;'+(CKX.kc===x.id?'color:#ffd0c8;font-weight:900':'')+'">'+(CKX.kc===x.id?'⚠ Хасах?':'✕')+'</button>':'')+'<b class="pw">⚔ '+cn(x.p||0)+'</b></div>';
+      +((isOwner&&!own)?'<button class="btn" onclick="ckGiveAsk('+k+',\''+x.id+'\')" title="Хаан шилжүүлэх" style="padding:1px 7px;font-size:11px;'+(CKX.gc===x.id?'color:#ffe08a;font-weight:900;background:#7a5a10':'')+'">'+(CKX.gc===x.id?'⚠ Хаан болгох?':'👑')+'</button>':'')+tsel+((isOwner&&!own)?'<button class="btn" onclick="ckKickAsk('+k+',\''+x.id+'\')" style="padding:1px 7px;font-size:11px;'+(CKX.kc===x.id?'color:#ffd0c8;font-weight:900':'')+'">'+(CKX.kc===x.id?'⚠ Хасах?':'✕')+'</button>':'')+'<b class="pw">⚔ '+cn(x.p||0)+'</b></div>';
   });
   try{ h+=ck6LogSec(k,d); }catch(e){}
   o.innerHTML=wrap(h);
@@ -7885,7 +7907,7 @@ async function ckLogFetch(k,force){
 }
 function ckLogTxt(r){ const n='<b>'+esc2(r.n||'Тоглогч')+'</b>';
   switch(r.e){ case 'join': return n+' нэгдлээ'; case 'leave': return n+' кланаас гарлаа'; case 'kick': return n+' хасагдлаа'; case 'title': return n+(r.x?' — «'+(CK_TT[r.x]||'')+'» цол авлаа':' — цолгүй боллоо');
-    case 'name': return 'Клан «<b>'+esc2(r.n)+'</b>» нэртэй боллоо'; case 'slot': return '➕ Слот <b>'+r.x+'</b> боллоо'; case 'buy': return n+' клан авч <b>Хаан</b> боллоо';
+    case 'name': return 'Клан «<b>'+esc2(r.n)+'</b>» нэртэй боллоо'; case 'slot': return '➕ Слот <b>'+r.x+'</b> боллоо'; case 'buy': return n+' клан авч <b>Хаан</b> боллоо'; case 'give': return '👑 '+n+' кланы шинэ <b>Хаан</b> боллоо';
     case 'banner': return '🚩 Дайны тугнэл мандлаа'; case 'ann': return '📢 '+n+' мэдэгдэл шинэчиллээ'; case 'mode': return '🚪 Орох нөхцөл өөрчлөгдөв'+(r.x?' (⚔ '+cn(r.x)+'+)':' (хүч шаардахгүй)'); }
   return n; }
 function ckLogToggle(k){ CK6.logOpen[k]=!CK6.logOpen[k]; ckRender(); if(CK6.logOpen[k]) ckLogFetch(k,false).then(()=>ckRender()); }
@@ -11176,7 +11198,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='3952b642e5';
+var UPDB='ad5c2debec';
 (function(){
   const K='updTry';
   const _go=updGo;
