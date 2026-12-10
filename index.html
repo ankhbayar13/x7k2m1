@@ -11176,7 +11176,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='5bc458e02d';
+var UPDB='764f2ec132';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28014,9 +28014,9 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   '#stscn .sk{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 14px);background:linear-gradient(#6b5545,#3f2f24);color:#fff;font-weight:800;font-size:15px;border:2px solid #2a1c12;border-radius:8px;padding:8px 18px;box-shadow:inset 0 1px 0 #fff3,0 3px 8px #0009;cursor:pointer;z-index:3}';
   document.head.appendChild(st);
 
-  const HIMG=id=>'hf/'+id+'.webp';
+  const HIMG=id=>'hf/'+id+'.webp?v=2';
   const HN=id=>{ try{ return (HEROES.find(x=>x.id===id)||{}).n||id; }catch(e){ return id; } };
-  const HAS=new Set(['chinggis','mukhulai','zev','borchi','boorchu','khasar','jelme','subeedei','jochi','tolui','ogodei','shigi','jamukha','borte','chagadai','khubilai','belgutei','khukhchu','haiyun','hulan','oelun','sorkh','sorkhan','yelu','harvaach','arav']);
+  const HAS=new Set((typeof HFULL!=='undefined'?HFULL:[]).concat(['chinggis','mukhulai','zev','borchi','boorchu','khasar','jelme','subeedei','jochi','tolui','ogodei','shigi','jamukha','borte','chagadai','khubilai','belgutei','khukhchu','haiyun','hulan','oelun','sorkh','sorkhan','yelu','harvaach','arav']));
   const pickH=id=>HAS.has(id)?id:'chinggis';
   function chunk(t){ const s=String(t||'').replace(/\s+/g,' ').trim(); if(!s) return []; const parts=s.match(/[^.!?]+[.!?]+["»)]?\s*|[^.!?]+$/g)||[s]; const out=[]; let cur='';
     parts.forEach(p=>{ p=p.trim(); if(!p) return; if((cur+' '+p).trim().length>170&&cur){ out.push(cur.trim()); cur=p; } else cur=(cur+' '+p).trim(); }); if(cur) out.push(cur.trim()); return out.slice(0,3); }
