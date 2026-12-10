@@ -11209,7 +11209,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='96815214b1';
+var UPDB='d692031f13';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -12031,6 +12031,8 @@ bcard=function(k){
   let tm=0;
   const _up=update;
   update=function(dt){
+    /* шинээр гарч ирсэн (тоглоом ачаалсан) ажилчдыг ажлын газарт нь шууд байрлуулна */
+    try{ const work=(typeof dayPhase==='function')&&dayPhase()==='work'; ents.forEach(e=>{ if(e.kind!=='person'||e._placed) return; e._placed=1; if(!work) return; const J=jobOf(e); if(!J) return; const s=spot(e,J); if(s){ e.x=s.x; e.y=s.y; e.tx=s.x; e.ty=s.y; e.moving=false; e.wait=1+Math.random()*3; } }); }catch(x){}
     try{ tm+=dt; if(tm>=1){ const step=tm; tm=0; const work=(typeof dayPhase==='function')&&dayPhase()==='work';
       ppl().forEach(e=>{ const J=jobOf(e); if(!J) return; const c=center(J);
         const near=!!(work&&c&&!e._in&&!e.task&&!e.post&&Math.hypot(e.x+entCx(e)-c.x,e.y+entH(e)-c.y)<c.R);
