@@ -11198,7 +11198,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='be0bc3ef95';
+var UPDB='4fbf235e2b';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28167,7 +28167,10 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   '.cklt{display:flex;font-size:12px;color:#7a6a56;padding:6px 14px 2px}.cklt span:first-child{flex:1;text-align:left!important}.cklt span{min-width:64px;text-align:right}'+
   '.cklr{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid #d9c9ad;font-size:13px;cursor:pointer}.cklr .n{flex:1;font-weight:800;color:#3a2a1a;text-align:left!important}.cklr span{min-width:64px;text-align:right;color:#5a4a36}';
   document.head.appendChild(st);
-  function ban(q,i){ const L=(q.n||'?')[0];
+  const CKFL=[11,1,6,2,7,8,14,3,17,9];
+  window.ckFlag=i=>'rts/flag'+String(CKFL[i]||1).padStart(2,'0')+'.webp';
+  function ban(q,i){ return '<img class="bn" src="'+ckFlag(i)+'" alt="" style="object-fit:contain;filter:drop-shadow(0 2px 2px #0006)">'; }
+  function banOld(q,i){ const L=(q.n||'?')[0];
     return '<svg class="bn" viewBox="0 0 58 74"><rect x="2" y="9" width="54" height="3" rx="1.5" fill="#6b4a22"/><circle cx="29" cy="5" r="3.5" fill="#d9b04a"/>'+
       '<path d="M7 12h44v46l-22 14-22-14z" fill="'+q.c+'" stroke="#3a2210" stroke-width="1.5"/><path d="M7 12h44v6H7z" fill="#0003"/>'+
       '<path d="M22 20l3 4 4-5 4 5 3-4-1 7H23z" fill="#f2c94c" stroke="#7a5a10" stroke-width=".6"/>'+
@@ -28178,6 +28181,8 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   window.cklFind=function(){ const e=document.getElementById('cklq'); CKLQ=e?e.value.trim():''; ckRender(); };
   window.cklQuick=function(){ const on=ckOn(); let best=-1,bs=-1; CLN.forEach((q,i)=>{ const d=CKD.docs[i]; if(!d||!d.ow||S.clan===i) return; const sl=d.sl||CK.SL0, n=cnt(i); if(n>=sl||d.jm===1||(d.mp&&totalPower()<d.mp)) return; const sc=pw(i)+n*1000; if(sc>bs){ bs=sc; best=i; } });
     if(best<0){ say('Шууд нэгдэх боломжтой клан олдсонгүй'); return; } CK_JOINASK(best); };
+  const _pen=ckPen; ckPen=function(q,cls){ const i=CLN.indexOf(q); if(i<0) return _pen(q,cls); const sz=/lg/.test(cls||'')?{w:84,h:126}:/sm2/.test(cls||'')?{w:40,h:60}:{w:48,h:72};
+    return '<img src="'+ckFlag(i)+'" alt="" style="width:'+sz.w+'px;height:'+sz.h+'px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 3px #0008)">'; };
   const _r=ckRender;
   ckRender=function(){
     const o=document.getElementById('ckov'), V=CKD.view;
@@ -28204,7 +28209,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       +'<div class="ckl2"><button class="cklbt g" onclick="cklQuick()">Одоо нэгдэх</button><button class="cklbt b" onclick="ckRank()">🏆 Зэрэглэл</button></div>'
       +'<div class="cklsec">Чамд санал болгох</div>'+(rec.length?rec.map(card).join(''):'<div class="cklt"><span>Санал болгох клан алга</span></div>')
       +'<div class="cklsec">Бүх клан</div><div class="cklt"><span>Клан</span><span>Хүч</span><span>Гишүүд</span></div>'
-      +all.map(i=>{ const d=CKD.docs[i], own=!!(d&&d.ow); return '<div class="cklr" onclick="ckShow('+i+')"><b style="color:'+CLN[i].c+'">⚑</b><span class="n">'+nmOf(i)+(S.clan===i?' · <small style="color:#3f7a34">чиний</small>':'')+(own?'':' <small style="color:#a8761a">· эзэнгүй</small>')+'</span><span>'+cn(pw(i))+'</span><span>'+(own?cnt(i)+'/'+(d.sl||CK.SL0):'—')+'</span></div>'; }).join('')
+      +all.map(i=>{ const d=CKD.docs[i], own=!!(d&&d.ow); return '<div class="cklr" onclick="ckShow('+i+')"><img src="'+ckFlag(i)+'" style="width:20px;height:30px;object-fit:contain"><span class="n">'+nmOf(i)+(S.clan===i?' · <small style="color:#3f7a34">чиний</small>':'')+(own?'':' <small style="color:#a8761a">· эзэнгүй</small>')+'</span><span>'+cn(pw(i))+'</span><span>'+(own?cnt(i)+'/'+(d.sl||CK.SL0):'—')+'</span></div>'; }).join('')
       +'</div></div>';
     o.innerHTML=h;
   };
