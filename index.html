@@ -11209,7 +11209,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='32750d9050';
+var UPDB='65e456f86f';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -18141,15 +18141,14 @@ body:has(#alv) #ckov{z-index:88!important}
   function hrow(h,mx,key,col){ const v=h[key]; const L=(typeof hlv==='function')?hlv(h.id):1, st=(typeof starOf==='function')?starOf(h.id):0;
     let nm=h.id; try{ nm=HEROES.find(x=>x.id===h.id).n; }catch(e){}
     let pt=''; try{ pt=hdImg(h.id,0,'br2-pi'); }catch(e){}
-    return '<div class="br2-hr"><div class="br2-pt">'+pt+'<em>Lv.'+L+'</em><u>'+'★'.repeat(Math.min(6,st))+'</u></div><div class="br2-bd"><div class="br2-nm"><b>'+nm+'</b><span>'+fm(v)+'</span></div><div class="br2-ba"><i style="width:'+(mx?Math.max(2,Math.round(v/mx*100)):0)+'%;background:'+col+'"></i></div></div></div>'; }
+    return '<div class="br3-hr"><div class="br3-pt">'+pt+'</div><div class="br2-bd"><div class="br2-nm"><b>'+nm+' <small>Lv.'+L+' '+'★'.repeat(Math.min(6,st))+'</small></b><span>'+fm(v)+'</span></div><div class="br2-ba"><i style="width:'+(mx?Math.max(2,Math.round(v/mx*100)):0)+'%;background:'+col+'"></i></div></div></div>'; }
 
   function brRender(){
     const B=BT, o=document.getElementById('bres'); if(!B||!B.br||!o) return; const R=B.br, win=R.win;
-    const best=R.heroes.slice().sort((a,b)=>b.dd-a.dd)[0]; let art='';
-    try{ if(best) art=hdImg(best.id,0,'br2-art',192); }catch(e){}
+    let art=''; try{ const src=(S.prof&&S.prof.img)||((SPRDATA[(S.prof||{}).sp]||SPRDATA.npc1)[0]); art='<div class="br3-av">'+(window.avFrHTML?avFrHTML(src):'<img src="'+src+'">')+'</div>'; }catch(e){}
     let bd='';
     if(R.tab===0){
-      bd='<div class="br2-tl">'+(R.tiles.length?R.tiles.map(t=>'<div class="br2-t '+t.cls+'"><span>'+t.ic+'</span><b>'+fm(t.n)+'</b></div>').join(''):'<div class="br2-em">'+(win?'Шагнал алга':'Ялагдсан тул шагнал алга')+'</div>')+'</div>'+
+      bd='<div class="br2-tl">'+(R.tiles.length?R.tiles.map((t,i)=>'<div class="br3-t" style="animation-delay:'+(0.15+i*0.12)+'s"><span>'+t.ic+'</span><b>'+fm(t.n)+'</b></div>').join(''):'<div class="br2-em">'+(win?'Шагнал алга':'Ялагдсан тул шагнал алга')+'</div>')+'</div>'+
         (R.loss?'<div class="br2-ls">Цэрэг алдсан: '+R.loss+'</div>':'');
     } else {
       const key=R.tab===1?'dd':'tk', col=R.tab===1?'linear-gradient(#58d6c4,#2a9d8f)':'linear-gradient(#f4b860,#d98b2b)';
@@ -18159,10 +18158,11 @@ body:has(#alv) #ckov{z-index:88!important}
     const nx=brNext(), camp=nx!=null;
     const cont=camp?(win&&nx!==B.i?'Дараагийн шат ▶':'Дахин оролдох ↻'):'Үргэлжлүүлэх';
     o.className='br2'+((B.H&&B.H<520)?' sm':''); o.style.display='flex';
-    o.innerHTML='<div class="br2-hd '+(win?'w':'l')+'"><div class="br2-bg"></div>'+art+'<h1>'+(win?'Ялалт':'Ялагдал')+'</h1><div class="br2-st">'+String((B.e&&B.e.n)||'')+'</div></div>'+
-      '<div class="br2-tb">'+['🎁 Шагнал','⚔ Өгсөн хохирол','🛡 Авсан хохирол'].map((t,i)=>'<button class="'+(R.tab===i?'on':'')+'" onclick="brTabSet('+i+')">'+t+'</button>').join('')+'</div>'+
+    o.classList.add(win?'br3w':'br3l');
+    o.innerHTML='<div class="br3-fx"></div><div class="br2-hd '+(win?'w':'l')+'">'+art+'<div class="br3-rb"><h1>'+(win?'Ялалт':'Ялагдал')+'</h1></div><div class="br2-st">'+String((B.e&&B.e.n)||'')+'</div></div>'+
+      '<div class="br2-tb">'+[['ic_rw','Шагнал'],['ic_dd','Өгсөн хохирол'],['ic_tk','Авсан хохирол']].map((t,i)=>'<button class="'+(R.tab===i?'on':'')+'" onclick="brTabSet('+i+')"><img src="hf/br/'+t[0]+'.webp" alt="">'+t[1]+'</button>').join('')+'</div>'+
       '<div class="br2-bx">'+bd+'</div>'+
-      '<div class="br2-bt">'+(camp?'<button class="br2-b" onclick="brGo(0)">Буцах</button>':'')+'<button class="br2-b" id="brc" onclick="brGo(1)">'+cont+'</button></div>'+
+      '<div class="br2-bt">'+(camp?'<button class="br2-b br3-b2" onclick="brGo(0)">Буцах</button>':'')+'<button class="br2-b" id="brc" onclick="brGo(1)">'+cont+'</button></div>'+
       '<label class="br2-au" onclick="brAutoSet()"><span class="br2-ck'+(S.brAuto?' on':'')+'">'+(S.brAuto?'✓':'')+'</span> Автоматаар үргэлжлүүл<span id="brcd"></span></label>';
     clearTimeout(window._brT); clearInterval(window._brI);
     if(S.brAuto&&R.tab>=0){ let n=4; const tick=()=>{ const c=document.getElementById('brcd'); if(!BT||!BT.br||!S.brAuto){ clearInterval(window._brI); if(c) c.textContent=''; return; } if(c) c.textContent=' ('+n+')'; if(n--<=0){ clearInterval(window._brI); brGo(1); } }; tick(); window._brI=setInterval(tick,1000); }
@@ -18193,6 +18193,31 @@ body:has(#alv) #ckov{z-index:88!important}
 .br2.sm .br2-tl{gap:8px;padding-top:2px}.br2.sm .br2-t{width:62px;height:62px}.br2.sm .br2-t span{font-size:28px}
 .br2.sm .br2-hr{margin-bottom:6px}.br2.sm .br2-pt{width:44px;height:44px}.br2.sm .br2-pi{width:46px;height:46px}.br2.sm .br2-ba{height:11px;margin-top:3px}.br2.sm .br2-nm{font-size:14px}
 .br2.sm .br2-bt{padding:4px 14px 2px}.br2.sm .br2-b{padding:7px 4px;font-size:16px}.br2.sm .br2-au{padding:4px 0 6px}
+
+/* br3: AI загвар (hf/br/*) */
+#bres.br2.br3w{background:#140c06 url(hf/br/bg_w.webp) center top/cover no-repeat}#bres.br2.br3l{background:#0a0e14 url(hf/br/bg_l.webp) center top/cover no-repeat}
+#bres.br2:before{content:"";position:absolute;inset:0;background:linear-gradient(#0000 30%,#0007 55%,#000a);pointer-events:none}
+#bres.br2>*{position:relative}
+.br3-fx{position:absolute!important;inset:0;pointer-events:none;overflow:hidden}
+.br3w .br3-fx{background-image:radial-gradient(2px 2px at 20% 80%,#ffb44a,#0000),radial-gradient(2px 2px at 60% 90%,#ffd27a,#0000),radial-gradient(3px 3px at 80% 70%,#ff9a2a,#0000),radial-gradient(2px 2px at 35% 60%,#ffc45a,#0000),radial-gradient(2px 2px at 90% 95%,#ffb44a,#0000);background-size:100% 100%;animation:br3emb 4s linear infinite}
+@keyframes br3emb{from{transform:translateY(0);opacity:1}to{transform:translateY(-60%);opacity:0}}
+.br3l .br3-fx{background:repeating-linear-gradient(105deg,#0000 0 14px,#9ab8d822 14px 15px);background-size:100% 200%;animation:br3rain .6s linear infinite}
+@keyframes br3rain{from{background-position:0 0}to{background-position:-30px 120px}}
+.br2-hd{background:none}.br2-bg{display:none}
+.br3-av{transform:scale(1.25);margin-bottom:18px;filter:drop-shadow(0 4px 10px #000c);animation:br3pop .5s cubic-bezier(.2,1.6,.4,1) both}.br3l .br3-av{filter:grayscale(.5) drop-shadow(0 4px 10px #000c)}
+.br3-rb{width:min(92vw,420px);aspect-ratio:900/289;background:url(hf/br/rb_w.webp) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;padding-top:5%;box-sizing:border-box;animation:br3pop .5s .15s cubic-bezier(.2,1.6,.4,1) both}.br3l .br3-rb{background-image:url(hf/br/rb_l.webp)}
+.br3-rb h1{font-size:40px!important;margin:0!important}
+@keyframes br3pop{from{transform:scale(.3);opacity:0}to{opacity:1}}
+.br2-tb{background:none!important;gap:2px!important;padding:0!important}.br2-tb button{background:url(hf/br/tab.webp) center/100% 100% no-repeat!important;color:#e8d6a8!important;display:flex;align-items:center;justify-content:center;gap:3px;padding:10px 2px!important;font-size:11.5px!important;text-shadow:0 1px 2px #000}
+.br2-tb button.on{background-image:url(hf/br/tab_on.webp)!important;color:#3a2208!important;text-shadow:none}.br2-tb button img{width:22px;height:22px;object-fit:contain;flex:none}
+.br2-bx{margin:6px 8px 0;background:url(hf/br/panel.webp) center/100% 100% no-repeat;padding:26px 28px!important}
+.br3-t{position:relative;width:78px;height:78px;background:url(hf/br/slot.webp) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;animation:br3pop .45s cubic-bezier(.2,1.6,.4,1) both}
+.br3-t span{font-size:34px;line-height:1}.br3-t span img{display:block;max-width:44px;max-height:44px}.br3-t b{position:absolute;right:9px;bottom:6px;font:bold 15px sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000}
+.br3-hr{display:flex;align-items:center;gap:6px;margin-bottom:8px;text-align:left;background:url(hf/br/row.webp) center/100% 100% no-repeat;padding:4px 22px 4px 1%;min-height:52px}
+.br3-pt{position:relative;flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;margin-left:1%}.br3-pt .br2-pi{width:52px;height:52px}
+.br3-hr .br2-nm b small{font-size:10px;color:#ffd24a;font-weight:normal}.br3-hr .br2-ba{height:10px;margin-top:3px}
+.br2-b{background:url(hf/br/tab_on.webp) center/100% 100% no-repeat!important;border:0!important;color:#3a2208!important;text-shadow:0 1px 0 #fff6!important;box-shadow:none!important}.br3-b2{background-image:url(hf/br/tab.webp)!important;color:#f3e3bf!important;text-shadow:0 1px 2px #000!important}
+.br2.sm .br3-av{transform:scale(.8);margin:0}.br2.sm .br3-rb{width:220px}.br2.sm .br3-rb h1{font-size:26px!important}.br2.sm .br3-t{width:62px;height:62px}
 `; document.head.appendChild(st);
 })();
 
@@ -26573,6 +26598,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
       return '<div class="avw" style="width:'+Math.round(Math.min(bw,96))+'px;height:'+Math.round(Math.min(bh,96))+'px"><div style="position:absolute;left:50%;top:50%;width:'+W+'px;height:'+(W*(fh[3]||1))+'px;transform:translate(-50%,-50%) scale('+Math.min(1,96/Math.max(W,W*(fh[3]||1)))+')">'+
         '<div class="av2" style="left:'+(x-A/2)+'px;top:'+(y-A/2)+'px;width:'+A+'px;height:'+A+'px"><img src="'+src+'"></div><img class="avfr" src="'+fs+'" style="width:'+W+'px"></div></div>'; }
     catch(e){ return '<div class="av"><img src="'+src+'"></div>'; } }
+  window.avFrHTML=avFr;
   const _p=profHTML;
   profHTML=function(){ const old=_p.apply(this,arguments); try{
       const p=P(), e=RK.my(), r=RK.of(e), src=S.prof.img||((SPRDATA[S.prof.sp]||SPRDATA.npc1)[0]);
