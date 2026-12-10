@@ -1085,7 +1085,7 @@ function setZoom(nz,mx,my){
 function zoomBy(f){ setZoom(Z*f,innerWidth/2,innerHeight/2); }
 function resize(){
   const vw=innerWidth, vh=innerHeight;
-  DPR=Math.min(window.QCAP||1.5,window.devicePixelRatio||1);
+  DPR=Math.min(window.QCAP||2,window.devicePixelRatio||1);
   SC=vw>=900?Math.max(2,Math.min(Math.floor(vw/120),Math.floor(vh/200))):Math.max(2,Math.floor(vw/120));
   W=Math.ceil(vw/SC); H=Math.ceil(vh/SC);
   cv.width=Math.round(W*SC*DPR); cv.height=Math.round(H*SC*DPR);
@@ -4193,10 +4193,10 @@ function raceFinish(){ const R=RCE, a=raceInfo(), pl=R.place, tm=R.hs[R.me].fin,
 
 // ================= САЛГАХ ЧАНАР: удаан утсанд зургийн нягтралыг өөрөө бууруулна =================
 (function(){
-  try{ const q=parseFloat(localStorage.getItem('dxx_q')||''); if(q>=1&&q<=2) window.QCAP=q; }catch(e){}
+  try{ localStorage.removeItem('dxx_q'); const q=parseFloat(localStorage.getItem('dxx_q2')||''); if(q>=1.5&&q<=2) window.QCAP=q; }catch(e){}
   let f=0,t0=performance.now(),bad=0,ok=0;
   function idleMap(){ try{ if(document.hidden||BT||RT||(typeof ARC!=='undefined'&&ARC)||(typeof RCE!=='undefined'&&RCE)||document.getElementById('wrsov')||(typeof WMV!=='undefined'&&WMV&&WMV.on)) return false; const m=$('modal'); if(m&&m.style.display==='flex') return false; return true; }catch(e){ return false; } }
-  function lower(){ const cur=Math.min(window.QCAP||2,window.devicePixelRatio||1); if(cur<=1.01) return; const nx=cur>1.6?1.5:1; window.QCAP=nx; try{ localStorage.setItem('dxx_q',String(nx)); }catch(e){} try{ resize(); }catch(e){} }
+  function lower(){ const cur=Math.min(window.QCAP||2,window.devicePixelRatio||1); if(cur<=1.51) return; const nx=1.5; window.QCAP=nx; try{ localStorage.setItem('dxx_q2',String(nx)); }catch(e){} try{ resize(); }catch(e){} }
   function tick(now){ f++; if(now-t0>=3000){ const fps=f*1000/(now-t0); f=0; t0=now; if(now<15000||!idleMap()) bad=0; else if(fps<22){ bad++; if(bad>=2){ bad=0; lower(); } } else bad=0; } requestAnimationFrame(tick); }
   requestAnimationFrame(tick);
 })();
@@ -11209,7 +11209,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='998d4e9504';
+var UPDB='96815214b1';
 (function(){
   const K='updTry';
   const _go=updGo;
