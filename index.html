@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="mn">
 <head>
-<script>window.EN_OFF=true;/* Англи хэл түр хаалттай: true→false болговол буцаж нээгдэнэ */</script>
+<script>window.__lastIn=Date.now();['pointerdown','pointermove','touchstart','touchmove','wheel','keydown'].forEach(function(e){addEventListener(e,function(){window.__lastIn=Date.now();},{passive:true,capture:true});});window.EN_OFF=true;/* Англи хэл түр хаалттай: true→false болговол буцаж нээгдэнэ */</script>
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -1085,7 +1085,7 @@ function setZoom(nz,mx,my){
 function zoomBy(f){ setZoom(Z*f,innerWidth/2,innerHeight/2); }
 function resize(){
   const vw=innerWidth, vh=innerHeight;
-  DPR=Math.min(window.QCAP||2,window.devicePixelRatio||1);
+  DPR=Math.min(window.QCAP||1.5,window.devicePixelRatio||1);
   SC=vw>=900?Math.max(2,Math.min(Math.floor(vw/120),Math.floor(vh/200))):Math.max(2,Math.floor(vw/120));
   W=Math.ceil(vw/SC); H=Math.ceil(vh/SC);
   cv.width=Math.round(W*SC*DPR); cv.height=Math.round(H*SC*DPR);
@@ -5205,7 +5205,7 @@ function radDraw(){
   idx.forEach((bi,p)=>{ const b=n[bi], q=P[p], s=q[2]; const iu=(typeof IC!=='undefined'&&IC&&b.im&&IC['rb_'+b.im])?IC['rb_'+b.im]:''; h+='<button class="rb '+b.c+(iu?' im':'')+'" style="left:'+q[0]+'px;top:'+q[1]+'px;width:'+s+'px;height:'+s+'px;margin:'+(-s/2)+'px 0 0 '+(-s/2)+'px;font-size:'+Math.round(s*0.5)+'px'+(iu?';background-image:url('+iu+')':'')+'" onclick="'+b.a+';event.stopPropagation()">'+(iu?'':b.i)+(b.t?'<small>'+b.t+'</small>':'')+'</button>'; });
   d.innerHTML=h; d.style.display='block';
 }
-function radTick(){ if(RADK){ const d=document.getElementById('rad'); if(d&&d.style.display==='block'){ const k=RADK, r=brect(k), m=SC*Z; const sig=Math.round(cam.x*10)+','+Math.round(cam.y*10)+','+Z+','+(S.bld[k]||0)+','+(S.upg&&S.upg[k]?1:0)+','+Math.floor(S.res.gold/10); if(sig!==window.RADS){ window.RADS=sig; radDraw(); } } } requestAnimationFrame(radTick); }
+function radTick(){ if(RADK){ const d=document.getElementById('rad'); if(d&&d.style.display==='block'){ const k=RADK, r=brect(k), m=SC*Z; const sig=Math.round(cam.x*10)+','+Math.round(cam.y*10)+','+Z+','+(S.bld[k]||0)+','+(S.upg&&S.upg[k]?1:0)+','+Math.floor(S.res.gold/10); if(sig!==window.RADS){ window.RADS=sig; radDraw(); } } } if(RADK) requestAnimationFrame(radTick); else setTimeout(()=>requestAnimationFrame(radTick),250); }
 requestAnimationFrame(radTick);
 
 
@@ -11198,7 +11198,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='d5faf0f31e';
+var UPDB='92a160642c';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -12090,13 +12090,13 @@ bcard=function(k){
     }catch(e){ return false; }
   }
   frame=function(now){
-    if(!window.FPS_FULL&&now-last<29){ requestAnimationFrame(frame); return; }
+    if(!window.FPS_FULL&&now-last<((Date.now()-(window.__lastIn||0)>3000)?64:29)){ requestAnimationFrame(frame); return; }
     last=now; return _fr.apply(this,arguments);
   };
   draw=function(t){
     /* дэлхийн зураг бүтэн дэлгэцийг хаасан үед ард нь хотыг огт зурахгүй (утсыг ачаалахгүй) */
     if(!window.FPS_FULL&&typeof WMV!=='undefined'&&WMV&&WMV.on&&document.getElementById('wmap')) return;
-    if(!window.FPS_FULL&&busy()){ const n=performance.now(); if(n-ld<125) return; ld=n; }
+    if(!window.FPS_FULL&&busy()){ const n=performance.now(); if(n-ld<250) return; ld=n; }
     return _dr.apply(this,arguments);
   };
 })();
