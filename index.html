@@ -11226,7 +11226,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='030c58e3a5';
+var UPDB='24d0b307dc';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28532,7 +28532,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   }
   function troopLesson(){
     if(F('t_end')) return null;
-    if((S.bld.ger||1)<4){ if(curM()) return {id:'other'}; return {id:'t_ex',t:'<b>Цэрэг</b>: Гол гэр 4-р түвшинд хүрэхэд Явган цэргийн талбай, Морин цэргийн газар нээгдэнэ. Тэд цэрэг үйлдвэрлэж, дайнд хүч нэмнэ.'+nx('t_end')}; }
+    if((S.bld.ger||1)<4){ if(curM()) return {id:'other'}; return {id:'t_ex',t:'<b>Цэрэг</b>: Гол гэр 4-р түвшинд хүрэхэд <b>Цэргийн хуаран</b> нээгдэнэ. Тэнд явган, харваач, морин цэрэг сургана.'+nx('t_end')}; }
     const s=buildStep('yard',(BUILD.yard&&BUILD.yard.n)||'Явган цэрэг','army'); if(s) return s;
     setF('t_end'); return null;
   }
@@ -28557,7 +28557,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     L_sell:{img:()=>SP('market'),t:'Зах дээр зарах',x:'Зоос дутвал илүү гарсан нөөцөө зарна. Хэрхэн зардгийг харъя.',b:'Эхэлье'},
     L_daily:{img:()=>'hf/rs/rs_e9.webp',t:'Өдрийн даалгавар',x:'Өдөр бүр шинэ даалгавар гарна. Биелүүлбэл шагнал авна. Хаана байдгийг харъя.',b:'Эхэлье'},
     L_work:{img:()=>'hf/rs/rs_e1.webp',t:'Ажилчид',x:'Нутгийн хүн бүрт ажил өгч болно. Ажилтай хүн мод, мах, тариа авчирна.',b:'Эхэлье'},
-    L_troop:{img:()=>'hf/tr/tr_f3.webp',t:'Цэрэг',x:'Цэрэг их байх тусам дайнд хүчтэй. Цэргийн барилгууд Гол гэр 4-р түвшинд нээгдэнэ.',b:'Эхэлье'},
+    L_troop:{img:()=>'hf/tr/tr_f3.webp',t:'Цэрэг',x:'Цэрэг их байх тусам дайнд хүчтэй. Цэргийн хуаран Гол гэр 4-р түвшинд нээгдэнэ.',b:'Эхэлье'},
     L_camp:{img:()=>'hf/stbg/1.webp',t:'Түүхэн аян',x:'Чингис хааны замаар аймгуудыг нэг нэгээр нь ялж нэгтгэнэ. Ялах бүрт шагнал авна.',b:'Эхэлье'},
     L_world:{img:()=>'hf/rs/rs_mB.webp',t:'Дэлхий',x:'Та 5-р түвшинд хүрлээ! Дэлхийн газрын зураг дээр бусад тоглогчдын нутаг бий. Хүчээ нэмээд газар эзлээрэй.',b:'Эхэлье'},
     L_clan:{img:()=>'hf/rs/rs_c9.webp',t:'Клан',x:'Бусад тоглогчидтой нэгдэж хамтдаа тулалдана. Нэгдэх эсвэл өөрөө байгуулж болно.',b:'Эхэлье'}
@@ -29074,6 +29074,23 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   window.trnOpen=function(k){ const i=TY.findIndex(x=>x.k===k); TAB=i<0?0:i; SEL=0; N=10; let o=document.getElementById('trn'); if(!o){ o=document.createElement('div'); o.id='trn'; document.body.appendChild(o); } document.body.classList.add('talon'); trnDraw(); };
   window.trnClose=function(){ document.body.classList.remove('talon'); const o=document.getElementById('trn'); if(o) o.remove(); };
   try{ const _co=campOpen; campOpen=function(k,keep){ if(keep&&document.getElementById('trn')){ trnDraw(); return; } trnOpen(k); }; }catch(e){}
+})();
+
+</script>
+<script>
+/* p40/merge.js — Морины бааз + Харвааны талбай + Явган цэргийн талбай → нэг «Цэргийн хуаран» (yard).
+   Дотооддоо stable/range-ийн түвшин yard-тай ижил байж, үйлдвэрлэл нь үргэлжилнэ (газрын зураг дээр харагдахгүй). */
+(function(){
+  try{ BUILD.yard.n='Цэргийн хуаран'; BUILD.yard.desc='Явган, харваач, морин цэрэг бүгдийг энд сургана'; }catch(e){}
+  try{ BTABS.forEach(t=>{ if(t[0]==='army') t[2]=t[2].filter(k=>k!=='stable'&&k!=='range'); }); }catch(e){}
+  const SUB=['stable','range'];
+  function sync(){ try{ if(!S||!S.bld) return;
+      const mx=Math.max(S.bld.yard||0,S.bld.stable||0,S.bld.range||0);
+      if(mx>0&&(S.bld.yard||0)<mx){ if(!S.pos.yard){ const p=S.pos.stable||S.pos.range; if(p) S.pos.yard=p; } S.bld.yard=mx; }
+      SUB.forEach(k=>{ if(S.pos[k]){ delete S.pos[k]; } if(S.sites&&S.sites[k]){ delete S.sites[k]; } if((S.bld.yard||0)>0&&!(S.sites&&S.sites.yard)) S.bld[k]=S.bld.yard; else if(!(S.bld.yard>0)) S.bld[k]=0; });
+    }catch(e){} }
+  sync(); setInterval(sync,2000);
+  try{ const _cp=collectProd; collectProd=function(k){ const r=_cp.apply(this,arguments); if(k==='yard'){ try{ SUB.forEach(k2=>{ const st=S.proc&&S.proc[k2]; if(st&&st.ready>=1){ S.res[BUILD[k2].proc.out]=(S.res[BUILD[k2].proc.out]||0)+st.ready; st.ready=0; } }); refresh(); }catch(e){} } return r; }; }catch(e){}
 })();
 
 </script>
