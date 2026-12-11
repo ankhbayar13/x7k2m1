@@ -11226,7 +11226,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='8fd3cff693';
+var UPDB='a3022970e8';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28849,6 +28849,8 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   }
   window.talWd=function(id){ try{ if(id==='hk') wdBuild(); else wd2Build(id); }catch(e){} try{ refresh(); }catch(e){} talDraw(); };
   window.talItem=function(k){ const q=st().q; if(!q||!S.it||!(S.it[k]>0)) return; S.it[k]--; q.end-=(k==='r1'?3600:28800)*1000; try{ sfx('lvl'); }catch(e){} say('Судалгааны хурдасгагч ашиглалаа'); if(Date.now()>=q.end) done(); else { try{ save(); }catch(e){} talDraw(); } };
+  const coinCost=s=>Math.max(100,Math.ceil(s/60)*100);
+  window.talCoin=function(){ const q=st().q; if(!q) return; const left=Math.max(0,(q.end-Date.now())/1000), c=coinCost(left); if((S.res.gold||0)<c){ say('Зоос хүрэхгүй ('+c+')'); try{ sfx('err'); }catch(e){} return; } S.res.gold-=c; done(); };
   window.talRush=function(){
     const q=st().q; if(q){ const left=Math.max(0,(q.end-Date.now())/1000), g=Math.max(1,Math.ceil(left/300));
       if((S.res.alt||0)<g){ say('Алт хүрэхгүй байна'); try{ sfx('err'); }catch(e){} return; } S.res.alt-=g; done(); return; }
@@ -28858,7 +28860,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
 
   /* ---------- дэлгэц ---------- */
   const css=document.createElement('style'); css.textContent=
-  'body.talon #gdar,body.talon #gdsp,body.talon #jfeed,body.talon #coach{display:none!important}'+
+  'body.talon #gdar,body.talon #gdsp,body.talon #jfeed,body.talon #coach{display:none!important}body.talon #res{z-index:99!important}#tal .ft{flex-wrap:wrap}#tal .ft .qq{flex:1 1 100%;order:-1}#tal .ft .qq button{padding:6px 7px}#tal .th{padding-top:calc(env(safe-area-inset-top,0px) + 50px)!important}#trn .zh{padding-top:calc(env(safe-area-inset-top,0px) + 50px)!important}'+
   '#tal{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;color:#f3ead8;font-family:system-ui,sans-serif;background:radial-gradient(ellipse at 50% 20%,#24305a 0%,#121a36 55%,#0a0f22 100%)}'+
   '#tal:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1px 1px at 20% 30%,#fff8 50%,transparent),radial-gradient(1px 1px at 70% 60%,#fff6 50%,transparent),radial-gradient(1.5px 1.5px at 40% 80%,#fff7 50%,transparent),radial-gradient(1px 1px at 85% 15%,#fff8 50%,transparent),radial-gradient(1px 1px at 10% 70%,#fff5 50%,transparent);background-size:220px 260px}'+
   '#tal .th{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 6px;position:relative}'+
@@ -28914,13 +28916,13 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   function qHTML(){
     const q=st().q;
     if(q){ const n=byId(q.id)||AKN, left=Math.max(0,(q.end-Date.now())/1000);
-      return '<div class="qq"><img src="'+IC(n.ic)+'"><div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+n.n+'</div><div class="bar"><i id="talbar" style="width:'+Math.min(100,100-left/q.tot*100)+'%"></i></div><div id="talrem" style="font-size:11px;opacity:.8">'+fmtT(left)+'</div></div>'+['r1','r8'].filter(k=>S.it&&S.it[k]>0).map(k=>'<button onclick="talItem(\''+k+'\')" style="background:linear-gradient(#3f7fb0,#24507e)">🔬'+(k==='r1'?'1ц':'8ц')+' ×'+S.it[k]+'</button>').join('')+'<button onclick="talRush()">⚡ '+Math.max(1,Math.ceil(left/300))+' Алт</button></div>'; }
+      return '<div class="qq"><img src="'+IC(n.ic)+'"><div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+n.n+'</div><div class="bar"><i id="talbar" style="width:'+Math.min(100,100-left/q.tot*100)+'%"></i></div><div id="talrem" style="font-size:11px;opacity:.8">'+fmtT(left)+'</div></div>'+['r1','r8'].filter(k=>S.it&&S.it[k]>0).map(k=>'<button onclick="talItem(\''+k+'\')" style="background:linear-gradient(#3f7fb0,#24507e)">🔬'+(k==='r1'?'1ц':'8ц')+' ×'+S.it[k]+'</button>').join('')+'<button onclick="talCoin()" style="background:linear-gradient(#c9902a,#8a5a10)">🪙 '+coinCost(left)+'</button><button onclick="talRush()">⚡ '+Math.max(1,Math.ceil(left/300))+' Алт</button></div>'; }
     if(busyOld()){ const c=S.rs.cur, t=TECH.find(x=>x.id===c.id);
       return '<div class="qq"><div style="flex:1;min-width:0"><div>'+(t?t.n:'')+'</div><div style="font-size:11px;opacity:.8">'+fmtT(c.left)+'</div></div><button onclick="talRush()">⚡ '+Math.max(1,Math.ceil(Math.max(0,c.left)/300))+' Алт</button></div>'; }
     return '';
   }
   function tick(){ const q=st().q; if(!q) return; const left=Math.max(0,(q.end-Date.now())/1000); const r=document.getElementById('talrem'), b=document.getElementById('talbar'); if(r) r.textContent=fmtT(left); if(b) b.style.width=Math.min(100,100-left/q.tot*100)+'%'; }
-  function banner(){ const q=st().q; if(q||busyOld()) return 'Судалгаа явагдаж байна. Дуусахаар дараагийнхаа авьяасыг сонго.';
+  function banner(){ const q=st().q; if(q||busyOld()) return 'Судалгаа явагдаж байна. Дуусахаар дараагийнхаа судалгааг сонго.';
     const n=(NODES[TAB]||[]).find(n=>lvOf(n)<MAXL&&!lockWhy(n)); return n?'Академи бэлэн: «'+n.n+'»-ыг судлаарай.':'Энэ хэсгийн нээлттэй судалгаа дууссан. Академиа ахиулаарай.'; }
   window.talDraw=function(){
     const o=document.getElementById('tal'); if(!o) return; build();
@@ -29019,6 +29021,8 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   /* ---- сайжруулах (II+ шат): хуучин лагерийн механизм ---- */
   window.trnUp=function(){ const t=TY[TAB], T=TRo(t); if(!T||SEL<1) return; try{ CPSEL={tier:SEL-1,n:Math.max(1,N|0)}; campGo(T.k); }catch(e){} trnDraw(); };
   window.trnSkipU=function(){ try{ campSkip(); }catch(e){} trnDraw(); };
+  const cc=s=>Math.max(100,Math.ceil(s/60)*100);
+  window.trnCoin=function(w){ const j=w==='u'?S.uj:S.trj; if(!j) return; const c=cc(Math.max(0,(j.end-Date.now())/1000)); if((S.res.gold||0)<c){ say('Зоос хүрэхгүй ('+c+')'); return; } S.res.gold-=c; if(w==='u'){ try{ ujFinish(); }catch(e){} trnDraw(); } else trjDone(); };
   setInterval(()=>{ try{ if(S&&S.trj&&Date.now()>=S.trj.end) trjDone(); else if(document.getElementById('trn')) tick(); }catch(e){} },1000);
 
   /* ---- дэлгэц ---- */
@@ -29052,9 +29056,9 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   '#trn .zjb{margin:6px 10px 0;background:#2a2018;color:#fff;border-radius:8px;padding:6px 9px;display:flex;align-items:center;gap:8px;font:700 13px sans-serif}#trn .zjb .zbar{flex:1;height:8px;background:#000a;border-radius:4px;overflow:hidden}#trn .zjb .zbar i{display:block;height:100%;background:#4fd0c0}#trn .zjb button{background:linear-gradient(#7a5ac8,#4a2c90);color:#fff;border:0;border-radius:6px;padding:5px 8px;font:800 12px sans-serif}';
   document.head.appendChild(css);
   function jobHTML(){ let h=''; const j=S.trj; if(j){ const T=TR.find(x=>x.k===j.k), left=Math.max(0,(j.end-Date.now())/1000);
-      h+='<div class="zjb">Сургалт: '+j.n+' '+(T?T.n:'')+'<div class="zbar"><i id="trnb1" style="width:'+Math.min(100,100*(1-left*1000/(j.end-j.start)))+'%"></i></div><span id="trnt1">'+ft(left)+'</span><button onclick="trnSkipT()">⚡ '+Math.max(1,Math.ceil(left/300))+' Алт</button></div>'; }
+      h+='<div class="zjb">Сургалт: '+j.n+' '+(T?T.n:'')+'<div class="zbar"><i id="trnb1" style="width:'+Math.min(100,100*(1-left*1000/(j.end-j.start)))+'%"></i></div><span id="trnt1">'+ft(left)+'</span><button onclick="trnCoin(\'t\')" style="background:linear-gradient(#c9902a,#8a5a10)">🪙 '+cc(left)+'</button><button onclick="trnSkipT()">⚡ '+Math.max(1,Math.ceil(left/300))+' Алт</button></div>'; }
     const u=S.uj; if(u){ const T=TR.find(x=>x.k===u.k), left=Math.max(0,(u.end-Date.now())/1000); let c=1; try{ c=hsSkipCost(u.end); }catch(e){}
-      h+='<div class="zjb">Сайжруулж байна: '+u.n+' '+(T?T.n:'')+' → '+RN()[u.from+1]+'<div class="zbar"><i id="trnb2" style="width:'+Math.min(100,100*(1-left*1000/(u.end-u.start)))+'%"></i></div><span id="trnt2">'+ft(left)+'</span><button onclick="trnSkipU()">⚡ '+c+' Алт</button></div>'; }
+      h+='<div class="zjb">Сайжруулж байна: '+u.n+' '+(T?T.n:'')+' → '+RN()[u.from+1]+'<div class="zbar"><i id="trnb2" style="width:'+Math.min(100,100*(1-left*1000/(u.end-u.start)))+'%"></i></div><span id="trnt2">'+ft(left)+'</span><button onclick="trnCoin(\'u\')" style="background:linear-gradient(#c9902a,#8a5a10)">🪙 '+cc(left)+'</button><button onclick="trnSkipU()">⚡ '+c+' Алт</button></div>'; }
     return h; }
   function tick(){ [['trj','1'],['uj','2']].forEach(([k,i])=>{ const j=S[k]; if(!j) return; const left=Math.max(0,(j.end-Date.now())/1000), t=document.getElementById('trnt'+i), b=document.getElementById('trnb'+i); if(t) t.textContent=ft(left); if(b) b.style.width=Math.min(100,100*(1-left*1000/(j.end-j.start)))+'%'; if(k==='uj'&&left<=0){ try{ ujFinish(); }catch(e){} trnDraw(); } }); }
   window.trnDraw=function(){
