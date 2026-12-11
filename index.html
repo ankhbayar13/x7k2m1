@@ -11226,7 +11226,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='6bb3abe9a0';
+var UPDB='5026c648be';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28648,6 +28648,217 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   try{ const _ts=tutShow; tutShow=function(i){ if(i===0&&active()&&!nt().i){ S.tutDone=1; try{ const o=document.getElementById('tutov'); if(o) o.remove(); TUTI=-1; save(); }catch(e){} return; } return _ts.apply(this,arguments); }; }catch(e){}
   try{ const _tr=window.tutReplay; window.tutReplay=function(){ try{ if((S.pl||1)<LV){ closeM(); nt().done=0; nt().fin=0; nt().i=0; nt().f={}; S.tutDone=1; save(); return; } }catch(e){} return _tr&&_tr.apply(this,arguments); }; }catch(e){}
 })();
+</script>
+<script>
+/* p38/tal.js — Авьяас (шинэ судалгаа): 3 хэсэг, ~150 авьяас, авьяас бүр 0/5 түвшин, зоос+хугацаа.
+   Хуучин судалгаа (TECH) хэвээрээ шилжинэ: судалсан нь 5/5 болж харагдана, эффект нь яг адил. */
+(function(){
+  const MAXL=5, H=3600;
+  const IC=k=>'hf/rs/rs_'+k+'.webp';
+  const TABS=[{b:'m',n:'Дайн',ic:'w1',res:'wool'},{b:'e',n:'Эдийн засаг',ic:'e2',res:'wood'},{b:'c',n:'Хөгжил',ic:'c1',res:'milk'}];
+  const ROMAN=['I','II','III','IV','V'];
+  const pc=v=>Math.round(v*1000)/10+'%';
+  /* шинэ төрлүүд: [дүрс, нэр, түлхүүр, 1 түвшний утга (I шат), тайлбар-функц] */
+  const TY={
+    m:[['w1','Цэргийн довтолгоо','mil_atk',0.004,v=>'Баатрын цохилт +'+pc(v)],
+       ['w2','Цэргийн хамгаалалт','mil_hp',0.004,v=>'Баатрын бие +'+pc(v)],
+       ['w3','Цэргийн амь','mil_hp',0.003,v=>'Баатрын бие +'+pc(v)],
+       ['w4','Явган цэргийн хүч','mil_troop',0.004,v=>'Цэргийн хүч +'+pc(v)],
+       ['w5','Морин цэргийн хүч','mil_troop',0.004,v=>'Цэргийн хүч +'+pc(v)],
+       ['w6','Нумчны хүч','mil_troop',0.004,v=>'Цэргийн хүч +'+pc(v)],
+       ['w7','Бүслэлтийн ур','mil_all',0.003,v=>'Баатрын хүч +'+pc(v)],
+       ['w8','Олзны даац','mil_hunt',0.02,v=>'Анчдын олз +'+pc(v)],
+       ['w9','Эмчилгээ','mil_hp',0.003,v=>'Баатрын бие +'+pc(v)],
+       ['w10','Аяны хурд','mil_all',0.003,v=>'Баатрын хүч +'+pc(v)]],
+    e:[['e1','Үйлдвэрлэл','eco_prod',0.005,v=>'Үйлдвэрлэл +'+pc(v)],
+       ['e2','Зарах үнэ','eco_sell',0.005,v=>'Зарах үнэ +'+pc(v)],
+       ['e3','Агуулахын багтаамж','eco_cap',15,v=>'Нөөцийн багтаамж +'+Math.round(v)],
+       ['e4','Малын үүлдэр','eco_herd',1,v=>'Хашаанд +'+Math.round(v)+' мал'],
+       ['e5','Тариалан','eco_farm',0.01,v=>'Тариа '+pc(v)+' хурдан ургана'],
+       ['e6','Модны ур','eco_prod',0.004,v=>'Үйлдвэрлэл +'+pc(v)],
+       ['e7','Цехийн ур','eco_proc',0.008,v=>'Цех '+pc(v)+' хурдан бүтээнэ'],
+       ['e8','Худалдаа','eco_sell',0.004,v=>'Зарах үнэ +'+pc(v)],
+       ['e9','Захиалга','eco_sell',0.003,v=>'Зарах үнэ +'+pc(v)],
+       ['e10','Барилгын ур','eco_prod',0.003,v=>'Үйлдвэрлэл +'+pc(v)]],
+    c:[['c1','Туршлага','cul_xp',0.006,v=>'Туршлага +'+pc(v)],
+       ['c2','Ур чадвар','cul_cd',0.003,v=>'Скилл '+pc(v)+' хурдан бэлэн болно'],
+       ['c3','Шагнал','cul_pass',0.008,v=>'Шагналын оноо +'+pc(v)],
+       ['c4','Нутгийн хүн ам','cul_pass',0.005,v=>'Шагналын оноо +'+pc(v)],
+       ['c5','Баатрын ухаан','mil_all',0.003,v=>'Баатрын хүч +'+pc(v)],
+       ['c6','Судалгааны хурд','tal_spd',0.01,v=>'Авьяас '+pc(v)+' хурдан судлагдана'],
+       ['c7','Бэлэг','cul_pass',0.005,v=>'Шагналын оноо +'+pc(v)],
+       ['c8','Наадам','cul_xp',0.004,v=>'Туршлага +'+pc(v)],
+       ['c9','Клан','mil_troop',0.003,v=>'Цэргийн хүч +'+pc(v)],
+       ['c10','Алтан сан','cul_pass',0.004,v=>'Шагналын оноо +'+pc(v)]]
+  };
+  /* хуучин судалгааны дүрс */
+  const LIC=t=>{ if(t.b==='m'){ const k=t.id.slice(1); if(/^[1-9AB]$/.test(k)) return 'm'+k; if(t.id==='x3'||t.id==='x4') return t.id; return 'w1'; }
+    const ef=Object.keys(t.ef||{})[0]||'';
+    const M={eco_prod:'e1',eco_sell:'e2',eco_cap:'e3',eco_herd:'e4',eco_farm:'e5',eco_proc:'e7',cul_xp:'c1',cul_cd:'c2',cul_pass:'c3',cul_pop:'c4',mil_hp:'c5'};
+    return M[ef]||(t.b==='e'?'e8':'c6'); };
+  const LB=t=>t.b==='m'?'m':t.b==='e'?'e':'c';
+
+  /* ---------- модыг байгуулах ---------- */
+  let NODES=null;
+  function build(){
+    if(NODES) return NODES; NODES={};
+    TABS.forEach(T=>{
+      const list=[], leg=(typeof TECH!=='undefined'?TECH:[]).filter(t=>LB(t)===T.b);
+      for(let tier=0;tier<4;tier++){
+        TY[T.b].forEach((y,i)=>{ const v=y[3]*(1+tier*0.6);
+          list.push({id:'t'+T.b+i+'_'+tier,b:T.b,ic:y[0],n:y[1]+' '+ROMAN[tier],key:y[2],per:v,dfn:y[4],tier:tier}); });
+        leg.filter(t=>Math.min(4,t.age||0)===tier||(tier===3&&(t.age||0)>3)).forEach(t=>{
+          list.push({id:t.id,b:T.b,ic:LIC(t),n:t.n,leg:t,tier:tier}); });
+      }
+      list.forEach((n,i)=>{ n.i=i; n.row=Math.floor(i/3); n.col=i%3; });
+      NODES[T.b]=list;
+    });
+    return NODES;
+  }
+  let IDX=null;
+  const all=()=>{ const N=build(); return N.m.concat(N.e,N.c); };
+  const byId=id=>{ if(!IDX){ IDX={}; all().forEach(n=>IDX[n.id]=n); } return IDX[id]; };
+  const st=()=>{ if(!S.tal) S.tal={l:{},q:null}; if(!S.tal.l) S.tal.l={}; return S.tal; };
+  const lvOf=n=>{ if(n.leg){ try{ if(S.rs&&S.rs.done&&S.rs.done[n.id]) return MAXL; }catch(e){} } return st().l[n.id]||0; };
+  const REQG=[1,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25];
+  const reqGer=n=>REQG[Math.min(REQG.length-1,n.row)];
+  const parent=n=>n.row>0?NODES[n.b][n.i-3]:null;
+  function lockWhy(n){
+    if((S.bld.ger||1)<reqGer(n)) return 'Гол гэр '+reqGer(n)+'-р түвшинд нээгдэнэ';
+    const p=parent(n); if(p&&lvOf(p)<1&&lvOf(n)<1) return '«'+p.n+'» 1-р түвшинд хүрэх хэрэгтэй';
+    return '';
+  }
+  function cost(n,lv){
+    if(n.leg){ const t=n.leg, c0=t.cost||rsCost(t), c={}; for(const k in c0) c[k]=Math.max(1,Math.ceil(c0[k]/MAXL)); return c; }
+    const r=n.row, tab=TABS.find(T=>T.b===n.b), c={gold:Math.round(150*Math.pow(1.55,r)*(lv+1)/10)*10};
+    c[tab.res]=Math.round(15*(r+1)*(lv+1)); return c;
+  }
+  function secs(n,lv){
+    let s=n.leg?Math.round((n.leg.secs||rsSecs(n.leg))/MAXL):Math.round(45*Math.pow(n.row+1,1.6)*(lv+1));
+    s=Math.round(s*(1-Math.min(0.5,tsum('tal_spd')))); return Math.max(10,s);
+  }
+  function effTxt(n,lv){ if(n.leg) return n.leg.d+(lv<MAXL?' (5/5 үед)':''); return n.dfn(n.per*Math.max(1,lv)); }
+  function tsum(k){ let v=0; const L=st().l; for(const id in L){ const n=byId(id); if(!n||!L[id]) continue;
+      if(n.leg){ if(S.rs&&S.rs.done&&S.rs.done[id]) continue; if(n.leg.ef&&n.leg.ef[k]) v+=n.leg.ef[k]*L[id]/MAXL; }
+      else if(n.key===k) v+=n.per*L[id]; } return v; }
+  /* эффектийг rsb-д нэмнэ (хуучин судалгаа, Хархорум хэвээрээ) */
+  try{ const _rsb=rsb; rsb=function(k){ let v=_rsb(k); try{ v+=tsum(k); }catch(e){} return v; }; }catch(e){}
+
+  /* ---------- судлах ---------- */
+  const busyOld=()=>{ try{ return !!(S.rs&&S.rs.cur); }catch(e){ return false; } };
+  window.talStart=function(id){
+    const n=byId(id); if(!n) return; const T=st(), lv=lvOf(n);
+    if(lv>=MAXL){ say('Дээд түвшин'); return; }
+    if(T.q||busyOld()){ say('Нэг удаад нэг авьяас судална'); try{ sfx('err'); }catch(e){} return; }
+    const w=lockWhy(n); if(w){ say('🔒 '+w); try{ sfx('err'); }catch(e){} return; }
+    const c=cost(n,lv); if(!canPay(c)){ say('Нөөц хүрэхгүй байна'); try{ sfx('err'); }catch(e){} return; }
+    for(const k in c) S.res[k]-=c[k];
+    const s=secs(n,lv); T.q={id:id,end:Date.now()+s*1000,tot:s};
+    try{ sfx('build'); }catch(e){} say(n.n+' судалж эхэллээ'); try{ save(); refresh(); }catch(e){} talDraw();
+  };
+  function done(){
+    const T=st(), q=T.q; if(!q) return; const n=byId(q.id); T.q=null; if(!n) return;
+    const lv=(T.l[n.id]||0)+1; T.l[n.id]=lv;
+    if(n.leg&&lv>=MAXL){ try{ rsInit(); S.rs.done[n.id]=1; }catch(e){} }
+    try{ passAdd(5); addXP(5); sfx('lvl'); }catch(e){} say('Авьяас: '+n.n+' '+lvOf(n)+'/'+MAXL);
+    try{ save(); refresh(); }catch(e){} talDraw();
+  }
+  window.talRush=function(){
+    const q=st().q; if(q){ const left=Math.max(0,(q.end-Date.now())/1000), g=Math.max(1,Math.ceil(left/300));
+      if((S.res.alt||0)<g){ say('Алт хүрэхгүй байна'); try{ sfx('err'); }catch(e){} return; } S.res.alt-=g; done(); return; }
+    if(busyOld()){ try{ rsRush(); }catch(e){} talDraw(); }
+  };
+  setInterval(()=>{ try{ const q=S&&S.tal&&S.tal.q; if(q&&Date.now()>=q.end) done(); else if(q&&document.getElementById('tal')) tick(); }catch(e){} },1000);
+
+  /* ---------- дэлгэц ---------- */
+  const css=document.createElement('style'); css.textContent=
+  'body.talon #gdar,body.talon #gdsp,body.talon #jfeed,body.talon #coach{display:none!important}'+
+  '#tal{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;color:#f3ead8;font-family:system-ui,sans-serif;background:radial-gradient(ellipse at 50% 20%,#24305a 0%,#121a36 55%,#0a0f22 100%)}'+
+  '#tal:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1px 1px at 20% 30%,#fff8 50%,transparent),radial-gradient(1px 1px at 70% 60%,#fff6 50%,transparent),radial-gradient(1.5px 1.5px at 40% 80%,#fff7 50%,transparent),radial-gradient(1px 1px at 85% 15%,#fff8 50%,transparent),radial-gradient(1px 1px at 10% 70%,#fff5 50%,transparent);background-size:220px 260px}'+
+  '#tal .th{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 6px;position:relative}'+
+  '#tal .bk{width:44px;height:44px;border-radius:50%;border:3px solid #c9a24a;background:radial-gradient(circle at 40% 35%,#4f74c4,#24407e);color:#ffd770;font:900 24px sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px #000a;cursor:pointer}'+
+  '#tal .tt{font:900 24px Georgia,serif;color:#fff;letter-spacing:.5px}'+
+  '#tal .ban{margin:4px 12px 8px;display:flex;align-items:center;gap:10px;background:linear-gradient(#f3ead8,#e3d4b6);color:#2a1c10;border:2px solid #b08a4a;border-radius:8px;padding:8px 10px;font:700 14px sans-serif;box-shadow:0 3px 8px #0008;position:relative}'+
+  '#tal .ban img{width:30px;height:30px}'+
+  '#tal .bd{flex:1;display:flex;min-height:0;position:relative}'+
+  '#tal .tb{width:92px;flex:none;background:#3a2c1f;border-right:2px solid #6b5333;overflow-y:auto}'+
+  '#tal .tb div{height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-bottom:2px solid #22180f;background:#4a3826;cursor:pointer;font:800 12px sans-serif;color:#f3ead8;text-align:center}'+
+  '#tal .tb div.on{background:linear-gradient(#f3ead8,#ddc9a3);color:#2a1c10;box-shadow:inset 0 0 0 3px #4fd0c0}'+
+  '#tal .tb img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 2px 2px #0008)}'+
+  '#tal .gr{flex:1;overflow-y:auto;padding:12px 4px 30px;-webkit-overflow-scrolling:touch}'+
+  '#tal .rw{display:grid;grid-template-columns:repeat(3,1fr);position:relative;margin-bottom:6px}'+
+  '#tal .nd{display:flex;flex-direction:column;align-items:center;position:relative;padding-top:14px;cursor:pointer}'+
+  '#tal .nd:before{content:"";position:absolute;top:-8px;left:50%;width:3px;height:26px;margin-left:-1.5px;background:linear-gradient(#5a7ab866,#8fb0ff99)}'+
+  '#tal .rw:first-child .nd:before{display:none}'+
+  '#tal .ci{width:min(22vw,84px);height:min(22vw,84px);border-radius:50%;position:relative;background:radial-gradient(circle,#1d2850 55%,#0e1530 100%);box-shadow:0 0 0 3px #7d8aa8,0 0 0 6px #2a3352,0 4px 10px #000c;display:flex;align-items:center;justify-content:center}'+
+  '#tal .ci img{width:84%;height:84%;object-fit:contain;border-radius:50%}'+
+  '#tal .nd.lk .ci img{filter:grayscale(.85) brightness(.55)}'+
+  '#tal .nd.mx .ci{box-shadow:0 0 0 3px #ffd24a,0 0 0 6px #6b4a10,0 0 14px #ffd24a88}'+
+  '#tal .nd.cu .ci{box-shadow:0 0 0 3px #4fd0c0,0 0 0 6px #14504a,0 0 14px #4fd0c0aa}'+
+  '#tal .lv{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:#2a2018;border:2px solid #8a7a5a;color:#fff;font:800 13px sans-serif;padding:1px 9px;border-radius:12px;white-space:nowrap}'+
+  '#tal .nd.mx .lv{background:#6b4a10;border-color:#ffd24a;color:#ffe9a0}'+
+  '#tal .lkk{position:absolute;top:-2px;left:-2px;width:26px;height:26px;border-radius:50%;background:#2a2018;border:2px solid #8a7a5a;display:flex;align-items:center;justify-content:center;font-size:13px}'+
+  '#tal .nm{margin-top:12px;font:700 12px/1.25 sans-serif;text-align:center;color:#e8dcc4;max-width:110px;min-height:30px}'+
+  '#tal .ft{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 8px);background:linear-gradient(#e9dcc0,#d8c6a0);border-top:2px solid #8a6a3a;color:#2a1c10}'+
+  '#tal .pt{flex:1;background:#4a3826;color:#f3ead8;border-radius:8px;padding:9px;text-align:center;font:800 15px sans-serif}'+
+  '#tal .qq{flex:1.4;display:flex;align-items:center;gap:6px;background:#2a2018;color:#fff;border-radius:8px;padding:5px 7px;font:700 12px sans-serif;min-width:0}'+
+  '#tal .qq img{width:30px;height:30px}'+'#tal .qq .bar{flex:1;height:7px;background:#000a;border-radius:4px;overflow:hidden;margin-top:3px}#tal .qq .bar i{display:block;height:100%;background:#4fd0c0}'+
+  '#tal .qq button,#tsh button{background:linear-gradient(#6a4fb8,#3f2c80);color:#fff;border:2px solid #22164a;border-radius:8px;font:800 12px sans-serif;padding:6px 8px;cursor:pointer;white-space:nowrap}'+
+  '#tsh{position:fixed;inset:0;z-index:96;background:#000a;display:flex;align-items:flex-end;justify-content:center}'+
+  '#tsh .sh{width:min(100%,460px);background:linear-gradient(#f3ead8,#e0cfac);color:#2a1c10;border-radius:16px 16px 0 0;border:3px solid #8a6a3a;border-bottom:0;padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 16px);box-shadow:0 -6px 20px #000a}'+
+  '#tsh .hd{display:flex;gap:12px;align-items:center}#tsh .hd img{width:70px;height:70px;border-radius:50%;background:#1d2850;box-shadow:0 0 0 3px #7d8aa8}'+
+  '#tsh h3{margin:0;font:900 18px sans-serif}#tsh .sm{font:600 13px sans-serif;color:#5a4630;margin-top:3px}'+
+  '#tsh .row{display:flex;justify-content:space-between;margin-top:8px;font:700 14px sans-serif;padding:7px 9px;background:#fff8;border-radius:8px}'+
+  '#tsh .bt{display:flex;gap:8px;margin-top:12px}#tsh .bt button{flex:1;padding:11px;font-size:15px}#tsh .bt .gr2{background:linear-gradient(#3f7fb0,#24507e);border-color:#132c4a}#tsh .bt .cl{background:linear-gradient(#8a7a5a,#5a4a30);border-color:#2a2010}';
+  document.head.appendChild(css);
+  let TAB='m';
+  const pts=b=>(NODES[b]||[]).reduce((s,n)=>s+lvOf(n),0);
+  function qHTML(){
+    const q=st().q;
+    if(q){ const n=byId(q.id), left=Math.max(0,(q.end-Date.now())/1000);
+      return '<div class="qq"><img src="'+IC(n.ic)+'"><div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+n.n+'</div><div class="bar"><i id="talbar" style="width:'+Math.min(100,100-left/q.tot*100)+'%"></i></div><div id="talrem" style="font-size:11px;opacity:.8">'+fmtT(left)+'</div></div><button onclick="talRush()">⚡ '+Math.max(1,Math.ceil(left/300))+' Алт</button></div>'; }
+    if(busyOld()){ const c=S.rs.cur, t=TECH.find(x=>x.id===c.id);
+      return '<div class="qq"><div style="flex:1;min-width:0"><div>'+(t?t.n:'')+'</div><div style="font-size:11px;opacity:.8">'+fmtT(c.left)+'</div></div><button onclick="talRush()">⚡ '+Math.max(1,Math.ceil(Math.max(0,c.left)/300))+' Алт</button></div>'; }
+    return '';
+  }
+  function tick(){ const q=st().q; if(!q) return; const left=Math.max(0,(q.end-Date.now())/1000); const r=document.getElementById('talrem'), b=document.getElementById('talbar'); if(r) r.textContent=fmtT(left); if(b) b.style.width=Math.min(100,100-left/q.tot*100)+'%'; }
+  function banner(){ const q=st().q; if(q||busyOld()) return 'Судалгаа явагдаж байна. Дуусахаар дараагийнхаа авьяасыг сонго.';
+    const n=(NODES[TAB]||[]).find(n=>lvOf(n)<MAXL&&!lockWhy(n)); return n?'Академи бэлэн: «'+n.n+'»-ыг судлаарай.':'Энэ хэсгийн нээлттэй авьяас дууссан. Гол гэрээ ахиулаарай.'; }
+  window.talDraw=function(){
+    const o=document.getElementById('tal'); if(!o) return; build();
+    const g0=o.querySelector('.gr'), sc=g0&&o.dataset.tab===TAB?g0.scrollTop:0;
+    const list=NODES[TAB], q=st().q; let rows='';
+    for(let r=0;r*3<list.length;r++){ rows+='<div class="rw">'+list.slice(r*3,r*3+3).map(n=>{ const lv=lvOf(n), lk=lockWhy(n), cu=q&&q.id===n.id;
+        return '<div class="nd'+(lk&&lv<1?' lk':'')+(lv>=MAXL?' mx':'')+(cu?' cu':'')+'" onclick="talInfo(\''+n.id+'\')"><div class="ci"><img src="'+IC(n.ic)+'" loading="lazy">'+(lk&&lv<1?'<div class="lkk">🔒</div>':'')+'<div class="lv">'+lv+'/'+MAXL+'</div></div><div class="nm">'+n.n+'</div></div>'; }).join('')+'</div>'; }
+    o.dataset.tab=TAB;
+    o.innerHTML='<div class="th"><div class="bk" onclick="talClose()">←</div><div class="tt">Авьяас</div></div>'+
+      '<div class="ban"><img src="'+IC('c6')+'"><div>'+banner()+'</div></div>'+
+      '<div class="bd"><div class="tb">'+TABS.map(T=>'<div class="'+(T.b===TAB?'on':'')+'" onclick="talTab(\''+T.b+'\')"><img src="'+IC(T.ic)+'">'+T.n+' '+pts(T.b)+'</div>').join('')+'</div><div class="gr">'+rows+'</div></div>'+
+      '<div class="ft"><div class="pt">Авьяасын оноо: '+(pts('m')+pts('e')+pts('c'))+'</div>'+qHTML()+'</div>';
+    const g=o.querySelector('.gr'); if(g&&sc) g.scrollTop=sc;
+  };
+  window.talTab=function(b){ TAB=b; try{ sfx('tap'); }catch(e){} talDraw(); const g=document.querySelector('#tal .gr'); if(g) g.scrollTop=0; };
+  window.talOpen=function(){ build(); let o=document.getElementById('tal'); if(!o){ o=document.createElement('div'); o.id='tal'; document.body.appendChild(o); } document.body.classList.add('talon'); talDraw(); };
+  window.talClose=function(){ document.body.classList.remove('talon'); const o=document.getElementById('tal'); if(o) o.remove(); const s=document.getElementById('tsh'); if(s) s.remove(); try{ if(cur==='res') fillM(); }catch(e){} };
+  window.talInfo=function(id){
+    const n=byId(id); if(!n) return; const lv=lvOf(n), lk=lockWhy(n), q=st().q, mx=lv>=MAXL;
+    let s=document.getElementById('tsh'); if(!s){ s=document.createElement('div'); s.id='tsh'; s.onclick=e=>{ if(e.target===s) s.remove(); }; document.body.appendChild(s); }
+    const c=mx?null:cost(n,lv), cu=q&&q.id===id;
+    s.innerHTML='<div class="sh"><div class="hd"><img src="'+IC(n.ic)+'"><div><h3>'+n.n+'</h3><div class="sm">Түвшин '+lv+'/'+MAXL+'</div></div></div>'+
+      '<div class="row"><span>Одоо</span><span>'+(lv?effTxt(n,lv):'—')+'</span></div>'+
+      (mx?'':'<div class="row"><span>Дараагийн</span><span style="color:#2a7a2a">'+effTxt(n,lv+1)+'</span></div>'+
+        '<div class="row"><span>Зардал</span><span>'+costTxt(c)+'</span></div><div class="row"><span>Хугацаа</span><span>'+fmtT(secs(n,lv))+'</span></div>')+
+      (lk&&!mx?'<div class="row" style="color:#a02a10"><span>🔒</span><span>'+lk+'</span></div>':'')+
+      '<div class="bt"><button class="cl" onclick="document.getElementById(\'tsh\').remove()">Хаах</button>'+
+      (mx?'':cu?'<button onclick="talRush()">⚡ Алтаар дуусгах</button>':'<button class="gr2" '+((lk||q||busyOld())?'disabled style="opacity:.5"':'')+' onclick="talStart(\''+id+'\');document.getElementById(\'tsh\').remove()">Судлах</button>')+'</div></div>';
+  };
+
+  /* ---------- Судалгааны цонхтой холбох ---------- */
+  try{ const _rh=resHTML; resHTML=function(){ try{ if(typeof RTAB==='undefined'||RTAB===0){ const h=_rh.apply(this,arguments); const j=h.indexOf('rsTab(2)'), e=j>0?h.indexOf('</div>',h.indexOf('</button>',j))+6:-1;
+        const top=e>5?h.slice(0,e):h; return top+'<div class="card" style="text-align:center"><div class="sm" style="margin-bottom:8px">Дайн, Эдийн засаг, Хөгжил — 150 гаруй авьяас. Авьяас бүр 5 түвшинтэй.</div><button class="btn red" style="font-size:16px;padding:12px 20px" onclick="talOpen()">🌟 Авьяас нээх</button></div>'; } }catch(e){} return _rh.apply(this,arguments); }; }catch(e){}
+  try{ const _om=openM; openM=function(k){ const r=_om.apply(this,arguments); try{ if(k==='res'&&cur==='res'&&(typeof RTAB==='undefined'||RTAB===0)) talOpen(); }catch(e){} return r; }; }catch(e){}
+})();
+
 </script>
 </body>
 </html>
