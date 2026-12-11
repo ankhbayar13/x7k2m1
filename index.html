@@ -11226,7 +11226,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='24d0b307dc';
+var UPDB='0d929fd0d0';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -29090,6 +29090,9 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       SUB.forEach(k=>{ if(S.pos[k]){ delete S.pos[k]; } if(S.sites&&S.sites[k]){ delete S.sites[k]; } if((S.bld.yard||0)>0&&!(S.sites&&S.sites.yard)) S.bld[k]=S.bld.yard; else if(!(S.bld.yard>0)) S.bld[k]=0; });
     }catch(e){} }
   sync(); setInterval(sync,2000);
+  /* шинэ AI зураг: tr_b1..3 (1–3, 4–6, 7+ түвшин) */
+  try{ [1,2,3].forEach(i=>{ const im=new Image(); im.onload=()=>{ try{ SPRDATA['trb'+i]=[im.src,im.naturalWidth,im.naturalHeight]; SPR['trb'+i]={img:im,iw:im.naturalWidth,ih:im.naturalHeight}; }catch(e){} }; im.src='hf/tr/tr_b'+i+'.webp?v=1'; });
+    const _bd=bdims0; bdims0=function(k,lvl){ if(k==='yard'){ const L=lvl||Math.max(1,S.bld.yard||1), i=L<=3?1:L<=6?2:3, s=SPR['trb'+i]; if(s){ const w=[38,44,50][i-1]; return {w:w,h:w*s.ih/s.iw,spr:'trb'+i}; } } return _bd.apply(this,arguments); }; }catch(e){}
   try{ const _cp=collectProd; collectProd=function(k){ const r=_cp.apply(this,arguments); if(k==='yard'){ try{ SUB.forEach(k2=>{ const st=S.proc&&S.proc[k2]; if(st&&st.ready>=1){ S.res[BUILD[k2].proc.out]=(S.res[BUILD[k2].proc.out]||0)+st.ready; st.ready=0; } }); refresh(); }catch(e){} } return r; }; }catch(e){}
 })();
 
