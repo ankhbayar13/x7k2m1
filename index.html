@@ -11226,7 +11226,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='9743fbedec';
+var UPDB='0b79015fb2';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -29216,6 +29216,12 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       if(QT&&cur==='quests'&&QT==='or'){ const w=document.getElementById('qwor'), p=document.getElementById('oqp'); if(w&&p&&w.dataset.h!==p.innerHTML){ w.dataset.h=p.innerHTML; w.innerHTML=p.innerHTML; } }
     }catch(e){} }
   setInterval(line,500); setTimeout(line,400);
+  /* Даалгаврын цонх зүүн захаас гулсаж нээгдэнэ */
+  const c2=document.createElement('style'); c2.textContent='body.qleft #modal{justify-content:flex-start!important;align-items:stretch!important}body.qleft #modal .box{position:fixed!important;left:0!important;top:0!important;bottom:0!important;right:auto!important;transform:none!important;width:min(85vw,420px)!important;max-width:none!important;height:100%!important;max-height:none!important;margin:0!important;border-radius:0 16px 16px 0!important;padding-top:calc(env(safe-area-inset-top,0px) + 50px)!important;overflow-y:auto!important;animation:qlIn .25s ease-out}@keyframes qlIn{from{transform:translateX(-100%)!important}to{transform:none}}body.qleft #res{z-index:99!important}body.qleft #gdar,body.qleft #gdsp{display:none!important}';
+  document.head.appendChild(c2);
+  setInterval(()=>{ try{ const m=document.getElementById('modal'); const on=cur==='quests'&&m&&getComputedStyle(m).display!=='none'; document.body.classList.toggle('qleft',!!on); }catch(e){} },150);
+  let sx=null; document.addEventListener('touchstart',e=>{ if(document.body.classList.contains('qleft')) sx=e.touches[0].clientX; },{passive:true});
+  document.addEventListener('touchend',e=>{ if(sx!=null&&document.body.classList.contains('qleft')){ const dx=e.changedTouches[0].clientX-sx; if(dx<-70) try{ closeM(); }catch(x){} } sx=null; },{passive:true});
 })();
 
 </script>
