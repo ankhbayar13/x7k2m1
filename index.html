@@ -29328,5 +29328,60 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   '#jfeed .jl div img.emj{height:1.1em;width:auto;margin-right:3px;vertical-align:-0.2em}';
   document.head.appendChild(st); })();
 </script>
+<script id="hurwin">
+/* Цэргийн хуарангийн цонх: алтан хүрээ (hf/hur_fr.webp 1201x1309), доор 5 таб */
+(function(){
+  const P=(x0,y0,x1,y1)=>'left:'+(x0/12.01).toFixed(2)+'%;top:'+(y0/13.09).toFixed(2)+'%;width:'+((x1-x0)/12.01).toFixed(2)+'%;height:'+((y1-y0)/13.09).toFixed(2)+'%;';
+  const st=document.createElement('style'); st.textContent=
+    '#modal .box:has(.hwn){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;width:min(96vw,470px)!important;max-width:none!important;max-height:none!important;overflow:visible!important}'+
+    '#modal .box:has(.hwn)>.x{display:none!important}'+
+    '.hwn{--u:min(0.96vw,4.7px);position:relative;width:100%;aspect-ratio:1201/1309;background:url(hf/hur_fr.webp?v=1) 0 0/100% 100% no-repeat;color:#f3e2b8;font-family:Georgia,serif}'+
+    '#modal:has(.hwn){align-items:center!important;justify-content:center!important}'+
+    '.hwn>*{position:absolute;box-sizing:border-box;white-space:nowrap;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;margin:0}'+
+    '.hwn .whT{color:#ffe08a;font-weight:900;font-size:calc(var(--u)*5.4);text-shadow:0 2px 3px #000,0 0 8px #000a}'+
+    '.hwn .whX{background:none;border:0;cursor:pointer;border-radius:50%}'+
+    '.hwn .whS{color:#f6d98a;font-weight:800;font-size:calc(var(--u)*4.4);text-shadow:0 2px 3px #000;background:#1b2433;padding:0 2%}'+
+    '.hwn .whL{color:#f3e2b8;font-weight:900;font-size:calc(var(--u)*5)}.hwn .whL.r{color:#fff}'+
+    '.hwn .whB{flex-direction:column;align-items:stretch;justify-content:center;gap:calc(var(--u)*1.2);padding:0 4%;font:700 calc(var(--u)*3.8) sans-serif}'+
+    '.hwn img.emj{height:1.15em;width:auto}.hwn .whG em img.emj{height:1em}'+
+    '.hwn .whB .rw{display:flex;align-items:center;gap:2%}.hwn .whB .rw span{flex:1;text-align:left}.hwn .whB .rw b{color:#fff}.hwn .whB .rw i{font-style:normal;color:#7dff5a;min-width:22%;text-align:right}'+
+    '.hwn .whD{color:#f3e2b8;font-weight:800;font-size:calc(var(--u)*4.3)}'+
+    '.hwn .whR{gap:3%;font:800 calc(var(--u)*3.5) sans-serif;color:#fff}.hwn .whR .ok{color:#6dff4a}.hwn .whR .no{color:#ff6a5a}'+
+    '.hwn .whM{font:700 calc(var(--u)*3.9) sans-serif;color:#f3e2b8}'+
+    '.hwn .whU{background:none;border:0;cursor:pointer;color:#4a2400;font-weight:900;font-size:calc(var(--u)*6.2);text-shadow:0 1px 0 #ffe9a8}.hwn .whU[disabled]{filter:grayscale(.7);opacity:.75}'+
+    '.hwn .whU .bs{font-size:calc(var(--u)*4);color:#4a2400}.hwn .whU .btn{font-size:calc(var(--u)*3.6);padding:2px 8px}'+
+    '.hwn .whG{white-space:normal!important;background:none;border:0;cursor:pointer;flex-direction:column;gap:calc(var(--u)*0.6);padding-bottom:3%;color:#f3e2b8;font-weight:800;font-size:calc(var(--u)*3.5);line-height:1.1;text-shadow:0 1px 2px #000}.hwn .whG em{font-style:normal;font-size:calc(var(--u)*8)}.hwn .whG.on{color:#fff}';
+  document.head.appendChild(st);
+  const f0=n=>{ try{ return f(n); }catch(e){ return n; } };
+  function hurHTML(){ const k='hureo', d=BUILD[k], L=S.bld[k]||1, c=upCost(k), g=S.upg&&S.upg[k], blk=upBlock(k), mx=L>=MAXB;
+    const gold=S.res.gold>=c, gL=(S.bld.ger||1), gOk=!blk;
+    const rows=TR.slice().reverse().map(T=>{ let pw=0; try{ pw=trPow(T); }catch(e){} return '<div class="rw">'+iconHTML(T.k,18)+'<span>'+T.n+'</span><b>'+f0(S.res[T.k]||0)+'</b><i>⚔ '+f0(pw)+'</i></div>'; }).join('');
+    let big;
+    if(g) big='<div class="whU" style="'+P(235,852,965,975)+'gap:3%">'+upFoot(k)+'</div>';
+    else if(mx) big='<button class="whU" style="'+P(235,852,965,975)+'" disabled>Дээд түвшин</button>';
+    else if(blk) big='<button class="whU" style="'+P(235,852,965,975)+'" onclick="openM(\'bld:ger\')">🏠 Гэр рүү ›</button>';
+    else big='<button class="whU" style="'+P(235,852,965,975)+'" data-c="'+c+'" onclick="upgrade(\'hureo\')">⏫ Түвшин нэмэх</button>';
+    const tot=TR.reduce((a,T)=>a+(S.res[T.k]||0),0);
+    const tabs=[['🏕','Хуаран',''],['⚔','Сургах',"closeM();campOpen('t_spr')"],['⚒','Сайжруулах',"openM('gear')"],['🔀','Зохион<br>байгуулалт',"startMove('hureo')"],['⚑','Дайчилгаа',"closeM();ckOpen()"]];
+    const TX=[[118,340],[352,515],[527,695],[707,877],[890,1085]];
+    return '<div class="hwn">'+
+      '<div class="whT" style="'+P(285,55,915,150)+'">⚔ '+d.n+'</div>'+
+      '<button class="whX" style="'+P(1068,33,1162,127)+'" onclick="closeM()" aria-label="Хаах"></button>'+
+      '<div class="whS" style="'+P(230,180,970,240)+'">'+d.n+' · '+L+'-р түвшин</div>'+
+      '<div class="whL" style="'+P(205,285,545,358)+'">Түвшин '+L+'</div>'+
+      '<div class="whL r" style="'+P(665,285,1005,358)+'">'+(mx?'Дээд':'Түвшин '+(L+1))+'</div>'+
+      '<div class="whB" style="'+P(118,397,1083,595)+'">'+rows+'</div>'+
+      '<div class="whD" style="'+P(440,612,765,668)+'">Шаардлага</div>'+
+      '<div class="whR" style="'+P(122,675,427,740)+'">🪙 '+f0(c)+' <span class="'+(gold?'ok':'no')+'">'+(gold?'✔':'✖')+'</span></div>'+
+      '<div class="whR" style="'+P(455,675,757,740)+'">🏠 Гэр Lv '+(L+1)+' <span class="'+(gOk?'ok':'no')+'">'+(gOk?'✔':'✖')+'</span></div>'+
+      '<div class="whR" style="'+P(785,675,1082,740)+'">⚔ Цэрэг '+f0(tot)+'</div>'+
+      '<div class="whM" style="'+P(315,767,885,825)+'">⏳ Хугацаа: '+(mx?'—':fmtT(upNeed(k)))+'</div>'+
+      big+
+      tabs.map((t,i)=>'<button class="whG'+(i===0?' on':'')+'" style="'+P(TX[i][0],1060,TX[i][1],1245)+'" '+(t[2]?'onclick="'+t[2]+'"':'')+'><em>'+t[0]+'</em>'+t[1]+'</button>').join('')+
+    '</div>'; }
+  window.hurHTML=hurHTML;
+  try{ const _bh=bldHTML; bldHTML=function(k){ if(k==='hureo'&&(S.bld.hureo||0)>0&&!(S.sites&&S.sites.hureo)){ try{ return hurHTML(); }catch(e){} } return _bh.apply(this,arguments); }; }catch(e){}
+})();
+</script>
 </body>
 </html>
