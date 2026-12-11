@@ -11226,7 +11226,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='c3e214116e';
+var UPDB='ae984c954a';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28827,6 +28827,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     try{ passAdd(5); addXP(5); sfx('lvl'); }catch(e){} say('Авьяас: '+n.n+' '+lvOf(n)+'/'+MAXL);
     try{ save(); refresh(); }catch(e){} talDraw();
   }
+  window.talItem=function(k){ const q=st().q; if(!q||!S.it||!(S.it[k]>0)) return; S.it[k]--; q.end-=(k==='r1'?3600:28800)*1000; try{ sfx('lvl'); }catch(e){} say('Судалгааны хурдасгагч ашиглалаа'); if(Date.now()>=q.end) done(); else { try{ save(); }catch(e){} talDraw(); } };
   window.talRush=function(){
     const q=st().q; if(q){ const left=Math.max(0,(q.end-Date.now())/1000), g=Math.max(1,Math.ceil(left/300));
       if((S.res.alt||0)<g){ say('Алт хүрэхгүй байна'); try{ sfx('err'); }catch(e){} return; } S.res.alt-=g; done(); return; }
@@ -28892,7 +28893,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   function qHTML(){
     const q=st().q;
     if(q){ const n=byId(q.id), left=Math.max(0,(q.end-Date.now())/1000);
-      return '<div class="qq"><img src="'+IC(n.ic)+'"><div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+n.n+'</div><div class="bar"><i id="talbar" style="width:'+Math.min(100,100-left/q.tot*100)+'%"></i></div><div id="talrem" style="font-size:11px;opacity:.8">'+fmtT(left)+'</div></div><button onclick="talRush()">⚡ '+Math.max(1,Math.ceil(left/300))+' Алт</button></div>'; }
+      return '<div class="qq"><img src="'+IC(n.ic)+'"><div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+n.n+'</div><div class="bar"><i id="talbar" style="width:'+Math.min(100,100-left/q.tot*100)+'%"></i></div><div id="talrem" style="font-size:11px;opacity:.8">'+fmtT(left)+'</div></div>'+['r1','r8'].filter(k=>S.it&&S.it[k]>0).map(k=>'<button onclick="talItem(\''+k+'\')" style="background:linear-gradient(#3f7fb0,#24507e)">🔬'+(k==='r1'?'1ц':'8ц')+' ×'+S.it[k]+'</button>').join('')+'<button onclick="talRush()">⚡ '+Math.max(1,Math.ceil(left/300))+' Алт</button></div>'; }
     if(busyOld()){ const c=S.rs.cur, t=TECH.find(x=>x.id===c.id);
       return '<div class="qq"><div style="flex:1;min-width:0"><div>'+(t?t.n:'')+'</div><div style="font-size:11px;opacity:.8">'+fmtT(c.left)+'</div></div><button onclick="talRush()">⚡ '+Math.max(1,Math.ceil(Math.max(0,c.left)/300))+' Алт</button></div>'; }
     return '';
