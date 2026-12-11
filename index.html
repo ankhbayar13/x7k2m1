@@ -11226,7 +11226,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='8fccbccc11';
+var UPDB='b34e837571';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -16660,7 +16660,7 @@ window.sdDbg={build,step,startRound,endRound,aiOrders,cleanOrd,cleanPack,myPack,
       if(!nw.length) return;
       nw.forEach(k=>{ b.seen[k]=1; });
       try{ save(); }catch(e){}
-      pop(nw.slice(0,3),'🏗 Шинэ барилга нээгдлээ!');
+      if(window.ntSay) ntSay('Хаан минь, шинэ барилга нээгдлээ: <b>'+nw.slice(0,3).map(k=>BUILD[k].n).join(', ')+'</b>! Эдгээр нь <b>«Барилга»</b> цэсэнд орлоо. Доорх «Барилга» товчийг дарж бариарай.','menu0'); else pop(nw.slice(0,3),'🏗 Шинэ барилга нээгдлээ!');
     }catch(e){}
   },2500);
 })();
@@ -28626,7 +28626,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   function showCard(c){ if(CK!==c.k){ CK=c.k; C.innerHTML='<div class="qpn"><div class="qim"><img src="'+(c.img()||'hf/shigi.webp?v=2')+'"></div><div class="qh">'+c.t+'</div><div class="qrw"><div class="qpt"></div><div class="qtb"><i>Зөвлөх Шиги Хутуг</i><br>'+c.x+'</div></div><button class="qgo" onclick="ntCard(\''+c.k+'\')">'+c.b+'</button></div>'; } C.style.display='flex'; }
   function hideCard(){ C.style.display='none'; CK=''; }
   window.ntCard=function(k){ if(k==='c_intro'){ ntIntro(); } setF(k); hideCard(); try{ sfx('tap'); }catch(e){} };
-  window.ntSkip=function(){ try{ if(LEND[CURL]){ setF(LEND[CURL]); } else window.__ntSnz=lastId; }catch(e){} hideAll(); try{ sfx('tap'); }catch(e){} };
+  window.ntSkip=function(){ if(window.__ntMsg){ window.__ntMsg=null; hideAll(); return; } try{ if(LEND[CURL]){ setF(LEND[CURL]); } else window.__ntSnz=lastId; }catch(e){} hideAll(); try{ sfx('tap'); }catch(e){} };
   const HND=document.createElement('div'); HND.id='nth'; const RG=document.createElement('div'); RG.id='ntr';
   document.body.appendChild(RG); document.body.appendChild(HND); document.body.appendChild(D); document.body.appendChild(C);
   window.ntIntro=function(){ nt().i=1; try{ if(!S.tutRew){ S.tutRew=1; S.res.alt=(S.res.alt||0)+20; refresh(); say('+20 Алт · Амжилт хүсье, Хаан минь!'); } }catch(e){} try{ save(); }catch(e){} try{ sfx('tap'); }catch(e){} };
@@ -28636,8 +28636,20 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   function blocked(){ return vis('splash')||vis('nmaskov')||vis('tutov')||['lvup','lvov','rwov','cpend','boxov','hpk','jamov','gate','askov','stscn','stov','rts','wres'].some(vis); }
   let lastId='', panned='', lastTx='';
   function covered(el,x,y){ D.style.pointerEvents='none'; const h=document.elementFromPoint(x,y); D.style.pointerEvents=''; if(!h) return true; return !(h===el||el.contains(h)); }
+  window.ntSay=function(t,tg){ window.__ntMsg={t:t,tg:tg}; };
+  window.ntMsgOk=function(){ window.__ntMsg=null; hideAll(); lastTx=''; try{ sfx('tap'); }catch(e){} };
+  function msgFrame(){ const m=window.__ntMsg; if(!m) return false;
+    if(vis('splash')||vis('nmaskov')||vis('tutov')||blocked()||curM()||(typeof BT!=='undefined'&&BT)) { hideAll(); return true; }
+    const tx=m.t+'<br><button onclick="ntMsgOk()">Ойлголоо ▶</button>'; if(lastTx!==tx){ lastTx=tx; D.querySelector('.tx').innerHTML=tx; }
+    D.style.top=''; D.style.bottom='calc(env(safe-area-inset-bottom,0px) + 96px)'; D.style.display='flex';
+    const el=m.tg==='menu0'?M(0):null; let r=null; if(el){ const b=el.getBoundingClientRect(); if(b.width>4) r={l:b.left,t:b.top,w:b.width,h:b.height}; }
+    if(!r){ HND.style.display='none'; RG.style.display='none'; return true; }
+    RG.className=''; RG.style.left=(r.l-5)+'px'; RG.style.top=(r.t-5)+'px'; RG.style.width=(r.w+10)+'px'; RG.style.height=(r.h+10)+'px'; RG.style.display='block';
+    const src=(typeof IC!=='undefined'&&IC)?IC['gi_point_d']:''; if(src&&HND.dataset.u!==src){ HND.dataset.u=src; HND.style.backgroundImage='url('+src+')'; }
+    HND.className='dn'; HND.style.left=Math.max(4,Math.min(innerWidth-48,r.l+r.w/2-22))+'px'; HND.style.top=(r.t-74)+'px'; HND.style.display='block'; return true; }
   function frame(){
     try{
+      if(msgFrame()) return;
       const on=active();
       window.NTON=on||(!!S&&nt().i&&!nt().done&&!nt().fin);
       if(!on){
