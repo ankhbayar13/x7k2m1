@@ -29406,5 +29406,35 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       '<div class="sm" style="margin-top:4px;opacity:.8">Ялбал дараагийн дайсан санамсаргүй гарна. Ялагдвал оролдлого хасагдахгүй.</div></div>'; }catch(e){ return ''; } };
 })();
 </script>
+<script id="wmland">
+/* Дэлхийн газрын зураг: утас босоо үед ч хэвтээ харуулна (#wmap-ыг 90° эргүүлж, innerWidth/innerHeight-ийг түр сольж, хуруун цэгийг хөрвүүлнэ) */
+(function(){
+  const dW=Object.getOwnPropertyDescriptor(window,'innerWidth')||Object.getOwnPropertyDescriptor(Window.prototype,'innerWidth');
+  const dH=Object.getOwnPropertyDescriptor(window,'innerHeight')||Object.getOwnPropertyDescriptor(Window.prototype,'innerHeight');
+  const RW=()=>dW.get.call(window), RH=()=>dH.get.call(window);
+  let on=false;
+  function swap(v){ if(v===on) return; on=v;
+    if(v){ Object.defineProperty(window,'innerWidth',{configurable:true,get:RH}); Object.defineProperty(window,'innerHeight',{configurable:true,get:RW}); }
+    else { try{ delete window.innerWidth; delete window.innerHeight; }catch(e){} if(window.innerWidth!==RW()){ Object.defineProperty(window,'innerWidth',dW); Object.defineProperty(window,'innerHeight',dH); } } }
+  function apply(){ const el=document.getElementById('wmap'); if(!el){ swap(false); return; }
+    const rot=RH()>RW(); swap(rot);
+    if(rot) Object.assign(el.style,{inset:'auto',left:RW()+'px',top:'0',width:RH()+'px',height:RW()+'px',transformOrigin:'0 0',transform:'rotate(90deg)'});
+    else Object.assign(el.style,{inset:'0',left:'',top:'',width:'',height:'',transformOrigin:'',transform:''});
+    el.dataset.rot=rot?'1':'';
+    try{ wmResize(); }catch(e){} }
+  /* хуруун цэгийг эргүүлсэн координат руу хөрвүүлж дахин илгээнэ */
+  const conv=ev=>({x:ev.clientY,y:RW()-ev.clientX});
+  ['pointerdown','pointermove','pointerup','pointercancel'].forEach(tp=>document.addEventListener(tp,ev=>{ try{
+    if(ev._wmr||!on) return; const t=ev.target; if(!t||t.id!=='wmc') return; ev.stopImmediatePropagation();
+    const p=conv(ev), ne=new PointerEvent(tp,{clientX:p.x,clientY:p.y,pointerId:ev.pointerId,pointerType:ev.pointerType,isPrimary:ev.isPrimary,bubbles:true,cancelable:true,buttons:ev.buttons});
+    ne._wmr=1; t.dispatchEvent(ne); }catch(e){} },true));
+  document.addEventListener('wheel',ev=>{ try{ if(ev._wmr||!on) return; const t=ev.target; if(!t||t.id!=='wmc') return; ev.stopImmediatePropagation(); ev.preventDefault();
+    const p=conv(ev), ne=new WheelEvent('wheel',{clientX:p.x,clientY:p.y,deltaY:ev.deltaY,bubbles:true,cancelable:true}); ne._wmr=1; t.dispatchEvent(ne); }catch(e){} },{capture:true,passive:false});
+  const _o=wmOpen; wmOpen=function(){ const r=_o.apply(this,arguments); apply(); try{ wmClamp(); }catch(e){} return r; };
+  const _s=wmShut; wmShut=function(){ const r=_s.apply(this,arguments); swap(false); return r; };
+  window.addEventListener('resize',()=>{ if(document.getElementById('wmap')) setTimeout(apply,50); else swap(false); });
+  setInterval(()=>{ if(on&&!document.getElementById('wmap')) swap(false); },1000);
+})();
+</script>
 </body>
 </html>
