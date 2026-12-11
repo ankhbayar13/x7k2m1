@@ -29376,44 +29376,34 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
 })();
 </script>
 <script id="dndaily">
-/* Дайн: өдөр бүр өөр улс (Монголын эзэнт гүрний үеийн), хүч = манай багийн хүч × 1.05, хэвтээ тулаан. Ялагдвал оролдлого хасагдахгүй */
+/* Дайн: Түүхэн аяны улс/овгуудаас санамсаргүй нэг дайсан, улс бүртэй ганц удаа (бүгдийг ялбал дахин эхэлнэ).
+   Хүч = манай багийн хүч × 1.05, хэвтээ тулаан, ялагдвал оролдлого хасагдахгүй, дайсан хэвээр үлдэнэ */
 (function(){
-  const DC=[
-    {n:'Татар',      ic:'🏹', mix:['cav','archer','cav'],            d:'Тал нутгийн хурдан морьт, харваач'},
-    {n:'Си Ся (Тангуд)', ic:'🏯', mix:['heavy','heavy','foot','archer'], d:'Хүнд явган, хэрмийн хамгаалалт'},
-    {n:'Алтан улс (Жин)', ic:'🐉', mix:['foot','foot','heavy','archer'],  d:'Олон тооны явган цэрэг'},
-    {n:'Хорезм',     ic:'🐘', mix:['heavy','cav','heavy'],            d:'Хүнд морьт, хуягт цэрэг'},
-    {n:'Орос вант улсууд', ic:'🛡', mix:['heavy','foot','heavy','archer'], d:'Хүнд явган, жадчид'},
-    {n:'Польш',      ic:'⚔', mix:['cav','heavy','cav'],              d:'Хуягт баатар морьт'},
-    {n:'Унгар',      ic:'🐎', mix:['cav','cav','archer'],             d:'Морьт харваачид'},
-    {n:'Аббасын халифат', ic:'🌙', mix:['archer','cav','archer','foot'], d:'Харваач, тэмээн цэрэг'},
-    {n:'Сүн улс',    ic:'🎆', mix:['archer','archer','foot','heavy'],  d:'Харваач, их буу'},
-    {n:'Мэргид',     ic:'🌲', mix:['foot','cav','archer'],            d:'Ойн овгийн холимог цэрэг'},
-    {n:'Найман',     ic:'⛰', mix:['heavy','archer','cav'],           d:'Баруун талын хүчирхэг ханлиг'},
-    {n:'Японы самурай', ic:'🗡', mix:['foot','archer','foot','heavy'], d:'Сэлэмчин, харваач'}
-  ];
-  const dayN=()=>{ const d=new Date(); return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5); };
-  window.dnToday=()=>DC[dayN()%DC.length];
+  const MIX=[['cav','archer','cav'],['foot','cav','archer'],['heavy','archer','cav'],['heavy','heavy','foot','archer'],['heavy','cav','archer','cav']];
+  const MD={0:'Тал нутгийн морьт, харваач',1:'Ойн овгийн холимог цэрэг',2:'Хүчирхэг ханлигийн цэрэг',3:'Хүнд явган, хэрмийн хамгаалалт',4:'Хүнд морьт, хуягт цэрэг'};
+  function pool(){ try{ return CAMP.map((t,i)=>({i:i,n:t.n,fc:(t.fc==null?i%5:t.fc),ic:t.ic})); }catch(e){ return [{i:0,n:'Татар',fc:0}]; } }
+  function st(){ S.dnw=S.dnw||{c:-1,d:[]}; return S.dnw; }
+  function pick(){ const w=st(), P=pool(); let left=P.filter(x=>w.d.indexOf(x.i)<0); if(!left.length){ w.d=[]; left=P; } const x=left[Math.floor(Math.random()*left.length)]; w.c=x.i; try{ save(); }catch(e){} return x; }
+  window.dnToday=function(){ const w=st(), P=pool(); let x=P.find(y=>y.i===w.c); if(!x) x=pick(); return Object.assign({},x,{mix:MIX[x.fc%MIX.length],d:MD[x.fc%5]||''}); };
   function myPow(){ let p=0; try{ const fb=facBonus().m; squad().forEach(id=>{ p+=heroPower(id)*fb; }); }catch(e){} return Math.max(100,Math.round(p)); }
   function rew(){ const L=S.pl||1; return {g:Math.round(150+L*45),m:Math.round(40+L*12),bi:Math.min(6,Math.floor(L/6))}; }
   window.dnDaily=function(){ try{
     if(!Object.keys(S.heroes||{}).length){ say('Эхлээд баатар дууд'); return; }
     if(dnLeft()<=0){ say('⚔ Өнөөдрийн '+DNMAX+' дайралт дууссан. Шөнө 00:00-д шинэчлэгдэнэ'); return; }
-    const c=dnToday(), r=rew(), E={n:c.n+' улс',p:Math.round(myPow()*1.05),g:r.g,m:r.m,bi:r.bi,mix:c.mix,land:1,
-      cb:()=>{ try{ S.dq.dn=(S.dq.dn||0)+1; if((S.won||0)<ENEMIES.length) S.won=(S.won||0)+1; save(); }catch(e){} },
+    const c=dnToday(), r=rew(), E={n:c.n,p:Math.round(myPow()*1.05),g:r.g,m:r.m,bi:r.bi,mix:c.mix,fc:c.fc,land:1,
+      cb:()=>{ try{ S.dq.dn=(S.dq.dn||0)+1; if((S.won||0)<ENEMIES.length) S.won=(S.won||0)+1; const w=st(); if(w.d.indexOf(c.i)<0) w.d.push(c.i); pick(); save(); }catch(e){} },
       back:'dain'};
     closeM(); startBattle(0,E); }catch(e){} };
   window.dnDailyHTML=function(){ try{
     if((S.won||0)<1){ const e=ENEMIES[0]; return '<div class="card"><div class="row"><div><h3>1-1 '+e.n+'</h3><div class="sm">Дайсны хүч '+f(e.p)+' · Шагнал '+e.g+'🪙, '+e.m+' мах</div><div class="sm">Эхний ялалтаа ав!</div></div><button class="btn red" onclick="if(dnUse()){closeM();startBattle(0)}">Дайрах</button></div></div>'; }
-    const c=dnToday(), r=rew(), P=Math.round(myPow()*1.05), TN={heavy:'Хүнд явган',foot:'Явган',cav:'Морьт',archer:'Харваач'};
+    const c=dnToday(), r=rew(), P=Math.round(myPow()*1.05), TN={heavy:'Хүнд явган',foot:'Явган',cav:'Морьт',archer:'Харваач'}, w=st(), N=pool().length;
     const mx={}; c.mix.forEach(t=>{ mx[t]=(mx[t]||0)+1; }); const comp=Object.keys(mx).map(t=>TN[t]+(mx[t]>1?' ×'+mx[t]:'')).join(', ');
-    const nx=DC[(dayN()+1)%DC.length];
-    return '<div class="card" style="border-color:#c9972b"><h3>'+c.ic+' Өнөөдрийн дайсан: '+c.n+' улс</h3>'+
+    return '<div class="card" style="border-color:#c9972b"><h3>'+(c.ic?ico(c.ic,30)+' ':'⚔ ')+'Дайсан: '+c.n+'</h3>'+
       '<div class="sm">'+c.d+'</div><div class="sm">Бүрэлдэхүүн: <b>'+comp+'</b></div>'+
       '<div class="sm">Дайсны хүч: <b style="color:#ff9a7a">'+f(P)+'</b> (таны багаас 5% хүчтэй). Чадвараа зөв цагт хэрэглэ!</div>'+
       '<div class="sm">Шагнал: <b>'+f(r.g)+' 🪙 · '+f(r.m)+' мах · '+(3+r.bi)+' 🔮</b></div>'+
-      '<div class="row" style="margin-top:6px"><div class="sm">Маргааш: '+nx.ic+' '+nx.n+'</div><button class="btn red" onclick="dnDaily()//startBattle(0)">Дайрах '+dnLeft()+'/'+DNMAX+'</button></div>'+
-      '<div class="sm" style="margin-top:4px;opacity:.8">Ялагдвал оролдлого хасагдахгүй.</div></div>'; }catch(e){ return ''; } };
+      '<div class="row" style="margin-top:6px"><div class="sm">Ялсан: '+w.d.length+'/'+N+'</div><button class="btn red" onclick="dnDaily()//startBattle(0)">Дайрах '+dnLeft()+'/'+DNMAX+'</button></div>'+
+      '<div class="sm" style="margin-top:4px;opacity:.8">Ялбал дараагийн дайсан санамсаргүй гарна. Ялагдвал оролдлого хасагдахгүй.</div></div>'; }catch(e){ return ''; } };
 })();
 </script>
 </body>
