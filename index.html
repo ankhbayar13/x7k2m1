@@ -11226,7 +11226,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='d87cf373ef';
+var UPDB='8fccbccc11';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28565,7 +28565,9 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   const DONE={tarialan:'Тариалан бэлэн боллоо! Тариа ургахаар хураагаарай.',market:'Зах бэлэн! Илүү нөөцөө энд зарж зоос олно.',horgo:'Агуулах бэлэн! Нөөцийн багтаамж нэмэгдлээ.',hureo:'Цэргийн хуаран бэлэн! Одоо баатар дуудаж болно.',ger:'Гол гэр 2-р түвшинд хүрлээ! Шинэ барилгууд нээгдлээ.'};
   const LKEYS=['L_hero','L_sell','L_daily','L_work','L_troop','L_camp','L_world','L_clan'];
   const LEND={L_hero:'h_end',L_sell:'s_end',L_daily:'d_end',L_work:'w_end',L_troop:'t_end',L_camp:'c_end',L_world:'m_end',L_clan:'k_end'};
-  function current(){ CURL=''; const s=current0(); if(true) return s; if(!s||s.id==='other') return s;
+  function current(){ CURL=''; const s=current0(); if(!s||s.id==='other'||s.id==='intro') return s;
+    if(CURL&&CARD[CURL]&&!F('c_'+CURL)&&!curM()&&!(vis('bar')&&!plc())){ const c=CARD[CURL]; return {id:'ex_'+CURL,t:'<b>'+c.t+'</b><br>'+c.x+'<br><button onclick="ntCard(\'c_'+CURL+'\')">Ойлголоо ▶</button>'}; }
+    if(!/<button/.test(s.t||'')) s.quiet=true; return s;
     if(!curM()&&!(vis('bar')&&!plc())){
       for(const k in DONE){ if(F('c_'+k)&&!F('d_'+k)&&(k==='ger'?(S.bld.ger||1)>=2:(S.bld[k]||0)>0)) return {id:'done_'+k,card:{k:'d_'+k,img:CARD[k].img,t:CARD[k].t+': бэлэн!',x:DONE[k],b:'Үргэлжлүүлэх'}}; }
       if(CURL&&CARD[CURL]&&!F('c_'+CURL)) return {id:'card_'+CURL,card:Object.assign({k:'c_'+CURL},CARD[CURL])}; }
@@ -28667,6 +28669,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       if(s&&window.__ntSnz){ if(window.__ntSnz===s.id){ hideAll(); return; } window.__ntSnz=null; }
       if(!s){ document.body.classList.remove('nton'); }
       if(!s||s.id==='other'||s.id==='bt'){ window.__ntCk=null; hideAll(); return; }
+      if(s.id==='close'||s.id==='barx') s.quiet=true;
       window.__ntCk=s.ck&&s.el?{el:s.el,k:s.ck}:null;
       /* бичиг */
       const tx=s.t+(s.btn?'<br><button onclick="ntIntro()">'+s.btn+'</button>':'');
@@ -28684,9 +28687,9 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
         if(h&&h.id==='cv'){ const R=Math.max(22,9*SC*Z); r={l:p.x-R,t:p.y-R,w:R*2,h:R*2}; circ=true; } }
       /* харилцах цонх: зорилт доор бол дээр, дээр бол доор */
       const low=r?(r.t+r.h/2>innerHeight*0.5):true;
-      if(low){ D.style.bottom=''; D.style.top='calc(env(safe-area-inset-top,0px) + 190px)'; } else { D.style.top=''; D.style.bottom='calc(env(safe-area-inset-bottom,0px) + 104px)'; }
-      D.style.display='flex';
-      if(!r){ const db=D.querySelector('button:not(.sk)'); if(db){ const b=db.getBoundingClientRect(); if(b.width>4) r={l:b.left,t:b.top,w:b.width,h:b.height}; } }
+      D.style.top=''; D.style.bottom='calc(env(safe-area-inset-bottom,0px) + 96px)';
+      D.style.display=s.quiet?'none':'flex';
+      if(!r&&!s.quiet){ const db=D.querySelector('button:not(.sk)'); if(db){ const b=db.getBoundingClientRect(); if(b.width>4) r={l:b.left,t:b.top,w:b.width,h:b.height}; } }
       if(!r){ HND.style.display='none'; RG.style.display='none'; return; }
       const pd=circ?0:5; RG.className=circ?'c':''; RG.style.left=(r.l-pd)+'px'; RG.style.top=(r.t-pd)+'px'; RG.style.width=(r.w+pd*2)+'px'; RG.style.height=(r.h+pd*2)+'px'; RG.style.display='block';
       const up=r.t<150; const src=(typeof IC!=='undefined'&&IC)?IC[up?'gi_point_u':'gi_point_d']:'';
