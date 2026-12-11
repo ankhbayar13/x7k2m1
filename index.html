@@ -11226,7 +11226,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='5026c648be';
+var UPDB='b7ebba1b17';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28488,7 +28488,8 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       return {id:'d_x',t:'Цонхоо <b>✕</b> дарж хаа.',el:closeBtn(),ck:'d_end'}; }
     if(F('d_ex')){ setF('d_end'); return null; }
     if(c) return {id:'other'};
-    return {id:'d_t',t:'Даалгаврын самбар дээр дарж <b>өдрийн даалгавраа</b> харъя.',el:Q('#tasks')};
+    let qb=null; for(const e of document.querySelectorAll('[onclick="openM(\'quests\')"]')){ const b=e.getBoundingClientRect(); if(b.width<10||b.height<10||b.bottom<0||b.top>innerHeight) continue; if(!covered(e,b.left+b.width/2,b.top+b.height/2)){ qb=e; if(e.tagName==='BUTTON') break; } }
+    return {id:'d_t',t:'<b>Даалгавар</b> товчийг дарж өдрийн даалгавраа харъя.',el:qb};
   }
   function workLesson(){
     if(F('w_end')) return null;
@@ -28540,12 +28541,41 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   window.ntNext=function(k){ setF(k); try{ sfx('tap'); }catch(e){} };
   document.addEventListener('pointerdown',e=>{ try{ const c=window.__ntCk; if(c&&c.el&&(c.el===e.target||c.el.contains(e.target))) setF(c.k); }catch(x){} },true);
 
-  function current(){
+  let CURL='';
+  const SP=k=>{ try{ const s=k==='hashaa'?(SPRDATA.pn3||SPRDATA.pen_honi):SPRDATA[BUILD[k].spr]; return s?s[0]:''; }catch(e){ return ''; } };
+  const CARD={
+    intro:{img:()=>'hf/shigi.webp?v=2',t:'Тавтай морил, Хаан минь!',x:'Би бол <b>Шиги Хутуг</b>, таны зөвлөх. Нутгаа хэрхэн өсгөж, хүчирхэг хаан болохыг алхам алхмаар зааж өгье.',b:'Эхэлье'},
+    hashaa:{img:()=>SP('hashaa'),t:'Малын хашаа',x:'Нүүдэлчний баялаг бол мал. Хашаанд хонь өсгөвөл сүү, ноос, мах өгнө. Эхлээд хашаа барьж, хонь авъя.',b:'Эхэлье'},
+    tarialan:{img:()=>SP('tarialan'),t:'Тариалан',x:'Тариа тарьж хураана. Тариа нь гэрээ сайжруулах, цэргээ тэжээхэд хэрэгтэй.',b:'Эхэлье'},
+    ger:{img:()=>SP('ger'),t:'Гол гэр',x:'Гол гэр бол нутгийн зүрх. Түвшин нь ахих тусам шинэ барилга, шинэ газар нээгдэнэ.',b:'Эхэлье'},
+    market:{img:()=>SP('market'),t:'Зах',x:'Зах дээр илүү гарсан нөөцөө зарж зоос олно. Зоосоор барилга барьж, мал авна.',b:'Эхэлье'},
+    horgo:{img:()=>SP('horgo'),t:'Агуулах',x:'Агуулах нөөц хадгалах багтаамжийг нэмнэ. Багтаамж дүүрвэл нөөц нэмэгдэхээ болино.',b:'Эхэлье'},
+    hureo:{img:()=>SP('hureo'),t:'Цэргийн хүрээ',x:'Цэргийн хүрээнд баатар дуудаж, цэргээ удирдана. Клан, дайн энд нээгдэнэ.',b:'Эхэлье'},
+    hero:{img:()=>'hf/b_boorchu.webp',t:'Анхны баатар',x:'Баатрууд таны төлөө тулалдана. Анхны баатраа <b>үнэгүй</b> дуудъя!',b:'Эхэлье'},
+    war:{img:()=>'hf/br/bg_w.webp',t:'Анхны дайн',x:'Хөршийн дээрэмчид нутаг руу халдлаа. Баатраа дайнд оруулж ялъя!',b:'Эхэлье'},
+    L_hero:{img:()=>'hf/b_jelme.webp',t:'Баатраа хүчжүүлэх',x:'Баатрын түвшин, зэвсэг, сахиус, ур чадвар, од — бүгд хүчийг нь нэмнэ. Нэг нэгээр нь харъя.',b:'Эхэлье'},
+    L_sell:{img:()=>SP('market'),t:'Зах дээр зарах',x:'Зоос дутвал илүү гарсан нөөцөө зарна. Хэрхэн зардгийг харъя.',b:'Эхэлье'},
+    L_daily:{img:()=>'hf/rs/rs_e9.webp',t:'Өдрийн даалгавар',x:'Өдөр бүр шинэ даалгавар гарна. Биелүүлбэл шагнал авна. Хаана байдгийг харъя.',b:'Эхэлье'},
+    L_work:{img:()=>'hf/rs/rs_e1.webp',t:'Ажилчид',x:'Нутгийн хүн бүрт ажил өгч болно. Ажилтай хүн мод, мах, тариа авчирна.',b:'Эхэлье'},
+    L_troop:{img:()=>'hf/tr/tr_f3.webp',t:'Цэрэг',x:'Цэрэг их байх тусам дайнд хүчтэй. Цэргийн барилгууд Гол гэр 4-р түвшинд нээгдэнэ.',b:'Эхэлье'},
+    L_camp:{img:()=>'hf/stbg/1.webp',t:'Түүхэн аян',x:'Чингис хааны замаар аймгуудыг нэг нэгээр нь ялж нэгтгэнэ. Ялах бүрт шагнал авна.',b:'Эхэлье'},
+    L_world:{img:()=>'hf/rs/rs_mB.webp',t:'Дэлхий',x:'Та 5-р түвшинд хүрлээ! Дэлхийн газрын зураг дээр бусад тоглогчдын нутаг бий. Хүчээ нэмээд газар эзлээрэй.',b:'Эхэлье'},
+    L_clan:{img:()=>'hf/rs/rs_c9.webp',t:'Клан',x:'Бусад тоглогчидтой нэгдэж хамтдаа тулалдана. Нэгдэх эсвэл өөрөө байгуулж болно.',b:'Эхэлье'}
+  };
+  const DONE={tarialan:'Тариалан бэлэн боллоо! Тариа ургахаар хураагаарай.',market:'Зах бэлэн! Илүү нөөцөө энд зарж зоос олно.',horgo:'Агуулах бэлэн! Нөөцийн багтаамж нэмэгдлээ.',hureo:'Цэргийн хүрээ бэлэн! Одоо баатар дуудаж болно.',ger:'Гол гэр 2-р түвшинд хүрлээ! Шинэ барилгууд нээгдлээ.'};
+  const LKEYS=['L_hero','L_sell','L_daily','L_work','L_troop','L_camp','L_world','L_clan'];
+  const LEND={L_hero:'h_end',L_sell:'s_end',L_daily:'d_end',L_work:'w_end',L_troop:'t_end',L_camp:'c_end',L_world:'m_end',L_clan:'k_end'};
+  function current(){ CURL=''; const s=current0(); if(s&&s.id==='intro') return {id:'card_intro',card:Object.assign({k:'c_intro'},CARD.intro)}; if(!s||s.id==='other') return s;
+    if(!curM()&&!(vis('bar')&&!plc())){
+      for(const k in DONE){ if(F('c_'+k)&&!F('d_'+k)&&(k==='ger'?(S.bld.ger||1)>=2:(S.bld[k]||0)>0)) return {id:'done_'+k,card:{k:'d_'+k,img:CARD[k].img,t:CARD[k].t+': бэлэн!',x:DONE[k],b:'Үргэлжлүүлэх'}}; }
+      if(CURL&&CARD[CURL]&&!F('c_'+CURL)) return {id:'card_'+CURL,card:Object.assign({k:'c_'+CURL},CARD[CURL])}; }
+    return s; }
+  function current0(){
     if(!nt().i) return {id:'intro',t:'Тавтай морил, Хаан минь! Би бол <b>Шиги Хутуг</b>, таны зөвлөх. Нутгаа хэрхэн өсгөхийг алхам алхмаар зааж өгье.',btn:'Эхэлье ▶'};
     if(!S.met){ if(curM()) return {id:'other'}; let w=null; try{ const e=ents.find(e=>e.kind==='person'&&e.idx===0); if(e) w={x:e.x+entCx(e),y:e.y+entH(e)*0.45}; }catch(x){}
       return {id:'met',t:'Энэ бол нутгийн ахмад <b>Мөнлиг өвгөн</b>. Түүн дээр дар.',w:w}; }
     let ch=null; try{ ch=chCur(); }catch(e){}
-    if((S.chap||0)>=3){ if(ch&&chDone(ch)) return claimStep(); for(const f of LESS){ const s=f(); if(s) return s; } return null; }
+    if((S.chap||0)>=3){ if(ch&&chDone(ch)) return claimStep(); for(let i=0;i<LESS.length;i++){ const s=LESS[i](); if(s){ CURL=LKEYS[i]; return s; } } return null; }
     if(!ch) return null;
     if(chDone(ch)) return claimStep();
     for(const o of ch.t){ let ok=false; try{ ok=TASKS[o].ok(); }catch(e){} if(ok) continue;
@@ -28553,7 +28583,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       const s= o===0?null : o===1?buildStep('hashaa','Малын хашаа','life') : o===2?honiStep() : o===3?buildStep('tarialan','Тариалан','life','grp:tar') :
         o===9?gerStep(2) : o===4?buildStep('market','Зах','life') : o===5?buildStep('horgo','Агуулах','life') : o===6?buildStep('hureo','Цэргийн хүрээ','army') :
         o===7?heroStep() : o===8?warStep() : null;
-      if(s) return s;
+      if(s){ CURL={1:'hashaa',3:'tarialan',9:'ger',4:'market',5:'horgo',6:'hureo',7:'hero',8:'war'}[o]||''; if(s.id&&/^col/.test(s.id)) CURL=''; return s; }
     }
     return null;
   }
@@ -28569,19 +28599,35 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     '#ntd .fc{flex:none;width:54px;height:54px;border-radius:50%;border:2px solid #8a6a45;background:#3a2a1c url(hf/shigi.webp?v=2) 50% 6%/170% auto no-repeat;box-shadow:0 2px 5px #0006}'+
     '#ntd .bd{flex:1;min-width:0}#ntd .nm{font:800 12px sans-serif;color:#7a4a10;margin-bottom:2px}#ntd .tx{font:700 14.5px/1.35 sans-serif;color:#2a1c10}#ntd .tx b{color:#8a2a10}'+
     '#ntd button{margin-top:7px;float:right;background:linear-gradient(#6b5545,#3f2f24);color:#fff;font:800 14px sans-serif;border:2px solid #2a1c12;border-radius:18px;padding:6px 18px;box-shadow:inset 0 1px 0 #fff4,0 3px 6px #0007;cursor:pointer}'+
+    '#ntd{padding:6px 8px!important;align-items:center!important;top:auto}#ntd .fc{width:40px!important;height:40px!important}#ntd .nm{display:none}#ntd .tx{font:700 13.5px/1.3 sans-serif!important}'+
+    '#ntd .sk{flex:none;float:none;margin:0;align-self:center;background:linear-gradient(#6b5545,#3f2f24);color:#fff;font:800 12px sans-serif;border:2px solid #2a1c12;border-radius:8px;padding:5px 9px}'+
+    'body.nton #tasks .tk[style*="ffd770"]{display:none!important}'+
+    '#ntc{position:fixed;inset:0;z-index:2147482500;background:#000b;display:none;align-items:center;justify-content:center}'+
+    '#ntc .qpn{width:min(92vw,400px);background:linear-gradient(#f3ead8,#e2d2b0);border:3px solid #8a6a3a;border-radius:10px;box-shadow:0 10px 30px #000c;padding:12px;box-sizing:border-box;animation:ntCi .25s ease-out}'+
+    '@keyframes ntCi{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}'+
+    '#ntc .qim{height:170px;background:#fbf6ea;border:2px solid #c9b48a;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden}#ntc .qim img{max-width:92%;max-height:160px;object-fit:contain}'+
+    '#ntc .qh{margin:10px 0 8px;text-align:center;font:900 22px Georgia,serif;color:#2a1c10}'+
+    '#ntc .qrw{display:flex;gap:10px;align-items:stretch}#ntc .qpt{flex:none;width:96px;border-radius:6px;background:#3a2a1c url(hf/shigi.webp?v=2) 50% 8%/150% auto no-repeat;border:2px solid #8a6a45}'+
+    '#ntc .qtb{flex:1;background:#fff9;border:2px solid #c9b48a;border-radius:6px;padding:8px 10px;font:600 14px/1.4 sans-serif;color:#2a1c10;min-height:96px}#ntc .qtb i{display:inline-block;font:800 11px sans-serif;font-style:normal;background:#6b4a2b;color:#fff;border-radius:4px;padding:1px 6px;margin-bottom:4px}#ntc .qtb b{color:#8a2a10}'+
+    '#ntc .qgo{display:block;margin:12px auto 0;min-width:170px;background:linear-gradient(#3f7fb0,#24507e);color:#fff;font:800 17px sans-serif;border:2px solid #132c4a;border-radius:8px;padding:10px 20px;box-shadow:inset 0 1px 0 #fff4,0 3px 6px #0007;cursor:pointer}'+
     '#nth{position:fixed;z-index:2147482460;width:44px;height:72px;background:center/contain no-repeat;pointer-events:none;display:none;filter:drop-shadow(0 3px 4px #000b)}'+
     '#nth.dn{animation:ntBd .7s ease-in-out infinite alternate}#nth.up{animation:ntBu .7s ease-in-out infinite alternate}'+
     '@keyframes ntBd{from{translate:0 -8px}to{translate:0 2px}}@keyframes ntBu{from{translate:0 8px}to{translate:0 -2px}}'+
     '#ntr{position:fixed;z-index:2147482450;pointer-events:none;display:none;border-radius:14px;border:3px solid #ffd24a;box-shadow:0 0 0 200vmax rgba(0,0,0,.32),0 0 16px 4px #ffd24acc;animation:ntRg 1s ease-in-out infinite alternate}'+
     '#ntr.c{border-radius:50%}@keyframes ntRg{from{border-color:#ffd24a}to{border-color:#fff6c0}}';
   document.head.appendChild(st);
-  const D=document.createElement('div'); D.id='ntd'; D.innerHTML='<div class="fc"></div><div class="bd"><div class="nm">Зөвлөх Шиги Хутуг</div><div class="tx"></div></div>';
+  const D=document.createElement('div'); D.id='ntd'; D.innerHTML='<div class="fc"></div><div class="bd"><div class="nm">Зөвлөх Шиги Хутуг</div><div class="tx"></div></div><button class="sk" onclick="ntSkip()">Дараа</button>';
+  const C=document.createElement('div'); C.id='ntc'; let CK='';
+  function showCard(c){ if(CK!==c.k){ CK=c.k; C.innerHTML='<div class="qpn"><div class="qim"><img src="'+(c.img()||'hf/shigi.webp?v=2')+'"></div><div class="qh">'+c.t+'</div><div class="qrw"><div class="qpt"></div><div class="qtb"><i>Зөвлөх Шиги Хутуг</i><br>'+c.x+'</div></div><button class="qgo" onclick="ntCard(\''+c.k+'\')">'+c.b+'</button></div>'; } C.style.display='flex'; }
+  function hideCard(){ C.style.display='none'; CK=''; }
+  window.ntCard=function(k){ if(k==='c_intro'){ ntIntro(); } setF(k); hideCard(); try{ sfx('tap'); }catch(e){} };
+  window.ntSkip=function(){ try{ if(LEND[CURL]){ setF(LEND[CURL]); } else window.__ntSnz=lastId; }catch(e){} hideAll(); try{ sfx('tap'); }catch(e){} };
   const HND=document.createElement('div'); HND.id='nth'; const RG=document.createElement('div'); RG.id='ntr';
-  document.body.appendChild(RG); document.body.appendChild(HND); document.body.appendChild(D);
+  document.body.appendChild(RG); document.body.appendChild(HND); document.body.appendChild(D); document.body.appendChild(C);
   window.ntIntro=function(){ nt().i=1; try{ if(!S.tutRew){ S.tutRew=1; S.res.alt=(S.res.alt||0)+20; refresh(); say('+20 Алт · Амжилт хүсье, Хаан минь!'); } }catch(e){} try{ save(); }catch(e){} try{ sfx('tap'); }catch(e){} };
   window.ntEnd=function(){ nt().done=1; try{ save(); }catch(e){} };
 
-  function hideAll(){ D.style.display='none'; HND.style.display='none'; RG.style.display='none'; }
+  function hideAll(){ D.style.display='none'; HND.style.display='none'; RG.style.display='none'; if(typeof C!=='undefined') C.style.display='none'; }
   function blocked(){ return vis('splash')||vis('nmaskov')||vis('tutov')||['lvup','lvov','rwov','cpend','boxov','hpk','jamov','gate','askov','stscn','stov','rts','wres'].some(vis); }
   let lastId='', panned='', lastTx='';
   function covered(el,x,y){ D.style.pointerEvents='none'; const h=document.elementFromPoint(x,y); D.style.pointerEvents=''; if(!h) return true; return !(h===el||el.contains(h)); }
@@ -28610,6 +28656,12 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       if(s&&s.id!=='w_ex'&&s.id!=='w_x'&&vis('bar')&&!plc()&&Q('#bar button[onclick="deselect()"]')) s={id:'barx',t:'Энэ самбарыг <b>✕</b> дарж хаагаад үргэлжлүүлье.',el:Q('#bar button[onclick="deselect()"]')};
       if(s&&s.id==='other'&&vis('modal')){ let ce=null; for(const e of document.querySelectorAll('[onclick="closeM()"]')){ const b=e.getBoundingClientRect(); if(b.width<8||b.height<8) continue; const x=b.left+b.width/2, y=b.top+b.height/2; if(x<0||y<0||x>innerWidth||y>innerHeight) continue; if(!covered(e,x,y)){ ce=e; break; } }
         s={id:'close',t:'Энэ цонхыг хаагаад үргэлжлүүлье. <b>✕</b> товчийг дар.',el:ce||Q('#modal .x')}; }
+      { const inBT=(typeof BT!=='undefined'&&BT)&&!(s&&/^(bt_go|war)/.test(s.id));
+        if(vis('chs')&&!F('c_end')) setF('c_end');
+        if(inBT||vis('chs')||vis('hs')&&!(s&&/^(h_|hero)/.test(s.id))){ window.__ntCk=null; hideAll(); return; } }
+      if(s&&s.card){ window.__ntCk=null; D.style.display='none'; HND.style.display='none'; RG.style.display='none'; showCard(s.card); return; }
+      C.style.display='none'; CK='';
+      if(s&&window.__ntSnz){ if(window.__ntSnz===s.id){ hideAll(); return; } window.__ntSnz=null; }
       if(!s){ document.body.classList.remove('nton'); }
       if(!s||s.id==='other'||s.id==='bt'){ window.__ntCk=null; hideAll(); return; }
       window.__ntCk=s.ck&&s.el?{el:s.el,k:s.ck}:null;
@@ -28631,7 +28683,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       const low=r?(r.t+r.h/2>innerHeight*0.5):true;
       if(low){ D.style.bottom=''; D.style.top='calc(env(safe-area-inset-top,0px) + 118px)'; } else { D.style.top=''; D.style.bottom='calc(env(safe-area-inset-bottom,0px) + 128px)'; }
       D.style.display='flex';
-      if(!r){ const db=D.querySelector('button'); if(db){ const b=db.getBoundingClientRect(); if(b.width>4) r={l:b.left,t:b.top,w:b.width,h:b.height}; } }
+      if(!r){ const db=D.querySelector('button:not(.sk)'); if(db){ const b=db.getBoundingClientRect(); if(b.width>4) r={l:b.left,t:b.top,w:b.width,h:b.height}; } }
       if(!r){ HND.style.display='none'; RG.style.display='none'; return; }
       const pd=circ?0:5; RG.className=circ?'c':''; RG.style.left=(r.l-pd)+'px'; RG.style.top=(r.t-pd)+'px'; RG.style.width=(r.w+pd*2)+'px'; RG.style.height=(r.h+pd*2)+'px'; RG.style.display='block';
       const up=r.t<150; const src=(typeof IC!=='undefined'&&IC)?IC[up?'gi_point_u':'gi_point_d']:'';
