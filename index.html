@@ -26731,7 +26731,12 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     const o=[]; let more=true; for(let i=0;more;i++){ more=false; ord.forEach(e=>{ const b=B[e]; if(b&&b[i]){ o.push(b[i]); more=true; } }); }
     const L=locs(); if(L.length){ const r=[]; let j=0; o.forEach((x,i)=>{ if(i%3===0&&j<L.length) r.push(L[j++]); r.push(x); }); while(j<L.length) r.push(L[j++]); return r; } return o; }
   function jtx(x){ if(x.loc) return x.h; if(x.e==='join') return '🛡 <b>'+esc(x.x)+'</b> аймаг шинэ гишүүнтэй боллоо: <b>'+esc(x.n)+'</b>. Тавтай морил!'; const r=evTxt(x); return r?r.t:''; }
-  function lines(){ const a=pool(); if(!a.length) return ''; const n=Math.min(3,a.length), r=[]; for(let i=0;i<n;i++) r.push(a[(idx+i)%a.length]); return r.map(x=>'<div>'+jtx(x)+'</div>').join(''); }
+  /* 3 мөр: 1 улаан = өөрийн мэдэгдэл, 2 цэнхэр = бусдын амжилт, 3 ногоон = шинэ тоглогч / нэгдсэн */
+  function lines(){ const a=pool(); const R=a.filter(x=>x.loc), Bl=a.filter(x=>!x.loc&&x.e!=='join'&&x.e!=='new'), G=a.filter(x=>!x.loc&&(x.e==='join'||x.e==='new'));
+    if(!R.length&&!Bl.length&&!G.length) return ''; const used={};
+    const pick=(L,alt)=>{ for(const S of [L].concat(alt)){ if(!S.length) continue; for(let k=0;k<S.length;k++){ const x=S[(idx+k)%S.length]; if(!used[x.n+'|'+x.e+'|'+(x.h||x.x)]){ used[x.n+'|'+x.e+'|'+(x.h||x.x)]=1; return x; } } } return null; };
+    const r=[pick(R,[Bl,G]),pick(Bl,[G,R]),pick(G,[Bl,R])];
+    return r.map(x=>'<div>'+(x?jtx(x):'')+'</div>').join(''); }
   function place(){ if(!el) return; const m=document.getElementById('menu'); el.style.bottom=(m?m.offsetHeight:0)+'px'; }
   function render(){ try{ ensure(); const h=lines(); if(h!==sig){ sig=h; el.querySelector('.jl').innerHTML=h; } place(); }catch(e){} }
   function vis(){ try{ if(!el) return; const btl=!!document.getElementById('btl'), modal=(document.getElementById('modal')||{}).style, bar=document.getElementById('bar');
