@@ -26451,9 +26451,9 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
         BEN[key]={idle:2,walk:2,run:2,atk:4,hit:1,die:2,win:1,blk:1,ih:ch,H:ch,W:cw,fh:ch}; y+=ch; });
       OK[g]=1; };
     im.onerror=()=>{ LD[g]=0; }; im.src='hf/en/'+g+'.webp?v=1'; }
-  window.enGrpLoad=load;
+  window.enGrpLoad=load; window.enGrpOf=grpOf;
   const _d=btDraw;
-  btDraw=function(){ try{ const e=BT&&BT.e; if(e&&!e.hbf&&typeof e.back==='string'&&e.back.indexOf('cmap:')===0){ const g=grpOf(+e.back.slice(5));
+  btDraw=function(){ try{ const e=BT&&BT.e; if(e&&!e.hbf&&(e.dci!=null||(typeof e.back==='string'&&e.back.indexOf('cmap:')===0))){ const g=grpOf(e.dci!=null?e.dci:+e.back.slice(5));
         if(g){ load(g); if(OK[g]&&!BT.xg){ BT.xg=1; const en=BT.units.filter(u=>u.side&&!u.sup), na=en.filter(u=>u.type!=='archer');
             en.forEach(u=>{ const ar=u.type==='archer'; u.ev='x'+g+(ar?'a':'f'); u.name=ar?'Харваач':'Явган цэрэг'; });
             /* 3+ дайсантай бол арын нэг нь дэмжигч (бөө / шашны хүн) */
@@ -29381,7 +29381,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
 (function(){
   const MIX=[['cav','archer','cav'],['foot','cav','archer'],['heavy','archer','cav'],['heavy','heavy','foot','archer'],['heavy','cav','archer','cav']];
   const MD={0:'Тал нутгийн морьт, харваач',1:'Ойн овгийн холимог цэрэг',2:'Хүчирхэг ханлигийн цэрэг',3:'Хүнд явган, хэрмийн хамгаалалт',4:'Хүнд морьт, хуягт цэрэг'};
-  function pool(){ try{ return CAMP.map((t,i)=>({i:i,n:t.n,fc:(t.fc==null?i%5:t.fc),ic:t.ic})); }catch(e){ return [{i:0,n:'Татар',fc:0}]; } }
+  function pool(){ try{ return CAMP.map((t,i)=>({i:i,n:t.n,fc:(t.fc==null?i%5:t.fc),ic:t.ic})).filter(x=>typeof enGrpOf!=='function'||enGrpOf(x.i)); }catch(e){ return [{i:0,n:'Татар',fc:0}]; } }
   function st(){ S.dnw=S.dnw||{c:-1,d:[]}; return S.dnw; }
   function pick(){ const w=st(), P=pool(); let left=P.filter(x=>w.d.indexOf(x.i)<0); if(!left.length){ w.d=[]; left=P; } const x=left[Math.floor(Math.random()*left.length)]; w.c=x.i; try{ save(); }catch(e){} return x; }
   window.dnToday=function(){ const w=st(), P=pool(); let x=P.find(y=>y.i===w.c); if(!x) x=pick(); return Object.assign({},x,{mix:MIX[x.fc%MIX.length],d:MD[x.fc%5]||''}); };
@@ -29390,7 +29390,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   window.dnDaily=function(){ try{
     if(!Object.keys(S.heroes||{}).length){ say('Эхлээд баатар дууд'); return; }
     if(dnLeft()<=0){ say('⚔ Өнөөдрийн '+DNMAX+' дайралт дууссан. Шөнө 00:00-д шинэчлэгдэнэ'); return; }
-    const c=dnToday(), r=rew(), E={n:c.n,p:Math.round(myPow()*1.05),g:r.g,m:r.m,bi:r.bi,mix:c.mix,fc:c.fc,land:1,
+    const c=dnToday(), r=rew(), E={n:c.n,p:Math.round(myPow()*1.05),g:r.g,m:r.m,bi:r.bi,mix:c.mix,fc:c.fc,dci:c.i,land:1,
       cb:()=>{ try{ S.dq.dn=(S.dq.dn||0)+1; if((S.won||0)<ENEMIES.length) S.won=(S.won||0)+1; const w=st(); if(w.d.indexOf(c.i)<0) w.d.push(c.i); pick(); save(); }catch(e){} },
       back:'dain'};
     closeM(); startBattle(0,E); }catch(e){} };
