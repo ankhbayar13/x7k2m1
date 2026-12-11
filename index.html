@@ -28938,7 +28938,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     o.dataset.tab=TAB;
     o.innerHTML='<div class="th"><div class="bk" onclick="talClose()">←</div><div class="tt">Авьяас</div></div>'+
       '<div class="ban"><img src="'+IC('c6')+'"><div>'+banner()+'</div></div>'+
-      '<div class="bd"><div class="tb">'+TABS.map(T=>'<div class="'+(T.b===TAB?'on':'')+'" onclick="talTab(\''+T.b+'\')"><img src="'+IC(T.ic)+'">'+T.n+' '+pts(T.b)+'</div>').join('')+'</div><div class="gr">'+rows+'</div></div>'+
+      '<div class="bd"><div class="tb">'+TABS.map(T=>'<div class="'+(T.b===TAB?'on':'')+'" onclick="talTab(\''+T.b+'\')"><img src="'+IC(T.ic)+'">'+T.n+' '+(T.b==='w'?((NODES.w||[]).filter(n=>lvOf(n)).length+'/15'):pts(T.b))+'</div>').join('')+'</div><div class="gr">'+rows+'</div></div>'+
       '<div class="ft"><div class="zm"><button onclick="talZoom(-1)">−</button><button onclick="talZoom(1)">+</button></div><div class="pt">Авьяасын оноо: '+(pts('m')+pts('e')+pts('c'))+'</div>'+qHTML()+'</div>';
     const g=o.querySelector('.gr'); if(g&&sc) g.scrollTop=sc;
   };
