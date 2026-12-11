@@ -9926,7 +9926,7 @@ function wevBout(){ const s=wsSt(); if(!s.run) return; window.WEVB=1; try{ wrest
   const _roll=roll, _sum=summon;
   roll=function(){
     const pick=a=>a[Math.floor(Math.random()*a.length)];
-    if(FR>=2) return pick(HEROES.filter(h=>h.s===2));
+    if(FR>=2) return HEROES.find(h=>h.id==='arav')||pick(HEROES.filter(h=>h.s===2));
     if(FR===1){ const id=pick(FOUR); return HEROES.find(h=>h.id===id); }
     return _roll();
   };
