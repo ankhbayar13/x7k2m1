@@ -11226,7 +11226,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='3cec43ec81';
+var UPDB='6bb3abe9a0';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28598,6 +28598,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
         document.body.classList.remove('nton'); hideAll(); return; }
       document.body.classList.add('nton');
       { const bq=document.getElementById('bqpop'); if(bq) bq.remove(); }
+      if(vis('splash')||vis('nmaskov')||vis('tutov')||vis('lvov')){ hideAll(); return; }
       const ask=document.getElementById('askov'), chAsk=ask&&/бүлэг/i.test(ask.textContent)&&document.getElementById('asky');
       let sp=chAsk?{id:'chask',t:'Бүлэг дууслаа! <b>«Авах»</b> товчийг дарж шагналаа ав.',el:chAsk}:null;
       if(!sp&&vis('boxov')){ const ok=Q('#boxov button[onclick="srClose()"]')||Q('#boxov button[onclick="srSum()"]'), sk=Q('#boxov #rlk0');
