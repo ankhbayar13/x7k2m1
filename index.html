@@ -11226,7 +11226,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='0b79015fb2';
+var UPDB='d87cf373ef';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28565,7 +28565,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   const DONE={tarialan:'Тариалан бэлэн боллоо! Тариа ургахаар хураагаарай.',market:'Зах бэлэн! Илүү нөөцөө энд зарж зоос олно.',horgo:'Агуулах бэлэн! Нөөцийн багтаамж нэмэгдлээ.',hureo:'Цэргийн хуаран бэлэн! Одоо баатар дуудаж болно.',ger:'Гол гэр 2-р түвшинд хүрлээ! Шинэ барилгууд нээгдлээ.'};
   const LKEYS=['L_hero','L_sell','L_daily','L_work','L_troop','L_camp','L_world','L_clan'];
   const LEND={L_hero:'h_end',L_sell:'s_end',L_daily:'d_end',L_work:'w_end',L_troop:'t_end',L_camp:'c_end',L_world:'m_end',L_clan:'k_end'};
-  function current(){ CURL=''; const s=current0(); if(s&&s.id==='intro') return {id:'card_intro',card:Object.assign({k:'c_intro'},CARD.intro)}; if(!s||s.id==='other') return s;
+  function current(){ CURL=''; const s=current0(); if(true) return s; if(!s||s.id==='other') return s;
     if(!curM()&&!(vis('bar')&&!plc())){
       for(const k in DONE){ if(F('c_'+k)&&!F('d_'+k)&&(k==='ger'?(S.bld.ger||1)>=2:(S.bld[k]||0)>0)) return {id:'done_'+k,card:{k:'d_'+k,img:CARD[k].img,t:CARD[k].t+': бэлэн!',x:DONE[k],b:'Үргэлжлүүлэх'}}; }
       if(CURL&&CARD[CURL]&&!F('c_'+CURL)) return {id:'card_'+CURL,card:Object.assign({k:'c_'+CURL},CARD[CURL])}; }
@@ -28599,8 +28599,11 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     '#ntd .fc{flex:none;width:54px;height:54px;border-radius:50%;border:2px solid #8a6a45;background:#3a2a1c url(hf/shigi.webp?v=2) 50% 6%/170% auto no-repeat;box-shadow:0 2px 5px #0006}'+
     '#ntd .bd{flex:1;min-width:0}#ntd .nm{font:800 12px sans-serif;color:#7a4a10;margin-bottom:2px}#ntd .tx{font:700 14.5px/1.35 sans-serif;color:#2a1c10}#ntd .tx b{color:#8a2a10}'+
     '#ntd button{margin-top:7px;float:right;background:linear-gradient(#6b5545,#3f2f24);color:#fff;font:800 14px sans-serif;border:2px solid #2a1c12;border-radius:18px;padding:6px 18px;box-shadow:inset 0 1px 0 #fff4,0 3px 6px #0007;cursor:pointer}'+
-    '#ntd{padding:6px 8px!important;align-items:center!important;top:auto}#ntd .fc{width:40px!important;height:40px!important}#ntd .nm{display:none}#ntd .tx{font:700 13.5px/1.3 sans-serif!important}'+
-    '#ntd .sk{flex:none;float:none;margin:0;align-self:center;background:linear-gradient(#6b5545,#3f2f24);color:#fff;font:800 12px sans-serif;border:2px solid #2a1c12;border-radius:8px;padding:5px 9px}'+
+    '#ntd{width:min(600px,calc(100% - 12px))!important;min-height:118px;padding:26px 12px 40px 40%!important;overflow:visible!important;align-items:flex-start!important}'+
+    '#ntd .fc{position:absolute!important;left:-4px;bottom:0;width:39%!important;height:205px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:url(hf/shigi.webp?v=2) 72% 0/122% auto no-repeat!important;filter:drop-shadow(0 0 2px #6aa8ff) drop-shadow(0 0 8px #3b6fd8aa);-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent);pointer-events:none}'+
+    '#ntd .nm{display:block!important;position:absolute;left:70%;transform:translateX(-50%);top:-20px;background:linear-gradient(#5a4232,#3e2c20);color:#f3e7d3!important;font:700 14px sans-serif!important;padding:6px 14px;border:2px solid #8a6a45;border-radius:10px 10px 4px 4px;box-shadow:0 2px 6px #0008;white-space:nowrap}'+
+    '#ntd .tx{font:700 15px/1.35 sans-serif!important}'+
+    '#ntd .sk{position:absolute;right:10px;bottom:8px;float:none;margin:0;background:linear-gradient(#6b5545,#3f2f24);color:#fff;font:800 12px sans-serif;border:2px solid #2a1c12;border-radius:8px;padding:5px 12px}'+
     'body.nton #tasks .tk[style*="ffd770"]{display:none!important}'+
     '#ntc{position:fixed;inset:0;z-index:2147482500;background:#000b;display:none;align-items:center;justify-content:center}'+
     '#ntc .qpn{width:min(92vw,400px);background:linear-gradient(#f3ead8,#e2d2b0);border:3px solid #8a6a3a;border-radius:10px;box-shadow:0 10px 30px #000c;padding:12px;box-sizing:border-box;animation:ntCi .25s ease-out}'+
@@ -28681,7 +28684,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
         if(h&&h.id==='cv'){ const R=Math.max(22,9*SC*Z); r={l:p.x-R,t:p.y-R,w:R*2,h:R*2}; circ=true; } }
       /* харилцах цонх: зорилт доор бол дээр, дээр бол доор */
       const low=r?(r.t+r.h/2>innerHeight*0.5):true;
-      if(low){ D.style.bottom=''; D.style.top='calc(env(safe-area-inset-top,0px) + 118px)'; } else { D.style.top=''; D.style.bottom='calc(env(safe-area-inset-bottom,0px) + 128px)'; }
+      if(low){ D.style.bottom=''; D.style.top='calc(env(safe-area-inset-top,0px) + 190px)'; } else { D.style.top=''; D.style.bottom='calc(env(safe-area-inset-bottom,0px) + 104px)'; }
       D.style.display='flex';
       if(!r){ const db=D.querySelector('button:not(.sk)'); if(db){ const b=db.getBoundingClientRect(); if(b.width>4) r={l:b.left,t:b.top,w:b.width,h:b.height}; } }
       if(!r){ HND.style.display='none'; RG.style.display='none'; return; }
