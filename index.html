@@ -975,9 +975,9 @@ function tick(secs){
     S.pend[x] = Math.min(150, S.pend[x] + r[x]*secs/60);
   }
   if(S.farm.stage===1){ const sk=gSeasonK(); if(sk!=='winter'){ S.farm.t += secs*(sk==='spring'?1.2:1)*(1+rsb('eco_farm')); if(S.farm.t>=GROW){ S.farm.stage=2; } } }
-  if(S.upg) for(const k in S.upg) S.upg[k].p+=secs;
+  if(S.upg) for(const k in S.upg) S.upg[k].p+=secs*(1+rsb('bld_spd'));
   if(S.rs&&S.rs.cur) S.rs.cur.left-=secs;
-  for(const k in S.sites) S.sites[k].p+=secs*0.5;
+  for(const k in S.sites) S.sites[k].p+=secs*0.5*(1+rsb('bld_spd'));
   prodTick(secs); ordTick(secs); seasonTick();
 }
 function offline(){
@@ -1605,7 +1605,7 @@ function workStep(e,dt){
   if(t.type==='build'){
     const s=S.sites[t.k]||(S.upg&&S.upg[t.k]);
     if(!s){ e.task=null; e.wait=1.5; return; }
-    s.p+=dt; t.prog=Math.min(1,s.p/s.need);
+    s.p+=dt*(1+rsb('bld_spd')); t.prog=Math.min(1,s.p/s.need);
     if(s.p>=s.need){ if(S.sites[t.k]) completeSite(t.k); else upDone(t.k); e.task=null; e.wait=1.5; }
   } else if(t.type==='wood'){
     if(!L.trees.includes(t.tr)){ endTask(e); return; }
@@ -11226,7 +11226,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='a3022970e8';
+var UPDB='53864aa72f';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28723,7 +28723,8 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
        ['m1','Харваач онох','tr_archer',0.005,v=>'Харваачийн хүч +'+pc(v)],
        ['w7','Бүслэлтийн хүч','mil_atk',0.004,v=>'Баатрын цохилт +'+pc(v)],
        ['w9','Эмчилгээ','mil_hp',0.003,v=>'Баатрын бие +'+pc(v)],
-       ['w8','Олзны даац','mil_hunt',0.02,v=>'Анчдын олз +'+pc(v)]],
+       ['w8','Олзны даац','mil_hunt',0.02,v=>'Анчдын олз +'+pc(v)],
+       ['cat','Катапульт','cat_lv',1,v=>'Дэлхийн дайнд катапульт (нийт түвшин/4 → 1–5)']],
     e:[['e1','Үйлдвэрлэл','eco_prod',0.005,v=>'Үйлдвэрлэл +'+pc(v)],
        ['e2','Зарах үнэ','eco_sell',0.005,v=>'Зарах үнэ +'+pc(v)],
        ['e3','Агуулахын багтаамж','eco_cap',15,v=>'Нөөцийн багтаамж +'+Math.round(v)],
@@ -28743,7 +28744,8 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
        ['c7','Бэлэг','cul_pass',0.005,v=>'Шагналын оноо +'+pc(v)],
        ['c8','Наадам','cul_xp',0.004,v=>'Туршлага +'+pc(v)],
        ['c9','Клан','mil_troop',0.003,v=>'Цэргийн хүч +'+pc(v)],
-       ['c10','Алтан сан','cul_pass',0.004,v=>'Шагналын оноо +'+pc(v)]]
+       ['c10','Алтан сан','cul_pass',0.004,v=>'Шагналын оноо +'+pc(v)],
+       ['e10','Барилгын хурд','bld_spd',0.01,v=>'Барилга '+pc(v)+' хурдан баригдана']]
   };
   /* хуучин судалгааны дүрс */
   const LIC=t=>{ if(t.b==='m'){ const k=t.id.slice(1); if(/^[1-9AB]$/.test(k)) return 'm'+k; if(t.id==='x3'||t.id==='x4') return t.id; return 'w1'; }
@@ -28753,9 +28755,9 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   const LB=t=>t.b==='m'?'m':t.b==='e'?'e':'c';
 
   /* ---------- модыг байгуулах ---------- */
-  const BRS={m:[{n:'Явган цэрэг',c:'#5ab0ff',t:[0,1,2]},{n:'Морин цэрэг',c:'#ffc845',t:[3,4,5]},{n:'Харваач',c:'#5ad070',t:[6,7,8]},{n:'Бүслэлт',c:'#ff7a5a',t:[9,10,11]}],
+  const BRS={m:[{n:'Явган цэрэг',c:'#5ab0ff',t:[0,1,2]},{n:'Морин цэрэг',c:'#ffc845',t:[3,4,5]},{n:'Харваач',c:'#5ad070',t:[6,7,8]},{n:'Бүслэлт',c:'#ff7a5a',t:[12,9,10,11]}],
              e:[{n:'Үйлдвэрлэл',c:'#5ab0ff',t:[0,5,6,9]},{n:'Худалдаа',c:'#ffc845',t:[1,7,8]},{n:'Нөөц',c:'#5ad070',t:[2,3,4]}],
-             c:[{n:'Ухаан',c:'#5ab0ff',t:[0,1,5,4]},{n:'Шагнал',c:'#ffc845',t:[2,6,9]},{n:'Нийгэм',c:'#5ad070',t:[3,7,8]}]};
+             c:[{n:'Ухаан',c:'#5ab0ff',t:[0,1,5,4]},{n:'Шагнал',c:'#ffc845',t:[2,6,9]},{n:'Нийгэм',c:'#5ad070',t:[10,3,7,8]}]};
   let NODES=null;
   function build(){
     if(NODES) return NODES; NODES={};
@@ -28765,7 +28767,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       const cols=BRN.map((c,i)=>({x:Math.round(650*(i+0.5)/NC),n:c.n,c:c.c})); NODES['_c'+T.b]=cols;
       const add=(n,x,yy,par,cc)=>{ n.x=x; n.y=yy; n.par=par; n.cc=cc; n.depth=Math.round((yy-220)/RH); list.push(n); };
       for(let tier=0;tier<4;tier++){
-        const mk=i=>{ const yv=TY[T.b][i], v=yv[3]*(1+tier*0.6); return {id:'t'+T.b+i+'_'+tier,b:T.b,ic:yv[0],n:yv[1]+' '+ROMAN[tier],key:yv[2],per:v,dfn:yv[4],tier:tier}; };
+        const mk=i=>{ const yv=TY[T.b][i], v=yv[2]==='cat_lv'?1:yv[3]*(1+tier*0.6); return {id:'t'+T.b+i+'_'+tier,b:T.b,ic:yv[0],n:yv[1]+' '+ROMAN[tier],key:yv[2],per:v,dfn:yv[4],tier:tier}; };
         let mx=0;
         BRN.forEach((c,ci)=>{ c.t.forEach((ti,ri)=>{ const n=mk(ti); add(n,cols[ci].x,y+ri*RH,ri===0?(tier===0?null:(hub||lastC[ci]||null)):lastC[ci],c.c); n.ci=ci; lastC[ci]=n; }); mx=Math.max(mx,c.t.length); });
         y+=mx*RH;
@@ -28825,38 +28827,43 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   try{ const _rsb=rsb; rsb=function(k){ let v=_rsb(k); try{ v+=tsum(k); }catch(e){} return v; }; }catch(e){}
 
   /* ---------- судлах ---------- */
+  const Q2D=2*86400*1000, Q2A=200;
+  const slots=()=>{ const T=st(); return (T.q2u&&Date.now()<T.q2u)||T.q2?['q','q2']:['q']; };
+  const freeSlot=()=>{ const T=st(); return slots().find(k=>!T[k])||null; };
+  const anyQ=id=>{ const T=st(); return ['q','q2'].some(k=>T[k]&&(!id||T[k].id===id)); };
+  window.talQ2=function(){ const T=st(); if((S.res.alt||0)<Q2A){ say('Алт хүрэхгүй ('+Q2A+')'); try{ sfx('err'); }catch(e){} return; } S.res.alt-=Q2A; T.q2u=Math.max(Date.now(),T.q2u||0)+Q2D; try{ sfx('lvl'); save(); refresh(); }catch(e){} say('2 дахь судалгааны дараалал нээгдлээ (2 хоног)'); talDraw(); };
   const busyOld=()=>{ try{ return !!(S.rs&&S.rs.cur); }catch(e){ return false; } };
   window.talStart=function(id){
-    if(id==='ak'){ const T=st(), l=akLv(); if(l>=AKMAX){ say('Дээд түвшин'); return; } if(T.q||busyOld()){ say('Нэг удаад нэг судалгаа'); return; }
+    if(id==='ak'){ const T=st(), l=akLv(); if(l>=AKMAX){ say('Дээд түвшин'); return; } const sl=freeSlot(); if(!sl||busyOld()){ say('Чөлөөтэй дараалал алга'); return; }
       if((S.bld.ger||1)<akGer(l)){ say('🔒 Гол гэр '+akGer(l)+'-р түвшин хэрэгтэй'); return; } const c=akCost(l); if(!canPay(c)){ say('Нөөц хүрэхгүй байна'); try{ sfx('err'); }catch(e){} return; }
-      for(const k in c) S.res[k]-=c[k]; const s=akSecs(l); T.q={id:'ak',end:Date.now()+s*1000,tot:s}; try{ sfx('build'); save(); refresh(); }catch(e){} talDraw(); return; }
+      for(const k in c) S.res[k]-=c[k]; const s=akSecs(l); T[sl]={id:'ak',end:Date.now()+s*1000,tot:s}; try{ sfx('build'); save(); refresh(); }catch(e){} talDraw(); return; }
     const n=byId(id); if(!n) return; const T=st(), lv=lvOf(n);
     if(lv>=MAXL){ say('Дээд түвшин'); return; }
-    if(T.q||busyOld()){ say('Нэг удаад нэг судалгаа'); try{ sfx('err'); }catch(e){} return; }
+    if(anyQ(id)){ say('Энэ судалгаа явагдаж байна'); return; } const sl=freeSlot(); if(!sl||busyOld()){ say('Чөлөөтэй дараалал алга. 2 дахь дараалал нээвэл зэрэг судална'); try{ sfx('err'); }catch(e){} return; }
     const w=lockWhy(n); if(w){ say('🔒 '+w); try{ sfx('err'); }catch(e){} return; }
     const c=cost(n,lv); if(!canPay(c)){ say('Нөөц хүрэхгүй байна'); try{ sfx('err'); }catch(e){} return; }
     for(const k in c) S.res[k]-=c[k];
-    const s=secs(n,lv); T.q={id:id,end:Date.now()+s*1000,tot:s};
+    const s=secs(n,lv); T[sl]={id:id,end:Date.now()+s*1000,tot:s};
     try{ sfx('build'); }catch(e){} say(n.n+' судалж эхэллээ'); try{ save(); refresh(); }catch(e){} talDraw();
   };
-  function done(){
-    const T=st(), q=T.q; if(!q) return; if(q.id==='ak'){ T.q=null; T.ak=akLv()+1; try{ sfx('lvl'); passAdd(10); }catch(e){} say('Академи '+T.ak+'-р түвшин! Шинэ шат нээгдлээ'); try{ save(); refresh(); }catch(e){} talDraw(); return; }
-    const n=byId(q.id); T.q=null; if(!n) return;
+  function done(sl){ sl=sl||'q';
+    const T=st(), q=T[sl]; if(!q) return; if(q.id==='ak'){ T[sl]=null; T.ak=akLv()+1; try{ sfx('lvl'); passAdd(10); }catch(e){} say('Академи '+T.ak+'-р түвшин! Шинэ шат нээгдлээ'); try{ save(); refresh(); }catch(e){} talDraw(); return; }
+    const n=byId(q.id); T[sl]=null; if(!n) return;
     const lv=(T.l[n.id]||0)+1; T.l[n.id]=lv;
     if(n.leg&&lv>=MAXL){ try{ rsInit(); S.rs.done[n.id]=1; }catch(e){} }
     try{ passAdd(5); addXP(5); sfx('lvl'); }catch(e){} say('Судалгаа: '+n.n+' '+lvOf(n)+'/'+MAXL);
     try{ save(); refresh(); }catch(e){} talDraw();
   }
   window.talWd=function(id){ try{ if(id==='hk') wdBuild(); else wd2Build(id); }catch(e){} try{ refresh(); }catch(e){} talDraw(); };
-  window.talItem=function(k){ const q=st().q; if(!q||!S.it||!(S.it[k]>0)) return; S.it[k]--; q.end-=(k==='r1'?3600:28800)*1000; try{ sfx('lvl'); }catch(e){} say('Судалгааны хурдасгагч ашиглалаа'); if(Date.now()>=q.end) done(); else { try{ save(); }catch(e){} talDraw(); } };
+  window.talItem=function(k,sl){ sl=sl||'q'; const q=st()[sl]; if(!q||!S.it||!(S.it[k]>0)) return; S.it[k]--; q.end-=(k==='r1'?3600:28800)*1000; try{ sfx('lvl'); }catch(e){} say('Судалгааны хурдасгагч ашиглалаа'); if(Date.now()>=q.end) done(sl); else { try{ save(); }catch(e){} talDraw(); } };
   const coinCost=s=>Math.max(100,Math.ceil(s/60)*100);
-  window.talCoin=function(){ const q=st().q; if(!q) return; const left=Math.max(0,(q.end-Date.now())/1000), c=coinCost(left); if((S.res.gold||0)<c){ say('Зоос хүрэхгүй ('+c+')'); try{ sfx('err'); }catch(e){} return; } S.res.gold-=c; done(); };
-  window.talRush=function(){
-    const q=st().q; if(q){ const left=Math.max(0,(q.end-Date.now())/1000), g=Math.max(1,Math.ceil(left/300));
-      if((S.res.alt||0)<g){ say('Алт хүрэхгүй байна'); try{ sfx('err'); }catch(e){} return; } S.res.alt-=g; done(); return; }
+  window.talCoin=function(sl){ sl=sl||'q'; const q=st()[sl]; if(!q) return; const left=Math.max(0,(q.end-Date.now())/1000), c=coinCost(left); if((S.res.gold||0)<c){ say('Зоос хүрэхгүй ('+c+')'); try{ sfx('err'); }catch(e){} return; } S.res.gold-=c; done(sl); };
+  window.talRush=function(sl){ if(!sl){ sl=st().q?'q':(st().q2?'q2':'q'); }
+    const q=st()[sl]; if(q){ const left=Math.max(0,(q.end-Date.now())/1000), g=Math.max(1,Math.ceil(left/300));
+      if((S.res.alt||0)<g){ say('Алт хүрэхгүй байна'); try{ sfx('err'); }catch(e){} return; } S.res.alt-=g; done(sl); return; }
     if(busyOld()){ try{ rsRush(); }catch(e){} talDraw(); }
   };
-  setInterval(()=>{ try{ const q=S&&S.tal&&S.tal.q; if(q&&Date.now()>=q.end) done(); else if(q&&document.getElementById('tal')) tick(); }catch(e){} },1000);
+  setInterval(()=>{ try{ if(!S||!S.tal) return; ['q','q2'].forEach(k=>{ const q=S.tal[k]; if(q&&Date.now()>=q.end) done(k); }); if((S.tal.q||S.tal.q2)&&document.getElementById('tal')) tick(); }catch(e){} },1000);
 
   /* ---------- дэлгэц ---------- */
   const css=document.createElement('style'); css.textContent=
@@ -28913,28 +28920,29 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   document.head.appendChild(css);
   let TAB='m';
   const pts=b=>(NODES[b]||[]).reduce((s,n)=>s+lvOf(n),0);
-  function qHTML(){
-    const q=st().q;
-    if(q){ const n=byId(q.id)||AKN, left=Math.max(0,(q.end-Date.now())/1000);
-      return '<div class="qq"><img src="'+IC(n.ic)+'"><div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+n.n+'</div><div class="bar"><i id="talbar" style="width:'+Math.min(100,100-left/q.tot*100)+'%"></i></div><div id="talrem" style="font-size:11px;opacity:.8">'+fmtT(left)+'</div></div>'+['r1','r8'].filter(k=>S.it&&S.it[k]>0).map(k=>'<button onclick="talItem(\''+k+'\')" style="background:linear-gradient(#3f7fb0,#24507e)">🔬'+(k==='r1'?'1ц':'8ц')+' ×'+S.it[k]+'</button>').join('')+'<button onclick="talCoin()" style="background:linear-gradient(#c9902a,#8a5a10)">🪙 '+coinCost(left)+'</button><button onclick="talRush()">⚡ '+Math.max(1,Math.ceil(left/300))+' Алт</button></div>'; }
+  function qRow(sl){ const q=st()[sl]; const n=byId(q.id)||AKN, left=Math.max(0,(q.end-Date.now())/1000);
+    return '<div class="qq"><img src="'+IC(n.ic)+'"><div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+n.n+'</div><div class="bar"><i id="talbar_'+sl+'" style="width:'+Math.min(100,100-left/q.tot*100)+'%"></i></div><div id="talrem_'+sl+'" style="font-size:11px;opacity:.8">'+fmtT(left)+'</div></div>'+['r1','r8'].filter(k=>S.it&&S.it[k]>0).map(k=>'<button onclick="talItem(\''+k+'\',\''+sl+'\')" style="background:linear-gradient(#3f7fb0,#24507e)">🔬'+(k==='r1'?'1ц':'8ц')+' ×'+S.it[k]+'</button>').join('')+'<button onclick="talCoin(\''+sl+'\')" style="background:linear-gradient(#c9902a,#8a5a10)">🪙 '+coinCost(left)+'</button><button onclick="talRush(\''+sl+'\')">⚡ '+Math.max(1,Math.ceil(left/300))+' Алт</button></div>'; }
+  function qHTML(){ const T=st(); let h='';
+    ['q','q2'].forEach(k=>{ if(T[k]) h+=qRow(k); });
     if(busyOld()){ const c=S.rs.cur, t=TECH.find(x=>x.id===c.id);
-      return '<div class="qq"><div style="flex:1;min-width:0"><div>'+(t?t.n:'')+'</div><div style="font-size:11px;opacity:.8">'+fmtT(c.left)+'</div></div><button onclick="talRush()">⚡ '+Math.max(1,Math.ceil(Math.max(0,c.left)/300))+' Алт</button></div>'; }
-    return '';
-  }
-  function tick(){ const q=st().q; if(!q) return; const left=Math.max(0,(q.end-Date.now())/1000); const r=document.getElementById('talrem'), b=document.getElementById('talbar'); if(r) r.textContent=fmtT(left); if(b) b.style.width=Math.min(100,100-left/q.tot*100)+'%'; }
-  function banner(){ const q=st().q; if(q||busyOld()) return 'Судалгаа явагдаж байна. Дуусахаар дараагийнхаа судалгааг сонго.';
+      h+='<div class="qq"><div style="flex:1;min-width:0"><div>'+(t?t.n:'')+'</div><div style="font-size:11px;opacity:.8">'+fmtT(c.left)+'</div></div><button onclick="talRush()">⚡ '+Math.max(1,Math.ceil(Math.max(0,c.left)/300))+' Алт</button></div>'; }
+    const on=T.q2u&&Date.now()<T.q2u;
+    h+='<div class="qq" style="background:#3a2a1c">'+(on?'🔓':'🔒')+'<div style="flex:1;min-width:0"><div>2 дахь судалгааны дараалал</div><div style="font-size:11px;opacity:.8">'+(on?'Үлдсэн '+fmtT((T.q2u-Date.now())/1000):'Хоёр судалгааг зэрэг судал')+'</div></div><button onclick="talQ2()" style="background:linear-gradient(#7a5ac8,#4a2c90)">'+(on?'+2 хоног · '+Q2A+' Алт':Q2A+' Алт · 2 хоног')+'</button></div>';
+    return h; }
+  function tick(){ ['q','q2'].forEach(k=>{ const q=st()[k]; if(!q) return; const left=Math.max(0,(q.end-Date.now())/1000); const r=document.getElementById('talrem_'+k), b=document.getElementById('talbar_'+k); if(r) r.textContent=fmtT(left); if(b) b.style.width=Math.min(100,100-left/q.tot*100)+'%'; }); }
+  function banner(){ if(!freeSlot()||busyOld()) return 'Судалгаа явагдаж байна. Дуусахаар дараагийнхаа судалгааг сонго.';
     const n=(NODES[TAB]||[]).find(n=>lvOf(n)<MAXL&&!lockWhy(n)); return n?'Академи бэлэн: «'+n.n+'»-ыг судлаарай.':'Энэ хэсгийн нээлттэй судалгаа дууссан. Академиа ахиулаарай.'; }
   window.talDraw=function(){
     const o=document.getElementById('tal'); if(!o) return; build();
     const g0=o.querySelector('.gr'), sc=g0&&o.dataset.tab===TAB?g0.scrollTop:0;
-    build(); if(TAB==='w') buildW(); const list=NODES[TAB], q=st().q, HH=NODES['_h'+TAB];
+    build(); if(TAB==='w') buildW(); const list=NODES[TAB], q={id:null}, HH=NODES['_h'+TAB];
     const CL=NODES['_c'+TAB], P=[]; const ln=(x1,y1,x2,y2,c,on)=>{ const my=(y1+y2)/2; P.push('<path d="M'+x1+' '+y1+' V'+my+' H'+x2+' V'+y2+'" stroke="'+c+'" stroke-width="'+(on?4:3)+'" fill="none" opacity="'+(on?1:.45)+'"'+(on?' filter="url(#tg)"':'')+'/>'); };
     CL.forEach(c=>ln(325,92,c.x,128,c.c,1));
     list.forEach(n=>{ const c=n.cc||'#fff', on=lvOf(n)>0; const ps=n.par?[n.par]:[]; (n.par2||[]).forEach(p=>ps.push(p));
       if(!ps.length&&n.ci!=null){ ln(CL[n.ci].x,160,n.x,n.y-44,c,on); } else ps.forEach(p=>ln(p.x,p.y+46,n.x,n.y-44,(n.hub?(p.cc||c):c),on&&lvOf(p)>0)); });
     let nd=TAB==='w'?'<div class="tw-root"><img src="'+wSrc('hk',4)+'"><b>Их Монгол Улс</b><i>'+list.filter(n=>lvOf(n)).length+'/'+list.length+' шат</i></div>':'<div class="tw-root" onclick="talInfo(\'ak\')" style="cursor:pointer"><img src="'+IC('c6')+'"><b>Академи '+akLv()+'/'+AKMAX+'</b><i>'+pts(TAB)+' оноо</i></div>';
     CL.forEach(c=>{ nd+='<div class="tw-hd" style="left:'+(c.x-62)+'px;border-color:'+c.c+';color:'+c.c+'">'+c.n+'</div>'; });
-    list.forEach(n=>{ const lv=lvOf(n), lk=lockWhy(n), cu=q&&q.id===n.id;
+    list.forEach(n=>{ const lv=lvOf(n), lk=lockWhy(n), cu=anyQ(n.id);
       nd+='<div class="tw-n'+(lk&&lv<1?' tlk':'')+(lv>=MAXL?' tmx':'')+(cu?' tcu':'')+(n.hub?' thb':'')+'" style="left:'+(n.x-56)+'px;top:'+(n.y-44)+'px;--c:'+(n.cc||'#fff')+'" onclick="talInfo(\''+n.id+'\')"><div class="ci"><img src="'+(n.wd?wSrc(n.wd,n.st):IC(n.ic))+'" loading="lazy">'+(lk&&lv<1?'<div class="lkk">🔒</div>':'')+'<div class="lv">'+(n.wd?(lv?'✓':(n.st+1)+'-р шат'):lv+'/'+MAXL)+'</div></div><div class="nm">'+n.n+'</div></div>'; });
     const rows='<div class="tw" style="height:'+HH+'px;transform:scale('+ZM+')"><svg width="650" height="'+HH+'"><defs><filter id="tg"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+P.join('')+'</svg>'+nd+'</div><div style="height:'+Math.round(HH*(ZM-1))+'px"></div>';
     o.dataset.tab=TAB;
@@ -28950,7 +28958,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   window.talOpen=function(){ build(); let o=document.getElementById('tal'); if(!o){ o=document.createElement('div'); o.id='tal'; document.body.appendChild(o); } document.body.classList.add('talon'); talDraw(); };
   window.talClose=function(){ document.body.classList.remove('talon'); const o=document.getElementById('tal'); if(o) o.remove(); const s=document.getElementById('tsh'); if(s) s.remove(); try{ if(cur==='res') fillM(); }catch(e){} };
   window.talInfo=function(id){
-    if(id==='ak'){ const l=akLv(), mx=l>=AKMAX, q=st().q; let s=document.getElementById('tsh'); if(!s){ s=document.createElement('div'); s.id='tsh'; s.onclick=e=>{ if(e.target===s) s.remove(); }; document.body.appendChild(s); }
+    if(id==='ak'){ const l=akLv(), mx=l>=AKMAX, q=!freeSlot()?{id:'_'}:(anyQ('ak')?{id:'ak'}:null); let s=document.getElementById('tsh'); if(!s){ s=document.createElement('div'); s.id='tsh'; s.onclick=e=>{ if(e.target===s) s.remove(); }; document.body.appendChild(s); }
       const gk=mx?0:akGer(l), lk=!mx&&(S.bld.ger||1)<gk;
       s.innerHTML='<div class="sh"><div class="hd"><img src="'+IC('c6')+'"><div><h3>Академи</h3><div class="sm">Түвшин '+l+'/'+AKMAX+'</div></div></div>'+
         '<div class="row"><span>Нээлттэй</span><span>'+ROMAN[0]+'–'+ROMAN[l-1]+' шат</span></div>'+
@@ -28963,9 +28971,9 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
         '<div class="row"><span>Бонус</span><span style="color:#2a7a2a">'+x.d+'</span></div>'+(done?'':'<div class="row"><span>Зардал</span><span>'+costTxt(x.c)+'</span></div>')+
         (lk&&!done?'<div class="row" style="color:#a02a10"><span>🔒</span><span>'+lk+'</span></div>':'')+
         '<div class="bt"><button class="cl" onclick="document.getElementById(\'tsh\').remove()">Хаах</button>'+(done?'':'<button class="gr2" '+(lk?'disabled style="opacity:.5"':'')+' onclick="talWd(\''+n.wd+'\');document.getElementById(\'tsh\').remove()">Барих</button>')+'</div></div>'; return; }
-    const lv=lvOf(n), lk=lockWhy(n), q=st().q, mx=lv>=MAXL;
+    const lv=lvOf(n), lk=lockWhy(n), q=freeSlot()?null:{id:'_'}, mx=lv>=MAXL;
     let s=document.getElementById('tsh'); if(!s){ s=document.createElement('div'); s.id='tsh'; s.onclick=e=>{ if(e.target===s) s.remove(); }; document.body.appendChild(s); }
-    const c=mx?null:cost(n,lv), cu=q&&q.id===id;
+    const c=mx?null:cost(n,lv), cu=anyQ(id);
     s.innerHTML='<div class="sh"><div class="hd"><img src="'+IC(n.ic)+'"><div><h3>'+n.n+'</h3><div class="sm">Түвшин '+lv+'/'+MAXL+'</div></div></div>'+
       '<div class="row"><span>Одоо</span><span>'+(lv?effTxt(n,lv):'—')+'</span></div>'+
       (mx?'':'<div class="row"><span>Дараагийн</span><span style="color:#2a7a2a">'+effTxt(n,lv+1)+'</span></div>'+
@@ -29068,7 +29076,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     const m=ttMults(), up=SEL>0, have=up?(a[SEL-1]||0):0;
     if(up){ if(N>have) N=have; } else { const ma=maxAff(); if(N>ma) N=ma; if(N<1) N=Math.min(10,ma); }
     let rs='', note='', can=false, sec=0, gold=0;
-    if(!T){ note='Бүслэлтийн цех удахгүй нээгдэнэ. Катапульт хэрэм, бэхлэлт нураахад хэрэгтэй.'; }
+    if(!T){ const cn=(window.catCount?catCount():0); note=cn?('Дэлхийн дайнд '+cn+' катапульт оролцоно. Нэмэхийн тулд Судалгаа → Бүслэлт → Катапульт.'):'Судалгаа → Бүслэлт → «Катапульт» судалж нээнэ. Дэлхийн дайнд 1–5 катапульт оролцоно.'; }
     else if(!lvl){ note='«'+bn+'» барьсны дараа энд цэрэг сургана.'; }
     else if(!up){ const c=trainCost(Math.max(1,N)); sec=c.sec; rs='<span class="'+((S.res.grain||0)<c.grain?'zno':'')+'">🌾 '+fm(S.res.grain||0)+' / '+fm(c.grain)+'</span><span class="'+((S.res.wood||0)<c.wood?'zno':'')+'">🪵 '+fm(S.res.wood||0)+' / '+fm(c.wood)+'</span>'; can=N>0&&canAff(N)&&!S.trj; }
     else { let c={gold:0,main:0,mk:'wood',t:0}; try{ c=upCalc(T,SEL-1,Math.max(1,N)); }catch(e){} sec=c.t; gold=c.gold; const main=c.mk==='wood'?(S.res.wood||0):(S.res.meat||0);
@@ -29079,7 +29087,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       '<div class="ztip">📜 <span>'+(up?'Доод шатны цэргээ сайжруулж хүчээ өсгө.':'Илүү олон цэрэг, илүү аюулгүй нутаг.')+'</span></div>'+
       '<div class="znc"><h3>'+tierName(t.ty,SEL)+'<em>'+RN()[SEL]+'</em></h3><p>'+t.d+'</p>'+(T?'<div class="zst">Тус бүр <b>'+fm(pw)+' хүч</b> · хүч ×'+m[SEL]+' · Нийт '+fm(ttSum(a))+' цэрэг</div>':'')+'</div>'+
       '<div class="zmd"><div class="ztl">'+TY.map((x,i)=>'<div class="'+(i===TAB?'zon':'')+'" onclick="trnTab('+i+')"><img src="hf/rs/rs_'+x.ic+'.webp"></div>').join('')+'</div>'+
-      '<div class="zpic"><img class="'+((!T||SEL>=mT)?'zlk':'')+'" src="'+img(t,SEL)+'"></div><div class="zrb"><div onclick="trnInfo()">i</div><span>Мэдээлэл</span></div></div>'+
+      '<div class="zpic"><img class="'+(((!T&&!(window.catCount&&catCount()))||(T&&SEL>=mT))?'zlk':'')+'" src="'+img(t,SEL)+'"></div><div class="zrb"><div onclick="trnInfo()">i</div><span>Мэдээлэл</span></div></div>'+
       '<div class="ztr">'+RN().map((r,i)=>'<div class="'+(i===SEL?'zon':'')+'" onclick="trnSel('+i+')"><div class="zc" style="background-image:url('+img(t,i)+')"><i>'+r+'</i>'+(i>=mT||!T?'<u>🔒</u>':'')+'</div><b>'+fm(a[i]||0)+'</b></div>').join('')+'</div>'+
       jobHTML()+
       '<div class="zbx">'+(rs?'<div class="zrs">'+rs+'</div>':'')+(T&&lvl?'<div class="zsl"><button onclick="trnN(-1)">−</button><input type="range" min="0" max="'+(up?have:maxAff())+'" value="'+N+'" oninput="trnSet(this.value)"><button onclick="trnN(1)">+</button><div class="znv" id="trnv">'+N+'</div><button class="zmx" onclick="trnMax()">Дээд</button></div>':'')+
@@ -29116,6 +29124,51 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   try{ [1,2,3].forEach(i=>{ const im=new Image(); im.onload=()=>{ try{ SPRDATA['trb'+i]=[im.src,im.naturalWidth,im.naturalHeight]; SPR['trb'+i]={img:im,iw:im.naturalWidth,ih:im.naturalHeight}; }catch(e){} }; im.src='hf/tr/tr_b'+i+'.webp?v=1'; });
     const _bd=bdims0; bdims0=function(k,lvl){ if(k==='yard'){ const L=lvl||Math.max(1,S.bld.yard||1), i=L<=3?1:L<=6?2:3, s=SPR['trb'+i]; if(s){ const w=[38,44,50][i-1]; return {w:w,h:w*s.ih/s.iw,spr:'trb'+i}; } } return _bd.apply(this,arguments); }; }catch(e){}
   try{ const _cp=collectProd; collectProd=function(k){ const r=_cp.apply(this,arguments); if(k==='yard'){ try{ SUB.forEach(k2=>{ const st=S.proc&&S.proc[k2]; if(st&&st.ready>=1){ S.res[BUILD[k2].proc.out]=(S.res[BUILD[k2].proc.out]||0)+st.ready; st.ready=0; } }); refresh(); }catch(e){} } return r; }; }catch(e){}
+})();
+
+</script>
+<script>
+/* p41/cat.js — Катапульт: Судалгаа → Бүслэлт → «Катапульт» зангилаагаар нээгдэнэ (нийт түвшин/4 → 1–5 катапульт).
+   Дэлхийн дайнд ард зогсож галт чулуу шидэнэ: голдуу штаб (HQ) руу, түүнгүй бол ойрын дайсан руу. Дайсан ойртвол шатаж, нурна. */
+(function(){
+  const IM={}; ['idle','fire','burn','broken'].forEach(k=>{ const i=new Image(); i.src='hf/cat/cat_'+k+'.webp?v=1'; IM[k]=i; });
+  const FB=new Image(); FB.src='hf/cat/fireball.webp?v=1';
+  window.catLv=()=>{ try{ return Math.round(rsb('cat_lv')||0); }catch(e){ return 0; } };
+  window.catCount=()=>Math.min(5,Math.ceil(catLv()/4));
+  function setup(){ const R=RT; if(!R) return; R.cat=[]; R.fbl=[]; const n=catCount(); if(n<1) return;
+    const my=R.U.filter(u=>!u.side&&u.hp>0); if(!my.length) return; const px=my.reduce((a,u)=>a+u.x,0)/my.length, py=my.reduce((a,u)=>a+u.y,0)/my.length;
+    const hx=R.hq?R.hq.x:px, hy=R.hq?R.hq.y:py-500; let dx=px-hx, dy=py-hy; const L=Math.hypot(dx,dy)||1; dx/=L; dy/=L;
+    const bx=px+dx*120, by=py+dy*120, lv=catLv(), hp=Math.max(50,(R.e0||1000)*0.05); R.catDmg=Math.max(5,(R.e0||1000)*0.012*(1+lv*0.05));
+    for(let i=0;i<n;i++){ const o=(i-(n-1)/2)*80; R.cat.push({x:bx-dy*o,y:by+dx*o,hp:hp,max:hp,cd:1.2+i*0.5,ft:0,fr:hx>=bx?1:-1}); } }
+  function step(dt){ const R=RT; if(!R||!R.cat||!R.cat.length) return;
+    try{ const en=R.U.filter(u=>u.side&&u.hp>0);
+      R.cat.forEach(c=>{ if(c.hp<=0) return; c.ft=Math.max(0,c.ft-dt);
+        en.forEach(u=>{ if(Math.hypot(u.x-c.x,u.y-c.y)<55){ c.hp-=u.atk*(typeof RTDM!=='undefined'?RTDM:1)*dt*0.9; } });
+        if(c.hp<=0){ c.hp=0; try{ sfx('hit'); }catch(e){} R.shake=Math.max(R.shake||0,0.5); return; }
+        if(R.done||R.t<(R.introT||0)) return; c.cd-=dt; if(c.cd>0) return; c.cd=4;
+        let tg=null; if(R.hq&&!(R.bgp&&R.bgp.open)&&R.hq.hp>0) tg={hq:1,x:R.hq.x+(Math.random()-0.5)*120,y:R.hq.y+(Math.random()-0.5)*60};
+        else { let bd=1e9; en.forEach(u=>{ const d=Math.hypot(u.x-c.x,u.y-c.y); if(d<bd){ bd=d; tg=u; } }); }
+        if(!tg) return; c.ft=0.6; R.fbl.push({x0:c.x,y0:c.y-20,x1:tg.x,y1:tg.y,tg:tg,t:0,T:1.4}); try{ sfx('bow',60); }catch(e){} });
+      R.fbl.forEach(f=>{ f.t+=dt; if(f.t>=f.T&&!f.hit){ f.hit=1; const d=R.catDmg*(0.85+Math.random()*0.3);
+          if(f.tg.hq){ if(R.hq.hp>0){ R.hq.hp-=d*2.5; R.hqHit=R.t; if(R.hq.hp<=0&&!R.done) rtsFinish(true); } }
+          else { en.forEach(u=>{ if(Math.hypot(u.x-f.x1,u.y-f.y1)<40){ u.hp-=d*0.6; u.hurt=0.3; if(u.hp<=0&&!u.dead) u.dead=R.t; } }); }
+          R.shake=Math.max(R.shake||0,0.35); if(R.pt) for(let q=0;q<8;q++) R.pt.push({x:f.x1,y:f.y1,h:8,vx:(Math.random()-0.5)*80,vy:(Math.random()-0.5)*20,vh:40+Math.random()*40,t:0,l:0.6,c:q<5?'spark':'smoke'}); } });
+      R.fbl=R.fbl.filter(f=>f.t<f.T+0.05); }catch(e){} }
+  function draw(scr,pz){ const R=RT; if(!R||!R.cat||!R.cat.length) return;
+    try{ const c=R.ctx; c.save(); c.setTransform(R.dp,0,0,R.dp,0,0);
+      R.cat.forEach(k=>{ const sp=scr(k.x,k.y), p=pz(k.y), im=k.hp<=0?IM.broken:(k.ft>0?IM.fire:(k.hp<k.max*0.5?IM.burn:IM.idle)); if(!im.complete||!im.naturalWidth) return;
+        const w=95*p, h=w*im.naturalHeight/im.naturalWidth; c.save(); c.translate(sp.x,sp.y); if(k.fr<0) c.scale(-1,1); c.drawImage(im,-w/2,-h*0.92,w,h); c.restore();
+        if(k.hp>0){ const bw=w*0.6; c.fillStyle='#000a'; c.fillRect(sp.x-bw/2,sp.y-h-6,bw,5); c.fillStyle=k.hp<k.max*0.5?'#ff8a3a':'#5ad070'; c.fillRect(sp.x-bw/2,sp.y-h-6,bw*k.hp/k.max,5); } });
+      if(FB.complete&&FB.naturalWidth) R.fbl.forEach(f=>{ const u=Math.min(1,f.t/f.T), x=f.x0+(f.x1-f.x0)*u, y=f.y0+(f.y1-f.y0)*u, sp=scr(x,y), p=pz(y), lift=Math.sin(Math.PI*u)*220*p;
+        const a0=scr(f.x0,f.y0), a1=scr(f.x1,f.y1), vx=(a1.x-a0.x), vy=(a1.y-a0.y)-Math.cos(Math.PI*u)*Math.PI*220*p, w=60*p, hh=w*FB.naturalHeight/FB.naturalWidth;
+        c.save(); c.translate(sp.x,sp.y-lift); c.rotate(Math.atan2(vy,vx||0.01)); c.drawImage(FB,-w*0.8,-hh/2,w,hh); c.restore(); });
+      c.restore(); }catch(e){} }
+  const wrap=(B,St,Dr,scr,pz)=>{ try{ const b=window[B], s=window[St], d=window[Dr]; if(typeof b!=='function') return;
+      window[B]=function(){ const r=b.apply(this,arguments); try{ setup(); }catch(e){} return r; };
+      window[St]=function(dt){ s.apply(this,arguments); step(dt); };
+      window[Dr]=function(){ d.apply(this,arguments); draw(scr,pz); }; }catch(e){} };
+  wrap('rtsBuild','rtsStep','rtsDraw',(x,y)=>rtsScr(x,y),y=>rtsScr(0,y).p);
+  wrap('isBuild','isStep','isDraw',(x,y)=>isScr(x,y),()=>RT.z);
 })();
 
 </script>
