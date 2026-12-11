@@ -393,7 +393,7 @@ const BUILD = {
 };
 const PROD=['airag','aaruul','tos','esgii','buuz','stable','range','yard'];
 const TR=[{k:'t_cav',b:'stable',ty:'cav',pw:9,key:'tpc',n:'Морьт цэрэг'},{k:'t_arc',b:'range',ty:'archer',pw:8,key:'tpa',n:'Харваач'},{k:'t_spr',b:'yard',ty:'foot',pw:7,key:'tps',n:'Явган цэрэг'}];
-const trPow=T=>Math.floor((S.res[T.k]||0)*ttMul(T)*T.pw*(1+0.35*Math.max(0,(S.bld[T.b]||1)-1))*(1+rsb('mil_troop')));
+const trPow=T=>Math.floor((S.res[T.k]||0)*ttMul(T)*T.pw*(1+0.35*Math.max(0,(S.bld[T.b]||1)-1))*(1+rsb('mil_troop')+rsb('tr_'+T.ty)));
 const trTier=T=>Math.min(4,1+Math.floor(((S.bld[T.b]||1)-1)/2));
 const trKey=(T,f)=>T.key==='tps'?'tps'+(trTier(T)-1):T.key+((trTier(T)-1)*2+(f||0));
 const GEAR=[{id:'helm',n:'Дуулга',c:0,st:'h',v:[3,6,10]},{id:'armor',n:'Хуяг',c:1,st:'h',v:[3,6,10]},{id:'boots',n:'Гутал',c:2,st:'a',v:[2,4,7]},{id:'bow',n:'Нум',c:3,st:'a',v:[3,6,10]},{id:'sabre',n:'Сэлэм',c:4,st:'a',v:[3,6,10]},{id:'saddle',n:'Эмээл',c:5,st:'h',v:[2,4,7]},{id:'quiver',n:'Сумны уут',c:6,st:'a',v:[2,4,7]},{id:'belt',n:'Бүс',c:7,st:'h',v:[2,4,7]}];
@@ -6876,7 +6876,7 @@ function cpHb(ci){ const sk=seasonK(), w=sk==='winter';
 
 // ===== хүч дутуу сануулга + цэргийн зардал =====
 function trCostTxt(k){ const b=BUILD[k]&&BUILD[k].proc; if(!b) return ''; return Object.keys(b.in).map(x=>(x==='gold'?'🪙':(RESN[x]||x))+' '+b.in[x]).join(' + '); }
-function trOne(T){ return Math.floor(T.pw*(1+0.35*Math.max(0,(S.bld[T.b]||1)-1))*(1+rsb('mil_troop'))); }
+function trOne(T){ return Math.floor(T.pw*(1+0.35*Math.max(0,(S.bld[T.b]||1)-1))*(1+rsb('mil_troop')+rsb('tr_'+T.ty))); }
 function weakBox(P,need){
   if(!(P<need)) return '';
   const lack=Math.ceil(need-P);
@@ -11226,7 +11226,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='3958a5a016';
+var UPDB='c3e214116e';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28712,16 +28712,18 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   const pc=v=>Math.round(v*1000)/10+'%';
   /* шинэ төрлүүд: [дүрс, нэр, түлхүүр, 1 түвшний утга (I шат), тайлбар-функц] */
   const TY={
-    m:[['w1','Цэргийн довтолгоо','mil_atk',0.004,v=>'Баатрын цохилт +'+pc(v)],
-       ['w2','Цэргийн хамгаалалт','mil_hp',0.004,v=>'Баатрын бие +'+pc(v)],
-       ['w3','Цэргийн амь','mil_hp',0.003,v=>'Баатрын бие +'+pc(v)],
-       ['w4','Явган цэргийн хүч','mil_troop',0.004,v=>'Цэргийн хүч +'+pc(v)],
-       ['w5','Морин цэргийн хүч','mil_troop',0.004,v=>'Цэргийн хүч +'+pc(v)],
-       ['w6','Нумчны хүч','mil_troop',0.004,v=>'Цэргийн хүч +'+pc(v)],
-       ['w7','Бүслэлтийн ур','mil_all',0.003,v=>'Баатрын хүч +'+pc(v)],
-       ['w8','Олзны даац','mil_hunt',0.02,v=>'Анчдын олз +'+pc(v)],
+    m:[['w4','Явган довтолгоо','tr_foot',0.006,v=>'Явган цэргийн хүч +'+pc(v)],
+       ['w2','Явган хамгаалалт','tr_foot',0.005,v=>'Явган цэргийн хүч +'+pc(v)],
+       ['w3','Явган амь','tr_foot',0.005,v=>'Явган цэргийн хүч +'+pc(v)],
+       ['w5','Морин довтолгоо','tr_cav',0.006,v=>'Морин цэргийн хүч +'+pc(v)],
+       ['m2','Морин хуяг','tr_cav',0.005,v=>'Морин цэргийн хүч +'+pc(v)],
+       ['w10','Морин хурд','tr_cav',0.005,v=>'Морин цэргийн хүч +'+pc(v)],
+       ['w6','Харваач довтолгоо','tr_archer',0.006,v=>'Харваачийн хүч +'+pc(v)],
+       ['m6','Харваач хамгаалалт','tr_archer',0.005,v=>'Харваачийн хүч +'+pc(v)],
+       ['m1','Харваач онох','tr_archer',0.005,v=>'Харваачийн хүч +'+pc(v)],
+       ['w7','Бүслэлтийн хүч','mil_atk',0.004,v=>'Баатрын цохилт +'+pc(v)],
        ['w9','Эмчилгээ','mil_hp',0.003,v=>'Баатрын бие +'+pc(v)],
-       ['w10','Аяны хурд','mil_all',0.003,v=>'Баатрын хүч +'+pc(v)]],
+       ['w8','Олзны даац','mil_hunt',0.02,v=>'Анчдын олз +'+pc(v)]],
     e:[['e1','Үйлдвэрлэл','eco_prod',0.005,v=>'Үйлдвэрлэл +'+pc(v)],
        ['e2','Зарах үнэ','eco_sell',0.005,v=>'Зарах үнэ +'+pc(v)],
        ['e3','Агуулахын багтаамж','eco_cap',15,v=>'Нөөцийн багтаамж +'+Math.round(v)],
@@ -28751,29 +28753,25 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   const LB=t=>t.b==='m'?'m':t.b==='e'?'e':'c';
 
   /* ---------- модыг байгуулах ---------- */
-  const BRS={m:{l:[0,3,4,5],m:[6,7,9],r:[1,2,8],n:['Довтолгоо','Цэргийн суурь','Хамгаалалт']},
-             e:{l:[0,5,6,9],m:[1,7,8],r:[2,3,4],n:['Үйлдвэрлэл','Худалдаа','Нөөц']},
-             c:{l:[0,1,5,4],m:[2,6,9],r:[3,7,8],n:['Ухаан','Шагнал','Нийгэм']}};
-  const BCOL={l:'#5ab0ff',m:'#ffc845',r:'#5ad070',h:'#ffc845',p:'#b57cff'};
+  const BRS={m:[{n:'Явган цэрэг',c:'#5ab0ff',t:[0,1,2]},{n:'Морин цэрэг',c:'#ffc845',t:[3,4,5]},{n:'Харваач',c:'#5ad070',t:[6,7,8]},{n:'Бүслэлт',c:'#ff7a5a',t:[9,10,11]}],
+             e:[{n:'Үйлдвэрлэл',c:'#5ab0ff',t:[0,5,6,9]},{n:'Худалдаа',c:'#ffc845',t:[1,7,8]},{n:'Нөөц',c:'#5ad070',t:[2,3,4]}],
+             c:[{n:'Ухаан',c:'#5ab0ff',t:[0,1,5,4]},{n:'Шагнал',c:'#ffc845',t:[2,6,9]},{n:'Нийгэм',c:'#5ad070',t:[3,7,8]}]};
   let NODES=null;
   function build(){
     if(NODES) return NODES; NODES={};
     TABS.forEach(T=>{
       const list=[], leg=(typeof TECH!=='undefined'?TECH:[]).filter(t=>LB(t)===T.b);
-      const BRN=BRS[T.b], XL=[92,210], XM=[325], XR=[440,558], RH=172; let y=220; const last={}; let hub=null;
-      const add=(n,x,yy,col,par,br)=>{ n.x=x; n.y=yy; n.col=col; n.par=par; n.br=br; n.depth=Math.round((yy-220)/RH); list.push(n); last[col]=n; };
+      const BRN=BRS[T.b], NC=BRN.length, RH=172; let y=220; let hub=null; const lastC={};
+      const cols=BRN.map((c,i)=>({x:Math.round(650*(i+0.5)/NC),n:c.n,c:c.c})); NODES['_c'+T.b]=cols;
+      const add=(n,x,yy,par,cc)=>{ n.x=x; n.y=yy; n.par=par; n.cc=cc; n.depth=Math.round((yy-220)/RH); list.push(n); };
       for(let tier=0;tier<4;tier++){
         const mk=i=>{ const yv=TY[T.b][i], v=yv[3]*(1+tier*0.6); return {id:'t'+T.b+i+'_'+tier,b:T.b,ic:yv[0],n:yv[1]+' '+ROMAN[tier],key:yv[2],per:v,dfn:yv[4],tier:tier}; };
-        const L=BRN.l.map(mk), Mi=BRN.m.map(mk), R=BRN.r.map(mk);
-        const pr=col=>tier===0?null:(hub||last[col]||null);
-        // зүүн: 2 эгнээ × 2
-        [[0,1],[2,3]].forEach((pp,ri)=>pp.forEach((k,ci)=>{ if(L[k]) add(L[k],XL[ci],y+ri*RH,'l'+ci,ri===0?pr('l'+ci):last['l'+ci],'l'); }));
-        Mi.forEach((n,ri)=>add(n,XM[0],y+ri*RH,'m',ri===0?pr('m'):last.m,'m'));
-        [[0,1],[2]].forEach((pp,ri)=>pp.forEach((k,ci)=>{ if(R[k]) add(R[k],pp.length===1?(XR[0]+XR[1])/2:XR[ci],y+ri*RH,'r'+ci,ri===0?pr('r'+ci):(last['r'+ci]||last.r0),'r'); }));
-        y+=3*RH;
+        let mx=0;
+        BRN.forEach((c,ci)=>{ c.t.forEach((ti,ri)=>{ const n=mk(ti); add(n,cols[ci].x,y+ri*RH,ri===0?(tier===0?null:(hub||lastC[ci]||null)):lastC[ci],c.c); n.ci=ci; lastC[ci]=n; }); mx=Math.max(mx,c.t.length); });
+        y+=mx*RH;
         const lg=leg.filter(t=>Math.min(3,t.age||0)===tier).map(t=>({id:t.id,b:T.b,ic:LIC(t),n:t.n,leg:t,tier:tier}));
-        if(lg.length){ const hb=lg.shift(); hb.hub=1; add(hb,XM[0],y,'m',last.m,'h'); const lastL=last.l1, lastR=last.r0; hb.par2=[lastL,lastR].filter(Boolean); hub=hb; y+=RH;
-          let pv=[]; for(let i=0;i<lg.length;i+=3){ const row=lg.slice(i,i+3), xs=row.length===3?[200,325,450]:row.length===2?[260,390]:[325]; const cur=[]; row.forEach((n,j)=>{ add(n,xs[j],y,'p'+j,pv[j]||pv[0]||hb,'p'); cur.push(n); }); pv=cur; y+=RH; } }
+        if(lg.length){ const hb=lg.shift(); hb.hub=1; add(hb,325,y,null,'#ffc845'); hb.par2=BRN.map((c,ci)=>lastC[ci]).filter(Boolean); hub=hb; y+=RH;
+          let pv=[]; for(let i=0;i<lg.length;i+=3){ const row=lg.slice(i,i+3), xs=row.length===3?[200,325,450]:row.length===2?[260,390]:[325]; const cur=[]; row.forEach((n,j)=>{ add(n,xs[j],y,pv[j]||pv[0]||hb,'#b57cff'); cur.push(n); }); pv=cur; y+=RH; } }
         else hub=null;
       }
       NODES['_h'+T.b]=y+40;
@@ -28905,15 +28903,15 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   window.talDraw=function(){
     const o=document.getElementById('tal'); if(!o) return; build();
     const g0=o.querySelector('.gr'), sc=g0&&o.dataset.tab===TAB?g0.scrollTop:0;
-    const list=NODES[TAB], q=st().q, BR=BRS[TAB], HH=NODES['_h'+TAB];
-    const HX={l:151,m:325,r:499}, P=[]; const ln=(x1,y1,x2,y2,c,on)=>{ const my=(y1+y2)/2; P.push('<path d="M'+x1+' '+y1+' V'+my+' H'+x2+' V'+y2+'" stroke="'+c+'" stroke-width="'+(on?4:3)+'" fill="none" opacity="'+(on?1:.45)+'"'+(on?' filter="url(#tg)"':'')+'/>'); };
-    ['l','m','r'].forEach(k=>ln(325,92,HX[k],128,BCOL[k],1));
-    list.forEach(n=>{ const c=BCOL[n.br]||'#fff', on=lvOf(n)>0; const ps=n.par?[n.par]:[]; (n.par2||[]).forEach(p=>ps.push(p));
-      if(!ps.length){ const hx=n.br==='l'?HX.l:n.br==='r'?HX.r:HX.m; ln(hx,160,n.x,n.y-36,c,on); } else ps.forEach(p=>ln(p.x,p.y+44,n.x,n.y-36,c,on&&lvOf(p)>0)); });
+    const list=NODES[TAB], q=st().q, HH=NODES['_h'+TAB];
+    const CL=NODES['_c'+TAB], P=[]; const ln=(x1,y1,x2,y2,c,on)=>{ const my=(y1+y2)/2; P.push('<path d="M'+x1+' '+y1+' V'+my+' H'+x2+' V'+y2+'" stroke="'+c+'" stroke-width="'+(on?4:3)+'" fill="none" opacity="'+(on?1:.45)+'"'+(on?' filter="url(#tg)"':'')+'/>'); };
+    CL.forEach(c=>ln(325,92,c.x,128,c.c,1));
+    list.forEach(n=>{ const c=n.cc||'#fff', on=lvOf(n)>0; const ps=n.par?[n.par]:[]; (n.par2||[]).forEach(p=>ps.push(p));
+      if(!ps.length&&n.ci!=null){ ln(CL[n.ci].x,160,n.x,n.y-44,c,on); } else ps.forEach(p=>ln(p.x,p.y+46,n.x,n.y-44,(n.hub?(p.cc||c):c),on&&lvOf(p)>0)); });
     let nd='<div class="tw-root"><img src="'+IC('c6')+'"><b>Академи</b><i>'+pts(TAB)+'</i></div>';
-    ['l','m','r'].forEach((k,i)=>{ nd+='<div class="tw-hd" style="left:'+(HX[k]-62)+'px;border-color:'+BCOL[k]+';color:'+BCOL[k]+'">'+BR.n[i]+'</div>'; });
+    CL.forEach(c=>{ nd+='<div class="tw-hd" style="left:'+(c.x-62)+'px;border-color:'+c.c+';color:'+c.c+'">'+c.n+'</div>'; });
     list.forEach(n=>{ const lv=lvOf(n), lk=lockWhy(n), cu=q&&q.id===n.id;
-      nd+='<div class="tw-n'+(lk&&lv<1?' tlk':'')+(lv>=MAXL?' tmx':'')+(cu?' tcu':'')+(n.hub?' thb':'')+'" style="left:'+(n.x-56)+'px;top:'+(n.y-44)+'px;--c:'+(BCOL[n.br]||'#fff')+'" onclick="talInfo(\''+n.id+'\')"><div class="ci"><img src="'+IC(n.ic)+'" loading="lazy">'+(lk&&lv<1?'<div class="lkk">🔒</div>':'')+'<div class="lv">'+lv+'/'+MAXL+'</div></div><div class="nm">'+n.n+'</div></div>'; });
+      nd+='<div class="tw-n'+(lk&&lv<1?' tlk':'')+(lv>=MAXL?' tmx':'')+(cu?' tcu':'')+(n.hub?' thb':'')+'" style="left:'+(n.x-56)+'px;top:'+(n.y-44)+'px;--c:'+(n.cc||'#fff')+'" onclick="talInfo(\''+n.id+'\')"><div class="ci"><img src="'+IC(n.ic)+'" loading="lazy">'+(lk&&lv<1?'<div class="lkk">🔒</div>':'')+'<div class="lv">'+lv+'/'+MAXL+'</div></div><div class="nm">'+n.n+'</div></div>'; });
     const rows='<div class="tw" style="height:'+HH+'px;transform:scale('+ZM+')"><svg width="650" height="'+HH+'"><defs><filter id="tg"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+P.join('')+'</svg>'+nd+'</div><div style="height:'+Math.round(HH*(ZM-1))+'px"></div>';
     o.dataset.tab=TAB;
     o.innerHTML='<div class="th"><div class="bk" onclick="talClose()">←</div><div class="tt">Авьяас</div></div>'+
