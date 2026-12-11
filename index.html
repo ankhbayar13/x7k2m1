@@ -11226,7 +11226,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='ae984c954a';
+var UPDB='18c66f6643';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28943,6 +28943,121 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   try{ const _rh=resHTML; resHTML=function(){ try{ if(typeof RTAB==='undefined'||RTAB===0){ const h=_rh.apply(this,arguments); const j=h.indexOf('rsTab(2)'), e=j>0?h.indexOf('</div>',h.indexOf('</button>',j))+6:-1;
         const top=e>5?h.slice(0,e):h; return top+'<div class="card" style="text-align:center"><div class="sm" style="margin-bottom:8px">Дайн, Эдийн засаг, Хөгжил — 150 гаруй авьяас. Авьяас бүр 5 түвшинтэй.</div><button class="btn red" style="font-size:16px;padding:12px 20px" onclick="talOpen()">🌟 Авьяас нээх</button></div>'; } }catch(e){} return _rh.apply(this,arguments); }; }catch(e){}
   try{ const _om=openM; openM=function(k){ const r=_om.apply(this,arguments); try{ if(k==='res'&&cur==='res'&&(typeof RTAB==='undefined'||RTAB===0)) talOpen(); }catch(e){} return r; }; }catch(e){}
+})();
+
+</script>
+<script>
+/* p39/trn.js — Цэрэг сургах дэлгэц (Явган / Харваач / Морин / Бүслэлт), I–X шат, AI зураг hf/tr/.
+   I шат: шинээр сургана (S.trj). II+ шат: доод шатнаас сайжруулна (хуучин лагерийн S.uj механизм). */
+(function(){
+  const TY=[{ty:'foot',k:'t_spr',im:'f',n:'Явган цэрэг',ic:'w4',d:'Явган цэрэг эгнээг барьж, морин цэргийн эсрэг хүчтэй.'},
+            {ty:'archer',k:'t_arc',im:'a',n:'Харваач',ic:'w6',d:'Харваач холоос буудаж, явган цэргийн эсрэг хүчтэй.'},
+            {ty:'cav',k:'t_cav',im:'c',n:'Морин цэрэг',ic:'w5',d:'Морин цэрэг хурдан довтолж, харваачийн эсрэг хүчтэй.'},
+            {ty:'siege',k:null,im:'s',n:'Бүслэлт',ic:'w7',d:'Катапульт хэрэм, бэхлэлтийг нурааж, хотын хамгаалалтыг сулруулна.'}];
+  const NM={foot:['Тариачин цэрэг','Жадчин','Жад бамбайт','Сүхт дайчин','Хүнд явган','Шилдэг харуул','Хишигтэн'],
+            archer:['Анчин','Нумчин','Харваач','Ахмад харваач','Хүнд харваач','Шилдэг харваач','Хааны мэргэн'],
+            cav:['Малчин морьтон','Жадтай морьтон','Морин харваач','Жадчин морьтон','Хүнд морьтон','Морин жанжин','Хааны морин цэрэг'],
+            siege:['Чулуу шидэгч','Хөнгөн катапульт','Олсон катапульт','Төмөр катапульт','Их катапульт','Галт катапульт','Хааны их катапульт']};
+  const RN=()=>{ try{ return ttNames(); }catch(e){ return ['I','II','III','IV','V','VI','VII','VIII','IX','X']; } };
+  const tierName=(ty,i)=>i<7?NM[ty][i]:NM[ty][6]+' '+RN()[i];
+  const img=(t,i)=>'hf/tr/tr_'+t.im+(Math.min(7,i+1))+'.webp';
+  const fm=n=>{ try{ return hsFm(n); }catch(e){ return String(Math.floor(n)); } };
+  const ft=s=>{ try{ return hsFmtT(s); }catch(e){ return fmtT(s); } };
+  const TRo=t=>t.k?TR.find(x=>x.k===t.k):null;
+  let TAB=0, SEL=0, N=10;
+  const UC={grain:6,wood:4,sec:3};
+  function maxT(T){ return Math.min(10,1+((T&&S.bld[T.b])||1)); }
+  function unitPow(T,i){ const m=ttMults(); return T.pw*m[i]*(1+0.35*Math.max(0,(S.bld[T.b]||1)-1))*(1+rsb('mil_troop')+rsb('tr_'+T.ty)); }
+  function trainCost(n){ return {grain:UC.grain*n,wood:UC.wood*n,sec:Math.max(5,Math.round(UC.sec*n))}; }
+  function canAff(n){ const c=trainCost(n); return (S.res.grain||0)>=c.grain&&(S.res.wood||0)>=c.wood; }
+  function maxAff(){ return Math.max(0,Math.min(1000,Math.floor(Math.min((S.res.grain||0)/UC.grain,(S.res.wood||0)/UC.wood)))); }
+
+  /* ---- сургах ---- */
+  window.trnTrain=function(inst){ const t=TY[TAB], T=TRo(t); if(!T) return; if(S.trj&&!inst){ say('Нэг удаад нэг сургалт'); return; }
+    const n=Math.max(1,N|0), c=trainCost(n); if(!canAff(n)){ say('Нөөц хүрэхгүй'); try{ sfx('err'); }catch(e){} return; }
+    if(inst){ const g=Math.max(1,Math.ceil(c.sec/300)); if((S.res.alt||0)<g){ say('Алт хүрэхгүй ('+g+')'); try{ sfx('err'); }catch(e){} return; }
+      S.res.alt-=g; S.res.grain-=c.grain; S.res.wood-=c.wood; S.res[T.k]=(S.res[T.k]||0)+n; try{ ttSync(T); }catch(e){} say('+'+n+' '+tierName(t.ty,0)); try{ sfx('lvl'); save(); refresh(); }catch(e){} trnDraw(); return; }
+    S.res.grain-=c.grain; S.res.wood-=c.wood; const now=Date.now(); S.trj={k:T.k,n:n,start:now,end:now+c.sec*1000};
+    try{ sfx('build'); save(); refresh(); }catch(e){} trnDraw(); };
+  function trjDone(){ const j=S.trj; if(!j) return; const T=TR.find(x=>x.k===j.k); S.trj=null; if(T){ S.res[T.k]=(S.res[T.k]||0)+j.n; try{ ttSync(T); }catch(e){} say('Сургалт дууслаа: +'+j.n+' '+T.n); }
+    try{ sfx('lvl'); save(); refresh(); }catch(e){} trnDraw(); }
+  window.trnSkipT=function(){ const j=S.trj; if(!j) return; const g=Math.max(1,Math.ceil((j.end-Date.now())/300000)); if((S.res.alt||0)<g){ say('Алт хүрэхгүй ('+g+')'); return; } S.res.alt-=g; trjDone(); };
+  /* ---- сайжруулах (II+ шат): хуучин лагерийн механизм ---- */
+  window.trnUp=function(){ const t=TY[TAB], T=TRo(t); if(!T||SEL<1) return; try{ CPSEL={tier:SEL-1,n:Math.max(1,N|0)}; campGo(T.k); }catch(e){} trnDraw(); };
+  window.trnSkipU=function(){ try{ campSkip(); }catch(e){} trnDraw(); };
+  setInterval(()=>{ try{ if(S&&S.trj&&Date.now()>=S.trj.end) trjDone(); else if(document.getElementById('trn')) tick(); }catch(e){} },1000);
+
+  /* ---- дэлгэц ---- */
+  const css=document.createElement('style'); css.textContent=
+  '#trn{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;background:linear-gradient(#e9dcc2,#d9c7a2);color:#2a1c10;font-family:system-ui,sans-serif}'+
+  '#trn .zh{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 6px;background:#4a3826;color:#fff}'+
+  '#trn .zh .zbk{width:42px;height:42px;border-radius:50%;border:3px solid #c9a24a;background:radial-gradient(circle at 40% 35%,#4f74c4,#24407e);color:#ffd770;font:900 22px sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer}'+
+  '#trn .zh b{font:900 20px Georgia,serif}#trn .zh i{font-style:normal;opacity:.75;font-size:14px}'+
+  '#trn .ztip{margin:6px 10px;display:flex;align-items:center;gap:8px;background:#f6efe0;border:2px solid #b08a4a;border-radius:8px;padding:6px 9px;font:700 13px sans-serif}'+
+  '#trn .znc{margin:0 10px;background:#f6efe0;border:2px solid #b08a4a;border-radius:8px;padding:6px 10px;text-align:center}'+
+  '#trn .znc h3{margin:0;font:900 19px sans-serif}#trn .znc h3 em{font-style:normal;background:#3a2a1c;color:#fff;border-radius:4px;padding:0 7px;margin-left:6px;font-size:14px}'+
+  '#trn .znc p{margin:3px 0 0;font:600 12px sans-serif;color:#4a3826}#trn .znc .zst{font:700 12px sans-serif;color:#6a5236}#trn .znc .zst b{color:#9a6a10}'+
+  '#trn .zmd{flex:1;position:relative;min-height:0;display:flex}'+
+  '#trn .ztl{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:8px;z-index:2}'+
+  '#trn .ztl div{width:50px;height:50px;transform:rotate(45deg);border-radius:8px;background:#5a4a3a;border:2px solid #8a7a5a;display:flex;align-items:center;justify-content:center;cursor:pointer;margin:6px}'+
+  '#trn .ztl div.zon{background:#f6efe0;border-color:#4fd0c0;box-shadow:0 0 8px #4fd0c0}#trn .ztl img{width:40px;height:40px;transform:rotate(-45deg);object-fit:contain}'+
+  '#trn .zpic{flex:1;display:flex;align-items:flex-end;justify-content:center;min-height:0;padding:4px 70px 0}#trn .zpic img{max-height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 6px 8px #0006)}'+
+  '#trn .zpic img.zlk{filter:grayscale(1) brightness(.55)}'+
+  '#trn .zrb{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;align-items:center;gap:4px;z-index:2}#trn .zrb div{width:52px;height:52px;border-radius:50%;background:#5a4a3a;color:#fff;font:900 26px Georgia,serif;display:flex;align-items:center;justify-content:center;border:2px solid #c9a24a;cursor:pointer}#trn .zrb span{font:700 12px sans-serif;background:#f6efe0;border-radius:6px;padding:1px 8px}'+
+  '#trn .ztr{margin:4px 10px 0;background:#f6efe0;border:2px solid #b08a4a;border-radius:8px;padding:6px 4px;display:flex;gap:4px;overflow-x:auto}'+
+  '#trn .ztr div{flex:none;width:58px;display:flex;flex-direction:column;align-items:center;cursor:pointer}'+
+  '#trn .ztr .zc{width:50px;height:50px;border-radius:50%;background:#3a2a1c center 12%/170% auto no-repeat;border:3px solid #8a6a3a;position:relative}#trn .ztr div.zon .zc{border-color:#4fd0c0;box-shadow:0 0 8px #4fd0c0}'+
+  '#trn .ztr .zc i{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);background:#3a2a1c;color:#fff;font:800 10px sans-serif;font-style:normal;padding:0 5px;border-radius:4px}'+
+  '#trn .ztr .zc u{position:absolute;inset:0;border-radius:50%;background:#0008;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:18px}'+
+  '#trn .ztr b{margin-top:9px;font:800 13px sans-serif}'+
+  '#trn .zbx{margin:6px 10px;background:#f6efe0;border:2px solid #b08a4a;border-radius:8px;padding:7px}'+
+  '#trn .zrs{display:flex;gap:6px}#trn .zrs span{flex:1;background:#ece2cc;border:1px solid #c9b48a;border-radius:6px;padding:5px;text-align:center;font:800 14px sans-serif}#trn .zrs span.zno{color:#b02a10}'+
+  '#trn .zsl{display:flex;align-items:center;gap:6px;margin-top:7px}#trn .zsl button{width:38px;height:36px;border-radius:6px;border:2px solid #4a3826;background:#6a5446;color:#fff;font:900 20px sans-serif}#trn .zsl input[type=range]{flex:1;accent-color:#c9902a}#trn .zsl .znv{width:60px;text-align:center;font:900 16px sans-serif;background:#fff;border:1px solid #b08a4a;border-radius:6px;padding:6px 0}#trn .zsl .zmx{width:auto;padding:0 10px;font-size:13px}'+
+  '#trn .znt{margin-top:6px;font:600 12px sans-serif;color:#6a5236;display:flex;justify-content:space-between}'+
+  '#trn .zft{display:flex;gap:8px;padding:6px 10px calc(env(safe-area-inset-bottom,0px) + 10px)}#trn .zft button{flex:1;border-radius:8px;padding:10px 4px;color:#fff;font:900 17px sans-serif;border:2px solid #22164a;line-height:1.2;cursor:pointer}#trn .zft button small{display:block;font:700 12px sans-serif;opacity:.9}#trn .zft .zp{background:linear-gradient(#7a5ac8,#4a2c90)}#trn .zft .zb{background:linear-gradient(#3f7fb0,#24507e);border-color:#132c4a}#trn .zft button:disabled{opacity:.45}'+
+  '#trn .zjb{margin:6px 10px 0;background:#2a2018;color:#fff;border-radius:8px;padding:6px 9px;display:flex;align-items:center;gap:8px;font:700 13px sans-serif}#trn .zjb .zbar{flex:1;height:8px;background:#000a;border-radius:4px;overflow:hidden}#trn .zjb .zbar i{display:block;height:100%;background:#4fd0c0}#trn .zjb button{background:linear-gradient(#7a5ac8,#4a2c90);color:#fff;border:0;border-radius:6px;padding:5px 8px;font:800 12px sans-serif}';
+  document.head.appendChild(css);
+  function jobHTML(){ let h=''; const j=S.trj; if(j){ const T=TR.find(x=>x.k===j.k), left=Math.max(0,(j.end-Date.now())/1000);
+      h+='<div class="zjb">Сургалт: '+j.n+' '+(T?T.n:'')+'<div class="zbar"><i id="trnb1" style="width:'+Math.min(100,100*(1-left*1000/(j.end-j.start)))+'%"></i></div><span id="trnt1">'+ft(left)+'</span><button onclick="trnSkipT()">⚡ '+Math.max(1,Math.ceil(left/300))+' Алт</button></div>'; }
+    const u=S.uj; if(u){ const T=TR.find(x=>x.k===u.k), left=Math.max(0,(u.end-Date.now())/1000); let c=1; try{ c=hsSkipCost(u.end); }catch(e){}
+      h+='<div class="zjb">Сайжруулж байна: '+u.n+' '+(T?T.n:'')+' → '+RN()[u.from+1]+'<div class="zbar"><i id="trnb2" style="width:'+Math.min(100,100*(1-left*1000/(u.end-u.start)))+'%"></i></div><span id="trnt2">'+ft(left)+'</span><button onclick="trnSkipU()">⚡ '+c+' Алт</button></div>'; }
+    return h; }
+  function tick(){ [['trj','1'],['uj','2']].forEach(([k,i])=>{ const j=S[k]; if(!j) return; const left=Math.max(0,(j.end-Date.now())/1000), t=document.getElementById('trnt'+i), b=document.getElementById('trnb'+i); if(t) t.textContent=ft(left); if(b) b.style.width=Math.min(100,100*(1-left*1000/(j.end-j.start)))+'%'; if(k==='uj'&&left<=0){ try{ ujFinish(); }catch(e){} trnDraw(); } }); }
+  window.trnDraw=function(){
+    const o=document.getElementById('trn'); if(!o) return; const t=TY[TAB], T=TRo(t);
+    let a=[0,0,0,0,0,0,0,0,0,0], mT=7; if(T){ try{ ttSync(T); a=ttArr(T.k); }catch(e){} mT=maxT(T); }
+    if(SEL>=mT) SEL=mT-1; const lvl=T?(S.bld[T.b]||0):0, bn=T&&BUILD[T.b]?BUILD[T.b].n:'Бүслэлтийн цех';
+    const m=ttMults(), up=SEL>0, have=up?(a[SEL-1]||0):0;
+    if(up){ if(N>have) N=have; } else { const ma=maxAff(); if(N>ma) N=ma; if(N<1) N=Math.min(10,ma); }
+    let rs='', note='', can=false, sec=0, gold=0;
+    if(!T){ note='Бүслэлтийн цех удахгүй нээгдэнэ. Катапульт хэрэм, бэхлэлт нураахад хэрэгтэй.'; }
+    else if(!lvl){ note='«'+bn+'» барьсны дараа энд цэрэг сургана.'; }
+    else if(!up){ const c=trainCost(Math.max(1,N)); sec=c.sec; rs='<span class="'+((S.res.grain||0)<c.grain?'zno':'')+'">🌾 '+fm(S.res.grain||0)+' / '+fm(c.grain)+'</span><span class="'+((S.res.wood||0)<c.wood?'zno':'')+'">🪵 '+fm(S.res.wood||0)+' / '+fm(c.wood)+'</span>'; can=N>0&&canAff(N)&&!S.trj; }
+    else { let c={gold:0,main:0,mk:'wood',t:0}; try{ c=upCalc(T,SEL-1,Math.max(1,N)); }catch(e){} sec=c.t; gold=c.gold; const main=c.mk==='wood'?(S.res.wood||0):(S.res.meat||0);
+      rs='<span class="'+(S.res.gold<c.gold?'zno':'')+'">🪙 '+fm(S.res.gold)+' / '+fm(c.gold)+'</span><span class="'+(main<c.main?'zno':'')+'">'+(c.mk==='wood'?'🪵':'🥩')+' '+fm(main)+' / '+fm(c.main)+'</span>'; can=N>0&&have>=N&&S.res.gold>=c.gold&&main>=c.main&&!S.uj;
+      if(!have) note=RN()[SEL-1]+' шатны цэрэг алга. Эхлээд '+RN()[SEL-1]+' шатаа сурга.'; }
+    const pw=T?Math.round(unitPow(T,SEL)):0;
+    o.innerHTML='<div class="zh"><div class="zbk" onclick="trnClose()">←</div><b>'+bn+'</b><i>'+(T?'Тув. '+lvl+'/9':'')+'</i></div>'+
+      '<div class="ztip">📜 <span>'+(up?'Доод шатны цэргээ сайжруулж хүчээ өсгө.':'Илүү олон цэрэг, илүү аюулгүй нутаг.')+'</span></div>'+
+      '<div class="znc"><h3>'+tierName(t.ty,SEL)+'<em>'+RN()[SEL]+'</em></h3><p>'+t.d+'</p>'+(T?'<div class="zst">Тус бүр <b>'+fm(pw)+' хүч</b> · хүч ×'+m[SEL]+' · Нийт '+fm(ttSum(a))+' цэрэг</div>':'')+'</div>'+
+      '<div class="zmd"><div class="ztl">'+TY.map((x,i)=>'<div class="'+(i===TAB?'zon':'')+'" onclick="trnTab('+i+')"><img src="hf/rs/rs_'+x.ic+'.webp"></div>').join('')+'</div>'+
+      '<div class="zpic"><img class="'+((!T||SEL>=mT)?'zlk':'')+'" src="'+img(t,SEL)+'"></div><div class="zrb"><div onclick="trnInfo()">i</div><span>Мэдээлэл</span></div></div>'+
+      '<div class="ztr">'+RN().map((r,i)=>'<div class="'+(i===SEL?'zon':'')+'" onclick="trnSel('+i+')"><div class="zc" style="background-image:url('+img(t,i)+')"><i>'+r+'</i>'+(i>=mT||!T?'<u>🔒</u>':'')+'</div><b>'+fm(a[i]||0)+'</b></div>').join('')+'</div>'+
+      jobHTML()+
+      '<div class="zbx">'+(rs?'<div class="zrs">'+rs+'</div>':'')+(T&&lvl?'<div class="zsl"><button onclick="trnN(-1)">−</button><input type="range" min="0" max="'+(up?have:maxAff())+'" value="'+N+'" oninput="trnSet(this.value)"><button onclick="trnN(1)">+</button><div class="znv" id="trnv">'+N+'</div><button class="zmx" onclick="trnMax()">Дээд</button></div>':'')+
+      '<div class="znt"><span>'+(note||(up?RN()[SEL-1]+' → '+RN()[SEL]+' сайжруулна':'Шинэ цэрэг I шатнаас эхэлнэ'))+'</span><span>'+(sec?'⏱ '+ft(sec):'')+'</span></div></div>'+
+      '<div class="zft">'+(up?'':'<button class="zp" '+(T&&lvl&&N>0&&canAff(N)?'':'disabled')+' onclick="trnTrain(1)">Шууд<small>'+Math.max(1,Math.ceil(sec/300))+' Алт</small></button>')+
+      '<button class="zb" '+(can?'':'disabled')+' onclick="'+(up?'trnUp()':'trnTrain(0)')+'">'+(up?'Сайжруулах':'Сургах')+'<small>'+(sec?ft(sec):'—')+'</small></button></div>';
+  };
+  window.trnTab=function(i){ TAB=i; SEL=0; N=10; try{ sfx('tap'); }catch(e){} trnDraw(); };
+  window.trnSel=function(i){ const T=TRo(TY[TAB]); if(T&&i>=maxT(T)){ say('«'+BUILD[T.b].n+'»-ыг ахиулбал '+RN()[i]+' шат нээгдэнэ'); return; } SEL=i; N=10; trnDraw(); };
+  window.trnN=function(d){ N=Math.max(0,N+d); trnDraw(); };
+  window.trnSet=function(v){ N=Math.max(0,v|0); const e=document.getElementById('trnv'); if(e) e.textContent=N; clearTimeout(window.__trnT); window.__trnT=setTimeout(trnDraw,250); };
+  window.trnMax=function(){ const T=TRo(TY[TAB]); if(!T) return; if(SEL>0){ try{ N=ttArr(T.k)[SEL-1]||0; }catch(e){} } else N=maxAff(); trnDraw(); };
+  window.trnInfo=function(){ const t=TY[TAB]; say(t.n+': I–X шат. Шат ахих тусам хүч өснө. Барилгын түвшин ахихад шинэ шат нээгдэнэ.'); };
+  window.trnOpen=function(k){ const i=TY.findIndex(x=>x.k===k); TAB=i<0?0:i; SEL=0; N=10; let o=document.getElementById('trn'); if(!o){ o=document.createElement('div'); o.id='trn'; document.body.appendChild(o); } document.body.classList.add('talon'); trnDraw(); };
+  window.trnClose=function(){ document.body.classList.remove('talon'); const o=document.getElementById('trn'); if(o) o.remove(); };
+  try{ const _co=campOpen; campOpen=function(k,keep){ if(keep&&document.getElementById('trn')){ trnDraw(); return; } trnOpen(k); }; }catch(e){}
 })();
 
 </script>
