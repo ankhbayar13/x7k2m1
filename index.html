@@ -28362,6 +28362,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   const vis=id=>{ const e=document.getElementById(id); if(!e) return false; const c=getComputedStyle(e); return c.display!=='none'&&c.visibility!=='hidden'; };
   const card=nm=>[...document.querySelectorAll('#mbody .bcard')].find(c=>{ const n=c.querySelector('.nm'); return n&&n.textContent.trim()===nm; });
   const w2s=(x,y)=>{ const r=document.getElementById('cv').getBoundingClientRect(), s=SC*Z; return {x:r.left+(x-cam.x)*s, y:r.top+(y-cam.y)*s}; };
+  const closeBtn=()=>{ for(const e of document.querySelectorAll('[onclick="closeM()"]')){ const b=e.getBoundingClientRect(); if(b.width<8||b.height<8) continue; const x=b.left+b.width/2, y=b.top+b.height/2; if(x<0||y<0||x>innerWidth||y>innerHeight) continue; if(!covered(e,x,y)) return e; } return Q('#modal .x'); };
   const bW=k=>{ try{ const r=brect(k); return r?{x:r.x+r.w/2,y:r.y+(r.sh||r.h)*0.55}:null; }catch(e){ return null; } };
   const rushW=k=>{ try{ const a=rushBtnList().find(q=>q.k===k); return a?{x:a.x+a.w/2,y:a.y+a.h/2}:null; }catch(e){ return null; } };
 
@@ -28421,7 +28422,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   }
   function warStep(){
     if((S.won||0)>=1) return null;
-    try{ if(typeof BT!=='undefined'&&BT) return {id:'bt'}; }catch(e){}
+    try{ if(typeof BT!=='undefined'&&BT){ const b=Q('#bstart'); if(b&&b.offsetParent&&b.className==='rdy') return {id:'bt_go',t:'Баатар бэлэн! <b>«ЭХЛЭХ»</b> товчийг дарж тулаанаа эхлүүл.',el:b}; return {id:'bt'}; } }catch(e){}
     if(vis('bres')) return {id:'bres',t:'Ялалт! Товчийг дарж үргэлжлүүл.',el:Q('#brc')};
     const c=curM();
     if(c==='dain') return {id:'war_go',t:'Татар отгийг сонгож тулаанд ор!',el:Q('#mbody button[onclick*="startBattle(0)"]')};
@@ -28475,7 +28476,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     const c=curM();
     if(c==='agh'){ if(!F('s_do')){ const b=[...document.querySelectorAll('#mbody button[id^="agB_"]')].find(b=>!b.disabled);
         return b?{id:'s_do',t:'Илүү гарсан нөөцөө энд <b>зарж зоос</b> олно. <b>«Зарах»</b> товчийг дар.',el:b,ck:'s_do'}:{id:'s_do2',t:'Нөөц хуримтлагдахаар энд зарж зоос олно.'+nx('s_do')}; }
-      return {id:'s_x',t:'Зоос авлаа! Цонхоо <b>✕</b> дарж хаа.',el:Q('#modal .x'),ck:'s_end'}; }
+      return {id:'s_x',t:'Зоос авлаа! Цонхоо <b>✕</b> дарж хаа.',el:closeBtn(),ck:'s_end'}; }
     if(F('s_do')){ setF('s_end'); return null; }
     if(c) return {id:'other'};
     return {id:'s_menu',t:'Зоос дутвал нөөцөө зарна. Доорх <b>«Зарах»</b> товчийг дар.',el:M(4)};
@@ -28484,7 +28485,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     if(F('d_end')) return null;
     const c=curM();
     if(c==='quests'){ if(!F('d_ex')) return {id:'d_ex',t:'Энд <b>өдрийн даалгавар</b> байна. Өдөр бүр шинэчлэгдэнэ — биелүүлээд шагналаа аваарай!'+nx('d_ex'),el:Q('#mbody [onclick^="dqGo("]'),scroll:1};
-      return {id:'d_x',t:'Цонхоо <b>✕</b> дарж хаа.',el:Q('#modal .x'),ck:'d_end'}; }
+      return {id:'d_x',t:'Цонхоо <b>✕</b> дарж хаа.',el:closeBtn(),ck:'d_end'}; }
     if(F('d_ex')){ setF('d_end'); return null; }
     if(c) return {id:'other'};
     return {id:'d_t',t:'Даалгаврын самбар дээр дарж <b>өдрийн даалгавраа</b> харъя.',el:Q('#tasks')};
@@ -28601,6 +28602,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       let sp=chAsk?{id:'chask',t:'Бүлэг дууслаа! <b>«Авах»</b> товчийг дарж шагналаа ав.',el:chAsk}:null;
       if(!sp&&vis('boxov')){ const ok=Q('#boxov button[onclick="srClose()"]')||Q('#boxov button[onclick="srSum()"]'), sk=Q('#boxov #rlk0');
         if(ok) sp={id:'sr_ok',t:'Шинэ баатар олдлоо! <b>«'+ok.textContent.trim()+'»</b> товчийг дар.',el:ok}; else if(sk) sp={id:'sr_sk',t:'Баатар дуудагдаж байна… Хүлээх эсвэл <b>«Алгасах»</b> дар.',el:sk}; }
+      if(!sp&&vis('bres')&&Q('#brc')) sp={id:'bres',t:'Тулаан дууслаа! <b>«Үргэлжлүүлэх»</b> товчийг дар.',el:Q('#brc')};
       if(!sp&&vis('offov')&&Q('#offall')) sp={id:'off',t:'Таныг байхгүй үед нөөц хуримтлагдлаа! <b>«Бүгдийг авах»</b> дээр дар.',el:Q('#offall')};
       if(!sp&&blocked()){ hideAll(); return; }
       let s=sp||current();
