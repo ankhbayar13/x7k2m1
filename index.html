@@ -370,7 +370,7 @@ const BUILD = {
   market:  {n:'Зах', spr:'mk1', w:22, cost:200, up:120, desc:'Зарах үнэ +25%'},
   modcex:  {n:'Модны цех', spr:'mod1', w:26, cost:250, up:150, desc:'Ажилчид мод тайраад энд зөөнө. Түвшин бүр +20% мод'},
   mahcex:  {n:'Махны цех', spr:'mah1', w:26, cost:500, up:250, desc:'Хашаанаас мал аваад энд нядалж мах гаргана'},
-  hureo:   {n:'Цэргийн хүрээ', spr:'nb_hureo1', w:26, extra:12, cost:300, up:150, desc:'Баатар, дайн, отгийн хүч +10%'},
+  hureo:   {n:'Цэргийн хуаран', spr:'nb_hureo1', w:26, extra:12, cost:300, up:150, desc:'Баатар, дайн, отгийн хүч +10%'},
   tarialan:{n:'Тариалан', w:28, h:20, cost:120, up:70, desc:'Тариа ургуулна. Түвшин ахихад 1→8 талбай'},
   airag:   {n:'Айрагийн цех', spr:'nb_airag1', w:13, cost:250, up:120, desc:'Сүүнээс айраг хийнэ (6 сүү → 1 айраг)', proc:{in:{milk:6},out:'airag',t:20}},
   aaruul:  {n:'Ааруулын шон', spr:'nb_aaruul1', w:20, cost:300, up:140, desc:'Сүүнээс ааруул хийнэ (8 сүү → 1)', proc:{in:{milk:8},out:'aaruul',t:25}},
@@ -436,7 +436,7 @@ const TASKS = [
   {t:'Тариалан бариул', ok:()=>S.bld.tarialan>0},
   {t:'Зах бариул', ok:()=>S.bld.market>0},
   {t:'Агуулах бариул', ok:()=>S.bld.horgo>0},
-  {t:'Цэргийн хүрээ бариул', ok:()=>S.bld.hureo>0},
+  {t:'Цэргийн хуаран бариул', ok:()=>S.bld.hureo>0},
   {t:'Баатар дууд', ok:()=>Object.keys(S.heroes).length>0},
   {t:'Татар отгийг ял', ok:()=>S.won>=1},
   {t:'Гэрээ 2-р түвшинд хүргэ', ok:()=>S.bld.ger>=2},
@@ -2292,7 +2292,7 @@ function openM(k){
   if(wLocked(k)){ say(WLOCK[k][1]+': Гол гэр '+WLOCK[k][0]+'-р түвшинд хүрэхэд нээгдэнэ (одоо '+(S.bld.ger||1)+')'); return; } if(k==='arena'&&!admOn()){ say('🔒 Тэмцээн: Тун удахгүй нээгдэнэ'); return; }
   if(k==='wmap'){ if((S.pl||1)<5&&!worldOpen()&&!admOn()){ say('🌍 Дэлхий 5-р түвшинд нээгдэнэ (одоо '+(S.pl||1)+'-р түвшин)'); try{ sfx('err'); }catch(e){} return; } cancelPlace(); deselect(); wmOpen(); return; }
   if(k==='camp'){ cancelPlace(); deselect(); chsOpen(); return; }
-  if((k==='baatar'||k==='dain'||k==='gear') && S.bld.hureo<1){ say('Эхлээд Цэргийн хүрээ бариарай'); return; }
+  if((k==='baatar'||k==='dain'||k==='gear') && S.bld.hureo<1){ say('Эхлээд Цэргийн хуаран бариарай'); return; }
   cancelPlace(); deselect();
   MBACK=(k==='menu')?0:(cur==='menu')?1:((cur&&$('modal').style.display==='flex')?MBACK:0);
   const _pc=cur; cur=k; $('modal').style.display='flex'; fillM(); if(_pc!==k){ try{ const _bx=document.querySelector('#modal .box'); if(_bx) _bx.scrollTop=0; }catch(e){} } { const g=$('msg'); if(g&&g.style.display==='block') g.style.top='46px'; }
@@ -2645,10 +2645,10 @@ function gearHTML(){
   let h='<h2>Зэр зэвсэг</h2><div class="card"><div class="sm">Бүх баатар, цэрэгт үйлчилнэ. Цохилт +'+Math.round(gm.a*100)+'%, бие +'+Math.round(gm.h*100)+'%</div></div><div class="pgrid">';
   GEAR.forEach(g=>{ const l=gearLv(g.id), ic=SPRDATA['eq'+g.c+'_'+Math.max(0,l-1)], full=l>=3, c=Math.round((GCOST[l]||0)*gcm()), rq=GREQ[l]||99, lk=!full&&S.bld.hureo<rq;
     h+='<div class="pk"><div style="opacity:'+(l?1:0.4)+'">'+(ic?'<img src="'+ic[0]+'" style="height:46px;image-rendering:pixelated">':'')+'</div><b>'+g.n+'</b><div class="sm">'+(l?'Түвшин '+l+' · '+(g.st==='a'?'цохилт':'бие')+' +'+g.v[l-1]+'%':'Байхгүй')+'</div>'+
-      (full?'<div class="sm">Дээд түвшин</div>':lk?'<div class="sm" style="color:#ff9a7a">Цэргийн хүрээ '+rq+'-р түвшин</div>':'<button class="btn" data-c="'+c+'" onclick="gearUp(\''+g.id+'\')">'+(l?'⬆ ':'Хийх ')+f(c)+' 🪙</button>')+'</div>'; });
+      (full?'<div class="sm">Дээд түвшин</div>':lk?'<div class="sm" style="color:#ff9a7a">Цэргийн хуаран '+rq+'-р түвшин</div>':'<button class="btn" data-c="'+c+'" onclick="gearUp(\''+g.id+'\')">'+(l?'⬆ ':'Хийх ')+f(c)+' 🪙</button>')+'</div>'; });
   return h+'</div>';
 }
-function gearUp(id){ S.gear=S.gear||{}; const l=gearLv(id); if(l>=3) return; if(S.bld.hureo<GREQ[l]){ say('Цэргийн хүрээ '+GREQ[l]+'-р түвшин хэрэгтэй'); return; } const c=Math.round(GCOST[l]*gcm()); if(S.res.gold<c){ noGold(); return; } S.res.gold-=c; S.gear[id]=l+1; say(GEAR.find(g=>g.id===id).n+' сайжирлаа'); refresh(); }
+function gearUp(id){ S.gear=S.gear||{}; const l=gearLv(id); if(l>=3) return; if(S.bld.hureo<GREQ[l]){ say('Цэргийн хуаран '+GREQ[l]+'-р түвшин хэрэгтэй'); return; } const c=Math.round(GCOST[l]*gcm()); if(S.res.gold<c){ noGold(); return; } S.res.gold-=c; S.gear[id]=l+1; say(GEAR.find(g=>g.id===id).n+' сайжирлаа'); refresh(); }
 function startMove(k){
   closeM(); deselect(); const p=S.pos[k]; if(!p){ say('Энэ барилгыг эхлээд барилгын цэснээс байрлуулна уу'); return; } placing={k,x:p.x,y:p.y,move:true};
   showBar(BUILD[k].n+': шинэ газраа дарна уу',[['✔ Тавих','confirmPlace()'],['✖ Болих','cancelPlace()','red']]);
@@ -3876,11 +3876,11 @@ function rkHTML(){ const r=rkS(), lv=rkLv(), t=rkTH(), N=rkNames(), nx=lv<10?t[l
   return h+'</div>'; }
 function pwrTip(){ const ids=Object.keys(S.heroes).filter(id=>!SUPP[id]);
   if(!ids.length) return ['Баатар дууд','Баатар бол хүчний гол эх үүсвэр','baatar','Баатар'];
-  if(S.bld.hureo<1) return ['Цэргийн хүрээ бариул','Цэрэг, баатрын хүч эндээс эхэлнэ','barilga','Барилга'];
+  if(S.bld.hureo<1) return ['Цэргийн хуаран бариул','Цэрэг, баатрын хүч эндээс эхэлнэ','barilga','Барилга'];
   const up=ids.find(id=>canStar(id)); if(up) return ['Баатрын од нэмэх боломжтой','«'+(HEROES.find(x=>x.id===up)||{n:up}).n+'» хэлтэрхий хүрлээ. Од нэмбэл хүч өснө','baatar','Баатар'];
   if(ids.length<heroSlots()) return ['Шинэ баатар нэм ('+ids.length+'/'+heroSlots()+')','Баатар бүр хүчийг шууд нэмнэ','baatar','Баатар'];
   const trn=TR.reduce((a,T)=>a+(S.res[T.k]||0),0); if(trn<40) return ['Цэрэг бэлд','Цэргийн барилга дээрх бөмбөлөг дарж цэрэг ав','barilga','Барилга'];
-  if(S.bld.hureo<10&&!(S.upg&&S.upg.hureo)) return ['Цэргийн хүрээ сайжруул','Бүх хүч +10%-аар өснө (түвшин бүр)','bld:hureo','Сайжруул'];
+  if(S.bld.hureo<10&&!(S.upg&&S.upg.hureo)) return ['Цэргийн хуаран сайжруул','Бүх хүч +10%-аар өснө (түвшин бүр)','bld:hureo','Сайжруул'];
   return ['Судалгаа хий','Судалгаа бүх хүчийг өсгөнө','res','Судалгаа']; }
 function pwrHTML(){
   const ids=Object.keys(S.heroes).filter(id=>!SUPP[id]), sup=Object.keys(S.heroes).filter(id=>SUPP[id]), sl=heroSlots(), sq=squad(), hp=sq.reduce((a,id)=>a+heroPower(id),0), tr=TR.reduce((a,T)=>a+trPow(T),0), tot=totalPower(), base=Math.max(1,hp+tr);
@@ -3891,7 +3891,7 @@ function pwrHTML(){
   h+='<div class="card" style="border-color:#6fd04a"><h3 class="rb">👉 Хамгийн ашигтай алхам</h3><div style="margin:2px 0 6px"><b>'+tip[0]+'</b><div class="sm">'+tip[1]+'</div></div><button class="btn" style="width:100%" onclick="openM(\''+tip[2]+'\')">'+tip[3]+' →</button></div>';
   h+='<div class="card"><h3 class="rb">Баатрууд ('+sq.length+'/'+sl+')</h3>'+sq.map(id=>{ const d=HEROES.find(x=>x.id===id)||{n:id}; return '<div class="row" style="padding:3px 0"><span style="display:flex;align-items:center;gap:6px">'+hpi(id,28)+d.n+' <span class="sm" style="color:#ffd770">'+'★'.repeat(starOf(id))+'</span></span><b>'+f(heroPower(id))+'</b></div>'; }).join('')+(ids.length>sl?'<div class="sm" style="margin-top:4px">Нөөцөд '+(ids.length-sl)+' баатар (тулаанд 5 л баатар оролцоно)</div>':'')+(sup.length?'<div class="sm" style="margin-top:6px">✨ Туслах: '+sup.map(id=>(HEROES.find(x=>x.id===id)||{n:id}).n).join(', ')+' (тулаанд хүчийг нэмнэ/эдгээнэ)</div>':'')+(ids.length?'':'<div class="sm">Баатар алга. Баатар дууд.</div>')+'<button class="btn" style="width:100%;margin-top:8px" onclick="openM(\'baatar\')">Баатар хүчирхэгжүүл →</button></div>';
   h+='<div class="card"><h3 class="rb">Цэрэг</h3>'+TR.map(T=>row(T.n+' ×'+f(S.res[T.k]||0)+(S.bld[T.b]?' <span class="sm">(Lv '+S.bld[T.b]+')</span>':' <span class="sm">(барилга алга)</span>'),trPow(T))).join('')+row('Нийт цэрэг',tr)+'<div class="sm" style="margin:4px 0">Цэргийн барилга дээрх бөмбөлөг дарж цэрэг авна. Барилга сайжруулбал цэрэг хүчтэй.</div><button class="btn" style="width:100%" onclick="openM(\'barilga\')">Цэргийн барилга →</button></div>';
-  h+='<div class="card"><h3 class="rb">Нэмэгдэл</h3>'+row('Цэргийн хүрээ Lv '+(S.bld.hureo||0),'+'+Math.round(0.1*Math.max(0,S.bld.hureo-1)*100)+'%')+row('Хүшүү',(S.bld.hushuu?'+'+Math.round(0.05*S.bld.hushuu*100)+'%':'—'))+row('Судалгаа (бүх хүч)','+'+Math.round(rsb('mil_all')*100)+'%')+'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1" onclick="openM(\'bld:hureo\')">Хүрээ сайжруул</button><button class="btn" style="flex:1" onclick="openM(\'res\')">🔬 Судалгаа</button></div></div>';
+  h+='<div class="card"><h3 class="rb">Нэмэгдэл</h3>'+row('Цэргийн хуаран Lv '+(S.bld.hureo||0),'+'+Math.round(0.1*Math.max(0,S.bld.hureo-1)*100)+'%')+row('Хүшүү',(S.bld.hushuu?'+'+Math.round(0.05*S.bld.hushuu*100)+'%':'—'))+row('Судалгаа (бүх хүч)','+'+Math.round(rsb('mil_all')*100)+'%')+'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1" onclick="openM(\'bld:hureo\')">Хүрээ сайжруул</button><button class="btn" style="flex:1" onclick="openM(\'res\')">🔬 Судалгаа</button></div></div>';
   return h; }
 (function(){ const st=document.createElement('style'); st.id='css30'; st.textContent='#rkov{position:fixed;inset:0;z-index:410;background:#000c;display:flex;align-items:center;justify-content:center;padding:18px}'; document.head.appendChild(st); })();
 setInterval(()=>{ try{ rkDaily(); }catch(e){} },4000);
@@ -8985,7 +8985,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; s
   try{ const g=MENU.find(x=>x.t.indexOf('Бусад')>=0); if(g&&!g.i.some(x=>x[1]==='Заавар')) g.i.push(['❓','Заавар',"tutReplay()"]); }catch(e){}
 
   /* ---------- 4) Цэс доторх заасан карт/товч шар гэрлээр анивчина + баригдаж буй барилга ---------- */
-  const CARD={hashaa:'Малын хашаа',tarialan:'Тариалан',market:'Зах',horgo:'Агуулах',hureo:'Цэргийн хүрээ'}, TABK={hureo:'army'};
+  const CARD={hashaa:'Малын хашаа',tarialan:'Тариалан',market:'Зах',horgo:'Агуулах',hureo:'Цэргийн хуаран'}, TABK={hureo:'army'};
   function tgTarget(){
     let o=null;
     if(window.TGO!=null&&Date.now()<(window.TGT||0)&&TASKS[window.TGO]&&!TASKS[window.TGO].ok()&&S&&S.tutDone&&S.met) o=window.TGO;
@@ -11226,7 +11226,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='53864aa72f';
+var UPDB='9743fbedec';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -12536,7 +12536,7 @@ bcard=function(k){
       {s:'Хоолонд мах, сүү хэрэгтэй. Жаахан мах өгөөч.',d:'50 мах өгөх',pay:{meat:50},g:200,xp:40},
       {s:'Хүн бүхэн хоолтой байвал сэтгэл амар.',d:'Айрагийн цех барих',c:()=>B('airag')>=1,g:400,xp:80}]},
     8:{p:'Залуу баатар: бүх ашиг +4%',steps:[
-      {s:'Би ч гэсэн баатар болмоор байна! Цэргийн хүрээ барьж өгөөч.',d:'Цэргийн хүрээ барих',c:()=>B('hureo')>=1,g:100,xp:20},
+      {s:'Би ч гэсэн баатар болмоор байна! Цэргийн хуаран барьж өгөөч.',d:'Цэргийн хуаран барих',c:()=>B('hureo')>=1,g:100,xp:20},
       {s:'Би хонио сайн хариулж чадна. Тавиас дээш мал байвал заавал.',d:'8 мал',c:()=>herd()>=8,g:200,xp:40},
       {s:'Би хэзээ нэгэн цагт хамгаалагч болно. Надад жаахан мах өгөөч, хүч оруулья.',d:'80 мах өгөх',pay:{meat:80},g:400,xp:80}]},
     9:{p:'Цэцгийн зах: алт +6%',steps:[
@@ -12548,7 +12548,7 @@ bcard=function(k){
       {s:'Алс орноос бараа авчирья. Эхлээд ноос өгөөч.',d:'80 ноос өгөх',pay:{wool:80},g:200,xp:40},
       {s:'Манай нэр хол дуурсаж байна. Тэмээ авбал наймаа цэцэглэнэ.',d:'1 тэмээ',c:()=>A('temee')>=1,g:400,xp:80}]},
     11:{p:'Анчны нүд: мах +8%',steps:[
-      {s:'Ан хийхэд сумтай байх ёстой. Цэргийн хүрээ барь.',d:'Цэргийн хүрээ барих',c:()=>B('hureo')>=1,g:100,xp:20},
+      {s:'Ан хийхэд сумтай байх ёстой. Цэргийн хуаран барь.',d:'Цэргийн хуаран барих',c:()=>B('hureo')>=1,g:100,xp:20},
       {s:'Харвааны талбай байвал сум хурц болно.',d:'Харвааны талбай барих',c:()=>B('range')>=1,g:200,xp:40},
       {s:'Ангаас мах авчирлаа. Зарим нь хурдан хөөе.',d:'Таны түвшин 14',c:()=>LV()>=14,g:400,xp:80}]}
   };
@@ -25681,7 +25681,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   }catch(e){} }
   function addTk(){ try{ var k=n(); var t=document.getElementById('tasks'); if(!t) return; var d=t.querySelector('.fsTk'); if(!(k>0)){ if(d) d.remove(); return; } if(!d){ d=document.createElement('div'); d.className='tk fsTk'; d.style.cssText='pointer-events:auto;cursor:pointer;margin-top:4px'; d.onclick=function(ev){ ev.stopPropagation(); try{ openM('summon'); }catch(e){} }; t.appendChild(d); } d.textContent='🎁 '+k+' үнэгүй баатар дууд → энд дар'; }catch(e){} }
   if(typeof updateHUD==='function'){ var _u=updateHUD; updateHUD=function(){ var r=_u.apply(this,arguments); addTk(); return r; }; }
-  /* Цэргийн хүрээгүй ч «Баатар» товч үнэгүй дуудлага руу шууд аваачна */
+  /* Цэргийн хуарангүй ч «Баатар» товч үнэгүй дуудлага руу шууд аваачна */
   if(typeof menuGo==='function'){ var _mg=menuGo; menuGo=function(k){ try{ if(k==='baatar'&&n()>0&&(S.bld.hureo||0)<1){ openM('summon'); return; } }catch(e){} return _mg.apply(this,arguments); }; }
   setInterval(tick,700);
 })();
@@ -28433,7 +28433,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     const c=curM();
     if(c==='quests') return {id:'claim',t:'<b>«Шагнал авах»</b> товчийг дар!',el:Q('#mbody button[onclick="claimChap()"]')};
     if(c) return {id:'other'};
-    return {id:'claim_t',t:'Бүлгийн даалгавар дууслаа! Даалгаврын самбар дээр дарж <b>шагналаа ав</b>.',el:Q('#tasks')};
+    return {id:'claim_t',t:'Бүлгийн даалгавар дууслаа! Даалгаврын мөр дээр дарж <b>шагналаа ав</b>.',el:Q('#tline')||Q('#tasks')};
   }
   /* ---------- 2-р шат: Lv10 хүртэлх хичээлүүд ---------- */
   const nx=(k,lbl)=>'<br><button onclick="ntNext(\''+k+'\')">'+(lbl||'Ойлголоо ▶')+'</button>';
@@ -28526,14 +28526,14 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     const c=curM();
     if(c==='bld:hureo') return {id:'k_b',t:'<b>«Клан»</b> товчийг дар.',el:Q('#mbody button[onclick="ckOpen()"]'),scroll:1};
     if(c) return {id:'other'};
-    if(typeof RADK!=='undefined'&&RADK==='hureo'){ const ib=Q('#rad .rb[onclick*="bld:hureo"]'); if(ib) return {id:'k_rad',t:'<b>ℹ</b> товчийг дарж Цэргийн хүрээг нээ.',el:ib}; }
+    if(typeof RADK!=='undefined'&&RADK==='hureo'){ const ib=Q('#rad .rb[onclick*="bld:hureo"]'); if(ib) return {id:'k_rad',t:'<b>ℹ</b> товчийг дарж Цэргийн хуаранг нээ.',el:ib}; }
     let w=null; try{ const r=brect('hureo'); w={x:r.x+r.w/2,y:r.y+(r.sh||r.h)*0.55}; }catch(e){}
-    return {id:'k_tap',t:'<b>Клан</b>-тай танилцъя. <b>Цэргийн хүрээ</b> дээр дар.',w:w};
+    return {id:'k_tap',t:'<b>Клан</b>-тай танилцъя. <b>Цэргийн хуаран</b> дээр дар.',w:w};
   }
   function troopLesson(){
     if(F('t_end')) return null;
-    if((S.bld.ger||1)<4){ if(curM()) return {id:'other'}; return {id:'t_ex',t:'<b>Цэрэг</b>: Гол гэр 4-р түвшинд хүрэхэд <b>Цэргийн хуаран</b> нээгдэнэ. Тэнд явган, харваач, морин цэрэг сургана.'+nx('t_end')}; }
-    const s=buildStep('yard',(BUILD.yard&&BUILD.yard.n)||'Явган цэрэг','army'); if(s) return s;
+    if(true){ if(curM()) return {id:'other'}; return {id:'t_ex',t:'<b>Цэрэг</b>: <b>Цэргийн хуаран</b> дээр дарж «Цэрэг сургах» товчоор явган, харваач, морин цэрэг сургана. Цэрэг их байх тусам дайнд хүчтэй.'+nx('t_end')}; }
+
     setF('t_end'); return null;
   }
   const LESS=[heroLesson,sellLesson,dailyLesson,workLesson,troopLesson,campLesson,worldLesson,clanLesson];
@@ -28550,19 +28550,19 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     ger:{img:()=>SP('ger'),t:'Гол гэр',x:'Гол гэр бол нутгийн зүрх. Түвшин нь ахих тусам шинэ барилга, шинэ газар нээгдэнэ.',b:'Эхэлье'},
     market:{img:()=>SP('market'),t:'Зах',x:'Зах дээр илүү гарсан нөөцөө зарж зоос олно. Зоосоор барилга барьж, мал авна.',b:'Эхэлье'},
     horgo:{img:()=>SP('horgo'),t:'Агуулах',x:'Агуулах нөөц хадгалах багтаамжийг нэмнэ. Багтаамж дүүрвэл нөөц нэмэгдэхээ болино.',b:'Эхэлье'},
-    hureo:{img:()=>SP('hureo'),t:'Цэргийн хүрээ',x:'Цэргийн хүрээнд баатар дуудаж, цэргээ удирдана. Клан, дайн энд нээгдэнэ.',b:'Эхэлье'},
+    hureo:{img:()=>SP('hureo'),t:'Цэргийн хуаран',x:'Цэргийн хуаранд баатар дуудаж, цэргээ удирдана. Клан, дайн энд нээгдэнэ.',b:'Эхэлье'},
     hero:{img:()=>'hf/b_boorchu.webp',t:'Анхны баатар',x:'Баатрууд таны төлөө тулалдана. Анхны баатраа <b>үнэгүй</b> дуудъя!',b:'Эхэлье'},
     war:{img:()=>'hf/br/bg_w.webp',t:'Анхны дайн',x:'Хөршийн дээрэмчид нутаг руу халдлаа. Баатраа дайнд оруулж ялъя!',b:'Эхэлье'},
     L_hero:{img:()=>'hf/b_jelme.webp',t:'Баатраа хүчжүүлэх',x:'Баатрын түвшин, зэвсэг, сахиус, ур чадвар, од — бүгд хүчийг нь нэмнэ. Нэг нэгээр нь харъя.',b:'Эхэлье'},
     L_sell:{img:()=>SP('market'),t:'Зах дээр зарах',x:'Зоос дутвал илүү гарсан нөөцөө зарна. Хэрхэн зардгийг харъя.',b:'Эхэлье'},
     L_daily:{img:()=>'hf/rs/rs_e9.webp',t:'Өдрийн даалгавар',x:'Өдөр бүр шинэ даалгавар гарна. Биелүүлбэл шагнал авна. Хаана байдгийг харъя.',b:'Эхэлье'},
     L_work:{img:()=>'hf/rs/rs_e1.webp',t:'Ажилчид',x:'Нутгийн хүн бүрт ажил өгч болно. Ажилтай хүн мод, мах, тариа авчирна.',b:'Эхэлье'},
-    L_troop:{img:()=>'hf/tr/tr_f3.webp',t:'Цэрэг',x:'Цэрэг их байх тусам дайнд хүчтэй. Цэргийн хуаран Гол гэр 4-р түвшинд нээгдэнэ.',b:'Эхэлье'},
+    L_troop:{img:()=>'hf/tr/tr_f3.webp',t:'Цэрэг',x:'Цэрэг их байх тусам дайнд хүчтэй. Цэргийн хуаранд цэрэг сургана.',b:'Эхэлье'},
     L_camp:{img:()=>'hf/stbg/1.webp',t:'Түүхэн аян',x:'Чингис хааны замаар аймгуудыг нэг нэгээр нь ялж нэгтгэнэ. Ялах бүрт шагнал авна.',b:'Эхэлье'},
     L_world:{img:()=>'hf/rs/rs_mB.webp',t:'Дэлхий',x:'Та 5-р түвшинд хүрлээ! Дэлхийн газрын зураг дээр бусад тоглогчдын нутаг бий. Хүчээ нэмээд газар эзлээрэй.',b:'Эхэлье'},
     L_clan:{img:()=>'hf/rs/rs_c9.webp',t:'Клан',x:'Бусад тоглогчидтой нэгдэж хамтдаа тулалдана. Нэгдэх эсвэл өөрөө байгуулж болно.',b:'Эхэлье'}
   };
-  const DONE={tarialan:'Тариалан бэлэн боллоо! Тариа ургахаар хураагаарай.',market:'Зах бэлэн! Илүү нөөцөө энд зарж зоос олно.',horgo:'Агуулах бэлэн! Нөөцийн багтаамж нэмэгдлээ.',hureo:'Цэргийн хүрээ бэлэн! Одоо баатар дуудаж болно.',ger:'Гол гэр 2-р түвшинд хүрлээ! Шинэ барилгууд нээгдлээ.'};
+  const DONE={tarialan:'Тариалан бэлэн боллоо! Тариа ургахаар хураагаарай.',market:'Зах бэлэн! Илүү нөөцөө энд зарж зоос олно.',horgo:'Агуулах бэлэн! Нөөцийн багтаамж нэмэгдлээ.',hureo:'Цэргийн хуаран бэлэн! Одоо баатар дуудаж болно.',ger:'Гол гэр 2-р түвшинд хүрлээ! Шинэ барилгууд нээгдлээ.'};
   const LKEYS=['L_hero','L_sell','L_daily','L_work','L_troop','L_camp','L_world','L_clan'];
   const LEND={L_hero:'h_end',L_sell:'s_end',L_daily:'d_end',L_work:'w_end',L_troop:'t_end',L_camp:'c_end',L_world:'m_end',L_clan:'k_end'};
   function current(){ CURL=''; const s=current0(); if(s&&s.id==='intro') return {id:'card_intro',card:Object.assign({k:'c_intro'},CARD.intro)}; if(!s||s.id==='other') return s;
@@ -28581,7 +28581,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     for(const o of ch.t){ let ok=false; try{ ok=TASKS[o].ok(); }catch(e){} if(ok) continue;
       if(o>=3){ const s=colStep(); if(s) return s; }
       const s= o===0?null : o===1?buildStep('hashaa','Малын хашаа','life') : o===2?honiStep() : o===3?buildStep('tarialan','Тариалан','life','grp:tar') :
-        o===9?gerStep(2) : o===4?buildStep('market','Зах','life') : o===5?buildStep('horgo','Агуулах','life') : o===6?buildStep('hureo','Цэргийн хүрээ','army') :
+        o===9?gerStep(2) : o===4?buildStep('market','Зах','life') : o===5?buildStep('horgo','Агуулах','life') : o===6?buildStep('hureo','Цэргийн хуаран','army') :
         o===7?heroStep() : o===8?warStep() : null;
       if(s){ CURL={1:'hashaa',3:'tarialan',9:'ger',4:'market',5:'horgo',6:'hureo',7:'hero',8:'war'}[o]||''; if(s.id&&/^col/.test(s.id)) CURL=''; return s; }
     }
@@ -29108,22 +29108,25 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
 
 </script>
 <script>
-/* p40/merge.js — Морины бааз + Харвааны талбай + Явган цэргийн талбай → нэг «Цэргийн хуаран» (yard).
-   Дотооддоо stable/range-ийн түвшин yard-тай ижил байж, үйлдвэрлэл нь үргэлжилнэ (газрын зураг дээр харагдахгүй). */
+/* p40/merge.js — Цэргийн хуаран (hureo) + Явган/Харваа/Морин цэргийн барилга → нэг «Цэргийн хуаран» (hureo түлхүүрээр).
+   yard/stable/range нь дотооддоо hureo-гийн түвшинтэй ижил байж үйлдвэрлэл үргэлжилнэ, газрын зураг дээр харагдахгүй, цэрэг автоматаар цуглана. */
 (function(){
-  try{ BUILD.yard.n='Цэргийн хуаран'; BUILD.yard.desc='Явган, харваач, морин цэрэг бүгдийг энд сургана'; }catch(e){}
-  try{ BTABS.forEach(t=>{ if(t[0]==='army') t[2]=t[2].filter(k=>k!=='stable'&&k!=='range'); }); }catch(e){}
-  const SUB=['stable','range'];
+  const SUB=['yard','stable','range'];
+  try{ BUILD.hureo.n='Цэргийн хуаран'; BUILD.hureo.desc='Баатар дуудах, цэрэг сургах, клан — бүгд энд'; }catch(e){}
+  try{ BTABS.forEach(t=>{ if(t[0]==='army') t[2]=t[2].filter(k=>SUB.indexOf(k)<0); }); }catch(e){}
   function sync(){ try{ if(!S||!S.bld) return;
-      const mx=Math.max(S.bld.yard||0,S.bld.stable||0,S.bld.range||0);
-      if(mx>0&&(S.bld.yard||0)<mx){ if(!S.pos.yard){ const p=S.pos.stable||S.pos.range; if(p) S.pos.yard=p; } S.bld.yard=mx; }
-      SUB.forEach(k=>{ if(S.pos[k]){ delete S.pos[k]; } if(S.sites&&S.sites[k]){ delete S.sites[k]; } if((S.bld.yard||0)>0&&!(S.sites&&S.sites.yard)) S.bld[k]=S.bld.yard; else if(!(S.bld.yard>0)) S.bld[k]=0; });
+      const mx=Math.max(S.bld.hureo||0,...SUB.map(k=>S.bld[k]||0));
+      if(mx>0&&(S.bld.hureo||0)>0&&(S.bld.hureo||0)<mx&&!(S.upg&&S.upg.hureo)) S.bld.hureo=mx;
+      const hl=(S.bld.hureo>0&&!(S.sites&&S.sites.hureo))?S.bld.hureo:0;
+      SUB.forEach(k=>{ if(S.pos[k]) delete S.pos[k]; if(S.sites&&S.sites[k]) delete S.sites[k]; if(S.upg&&S.upg[k]) delete S.upg[k]; S.bld[k]=hl;
+        const st=S.proc&&S.proc[k]; if(st&&st.ready>=1){ const o=BUILD[k].proc.out; S.res[o]=(S.res[o]||0)+st.ready; st.ready=0; } });
     }catch(e){} }
   sync(); setInterval(sync,2000);
-  /* шинэ AI зураг: tr_b1..3 (1–3, 4–6, 7+ түвшин) */
+  /* шинэ AI зураг: tr_b1..3 */
   try{ [1,2,3].forEach(i=>{ const im=new Image(); im.onload=()=>{ try{ SPRDATA['trb'+i]=[im.src,im.naturalWidth,im.naturalHeight]; SPR['trb'+i]={img:im,iw:im.naturalWidth,ih:im.naturalHeight}; }catch(e){} }; im.src='hf/tr/tr_b'+i+'.webp?v=1'; });
-    const _bd=bdims0; bdims0=function(k,lvl){ if(k==='yard'){ const L=lvl||Math.max(1,S.bld.yard||1), i=L<=3?1:L<=6?2:3, s=SPR['trb'+i]; if(s){ const w=[38,44,50][i-1]; return {w:w,h:w*s.ih/s.iw,spr:'trb'+i}; } } return _bd.apply(this,arguments); }; }catch(e){}
-  try{ const _cp=collectProd; collectProd=function(k){ const r=_cp.apply(this,arguments); if(k==='yard'){ try{ SUB.forEach(k2=>{ const st=S.proc&&S.proc[k2]; if(st&&st.ready>=1){ S.res[BUILD[k2].proc.out]=(S.res[BUILD[k2].proc.out]||0)+st.ready; st.ready=0; } }); refresh(); }catch(e){} } return r; }; }catch(e){}
+    const _bd=bdims0; bdims0=function(k,lvl){ if(k==='hureo'){ const L=lvl||Math.max(1,S.bld.hureo||1), i=L<=3?1:L<=6?2:3, s=SPR['trb'+i]; if(s){ const w=[38,44,50][i-1]; return {w:w,h:w*s.ih/s.iw,spr:'trb'+i}; } } return _bd.apply(this,arguments); }; }catch(e){}
+  /* барилгын цонхонд «Цэрэг сургах» товч */
+  try{ const _bh=bldHTML; bldHTML=function(k){ const r=_bh.apply(this,arguments); if(k==='hureo'&&(S.bld.hureo||0)>0) return '<button class="btn red" style="width:100%;margin:4px 0 8px;font-size:16px;padding:10px" onclick="closeM();campOpen(\'t_spr\')">⚔ Цэрэг сургах</button>'+r; return r; }; }catch(e){}
 })();
 
 </script>
@@ -29169,6 +29172,50 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       window[Dr]=function(){ d.apply(this,arguments); draw(scr,pz); }; }catch(e){} };
   wrap('rtsBuild','rtsStep','rtsDraw',(x,y)=>rtsScr(x,y),y=>rtsScr(0,y).p);
   wrap('isBuild','isStep','isDraw',(x,y)=>isScr(x,y),()=>RT.z);
+})();
+
+</script>
+<script>
+/* p42/qwin.js — Бүлэг / Өдрийн / Захиалга самбаруудыг нэг «Даалгавар» цонхонд нэгтгэв.
+   Газрын зураг дээр зөвхөн одоогийн нэг даалгаврын мөр (#tline) үлдэнэ; гулсдаг самбарууд нуугдана. */
+(function(){
+  const css=document.createElement('style'); css.textContent=
+  '#tasks{visibility:hidden!important;pointer-events:none!important}#tskh,#oqp,#oqh,#dqbar,#dqh{display:none!important}'+
+  '#tline{position:fixed;left:6px;z-index:4;max-width:220px;display:none;align-items:center;gap:6px;background:#2b1d12ee;border:2px solid #c9972b;border-radius:10px;padding:6px 10px 6px 7px;color:#ffe9b0;font:700 12.5px/1.25 sans-serif;box-shadow:0 2px 6px #0008;cursor:pointer;pointer-events:auto}'+
+  '#tline .ic{font-size:18px;flex:none}#tline .tx{min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#tline i{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;border-radius:9px;background:#d33;color:#fff;font:bold 11px/18px sans-serif;text-align:center;font-style:normal;padding:0 4px}'+
+  '#tline.rdy{border-color:#ffe066;animation:tlp 1.2s ease-in-out infinite}@keyframes tlp{0%,100%{box-shadow:0 0 0 #ffd770}50%{box-shadow:0 0 14px #ffd770}}'+
+  '.qwt{display:flex;gap:5px;margin:0 0 8px}.qwt button{flex:1;position:relative;padding:8px 2px;border-radius:8px;border:2px solid #6b4a24;background:#3b2815;color:#e8d4a8;font:800 13px sans-serif;cursor:pointer}.qwt button.on{background:linear-gradient(#c9902a,#8a5a10);color:#fff;border-color:#ffd770}.qwt button i{position:absolute;top:-7px;right:-5px;min-width:16px;height:16px;border-radius:8px;background:#d33;color:#fff;font:bold 10px/16px sans-serif;font-style:normal;padding:0 3px}';
+  document.head.appendChild(css);
+  let QT=null;
+  const chRdy=()=>{ try{ const c=chCur(); return c&&chDone(c)?1:0; }catch(e){ return 0; } };
+  const dqRdy=()=>{ try{ dqInit(); return DQ.filter(q=>(S.dq.c[q.k]||0)>=q.g&&!S.dq.cl[q.k]).length; }catch(e){ return 0; } };
+  const orRdy=()=>{ try{ return ordReady()||0; }catch(e){ return 0; } };
+  const orOn=()=>{ try{ return (S.bld.ger||1)>=(BREQ.orders||4)||(S.bld.orders||0)>0; }catch(e){ return false; } };
+  window.qwTab=function(t){ QT=t; try{ fillM(); }catch(e){} };
+  const _q=questsHTML; questsHTML=function(){ const h=_q.apply(this,arguments); try{
+      const mk='<div class="card"><h3>Өдрийн даалгавар</h3>', i=h.indexOf(mk); const ch=i>0?h.slice(0,i):h, dq=i>0?h.slice(i):'';
+      if(!QT) QT=chRdy()?'ch':dqRdy()?'dq':(orOn()&&orRdy())?'or':'ch';
+      const b=(k,n,c)=>'<button class="'+(QT===k?'on':'')+'" onclick="qwTab(\''+k+'\')">'+n+(c?'<i>'+c+'</i>':'')+'</button>';
+      const tabs='<div class="qwt">'+b('ch','📜 Бүлэг',chRdy())+b('dq','📅 Өдрийн',dqRdy())+b('or','📦 Захиалга',orOn()?orRdy():0)+'</div>';
+      let body;
+      if(QT==='dq') body=dq; else if(QT==='or'){ const p=document.getElementById('oqp'); body=orOn()?('<div class="card" id="qwor">'+(p&&p.innerHTML?p.innerHTML:'<div class="sm">Захиалга ачаалж байна…</div>')+'</div>'):'<div class="card"><div class="sm">📦 Захиалга Гол гэр '+(BREQ.orders||4)+'-р түвшинд нээгдэнэ.</div></div>'; }
+      else body=ch.replace('<h2>Даалгавар</h2>','');
+      return '<h2>Даалгавар</h2>'+tabs+body; }catch(e){ return h; } };
+  const _om=openM; openM=function(k){ if(k==='quests'&&cur!=='quests') QT=null; return _om.apply(this,arguments); };
+  function line(){ try{
+      let el=document.getElementById('tline'); if(!el){ el=document.createElement('div'); el.id='tline'; el.setAttribute('onclick',"openM('quests')"); document.body.appendChild(el); }
+      const t=document.getElementById('tasks'), hud=document.getElementById('res'), md=document.getElementById('modal');
+      const on=t&&t.innerHTML&&hud&&hud.getClientRects().length&&!document.body.classList.contains('decOn')&&!(md&&/flex/.test(md.style.display));
+      el.style.display=on?'flex':'none'; if(!on) return;
+      const c=chCur(); let ic='📋', tx='Даалгавар', rdy=false;
+      if(c){ if(chDone(c)){ ic='🎁'; tx=c.n.split(' · ')[0]+' дууслаа! Шагналаа ав'; rdy=true; } else { const o=c.t.find(i=>!TASKS[i].ok()); if(o!=null) tx=TASKS[o].t; } }
+      const n=chRdy()+dqRdy()+(orOn()?orRdy():0);
+      const html='<span class="ic">'+ic+'</span><span class="tx">'+tx+'</span>'+(n?'<i>'+n+'</i>':'');
+      if(el.dataset.h!==html){ el.dataset.h=html; el.innerHTML=html; }
+      el.classList.toggle('rdy',rdy); el.style.top=Math.round(t.getBoundingClientRect().top)+'px';
+      if(QT&&cur==='quests'&&QT==='or'){ const w=document.getElementById('qwor'), p=document.getElementById('oqp'); if(w&&p&&w.dataset.h!==p.innerHTML){ w.dataset.h=p.innerHTML; w.innerHTML=p.innerHTML; } }
+    }catch(e){} }
+  setInterval(line,500); setTimeout(line,400);
 })();
 
 </script>
