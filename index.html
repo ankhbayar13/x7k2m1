@@ -26731,7 +26731,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     const o=[]; let more=true; for(let i=0;more;i++){ more=false; ord.forEach(e=>{ const b=B[e]; if(b&&b[i]){ o.push(b[i]); more=true; } }); }
     const L=locs(); if(L.length){ const r=[]; let j=0; o.forEach((x,i)=>{ if(i%3===0&&j<L.length) r.push(L[j++]); r.push(x); }); while(j<L.length) r.push(L[j++]); return r; } return o; }
   function jtx(x){ if(x.loc) return x.h; if(x.e==='join') return '🛡 <b>'+esc(x.x)+'</b> аймаг шинэ гишүүнтэй боллоо: <b>'+esc(x.n)+'</b>. Тавтай морил!'; const r=evTxt(x); return r?r.t:''; }
-  function lines(){ const a=pool(); if(!a.length) return ''; const n=Math.min(2,a.length), r=[]; for(let i=0;i<n;i++) r.push(a[(idx+i)%a.length]); return r.map(x=>'<div>'+jtx(x)+'</div>').join(''); }
+  function lines(){ const a=pool(); if(!a.length) return ''; const n=Math.min(3,a.length), r=[]; for(let i=0;i<n;i++) r.push(a[(idx+i)%a.length]); return r.map(x=>'<div>'+jtx(x)+'</div>').join(''); }
   function place(){ if(!el) return; const m=document.getElementById('menu'); el.style.bottom=(m?m.offsetHeight:0)+'px'; }
   function render(){ try{ ensure(); const h=lines(); if(h!==sig){ sig=h; el.querySelector('.jl').innerHTML=h; } place(); }catch(e){} }
   function vis(){ try{ if(!el) return; const btl=!!document.getElementById('btl'), modal=(document.getElementById('modal')||{}).style, bar=document.getElementById('bar');
@@ -29311,6 +29311,17 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   let D0=null; setInterval(()=>{ const D=document.getElementById('ntd'); if(D&&D!==D0){ D0=D; const mo=new MutationObserver(()=>requestAnimationFrame(fit)); mo.observe(D,{attributes:true,attributeFilter:['style']}); const tx=D.querySelector('.tx'); if(tx) mo.observe(tx,{childList:true,subtree:true,characterData:true}); } },1000);
   window.addEventListener('resize',fit);
 })();
+</script>
+<script id="jfframe">
+/* Доод мэдээ: алтан хүрээ, 3 мөр (hf/jfeed_fr.webp) */
+(function(){ const st=document.createElement('style'); st.textContent=
+  '#jfeed{width:min(100%,620px)!important;left:50%!important;right:auto!important;transform:translateX(-50%);aspect-ratio:900/218;height:auto!important;padding:0!important;border:0!important;background:url(hf/jfeed_fr.webp?v=1) 0 0/100% 100% no-repeat!important;box-shadow:none!important}'+
+  '#jfeed .jg{display:none!important}'+
+  '#jfeed .jl{position:absolute!important;inset:0}'+
+  '#jfeed .jl div{position:absolute;left:14%;right:6%;height:19.8%;display:block;padding:0 4px;box-sizing:border-box;font:700 clamp(10px,2.9vw,16px)/min(4.8vw,29.8px) sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff3cf;text-shadow:0 1px 2px #000}'+
+  '#jfeed .jl div:nth-child(1){top:15.6%}#jfeed .jl div:nth-child(2){top:40%}#jfeed .jl div:nth-child(3){top:64.3%}'+
+  '#jfeed .jl div img.emj{height:1.1em;width:auto;margin-right:3px;vertical-align:-0.2em}';
+  document.head.appendChild(st); })();
 </script>
 </body>
 </html>
