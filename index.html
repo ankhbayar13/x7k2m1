@@ -29113,13 +29113,14 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     else { let c={gold:0,main:0,mk:'wood',t:0}; try{ c=upCalc(T,SEL-1,Math.max(1,N)); }catch(e){} sec=c.t; gold=c.gold; const main=c.mk==='wood'?(S.res.wood||0):(S.res.meat||0);
       rs='<span class="'+(S.res.gold<c.gold?'zno':'')+'">🪙 '+fm(S.res.gold)+' / '+fm(c.gold)+'</span><span class="'+(main<c.main?'zno':'')+'">'+(c.mk==='wood'?'🪵':'🥩')+' '+fm(main)+' / '+fm(c.main)+'</span>'; can=N>0&&have>=N&&S.res.gold>=c.gold&&main>=c.main&&!S.uj;
       if(!have) note=RN()[SEL-1]+' шатны цэрэг алга. Эхлээд '+RN()[SEL-1]+' шатаа сурга.'; }
+    const CN=(!T&&window.catCount)?catCount():0; if(!T) a=[CN,0,0,0,0,0,0,0,0,0];
     const pw=T?Math.round(unitPow(T,SEL)):0;
     o.innerHTML='<div class="zh"><div class="zbk" onclick="trnClose()">←</div><b>'+bn+'</b><i>'+(T?'Тув. '+lvl+'/9':'')+'</i></div>'+
       '<div class="ztip">📜 <span>'+(up?'Доод шатны цэргээ сайжруулж хүчээ өсгө.':'Илүү олон цэрэг, илүү аюулгүй нутаг.')+'</span></div>'+
       '<div class="znc"><h3>'+tierName(t.ty,SEL)+'<em>'+RN()[SEL]+'</em></h3><p>'+t.d+'</p>'+(T?'<div class="zst">Тус бүр <b>'+fm(pw)+' хүч</b> · хүч ×'+m[SEL]+' · Нийт '+fm(ttSum(a))+' цэрэг</div>':'')+'</div>'+
       '<div class="zmd"><div class="ztl">'+TY.map((x,i)=>'<div class="'+(i===TAB?'zon':'')+'" onclick="trnTab('+i+')"><img src="hf/rs/rs_'+x.ic+'.webp"></div>').join('')+'</div>'+
       '<div class="zpic"><img class="'+(((!T&&!(window.catCount&&catCount()))||(T&&SEL>=mT))?'zlk':'')+'" src="'+img(t,SEL)+'"></div><div class="zrb"><div onclick="trnInfo()">i</div><span>Мэдээлэл</span></div></div>'+
-      '<div class="ztr">'+RN().map((r,i)=>'<div class="'+(i===SEL?'zon':'')+'" onclick="trnSel('+i+')"><div class="zc" style="background-image:url('+img(t,i)+')"><i>'+r+'</i>'+(i>=mT||!T?'<u>🔒</u>':'')+'</div><b>'+fm(a[i]||0)+'</b></div>').join('')+'</div>'+
+      '<div class="ztr">'+RN().map((r,i)=>'<div class="'+(i===SEL?'zon':'')+'" onclick="trnSel('+i+')"><div class="zc" style="background-image:url('+img(t,i)+')"><i>'+r+'</i>'+((T?i>=mT:(i>0||!CN))?'<u>🔒</u>':'')+'</div><b>'+fm(a[i]||0)+'</b></div>').join('')+'</div>'+
       jobHTML()+
       '<div class="zbx">'+(rs?'<div class="zrs">'+rs+'</div>':'')+(T&&lvl?'<div class="zsl"><button onclick="trnN(-1)">−</button><input type="range" min="0" max="'+(up?have:maxAff())+'" value="'+N+'" oninput="trnSet(this.value)"><button onclick="trnN(1)">+</button><div class="znv" id="trnv">'+N+'</div><button class="zmx" onclick="trnMax()">Дээд</button></div>':'')+
       '<div class="znt"><span>'+(note||(up?RN()[SEL-1]+' → '+RN()[SEL]+' сайжруулна':'Шинэ цэрэг I шатнаас эхэлнэ'))+'</span><span>'+(sec?'⏱ '+ft(sec):'')+'</span></div></div>'+
