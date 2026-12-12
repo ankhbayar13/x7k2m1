@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Тулааны туршилт · Phaser</title>
+<style>
+  html,body{margin:0;height:100%;background:#0c0a08;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:system-ui,-apple-system,sans-serif}
+  #stage{position:fixed;left:0;top:0;overflow:hidden}
+  #stage canvas{display:block}
+  .hud{position:absolute;z-index:5}
+  #top{left:10px;top:10px;display:flex;gap:8px}
+  #top a,#top button{color:#ffe9b0;background:#3b2410e8;border:2px solid #c9972b;border-radius:8px;padding:6px 12px;font:700 14px system-ui;text-decoration:none}
+</style>
+</head>
+<body>
+<div id="stage"><div id="top" class="hud"><a href="./">‹ Газрын зураг</a><button id="again">⟳ Дахин</button><button id="pair">⇄ Өөр улс</button></div></div>
+<script src="lib/phaser.min.js?v=3.80.1"></script>
+<script type="module">
+// Phaser тулааны туршилт: 2 дайчин (Түүхэн аяны hf/en sprite: 8 багана × 3 мөр — 0-1 алхах, 2-4 цохих, 5 зогсох, 6 унах, 7 үхсэн)
+import { VIEW, toStage } from './src/view.js';
+const stage = document.getElementById('stage');
+function layout(){ const iw=innerWidth, ih=innerHeight; VIEW.rot=ih>iw; VIEW.w=VIEW.rot?ih:iw; VIEW.h=VIEW.rot?iw:ih;
+  Object.assign(stage.style, VIEW.rot ? {width:VIEW.w+'px',height:VIEW.h+'px',left:iw+'px',top:'0px',transformOrigin:'0 0',transform:'rotate(90deg)'}
+                                       : {width:iw+'px',height:ih+'px',left:'0px',top:'0px',transform:'none'}); }
+layout();
+
+const GR = { jp:'Япон самурай', eu:'Европын баатар', cn:'Сүн улсын цэрэг', is:'Хорезмын цэрэг', st:'Тал нутгийн дайчин', kr:'Солонгос цэрэг', ca:'Уйгур цэрэг', se:'Зүүн өмнөд Азийн цэрэг' };
+const PAIRS = [['st','jp'],['jp','eu'],['cn','is'],['kr','ca'],['eu','is'],['st','se']];
+let pi = 0;
+
+class Duel extends Phaser.Scene {
+  constructor(){ super('Duel'); }
+  preload(){ Object.keys(GR).forEach(g => this.load.image('sh_'+g, '../hf/en/'+g+'.webp?v=1')); }
+  cut(g){ const t=this.textures.get('sh_'+g); if(t.has('f0')) return; const src=t.getSourceImage(), w=src.width/8, h=Math.floor(src.height/3);
+    for(let r=0;r<3;r++) for(let c=0;c<8;c++) t.add('f'+(r*8+c),0,c*w+3,r*h,w-6,h); }
+  create(){
+    const W=VIEW.w, H=VIEW.h, gy=H*0.78;
+    // тэнгэр, уул, тал
+    const g=this.add.graphics();
+    g.fillGradientStyle(0x7fb6e6,0x7fb6e6,0xf3d9a4,0xf3d9a4,1); g.fillRect(0,0,W,gy);
+    g.fillStyle(0x6c7f93,1); for(let i=0;i<7;i++){ const x=i*W/6-40; g.fillTriangle(x,gy-10,x+W/9,gy-H*0.32-(i%2)*H*0.08,x+W/4.5,gy-10); }
+    g.fillStyle(0x8fae55,1); g.fillRect(0,gy-14,W,H-gy+14);
+    g.fillStyle(0xa3c062,1); g.fillRect(0,gy-14,W,10);
+    for(let i=0;i<60;i++){ g.fillStyle(0x6f8f3e,0.7); g.fillRect(Math.random()*W, gy+Math.random()*(H-gy), 3, 7); }
+    this.dust = this.add.particles(0,0,'__WHITE',{ speed:{min:40,max:140}, angle:{min:200,max:340}, scale:{start:0.9,end:0}, alpha:{start:0.6,end:0}, lifespan:500, tint:0xd8c08a, emitting:false, quantity:10 });
+
+    const [a,b]=PAIRS[pi%PAIRS.length]; this.cut(a); this.cut(b);
+    const sc=H*0.55/180;
+    this.L=this.mk(a,'L',W*0.12,gy,sc); this.R=this.mk(b,'R',W*0.88,gy,sc);
+    this.title=this.add.text(W/2,H*0.86,GR[a]+'  ⚔  '+GR[b],{fontFamily:'Georgia,serif',fontSize:Math.round(H*0.06)+'px',fontStyle:'bold',color:'#ffe9a8',stroke:'#2a1608',strokeThickness:6}).setOrigin(0.5,0);
+    this.state='walk'; this.turn=0; this.tAcc=0;
+  }
+  mk(g,side,x,y,sc){
+    // sprite-ууд зүүн тийш харсан тул зүүн талын дайчныг эргүүлнэ
+    const s=this.add.sprite(x,y,'sh_'+g,'f5').setOrigin(0.5,1).setScale(sc).setFlipX(side==='L');
+    const bar=this.add.graphics();
+    return { g, s, side, hp:1000, max:1000, bar, dir: side==='L'?1:-1, frame:0, sc };
+  }
+  drawBar(u){ const W=110, x=u.s.x-W/2, y=u.s.y-u.s.displayHeight-18; u.bar.clear();
+    u.bar.fillStyle(0x000000,0.6).fillRoundedRect(x-2,y-2,W+4,12,4);
+    u.bar.fillStyle(u.side==='L'?0x3fbf4a:0xd8463a,1).fillRoundedRect(x,y,W*Math.max(0,u.hp/u.max),8,3); }
+  setF(u,i){ u.s.setFrame('f'+i); }
+  hit(att,def){
+    const dmg=Phaser.Math.Between(140,260), crit=Math.random()<0.2, d=crit?dmg*2:dmg;
+    def.hp-=d; this.cameras.main.shake(crit?220:120, crit?0.012:0.006);
+    def.s.setTintFill(0xffffff); this.time.delayedCall(80,()=>def.s.clearTint());
+    this.tweens.add({targets:def.s,x:def.s.x+att.dir*18,duration:80,yoyo:true});
+    this.dust.explode(crit?22:10, def.s.x, def.s.y-6);
+    const t=this.add.text(def.s.x, def.s.y-def.s.displayHeight-30, (crit?'КРИТ! ':'')+'-'+d, {fontFamily:'Georgia,serif',fontSize:(crit?40:30)+'px',fontStyle:'bold',color:crit?'#ffdd33':'#fff',stroke:'#7a0000',strokeThickness:6}).setOrigin(0.5);
+    this.tweens.add({targets:t,y:t.y-70,alpha:0,duration:900,ease:'Cubic.easeOut',onComplete:()=>t.destroy()});
+    if(def.hp<=0){ this.state='end'; this.die(def, att); }
+  }
+  die(u, win){
+    this.setF(u,6); this.tweens.add({targets:u.s,x:u.s.x-win.dir*-40,duration:300});
+    this.time.delayedCall(450,()=>this.setF(u,7));
+    this.time.delayedCall(700,()=>{ this.setF(win,5);
+      const t=this.add.text(VIEW.w/2,VIEW.h*0.38,GR[win.g]+' ялав!',{fontFamily:'Georgia,serif',fontSize:Math.round(VIEW.h*0.1)+'px',fontStyle:'bold',color:'#ffd770',stroke:'#2a1608',strokeThickness:8}).setOrigin(0.5).setScale(0.3);
+      this.tweens.add({targets:t,scale:1,duration:500,ease:'Back.easeOut'}); });
+  }
+  update(_,dt){
+    const L=this.L,R=this.R; this.drawBar(L); this.drawBar(R); this.tAcc+=dt;
+    if(this.state==='walk'){
+      const sp=dt*0.12, gap=(R.s.x-L.s.x);
+      if(gap > L.s.displayWidth*0.85){ L.s.x+=sp; R.s.x-=sp; if(this.tAcc>140){ this.tAcc=0; L.frame^=1; this.setF(L,L.frame); this.setF(R,L.frame); } }
+      else { this.state='fight'; this.setF(L,5); this.setF(R,5); this.tAcc=0; }
+    } else if(this.state==='fight' && this.tAcc>700){
+      this.tAcc=0; const att=this.turn%2?R:L, def=this.turn%2?L:R; this.turn++;
+      this.setF(att,2); this.time.delayedCall(110,()=>this.setF(att,3));
+      this.time.delayedCall(220,()=>{ this.setF(att,4); if(this.state==='fight') this.hit(att,def); });
+      this.time.delayedCall(480,()=>{ if(att.hp>0) this.setF(att,5); });
+    }
+  }
+}
+
+const game=new Phaser.Game({ type:Phaser.AUTO, parent:'stage', width:VIEW.w, height:VIEW.h, backgroundColor:'#7fb6e6',
+  input:{mouse:false,touch:false,keyboard:false}, scale:{mode:Phaser.Scale.NONE}, scene:[Duel] });
+document.getElementById('again').onclick=()=>game.scene.getScene('Duel').scene.restart();
+document.getElementById('pair').onclick=()=>{ pi++; game.scene.getScene('Duel').scene.restart(); };
+addEventListener('resize',()=>{ layout(); game.scale.resize(VIEW.w,VIEW.h); game.scene.getScene('Duel').scene.restart(); });
+</script>
+</body>
+</html>
