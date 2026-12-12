@@ -14339,7 +14339,7 @@ body:has(#wmap) #dayph{display:none!important}
     c.translate=function(x,y){ delete c.translate; M.forEach(m=>{ c[m]=function(){}; }); return c.translate(x,y); };
     let r; try{ r=_h.apply(this,arguments); } finally{ delete c.translate; M.forEach(m=>{ delete c[m]; }); }
     try{
-      if(IM.complete&&IM.naturalWidth){ const cv=c.canvas, W=108*dp, H=W*IM.naturalHeight/IM.naturalWidth; c.save(); c.setTransform(1,0,0,1,0,0); c.globalAlpha=1; c.drawImage(IM,72*dp-W/2,cv.height-124*dp-H/2,W,H); c.restore(); }
+      if(IM.complete&&IM.naturalWidth){ const cv=c.canvas, W=108*dp, H=W*IM.naturalHeight/IM.naturalWidth; c.save(); c.setTransform(1,0,0,1,0,0); c.globalAlpha=1; const low=innerHeight<480; c.drawImage(IM,(low?62:72)*dp-W/2,cv.height-(low?60:124)*dp-H/2,W,H); c.restore(); }
     }catch(e){}
     return r; };
 })();
@@ -29413,6 +29413,12 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   const dH=Object.getOwnPropertyDescriptor(window,'innerHeight')||Object.getOwnPropertyDescriptor(Window.prototype,'innerHeight');
   const RW=()=>dW.get.call(window), RH=()=>dH.get.call(window);
   let on=false;
+  /* намхан (хэвтээ) дэлгэцэнд товчнууд давхцахгүй байрлал */
+  const st=document.createElement('style'); st.textContent=
+    '#wmap.wmlow #wmqb1{top:190px!important;left:68px!important;bottom:auto!important}'+
+    '#wmap.wmlow #wmqb2{top:190px!important;left:124px!important;bottom:auto!important}'+
+    '#wmap.wmlow #wmhome{bottom:12px!important;right:76px!important;top:auto!important}';
+  document.head.appendChild(st);
   function unbody(){ const B=document.body; ['position','left','top','width','height','transformOrigin','transform','overflow'].forEach(k=>{ B.style[k]=''; }); }
   function swap(v){ if(v===on) return; on=v;
     if(v){ Object.defineProperty(window,'innerWidth',{configurable:true,get:RH}); Object.defineProperty(window,'innerHeight',{configurable:true,get:RW}); }
@@ -29424,6 +29430,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     if(rot) Object.assign(B.style,{position:'fixed',left:RW()+'px',top:'0',width:RH()+'px',height:RW()+'px',transformOrigin:'0 0',transform:'rotate(90deg)',overflow:'hidden'});
     else unbody();
     el.dataset.rot=rot?'1':'';
+    el.classList.toggle('wmlow',innerHeight<480);
     try{ wmResize(); }catch(e){} }
   /* хуруун цэгийг эргүүлсэн координат руу хөрвүүлж дахин илгээнэ */
   const conv=ev=>({x:ev.clientY,y:RW()-ev.clientX});
