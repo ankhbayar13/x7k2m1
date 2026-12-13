@@ -10,7 +10,7 @@
 .brand,.hint,.panel{background:linear-gradient(135deg,#30291eeb,#171e19e8);border:1px solid #b99a55;border-radius:12px;box-shadow:0 5px 24px #0007}
 .brand{padding:9px 13px;font-weight:800;letter-spacing:.04em;font-size:14px}.brand small{display:block;color:#d5bd83;font-size:10px;font-weight:500;letter-spacing:.12em}
 .hint{padding:8px 10px;font-size:11px;color:#ead8ae}
-.resource-bar{position:fixed;z-index:3;top:calc(env(safe-area-inset-top,0px) + 5px);left:8px;right:8px;min-height:34px;padding:5px 7px;display:flex;align-items:center;justify-content:space-around;gap:4px;white-space:nowrap;overflow:hidden;background:linear-gradient(#5d4324,#1d160f);border:2px solid #c79b4d;border-radius:12px;box-shadow:0 3px 10px #0009;font-size:clamp(8px,2.5vw,11px);color:#fff0c8}.resource-bar span{display:flex;align-items:center;gap:2px}.resource-bar b{font-variant-numeric:tabular-nums}
+.resource-bar{position:fixed;z-index:3;top:calc(env(safe-area-inset-top,0px) + 5px);left:8px;right:8px;min-height:38px;padding:6px 8px;display:flex;align-items:center;justify-content:space-around;gap:4px;white-space:nowrap;overflow:hidden;background:linear-gradient(180deg,#72512b,#26180e 55%,#130e09);border:2px solid #e0b65d;border-radius:13px;box-shadow:0 0 0 2px #5b3c1b,0 4px 14px #000b,inset 0 1px 3px #ffe1a0;font-size:clamp(8px,2.5vw,11px);color:#fff0c8}.resource-bar span{display:flex;align-items:center;gap:2px}.resource-bar b{font-variant-numeric:tabular-nums}
 .season-pill{position:fixed;z-index:3;top:calc(env(safe-area-inset-top,0px) + 48px);left:50%;transform:translateX(-50%);padding:6px 18px;border:2px solid #bd9148;border-radius:8px;background:linear-gradient(#5c4825,#21190f);font-weight:800;font-size:12px;box-shadow:0 3px 9px #0008}
 .player-hud{position:fixed;z-index:3;top:calc(env(safe-area-inset-top,0px) + 48px);left:7px;width:106px;display:flex;flex-direction:column;gap:5px;pointer-events:auto}
 .player-avatar{width:62px;height:62px;border:3px solid #c99a42;border-radius:50%;background:radial-gradient(circle at 40% 30%,#b28a4a,#352217 70%);display:grid;place-items:center;font-size:38px;box-shadow:0 2px 8px #0009;position:relative}
@@ -29,10 +29,10 @@
 .bottom{position:fixed;z-index:3;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);left:12px;right:12px;display:flex;gap:8px;align-items:end;justify-content:space-between;pointer-events:none}
 .panel{padding:10px 12px;max-width:68%;font-size:12px;line-height:1.45}.panel b{color:#f2d18a;font-size:13px}
 .actions{display:flex;gap:7px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}
-button{border:1px solid #c5a45e;background:linear-gradient(#59462b,#30291e);color:#ffedc8;border-radius:10px;padding:11px 13px;font-weight:700;font-size:12px;box-shadow:0 4px 12px #0006}
+button{border:2px solid #cda052;background:linear-gradient(180deg,#76512c,#352216 75%);color:#ffedc8;border-radius:11px;padding:11px 13px;font-weight:800;font-size:12px;box-shadow:inset 0 1px 2px #ffe4a4,0 4px 12px #0008}
 button:active{transform:scale(.96)}
 .bottom-menu{position:fixed;z-index:4;left:0;right:0;bottom:0;padding:8px 5px calc(env(safe-area-inset-bottom,0px) + 7px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;background:linear-gradient(180deg,#1b120beF,#100b08);border-top:3px solid #b88a3e;box-shadow:0 -5px 18px #0009}
-.menu-tab{min-width:0;padding:5px 2px 4px;border:2px solid #b98a3e;border-radius:9px;background:linear-gradient(145deg,#69421f,#21140c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;line-height:1.1;text-shadow:1px 2px 2px #000}
+.menu-tab{min-width:0;padding:7px 2px 6px;border:2px solid #d0a14c;border-radius:11px;background:linear-gradient(145deg,#81552a,#2b190d 72%);box-shadow:inset 0 1px 2px #ffe0a0,0 3px 7px #0009;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;line-height:1.1;text-shadow:1px 2px 2px #000}
 .menu-tab .menu-icon{font-size:30px;line-height:1.1;filter:drop-shadow(1px 2px 1px #000)}
 .menu-tab.active{background:linear-gradient(145deg,#9a6a2e,#42230f);border-color:#ffe09a;box-shadow:inset 0 0 10px #ffcf68}
 .menu-popup{position:fixed;z-index:5;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 105px);max-height:42vh;overflow:auto;padding:13px;background:linear-gradient(145deg,#332518f5,#17120df5);border:2px solid #c49a50;border-radius:14px;box-shadow:0 8px 25px #000b;display:none}
@@ -76,14 +76,14 @@ button:active{transform:scale(.96)}
 <script type="module">
 import * as THREE from 'three';
 const host=document.querySelector('#scene'),info=document.querySelector('#info');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb5b5);scene.fog=new THREE.Fog(0x9bb5b5,95,260);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc4df);scene.fog=new THREE.Fog(0x9fc4df,105,230);
 const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,500);camera.position.set(19,18,23);
 const renderer=new THREE.WebGLRenderer({antialias:innerWidth>700,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe4f0e9,0x756044,2));
 const sun=new THREE.DirectionalLight(0xffe0ad,3.1);sun.position.set(-18,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
 const mat=(c,r=.9,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const grass=mat(0x71834a),darkGrass=mat(0x53683d),wood=mat(0x604329),wood2=mat(0x8b633b),felt=mat(0xe6ddc2),roof=mat(0xeee5cf),gold=mat(0xc69a45,.4,.55),blue=mat(0x244f78),iron=mat(0x555d5b,.5,.65),skin=mat(0x9b6847),horse=mat(0x63432f),black=mat(0x292722);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(300,300,80,80),grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const grassCanvas=document.createElement('canvas');grassCanvas.width=grassCanvas.height=512;const grassCtx=grassCanvas.getContext('2d');grassCtx.fillStyle='#829d55';grassCtx.fillRect(0,0,512,512);for(let i=0;i<18000;i++){const v=105+Math.random()*65;grassCtx.fillStyle=`rgba(${Math.floor(v*.72)},${Math.floor(v)},${Math.floor(v*.48)},${Math.random()*.24})`;grassCtx.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*3,1+Math.random()*3)}const grassTexture=new THREE.CanvasTexture(grassCanvas);grassTexture.wrapS=grassTexture.wrapT=THREE.RepeatWrapping;grassTexture.repeat.set(18,18);grassTexture.colorSpace=THREE.SRGBColorSpace;const grass=new THREE.MeshStandardMaterial({color:0xffffff,map:grassTexture,roughness:1}),darkGrass=mat(0x53683d),wood=mat(0x604329),wood2=mat(0x8b633b),felt=mat(0xe6ddc2),roof=mat(0xeee5cf),gold=mat(0xc69a45,.4,.55),blue=mat(0x244f78),iron=mat(0x555d5b,.5,.65),skin=mat(0x9b6847),horse=mat(0x63432f),black=mat(0x292722);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(300,300,100,100),grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 // Монгол тосгоны 3D орчин — нээлттэй талбай, барилга, зам, ой, цөөрөм
 // Намхан толгодыг зөвхөн газрын захад байрлуулж, тосгоныг халхлахгүй.
 // Намхан толгодыг тосгоны төвөөс хол, газрын захад л байрлуулна.
@@ -126,9 +126,17 @@ function tree(x,z,s=1){
 for(let i=0;i<220;i++){
  let x=(Math.random()-.5)*220,z=(Math.random()-.5)*220;
  if(Math.abs(x)<48 && Math.abs(z)<48) continue;
- 
  tree(x,z,.7+Math.random()*.9);
 }
+// Ой модны захын нягтрал: тосгоны төвийг халхлахгүйгээр замын хоёр талаар ой үүсгэнэ.
+for(let i=0;i<54;i++){const side=i%2?1:-1;const z=-34+Math.random()*82;const x=side*(22+Math.random()*19);if(Math.abs(z)<14&&Math.abs(x)<29)continue;tree(x,z,.8+Math.random()*.75)}
+// Алсын уулс — тэнгэрийн хаяанд давхарласан зөөлөн хэлбэрүүд.
+const mountainMats=[mat(0x71899a),mat(0x8299a5),mat(0x9baeb0)];
+for(let i=0;i<22;i++){const a=(i/22)*Math.PI*2;const d=116+Math.random()*10;const h=15+Math.random()*19;const m=new THREE.Mesh(new THREE.ConeGeometry(9+Math.random()*7,h,7),mountainMats[i%3]);m.position.set(Math.cos(a)*d,h*.42-1,Math.sin(a)*d);m.rotation.y=Math.random()*Math.PI;m.castShadow=true;scene.add(m);const snow=new THREE.Mesh(new THREE.ConeGeometry(3.1+Math.random()*2,5+Math.random()*4,7),mat(0xd8e0df));snow.position.set(m.position.x,m.position.y+h*.36,m.position.z);snow.rotation.y=m.rotation.y;scene.add(snow)}
+// Замын хажуугийн жижиг чулуу, цэцэг, бут — орчныг амьд, байгалийн мэт болгоно.
+const flowerMats=[mat(0xf0dfad),mat(0xe6c86d),mat(0xd9d6c4)];
+for(let i=0;i<190;i++){const x=(Math.random()-.5)*78,z=(Math.random()-.5)*86;if(Math.abs(x)<4.2||Math.abs(x)<8&&Math.abs(z)<10)continue;const g=new THREE.Group();g.position.set(x,.02,z);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.018,.025,.22,4),mat(0x49653b));stem.position.y=.11;g.add(stem);const bloom=new THREE.Mesh(new THREE.DodecahedronGeometry(.075,0),flowerMats[i%3]);bloom.position.y=.24;g.add(bloom);scene.add(g)}
+for(let i=0;i<85;i++){const x=(Math.random()-.5)*100,z=(Math.random()-.5)*100;if(Math.abs(x)<5&&Math.abs(z)<45)continue;const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.18+Math.random()*.32,0),stone);r.position.set(x,.08,z);r.scale.y=.45;r.rotation.set(Math.random(),Math.random(),Math.random());r.castShadow=true;scene.add(r)}
 function ger(x,z,scale=1,main=false){
  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);
  const base=new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.55,1.35,20),felt);base.position.y=.68;base.castShadow=true;base.receiveShadow=true;g.add(base);
@@ -276,7 +284,7 @@ function worker(x,z,job){
 }
 worker(-8,12,'Мод бэлтгэгч');worker(10,9,'Дархан');worker(-30,26,'Малчин');worker(31,29,'Өвс тэжээл');worker(-13,-12,'Тогооч');worker(18,-36,'Зэвсэгчин');worker(-3,20,'Барилгачин');worker(28,-7,'Худалдаачин');
 
-const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let target=new THREE.Vector3(0,0,0),radius=88,theta=.72,phi=.95,selected=null;
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let target=new THREE.Vector3(0,0,0),radius=39,theta=.62,phi=.88,selected=null;
 function cameraUpdate(){camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(target)}
 cameraUpdate();
 let down=false,lastX=0,lastY=0,moved=0,moveMode=false;const groundRay=new THREE.Raycaster(),groundPoint=new THREE.Vector2();const moveTargets=new Map();
@@ -319,7 +327,7 @@ document.querySelectorAll('.menu-tab').forEach(tab=>tab.addEventListener('click'
 }));
 document.querySelector('#menuClose').onclick=()=>{popup.classList.remove('open');document.querySelectorAll('.menu-tab').forEach(t=>t.classList.remove('active'))};
 document.querySelector('#move').onclick=()=>{if(!selected||!units.includes(selected)){info.innerHTML='<b>Цэрэг сонгоно уу</b><br>Эхлээд морьт цэргийг товшоод дараа нь Хөдөлгөх товчийг дар.';return;}moveMode=!moveMode;document.querySelector('#move').textContent=moveMode?'Цэг сонгох…':'Хөдөлгөх';info.innerHTML=moveMode?'<b>Хөдөлгөөний тушаал</b><br>Газрын зураг дээр очих газраа товшино уу.':'<b>Тушаал цуцаллаа</b><br>Цэрэг сонгогдсон хэвээр.';};
-document.querySelector('#reset').onclick=()=>{target.set(0,0,0);radius=88;theta=.72;phi=.95;cameraUpdate();info.innerHTML='<b>Их хааны өргөө</b><br>Тал нутгийн анхны 3D бааз. Барилга эсвэл морьт цэргийг товшиж сонгоорой.'};
+document.querySelector('#reset').onclick=()=>{target.set(0,0,0);radius=39;theta=.62;phi=.88;cameraUpdate();info.innerHTML='<b>Их хааны өргөө</b><br>Тал нутгийн анхны 3D бааз. Барилга эсвэл морьт цэргийг товшиж сонгоорой.'};
 document.querySelector('#zoom').onclick=()=>{radius=Math.max(30,radius-10);cameraUpdate()};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
 const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();khanHero.position.y=Math.sin(t*1.7)*.025;khanHero.rotation.y=Math.sin(t*.55)*.035;khanHero.userData.arms.forEach((a,i)=>{a.rotation.z=(i===0?1:-1)*(.025+Math.sin(t*1.4+i)*.025)});workers.forEach(w=>{const q=t*w.speed+w.phase;w.group.position.x=w.homeX+Math.sin(q*.45)*1.8;w.group.position.z=w.homeZ+Math.cos(q*.45)*1.8;w.group.rotation.y=Math.sin(q*.45);w.arms.forEach((a,j)=>a.rotation.z=(j===0?1:-1)*(.25+Math.sin(q*3)*.32));});units.forEach((u,i)=>{u.position.y=Math.sin(t*2+i)*.025;u.rotation.y=Math.sin(t*.7+i)*.045;const dest=moveTargets.get(u);if(dest){const dx=dest.x-u.position.x,dz=dest.z-u.position.z,dist=Math.hypot(dx,dz);if(dist>.18){u.position.x+=dx/dist*.055;u.position.z+=dz/dist*.055;u.rotation.y=Math.atan2(dx,dz)}else{moveTargets.delete(u);info.innerHTML='<b>Цэрэг байрлалдаа хүрлээ</b><br>Дараагийн тушаал өгөхөд бэлэн.'}}});renderer.render(scene,camera)}animate();
