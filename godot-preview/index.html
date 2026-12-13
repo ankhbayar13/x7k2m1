@@ -84,12 +84,11 @@ loader.load(URLS.ground,gltf=>{
   const stepX=size.x;
   const stepZ=size.z*0.75;
   const tileY=-bounds.max.y;
-  for(let col=-9;col<=9;col++){
-    for(let row=-9;row<=9;row++){
-      if(Math.abs(col)+Math.abs(row)>14)continue;
+  for(let col=-5;col<=5;col++){
+    for(let row=-5;row<=5;row++){
+      if(Math.abs(col)+Math.abs(row)+Math.abs(col+row)>10)continue;
       const part=source.clone(true);
       part.position.set(col*stepX,tileY,row*stepZ+(Math.abs(col)%2)*(stepZ/2));
-      part.rotation.y=((col+row)%6)*Math.PI/3;
       part.traverse(n=>{if(n.isMesh){n.receiveShadow=true;n.castShadow=false}});
       scene.add(part);
     }
