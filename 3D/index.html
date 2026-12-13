@@ -339,7 +339,7 @@ function worker(x,z,job){
 }
 worker(-8,12,'Мод бэлтгэгч');worker(10,9,'Дархан');worker(-30,26,'Малчин');worker(31,29,'Өвс тэжээл');worker(-13,-12,'Тогооч');worker(18,-36,'Зэвсэгчин');worker(-3,20,'Барилгачин');worker(28,-7,'Худалдаачин');
 
-const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let target=new THREE.Vector3(0,0,0),radius=39,theta=.62,phi=.88,selected=null;
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let target=new THREE.Vector3(khanHero.position.x,1.45,khanHero.position.z),radius=18,theta=.28,phi=1.18,selected=null;
 function cameraUpdate(){camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(target)}
 cameraUpdate();
 let down=false,lastX=0,lastY=0,moved=0,moveMode=false;const heroInput={x:0,z:0};let attackTimer=0,attackCooldown=0,enemyHitFlash=0;const groundRay=new THREE.Raycaster(),groundPoint=new THREE.Vector2();const moveTargets=new Map();
