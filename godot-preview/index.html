@@ -167,10 +167,10 @@ function frame(){
   const dt=Math.min(clock.getDelta(),.04);
   if(keys.has('a')||keys.has('arrowleft'))move.x=-1;
   else if(keys.has('d')||keys.has('arrowright'))move.x=1;
-  else if(touches.size<2)move.x=0;
+  else move.x=0;
   if(keys.has('w')||keys.has('arrowup'))move.z=-1;
   else if(keys.has('s')||keys.has('arrowdown'))move.z=1;
-  else if(touches.size<2)move.z=0;
+  else move.z=0;
 
   const walking=!!player&&(Math.abs(move.x)+Math.abs(move.z)>.08);
   if(player){
