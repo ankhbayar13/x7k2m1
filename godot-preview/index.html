@@ -22,7 +22,7 @@
 </head>
 <body>
 <div id="view"></div>
-<div id="credit">3D дайчин · импортолсон GLB загвар</div>
+<div id="credit">CC0 rigged GLB · Idle / Walk / Run</div>
 <div id="moveControls" aria-label="Дүрийн хөдөлгөөн">
   <button class="moveButton" id="upButton" data-dir="up">▲</button>
   <button class="moveButton" id="leftButton" data-dir="left">◀</button>
@@ -76,9 +76,9 @@ scene.add(sun);
 
 const loader=new GLTFLoader();
 const URLS={
-  // Reuse the already-loading imported warrior GLB for the controllable player.
-  // This guarantees a visible imported character while the separate rigged asset source is unavailable.
-  player:'https://cdn.mint.gg/owned-artifacts/6650d7a378939a1eee46f3b728708ca89b37b3c8eabee9138abe10a00cae432e',
+  // EvonX CC0 rigged GLB. Includes humanoid skeleton and Idle, Walk, Run, Punch, etc.
+  // The previous Mint warrior was static (no skeleton), so its limbs could not animate.
+  player:'https://evonx.ai/evonx-knight-rigged.glb',
   enemy:'https://cdn.mint.gg/owned-artifacts/6650d7a378939a1eee46f3b728708ca89b37b3c8eabee9138abe10a00cae432e',
   yurt:'https://cdn.mint.gg/owned-artifacts/d05bb28b6d082f1dd8aaf982ff6fa4e3029875b6e74cd60913ba2aca6a0666e5',
   horse:'https://cdn.mint.gg/owned-artifacts/d46e5946d5eb0e68b834f2efe060653721ea6b6c8148b25cdf975935eabb7db8',
@@ -151,6 +151,7 @@ loadModel(URLS.player,{x:0,z:startPosition.z,height:1.95,rotation:Math.PI,onLoad
   player=model;
   playerMixer=new THREE.AnimationMixer(player);
   mixers.push(playerMixer);
+  console.info('Player rig:',model.getObjectByProperty('type','SkinnedMesh')?'SkinnedMesh':'checking skeleton','clips:',gltf.animations.map(c=>c.name));
   const walk=gltf.animations.find(c=>/walk/i.test(c.name));
   const run=gltf.animations.find(c=>/run/i.test(c.name));
   const idle=gltf.animations.find(c=>/idle/i.test(c.name));
@@ -158,7 +159,8 @@ loadModel(URLS.player,{x:0,z:startPosition.z,height:1.95,rotation:Math.PI,onLoad
   if(run){runAction=playerMixer.clipAction(run);runAction.enabled=true;}
   if(idle){idleAction=playerMixer.clipAction(idle);idleAction.enabled=true;idleAction.play();activeAction=idleAction;}
   if(!idle&&walk){walkAction.play();activeAction=walkAction;}
-},onError:()=>console.warn('Could not load rigged walking soldier')});
+  if(!walk)console.warn('Rigged player loaded but no Walk clip found. Available:',gltf.animations.map(c=>c.name));
+},onError:error=>console.error('Rigged CC0 player failed to load:',error)});
 
 loadModel(URLS.enemy,{x:3.1,z:1.5,height:2.0,rotation:-Math.PI/2,onLoad:model=>{enemy=model}});
 loadModel(URLS.yurt,{x:0,z:-2.8,height:4.2});
@@ -218,8 +220,7 @@ function frame(){
       player.rotation.y=Math.atan2(move.x,-move.z)+Math.PI;
       switchAnimation(running&&runAction?runAction:walkAction);
     }else switchAnimation(idleAction);
-    // Subtle body bob keeps the imported static GLB responsive until a verified rigged Mongol asset is added.
-    if(!playerMixer)player.position.y=groundLevel+Math.abs(Math.sin(clock.elapsedTime* (running?15:walking?9:2)))*(walking?0.045:0.012);
+    // The imported rig drives arms and legs through its embedded animation clips.
     controls.target.set(player.position.x,1.0,player.position.z-1.8);
     controls.update();
   }
