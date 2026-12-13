@@ -110,7 +110,7 @@ function addBuildingLabel(group,name,height=4){
  const cv=document.createElement('canvas');cv.width=512;cv.height=128;const x=cv.getContext('2d');
  x.fillStyle='rgba(24,20,13,.84)';x.strokeStyle='#d6b66d';x.lineWidth=7;x.beginPath();x.roundRect(8,8,496,112,22);x.fill();x.stroke();
  x.font='bold 42px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff0c6';x.fillText(name,256,65,460);
- const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false}));s.scale.set(6,1.5,1);s.position.set(0,height,0);group.add(s);return group;
+ const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:true,depthWrite:false}));s.scale.set(3.6,.9,1);s.position.set(0,height,0);group.add(s);return group;
 }
 function road(x,z,w,l,rot=0){
  const g=new THREE.Group();g.position.set(x,.035,z);g.rotation.y=rot;scene.add(g);
@@ -272,7 +272,7 @@ function createKhanHero(x=0,z=7){
 const khanHero=createKhanHero(0,7);
 
 // Чингис хааны баруун гарт барих сэлэм — довтолгооны үед савчина.
-const khanSword=new THREE.Group();khanSword.position.set(.63,1.45,.2);khanHero.add(khanSword);
+const khanSword=new THREE.Group();khanSword.position.set(.08,-.69,.16);khanHero.userData.arms[1].add(khanSword);
 const swordBlade=new THREE.Mesh(new THREE.BoxGeometry(.105,.95,.055),mat(0xbfc9ca,.28,.72));swordBlade.position.y=.55;swordBlade.rotation.z=-.12;swordBlade.castShadow=true;khanSword.add(swordBlade);
 const swordEdge=new THREE.Mesh(new THREE.BoxGeometry(.035,.86,.018),mat(0xf1e7c7,.25,.65));swordEdge.position.set(.07,.55,.035);swordEdge.rotation.z=-.12;khanSword.add(swordEdge);
 const swordGuard=new THREE.Mesh(new THREE.BoxGeometry(.38,.075,.1),gold);swordGuard.position.y=.08;khanSword.add(swordGuard);
@@ -339,15 +339,15 @@ function worker(x,z,job){
 }
 worker(-8,12,'Мод бэлтгэгч');worker(10,9,'Дархан');worker(-30,26,'Малчин');worker(31,29,'Өвс тэжээл');worker(-13,-12,'Тогооч');worker(18,-36,'Зэвсэгчин');worker(-3,20,'Барилгачин');worker(28,-7,'Худалдаачин');
 
-const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let target=new THREE.Vector3(khanHero.position.x,1.45,khanHero.position.z),radius=18,theta=.28,phi=1.18,selected=null;
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let target=new THREE.Vector3(khanHero.position.x,1.48,khanHero.position.z),radius=29,theta=.38,phi=1.08,selected=null;
 function cameraUpdate(){camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(target)}
 cameraUpdate();
 let down=false,lastX=0,lastY=0,moved=0,moveMode=false;const heroInput={x:0,z:0};let attackTimer=0,attackCooldown=0,enemyHitFlash=0;const groundRay=new THREE.Raycaster(),groundPoint=new THREE.Vector2();const moveTargets=new Map();
 renderer.domElement.addEventListener('pointerdown',e=>{down=true;lastX=e.clientX;lastY=e.clientY;moved=0;renderer.domElement.setPointerCapture(e.pointerId)});
 renderer.domElement.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;moved+=Math.abs(dx)+Math.abs(dy);if(e.pointerType==='touch'&&e.buttons===0)return;theta-=dx*.006;phi=Math.max(.28,Math.min(1.35,phi+dy*.005));lastX=e.clientX;lastY=e.clientY;cameraUpdate()});
 renderer.domElement.addEventListener('pointerup',e=>{down=false;if(moved>12)return;const r=renderer.domElement.getBoundingClientRect();mouse.x=(e.clientX-r.left)/r.width*2-1;mouse.y=-(e.clientY-r.top)/r.height*2+1;ray.setFromCamera(mouse,camera);const hits=ray.intersectObjects(pickables,true);if(hits.length){let obj=hits[0].object;while(obj.parent&&!pickables.includes(obj))obj=obj.parent;if(obj.userData.label){selected=obj;moveMode=false;document.querySelector('#move').textContent='Хөдөлгөх';info.innerHTML='<b>'+obj.userData.label+'</b><br>'+obj.userData.description;}}else if(moveMode&&selected&&units.includes(selected)){groundRay.setFromCamera(mouse,camera);const floorHit=groundRay.intersectObject(ground,false)[0];if(floorHit){moveTargets.set(selected,floorHit.point.clone());moveMode=false;document.querySelector('#move').textContent='Хөдөлгөх';info.innerHTML='<b>Тушаал өглөө</b><br>Морьт цэрэг заасан цэг рүү хөдөлж байна.';}}});
-renderer.domElement.addEventListener('wheel',e=>{radius=Math.max(30,Math.min(180,radius+e.deltaY*.04));cameraUpdate()},{passive:true});
-let lastDist=0;renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(lastDist)radius=Math.max(30,Math.min(180,radius+(lastDist-d)*.07));lastDist=d;cameraUpdate()}},{passive:true});renderer.domElement.addEventListener('touchend',()=>lastDist=0);
+renderer.domElement.addEventListener('wheel',e=>{radius=Math.max(23,Math.min(180,radius+e.deltaY*.04));cameraUpdate()},{passive:true});
+let lastDist=0;renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(lastDist)radius=Math.max(23,Math.min(180,radius+(lastDist-d)*.07));lastDist=d;cameraUpdate()}},{passive:true});renderer.domElement.addEventListener('touchend',()=>lastDist=0);
 const sideInfo={
  'Цэс':'Тохиргоо, шуудан, даалгавар болон тоглоомын үндсэн сонголтууд.',
  'Найз':'Найзуудын жагсаалт, урилга болон хамтын тоглолт.',
@@ -363,8 +363,8 @@ document.querySelectorAll('.side-button').forEach(b=>b.addEventListener('click',
  document.querySelector('#sidePopup').classList.add('open');
 }));
 document.querySelector('#sideClose').onclick=()=>document.querySelector('#sidePopup').classList.remove('open');
-document.querySelector('#hudZoomIn').onclick=()=>{radius=Math.max(30,radius-10);cameraUpdate()};
-document.querySelector('#hudZoomOut').onclick=()=>{radius=Math.min(180,radius+10);cameraUpdate()};
+document.querySelector('#hudZoomIn').onclick=()=>{radius=Math.max(23,radius-6);cameraUpdate()};
+document.querySelector('#hudZoomOut').onclick=()=>{radius=Math.min(180,radius+6);cameraUpdate()};
 document.querySelector('#questButton').onclick=()=>{info.innerHTML='<b>Бүх аймгийг нэгтгэ</b><br>Түүхэн аян: даалгаврын мэдээлэл.'};
 const menuData={
  build:{title:'Барилга',items:['Монгол гэр','Их хааны өргөө','Захиргааны байр','Дархны урлан','Агуулах','Малын саравч','Хашаа, хаалга','Худалдааны байр']},
@@ -388,8 +388,8 @@ function doKhanAttack(){if(attackCooldown>0||enemyGuard.userData.hp<=0)return;co
 document.querySelector('#attackButton').addEventListener('click',doKhanAttack);
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')heroInput.x=-1;if(e.key==='ArrowRight'||e.key==='d')heroInput.x=1;if(e.key==='ArrowUp'||e.key==='w')heroInput.z=-1;if(e.key==='ArrowDown'||e.key==='s')heroInput.z=1;if(e.code==='Space')doKhanAttack()});
 addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight','a','d'].includes(e.key))heroInput.x=0;if(['ArrowUp','ArrowDown','w','s'].includes(e.key))heroInput.z=0});
-document.querySelector('#reset').onclick=()=>{target.set(0,0,0);radius=39;theta=.62;phi=.88;cameraUpdate();info.innerHTML='<b>Их хааны өргөө</b><br>Тал нутгийн анхны 3D бааз. Барилга эсвэл морьт цэргийг товшиж сонгоорой.'};
-document.querySelector('#zoom').onclick=()=>{radius=Math.max(30,radius-10);cameraUpdate()};
+document.querySelector('#reset').onclick=()=>{target.set(khanHero.position.x,1.48,khanHero.position.z);radius=29;theta=.38;phi=1.08;cameraUpdate();info.innerHTML='<b>Чингис хаан · Их хаан</b><br>Тал нутгийн анхны 3D бааз. Барилга эсвэл морьт цэргийг товшиж сонгоорой.'};
+document.querySelector('#zoom').onclick=()=>{radius=Math.max(23,radius-6);cameraUpdate()};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
 const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;attackCooldown=Math.max(0,attackCooldown-dt);if(heroInput.x||heroInput.z){const len=Math.hypot(heroInput.x,heroInput.z)||1;khanHero.position.x+=heroInput.x/len*dt*4.2;khanHero.position.z+=heroInput.z/len*dt*4.2;khanHero.position.x=THREE.MathUtils.clamp(khanHero.position.x,-42,42);khanHero.position.z=THREE.MathUtils.clamp(khanHero.position.z,-42,42);khanHero.rotation.y=Math.atan2(heroInput.x,-heroInput.z);target.x=THREE.MathUtils.lerp(target.x,khanHero.position.x*.35,.05);target.z=THREE.MathUtils.lerp(target.z,khanHero.position.z*.35,.05);cameraUpdate()}khanHero.position.y=Math.sin(t*1.7)*.025;const attacking=attackTimer>0;if(attacking)attackTimer=Math.max(0,attackTimer-dt);khanHero.userData.arms.forEach((a,i)=>{a.rotation.z=i===1?(attacking?-.95:Math.sin(t*1.4)*.025):.02});khanSword.rotation.z=attacking?-.95*(attackTimer/.58):0;workers.forEach(w=>{const q=t*w.speed+w.phase;w.group.position.x=w.homeX+Math.sin(q*.45)*1.8;w.group.position.z=w.homeZ+Math.cos(q*.45)*1.8;w.group.rotation.y=Math.sin(q*.45);w.arms.forEach((a,j)=>a.rotation.z=(j===0?1:-1)*(.25+Math.sin(q*3)*.32));});units.forEach((u,i)=>{u.position.y=Math.sin(t*2+i)*.025;u.rotation.y=Math.sin(t*.7+i)*.045;const dest=moveTargets.get(u);if(dest){const dx=dest.x-u.position.x,dz=dest.z-u.position.z,dist=Math.hypot(dx,dz);if(dist>.18){u.position.x+=dx/dist*.055;u.position.z+=dz/dist*.055;u.rotation.y=Math.atan2(dx,dz)}else{moveTargets.delete(u);info.innerHTML='<b>Цэрэг байрлалдаа хүрлээ</b><br>Дараагийн тушаал өгөхөд бэлэн.'}}});if(enemyGuard.visible){enemyGuard.rotation.y=Math.sin(t*.7)*.04;enemyGuard.position.y=Math.sin(t*1.8)*.018}renderer.render(scene,camera)}animate();
 document.querySelector('#loading').classList.add('hide');
