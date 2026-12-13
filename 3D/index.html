@@ -25,50 +25,56 @@ button:active{transform:scale(.96)}#loading{position:fixed;inset:0;z-index:5;dis
 <script type="module">
 import * as THREE from 'three';
 const host=document.querySelector('#scene'),info=document.querySelector('#info');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb5b5);scene.fog=new THREE.Fog(0x9bb5b5,38,100);
-const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,180);camera.position.set(19,18,23);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb5b5);scene.fog=new THREE.Fog(0x9bb5b5,95,260);
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,500);camera.position.set(19,18,23);
 const renderer=new THREE.WebGLRenderer({antialias:innerWidth>700,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe4f0e9,0x756044,2));
-const sun=new THREE.DirectionalLight(0xffe0ad,3.1);sun.position.set(-18,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
+const sun=new THREE.DirectionalLight(0xffe0ad,3.1);sun.position.set(-18,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
 const mat=(c,r=.9,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const grass=mat(0x71834a),darkGrass=mat(0x53683d),wood=mat(0x604329),wood2=mat(0x8b633b),felt=mat(0xe6ddc2),roof=mat(0xeee5cf),gold=mat(0xc69a45,.4,.55),blue=mat(0x244f78),iron=mat(0x555d5b,.5,.65),skin=mat(0x9b6847),horse=mat(0x63432f),black=mat(0x292722);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150,60,60),grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(300,300,80,80),grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 // Монгол тосгоны 3D орчин — нээлттэй талбай, барилга, зам, ой, цөөрөм
 // Намхан толгодыг зөвхөн газрын захад байрлуулж, тосгоныг халхлахгүй.
 for(let i=0;i<18;i++){
-  const x=(Math.random()-.5)*88,z=(Math.random()-.5)*88;
+  const x=(Math.random()-.5)*210,z=(Math.random()-.5)*210;
   if(Math.abs(x)<19 && Math.abs(z)<20) continue;
   const h=.7+Math.random()*1.5;
   const hill=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),i%3?darkGrass:grass);
-  hill.scale.set(5+Math.random()*6,h,4+Math.random()*5);
+  hill.scale.set(8+Math.random()*13,h,7+Math.random()*12);
   hill.position.set(x,h*.25-.15,z);hill.receiveShadow=true;scene.add(hill);
 }
 const pathMat=mat(0x9b8059),pathEdge=mat(0x786044),stone=mat(0x77766b),roofRed=mat(0x75452d),roofBlue=mat(0x435b69),thatch=mat(0xb49a62),water= new THREE.MeshStandardMaterial({color:0x397f91,roughness:.28,metalness:.12});
 function box(parent,x,y,z,sx,sy,sz,material){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function addBuildingLabel(group,name,height=4){
+ const cv=document.createElement('canvas');cv.width=512;cv.height=128;const x=cv.getContext('2d');
+ x.fillStyle='rgba(24,20,13,.84)';x.strokeStyle='#d6b66d';x.lineWidth=7;x.beginPath();x.roundRect(8,8,496,112,22);x.fill();x.stroke();
+ x.font='bold 42px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff0c6';x.fillText(name,256,65,460);
+ const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false}));s.scale.set(6,1.5,1);s.position.set(0,height,0);group.add(s);return group;
+}
 function road(x,z,w,l,rot=0){
  const g=new THREE.Group();g.position.set(x,.035,z);g.rotation.y=rot;scene.add(g);
  const p=new THREE.Mesh(new THREE.PlaneGeometry(w,l),pathMat);p.rotation.x=-Math.PI/2;g.add(p);
  for(const side of [-1,1])for(let i=0;i<Math.floor(l/2);i++){const peb=new THREE.Mesh(new THREE.DodecahedronGeometry(.09,0),stone);peb.position.set(side*(w*.42),.012,-l/2+i*2+Math.random());peb.scale.set(1,.35,.7);g.add(peb)}
 }
-road(0,1,4,48,.08);road(-1,-2,34,3,-.12);road(1,9,26,2.2,.1);road(-8,-10,2.4,22,-.2);
+road(0,1,6,150,.08);road(-1,-2,110,5,-.12);road(1,32,82,4,.1);road(-35,-10,4,70,-.2);road(34,-8,4,70,.18);
 function pond(x,z,s=1){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  const shore=new THREE.Mesh(new THREE.CircleGeometry(2.5*s,28),mat(0x8b8052));shore.rotation.x=-Math.PI/2;shore.position.y=.04;g.add(shore);
  const w=new THREE.Mesh(new THREE.CircleGeometry(2.12*s,28),water);w.rotation.x=-Math.PI/2;w.position.y=.07;g.add(w);
  for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const reed=new THREE.Mesh(new THREE.CylinderGeometry(.025,.04,.55,5),mat(0x697443));reed.position.set(Math.cos(a)*2.25*s,.3,Math.sin(a)*2.25*s);g.add(reed)}
 }
-pond(-19,-5,.8);pond(18,17,1.2);pond(9,-17,.55);
+pond(-65,-28,1.5);pond(72,58,1.9);pond(48,-62,1.1);pond(-78,62,1.3);
 function tree(x,z,s=1){
  const t=new THREE.Group();t.position.set(x,0,z);t.scale.setScalar(s);scene.add(t);
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.22,1.35,7),wood);trunk.position.y=.67;t.add(trunk);
  for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.05-i*.16,1.9,8),mat(i===1?0x405d3b:0x536b43));c.position.y=1.65+i*.65;t.add(c)}
  t.traverse(o=>{if(o.isMesh)o.castShadow=true});
 }
-for(let i=0;i<68;i++){
- let x=(Math.random()-.5)*58,z=(Math.random()-.5)*58;
- if(Math.abs(x)<13 && Math.abs(z)<15) continue;
- if(Math.abs(x)<16 && Math.abs(z)<18 && Math.random()<.82) continue;
- tree(x,z,.65+Math.random()*.65);
+for(let i=0;i<220;i++){
+ let x=(Math.random()-.5)*220,z=(Math.random()-.5)*220;
+ if(Math.abs(x)<48 && Math.abs(z)<48) continue;
+ 
+ tree(x,z,.7+Math.random()*.9);
 }
 function ger(x,z,scale=1,main=false){
  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);
@@ -78,7 +84,7 @@ function ger(x,z,scale=1,main=false){
  for(let a=0;a<20;a++){const t=a/20*Math.PI*2;const post=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,1.3,6),wood2);post.position.set(Math.cos(t)*1.43,.68,Math.sin(t)*1.43);g.add(post)}
  box(g,0,.48,1.48,.55,.85,.08,wood2);
  if(main){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.04,2.2,6),gold);pole.position.y=3.35;g.add(pole);const flag=new THREE.Mesh(new THREE.PlaneGeometry(.85,.48),blue);flag.position.set(.4,4.05,0);g.add(flag)}
- return g;
+ addBuildingLabel(g,main?'Монгол гэр':'Монгол гэр',3.5);return g;
 }
 function house(x,z,scale=1,roofMat=roofRed){
  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);
@@ -87,7 +93,8 @@ function house(x,z,scale=1,roofMat=roofRed){
  const r1=new THREE.Mesh(new THREE.BoxGeometry(1.65,.18,2.65),roofMat);r1.position.set(-.55,1.48,0);r1.rotation.z=-.52;r1.castShadow=true;g.add(r1);
  const r2=new THREE.Mesh(new THREE.BoxGeometry(1.65,.18,2.65),roofMat);r2.position.set(.55,1.48,0);r2.rotation.z=.52;r2.castShadow=true;g.add(r2);
  box(g,-1.37,.7,0,.12,1.35,2.3,wood);box(g,1.37,.7,0,.12,1.35,2.3,wood);
- return g;
+ const ridge=box(g,0,2.12,0,.16,.16,2.72,wood2);
+ addBuildingLabel(g,'Байшин',3.1);return g;
 }
 function hall(x,z){
  const g=house(x,z,1.3,roofBlue);
@@ -98,7 +105,7 @@ function hall(x,z){
 function barn(x,z){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  box(g,0,.85,0,3.8,1.7,2.8,wood);const r=new THREE.Mesh(new THREE.ConeGeometry(2.65,1.25,4),thatch);r.position.y=2.3;r.rotation.y=Math.PI/4;g.add(r);
- box(g,0,.75,1.43,1.5,1.5,.08,wood2);return g;
+ box(g,0,.75,1.43,1.5,1.5,.08,wood2);addBuildingLabel(g,'Малын саравч',3.6);return g;
 }
 function stockade(){
  const g=new THREE.Group();scene.add(g);
@@ -107,11 +114,10 @@ function stockade(){
  // gate openings on south side
  for(const x of [-1.2,1.2])box(g,x,1.35,19,.5,2.7,.5,wood2);
 }
-const mainGer=ger(0,0,1.12,true);
-ger(-7,-5,.72);ger(7,-5,.72);ger(-8,6,.66);ger(8,6,.66);ger(0,-10,.65);
-hall(-5,3);house(5,3,.9,roofRed);house(-11,-2,.78,roofBlue);house(11,-1,.82,roofRed);
-barn(-10,10);barn(10,11);
-house(-3,12,.72,thatch);house(5,-12,.72,thatch);
+const mainGer=ger(0,0,1.12,true);addBuildingLabel(mainGer,'Их хааны өргөө',5.2);
+addBuildingLabel(ger(-22,-18,.95),'Даргын гэр',3.8);addBuildingLabel(ger(22,-18,.95),'Зочдын гэр',3.8);addBuildingLabel(ger(-25,20,.9),'Ажилчдын гэр',3.7);addBuildingLabel(ger(25,20,.9),'Цэргийн гэр',3.7);addBuildingLabel(ger(0,-38,.9),'Хурлын гэр',3.7);
+addBuildingLabel(hall(-14,5),'Захиргааны байр',4.8);addBuildingLabel(house(15,5,1.05,roofRed),'Дархны урлан',3.5);addBuildingLabel(house(-38,-8,.95,roofBlue),'Агуулах',3.5);addBuildingLabel(house(38,-8,.95,roofRed),'Гал тогоо',3.5);
+addBuildingLabel(barn(-34,30),'Малын саравч',3.8);addBuildingLabel(barn(34,32),'Өвсний агуулах',3.8);addBuildingLabel(house(-12,42,.9,thatch),'Арьс боловсруулах',3.5);addBuildingLabel(house(18,-42,.9,thatch),'Зэвсгийн урлан',3.5);
 stockade();
 // Small store yards and haystacks make the settlement read as a lived-in village.
 for(const [x,z] of [[-14,5],[14,4],[-13,-12],[13,-11]]){
@@ -135,19 +141,36 @@ const tip=new THREE.Mesh(new THREE.ConeGeometry(.1,.35,6),iron);tip.position.set
 u.userData={label:'Монгол морьт цэрэг',description:'Хөнгөн морин цэргийн анги · Сонгож хөдөлгөөн болон байрлалыг туршина.'};pickables.push(u);return u}
 const units=[warrior(-4,3,.85),warrior(4,3,.85),warrior(-4,-4,.78),warrior(4,-4,.78),warrior(0,8,.8)];
 mainGer.userData={label:'Их хааны өргөө',description:'Гол командын гэр · Баазын төв байр.'};pickables.push(mainGer);
-const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let target=new THREE.Vector3(0,0,0),radius=36,theta=.72,phi=.95,selected=null;
+
+const workers=[];
+function worker(x,z,job){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const tunic=mat(0x8b3f2e),pants=mat(0x343b37),cap=mat(0x493421),tool=mat(0x77766b,.55,.4);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.48,3,7),tunic);torso.position.y=1.12;g.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),skin);head.position.y=1.62;g.add(head);
+ const hat=new THREE.Mesh(new THREE.ConeGeometry(.2,.28,7),cap);hat.position.y=1.84;g.add(hat);
+ const arms=[];
+ for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.065,.075,.55,7),tunic);arm.position.set(side*.28,1.18,0);g.add(arm);arms.push(arm);const leg=new THREE.Mesh(new THREE.CylinderGeometry(.075,.08,.55,7),pants);leg.position.set(side*.12,.32,0);g.add(leg)}
+ const held=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.9,6),tool);held.position.set(.45,1.15,.08);held.rotation.z=-.55;g.add(held);
+ const cv=document.createElement('canvas');cv.width=320;cv.height=80;const cx=cv.getContext('2d');cx.fillStyle='rgba(30,24,15,.82)';cx.fillRect(4,4,312,72);cx.font='bold 28px system-ui';cx.textAlign='center';cx.fillStyle='#f8e5b8';cx.fillText(job,160,49,290);
+ const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const label=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false}));label.scale.set(3.2,.8,1);label.position.y=2.35;g.add(label);
+ workers.push({group:g,arms,homeX:x,homeZ:z,phase:Math.random()*6,speed:.5+Math.random()*.35});
+}
+worker(-8,12,'Мод бэлтгэгч');worker(10,9,'Дархан');worker(-30,26,'Малчин');worker(31,29,'Өвс тэжээл');worker(-13,-12,'Тогооч');worker(18,-36,'Зэвсэгчин');worker(-3,20,'Барилгачин');worker(28,-7,'Худалдаачин');
+
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let target=new THREE.Vector3(0,0,0),radius=88,theta=.72,phi=.95,selected=null;
 function cameraUpdate(){camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(target)}
 cameraUpdate();
 let down=false,lastX=0,lastY=0,moved=0,moveMode=false;const groundRay=new THREE.Raycaster(),groundPoint=new THREE.Vector2();const moveTargets=new Map();
 renderer.domElement.addEventListener('pointerdown',e=>{down=true;lastX=e.clientX;lastY=e.clientY;moved=0;renderer.domElement.setPointerCapture(e.pointerId)});
 renderer.domElement.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;moved+=Math.abs(dx)+Math.abs(dy);if(e.pointerType==='touch'&&e.buttons===0)return;theta-=dx*.006;phi=Math.max(.28,Math.min(1.35,phi+dy*.005));lastX=e.clientX;lastY=e.clientY;cameraUpdate()});
 renderer.domElement.addEventListener('pointerup',e=>{down=false;if(moved>12)return;const r=renderer.domElement.getBoundingClientRect();mouse.x=(e.clientX-r.left)/r.width*2-1;mouse.y=-(e.clientY-r.top)/r.height*2+1;ray.setFromCamera(mouse,camera);const hits=ray.intersectObjects(pickables,true);if(hits.length){let obj=hits[0].object;while(obj.parent&&!pickables.includes(obj))obj=obj.parent;if(obj.userData.label){selected=obj;moveMode=false;document.querySelector('#move').textContent='Хөдөлгөх';info.innerHTML='<b>'+obj.userData.label+'</b><br>'+obj.userData.description;}}else if(moveMode&&selected&&units.includes(selected)){groundRay.setFromCamera(mouse,camera);const floorHit=groundRay.intersectObject(ground,false)[0];if(floorHit){moveTargets.set(selected,floorHit.point.clone());moveMode=false;document.querySelector('#move').textContent='Хөдөлгөх';info.innerHTML='<b>Тушаал өглөө</b><br>Морьт цэрэг заасан цэг рүү хөдөлж байна.';}}});
-renderer.domElement.addEventListener('wheel',e=>{radius=Math.max(13,Math.min(58,radius+e.deltaY*.025));cameraUpdate()},{passive:true});
-let lastDist=0;renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(lastDist)radius=Math.max(13,Math.min(58,radius+(lastDist-d)*.045));lastDist=d;cameraUpdate()}},{passive:true});renderer.domElement.addEventListener('touchend',()=>lastDist=0);
+renderer.domElement.addEventListener('wheel',e=>{radius=Math.max(30,Math.min(180,radius+e.deltaY*.04));cameraUpdate()},{passive:true});
+let lastDist=0;renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(lastDist)radius=Math.max(30,Math.min(180,radius+(lastDist-d)*.07));lastDist=d;cameraUpdate()}},{passive:true});renderer.domElement.addEventListener('touchend',()=>lastDist=0);
 document.querySelector('#move').onclick=()=>{if(!selected||!units.includes(selected)){info.innerHTML='<b>Цэрэг сонгоно уу</b><br>Эхлээд морьт цэргийг товшоод дараа нь Хөдөлгөх товчийг дар.';return;}moveMode=!moveMode;document.querySelector('#move').textContent=moveMode?'Цэг сонгох…':'Хөдөлгөх';info.innerHTML=moveMode?'<b>Хөдөлгөөний тушаал</b><br>Газрын зураг дээр очих газраа товшино уу.':'<b>Тушаал цуцаллаа</b><br>Цэрэг сонгогдсон хэвээр.';};
-document.querySelector('#reset').onclick=()=>{target.set(0,0,0);radius=36;theta=.72;phi=.95;cameraUpdate();info.innerHTML='<b>Их хааны өргөө</b><br>Тал нутгийн анхны 3D бааз. Барилга эсвэл морьт цэргийг товшиж сонгоорой.'};
-document.querySelector('#zoom').onclick=()=>{radius=Math.max(13,radius-5);cameraUpdate()};
+document.querySelector('#reset').onclick=()=>{target.set(0,0,0);radius=88;theta=.72;phi=.95;cameraUpdate();info.innerHTML='<b>Их хааны өргөө</b><br>Тал нутгийн анхны 3D бааз. Барилга эсвэл морьт цэргийг товшиж сонгоорой.'};
+document.querySelector('#zoom').onclick=()=>{radius=Math.max(30,radius-10);cameraUpdate()};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();units.forEach((u,i)=>{u.position.y=Math.sin(t*2+i)*.025;u.rotation.y=Math.sin(t*.7+i)*.045;const dest=moveTargets.get(u);if(dest){const dx=dest.x-u.position.x,dz=dest.z-u.position.z,dist=Math.hypot(dx,dz);if(dist>.18){u.position.x+=dx/dist*.055;u.position.z+=dz/dist*.055;u.rotation.y=Math.atan2(dx,dz)}else{moveTargets.delete(u);info.innerHTML='<b>Цэрэг байрлалдаа хүрлээ</b><br>Дараагийн тушаал өгөхөд бэлэн.'}}});renderer.render(scene,camera)}animate();
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();workers.forEach(w=>{const q=t*w.speed+w.phase;w.group.position.x=w.homeX+Math.sin(q*.45)*1.8;w.group.position.z=w.homeZ+Math.cos(q*.45)*1.8;w.group.rotation.y=Math.sin(q*.45);w.arms.forEach((a,j)=>a.rotation.z=(j===0?1:-1)*(.25+Math.sin(q*3)*.32));});units.forEach((u,i)=>{u.position.y=Math.sin(t*2+i)*.025;u.rotation.y=Math.sin(t*.7+i)*.045;const dest=moveTargets.get(u);if(dest){const dx=dest.x-u.position.x,dz=dest.z-u.position.z,dist=Math.hypot(dx,dz);if(dist>.18){u.position.x+=dx/dist*.055;u.position.z+=dz/dist*.055;u.rotation.y=Math.atan2(dx,dz)}else{moveTargets.delete(u);info.innerHTML='<b>Цэрэг байрлалдаа хүрлээ</b><br>Дараагийн тушаал өгөхөд бэлэн.'}}});renderer.render(scene,camera)}animate();
 document.querySelector('#loading').classList.add('hide');
 </script></body></html>
