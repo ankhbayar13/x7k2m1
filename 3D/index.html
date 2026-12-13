@@ -21,7 +21,7 @@ button:active{transform:scale(.96)}#loading{position:fixed;inset:0;z-index:5;dis
 </head>
 <body><div id="scene"></div><div id="loading">Тал нутгийн 3D ертөнц ачаалж байна…</div>
 <div class="top"><div class="brand">ТАЛ НУТГИЙН ХААН<small>3D ТУРШИЛТ · ЭХНИЙ ХУВИЛБАР</small></div><div class="hint">Дэлгэцээр чирж эргүүл · Хоёр хуруугаар томруул</div></div>
-<div class="bottom"><div class="panel" id="info"><b>Их хааны өргөө</b><br>Тал нутгийн анхны 3D бааз. Барилга эсвэл морьт цэргийг товшиж сонгоорой.</div><div class="actions"><button id="move">Хөдөлгөх</button><button id="reset">Эхлэл</button><button id="zoom">Ойртуулах</button></div></div>
+<div class="bottom"><div class="panel" id="info"><b>Их хааны өргөө</b><br>Тал нутгийн анхны 3D бааз. Барилга эсвэл морьт цэргийг товшиж сонгоорой.</div><div class="actions"><button id="move">Хөдөлгөх</button><button id="reset">Эхлэл</button><button id="zoom">Ойртуулах</button><button id="campaign">Түүхэн аялал</button></div></div>
 <script type="module">
 import * as THREE from 'three';
 const host=document.querySelector('#scene'),info=document.querySelector('#info');
@@ -96,4 +96,4 @@ document.querySelector('#zoom').onclick=()=>{radius=Math.max(13,radius-5);camera
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
 const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();units.forEach((u,i)=>{const walking=moveTargets.has(u);u.position.y=Math.sin(t*(walking?8:2)+i)* (walking?.045:.025);u.userData.legParts.forEach(p=>{p.mesh.rotation.x=Math.sin(t*(walking?9:2)+p.phase)*(walking?.48:.035)});if(selectionMarkers.has(u)&&selectionMarkers.get(u).visible)selectionMarkers.get(u).rotation.z=t*.7;u.rotation.y=Math.sin(t*.7+i)*.045;const dest=moveTargets.get(u);if(dest){const dx=dest.x-u.position.x,dz=dest.z-u.position.z,dist=Math.hypot(dx,dz);if(dist>.18){u.position.x+=dx/dist*.055;u.position.z+=dz/dist*.055;u.rotation.y=Math.atan2(dx,dz)}else{moveTargets.delete(u);info.innerHTML='<b>Цэрэг байрлалдаа хүрлээ</b><br>Дараагийн тушаал өгөхөд бэлэн.'}}});renderer.render(scene,camera)}animate();
 document.querySelector('#loading').classList.add('hide');
-</script></body></html>
+</script><script type="module" src="./js/campaign-ui.js"></script></body></html>
