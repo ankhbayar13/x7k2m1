@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#18251b"><title>Тал нутгийн хаан — 3D туршилт</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17231c;color:#f5e8c8;font-family:system-ui,-apple-system,sans-serif;touch-action:none}
+#scene{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+.top{position:fixed;z-index:2;top:env(safe-area-inset-top,10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.brand,.hint,.panel{background:linear-gradient(135deg,#30291eeb,#171e19e8);border:1px solid #b99a55;border-radius:12px;box-shadow:0 5px 24px #0007}
+.brand{padding:9px 13px;font-weight:800;letter-spacing:.04em;font-size:14px}.brand small{display:block;color:#d5bd83;font-size:10px;font-weight:500;letter-spacing:.12em}
+.hint{padding:8px 10px;font-size:11px;color:#ead8ae}
+.bottom{position:fixed;z-index:2;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:12px;right:12px;display:flex;gap:8px;align-items:end;justify-content:space-between;pointer-events:none}
+.panel{padding:10px 12px;max-width:68%;font-size:12px;line-height:1.45}.panel b{color:#f2d18a;font-size:13px}
+.actions{display:flex;gap:7px;pointer-events:auto}
+button{border:1px solid #c5a45e;background:linear-gradient(#59462b,#30291e);color:#ffedc8;border-radius:10px;padding:11px 13px;font-weight:700;font-size:12px;box-shadow:0 4px 12px #0006}
+button:active{transform:scale(.96)}#loading{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#17231c;color:#f4dfad;font-weight:700}#loading.hide{display:none}
+@media(min-width:700px){.brand{font-size:17px}.panel{font-size:14px}.hint{font-size:13px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body><div id="scene"></div><div id="loading">Тал нутгийн 3D ертөнц ачаалж байна…</div>
+<div class="top"><div class="brand">ТАЛ НУТГИЙН ХААН<small>3D ТУРШИЛТ · ЭХНИЙ ХУВИЛБАР</small></div><div class="hint">Дэлгэцээр чирж эргүүл · Хоёр хуруугаар томруул</div></div>
+<div class="bottom"><div class="panel" id="info"><b>Их хааны өргөө</b><br>Тал нутгийн анхны 3D бааз. Барилга эсвэл морьт цэргийг товшиж сонгоорой.</div><div class="actions"><button id="reset">Эхлэл</button><button id="zoom">Ойртуулах</button></div></div>
+<script type="module">
+import * as THREE from 'three';
+const host=document.querySelector('#scene'),info=document.querySelector('#info');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb5b5);scene.fog=new THREE.Fog(0x9bb5b5,38,100);
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,180);camera.position.set(19,18,23);
+const renderer=new THREE.WebGLRenderer({antialias:innerWidth>700,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe4f0e9,0x756044,2));
+const sun=new THREE.DirectionalLight(0xffe0ad,3.1);sun.position.set(-18,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
+const mat=(c,r=.9,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const grass=mat(0x71834a),darkGrass=mat(0x53683d),wood=mat(0x604329),wood2=mat(0x8b633b),felt=mat(0xe6ddc2),roof=mat(0xeee5cf),gold=mat(0xc69a45,.4,.55),blue=mat(0x244f78),iron=mat(0x555d5b,.5,.65),skin=mat(0x9b6847),horse=mat(0x63432f),black=mat(0x292722);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150,60,60),grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+// rolling low hills
+for(let i=0;i<34;i++){const x=(Math.random()-.5)*90,z=(Math.random()-.5)*90;const h=1+Math.random()*3.5;const hill=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),i%3?darkGrass:grass);hill.scale.set(4+Math.random()*7,h,3+Math.random()*5);hill.position.set(x,h*.35-0.2,z);hill.receiveShadow=true;scene.add(hill)}
+// rocky ridge backdrop
+for(let i=0;i<12;i++){let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(2+Math.random()*2,0),mat(i%2?0x77796c:0x888575));rock.scale.y=1.4;rock.position.set(-25+i*4,1.4,-31-Math.random()*4);rock.rotation.set(Math.random(),Math.random(),Math.random());rock.castShadow=true;scene.add(rock)}
+// path
+const pathMat=mat(0x9b8059);const path=new THREE.Mesh(new THREE.PlaneGeometry(8,90),pathMat);path.rotation.x=-Math.PI/2;path.rotation.z=-.35;path.position.set(1,.025,0);scene.add(path);
+function box(parent,x,y,z,sx,sy,sz,material){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function ger(x,z,scale=1,main=false){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);
+const base=new THREE.Mesh(new THREE.CylinderGeometry(2.15,2.25,1.65,24),felt);base.position.y=.85;base.castShadow=true;base.receiveShadow=true;g.add(base);
+const roofm=new THREE.Mesh(new THREE.ConeGeometry(2.35,1.2,24),roof);roofm.position.y=2.28;roofm.castShadow=true;g.add(roofm);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(1.1,.09,8,24),gold);ring.rotation.x=Math.PI/2;ring.position.y=2.85;g.add(ring);
+for(let a=0;a<24;a++){let t=a/24*Math.PI*2;let post=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,1.6,6),wood2);post.position.set(Math.cos(t)*2.12,.85,Math.sin(t)*2.12);g.add(post)}
+box(g,0,.55,2.13,.75,1.05,.08,wood2);
+if(main){const fin=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2.8,6),gold);fin.position.set(0,4.05,0);g.add(fin);const flag=new THREE.Mesh(new THREE.PlaneGeometry(.9,.55),blue);flag.position.set(.42,5.0,0);flag.rotation.y=-.15;g.add(flag);const emblem=new THREE.Mesh(new THREE.CircleGeometry(.13,16),gold);emblem.position.set(.42,5,.012);g.add(emblem)}
+return g}
+const mainGer=ger(0,0,1.25,true);ger(-7,-5,.8);ger(7,-5,.82);ger(-8,5,.7);ger(8,5,.72);ger(0,-9,.7);
+// palisade square with gate
+const fence=new THREE.Group();scene.add(fence);
+for(let i=0;i<22;i++){let t=-12+i*1.1;for(const z of [-12,12]){const p=box(fence,t,1.15,z,.34,2.3,.38,wood);const cap=new THREE.Mesh(new THREE.ConeGeometry(.27,.45,4),wood2);cap.position.set(t,2.5,z);fence.add(cap)}}
+for(let i=0;i<22;i++){let t=-12+i*1.1;for(const x of [-12,12]){box(fence,x,1.15,t,.38,2.3,.34,wood);}}
+for(let s of [-1,1]){box(fence,s*1.25,1.35,12,.45,2.7,.5,wood2)}
+box(fence,0,.22,12,.9,.4,.18,wood2);
+// towers
+for(const [x,z] of [[-12,-12],[12,-12],[-12,12],[12,12]]){box(scene,x,1.9,z,1.7,3.8,1.7,wood2);const r=new THREE.Mesh(new THREE.ConeGeometry(1.35,1.4,4),blue);r.position.set(x,4.4,z);r.rotation.y=Math.PI/4;scene.add(r)}
+// standards
+for(const [x,z] of [[-5,0],[5,0],[-5,8],[5,8]]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,4,8),wood2);pole.position.set(x,2,z);scene.add(pole);const f=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.25),blue);f.position.set(x+.5,3.1,z);scene.add(f)}
+// trees
+function tree(x,z){const t=new THREE.Group();t.position.set(x,0,z);scene.add(t);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.25,1.6,7),wood);trunk.position.y=.8;t.add(trunk);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.15-i*.18,2.2,8),mat(i===1?0x405d3b:0x536b43));c.position.y=2+i*.75;t.add(c)}t.traverse(o=>{if(o.isMesh)o.castShadow=true})}
+for(const [x,z] of [[-20,-12],[-23,-8],[-19,-5],[20,-16],[23,-13],[21,-8],[-22,14],[23,17]])tree(x,z);
+// stylized mounted warrior made from primitives
+const pickables=[];
+function warrior(x,z,scale=1){const u=new THREE.Group();u.position.set(x,0,z);u.scale.setScalar(scale);scene.add(u);
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.65,4,8),blue);body.position.set(0,1.65,0);body.castShadow=true;u.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.23,10,8),skin);head.position.set(0,2.25,0);u.add(head);
+const hat=new THREE.Mesh(new THREE.ConeGeometry(.3,.48,8),black);hat.position.set(0,2.58,0);u.add(hat);
+const h=new THREE.Group();h.position.set(0,.95,0);u.add(h);
+const torso=new THREE.Mesh(new THREE.BoxGeometry(.42,.48,.7),horse);torso.position.set(0,.25,0);h.add(torso);
+const neck=new THREE.Mesh(new THREE.BoxGeometry(.22,.5,.25),horse);neck.position.set(0,.55,-.28);neck.rotation.x=-.45;h.add(neck);
+const headH=new THREE.Mesh(new THREE.BoxGeometry(.25,.25,.32),horse);headH.position.set(0,.78,-.43);h.add(headH);
+for(const xx of [-.14,.14])for(const zz of [-.25,.25]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.55,6),horse);leg.position.set(xx,-.08,zz);h.add(leg)}
+const tail=new THREE.Mesh(new THREE.CylinderGeometry(.035,.07,.7,6),black);tail.position.set(0,.35,.48);tail.rotation.x=-.8;h.add(tail);
+const spear=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,2.4,6),wood2);spear.position.set(.48,2.05,-.1);spear.rotation.z=-.2;u.add(spear);
+const tip=new THREE.Mesh(new THREE.ConeGeometry(.1,.35,6),iron);tip.position.set(.72,3.25,-.1);tip.rotation.z=-.2;u.add(tip);
+u.userData={label:'Монгол морьт цэрэг',description:'Хөнгөн морин цэргийн анги · Сонгож хөдөлгөөн болон байрлалыг туршина.'};pickables.push(u);return u}
+const units=[warrior(-4,3,.85),warrior(4,3,.85),warrior(-4,-4,.78),warrior(4,-4,.78),warrior(0,8,.8)];
+mainGer.userData={label:'Их хааны өргөө',description:'Гол командын гэр · Баазын төв байр.'};pickables.push(mainGer);
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let target=new THREE.Vector3(0,0,0),radius=36,theta=.72,phi=.95,selected=null;
+function cameraUpdate(){camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(target)}
+cameraUpdate();
+let down=false,lastX=0,lastY=0,moved=0;
+renderer.domElement.addEventListener('pointerdown',e=>{down=true;lastX=e.clientX;lastY=e.clientY;moved=0;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;moved+=Math.abs(dx)+Math.abs(dy);if(e.pointerType==='touch'&&e.buttons===0)return;theta-=dx*.006;phi=Math.max(.28,Math.min(1.35,phi+dy*.005));lastX=e.clientX;lastY=e.clientY;cameraUpdate()});
+renderer.domElement.addEventListener('pointerup',e=>{down=false;if(moved>12)return;const r=renderer.domElement.getBoundingClientRect();mouse.x=(e.clientX-r.left)/r.width*2-1;mouse.y=-(e.clientY-r.top)/r.height*2+1;ray.setFromCamera(mouse,camera);const hits=ray.intersectObjects(pickables,true);if(hits.length){let obj=hits[0].object;while(obj.parent&&!pickables.includes(obj))obj=obj.parent;if(obj.userData.label){selected=obj;info.innerHTML='<b>'+obj.userData.label+'</b><br>'+obj.userData.description;}}});
+renderer.domElement.addEventListener('wheel',e=>{radius=Math.max(13,Math.min(58,radius+e.deltaY*.025));cameraUpdate()},{passive:true});
+let lastDist=0;renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(lastDist)radius=Math.max(13,Math.min(58,radius+(lastDist-d)*.045));lastDist=d;cameraUpdate()}},{passive:true});renderer.domElement.addEventListener('touchend',()=>lastDist=0);
+document.querySelector('#reset').onclick=()=>{target.set(0,0,0);radius=36;theta=.72;phi=.95;cameraUpdate();info.innerHTML='<b>Их хааны өргөө</b><br>Тал нутгийн анхны 3D бааз. Барилга эсвэл морьт цэргийг товшиж сонгоорой.'};
+document.querySelector('#zoom').onclick=()=>{radius=Math.max(13,radius-5);cameraUpdate()};
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();units.forEach((u,i)=>{u.position.y=Math.sin(t*2+i)*.025;u.rotation.y=Math.sin(t*.7+i)*.045});renderer.render(scene,camera)}animate();
+document.querySelector('#loading').classList.add('hide');
+</script></body></html>
