@@ -33,8 +33,9 @@ const sun=new THREE.DirectionalLight(0xffe0ad,3.1);sun.position.set(-18,28,12);s
 const mat=(c,r=.9,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const grass=mat(0x71834a),darkGrass=mat(0x53683d),wood=mat(0x604329),wood2=mat(0x8b633b),felt=mat(0xe6ddc2),roof=mat(0xeee5cf),gold=mat(0xc69a45,.4,.55),blue=mat(0x244f78),iron=mat(0x555d5b,.5,.65),skin=mat(0x9b6847),horse=mat(0x63432f),black=mat(0x292722);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150,60,60),grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-// rolling low hills
-for(let i=0;i<34;i++){const x=(Math.random()-.5)*90,z=(Math.random()-.5)*90;const h=1+Math.random()*3.5;const hill=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),i%3?darkGrass:grass);hill.scale.set(4+Math.random()*7,h,3+Math.random()*5);hill.position.set(x,h*.35-0.2,z);hill.receiveShadow=true;scene.add(hill)}
+// Deterministic distant terrain: keep the playable village and buildings clear.
+let terrainSeed=20261213;function terrainRandom(){terrainSeed=(terrainSeed*1664525+1013904223)>>>0;return terrainSeed/4294967296;}
+for(let i=0;i<34;i++){let x=0,z=0;for(let tries=0;tries<30;tries++){x=(terrainRandom()-.5)*90;z=(terrainRandom()-.5)*90;if(Math.hypot(x,z)>19)break;}const h=1+terrainRandom()*3.5;const hill=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),i%3?darkGrass:grass);hill.scale.set(4+terrainRandom()*7,h,3+terrainRandom()*5);hill.position.set(x,h*.35-0.2,z);hill.receiveShadow=true;scene.add(hill)}
 // rocky ridge backdrop
 for(let i=0;i<12;i++){let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(2+Math.random()*2,0),mat(i%2?0x77796c:0x888575));rock.scale.y=1.4;rock.position.set(-25+i*4,1.4,-31-Math.random()*4);rock.rotation.set(Math.random(),Math.random(),Math.random());rock.castShadow=true;scene.add(rock)}
 // path
@@ -96,4 +97,4 @@ document.querySelector('#zoom').onclick=()=>{radius=Math.max(13,radius-5);camera
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
 const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();units.forEach((u,i)=>{const walking=moveTargets.has(u);u.position.y=Math.sin(t*(walking?8:2)+i)* (walking?.045:.025);u.userData.legParts.forEach(p=>{p.mesh.rotation.x=Math.sin(t*(walking?9:2)+p.phase)*(walking?.48:.035)});if(selectionMarkers.has(u)&&selectionMarkers.get(u).visible)selectionMarkers.get(u).rotation.z=t*.7;u.rotation.y=Math.sin(t*.7+i)*.045;const dest=moveTargets.get(u);if(dest){const dx=dest.x-u.position.x,dz=dest.z-u.position.z,dist=Math.hypot(dx,dz);if(dist>.18){u.position.x+=dx/dist*.055;u.position.z+=dz/dist*.055;u.rotation.y=Math.atan2(dx,dz)}else{moveTargets.delete(u);info.innerHTML='<b>Цэрэг байрлалдаа хүрлээ</b><br>Дараагийн тушаал өгөхөд бэлэн.'}}});renderer.render(scene,camera)}animate();
 document.querySelector('#loading').classList.add('hide');
-</script><script type="module" src="./js/campaign-ui.js"></script></body></html>
+</script></body></html>
