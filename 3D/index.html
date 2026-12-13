@@ -126,18 +126,10 @@ function barn(x,z){
  box(g,0,.85,0,3.8,1.7,2.8,wood);const r=new THREE.Mesh(new THREE.ConeGeometry(2.65,1.25,4),thatch);r.position.y=2.3;r.rotation.y=Math.PI/4;g.add(r);
  box(g,0,.75,1.43,1.5,1.5,.08,wood2);addBuildingLabel(g,'Малын саравч',3.6);return g;
 }
-function stockade(){
- const g=new THREE.Group();scene.add(g);
- for(let i=0;i<22;i++){const x=-19+i*1.8;for(const z of [-19,19]){const p=box(g,x,1.05,z,.28,2.1,.3,wood);const cap=new THREE.Mesh(new THREE.ConeGeometry(.23,.4,4),wood2);cap.position.set(x,2.3,z);g.add(cap)}}
- for(let i=0;i<22;i++){const z=-19+i*1.8;for(const x of [-19,19])box(g,x,1.05,z,.3,2.1,.28,wood)}
- // gate openings on south side
- for(const x of [-1.2,1.2])box(g,x,1.35,19,.5,2.7,.5,wood2);
-}
 const mainGer=ger(0,0,1.12,true);addBuildingLabel(mainGer,'Их хааны өргөө',5.2);
 addBuildingLabel(ger(-22,-18,.95),'Даргын гэр',3.8);addBuildingLabel(ger(22,-18,.95),'Зочдын гэр',3.8);addBuildingLabel(ger(-25,20,.9),'Ажилчдын гэр',3.7);addBuildingLabel(ger(25,20,.9),'Цэргийн гэр',3.7);addBuildingLabel(ger(0,-38,.9),'Хурлын гэр',3.7);
 addBuildingLabel(hall(-14,5),'Захиргааны байр',4.8);addBuildingLabel(house(15,5,1.05,roofRed),'Дархны урлан',3.5);addBuildingLabel(house(-38,-8,.95,roofBlue),'Агуулах',3.5);addBuildingLabel(house(38,-8,.95,roofRed),'Гал тогоо',3.5);
 addBuildingLabel(barn(-34,30),'Малын саравч',3.8);addBuildingLabel(barn(34,32),'Өвсний агуулах',3.8);addBuildingLabel(house(-12,42,.9,thatch),'Арьс боловсруулах',3.5);addBuildingLabel(house(18,-42,.9,thatch),'Зэвсгийн урлан',3.5);
-stockade();
 // Small store yards and haystacks make the settlement read as a lived-in village.
 for(const [x,z] of [[-14,5],[14,4],[-13,-12],[13,-11]]){
  const pile=new THREE.Mesh(new THREE.ConeGeometry(.75,1.2,8),thatch);pile.position.set(x,.6,z);pile.castShadow=true;scene.add(pile);
