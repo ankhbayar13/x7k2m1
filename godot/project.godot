@@ -5,6 +5,14 @@ config_version=5
 config/name="Тал нутгийн хаан"
 run/main_scene="res://scenes/main.tscn"
 
+[autoload]
+GameState="*res://scripts/game_state.gd"
+BuildingSystem="*res://scripts/systems/building_system.gd"
+LivestockSystem="*res://scripts/systems/livestock_system.gd"
+HeroSystem="*res://scripts/systems/hero_system.gd"
+WarSystem="*res://scripts/systems/war_system.gd"
+HistoryCampaign="*res://scripts/systems/history_campaign.gd"
+
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
