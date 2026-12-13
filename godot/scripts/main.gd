@@ -11,6 +11,7 @@ var enemy_hp := 100
 var status_label: Label
 
 func _ready() -> void:
+	GameState.load_game()
 	_build_world()
 	_build_hero()
 	_build_enemy()
@@ -270,3 +271,8 @@ func _attack() -> void:
 	if enemy_hp == 0:
 		enemy.queue_free()
 		status_label.text = "ЯЛАЛТ! Дайсны харуул ялагдлаа."
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
+		GameState.save_game()
