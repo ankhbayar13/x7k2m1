@@ -35,13 +35,15 @@ const grass=mat(0x71834a),darkGrass=mat(0x53683d),wood=mat(0x604329),wood2=mat(0
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(300,300,80,80),grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 // Монгол тосгоны 3D орчин — нээлттэй талбай, барилга, зам, ой, цөөрөм
 // Намхан толгодыг зөвхөн газрын захад байрлуулж, тосгоныг халхлахгүй.
+// Намхан толгодыг тосгоны төвөөс хол, газрын захад л байрлуулна.
 for(let i=0;i<18;i++){
-  const x=(Math.random()-.5)*210,z=(Math.random()-.5)*210;
-  if(Math.abs(x)<19 && Math.abs(z)<20) continue;
-  const h=.7+Math.random()*1.5;
+  const angle=Math.random()*Math.PI*2;
+  const distance=112+Math.random()*28;
+  const x=Math.cos(angle)*distance,z=Math.sin(angle)*distance;
+  const h=.35+Math.random()*.55;
   const hill=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),i%3?darkGrass:grass);
-  hill.scale.set(8+Math.random()*13,h,7+Math.random()*12);
-  hill.position.set(x,h*.25-.15,z);hill.receiveShadow=true;scene.add(hill);
+  hill.scale.set(5+Math.random()*4,h,5+Math.random()*4);
+  hill.position.set(x,h*.45-.12,z);hill.receiveShadow=true;scene.add(hill);
 }
 const pathMat=mat(0x9b8059),pathEdge=mat(0x786044),stone=mat(0x77766b),roofRed=mat(0x75452d),roofBlue=mat(0x435b69),thatch=mat(0xb49a62),water= new THREE.MeshStandardMaterial({color:0x397f91,roughness:.28,metalness:.12});
 function box(parent,x,y,z,sx,sy,sz,material){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
