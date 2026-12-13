@@ -51,6 +51,7 @@ const URLS={
 };
 
 let player=null,enemy=null,playerMixer=null,walkAction=null,idleAction=null,activeAction=null;
+let cameraDistance=10.5;
 const mixers=[];
 const move={x:0,z:0};
 const startPosition=new THREE.Vector3(0,0,4.5);
@@ -77,6 +78,8 @@ function loadModel(url,{x=0,z=0,height=2,rotation=0,onLoad=null,onError=null}={}
 // Its measured upper surface is aligned to Y=0, so every character and prop rests on the same ground.
 loader.load(URLS.ground,gltf=>{
   const tile=gltf.scene;
+  // The CC0 source terrain is Z-up; rotate it into Three.js Y-up before measuring or tiling.
+  tile.rotation.x=-Math.PI/2;
   const bounds=new THREE.Box3().setFromObject(tile);
   const size=bounds.getSize(new THREE.Vector3());
   const tileW=Math.max(size.x,.1),tileD=Math.max(size.z,.1);
@@ -113,19 +116,32 @@ loadModel(URLS.tree,{x:-5.0,z:-4.0,height:4.8,onLoad:tree=>{
   scene.add(second);
 }});
 
-// Two-finger drag movement: both fingers must touch the game view.
+// Two-finger controls: move both fingers together to walk; pinch apart/together to zoom.
 const touches=new Map();
-let gestureStart=null;
+let gestureStart=null,gestureStartDistance=0,gestureStartCameraDistance=10.5;
 const canvas=renderer.domElement;
 function updateTwoFingerGesture(){
-  if(touches.size<2){gestureStart=null;move.x=0;move.z=0;return}
+  if(touches.size<2){gestureStart=null;gestureStartDistance=0;move.x=0;move.z=0;return}
   const pair=[...touches.values()].slice(0,2);
   const center={x:(pair[0].x+pair[1].x)/2,y:(pair[0].y+pair[1].y)/2};
-  if(!gestureStart){gestureStart=center;move.x=0;move.z=0;return}
+  const fingerDistance=Math.hypot(pair[1].x-pair[0].x,pair[1].y-pair[0].y);
+  if(!gestureStart){
+    gestureStart=center;
+    gestureStartDistance=Math.max(fingerDistance,1);
+    gestureStartCameraDistance=cameraDistance;
+    move.x=0;move.z=0;
+    return;
+  }
+  // Pinch outward zooms in; pinch inward zooms out.
+  cameraDistance=THREE.MathUtils.clamp(
+    gestureStartCameraDistance*(gestureStartDistance/Math.max(fingerDistance,1)),
+    5.0,32.0
+  );
+  // Translate both fingers together to move the soldier.
   const dx=center.x-gestureStart.x,dy=center.y-gestureStart.y;
-  if(Math.hypot(dx,dy)<10){move.x=0;move.z=0;return}
-  move.x=THREE.MathUtils.clamp(dx/65,-1,1);
-  move.z=THREE.MathUtils.clamp(dy/65,-1,1);
+  if(Math.hypot(dx,dy)<12){move.x=0;move.z=0;return}
+  move.x=THREE.MathUtils.clamp(dx/70,-1,1);
+  move.z=THREE.MathUtils.clamp(dy/70,-1,1);
 }
 canvas.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='touch')return;
@@ -176,7 +192,7 @@ function frame(){
       player.rotation.y=Math.atan2(move.x,-move.z)+Math.PI;
       switchAnimation(walkAction);
     }else switchAnimation(idleAction);
-    camera.position.lerp(new THREE.Vector3(player.position.x*.35,5.8,player.position.z+10.5),1-Math.exp(-4*dt));
+    camera.position.lerp(new THREE.Vector3(player.position.x*.35,5.8,player.position.z+cameraDistance),1-Math.exp(-4*dt));
     camera.lookAt(player.position.x,1.0,player.position.z-1.8);
   }
   for(const mixer of mixers)mixer.update(dt);
