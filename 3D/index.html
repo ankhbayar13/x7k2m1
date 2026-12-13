@@ -10,18 +10,34 @@
 .brand,.hint,.panel{background:linear-gradient(135deg,#30291eeb,#171e19e8);border:1px solid #b99a55;border-radius:12px;box-shadow:0 5px 24px #0007}
 .brand{padding:9px 13px;font-weight:800;letter-spacing:.04em;font-size:14px}.brand small{display:block;color:#d5bd83;font-size:10px;font-weight:500;letter-spacing:.12em}
 .hint{padding:8px 10px;font-size:11px;color:#ead8ae}
-.bottom{position:fixed;z-index:2;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:12px;right:12px;display:flex;gap:8px;align-items:end;justify-content:space-between;pointer-events:none}
+.bottom{position:fixed;z-index:3;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);left:12px;right:12px;display:flex;gap:8px;align-items:end;justify-content:space-between;pointer-events:none}
 .panel{padding:10px 12px;max-width:68%;font-size:12px;line-height:1.45}.panel b{color:#f2d18a;font-size:13px}
 .actions{display:flex;gap:7px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}
 button{border:1px solid #c5a45e;background:linear-gradient(#59462b,#30291e);color:#ffedc8;border-radius:10px;padding:11px 13px;font-weight:700;font-size:12px;box-shadow:0 4px 12px #0006}
-button:active{transform:scale(.96)}#loading{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#17231c;color:#f4dfad;font-weight:700}#loading.hide{display:none}
+button:active{transform:scale(.96)}
+.bottom-menu{position:fixed;z-index:4;left:0;right:0;bottom:0;padding:8px 5px calc(env(safe-area-inset-bottom,0px) + 7px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;background:linear-gradient(180deg,#1b120beF,#100b08);border-top:3px solid #b88a3e;box-shadow:0 -5px 18px #0009}
+.menu-tab{min-width:0;padding:5px 2px 4px;border:2px solid #b98a3e;border-radius:9px;background:linear-gradient(145deg,#69421f,#21140c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;line-height:1.1;text-shadow:1px 2px 2px #000}
+.menu-tab .menu-icon{font-size:30px;line-height:1.1;filter:drop-shadow(1px 2px 1px #000)}
+.menu-tab.active{background:linear-gradient(145deg,#9a6a2e,#42230f);border-color:#ffe09a;box-shadow:inset 0 0 10px #ffcf68}
+.menu-popup{position:fixed;z-index:5;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 105px);max-height:42vh;overflow:auto;padding:13px;background:linear-gradient(145deg,#332518f5,#17120df5);border:2px solid #c49a50;border-radius:14px;box-shadow:0 8px 25px #000b;display:none}
+.menu-popup.open{display:block}.menu-popup h3{margin:0 0 8px;color:#f6d48b;font-size:17px}.menu-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.menu-item{padding:10px 7px;border:1px solid #8e6b37;border-radius:8px;background:#4a3420;color:#f8e9c8;text-align:center;font-size:12px}
+.menu-close{float:right;padding:5px 10px}#loading{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#17231c;color:#f4dfad;font-weight:700}#loading.hide{display:none}
 @media(min-width:700px){.brand{font-size:17px}.panel{font-size:14px}.hint{font-size:13px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body><div id="scene"></div><div id="loading">Тал нутгийн 3D ертөнц ачаалж байна…</div>
 <div class="top"><div class="brand">ТАЛ НУТГИЙН ХААН<small>3D ТУРШИЛТ · ЭХНИЙ ХУВИЛБАР</small></div><div class="hint">Дэлгэцээр чирж эргүүл · Хоёр хуруугаар томруул</div></div>
-<div class="bottom"><div class="panel" id="info"><b>Их хааны өргөө</b><br>Тал нутгийн анхны 3D бааз. Барилга эсвэл морьт цэргийг товшиж сонгоорой.</div><div class="actions"><button id="move">Хөдөлгөх</button><button id="reset">Эхлэл</button><button id="zoom">Ойртуулах</button></div></div>
+<div class="bottom"><div class="panel" id="info"><b>Их хааны өргөө</b><br>Барилга эсвэл морьт цэргийг товшиж сонгоорой.</div><div class="actions"><button id="move">Хөдөлгөх</button><button id="reset">Эхлэл</button><button id="zoom">Ойртуулах</button></div></div>
+<div class="menu-popup" id="menuPopup"><button class="menu-close" id="menuClose">✕</button><h3 id="menuTitle">Барилга</h3><div class="menu-items" id="menuItems"></div></div>
+<nav class="bottom-menu" aria-label="Тоглоомын үндсэн цэс">
+<button class="menu-tab" data-menu="build"><span class="menu-icon">🏕️</span><span>Барилга</span></button>
+<button class="menu-tab" data-menu="livestock"><span class="menu-icon">🐎</span><span>Мал</span></button>
+<button class="menu-tab" data-menu="heroes"><span class="menu-icon">🛡️</span><span>Баатар</span></button>
+<button class="menu-tab" data-menu="war"><span class="menu-icon">⚔️</span><span>Дайн</span></button>
+<button class="menu-tab" data-menu="store"><span class="menu-icon">💰</span><span>Зарах</span></button>
+</nav>
 <script type="module">
 import * as THREE from 'three';
 const host=document.querySelector('#scene'),info=document.querySelector('#info');
@@ -170,6 +186,21 @@ renderer.domElement.addEventListener('pointermove',e=>{if(!down)return;const dx=
 renderer.domElement.addEventListener('pointerup',e=>{down=false;if(moved>12)return;const r=renderer.domElement.getBoundingClientRect();mouse.x=(e.clientX-r.left)/r.width*2-1;mouse.y=-(e.clientY-r.top)/r.height*2+1;ray.setFromCamera(mouse,camera);const hits=ray.intersectObjects(pickables,true);if(hits.length){let obj=hits[0].object;while(obj.parent&&!pickables.includes(obj))obj=obj.parent;if(obj.userData.label){selected=obj;moveMode=false;document.querySelector('#move').textContent='Хөдөлгөх';info.innerHTML='<b>'+obj.userData.label+'</b><br>'+obj.userData.description;}}else if(moveMode&&selected&&units.includes(selected)){groundRay.setFromCamera(mouse,camera);const floorHit=groundRay.intersectObject(ground,false)[0];if(floorHit){moveTargets.set(selected,floorHit.point.clone());moveMode=false;document.querySelector('#move').textContent='Хөдөлгөх';info.innerHTML='<b>Тушаал өглөө</b><br>Морьт цэрэг заасан цэг рүү хөдөлж байна.';}}});
 renderer.domElement.addEventListener('wheel',e=>{radius=Math.max(30,Math.min(180,radius+e.deltaY*.04));cameraUpdate()},{passive:true});
 let lastDist=0;renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(lastDist)radius=Math.max(30,Math.min(180,radius+(lastDist-d)*.07));lastDist=d;cameraUpdate()}},{passive:true});renderer.domElement.addEventListener('touchend',()=>lastDist=0);
+const menuData={
+ build:{title:'Барилга',items:['Монгол гэр','Их хааны өргөө','Захиргааны байр','Дархны урлан','Агуулах','Малын саравч','Хашаа, хаалга','Худалдааны байр']},
+ livestock:{title:'Мал аж ахуй',items:['Адуу','Хонь','Ямаа','Үхэр','Тэмээ','Малын хашаа','Өвс тэжээл','Малчин ажилтан']},
+ heroes:{title:'Баатрууд',items:['Чингис хаан','Сүбээдэй','Зэв','Зэлмэ','Мухулай','Боорчи','Хубилай','Баатрын жагсаалт']},
+ war:{title:'Дайн',items:['Цэрэг бэлтгэх','Морин цэрэг','Явган цэрэг','Харваач','Бүслэлтийн зэвсэг','Байлдааны талбар','Дайны төлөвлөгөө','Хамгаалалт']},
+ store:{title:'Зарах / Худалдаа',items:['Нөөц солилцох','Хүнс','Мод','Чулуу','Төмөр','Морь худалдах','Зах зээл','Худалдааны жагсаалт']}
+};
+const popup=document.querySelector('#menuPopup'),menuTitle=document.querySelector('#menuTitle'),menuItems=document.querySelector('#menuItems');
+document.querySelectorAll('.menu-tab').forEach(tab=>tab.addEventListener('click',()=>{
+ const key=tab.dataset.menu,data=menuData[key];document.querySelectorAll('.menu-tab').forEach(t=>t.classList.toggle('active',t===tab));
+ menuTitle.textContent=data.title;menuItems.innerHTML='';
+ data.items.forEach(item=>{const b=document.createElement('button');b.className='menu-item';b.textContent=item;b.addEventListener('click',()=>{info.innerHTML='<b>'+item+'</b><br>'+data.title+' цэсний сонголт. Энэ 3D туршилтад дараагийн шатанд холбох боломжтой.';});menuItems.appendChild(b)});
+ popup.classList.add('open');
+}));
+document.querySelector('#menuClose').onclick=()=>{popup.classList.remove('open');document.querySelectorAll('.menu-tab').forEach(t=>t.classList.remove('active'))};
 document.querySelector('#move').onclick=()=>{if(!selected||!units.includes(selected)){info.innerHTML='<b>Цэрэг сонгоно уу</b><br>Эхлээд морьт цэргийг товшоод дараа нь Хөдөлгөх товчийг дар.';return;}moveMode=!moveMode;document.querySelector('#move').textContent=moveMode?'Цэг сонгох…':'Хөдөлгөх';info.innerHTML=moveMode?'<b>Хөдөлгөөний тушаал</b><br>Газрын зураг дээр очих газраа товшино уу.':'<b>Тушаал цуцаллаа</b><br>Цэрэг сонгогдсон хэвээр.';};
 document.querySelector('#reset').onclick=()=>{target.set(0,0,0);radius=88;theta=.72;phi=.95;cameraUpdate();info.innerHTML='<b>Их хааны өргөө</b><br>Тал нутгийн анхны 3D бааз. Барилга эсвэл морьт цэргийг товшиж сонгоорой.'};
 document.querySelector('#zoom').onclick=()=>{radius=Math.max(30,radius-10);cameraUpdate()};
