@@ -1,7 +1,7 @@
 extends Node3D
 
 const COUNTRY_DATA_PATH := "res://data/world_countries.json"
-const WORLD_SCALE := 0.006
+const WORLD_SCALE := 0.005
 
 var map_camera: Camera3D
 
