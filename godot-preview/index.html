@@ -35,68 +35,89 @@ const host=document.querySelector('#view'),scene=new THREE.Scene();scene.backgro
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,300);camera.position.set(0,7.5,14);camera.lookAt(0,1,0);
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe5f0e5,0x6d5a3d,2));const sun=new THREE.DirectionalLight(0xffe0b0,2.1);sun.position.set(-12,22,9);sun.castShadow=true;sun.shadow.mapSize.set(512,512);scene.add(sun);
-const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-const grass=mat(0x78934e),earth=mat(0x9b7950),wood=mat(0x553923),felt=mat(0xe5d9bb),roof=mat(0x814a2d),dark=mat(0x25272b),blue=mat(0x142d50),red=mat(0x782d24),gold=mat(0xc79a43),skin=mat(0x9a6544),leaf=mat(0x35543a);
-function mesh(g,m,x,y,z,parent=scene){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-mesh(new THREE.PlaneGeometry(160,160),grass,0,-.12,0).rotation.x=-Math.PI/2;
-mesh(new THREE.BoxGeometry(5,.08,65),earth,0,-.04,0);
-for(let i=0;i<9;i++){let side=i%2?1:-1,z=-28+i*7;mesh(new THREE.CylinderGeometry(.16,.22,1.5,7),wood,side*(11+(i%3)*2),.75,z);for(let j=0;j<3;j++)mesh(new THREE.ConeGeometry(1.1-j*.2,1.8,7),leaf,side*(11+(i%3)*2),1.65+j*.65,z)}
-// Ger from the Godot starter scene
-const ger=new THREE.Group();ger.position.set(0,0,-7);scene.add(ger);
-mesh(new THREE.CylinderGeometry(2.5,2.8,2.1,16),felt,0,1.05,0,ger);
-mesh(new THREE.CylinderGeometry(.12,2.65,1.15,16),roof,0,2.65,0,ger);
-mesh(new THREE.CylinderGeometry(.22,.22,.5,12),gold,0,3.25,0,ger);
-// fence posts and distant hills
-for(let i=0;i<22;i++){const a=i/22*Math.PI*2;const x=Math.cos(a)*32,z=Math.sin(a)*32;mesh(new THREE.ConeGeometry(3+Math.random()*2,7+Math.random()*5,6),mat(0x718879),x,2.8,z)}
-// Khan figure built from primitive meshes, matching the current Godot placeholder proportions
-function makePerson(x,z,coat,isKhan){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);mesh(new THREE.BoxGeometry(.82,.95,.42),coat,0,1,0,g);mesh(new THREE.BoxGeometry(.23,.58,.25),dark,-.2,.28,0,g);mesh(new THREE.BoxGeometry(.23,.58,.25),dark,.2,.28,0,g);mesh(new THREE.SphereGeometry(.34,12,10),skin,0,1.78,0,g);mesh(new THREE.BoxGeometry(.82,.16,.12),isKhan?felt:gold,0,1.48,.23,g);mesh(new THREE.BoxGeometry(.78,.1,.08),gold,0,.82,.25,g);mesh(new THREE.BoxGeometry(.22,.82,.25),coat,-.49,1,0,g);mesh(new THREE.BoxGeometry(.22,.82,.25),coat,.49,1,0,g);mesh(new THREE.BoxGeometry(.72,.22,.65),dark,0,2.13,0,g);if(isKhan){mesh(new THREE.BoxGeometry(.5,.22,.48),gold,0,2.3,0,g);mesh(new THREE.BoxGeometry(.12,.48,.05),gold,.55,1.7,.2,g)}return g}
-// Keep the red enemy guard, but replace the old blue blocky Khan with the realistic CC0 infantry GLB.
-let khan = new THREE.Group();
-khan.position.set(0, 0, 5);
-scene.add(khan);
-const enemy = makePerson(2.8, 2, red, false);
+// The 3D scene uses imported CC0 GLB assets only. No procedural meshes or primitive models.
+const assetLoader = new GLTFLoader();
+const ASSETS = {
+  infantry: 'https://cdn.mint.gg/owned-artifacts/6dc47673621085838302aec350a8401d9e2c238f334c94df76c897489e10ad7f',
+  enemy: 'https://cdn.mint.gg/owned-artifacts/6650d7a378939a1eee46f3b728708ca89b37b3c8eabee9138abe10a00cae432e',
+  yurt: 'https://cdn.mint.gg/owned-artifacts/d05bb28b6d082f1dd8aaf982ff6fa4e3029875b6e74cd60913ba2aca6a0666e5',
+  horse: 'https://cdn.mint.gg/owned-artifacts/d46e5946d5eb0e68b834f2efe060653721ea6b6c8148b25cdf975935eabb7db8',
+  tree: 'https://cdn.mint.gg/owned-artifacts/613a6a05b871c8c3c9795b274f98de8ed9e5c515a155f5f10d444df78f6ad907',
+  terrain: 'https://cdn.mint.gg/owned-artifacts/926a99c027e0a87a5165c99f51af2d9a12e124d27fcbeb5c4e07c94041faed1c'
+};
+let khan = null, enemy = null, worldReady = false;
+const statusEl = document.querySelector('#status');
+const loadAsset = (url, {x=0,z=0,height=null,width=null,y=0,rotation=0,onLoad=null,onError=null}={}) => {
+  assetLoader.load(url, (gltf) => {
+    const model = gltf.scene;
+    const initialBounds = new THREE.Box3().setFromObject(model);
+    const initialSize = initialBounds.getSize(new THREE.Vector3());
+    let scale = 1;
+    if (height) scale = height / Math.max(initialSize.y, 0.001);
+    else if (width) scale = width / Math.max(initialSize.x, 0.001);
+    model.scale.setScalar(scale);
+    const bounds = new THREE.Box3().setFromObject(model);
+    model.position.set(x, y - bounds.min.y, z);
+    model.rotation.y = rotation;
+    model.traverse((node) => {
+      if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; }
+    });
+    scene.add(model);
+    if (onLoad) onLoad(model);
+  }, undefined, (error) => {
+    console.warn('CC0 GLB load failed:', url, error);
+    if (onError) onError(error);
+  });
+};
 
-const infantryStatus = document.querySelector('#status');
-const infantryLoader = new GLTFLoader();
-infantryLoader.load(
- 'https://cdn.mint.gg/owned-artifacts/6dc47673621085838302aec350a8401d9e2c238f334c94df76c897489e10ad7f',
- (gltf) => {
-   const infantry = gltf.scene;
-   const bounds = new THREE.Box3().setFromObject(infantry);
-   const size = bounds.getSize(new THREE.Vector3());
-   const scale = 2.55 / Math.max(size.y, 0.001);
-   infantry.scale.setScalar(scale);
-   const scaledBounds = new THREE.Box3().setFromObject(infantry);
-   infantry.position.set(0, -scaledBounds.min.y, 5);
-   infantry.rotation.y = Math.PI;
-   infantry.traverse((node) => {
-     if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; }
-   });
-   scene.remove(khan);
-   khan = infantry;
-   scene.add(khan);
-   infantryStatus.textContent = 'Бодит 3D явган цэрэг гол баатар боллоо · CC0 суурь модель';
-   infantry.userData.label = 'Явган Монгол цэрэг · туршилтын суурь модель';
- },
- undefined,
- (error) => {
-   console.warn('CC0 infantry GLB failed to load', error);
-   infantryStatus.textContent = 'Явган цэргийн GLB татагдсангүй · сүлжээ эсвэл model host шалгах шаардлагатай';
- }
-);
+// Main terrain is a downloaded CC0 GLB, not a coded plane or road.
+loadAsset(ASSETS.terrain, {
+  width: 18,
+  y: -0.15,
+  onLoad: () => { worldReady = true; }
+});
+
+// Player and enemy are imported CC0 GLB characters.
+loadAsset(ASSETS.infantry, {
+  x: 0, z: 4.5, height: 2.05, y: 0, rotation: Math.PI,
+  onLoad: (model) => {
+    khan = model;
+    statusEl.textContent = 'Үнэгүй CC0 3D явган цэрэг ачааллаа.';
+  },
+  onError: () => { statusEl.textContent = 'Явган цэргийн 3D модель ачаалж чадсангүй.'; }
+});
+loadAsset(ASSETS.enemy, {
+  x: 3.1, z: 1.5, height: 2.05, y: 0, rotation: -Math.PI/2,
+  onLoad: (model) => { enemy = model; }
+});
+
+// Downloaded world props: Mongolian-style yurt, horse and larch tree.
+loadAsset(ASSETS.yurt, {x:0,z:-5.2,height:3.1,y:0,rotation:0});
+loadAsset(ASSETS.horse, {x:-4.0,z:2.0,height:1.8,y:0,rotation:-Math.PI/2});
+loadAsset(ASSETS.tree, {
+  x:-5.0,z:-4.0,height:5.0,y:0,
+  onLoad: (tree) => {
+    const second = tree.clone(true);
+    second.position.x = 5.1;
+    second.position.z = -3.8;
+    second.rotation.y = Math.PI * 0.72;
+    scene.add(second);
+  }
+});
+
 let hp=100,move={x:0,z:0},attackCd=0,radius=14;const msg=document.querySelector('#message'),title=document.querySelector('#title');
 function setStatus(t){msg.textContent=t}
 function setDir(d,on){if(d==='left')move.x=on?-1:(move.x<0?0:move.x);if(d==='right')move.x=on?1:(move.x>0?0:move.x);if(d==='up')move.z=on?-1:(move.z<0?0:move.z);if(d==='down')move.z=on?1:(move.z>0?0:move.z)}
 document.querySelectorAll('[data-d]').forEach(b=>{const d=b.dataset.d;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setDir(d,true)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>setDir(d,false)))});
-document.querySelector('#attackBtn').onclick=()=>{if(hp<=0){setStatus('Дайсны харуул ялагдсан. Эхлэл дарж дахин туршина уу.');return}if(Math.hypot(enemy.position.x-khan.position.x,enemy.position.z-khan.position.z)>3.1){setStatus('Дайсан хол байна. Сумнуудаар ойртоорой.');return}hp=Math.max(0,hp-34);enemy.scale.y=Math.max(.01,hp/100);if(!hp){enemy.visible=false;title.textContent='ЯЛАЛТ!';setStatus('Чингис хаан дайсны харуулыг яллаа.')}else setStatus('Дайсны харуулын үлдсэн хүч: '+hp+'%');attackCd=.5};
-document.querySelector('#resetBtn').onclick=()=>{khan.position.set(0,0,5);enemy.visible=true;enemy.scale.set(1,1,1);hp=100;title.textContent='Тал нутгийн анхны бааз';radius=14;setStatus('Баатар эхлэлдээ буцлаа.')};
+document.querySelector('#attackBtn').onclick=()=>{if(!khan||!enemy){setStatus('3D цэргүүд ачаалж байна. Түр хүлээнэ үү.');return}if(hp<=0){setStatus('Дайсны харуул ялагдсан. Эхлэл дарж дахин туршина уу.');return}if(Math.hypot(enemy.position.x-khan.position.x,enemy.position.z-khan.position.z)>3.1){setStatus('Дайсан хол байна. Сумнуудаар ойртоорой.');return}hp=Math.max(0,hp-34);if(!hp){enemy.visible=false;title.textContent='ЯЛАЛТ!';setStatus('Дайсны харуулыг яллаа.')}else setStatus('Дайсны үлдсэн хүч: '+hp+'%');attackCd=.5};
+document.querySelector('#resetBtn').onclick=()=>{if(khan)khan.position.set(0,0,4.5);if(enemy)enemy.visible=true;hp=100;title.textContent='Тал нутгийн анхны бааз';radius=14;setStatus('Баатар эхлэлдээ буцлаа.')};
 document.querySelector('#zoomBtn').onclick=()=>{radius=Math.max(8,radius-2);setStatus('Камер ойртлоо.')};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{title.textContent=b.dataset.tab;setStatus(b.dataset.tab+' системийн Godot шилжүүлэлтийн эхний browser preview.')});
 const map=document.querySelector('#mapOverlay');document.querySelector('#mapBtn').onclick=async()=>{map.classList.add('show');drawMap();try{const r=await fetch('./countries.json');if(!r.ok)throw Error();const data=await r.json();drawMap(data);document.querySelector('#mapNote').textContent=data.length+' улсын цэгэн өгөгдөл ачааллаа.'}catch(e){document.querySelector('#mapNote').textContent='Улсын өгөгдлийг ачаалж чадсангүй. Энэ нь preview байршуулсан замаас шалтгаалж болно.'}};
 document.querySelector('#closeMap').onclick=()=>map.classList.remove('show');
 function drawMap(data=[]){const c=document.querySelector('#mapCanvas'),ctx=c.getContext('2d'),w=c.width=c.clientWidth*devicePixelRatio,h=c.height=c.clientHeight*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);const W=c.clientWidth,H=c.clientHeight;ctx.fillStyle='#1d3a45';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#63836d';ctx.lineWidth=1;for(let y=20;y<H;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}for(let x=20;x<W;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}ctx.fillStyle='#83936b';ctx.beginPath();ctx.ellipse(W*.5,H*.48,W*.39,H*.36,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#c9ad70';ctx.font='bold 12px system-ui';ctx.fillText('ЕВРАЗИ',W*.42,H*.5);const countries=Array.isArray(data)?data:(data.countries||[]);if(countries.length){const xs=countries.map(p=>Number(p.x)||0),ys=countries.map(p=>Number(p.y)||0),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);countries.forEach((p,i)=>{const x=W*(.08+.84*((Number(p.x)-minX)/(maxX-minX||1))),y=H*(.08+.84*(1-(Number(p.y)-minY)/(maxY-minY||1)));ctx.fillStyle=p.c||'#e3bd70';ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();if(i%8===0){ctx.fillStyle='#fff0c9';ctx.font='9px system-ui';ctx.fillText(p.n||'',x+4,y-3)}})}}
-const clock=new THREE.Clock();function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;if(move.x||move.z){const l=Math.hypot(move.x,move.z)||1;khan.position.x=THREE.MathUtils.clamp(khan.position.x+move.x/l*5*dt,-18,18);khan.position.z=THREE.MathUtils.clamp(khan.position.z+move.z/l*5*dt,-18,18);khan.rotation.y=Math.atan2(move.x,-move.z)}khan.position.y=Math.sin(t*2)*.025;if(enemy.visible)enemy.rotation.y=Math.sin(t)*.08;camera.position.set(khan.position.x*.35,7.5+radius*.04,khan.position.z+radius);camera.lookAt(khan.position.x,1,khan.position.z-1);renderer.render(scene,camera)}frame();
+const clock=new THREE.Clock();function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);if(khan){if(move.x||move.z){const l=Math.hypot(move.x,move.z)||1;khan.position.x=THREE.MathUtils.clamp(khan.position.x+move.x/l*4*dt,-7,7);khan.position.z=THREE.MathUtils.clamp(khan.position.z+move.z/l*4*dt,-7,7);khan.rotation.y=Math.atan2(move.x,-move.z)}camera.position.set(khan.position.x*.35,7.5+radius*.04,khan.position.z+radius);camera.lookAt(khan.position.x,1,khan.position.z-1)}renderer.render(scene,camera)}frame();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight)});
-document.querySelector('#status').textContent='Туршилтын browser preview · Godot-ийн одоогийн эхний scene-тэй тааруулсан';
+statusEl.textContent='CC0 үнэгүй 3D модель ачаалж байна…';
 </script>
 </body></html>
