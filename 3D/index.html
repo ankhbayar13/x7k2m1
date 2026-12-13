@@ -68,15 +68,15 @@ function warrior(x,z,scale=1){const u=new THREE.Group();u.position.set(x,0,z);u.
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.65,4,8),blue);body.position.set(0,1.65,0);body.castShadow=true;u.add(body);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.23,10,8),skin);head.position.set(0,2.25,0);u.add(head);
 const hat=new THREE.Mesh(new THREE.ConeGeometry(.3,.48,8),black);hat.position.set(0,2.58,0);u.add(hat);
-const h=new THREE.Group();h.position.set(0,.95,0);u.add(h);
+const h=new THREE.Group();h.position.set(0,.95,0);u.add(h);const legParts=[];
 const torso=new THREE.Mesh(new THREE.BoxGeometry(.42,.48,.7),horse);torso.position.set(0,.25,0);h.add(torso);
 const neck=new THREE.Mesh(new THREE.BoxGeometry(.22,.5,.25),horse);neck.position.set(0,.55,-.28);neck.rotation.x=-.45;h.add(neck);
 const headH=new THREE.Mesh(new THREE.BoxGeometry(.25,.25,.32),horse);headH.position.set(0,.78,-.43);h.add(headH);
-for(const xx of [-.14,.14])for(const zz of [-.25,.25]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.55,6),horse);leg.position.set(xx,-.08,zz);h.add(leg)}
+for(const xx of [-.14,.14])for(const zz of [-.25,.25]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.55,6),horse);leg.position.set(xx,-.08,zz);h.add(leg);legParts.push({mesh:leg,phase:(xx+zz)*3})}
 const tail=new THREE.Mesh(new THREE.CylinderGeometry(.035,.07,.7,6),black);tail.position.set(0,.35,.48);tail.rotation.x=-.8;h.add(tail);
 const spear=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,2.4,6),wood2);spear.position.set(.48,2.05,-.1);spear.rotation.z=-.2;u.add(spear);
 const tip=new THREE.Mesh(new THREE.ConeGeometry(.1,.35,6),iron);tip.position.set(.72,3.25,-.1);tip.rotation.z=-.2;u.add(tip);
-u.userData={label:'Монгол морьт цэрэг',description:'Хөнгөн морин цэргийн анги · Сонгож хөдөлгөөн болон байрлалыг туршина.'};pickables.push(u);return u}
+u.userData={label:'Монгол морьт цэрэг',description:'Хөнгөн морин цэргийн анги · Сонгож хөдөлгөөн болон байрлалыг туршина.',legParts};pickables.push(u);return u}
 const units=[warrior(-4,3,.85),warrior(4,3,.85),warrior(-4,-4,.78),warrior(4,-4,.78),warrior(0,8,.8)];
 // Visible selection marker for the currently selected mounted unit.
 const selectionMarkers=new Map();units.forEach(u=>{const marker=new THREE.Mesh(new THREE.TorusGeometry(1.05,.045,8,36),gold);marker.rotation.x=-Math.PI/2;marker.position.y=.08;marker.visible=false;u.add(marker);selectionMarkers.set(u,marker)});
@@ -94,6 +94,6 @@ document.querySelector('#move').onclick=()=>{if(!selected||!units.includes(selec
 document.querySelector('#reset').onclick=()=>{target.set(0,0,0);radius=36;theta=.72;phi=.95;cameraUpdate();info.innerHTML='<b>Их хааны өргөө</b><br>Тал нутгийн анхны 3D бааз. Барилга эсвэл морьт цэргийг товшиж сонгоорой.'};
 document.querySelector('#zoom').onclick=()=>{radius=Math.max(13,radius-5);cameraUpdate()};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();units.forEach((u,i)=>{u.position.y=Math.sin(t*2+i)*.025;if(selectionMarkers.has(u)&&selectionMarkers.get(u).visible)selectionMarkers.get(u).rotation.z=t*.7;u.rotation.y=Math.sin(t*.7+i)*.045;const dest=moveTargets.get(u);if(dest){const dx=dest.x-u.position.x,dz=dest.z-u.position.z,dist=Math.hypot(dx,dz);if(dist>.18){u.position.x+=dx/dist*.055;u.position.z+=dz/dist*.055;u.rotation.y=Math.atan2(dx,dz)}else{moveTargets.delete(u);info.innerHTML='<b>Цэрэг байрлалдаа хүрлээ</b><br>Дараагийн тушаал өгөхөд бэлэн.'}}});renderer.render(scene,camera)}animate();
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();units.forEach((u,i)=>{const walking=moveTargets.has(u);u.position.y=Math.sin(t*(walking?8:2)+i)* (walking?.045:.025);u.userData.legParts.forEach(p=>{p.mesh.rotation.x=Math.sin(t*(walking?9:2)+p.phase)*(walking?.48:.035)});if(selectionMarkers.has(u)&&selectionMarkers.get(u).visible)selectionMarkers.get(u).rotation.z=t*.7;u.rotation.y=Math.sin(t*.7+i)*.045;const dest=moveTargets.get(u);if(dest){const dx=dest.x-u.position.x,dz=dest.z-u.position.z,dist=Math.hypot(dx,dz);if(dist>.18){u.position.x+=dx/dist*.055;u.position.z+=dz/dist*.055;u.rotation.y=Math.atan2(dx,dz)}else{moveTargets.delete(u);info.innerHTML='<b>Цэрэг байрлалдаа хүрлээ</b><br>Дараагийн тушаал өгөхөд бэлэн.'}}});renderer.render(scene,camera)}animate();
 document.querySelector('#loading').classList.add('hide');
 </script></body></html>
