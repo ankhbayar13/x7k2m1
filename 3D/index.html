@@ -83,6 +83,7 @@ button:active{transform:scale(.96)}
 </nav>
 <script type="module">
 import * as THREE from 'three';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const host=document.querySelector('#scene'),info=document.querySelector('#info');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc4df);scene.fog=new THREE.Fog(0x9fc4df,105,230);
 const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,500);camera.position.set(19,18,23);
@@ -318,6 +319,30 @@ function createWarhorse(x=-3.0,z=7.5){
  g.userData={label:'Монгол дайны морь',description:'Эмээл, хазаар, дөрөөтэй дайны морь · 3D загвар.'};pickables.push(g);return g;
 }
 const warhorse=createWarhorse(-3.2,7.4);
+
+// CC0 static infantry prototype. Temporary historical stand-in, not yet an authentic Mongol uniform.
+// Source: Mint Ancient Chinese Warrior (GLB, 2.2 MB, CC0 1.0); replace after Mongol-specific model is ready.
+const footSoldierLoader = new GLTFLoader();
+footSoldierLoader.load(
+ 'https://cdn.mint.gg/owned-artifacts/6dc47673621085838302aec350a8401d9e2c238f334c94df76c897489e10ad7f',
+ (gltf) => {
+   const footSoldier = gltf.scene;
+   footSoldier.position.set(5.5, 0, 9.5);
+   footSoldier.scale.setScalar(0.96);
+   footSoldier.rotation.y = Math.PI * 0.15;
+   footSoldier.traverse((node) => {
+     if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; }
+   });
+   footSoldier.userData = {
+     label: 'Явган цэрэг · туршилтын 3D модель',
+     description: 'CC0 лицензтэй бодит төрхтэй суурь модель. Одоогоор хөдөлгөөнгүй, Монголын XIII зууны хувцас, хуягт тохируулах түр загвар.'
+   };
+   scene.add(footSoldier);
+   pickables.push(footSoldier);
+ },
+ undefined,
+ (error) => console.warn('Foot soldier GLB could not be loaded:', error)
+);
 
 
 
