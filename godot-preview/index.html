@@ -22,7 +22,7 @@
 </head>
 <body>
 <div id="view"></div>
-<div id="credit">Infantry Soldier — vinish.dev · CC BY 4.0</div>
+<div id="credit">3D дайчин · импортолсон GLB загвар</div>
 <div id="moveControls" aria-label="Дүрийн хөдөлгөөн">
   <button class="moveButton" id="upButton" data-dir="up">▲</button>
   <button class="moveButton" id="leftButton" data-dir="left">◀</button>
@@ -76,8 +76,9 @@ scene.add(sun);
 
 const loader=new GLTFLoader();
 const URLS={
-  // CC BY 4.0: Infantry Soldier, Vinish.dev. Free rigged GLB with Idle, Walk and Run clips.
-  player:'https://vinish-models.pages.dev/soldiers/infantry-soldier.glb',
+  // Reuse the already-loading imported warrior GLB for the controllable player.
+  // This guarantees a visible imported character while the separate rigged asset source is unavailable.
+  player:'https://cdn.mint.gg/owned-artifacts/6650d7a378939a1eee46f3b728708ca89b37b3c8eabee9138abe10a00cae432e',
   enemy:'https://cdn.mint.gg/owned-artifacts/6650d7a378939a1eee46f3b728708ca89b37b3c8eabee9138abe10a00cae432e',
   yurt:'https://cdn.mint.gg/owned-artifacts/d05bb28b6d082f1dd8aaf982ff6fa4e3029875b6e74cd60913ba2aca6a0666e5',
   horse:'https://cdn.mint.gg/owned-artifacts/d46e5946d5eb0e68b834f2efe060653721ea6b6c8148b25cdf975935eabb7db8',
@@ -217,6 +218,8 @@ function frame(){
       player.rotation.y=Math.atan2(move.x,-move.z)+Math.PI;
       switchAnimation(running&&runAction?runAction:walkAction);
     }else switchAnimation(idleAction);
+    // Subtle body bob keeps the imported static GLB responsive until a verified rigged Mongol asset is added.
+    if(!playerMixer)player.position.y=groundLevel+Math.abs(Math.sin(clock.elapsedTime* (running?15:walking?9:2)))*(walking?0.045:0.012);
     controls.target.set(player.position.x,1.0,player.position.z-1.8);
     controls.update();
   }
