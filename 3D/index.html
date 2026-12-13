@@ -33,35 +33,91 @@ const sun=new THREE.DirectionalLight(0xffe0ad,3.1);sun.position.set(-18,28,12);s
 const mat=(c,r=.9,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const grass=mat(0x71834a),darkGrass=mat(0x53683d),wood=mat(0x604329),wood2=mat(0x8b633b),felt=mat(0xe6ddc2),roof=mat(0xeee5cf),gold=mat(0xc69a45,.4,.55),blue=mat(0x244f78),iron=mat(0x555d5b,.5,.65),skin=mat(0x9b6847),horse=mat(0x63432f),black=mat(0x292722);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150,60,60),grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-// rolling low hills
-for(let i=0;i<34;i++){const x=(Math.random()-.5)*90,z=(Math.random()-.5)*90;const h=1+Math.random()*3.5;const hill=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),i%3?darkGrass:grass);hill.scale.set(4+Math.random()*7,h,3+Math.random()*5);hill.position.set(x,h*.35-0.2,z);hill.receiveShadow=true;scene.add(hill)}
-// rocky ridge backdrop
-for(let i=0;i<12;i++){let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(2+Math.random()*2,0),mat(i%2?0x77796c:0x888575));rock.scale.y=1.4;rock.position.set(-25+i*4,1.4,-31-Math.random()*4);rock.rotation.set(Math.random(),Math.random(),Math.random());rock.castShadow=true;scene.add(rock)}
-// path
-const pathMat=mat(0x9b8059);const path=new THREE.Mesh(new THREE.PlaneGeometry(8,90),pathMat);path.rotation.x=-Math.PI/2;path.rotation.z=-.35;path.position.set(1,.025,0);scene.add(path);
+// Монгол тосгоны 3D орчин — нээлттэй талбай, барилга, зам, ой, цөөрөм
+// Намхан толгодыг зөвхөн газрын захад байрлуулж, тосгоныг халхлахгүй.
+for(let i=0;i<18;i++){
+  const x=(Math.random()-.5)*88,z=(Math.random()-.5)*88;
+  if(Math.abs(x)<19 && Math.abs(z)<20) continue;
+  const h=.7+Math.random()*1.5;
+  const hill=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),i%3?darkGrass:grass);
+  hill.scale.set(5+Math.random()*6,h,4+Math.random()*5);
+  hill.position.set(x,h*.25-.15,z);hill.receiveShadow=true;scene.add(hill);
+}
+const pathMat=mat(0x9b8059),pathEdge=mat(0x786044),stone=mat(0x77766b),roofRed=mat(0x75452d),roofBlue=mat(0x435b69),thatch=mat(0xb49a62),water= new THREE.MeshStandardMaterial({color:0x397f91,roughness:.28,metalness:.12});
 function box(parent,x,y,z,sx,sy,sz,material){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-function ger(x,z,scale=1,main=false){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);
-const base=new THREE.Mesh(new THREE.CylinderGeometry(2.15,2.25,1.65,24),felt);base.position.y=.85;base.castShadow=true;base.receiveShadow=true;g.add(base);
-const roofm=new THREE.Mesh(new THREE.ConeGeometry(2.35,1.2,24),roof);roofm.position.y=2.28;roofm.castShadow=true;g.add(roofm);
-const ring=new THREE.Mesh(new THREE.TorusGeometry(1.1,.09,8,24),gold);ring.rotation.x=Math.PI/2;ring.position.y=2.85;g.add(ring);
-for(let a=0;a<24;a++){let t=a/24*Math.PI*2;let post=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,1.6,6),wood2);post.position.set(Math.cos(t)*2.12,.85,Math.sin(t)*2.12);g.add(post)}
-box(g,0,.55,2.13,.75,1.05,.08,wood2);
-if(main){const fin=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2.8,6),gold);fin.position.set(0,4.05,0);g.add(fin);const flag=new THREE.Mesh(new THREE.PlaneGeometry(.9,.55),blue);flag.position.set(.42,5.0,0);flag.rotation.y=-.15;g.add(flag);const emblem=new THREE.Mesh(new THREE.CircleGeometry(.13,16),gold);emblem.position.set(.42,5,.012);g.add(emblem)}
-return g}
-const mainGer=ger(0,0,1.25,true);ger(-7,-5,.8);ger(7,-5,.82);ger(-8,5,.7);ger(8,5,.72);ger(0,-9,.7);
-// palisade square with gate
-const fence=new THREE.Group();scene.add(fence);
-for(let i=0;i<22;i++){let t=-12+i*1.1;for(const z of [-12,12]){const p=box(fence,t,1.15,z,.34,2.3,.38,wood);const cap=new THREE.Mesh(new THREE.ConeGeometry(.27,.45,4),wood2);cap.position.set(t,2.5,z);fence.add(cap)}}
-for(let i=0;i<22;i++){let t=-12+i*1.1;for(const x of [-12,12]){box(fence,x,1.15,t,.38,2.3,.34,wood);}}
-for(let s of [-1,1]){box(fence,s*1.25,1.35,12,.45,2.7,.5,wood2)}
-box(fence,0,.22,12,.9,.4,.18,wood2);
-// towers
-for(const [x,z] of [[-12,-12],[12,-12],[-12,12],[12,12]]){box(scene,x,1.9,z,1.7,3.8,1.7,wood2);const r=new THREE.Mesh(new THREE.ConeGeometry(1.35,1.4,4),blue);r.position.set(x,4.4,z);r.rotation.y=Math.PI/4;scene.add(r)}
-// standards
-for(const [x,z] of [[-5,0],[5,0],[-5,8],[5,8]]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,4,8),wood2);pole.position.set(x,2,z);scene.add(pole);const f=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.25),blue);f.position.set(x+.5,3.1,z);scene.add(f)}
-// trees
-function tree(x,z){const t=new THREE.Group();t.position.set(x,0,z);scene.add(t);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.25,1.6,7),wood);trunk.position.y=.8;t.add(trunk);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.15-i*.18,2.2,8),mat(i===1?0x405d3b:0x536b43));c.position.y=2+i*.75;t.add(c)}t.traverse(o=>{if(o.isMesh)o.castShadow=true})}
-for(const [x,z] of [[-20,-12],[-23,-8],[-19,-5],[20,-16],[23,-13],[21,-8],[-22,14],[23,17]])tree(x,z);
+function road(x,z,w,l,rot=0){
+ const g=new THREE.Group();g.position.set(x,.035,z);g.rotation.y=rot;scene.add(g);
+ const p=new THREE.Mesh(new THREE.PlaneGeometry(w,l),pathMat);p.rotation.x=-Math.PI/2;g.add(p);
+ for(const side of [-1,1])for(let i=0;i<Math.floor(l/2);i++){const peb=new THREE.Mesh(new THREE.DodecahedronGeometry(.09,0),stone);peb.position.set(side*(w*.42),.012,-l/2+i*2+Math.random());peb.scale.set(1,.35,.7);g.add(peb)}
+}
+road(0,1,4,48,.08);road(-1,-2,34,3,-.12);road(1,9,26,2.2,.1);road(-8,-10,2.4,22,-.2);
+function pond(x,z,s=1){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const shore=new THREE.Mesh(new THREE.CircleGeometry(2.5*s,28),mat(0x8b8052));shore.rotation.x=-Math.PI/2;shore.position.y=.04;g.add(shore);
+ const w=new THREE.Mesh(new THREE.CircleGeometry(2.12*s,28),water);w.rotation.x=-Math.PI/2;w.position.y=.07;g.add(w);
+ for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const reed=new THREE.Mesh(new THREE.CylinderGeometry(.025,.04,.55,5),mat(0x697443));reed.position.set(Math.cos(a)*2.25*s,.3,Math.sin(a)*2.25*s);g.add(reed)}
+}
+pond(-19,-5,.8);pond(18,17,1.2);pond(9,-17,.55);
+function tree(x,z,s=1){
+ const t=new THREE.Group();t.position.set(x,0,z);t.scale.setScalar(s);scene.add(t);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.22,1.35,7),wood);trunk.position.y=.67;t.add(trunk);
+ for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.05-i*.16,1.9,8),mat(i===1?0x405d3b:0x536b43));c.position.y=1.65+i*.65;t.add(c)}
+ t.traverse(o=>{if(o.isMesh)o.castShadow=true});
+}
+for(let i=0;i<68;i++){
+ let x=(Math.random()-.5)*58,z=(Math.random()-.5)*58;
+ if(Math.abs(x)<13 && Math.abs(z)<15) continue;
+ if(Math.abs(x)<16 && Math.abs(z)<18 && Math.random()<.82) continue;
+ tree(x,z,.65+Math.random()*.65);
+}
+function ger(x,z,scale=1,main=false){
+ const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.55,1.35,20),felt);base.position.y=.68;base.castShadow=true;base.receiveShadow=true;g.add(base);
+ const roofm=new THREE.Mesh(new THREE.ConeGeometry(1.62,1.05,20),main?roof:thatch);roofm.position.y=1.85;roofm.castShadow=true;g.add(roofm);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.72,.065,8,20),gold);ring.rotation.x=Math.PI/2;ring.position.y=2.38;g.add(ring);
+ for(let a=0;a<20;a++){const t=a/20*Math.PI*2;const post=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,1.3,6),wood2);post.position.set(Math.cos(t)*1.43,.68,Math.sin(t)*1.43);g.add(post)}
+ box(g,0,.48,1.48,.55,.85,.08,wood2);
+ if(main){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.04,2.2,6),gold);pole.position.y=3.35;g.add(pole);const flag=new THREE.Mesh(new THREE.PlaneGeometry(.85,.48),blue);flag.position.set(.4,4.05,0);g.add(flag)}
+ return g;
+}
+function house(x,z,scale=1,roofMat=roofRed){
+ const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);
+ box(g,0,.65,0,2.7,1.3,2.25,wood2);
+ box(g,0,.45,1.16,.65,.9,.07,wood);
+ const r1=new THREE.Mesh(new THREE.BoxGeometry(1.65,.18,2.65),roofMat);r1.position.set(-.55,1.48,0);r1.rotation.z=-.52;r1.castShadow=true;g.add(r1);
+ const r2=new THREE.Mesh(new THREE.BoxGeometry(1.65,.18,2.65),roofMat);r2.position.set(.55,1.48,0);r2.rotation.z=.52;r2.castShadow=true;g.add(r2);
+ box(g,-1.37,.7,0,.12,1.35,2.3,wood);box(g,1.37,.7,0,.12,1.35,2.3,wood);
+ return g;
+}
+function hall(x,z){
+ const g=house(x,z,1.3,roofBlue);
+ box(g,0,1.7,-.1,3.8,.22,3.2,gold);
+ for(const x0 of [-1.5,1.5])for(const z0 of [-1.1,1.1])box(g,x0,1.15,z0,.16,2.3,.16,wood);
+ return g;
+}
+function barn(x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ box(g,0,.85,0,3.8,1.7,2.8,wood);const r=new THREE.Mesh(new THREE.ConeGeometry(2.65,1.25,4),thatch);r.position.y=2.3;r.rotation.y=Math.PI/4;g.add(r);
+ box(g,0,.75,1.43,1.5,1.5,.08,wood2);return g;
+}
+function stockade(){
+ const g=new THREE.Group();scene.add(g);
+ for(let i=0;i<22;i++){const x=-19+i*1.8;for(const z of [-19,19]){const p=box(g,x,1.05,z,.28,2.1,.3,wood);const cap=new THREE.Mesh(new THREE.ConeGeometry(.23,.4,4),wood2);cap.position.set(x,2.3,z);g.add(cap)}}
+ for(let i=0;i<22;i++){const z=-19+i*1.8;for(const x of [-19,19])box(g,x,1.05,z,.3,2.1,.28,wood)}
+ // gate openings on south side
+ for(const x of [-1.2,1.2])box(g,x,1.35,19,.5,2.7,.5,wood2);
+}
+const mainGer=ger(0,0,1.12,true);
+ger(-7,-5,.72);ger(7,-5,.72);ger(-8,6,.66);ger(8,6,.66);ger(0,-10,.65);
+hall(-5,3);house(5,3,.9,roofRed);house(-11,-2,.78,roofBlue);house(11,-1,.82,roofRed);
+barn(-10,10);barn(10,11);
+house(-3,12,.72,thatch);house(5,-12,.72,thatch);
+stockade();
+// Small store yards and haystacks make the settlement read as a lived-in village.
+for(const [x,z] of [[-14,5],[14,4],[-13,-12],[13,-11]]){
+ const pile=new THREE.Mesh(new THREE.ConeGeometry(.75,1.2,8),thatch);pile.position.set(x,.6,z);pile.castShadow=true;scene.add(pile);
+ const crate=box(scene,x+1,.45,z+.8,.8,.9,.8,wood2);crate.rotation.y=.3;
+}
 // stylized mounted warrior made from primitives
 const pickables=[];
 function warrior(x,z,scale=1){const u=new THREE.Group();u.position.set(x,0,z);u.scale.setScalar(scale);scene.add(u);
