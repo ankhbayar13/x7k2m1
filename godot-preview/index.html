@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#17251c">
+<title>Тал нутгийн хаан — Godot 3D Browser Preview</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17251c;color:#f6e8c7;font-family:system-ui,-apple-system,sans-serif;touch-action:none}#view{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+header{position:fixed;z-index:2;top:calc(env(safe-area-inset-top) + 8px);left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;align-items:center;pointer-events:none}.brand,.pill,.panel{background:#211a12dd;border:1px solid #b88b45;border-radius:10px;box-shadow:0 3px 12px #0008}.brand{padding:8px 11px;font-weight:800;font-size:13px}.brand small{display:block;font-size:9px;color:#d6b77b;font-weight:500}.pill{padding:7px 9px;font-size:11px}
+#status{position:fixed;z-index:2;top:calc(env(safe-area-inset-top) + 57px);left:10px;right:10px;text-align:center;font-size:12px;color:#ffe7b1;text-shadow:0 2px 5px #000;pointer-events:none}
+.panel{position:fixed;z-index:3;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 104px);padding:10px 12px;font-size:12px;line-height:1.35}.panel b{font-size:14px;color:#f7d38d}.buttons{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+button{border:1px solid #d5ae63;border-radius:10px;background:linear-gradient(#76512b,#352216);color:#ffedc8;padding:10px 12px;font-weight:800;font-size:12px;box-shadow:0 3px 8px #0008;touch-action:manipulation}button:active{transform:scale(.96)}
+.controls{position:fixed;z-index:4;left:12px;bottom:calc(env(safe-area-inset-bottom) + 112px);display:grid;grid-template-columns:repeat(3,43px);grid-template-rows:repeat(2,43px);gap:4px}.controls button{padding:0;font-size:18px}.controls [data-d=up]{grid-column:2}.controls [data-d=left]{grid-column:1;grid-row:2}.controls [data-d=down]{grid-column:2;grid-row:2}.controls [data-d=right]{grid-column:3;grid-row:2}
+.attack{position:fixed;z-index:4;right:14px;bottom:calc(env(safe-area-inset-bottom) + 120px);width:76px;height:76px;border-radius:50%;background:radial-gradient(#9c4c2b,#42170d);font-size:12px;border:2px solid #f2cb75}
+nav{position:fixed;z-index:3;bottom:0;left:0;right:0;padding:7px 8px calc(env(safe-area-inset-bottom) + 6px);display:flex;gap:6px;background:#120e0beF;border-top:2px solid #b88b45}nav button{flex:1;min-width:0;padding:8px 2px;font-size:10px}
+#mapOverlay{display:none;position:fixed;z-index:6;inset:0;background:radial-gradient(ellipse,#253a35,#101a20);padding:calc(env(safe-area-inset-top) + 15px) 12px calc(env(safe-area-inset-bottom) + 15px);overflow:auto}#mapOverlay.show{display:block}#mapOverlay h2{font-size:18px;color:#f4d38e}#mapCanvas{width:100%;height:62vh;border:1px solid #a9884e;border-radius:12px;background:linear-gradient(#24465b,#162c2a)}.mapclose{float:right}
+@media(min-width:700px){.panel{max-width:420px;right:auto}.controls{left:24px}.attack{right:24px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="view"></div>
+<header><div class="brand">ТАЛ НУТГИЙН ХААН<small>GODOT 4.8 · BROWSER PREVIEW</small></div><div class="pill">🌤 Монголын тал нутаг</div></header>
+<div id="status">Чингис хааныг хөдөлгөж, дайсны харуултай тулалдана уу.</div>
+<section class="panel"><b id="title">Тал нутгийн анхны бааз</b><div id="message">Зүүн талын сумнуудаар баатрыг хөдөлгөнө. ⚔ товчоор ойр байгаа дайсныг цохино.</div><div class="buttons"><button id="mapBtn">🗺 ДЭЛХИЙН АЯН</button><button id="resetBtn">⟲ ЭХЛЭЛ</button><button id="zoomBtn">＋ ОЙРТУУЛАХ</button></div></section>
+<div class="controls" aria-label="Баатрын хөдөлгөөн"><button data-d="up">▲</button><button data-d="left">◀</button><button data-d="down">▼</button><button data-d="right">▶</button></div>
+<button class="attack" id="attackBtn">⚔<br>ЦОХИХ</button>
+<nav><button data-tab="Барилга">🏕 Барилга</button><button data-tab="Мал">🐎 Мал</button><button data-tab="Баатар">🛡 Баатар</button><button data-tab="Дайн">⚔ Дайн</button></nav>
+<section id="mapOverlay"><button class="mapclose" id="closeMap">БУЦАХ ✕</button><h2>Түүхэн аян · Дэлхийн зураг</h2><p>Godot хувилбарын 75 улсын өгөгдөлд суурилсан цэгэн зураг.</p><canvas id="mapCanvas"></canvas><p id="mapNote">Улсын тэмдэглэгээг сонгоно уу.</p></section>
+<script type="module">
+import * as THREE from 'three';
+const host=document.querySelector('#view'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9ebed0);scene.fog=new THREE.Fog(0x9ebed0,55,145);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,300);camera.position.set(0,7.5,14);camera.lookAt(0,1,0);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe5f0e5,0x6d5a3d,2));const sun=new THREE.DirectionalLight(0xffe0b0,2.1);sun.position.set(-12,22,9);sun.castShadow=true;sun.shadow.mapSize.set(512,512);scene.add(sun);
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const grass=mat(0x78934e),earth=mat(0x9b7950),wood=mat(0x553923),felt=mat(0xe5d9bb),roof=mat(0x814a2d),dark=mat(0x25272b),blue=mat(0x142d50),red=mat(0x782d24),gold=mat(0xc79a43),skin=mat(0x9a6544),leaf=mat(0x35543a);
+function mesh(g,m,x,y,z,parent=scene){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+mesh(new THREE.PlaneGeometry(160,160),grass,0,-.12,0).rotation.x=-Math.PI/2;
+mesh(new THREE.BoxGeometry(5,.08,65),earth,0,-.04,0);
+for(let i=0;i<9;i++){let side=i%2?1:-1,z=-28+i*7;mesh(new THREE.CylinderGeometry(.16,.22,1.5,7),wood,side*(11+(i%3)*2),.75,z);for(let j=0;j<3;j++)mesh(new THREE.ConeGeometry(1.1-j*.2,1.8,7),leaf,side*(11+(i%3)*2),1.65+j*.65,z)}
+// Ger from the Godot starter scene
+const ger=new THREE.Group();ger.position.set(0,0,-7);scene.add(ger);
+mesh(new THREE.CylinderGeometry(2.5,2.8,2.1,16),felt,0,1.05,0,ger);
+mesh(new THREE.CylinderGeometry(.12,2.65,1.15,16),roof,0,2.65,0,ger);
+mesh(new THREE.CylinderGeometry(.22,.22,.5,12),gold,0,3.25,0,ger);
+// fence posts and distant hills
+for(let i=0;i<22;i++){const a=i/22*Math.PI*2;const x=Math.cos(a)*32,z=Math.sin(a)*32;mesh(new THREE.ConeGeometry(3+Math.random()*2,7+Math.random()*5,6),mat(0x718879),x,2.8,z)}
+// Khan figure built from primitive meshes, matching the current Godot placeholder proportions
+function makePerson(x,z,coat,isKhan){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);mesh(new THREE.BoxGeometry(.82,.95,.42),coat,0,1,0,g);mesh(new THREE.BoxGeometry(.23,.58,.25),dark,-.2,.28,0,g);mesh(new THREE.BoxGeometry(.23,.58,.25),dark,.2,.28,0,g);mesh(new THREE.SphereGeometry(.34,12,10),skin,0,1.78,0,g);mesh(new THREE.BoxGeometry(.82,.16,.12),isKhan?felt:gold,0,1.48,.23,g);mesh(new THREE.BoxGeometry(.78,.1,.08),gold,0,.82,.25,g);mesh(new THREE.BoxGeometry(.22,.82,.25),coat,-.49,1,0,g);mesh(new THREE.BoxGeometry(.22,.82,.25),coat,.49,1,0,g);mesh(new THREE.BoxGeometry(.72,.22,.65),dark,0,2.13,0,g);if(isKhan){mesh(new THREE.BoxGeometry(.5,.22,.48),gold,0,2.3,0,g);mesh(new THREE.BoxGeometry(.12,.48,.05),gold,.55,1.7,.2,g)}return g}
+const khan=makePerson(0,5,blue,true),enemy=makePerson(2.8,2,red,false);
+const sword=mesh(new THREE.BoxGeometry(.09,.9,.1),gold,.65,1.55,.35,khan);sword.rotation.z=-.3;
+let hp=100,move={x:0,z:0},attackCd=0,radius=14;const msg=document.querySelector('#message'),title=document.querySelector('#title');
+function setStatus(t){msg.textContent=t}
+function setDir(d,on){if(d==='left')move.x=on?-1:(move.x<0?0:move.x);if(d==='right')move.x=on?1:(move.x>0?0:move.x);if(d==='up')move.z=on?-1:(move.z<0?0:move.z);if(d==='down')move.z=on?1:(move.z>0?0:move.z)}
+document.querySelectorAll('[data-d]').forEach(b=>{const d=b.dataset.d;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setDir(d,true)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>setDir(d,false)))});
+document.querySelector('#attackBtn').onclick=()=>{if(hp<=0){setStatus('Дайсны харуул ялагдсан. Эхлэл дарж дахин туршина уу.');return}if(Math.hypot(enemy.position.x-khan.position.x,enemy.position.z-khan.position.z)>3.1){setStatus('Дайсан хол байна. Сумнуудаар ойртоорой.');return}hp=Math.max(0,hp-34);enemy.scale.y=Math.max(.01,hp/100);if(!hp){enemy.visible=false;title.textContent='ЯЛАЛТ!';setStatus('Чингис хаан дайсны харуулыг яллаа.')}else setStatus('Дайсны харуулын үлдсэн хүч: '+hp+'%');attackCd=.5};
+document.querySelector('#resetBtn').onclick=()=>{khan.position.set(0,0,5);enemy.visible=true;enemy.scale.set(1,1,1);hp=100;title.textContent='Тал нутгийн анхны бааз';radius=14;setStatus('Баатар эхлэлдээ буцлаа.')};
+document.querySelector('#zoomBtn').onclick=()=>{radius=Math.max(8,radius-2);setStatus('Камер ойртлоо.')};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{title.textContent=b.dataset.tab;setStatus(b.dataset.tab+' системийн Godot шилжүүлэлтийн эхний browser preview.')});
+const map=document.querySelector('#mapOverlay');document.querySelector('#mapBtn').onclick=async()=>{map.classList.add('show');drawMap();try{const r=await fetch('../godot/data/world_countries.json');if(!r.ok)throw Error();const data=await r.json();drawMap(data);document.querySelector('#mapNote').textContent=data.length+' улсын цэгэн өгөгдөл ачааллаа.'}catch(e){document.querySelector('#mapNote').textContent='Улсын өгөгдлийг ачаалж чадсангүй. Энэ нь preview байршуулсан замаас шалтгаалж болно.'}};
+document.querySelector('#closeMap').onclick=()=>map.classList.remove('show');
+function drawMap(data=[]){const c=document.querySelector('#mapCanvas'),ctx=c.getContext('2d'),w=c.width=c.clientWidth*devicePixelRatio,h=c.height=c.clientHeight*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);const W=c.clientWidth,H=c.clientHeight;ctx.fillStyle='#1d3a45';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#63836d';ctx.lineWidth=1;for(let y=20;y<H;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}for(let x=20;x<W;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}ctx.fillStyle='#83936b';ctx.beginPath();ctx.ellipse(W*.5,H*.48,W*.39,H*.36,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#c9ad70';ctx.font='bold 12px system-ui';ctx.fillText('ЕВРАЗИ',W*.42,H*.5);if(data.length){data.forEach((p,i)=>{const lon=Number(p.longitude??p.lon??p.x??0),lat=Number(p.latitude??p.lat??p.y??0);const x=W*(.5+lon/360),y=H*(.5-lat/180);ctx.fillStyle=i===0?'#ffe28b':'#e3bd70';ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill()})}}
+const clock=new THREE.Clock();function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;if(move.x||move.z){const l=Math.hypot(move.x,move.z)||1;khan.position.x=THREE.MathUtils.clamp(khan.position.x+move.x/l*5*dt,-18,18);khan.position.z=THREE.MathUtils.clamp(khan.position.z+move.z/l*5*dt,-18,18);khan.rotation.y=Math.atan2(move.x,-move.z)}khan.position.y=Math.sin(t*2)*.025;if(enemy.visible)enemy.rotation.y=Math.sin(t)*.08;camera.position.set(khan.position.x*.35,7.5+radius*.04,khan.position.z+radius);camera.lookAt(khan.position.x,1,khan.position.z-1);renderer.render(scene,camera)}frame();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight)});
+document.querySelector('#status').textContent='Туршилтын browser preview · Godot-ийн одоогийн эхний scene-тэй тааруулсан';
+</script>
+</body></html>
