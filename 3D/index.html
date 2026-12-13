@@ -83,7 +83,7 @@ button:active{transform:scale(.96)}
 </nav>
 <script type="module">
 import * as THREE from 'three';
-import { createAsset } from 'https://polyfork.dev/cdn/human-warrior-base.mjs';
+let createAsset=null;\ntry { ({createAsset}=await import('https://polyfork.dev/cdn/human-warrior-base.mjs')); }\ncatch(err) { console.warn('Free warrior CDN unavailable; using local fallback model.',err); }
 const host=document.querySelector('#scene'),info=document.querySelector('#info');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc4df);scene.fog=new THREE.Fog(0x9fc4df,105,230);
 const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,500);camera.position.set(19,18,23);
@@ -206,9 +206,28 @@ u.userData={label:'Монгол морьт цэрэг',description:'Хөнгөн
 const units=[warrior(-4,3,.85),warrior(4,3,.85),warrior(-4,-4,.78),warrior(4,-4,.78),warrior(0,8,.8)];
 // Тоглогчийн гол баатар: Чингис хаан — low-poly 3D дүр.
 // CC BY 4.0 Polyfork Human Warrior: real humanoid skeleton and detachable weapon sockets.
+// Lightweight local fallback keeps the demo playable if the free model CDN is unavailable.
+function createFallbackWarrior(){
+ const g=new THREE.Group(),skinMat=mat(0x986747),tunic=mat(0x24466a),leatherMat=mat(0x52341f);
+ const make=(name,geo,m,x,y,z)=>{const p=new THREE.Group();p.name=name;p.position.set(x,y,z);const mesh=new THREE.Mesh(geo,m);mesh.castShadow=true;mesh.receiveShadow=true;p.add(mesh);g.add(p);return p};
+ make('Body',new THREE.CapsuleGeometry(.34,.72,4,8),tunic,0,1.2,0);
+ make('Head',new THREE.SphereGeometry(.23,12,10),skinMat,0,2.05,0);
+ make('Helmet',new THREE.ConeGeometry(.29,.38,8),leatherMat,0,2.38,0);
+ make('LeftArm',new THREE.CapsuleGeometry(.11,.42,3,7),tunic,-.48,1.48,0);
+ make('RightArm',new THREE.CapsuleGeometry(.11,.42,3,7),tunic,.48,1.48,0);
+ make('LeftForeArm',new THREE.CapsuleGeometry(.09,.35,3,7),leatherMat,-.5,1.08,0);
+ make('RightForeArm',new THREE.CapsuleGeometry(.09,.35,3,7),leatherMat,.5,1.08,0);
+ make('LeftHand',new THREE.SphereGeometry(.09,8,6),skinMat,-.5,.83,.02);
+ make('RightHand',new THREE.SphereGeometry(.09,8,6),skinMat,.5,.83,.02);
+ make('LeftUpLeg',new THREE.CapsuleGeometry(.12,.42,3,7),leatherMat,-.18,.55,0);
+ make('RightUpLeg',new THREE.CapsuleGeometry(.12,.42,3,7),leatherMat,.18,.55,0);
+ make('LeftLeg',new THREE.CapsuleGeometry(.10,.36,3,7),leatherMat,-.18,.18,0);
+ make('RightLeg',new THREE.CapsuleGeometry(.10,.36,3,7),leatherMat,.18,.18,0);
+ return g;
+}
 function createKhanHero(x=0,z=7){
  const root=new THREE.Group();root.position.set(x,0,z);root.scale.setScalar(1.08);scene.add(root);
- const visual=createAsset();
+ const visual=createAsset?createAsset():createFallbackWarrior();
  visual.name='MongolHero_RiggedWarrior';
  // Recolour the imported free model toward a Mongol steppe palette where materials permit.
  visual.traverse(o=>{
