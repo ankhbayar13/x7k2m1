@@ -47,7 +47,7 @@ const URLS={
   yurt:'https://cdn.mint.gg/owned-artifacts/d05bb28b6d082f1dd8aaf982ff6fa4e3029875b6e74cd60913ba2aca6a0666e5',
   horse:'https://cdn.mint.gg/owned-artifacts/d46e5946d5eb0e68b834f2efe060653721ea6b6c8148b25cdf975935eabb7db8',
   tree:'https://cdn.mint.gg/owned-artifacts/613a6a05b871c8c3c9795b274f98de8ed9e5c515a155f5f10d444df78f6ad907',
-  ground:'https://grab3d.com/dl/hex-tile-grass/hex-tile-grass.glb'
+  ground:'https://cdn.mint.gg/owned-artifacts/926a99c027e0a87a5165c99f51af2d9a12e124d27fcbeb5c4e07c94041faed1c'
 };
 
 let player=null,enemy=null,playerMixer=null,walkAction=null,idleAction=null,activeAction=null;
@@ -77,23 +77,17 @@ function loadModel(url,{x=0,z=0,height=2,rotation=0,onLoad=null,onError=null}={}
 // Flat CC0 grass-and-soil tile, repeated as imported model instances to make a large level.
 // Its measured upper surface is aligned to Y=0, so every character and prop rests on the same ground.
 loader.load(URLS.ground,gltf=>{
-  const source=gltf.scene;
-  // Grab3D Grass Hex Tile is a Y-up, 2.00 x 2.31 m CC0 GLB. Place copies as a real hex terrain kit.
-  const bounds=new THREE.Box3().setFromObject(source);
+  // Reuse the previously loaded, verified CC0 Mint Grassy Hill Terrain GLB.
+  const terrain=gltf.scene;
+  const bounds=new THREE.Box3().setFromObject(terrain);
   const size=bounds.getSize(new THREE.Vector3());
-  const stepX=size.x;
-  const stepZ=size.z*0.75;
-  const tileY=-bounds.max.y;
-  for(let col=-5;col<=5;col++){
-    for(let row=-5;row<=5;row++){
-      if(Math.abs(col)+Math.abs(row)+Math.abs(col+row)>10)continue;
-      const part=source.clone(true);
-      part.position.set(col*stepX,tileY,row*stepZ+(Math.abs(col)%2)*(stepZ/2));
-      part.traverse(n=>{if(n.isMesh){n.receiveShadow=true;n.castShadow=false}});
-      scene.add(part);
-    }
-  }
-},undefined,error=>console.error('CC0 grass terrain GLB failed to load',error));
+  const scale=24/Math.max(size.x,size.z);
+  terrain.scale.setScalar(scale);
+  const scaledBounds=new THREE.Box3().setFromObject(terrain);
+  terrain.position.set(0,-scaledBounds.min.y,0);
+  terrain.traverse(n=>{if(n.isMesh){n.receiveShadow=true;n.castShadow=false}});
+  scene.add(terrain);
+},undefined,error=>console.error('Verified CC0 terrain GLB failed to load',error));
 
 // Rigged free soldier with its embedded walking animation.
 loadModel(URLS.player,{x:0,z:startPosition.z,height:1.95,rotation:Math.PI,onLoad:(model,gltf)=>{
