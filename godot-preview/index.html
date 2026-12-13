@@ -68,11 +68,6 @@ const URLS={
   yurt:'https://cdn.mint.gg/owned-artifacts/d05bb28b6d082f1dd8aaf982ff6fa4e3029875b6e74cd60913ba2aca6a0666e5',
   horse:'https://cdn.mint.gg/owned-artifacts/d46e5946d5eb0e68b834f2efe060653721ea6b6c8148b25cdf975935eabb7db8',
   tree:'https://cdn.mint.gg/owned-artifacts/613a6a05b871c8c3c9795b274f98de8ed9e5c515a155f5f10d444df78f6ad907',
-  watchtower:'https://cdn.mint.gg/owned-artifacts/633c360ae71be1a4011110307d39c3100affc5ce16175b1b2ea16a95d4da055d',
-  stable:'https://mint.gg/examples/library-imports/medieval-horse-stable.glb',
-  warehouse:'https://cdn.mint.gg/owned-artifacts/4afd5c361bd03cbacc720b29f5256fa5f37717e16e6449b8f3b82a440403ec41',
-  barracks:'https://mint.gg/examples/library-imports/medieval-barracks.glb',
-  palace:'https://cdn.mint.gg/owned-artifacts/0ca0fb3fca09ec8da30702560de4ce680efafa6b2f4bd7a0772230373e3e04ab',
   ground:'https://gaitkit.com/cdn/ground-tile.glb'
 };
 
@@ -148,13 +143,6 @@ loadModel(URLS.player,{x:0,z:startPosition.z,height:1.95,rotation:Math.PI,onLoad
 
 loadModel(URLS.enemy,{x:3.1,z:1.5,height:2.0,rotation:-Math.PI/2,onLoad:model=>{enemy=model}});
 loadModel(URLS.yurt,{x:0,z:-2.8,height:4.2});
-
-// Five additional ready-made CC0 GLB buildings, arranged around the existing ger.
-loadModel(URLS.watchtower,{x:-9.0,z:-5.5,height:5.4,rotation:0});
-loadModel(URLS.stable,{x:8.0,z:-6.0,height:3.8,rotation:Math.PI/2});
-loadModel(URLS.warehouse,{x:9.0,z:3.0,height:4.6,rotation:-Math.PI/2});
-loadModel(URLS.barracks,{x:-8.5,z:3.0,height:4.4,rotation:Math.PI/2});
-loadModel(URLS.palace,{x:0,z:-13.0,height:6.0,rotation:0});
 
 loadModel(URLS.horse,{x:-4.0,z:2.0,height:1.8,rotation:-Math.PI/2});
 loadModel(URLS.tree,{x:-7.0,z:-5.0,height:4.8,onLoad:tree=>{
