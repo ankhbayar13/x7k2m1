@@ -23,6 +23,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 
 const host=document.querySelector('#view');
 const scene=new THREE.Scene();
@@ -37,6 +38,18 @@ renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 host.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+controls.dampingFactor=0.07;
+controls.enablePan=false;
+controls.enableRotate=true;
+controls.enableZoom=true;
+controls.minDistance=4.5;
+controls.maxDistance=36;
+controls.minPolarAngle=0.18;
+controls.maxPolarAngle=Math.PI*0.48;
+controls.target.set(0,1,0);
+controls.update();
 
 scene.add(new THREE.HemisphereLight(0xe5f0e5,0x6d5a3d,2.0));
 const sun=new THREE.DirectionalLight(0xffe0b0,2.2);
@@ -59,14 +72,20 @@ const URLS={
 };
 
 let player=null,enemy=null,playerMixer=null,walkAction=null,idleAction=null,activeAction=null;
-let cameraDistance=8.0;
-const zoomStep=1.5;
-document.querySelector('#zoomIn').addEventListener('click',()=>{cameraDistance=THREE.MathUtils.clamp(cameraDistance-zoomStep,5,32)});
-document.querySelector('#zoomOut').addEventListener('click',()=>{cameraDistance=THREE.MathUtils.clamp(cameraDistance+zoomStep,5,32)});
+function zoomCamera(factor){
+  const offset=camera.position.clone().sub(controls.target);
+  const nextDistance=THREE.MathUtils.clamp(offset.length()*factor,controls.minDistance,controls.maxDistance);
+  offset.setLength(nextDistance);
+  camera.position.copy(controls.target).add(offset);
+  controls.update();
+}
+document.querySelector('#zoomIn').addEventListener('click',()=>zoomCamera(0.78));
+document.querySelector('#zoomOut').addEventListener('click',()=>zoomCamera(1.28));
 for(const button of document.querySelectorAll('.zoomButton')){
   button.addEventListener('pointerdown',e=>e.stopPropagation());
   button.addEventListener('pointerup',e=>e.stopPropagation());
 }
+
 const mixers=[];
 const move={x:0,z:0};
 const startPosition=new THREE.Vector3(0,0,4.5);
@@ -131,52 +150,7 @@ loadModel(URLS.tree,{x:-7.0,z:-5.0,height:4.8,onLoad:tree=>{
   scene.add(second);
 }});
 
-// Two-finger controls: move both fingers together to walk; pinch apart/together to zoom.
-const touches=new Map();
-let gestureStart=null,gestureStartDistance=0,gestureStartCameraDistance=8.0;
-const canvas=renderer.domElement;
-function updateTwoFingerGesture(){
-  if(touches.size<2){gestureStart=null;gestureStartDistance=0;move.x=0;move.z=0;return}
-  const pair=[...touches.values()].slice(0,2);
-  const center={x:(pair[0].x+pair[1].x)/2,y:(pair[0].y+pair[1].y)/2};
-  const fingerDistance=Math.hypot(pair[1].x-pair[0].x,pair[1].y-pair[0].y);
-  if(!gestureStart){
-    gestureStart=center;
-    gestureStartDistance=Math.max(fingerDistance,1);
-    gestureStartCameraDistance=cameraDistance;
-    move.x=0;move.z=0;
-    return;
-  }
-  // Pinch outward zooms in; pinch inward zooms out.
-  cameraDistance=THREE.MathUtils.clamp(
-    gestureStartCameraDistance*(gestureStartDistance/Math.max(fingerDistance,1)),
-    5.0,32.0
-  );
-  // Translate both fingers together to move the soldier.
-  const dx=center.x-gestureStart.x,dy=center.y-gestureStart.y;
-  if(Math.hypot(dx,dy)<12){move.x=0;move.z=0;return}
-  move.x=THREE.MathUtils.clamp(dx/70,-1,1);
-  move.z=THREE.MathUtils.clamp(dy/70,-1,1);
-}
-canvas.addEventListener('pointerdown',e=>{
-  if(e.pointerType!=='touch')return;
-  touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  try{canvas.setPointerCapture(e.pointerId)}catch(_){}
-  updateTwoFingerGesture();
-});
-canvas.addEventListener('pointermove',e=>{
-  if(!touches.has(e.pointerId))return;
-  touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  updateTwoFingerGesture();
-});
-function stopTouch(e){
-  if(!touches.has(e.pointerId))return;
-  touches.delete(e.pointerId);
-  updateTwoFingerGesture();
-}
-canvas.addEventListener('pointerup',stopTouch);
-canvas.addEventListener('pointercancel',stopTouch);
-canvas.addEventListener('lostpointercapture',stopTouch);
+// OrbitControls handles one-finger orbit and two-finger pinch zoom on touchscreens.
 const keys=new Set();
 addEventListener('keydown',e=>{keys.add(e.key.toLowerCase())});
 addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase())});
@@ -207,9 +181,10 @@ function frame(){
       player.rotation.y=Math.atan2(move.x,-move.z)+Math.PI;
       switchAnimation(walkAction);
     }else switchAnimation(idleAction);
-    camera.position.lerp(new THREE.Vector3(player.position.x*.35,4.8,player.position.z+cameraDistance),1-Math.exp(-4*dt));
-    camera.lookAt(player.position.x,1.0,player.position.z-1.8);
+    controls.target.set(player.position.x,1.0,player.position.z-1.8);
+    controls.update();
   }
+  controls.update();
   for(const mixer of mixers)mixer.update(dt);
   renderer.render(scene,camera);
 }
