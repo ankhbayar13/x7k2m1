@@ -22,7 +22,7 @@
 </head>
 <body>
 <div id="view"></div>
-<div id="credit">CC0 rigged GLB · Idle / Walk / Run</div>
+<div id="credit">Цэрэг: ачаалж байна…</div>
 <div id="moveControls" aria-label="Дүрийн хөдөлгөөн">
   <button class="moveButton" id="upButton" data-dir="up">▲</button>
   <button class="moveButton" id="leftButton" data-dir="left">◀</button>
@@ -78,7 +78,8 @@ const loader=new GLTFLoader();
 const URLS={
   // EvonX CC0 rigged GLB. Includes humanoid skeleton and Idle, Walk, Run, Punch, etc.
   // The previous Mint warrior was static (no skeleton), so its limbs could not animate.
-  player:'https://evonx.ai/evonx-knight-rigged.glb',
+  player:'https://vinish-models.pages.dev/soldiers/infantry-soldier.glb',
+  playerFallback:'https://cdn.mint.gg/owned-artifacts/6650d7a378939a1eee46f3b728708ca89b37b3c8eabee9138abe10a00cae432e',
   enemy:'https://cdn.mint.gg/owned-artifacts/6650d7a378939a1eee46f3b728708ca89b37b3c8eabee9138abe10a00cae432e',
   yurt:'https://cdn.mint.gg/owned-artifacts/d05bb28b6d082f1dd8aaf982ff6fa4e3029875b6e74cd60913ba2aca6a0666e5',
   horse:'https://cdn.mint.gg/owned-artifacts/d46e5946d5eb0e68b834f2efe060653721ea6b6c8148b25cdf975935eabb7db8',
@@ -87,6 +88,8 @@ const URLS={
 };
 
 let player=null,enemy=null,playerMixer=null,walkAction=null,runAction=null,idleAction=null,activeAction=null;
+const credit=document.querySelector('#credit');
+let playerFallbackUsed=false;
 let runHeld=false;
 const touchDirections=new Set();
 function zoomCamera(factor){
@@ -146,21 +149,54 @@ loader.load(URLS.ground,gltf=>{
   }
 },undefined,error=>console.error('CC0 flat grass tile failed to load',error));
 
-// Rigged free soldier with its embedded walking animation.
-loadModel(URLS.player,{x:0,z:startPosition.z,height:1.95,rotation:Math.PI,onLoad:(model,gltf)=>{
+// Load a genuinely rigged character first; if that host blocks the GLB, visibly fall back to the known-working imported warrior.
+function attachPlayer(model,gltf,isFallback=false){
   player=model;
-  playerMixer=new THREE.AnimationMixer(player);
-  mixers.push(playerMixer);
-  console.info('Player rig:',model.getObjectByProperty('type','SkinnedMesh')?'SkinnedMesh':'checking skeleton','clips:',gltf.animations.map(c=>c.name));
-  const walk=gltf.animations.find(c=>/walk/i.test(c.name));
-  const run=gltf.animations.find(c=>/run/i.test(c.name));
-  const idle=gltf.animations.find(c=>/idle/i.test(c.name));
-  if(walk){walkAction=playerMixer.clipAction(walk);walkAction.enabled=true;}
-  if(run){runAction=playerMixer.clipAction(run);runAction.enabled=true;}
-  if(idle){idleAction=playerMixer.clipAction(idle);idleAction.enabled=true;idleAction.play();activeAction=idleAction;}
-  if(!idle&&walk){walkAction.play();activeAction=walkAction;}
-  if(!walk)console.warn('Rigged player loaded but no Walk clip found. Available:',gltf.animations.map(c=>c.name));
-},onError:error=>console.error('Rigged CC0 player failed to load:',error)});
+  playerFallbackUsed=isFallback;
+  credit.textContent=isFallback?'Цэрэг: нөөц загвар (анимацгүй)':'Цэрэг: хөдөлгөөнт загвар';
+  if(!isFallback && gltf.animations && gltf.animations.length){
+    playerMixer=new THREE.AnimationMixer(player);
+    mixers.push(playerMixer);
+    const walk=gltf.animations.find(c=>/walk/i.test(c.name));
+    const run=gltf.animations.find(c=>/run/i.test(c.name));
+    const idle=gltf.animations.find(c=>/idle/i.test(c.name));
+    if(walk){walkAction=playerMixer.clipAction(walk);walkAction.enabled=true;}
+    if(run){runAction=playerMixer.clipAction(run);runAction.enabled=true;}
+    if(idle){idleAction=playerMixer.clipAction(idle);idleAction.enabled=true;idleAction.play();activeAction=idleAction;}
+    else if(walk){walkAction.play();activeAction=walkAction;}
+    credit.textContent='Цэрэг: '+gltf.animations.map(a=>a.name).join(' / ');
+    if(!walk)credit.textContent='Хөдөлгөөн олдсонгүй: '+gltf.animations.map(a=>a.name).join(', ');
+  }else if(!isFallback){
+    credit.textContent='Rig олдсонгүй — нөөц загвар ачаалж байна';
+    loader.load(URLS.playerFallback,fb=>{
+      const fallback=fb.scene;
+      modelHeight(fallback,1.95);
+      fallback.position.set(-2.2,groundLevel,1.5);
+      fallback.rotation.y=Math.PI;
+      fallback.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true}});
+      scene.add(fallback);
+      player=fallback;
+      playerFallbackUsed=true;
+      credit.textContent='Цэрэг: нөөц загвар (анимацгүй)';
+    },undefined,err=>{credit.textContent='Цэрэг ачаалж чадсангүй';console.error('Fallback soldier failed:',err)});
+  }
+}
+function loadPlayer(url,x,z,isFallback=false){
+  loader.load(url,gltf=>{
+    const model=gltf.scene;
+    modelHeight(model,1.95);
+    model.position.set(x,groundLevel,z);
+    model.rotation.y=Math.PI;
+    model.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true}});
+    scene.add(model);
+    attachPlayer(model,gltf,isFallback);
+  },undefined,error=>{
+    console.error('Player GLB failed:',url,error);
+    if(!isFallback)loadPlayer(URLS.playerFallback,-2.2,1.5,true);
+    else credit.textContent='Цэрэг ачаалж чадсангүй';
+  });
+}
+loadPlayer(URLS.player,-2.2,1.5);
 
 loadModel(URLS.enemy,{x:3.1,z:1.5,height:2.0,rotation:-Math.PI/2,onLoad:model=>{enemy=model}});
 loadModel(URLS.yurt,{x:0,z:-2.8,height:4.2});
