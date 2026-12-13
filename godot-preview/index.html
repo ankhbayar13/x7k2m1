@@ -7,11 +7,19 @@
 <title>Тал нутгийн хаан — 3D Preview</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9ebed0;touch-action:none}#view{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+#zoomControls{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);z-index:10;display:flex;flex-direction:column;gap:12px}
+.zoomButton{width:58px;height:58px;border:1.5px solid rgba(255,225,170,.95);border-radius:18px;background:rgba(48,35,23,.82);color:#fff0cc;font:700 34px/1 system-ui,-apple-system,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.28);touch-action: manipulation;-webkit-tap-highlight-color:transparent}
+.zoomButton:active{transform:scale(.94);background:rgba(112,69,34,.95)}
+@media(min-width:700px){#zoomControls{right:28px;bottom:32px}.zoomButton{width:64px;height:64px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
 <div id="view"></div>
+<div id="zoomControls" aria-label="Камерын томруулах удирдлага">
+  <button class="zoomButton" id="zoomIn" type="button" aria-label="Томруулах">+</button>
+  <button class="zoomButton" id="zoomOut" type="button" aria-label="Жижигрүүлэх">−</button>
+</div>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
@@ -52,6 +60,13 @@ const URLS={
 
 let player=null,enemy=null,playerMixer=null,walkAction=null,idleAction=null,activeAction=null;
 let cameraDistance=8.0;
+const zoomStep=1.5;
+document.querySelector('#zoomIn').addEventListener('click',()=>{cameraDistance=THREE.MathUtils.clamp(cameraDistance-zoomStep,5,32)});
+document.querySelector('#zoomOut').addEventListener('click',()=>{cameraDistance=THREE.MathUtils.clamp(cameraDistance+zoomStep,5,32)});
+for(const button of document.querySelectorAll('.zoomButton')){
+  button.addEventListener('pointerdown',e=>e.stopPropagation());
+  button.addEventListener('pointerup',e=>e.stopPropagation());
+}
 const mixers=[];
 const move={x:0,z:0};
 const startPosition=new THREE.Vector3(0,0,4.5);
