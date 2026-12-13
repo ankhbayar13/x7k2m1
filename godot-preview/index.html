@@ -50,9 +50,12 @@ mesh(new THREE.CylinderGeometry(.22,.22,.5,12),gold,0,3.25,0,ger);
 for(let i=0;i<22;i++){const a=i/22*Math.PI*2;const x=Math.cos(a)*32,z=Math.sin(a)*32;mesh(new THREE.ConeGeometry(3+Math.random()*2,7+Math.random()*5,6),mat(0x718879),x,2.8,z)}
 // Khan figure built from primitive meshes, matching the current Godot placeholder proportions
 function makePerson(x,z,coat,isKhan){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);mesh(new THREE.BoxGeometry(.82,.95,.42),coat,0,1,0,g);mesh(new THREE.BoxGeometry(.23,.58,.25),dark,-.2,.28,0,g);mesh(new THREE.BoxGeometry(.23,.58,.25),dark,.2,.28,0,g);mesh(new THREE.SphereGeometry(.34,12,10),skin,0,1.78,0,g);mesh(new THREE.BoxGeometry(.82,.16,.12),isKhan?felt:gold,0,1.48,.23,g);mesh(new THREE.BoxGeometry(.78,.1,.08),gold,0,.82,.25,g);mesh(new THREE.BoxGeometry(.22,.82,.25),coat,-.49,1,0,g);mesh(new THREE.BoxGeometry(.22,.82,.25),coat,.49,1,0,g);mesh(new THREE.BoxGeometry(.72,.22,.65),dark,0,2.13,0,g);if(isKhan){mesh(new THREE.BoxGeometry(.5,.22,.48),gold,0,2.3,0,g);mesh(new THREE.BoxGeometry(.12,.48,.05),gold,.55,1.7,.2,g)}return g}
-const khan=makePerson(0,5,blue,true),enemy=makePerson(2.8,2,red,false);
+// Keep the red enemy guard, but replace the old blue blocky Khan with the realistic CC0 infantry GLB.
+let khan = new THREE.Group();
+khan.position.set(0, 0, 5);
+scene.add(khan);
+const enemy = makePerson(2.8, 2, red, false);
 
-// CC0 realistic infantry GLB prototype, placed beside the Khan so it is visible in the initial camera view.
 const infantryStatus = document.querySelector('#status');
 const infantryLoader = new GLTFLoader();
 infantryLoader.load(
@@ -61,18 +64,19 @@ infantryLoader.load(
    const infantry = gltf.scene;
    const bounds = new THREE.Box3().setFromObject(infantry);
    const size = bounds.getSize(new THREE.Vector3());
-   const center = bounds.getCenter(new THREE.Vector3());
-   infantry.position.sub(center);
-   const scale = 2.35 / Math.max(size.y, 0.001);
+   const scale = 2.55 / Math.max(size.y, 0.001);
    infantry.scale.setScalar(scale);
-   infantry.position.set(-3.1, 0, 2.3);
-   infantry.rotation.y = Math.PI * 0.12;
+   const scaledBounds = new THREE.Box3().setFromObject(infantry);
+   infantry.position.set(0, -scaledBounds.min.y, 5);
+   infantry.rotation.y = Math.PI;
    infantry.traverse((node) => {
      if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; }
    });
-   scene.add(infantry);
-   infantryStatus.textContent = 'CC0 3D явган цэрэг ачааллаа · Монгол хуягт тохируулах туршилтын суурь модель';
-   infantry.userData.label = 'CC0 явган цэрэг';
+   scene.remove(khan);
+   khan = infantry;
+   scene.add(khan);
+   infantryStatus.textContent = 'Бодит 3D явган цэрэг гол баатар боллоо · CC0 суурь модель';
+   infantry.userData.label = 'Явган Монгол цэрэг · туршилтын суурь модель';
  },
  undefined,
  (error) => {
@@ -80,7 +84,6 @@ infantryLoader.load(
    infantryStatus.textContent = 'Явган цэргийн GLB татагдсангүй · сүлжээ эсвэл model host шалгах шаардлагатай';
  }
 );
-const sword=mesh(new THREE.BoxGeometry(.09,.9,.1),gold,.65,1.55,.35,khan);sword.rotation.z=-.3;
 let hp=100,move={x:0,z:0},attackCd=0,radius=14;const msg=document.querySelector('#message'),title=document.querySelector('#title');
 function setStatus(t){msg.textContent=t}
 function setDir(d,on){if(d==='left')move.x=on?-1:(move.x<0?0:move.x);if(d==='right')move.x=on?1:(move.x>0?0:move.x);if(d==='up')move.z=on?-1:(move.z<0?0:move.z);if(d==='down')move.z=on?1:(move.z>0?0:move.z)}
