@@ -227,6 +227,17 @@ func _build_mobile_ui() -> void:
 	_make_touch_button(root, "▼", Vector2(78, -112), Vector2(58, 58), Vector2(0, 1), Vector2(0, 1), Vector2(0, 1))
 	_make_touch_button(root, "▶", Vector2(138, -112), Vector2(58, 58), Vector2(0, 1), Vector2(0, 1), Vector2(0, 1))
 	_make_touch_button(root, "⚔ ЦОХИХ", Vector2(-150, -142), Vector2(130, 90), Vector2(1, 1), Vector2(1, 1), Vector2(1, 1), true)
+	var map_button := Button.new()
+	map_button.text = "🗺 ДЭЛХИЙН АЯН"
+	map_button.anchor_left = 1.0
+	map_button.anchor_right = 1.0
+	map_button.offset_left = -238
+	map_button.offset_top = 18
+	map_button.offset_right = -18
+	map_button.offset_bottom = 66
+	map_button.add_theme_font_size_override("font_size", 18)
+	map_button.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/world_map.tscn"))
+	root.add_child(map_button)
 	status_label = Label.new()
 	status_label.text = "Тал нутгийн хаан · Godot 3D эхлэл"
 	status_label.position = Vector2(18, 18)
