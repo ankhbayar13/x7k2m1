@@ -196,7 +196,96 @@ function loadPlayer(url,x,z,isFallback=false){
     else credit.textContent='Цэрэг ачаалж чадсангүй';
   });
 }
-loadPlayer(URLS.player,-2.2,1.5);
+
+/* Procedural articulated skeleton warrior: no clothes or face details, sword in right hand. */
+let skeletonRig=null;
+function createSkeletonWarrior(){
+  const root=new THREE.Group();
+  root.position.set(-2.2,groundLevel,1.5);
+  const boneMat=new THREE.MeshStandardMaterial({color:0xe8dfc8,roughness:.78});
+  const jointMat=new THREE.MeshStandardMaterial({color:0xc9bea5,roughness:.82});
+  const darkMat=new THREE.MeshStandardMaterial({color:0x403a32,roughness:.8});
+  const steelMat=new THREE.MeshStandardMaterial({color:0xb9c5cc,metalness:.82,roughness:.28});
+  function sphere(parent,x,y,z,r,mat=jointMat,sx=1,sy=1,sz=1){
+    const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),mat);
+    m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m;
+  }
+  function bone(parent,a,b,r1=.065,r2=.055,mat=boneMat){
+    const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),10),mat);
+    m.position.copy(A).add(B).multiplyScalar(.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());
+    m.castShadow=true;parent.add(m);return m;
+  }
+  // Pelvis and spine
+  const pelvis=new THREE.Group();pelvis.position.y=1.02;root.add(pelvis);
+  sphere(pelvis,0,0,0,.19,jointMat,1.55,.68,.8);
+  bone(pelvis,[0,.05,0],[0,.88,0],.075,.07);
+  for(let i=0;i<5;i++)sphere(pelvis,0,.18+i*.14,0,.075,jointMat,1,1,.9);
+  // Rib cage: individual curved ribs, not a solid torso.
+  for(let i=0;i<6;i++){
+    const y=.38+i*.095;
+    const rib=new THREE.Mesh(new THREE.TorusGeometry(.29-i*.009,.027,7,20,Math.PI),boneMat);
+    rib.rotation.x=Math.PI/2;rib.rotation.z=Math.PI;rib.position.set(0,y,0);
+    rib.scale.set(1.18,1,.9);rib.castShadow=true;pelvis.add(rib);
+  }
+  bone(pelvis,[-.28,.38,0],[0,.88,0],.045,.04);
+  bone(pelvis,[.28,.38,0],[0,.88,0],.045,.04);
+  // Skull, eye sockets and jaw.
+  const skull=new THREE.Group();skull.position.set(0,1.02,0);pelvis.add(skull);
+  sphere(skull,0,.12,0,.22,boneMat, .9,1.08,.88);
+  sphere(skull,0,-.09,.055,.14,jointMat,.9,.55,.82);
+  sphere(skull,-.085,.13,.18,.052,darkMat,.8,1, .5);
+  sphere(skull,.085,.13,.18,.052,darkMat,.8,1,.5);
+  bone(skull,[-.1,-.12,.12],[.1,-.12,.12],.025,.025);
+  // Shoulder girdle
+  bone(pelvis,[-.43,.83,0],[.43,.83,0],.07,.07);
+  const arms=[];
+  for(const side of [-1,1]){
+    const shoulder=new THREE.Group();shoulder.position.set(side*.43,.82,0);pelvis.add(shoulder);
+    sphere(shoulder,0,0,0,.09);
+    bone(shoulder,[0,0,0],[side*.03,-.43,0],.07,.055);
+    const elbow=new THREE.Group();elbow.position.set(side*.03,-.43,0);shoulder.add(elbow);
+    sphere(elbow,0,0,0,.065);
+    bone(elbow,[0,0,0],[0,-.39,0],.055,.045);
+    sphere(elbow,0,-.4,0,.06);
+    const hand=new THREE.Group();hand.position.set(0,-.42,0);elbow.add(hand);
+    sphere(hand,0,0,0,.065,jointMat,1,.8,.8);
+    if(side===1){
+      // Straight steel sword, held forward and slightly downward.
+      const sword=new THREE.Group();sword.position.set(0,-.04,.03);sword.rotation.x=-.25;hand.add(sword);
+      const blade=new THREE.Mesh(new THREE.BoxGeometry(.075,.78,.025),steelMat);
+      blade.position.y=.43;blade.castShadow=true;sword.add(blade);
+      const tip=new THREE.Mesh(new THREE.ConeGeometry(.055,.16,4),steelMat);
+      tip.position.y=.9;tip.castShadow=true;sword.add(tip);
+      const guard=new THREE.Mesh(new THREE.BoxGeometry(.34,.055,.075),darkMat);
+      guard.position.y=.06;guard.castShadow=true;sword.add(guard);
+      const grip=new THREE.Mesh(new THREE.CylinderGeometry(.035,.04,.22,8),darkMat);
+      grip.position.y=-.09;grip.castShadow=true;sword.add(grip);
+    }
+    arms.push({shoulder,elbow,side});
+  }
+  const legs=[];
+  for(const side of [-1,1]){
+    const hip=new THREE.Group();hip.position.set(side*.17,-.03,0);pelvis.add(hip);
+    sphere(hip,0,0,0,.085);
+    bone(hip,[0,0,0],[0,-.48,0],.09,.065);
+    const knee=new THREE.Group();knee.position.set(0,-.48,0);hip.add(knee);
+    sphere(knee,0,0,0,.07);
+    bone(knee,[0,0,0],[0,-.43,0],.06,.045);
+    const foot=new THREE.Mesh(new THREE.BoxGeometry(.14,.09,.27),boneMat);
+    foot.position.set(0,-.45,.08);foot.castShadow=true;knee.add(foot);
+    legs.push({hip,knee,side});
+  }
+  // Shoulder, elbow, hip and knee joints are visibly articulated.
+  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  scene.add(root);
+  return {root,arms,legs,pelvis};
+}
+skeletonRig=createSkeletonWarrior();
+player=skeletonRig.root;
+credit.textContent='Араг яс: бэлэн · сэлэмтэй · хөдөлгөөнтэй';
+
 
 loadModel(URLS.enemy,{x:3.1,z:1.5,height:2.0,rotation:-Math.PI/2,onLoad:model=>{enemy=model}});
 loadModel(URLS.yurt,{x:0,z:-2.8,height:4.2});
@@ -246,6 +335,21 @@ function frame(){
   else move.z=0;
 
   const walking=!!player&&(Math.abs(move.x)+Math.abs(move.z)>.08);
+  const phase=clock.elapsedTime;
+  if(skeletonRig){
+    const swing=walking?Math.sin(phase*(runHeld?13:8)):.045*Math.sin(phase*1.8);
+    for(const leg of skeletonRig.legs){
+      leg.hip.rotation.x=swing* (leg.side===1?1:-1);
+      leg.knee.rotation.x=walking?Math.max(0,Math.sin(phase*(runHeld?13:8)+(leg.side===1?0:Math.PI)))*.72:.025;
+    }
+    for(const arm of skeletonRig.arms){
+      const sign=arm.side===1?1:-1;
+      arm.shoulder.rotation.x=walking?-swing*sign*.8:(arm.side===1?-.5:.04*Math.sin(phase*1.8));
+      arm.shoulder.rotation.z=arm.side*.08;
+      arm.elbow.rotation.x=arm.side===1?-.42+Math.max(0,Math.sin(phase*7))*.08:(walking?.22:0);
+    }
+    skeletonRig.pelvis.rotation.z=walking?Math.sin(phase*(runHeld?13:8))*.035:0;
+  }
   const running=walking&&runHeld;
   if(player){
     if(walking){
