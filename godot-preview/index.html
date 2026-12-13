@@ -47,7 +47,7 @@ const URLS={
   yurt:'https://cdn.mint.gg/owned-artifacts/d05bb28b6d082f1dd8aaf982ff6fa4e3029875b6e74cd60913ba2aca6a0666e5',
   horse:'https://cdn.mint.gg/owned-artifacts/d46e5946d5eb0e68b834f2efe060653721ea6b6c8148b25cdf975935eabb7db8',
   tree:'https://cdn.mint.gg/owned-artifacts/613a6a05b871c8c3c9795b274f98de8ed9e5c515a155f5f10d444df78f6ad907',
-  ground:'https://www.innerscene.com/api/library/10-m-square-flat-terrain-tile-f418f856/download'
+  ground:'https://grab3d.com/dl/hex-tile-grass/hex-tile-grass.glb'
 };
 
 let player=null,enemy=null,playerMixer=null,walkAction=null,idleAction=null,activeAction=null;
@@ -77,23 +77,24 @@ function loadModel(url,{x=0,z=0,height=2,rotation=0,onLoad=null,onError=null}={}
 // Flat CC0 grass-and-soil tile, repeated as imported model instances to make a large level.
 // Its measured upper surface is aligned to Y=0, so every character and prop rests on the same ground.
 loader.load(URLS.ground,gltf=>{
-  const tile=gltf.scene;
-  // The CC0 source terrain is Z-up; rotate it into Three.js Y-up before measuring or tiling.
-  tile.rotation.x=-Math.PI/2;
-  const bounds=new THREE.Box3().setFromObject(tile);
+  const source=gltf.scene;
+  // Grab3D Grass Hex Tile is a Y-up, 2.00 x 2.31 m CC0 GLB. Place copies as a real hex terrain kit.
+  const bounds=new THREE.Box3().setFromObject(source);
   const size=bounds.getSize(new THREE.Vector3());
-  const tileW=Math.max(size.x,.1),tileD=Math.max(size.z,.1);
-  tile.position.y=-bounds.max.y;
-  for(let ix=-3;ix<=3;ix++){
-    for(let iz=-3;iz<=3;iz++){
-      const part=tile.clone(true);
-      part.position.x=ix*tileW;
-      part.position.z=iz*tileD;
+  const stepX=size.x;
+  const stepZ=size.z*0.75;
+  const tileY=-bounds.max.y;
+  for(let col=-9;col<=9;col++){
+    for(let row=-9;row<=9;row++){
+      if(Math.abs(col)+Math.abs(row)>14)continue;
+      const part=source.clone(true);
+      part.position.set(col*stepX,tileY,row*stepZ+(Math.abs(col)%2)*(stepZ/2));
+      part.rotation.y=((col+row)%6)*Math.PI/3;
       part.traverse(n=>{if(n.isMesh){n.receiveShadow=true;n.castShadow=false}});
       scene.add(part);
     }
   }
-},undefined,error=>console.error('Flat CC0 terrain failed to load',error));
+},undefined,error=>console.error('CC0 grass terrain GLB failed to load',error));
 
 // Rigged free soldier with its embedded walking animation.
 loadModel(URLS.player,{x:0,z:startPosition.z,height:1.95,rotation:Math.PI,onLoad:(model,gltf)=>{
