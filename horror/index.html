@@ -80,7 +80,8 @@ const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-pow
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0x718092,0x1a120d,.23));
 const warm=new THREE.PointLight(0xffc47c,.85,8);warm.position.set(0,2.72,-5);scene.add(warm);
-const flashlight=new THREE.SpotLight(0xffe4bd,3.0,15,Math.PI/7,.55,1.2);camera.add(flashlight);flashlight.position.set(.12,-.08,-.1);flashlight.target.position.set(0,0,-5);camera.add(flashlight.target);scene.add(camera);
+const flashlight=new THREE.SpotLight(0xffe8c9,32,25,Math.PI/5,.48,1.0);camera.add(flashlight);flashlight.position.set(.12,-.08,-.1);flashlight.target.position.set(0,0,-10);camera.add(flashlight.target);scene.add(camera);
+const flashlightFill=new THREE.PointLight(0xffd9ad,1.8,4.5,1.7);camera.add(flashlightFill);flashlightFill.position.set(0,-.04,-.35);
 function mat(color,rough=1,emissive=0x000000){return new THREE.MeshStandardMaterial({color,roughness:rough,emissive,emissiveIntensity:.2})}
 const wall=mat(0x51483e),wallDark=mat(0x29231e),floorMat=mat(0x38332d),doorMat=mat(0x392518),trim=mat(0x17120e),lampMat=mat(0x9d8256,.7,0x6a3b13);
 function box(w,h,d,x,y,z,m,collide=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);scene.add(o);if(collide)solids.push(new THREE.Box3().setFromObject(o));return o}
