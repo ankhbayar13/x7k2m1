@@ -110,14 +110,14 @@ function pickup(x,y,z,label){const o=new THREE.Mesh(new THREE.BoxGeometry(.18,.0
 pickup(-1.75,.12,-10.2,'Батын камерын SD карт');
 pickup(1.65,.12,-15.2,'Хуучин оршин суугчийн карт');
 pickup(-1.65,.12,-18.2,'Шатсан бичлэгийн карт');
-const zombie=new THREE.Group();scene.add(zombie);zombie.visible=false;
-loadFreeModel('buildings/k-graveyard-character-zombie.glb',zombie,1.9,[0,0,0]);
+const ghost=new THREE.Group();scene.add(ghost);ghost.visible=false;
+loadFreeModel('buildings/k-graveyard-character-ghost.glb',ghost,1.95,[0,0,0]);
 // Үнэгүй CC0 тавилга, хуучин байрны эд зүйлс
 loadFreeModel('props/k-furniture-chair.glb',scene,.85,[-1.35,0,-5.2],.4);
 loadFreeModel('props/k-furniture-table.glb',scene,.78,[1.25,0,-8.1],-.25);
 loadFreeModel('props/k-furniture-bedsingle.glb',scene,.75,[1.25,0,-13.2],Math.PI/2);
 loadFreeModel('props/k-furniture-lampsquarefloor.glb',scene,1.45,[-1.45,0,-16.8],0);
-// Дайсны дүр: зөвхөн zombie GLB ачаална; ghost model ашиглахгүй.
+// Байшингийн сүнсний дүр.
 
 let yaw=0,pitch=0,move={x:0,y:0},running=false,crouched=false,lightOn=true,started=false,ended=false,cardCount=0,ghostActive=false,ghostTime=0,lastToast=0,doorOpened=false,gameStartTime=0;
 const objective=document.querySelector('#objective'),toast=document.querySelector('#toast'),msg=document.querySelector('#centerMsg');
@@ -144,7 +144,7 @@ renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookPoin
 renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerId===lookPointer)lookPointer=null});
 function collides(pos){const p=new THREE.Vector3(pos.x,pos.y-.8,pos.z);const b=new THREE.Box3(p.clone().add(new THREE.Vector3(-.23,0,-.23)),p.clone().add(new THREE.Vector3(.23,1.65,.23)));return solids.some(s=>s.intersectsBox(b))}
 function movePlayer(dt){const speed=(running?3.6:1.85)*(crouched?.55:1);const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const v=forward.multiplyScalar(-move.y).add(right.multiplyScalar(move.x));if(v.lengthSq()>1)v.normalize();const next=camera.position.clone().addScaledVector(v,speed*dt);if(!collides(new THREE.Vector3(next.x,camera.position.y,next.z)))camera.position.x=next.x;if(!collides(new THREE.Vector3(camera.position.x,camera.position.y,next.z)))camera.position.z=next.z;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-1.75,1.75);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-23,3.1)}
-function animate(t){requestAnimationFrame(animate);const dt=Math.min(.04,(t-(animate.last||t))/1000);animate.last=t;mixers.forEach(m=>m.update(dt));if(started&&!ended){movePlayer(dt);if(t-gameStartTime>16000&&!ghostActive){ghostActive=true;zombie.visible=true;zombie.position.set(0,0,-18);notify('Хонгилын үзүүрт зомби гарч ирлээ...')}if(ghostActive){ghostTime+=dt;const target=new THREE.Vector3(camera.position.x,0,camera.position.z);zombie.lookAt(target.x,0,target.z);if(ghostTime>5){const dir=target.clone().sub(zombie.position);dir.y=0;if(dir.length()>.7)zombie.position.addScaledVector(dir.normalize(),dt*(running?1.4:.8));if(zombie.position.distanceTo(target)<1.2){document.querySelector('#blackout').style.opacity='1';setTimeout(()=>endGame('ЧИ БАРИГДЛАА','Зомби чамайг барилаа. Дахин эхлээд гэрлээ ашиглаж, болгоомжтой яв.'),450)}}}if(t-lastToast>2600)toast.style.opacity='0';}
+function animate(t){requestAnimationFrame(animate);const dt=Math.min(.04,(t-(animate.last||t))/1000);animate.last=t;mixers.forEach(m=>m.update(dt));if(started&&!ended){movePlayer(dt);if(t-gameStartTime>16000&&!ghostActive){ghostActive=true;ghost.visible=true;ghost.position.set(0,0,-18);notify('Хонгилын үзүүрт сүнс үзэгдлээ...')}if(ghostActive){ghostTime+=dt;const target=new THREE.Vector3(camera.position.x,0,camera.position.z);ghost.lookAt(target.x,0,target.z);if(ghostTime>5){const dir=target.clone().sub(ghost.position);dir.y=0;if(dir.length()>.7)ghost.position.addScaledVector(dir.normalize(),dt*(running?1.1:.55));if(ghost.position.distanceTo(target)<1.2){document.querySelector('#blackout').style.opacity='1';setTimeout(()=>endGame('СҮНС ЧАМАЙГ ОЛЛОО','Байшингийн сүнс чамайг оллоо. Дахин эхлээд болгоомжтой яв.'),450)}}}if(t-lastToast>2600)toast.style.opacity='0';}
 renderer.render(scene,camera)}
 animate(0);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35))});
