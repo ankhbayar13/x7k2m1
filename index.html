@@ -11218,7 +11218,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='15af6d417e';
+var UPDB='55aef574e5';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28714,18 +28714,24 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       const low=r?(r.t+r.h/2>innerHeight*0.5):true;
       D.style.top=''; D.style.bottom='calc(env(safe-area-inset-bottom,0px) + 96px)';
       D.style.display=s.quiet?'none':'flex';
-      if(!r&&!s.quiet){ const db=D.querySelector('button:not(.sk)'); if(db){ const b=db.getBoundingClientRect(); if(b.width>4) r={l:b.left,t:b.top,w:b.width,h:b.height}; } }
+      let own=!!(s.el&&D.contains(s.el));
+      if(!r&&!s.quiet){ const db=D.querySelector('button:not(.sk)'); if(db){ const b=db.getBoundingClientRect(); if(b.width>4){ r={l:b.left,t:b.top,w:b.width,h:b.height}; own=true; } } }
       if(!r){ HND.style.display='none'; RG.style.display='none'; return; }
       const pd=circ?0:5; RG.className=circ?'c':''; RG.style.left=(r.l-pd)+'px'; RG.style.top=(r.t-pd)+'px'; RG.style.width=(r.w+pd*2)+'px'; RG.style.height=(r.h+pd*2)+'px'; RG.style.display='block';
-      const up=r.t<150; const src=(typeof IC!=='undefined'&&IC)?IC[up?'gi_point_u':'gi_point_d']:'';
+      const up=own||r.t<150; const src=(typeof IC!=='undefined'&&IC)?IC[up?'gi_point_u':'gi_point_d']:'';
       if(src&&HND.dataset.u!==src){ HND.dataset.u=src; HND.style.backgroundImage='url('+src+')'; }
       HND.className=up?'up':'dn';
-      HND.style.left=Math.max(4,Math.min(innerWidth-48,r.l+r.w/2-22))+'px';
-      HND.style.top=(up?(r.t+r.h+4):(r.t-74))+'px';
+      /* Шигийн цонхны өөрийн товч бол гарыг товчны доор жижиг тавина — текстийг таглахгүй */
+      HND.style.width=own?'30px':''; HND.style.height=own?'48px':'';
+      HND.style.left=Math.max(4,Math.min(innerWidth-48,r.l+r.w/2-(own?15:22)))+'px';
+      HND.style.top=(up?(r.t+r.h+(own?1:4)):(r.t-74))+'px';
       HND.style.display='block';
     }catch(e){ hideAll(); }
   }
   setInterval(frame,120);
+  /* Шигийн цонх нээлттэй үед бусад заагч гар/сум нуугдана */
+  { const hs=document.createElement('style'); hs.textContent='body.ntdon #gdar,body.ntdon #gdsp{display:none!important}body.ntdon #menu button.hint::before{display:none!important}'; document.head.appendChild(hs);
+    setInterval(()=>{ try{ document.body.classList.toggle('ntdon',D.style.display==='flex'); }catch(e){} },150); }
 
   /* ---------- хуучин зааврыг энэ хугацаанд унтраах ---------- */
   try{ const _ts=tutShow; tutShow=function(i){ if(i===0&&active()&&!nt().i){ S.tutDone=1; try{ const o=document.getElementById('tutov'); if(o) o.remove(); TUTI=-1; save(); }catch(e){} return; } return _ts.apply(this,arguments); }; }catch(e){}
