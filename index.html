@@ -11218,7 +11218,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='ee36ac3635';
+var UPDB='15af6d417e';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -29244,7 +29244,13 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       const n=chRdy()+dqRdy()+(orOn()?orRdy():0);
       const html='<span class="ic">'+ic+'</span><span class="tx">'+tx+'</span>'+(n?'<i>'+n+'</i>':'');
       if(el.dataset.h!==html){ el.dataset.h=html; el.innerHTML=html; }
-      el.classList.toggle('rdy',rdy); el.style.top=Math.round(t.getBoundingClientRect().top)+'px';
+      el.classList.toggle('rdy',rdy); let ty=Math.round(t.getBoundingClientRect().top);
+      /* доод мэдээ (#jfeed) / доод цэсний ард нуугдахгүй: тэдгээрийн дээр гаргана */
+      try{ const jf=document.getElementById('jfeed'), mn=document.getElementById('menu'); let lim=innerHeight;
+        if(jf&&jf.style.display!=='none'&&jf.getClientRects().length) lim=Math.min(lim,jf.getBoundingClientRect().top);
+        if(mn&&mn.getClientRects().length) lim=Math.min(lim,mn.getBoundingClientRect().top);
+        const eh=el.offsetHeight||40; if(ty+eh+10>lim) ty=Math.round(lim-eh-10); }catch(e){}
+      el.style.top=ty+'px';
       if(QT&&cur==='quests'&&QT==='or'){ const w=document.getElementById('qwor'), p=document.getElementById('oqp'); if(w&&p&&w.dataset.h!==p.innerHTML){ w.dataset.h=p.innerHTML; w.innerHTML=p.innerHTML; } }
     }catch(e){} }
   setInterval(line,500); setTimeout(line,400);
