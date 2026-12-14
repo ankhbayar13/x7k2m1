@@ -115,10 +115,8 @@ loadFreeModel('props/k-furniture-chair.glb',scene,.85,[-1.35,0,-5.2],.4);
 loadFreeModel('props/k-furniture-table.glb',scene,.78,[1.25,0,-8.1],-.25);
 loadFreeModel('props/k-furniture-bedsingle.glb',scene,.75,[1.25,0,-13.2],Math.PI/2);
 loadFreeModel('props/k-furniture-lampsquarefloor.glb',scene,1.45,[-1.45,0,-16.8],0);
-const robe=new THREE.Mesh(new THREE.ConeGeometry(.48,1.65,8),new THREE.MeshStandardMaterial({color:0xb6b1a8,roughness:1,transparent:true,opacity:.9}));robe.position.y=.85;ghost.add(robe);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),new THREE.MeshStandardMaterial({color:0xc8c2b8,roughness:1}));head.position.y=1.78;ghost.add(head);
-const hair=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),new THREE.MeshStandardMaterial({color:0x090808,roughness:1}));hair.scale.set(1,1.25,.85);hair.position.set(0,1.86,-.08);ghost.add(hair);
-for(const x of [-.095,.095]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),new THREE.MeshBasicMaterial({color:0xffffff}));eye.position.set(x,1.8,.21);ghost.add(eye)}
+// Сүнсний үндсэн дүрийг гаднын үнэгүй GLB model-оор ачаална.
+
 let yaw=0,pitch=0,move={x:0,y:0},running=false,crouched=false,lightOn=true,started=false,ended=false,cardCount=0,ghostActive=false,ghostTime=0,lastToast=0,doorOpened=false;
 const objective=document.querySelector('#objective'),toast=document.querySelector('#toast'),msg=document.querySelector('#centerMsg');
 function notify(t){toast.textContent=t;toast.style.opacity='1';lastToast=performance.now()}
