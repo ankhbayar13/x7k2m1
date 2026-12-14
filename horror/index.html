@@ -137,19 +137,55 @@ loadFreeModel('props/k-furniture-lampsquarefloor.glb',scene,1.45,[-1.45,0,-16.8]
 
 let yaw=0,pitch=0,move={x:0,y:0},running=false,crouched=false,lightOn=true,started=false,ended=false,cardCount=0,ghostActive=false,ghostTime=0,lastToast=0,doorOpened=false,gameStartTime=0,inRoom=false,hiding='';
 const objective=document.querySelector('#objective'),toast=document.querySelector('#toast'),msg=document.querySelector('#centerMsg');
+// Web Audio: sounds are generated locally; no external audio files required.
+let audioCtx=null,masterGain=null,ambientStarted=false,stepClock=0;
+function initAudio(){
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ if(!audioCtx){audioCtx=new AC();masterGain=audioCtx.createGain();masterGain.gain.value=.72;masterGain.connect(audioCtx.destination);}
+ if(audioCtx.state==='suspended')audioCtx.resume();
+ if(!ambientStarted){ambientStarted=true;
+  const osc=audioCtx.createOscillator(),g=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();
+  osc.type='sawtooth';osc.frequency.value=48;filter.type='lowpass';filter.frequency.value=105;g.gain.value=.045;
+  osc.connect(filter);filter.connect(g);g.connect(masterGain);osc.start();
+  const osc2=audioCtx.createOscillator(),g2=audioCtx.createGain();osc2.type='sine';osc2.frequency.value=57;g2.gain.value=.018;osc2.connect(g2);g2.connect(masterGain);osc2.start();
+ }
+}
+function tone(freq,duration,type='sine',volume=.12,slide=0){
+ if(!audioCtx)return;const now=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+ o.type=type;o.frequency.setValueAtTime(freq,now);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,freq+slide),now+duration);
+ g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(volume,now+.015);g.gain.exponentialRampToValueAtTime(.0001,now+duration);
+ o.connect(g);g.connect(masterGain);o.start(now);o.stop(now+duration+.03);
+}
+function noise(duration=.25,volume=.08,filterHz=700){
+ if(!audioCtx)return;const n=Math.floor(audioCtx.sampleRate*duration),buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+ const src=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain(),now=audioCtx.currentTime;
+ src.buffer=buf;f.type='lowpass';f.frequency.value=filterHz;g.gain.setValueAtTime(volume,now);g.gain.exponentialRampToValueAtTime(.0001,now+duration);
+ src.connect(f);f.connect(g);g.connect(masterGain);src.start(now);src.stop(now+duration);
+}
+function sfx(kind){
+ if(!audioCtx)return;
+ if(kind==='step'){noise(.12,.075,240);tone(72,.09,'triangle',.045,-20)}
+ if(kind==='flash'){tone(920,.055,'square',.045,-500);noise(.045,.025,2200)}
+ if(kind==='pickup'){tone(660,.12,'sine',.12,220);setTimeout(()=>tone(990,.16,'sine',.09,100),90)}
+ if(kind==='door'){noise(.65,.12,420);tone(95,.55,'sawtooth',.055,-35)}
+ if(kind==='hide'){noise(.22,.075,350);tone(130,.2,'triangle',.06,-55)}
+ if(kind==='ghost'){tone(180,.9,'sawtooth',.12,-130);noise(1.1,.13,850);setTimeout(()=>tone(440,.65,'sine',.08,-300),180)}
+ if(kind==='caught'){tone(90,.9,'sawtooth',.18,-65);noise(.7,.16,1200)}
+}
 function notify(t){toast.textContent=t;toast.style.opacity='1';lastToast=performance.now()}
 function updateObjective(){objective.textContent=cardCount<3?'SD карт ол: '+cardCount+'/3':'Батын гэр (#15)-ийн хаалгыг нээ'}
-function startGame(){document.querySelector('#start').style.display='none';started=true;gameStartTime=performance.now();notify('Хонгил нам гүм байна. Бат хаана байна?');}
+function startGame(){initAudio();document.querySelector('#start').style.display='none';started=true;gameStartTime=performance.now();notify('Хонгил нам гүм байна. Бат хаана байна?');}
 document.querySelector('#begin').onclick=startGame;
 document.querySelector('#again').onclick=()=>location.reload();
-document.querySelector('#flash').onclick=()=>{lightOn=!lightOn;flashlight.visible=lightOn;document.querySelector('#health').textContent='🔦 Гар чийдэн: '+(lightOn?'асаалттай':'унтраалттай')};
+document.querySelector('#flash').onclick=()=>{initAudio();sfx('flash');lightOn=!lightOn;flashlight.visible=lightOn;document.querySelector('#health').textContent='🔦 Гар чийдэн: '+(lightOn?'асаалттай':'унтраалттай')};
 document.querySelector('#crouch').onclick=()=>{crouched=!crouched;camera.position.y=crouched?1.08:1.62;notify(crouched?'Чимээгүй суулаа':'Бослоо')};
 document.querySelector('#run').addEventListener('pointerdown',e=>{running=true;e.currentTarget.setPointerCapture(e.pointerId)});document.querySelector('#run').addEventListener('pointerup',()=>running=false);document.querySelector('#run').addEventListener('pointercancel',()=>running=false);
 const ray=new THREE.Raycaster();
-function interact(){ray.setFromCamera(new THREE.Vector2(0,0),camera);const targets=[door15,...pickups.filter(x=>x.visible)];const hit=ray.intersectObjects(targets,false)[0];if(!hit){notify('Ойр байгаа зүйл рүүгээ хар');return}const o=hit.object;if(o.userData.kind==='card'){o.visible=false;cardCount++;notify(o.userData.label+' оллоо');updateObjective();if(cardCount===3)notify('Гурван карт цугларлаа. №15 хаалгыг нээ!')}else if(o.userData.kind==='door'){if(cardCount>=3){doorOpened=true;notify('Батын гэрийн хаалга онгойлоо. Дотор нь ор!');door15.visible=false;endGame('ҮРГЭЛЖЛЭЛ','Батын гэрт хүрлээ. Дараагийн хэсэгт компьютерийн бичлэгийг шалгана.')}else notify('Түгжээтэй байна. Эхлээд 3 SD карт ол.')}} 
+function interact(){initAudio();ray.setFromCamera(new THREE.Vector2(0,0),camera);const targets=[door15,...pickups.filter(x=>x.visible)];const hit=ray.intersectObjects(targets,false)[0];if(!hit){notify('Ойр байгаа зүйл рүүгээ хар');return}const o=hit.object;if(o.userData.kind==='card'){o.visible=false;cardCount++;sfx('pickup');notify(o.userData.label+' оллоо');updateObjective();if(cardCount===3)notify('Гурван карт цугларлаа. №15 хаалгыг нээ!')}else if(o.userData.kind==='door'){if(cardCount>=3){doorOpened=true;sfx('door');notify('Батын гэрийн хаалга онгойлоо. Дотор нь ор!');door15.visible=false;endGame('ҮРГЭЛЖЛЭЛ','Батын гэрт хүрлээ. Дараагийн хэсэгт компьютерийн бичлэгийг шалгана.')}else notify('Түгжээтэй байна. Эхлээд 3 SD карт ол.')}} 
 document.querySelector('#interact').onclick=interact;
 const contextButton=document.querySelector('#contextAction');
-contextButton.onclick=()=>{
+contextButton.onclick=()=>{initAudio();sfx('hide');
  if(hiding){hiding='';camera.position.set(inRoom?8:1.7,1.62,inRoom?-5:-5);contextButton.textContent=inRoom?'ӨРӨӨНӨӨС ГАРАХ':'ӨРӨӨНД ОРОХ';notify('Нуугдсан газраасаа гарлаа');return;}
  if(!inRoom){inRoom=true;camera.position.set(8,1.62,-5);yaw=Math.PI/2;camera.rotation.set(pitch,yaw,0);contextButton.textContent='ӨРӨӨНӨӨС ГАРАХ';notify('Өрөөнд орлоо. Шкаф эсвэл орны доор нуугдаж болно.');}
  else if(Math.abs(camera.position.x-10)<1.5&&Math.abs(camera.position.z+7.2)<1.6){hiding='wardrobe';camera.position.set(10,1.0,-7.2);contextButton.textContent='ШКАФНААС ГАРАХ';notify('Шкафанд нуугдлаа.');}
@@ -168,7 +204,7 @@ renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookPoin
 renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerId===lookPointer)lookPointer=null});
 function collides(pos){const p=new THREE.Vector3(pos.x,pos.y-.8,pos.z);const b=new THREE.Box3(p.clone().add(new THREE.Vector3(-.23,0,-.23)),p.clone().add(new THREE.Vector3(.23,1.65,.23)));return solids.some(s=>s.intersectsBox(b))}
 function movePlayer(dt){const speed=(running?3.6:1.85)*(crouched?.55:1);const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const v=forward.multiplyScalar(-move.y).add(right.multiplyScalar(move.x));if(v.lengthSq()>1)v.normalize();const next=camera.position.clone().addScaledVector(v,speed*dt);if(!collides(new THREE.Vector3(next.x,camera.position.y,next.z)))camera.position.x=next.x;if(!collides(new THREE.Vector3(camera.position.x,camera.position.y,next.z)))camera.position.z=next.z;camera.position.x=THREE.MathUtils.clamp(camera.position.x,inRoom?5.35:-1.75,inRoom?10.65:1.75);camera.position.z=THREE.MathUtils.clamp(camera.position.z,inRoom?-8.65:-23,inRoom?-3.35:3.1)}
-function animate(t){requestAnimationFrame(animate);const dt=Math.min(.04,(t-(animate.last||t))/1000);animate.last=t;mixers.forEach(m=>m.update(dt));if(started&&!ended){movePlayer(dt);const nearRoomDoor=!inRoom&&camera.position.z<-3.5&&camera.position.z>-6.5&&camera.position.x>1.0;const nearWardrobe=inRoom&&!hiding&&Math.hypot(camera.position.x-10,camera.position.z+7.2)<2;const nearBed=inRoom&&!hiding&&Math.hypot(camera.position.x-6.7,camera.position.z+6.1)<2;const nearExit=inRoom&&(camera.position.x<5.9||camera.position.z>-3.8);if(!hiding&&(nearRoomDoor||nearWardrobe||nearBed||nearExit)){contextButton.style.display='block';contextButton.textContent=nearRoomDoor?'ӨРӨӨНД ОРОХ':nearWardrobe?'ШКАФАНД НУУГДАХ':nearBed?'ОРНЫ ДООР НУУГДАХ':'ӨРӨӨНӨӨС ГАРАХ'}else if(!hiding)contextButton.style.display='none';if(hiding){camera.position.x=hiding==='wardrobe'?10:6.7;camera.position.z=hiding==='wardrobe'?-7.2:-6.1;}if(t-gameStartTime>16000&&!ghostActive){ghostActive=true;ghost.visible=true;ghost.position.set(0,0,-18);notify('Хонгилын үзүүрт сүнс үзэгдлээ...')}if(ghostActive){ghostTime+=dt;const target=new THREE.Vector3(camera.position.x,0,camera.position.z);ghost.lookAt(target.x,0,target.z);ghost.position.y=.07+Math.sin(t*.0017)*.09;ghost.rotation.z=Math.sin(t*.0011)*.035;if(ghostTime>5){const dir=target.clone().sub(ghost.position);dir.y=0;if(dir.length()>.7)ghost.position.addScaledVector(dir.normalize(),dt*(running?1.1:.55));if(ghost.position.distanceTo(target)<1.2){document.querySelector('#blackout').style.opacity='1';setTimeout(()=>endGame('СҮНС ЧАМАЙГ ОЛЛОО','Байшингийн сүнс чамайг оллоо. Дахин эхлээд болгоомжтой яв.'),450)}}}if(t-lastToast>2600)toast.style.opacity='0';}
+function animate(t){requestAnimationFrame(animate);const dt=Math.min(.04,(t-(animate.last||t))/1000);animate.last=t;mixers.forEach(m=>m.update(dt));if(started&&!ended){const walking=Math.abs(move.x)+Math.abs(move.y)>.12;if(walking&&!hiding){stepClock+=dt;if(stepClock>(running?.31:.48)){sfx('step');stepClock=0}}else stepClock=0;movePlayer(dt);const nearRoomDoor=!inRoom&&camera.position.z<-3.5&&camera.position.z>-6.5&&camera.position.x>1.0;const nearWardrobe=inRoom&&!hiding&&Math.hypot(camera.position.x-10,camera.position.z+7.2)<2;const nearBed=inRoom&&!hiding&&Math.hypot(camera.position.x-6.7,camera.position.z+6.1)<2;const nearExit=inRoom&&(camera.position.x<5.9||camera.position.z>-3.8);if(!hiding&&(nearRoomDoor||nearWardrobe||nearBed||nearExit)){contextButton.style.display='block';contextButton.textContent=nearRoomDoor?'ӨРӨӨНД ОРОХ':nearWardrobe?'ШКАФАНД НУУГДАХ':nearBed?'ОРНЫ ДООР НУУГДАХ':'ӨРӨӨНӨӨС ГАРАХ'}else if(!hiding)contextButton.style.display='none';if(hiding){camera.position.x=hiding==='wardrobe'?10:6.7;camera.position.z=hiding==='wardrobe'?-7.2:-6.1;}if(t-gameStartTime>16000&&!ghostActive){ghostActive=true;ghost.visible=true;ghost.position.set(0,0,-18);sfx('ghost');notify('Хонгилын үзүүрт сүнс үзэгдлээ...')}if(ghostActive){ghostTime+=dt;const target=new THREE.Vector3(camera.position.x,0,camera.position.z);ghost.lookAt(target.x,0,target.z);ghost.position.y=.07+Math.sin(t*.0017)*.09;ghost.rotation.z=Math.sin(t*.0011)*.035;if(ghostTime>5){const dir=target.clone().sub(ghost.position);dir.y=0;if(dir.length()>.7)ghost.position.addScaledVector(dir.normalize(),dt*(running?1.1:.55));if(ghost.position.distanceTo(target)<1.2){document.querySelector('#blackout').style.opacity='1';sfx('caught');setTimeout(()=>endGame('СҮНС ЧАМАЙГ ОЛЛОО','Байшингийн сүнс чамайг оллоо. Дахин эхлээд болгоомжтой яв.'),450)}}}if(t-lastToast>2600)toast.style.opacity='0';}
 renderer.render(scene,camera)}
 animate(0);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35))});
