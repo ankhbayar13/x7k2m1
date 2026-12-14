@@ -46,6 +46,26 @@ button:active{transform:scale(.96);background:#765c38}
 <section id="ending"><div class="dialog"><h1 id="endTitle">ТӨГСГӨЛ</h1><p id="endText">...</p><button id="again">ДАХИН ТОГЛОХ</button></div></section>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+const assetBase='https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/';
+const gltfLoader=new GLTFLoader();
+const mixers=[];
+function loadFreeModel(path, parent, targetHeight, position, rotationY=0){
+  gltfLoader.load(assetBase+path, gltf=>{
+    const model=gltf.scene;
+    const bounds=new THREE.Box3().setFromObject(model);
+    const size=bounds.getSize(new THREE.Vector3());
+    const center=bounds.getCenter(new THREE.Vector3());
+    const scale=targetHeight/Math.max(size.y,.001);
+    model.scale.setScalar(scale);
+    model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+    model.position.add(new THREE.Vector3(...position));
+    model.rotation.y=rotationY;
+    model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;if(o.material){o.material.side=THREE.DoubleSide;}}});
+    parent.add(model);
+    if(gltf.animations?.length){const mixer=new THREE.AnimationMixer(model);gltf.animations.forEach(clip=>mixer.clipAction(clip).play());mixers.push(mixer);}
+  },undefined,error=>console.warn('Free CC0 model could not load:',path,error));
+}
 const host=document.querySelector('#game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x08090b);scene.fog=new THREE.FogExp2(0x08090b,.052);
 const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.08,70);
@@ -87,6 +107,14 @@ pickup(-1.75,.12,-10.2,'Батын камерын SD карт');
 pickup(1.65,.12,-15.2,'Хуучин оршин суугчийн карт');
 pickup(-1.65,.12,-18.2,'Шатсан бичлэгийн карт');
 const ghost=new THREE.Group();scene.add(ghost);ghost.visible=false;
+loadFreeModel('buildings/k-graveyard-character-ghost.glb',ghost,1.95,[0,0,0]);
+const zombie=new THREE.Group();scene.add(zombie);zombie.visible=false;
+loadFreeModel('buildings/k-graveyard-character-zombie.glb',zombie,1.9,[0,0,0]);
+// Үнэгүй CC0 тавилга, хуучин байрны эд зүйлс
+loadFreeModel('props/k-furniture-chair.glb',scene,.85,[-1.35,0,-5.2],.4);
+loadFreeModel('props/k-furniture-table.glb',scene,.78,[1.25,0,-8.1],-.25);
+loadFreeModel('props/k-furniture-bedsingle.glb',scene,.75,[1.25,0,-13.2],Math.PI/2);
+loadFreeModel('props/k-furniture-lampsquarefloor.glb',scene,1.45,[-1.45,0,-16.8],0);
 const robe=new THREE.Mesh(new THREE.ConeGeometry(.48,1.65,8),new THREE.MeshStandardMaterial({color:0xb6b1a8,roughness:1,transparent:true,opacity:.9}));robe.position.y=.85;ghost.add(robe);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),new THREE.MeshStandardMaterial({color:0xc8c2b8,roughness:1}));head.position.y=1.78;ghost.add(head);
 const hair=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),new THREE.MeshStandardMaterial({color:0x090808,roughness:1}));hair.scale.set(1,1.25,.85);hair.position.set(0,1.86,-.08);ghost.add(hair);
@@ -116,7 +144,7 @@ renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookPoin
 renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerId===lookPointer)lookPointer=null});
 function collides(pos){const p=new THREE.Vector3(pos.x,pos.y-.8,pos.z);const b=new THREE.Box3(p.clone().add(new THREE.Vector3(-.23,0,-.23)),p.clone().add(new THREE.Vector3(.23,1.65,.23)));return solids.some(s=>s.intersectsBox(b))}
 function movePlayer(dt){const speed=(running?3.6:1.85)*(crouched?.55:1);const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const v=forward.multiplyScalar(-move.y).add(right.multiplyScalar(move.x));if(v.lengthSq()>1)v.normalize();const next=camera.position.clone().addScaledVector(v,speed*dt);if(!collides(new THREE.Vector3(next.x,camera.position.y,next.z)))camera.position.x=next.x;if(!collides(new THREE.Vector3(camera.position.x,camera.position.y,next.z)))camera.position.z=next.z;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-1.75,1.75);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-23,3.1)}
-function animate(t){requestAnimationFrame(animate);const dt=Math.min(.04,(t-(animate.last||t))/1000);animate.last=t;if(started&&!ended){movePlayer(dt);if(t>16000&&!ghostActive){ghostActive=true;ghost.visible=true;ghost.position.set(0,0,-18);notify('Хонгилын үзүүрт ямар нэг зүйл хөдөллөө...')}if(ghostActive){ghostTime+=dt;const target=new THREE.Vector3(camera.position.x,0,camera.position.z);ghost.lookAt(target.x,0,target.z);if(ghostTime>5){const dir=target.clone().sub(ghost.position);dir.y=0;if(dir.length()>.7)ghost.position.addScaledVector(dir.normalize(),dt*(running?1.4:.8));if(ghost.position.distanceTo(target)<1.2){document.querySelector('#blackout').style.opacity='1';setTimeout(()=>endGame('ЧИ БАРИГДЛАА','Сүнс чамайг оллоо. Дахин эхлээд гэрлээ ашиглаж, нуугдаж, болгоомжтой яв.'),450)}}}if(t-lastToast>2600)toast.style.opacity='0';}
+function animate(t){requestAnimationFrame(animate);const dt=Math.min(.04,(t-(animate.last||t))/1000);animate.last=t;mixers.forEach(m=>m.update(dt));if(started&&!ended){movePlayer(dt);if(t>16000&&!ghostActive){ghostActive=true;ghost.visible=true;ghost.position.set(0,0,-18);zombie.visible=true;zombie.position.set(0,0,-18);notify('Хонгилын үзүүрт ямар нэг зүйл хөдөллөө...')}if(ghostActive){ghostTime+=dt;const target=new THREE.Vector3(camera.position.x,0,camera.position.z);ghost.lookAt(target.x,0,target.z);if(ghostTime>5){const dir=target.clone().sub(ghost.position);dir.y=0;if(dir.length()>.7)ghost.position.addScaledVector(dir.normalize(),dt*(running?1.4:.8));if(ghost.position.distanceTo(target)<1.2){document.querySelector('#blackout').style.opacity='1';setTimeout(()=>endGame('ЧИ БАРИГДЛАА','Сүнс чамайг оллоо. Дахин эхлээд гэрлээ ашиглаж, нуугдаж, болгоомжтой яв.'),450)}}}if(t-lastToast>2600)toast.style.opacity='0';}
 renderer.render(scene,camera)}
 animate(0);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35))});
