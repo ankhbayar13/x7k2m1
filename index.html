@@ -11218,7 +11218,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='884fe33522';
+var UPDB='b9d5b0e2a5';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28714,6 +28714,8 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       /* харилцах цонх: зорилт доор бол дээр, дээр бол доор */
       const low=r?(r.t+r.h/2>innerHeight*0.5):true;
       D.style.top=''; D.style.bottom='calc(env(safe-area-inset-bottom,0px) + 96px)';
+      /* зорилт цонхны ард орохоор бол цонхыг дээр гаргана (бичгийг дугуйлга далдлахгүй) */
+      if(r&&low&&!(s.el&&D.contains(s.el))){ const dh=D.offsetHeight||Math.min(620,innerWidth-8)*505/900, db0=innerHeight-96; if(r.t<db0&&r.t+r.h>db0-dh){ D.style.bottom='auto'; D.style.top='calc(env(safe-area-inset-top,0px) + 96px)'; } }
       D.style.display=s.quiet?'none':'flex';
       let own=!!(s.el&&D.contains(s.el));
       if(!r&&!s.quiet){ const db=D.querySelector('button:not(.sk)'); if(db){ const b=db.getBoundingClientRect(); if(b.width>4){ r={l:b.left,t:b.top,w:b.width,h:b.height}; own=true; } } }
