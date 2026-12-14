@@ -1,19 +1,23 @@
-# 3D аймшгийн тоглоом — үнэгүй asset-ийн бүртгэл
+# 3D аймшгийн тоглоом — asset-ийн бүртгэл
 
-Тоглоомын зарим 3D загварыг дараах нээлттэй asset сангаас runtime үед GLB хэлбэрээр ачаална.
+## Одоогийн гол дүрслэлийн asset-ууд
 
-Эх сурвалж: https://github.com/Touhid-HZ/shooter-asset-library
+- **Ghost Woman in White Dress** — урт хар үстэй, нүүрээ халхалсан, цагаан даашинзтай эмэгтэй сүнс. GLB, 1.5 MB, 19,774 triangles, static (өөрийн skeleton/animation clip байхгүй). CC0 1.0.
+  - Эх сурвалж: https://mint.gg/free-3d-models/ghost-woman-in-white-dress
+  - Runtime GLB: https://cdn.mint.gg/owned-artifacts/579daeb2df5aa43252f2c1a036979005b138fd7cc246f63bba8dcf4c0efbbd61
 
-Тус сангийн `ATTRIBUTION.md` файлд бүх 3D модель CC0 1.0 Universal (public domain) лицензтэй гэж тэмдэглэсэн. CC0 нь ашиглах болон өөрчлөхөд нээлттэй; эх зохиогчид талархал илэрхийлэхийг зөвлөсөн.
+- **Abandoned Room Interior** — хуучин орны төмөр хүрээ, гудас, эвдэрхий сандалтай бохир өрөөний интерьер. GLB, 2.4 MB, 18,908 triangles, static. CC0 1.0.
+  - Эх сурвалж: https://mint.gg/free-3d-models/abandoned-room-interior
+  - Runtime GLB: https://cdn.mint.gg/owned-artifacts/c446ef88c7c2b161aaffa5b427f889057c8f04ff2814ff44d23725b698c47e42
 
-Ашиглаж буй загварууд:
-- `assets/buildings/k-graveyard-character-ghost.glb` — сүнсний дүр (Kenney Graveyard pack)
-- `assets/buildings/k-graveyard-character-zombie.glb` — зомби дүр (Kenney Graveyard pack)
-- `assets/props/k-furniture-chair.glb` — сандал
-- `assets/props/k-furniture-table.glb` — ширээ
-- `assets/props/k-furniture-bedsingle.glb` — ор
-- `assets/props/k-furniture-lampsquarefloor.glb` — шалны гэрэл
+## Өмнөх asset сан
 
-Эдгээр файлыг одоогоор өөрийн репозиторт хуулбарлаагүй; browser нь эх сангийн GitHub raw URL-аас татна. Тиймээс гаднын эх сурвалжийн хүртээмж болон сүлжээний холболтоос хамаарна.
+Тавилга болон бусад props нь дараах CC0 сангаас runtime үед ачаалагдана:
+https://github.com/Touhid-HZ/shooter-asset-library
 
-Эх сурвалжийн лицензийн бүртгэл: https://github.com/Touhid-HZ/shooter-asset-library/blob/main/ATTRIBUTION.md
+Тус сангийн ATTRIBUTION.md-д загваруудыг CC0 1.0 Universal гэж бүртгэсэн. Одоогийн тоглоомын кодод зомби дүр ашиглахгүй.
+
+## Техникийн тэмдэглэл
+
+- GLB файлууд гаднын CDN/raw URL-аас browser runtime үед татагдана; сүлжээ болон тухайн хостын хүртээмжээс хамаарна.
+- Эмэгтэй сүнсний загвар болон өрөөний интерьер нь статик mesh; skeleton animation агуулаагүй. Сүнсний одоогийн хөвөх хөдөлгөөн нь тоглоомын кодоор хийгддэг, жинхэнэ алхалтын animation биш.
