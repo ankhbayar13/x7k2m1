@@ -11218,7 +11218,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='55aef574e5';
+var UPDB='7df9a13e78';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28631,6 +28631,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     '#nth{position:fixed;z-index:2147482460;width:44px;height:72px;background:center/contain no-repeat;pointer-events:none;display:none;filter:drop-shadow(0 3px 4px #000b)}'+
     '#nth.dn{animation:ntBd .7s ease-in-out infinite alternate}#nth.up{animation:ntBu .7s ease-in-out infinite alternate}'+
     '@keyframes ntBd{from{translate:0 -8px}to{translate:0 2px}}@keyframes ntBu{from{translate:0 8px}to{translate:0 -2px}}'+
+    '#nth.sd{transform:rotate(-90deg);animation:ntBr .7s ease-in-out infinite alternate}@keyframes ntBr{from{translate:-8px 0}to{translate:2px 0}}'+
     '#ntr{position:fixed;z-index:2147482450;pointer-events:none;display:none;border-radius:14px;border:3px solid #ffd24a;box-shadow:0 0 0 200vmax rgba(0,0,0,.32),0 0 16px 4px #ffd24acc;animation:ntRg 1s ease-in-out infinite alternate}'+
     '#ntr.c{border-radius:50%}@keyframes ntRg{from{border-color:#ffd24a}to{border-color:#fff6c0}}';
   document.head.appendChild(st);
@@ -28720,6 +28721,11 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       const pd=circ?0:5; RG.className=circ?'c':''; RG.style.left=(r.l-pd)+'px'; RG.style.top=(r.t-pd)+'px'; RG.style.width=(r.w+pd*2)+'px'; RG.style.height=(r.h+pd*2)+'px'; RG.style.display='block';
       const up=own||r.t<150; const src=(typeof IC!=='undefined'&&IC)?IC[up?'gi_point_u':'gi_point_d']:'';
       if(src&&HND.dataset.u!==src){ HND.dataset.u=src; HND.style.backgroundImage='url('+src+')'; }
+      /* цонх доторх товч (жишээ нь «Барих»): дээрх тайлбарыг таглахгүйн тулд гарыг товчны зүүн талаас баруун тийш заалгана */
+      const md0=document.getElementById('modal'), br0=document.getElementById('bar'), side=!own&&!circ&&!!(s.el&&((md0&&md0.contains(s.el))||(br0&&br0.contains(s.el))))&&r.l>=50;
+      if(side){ const src2=(typeof IC!=='undefined'&&IC)?IC['gi_point_d']:''; if(src2&&HND.dataset.u!==src2){ HND.dataset.u=src2; HND.style.backgroundImage='url('+src2+')'; }
+        HND.className='sd'; HND.style.width=''; HND.style.height='';
+        HND.style.left=Math.round(r.l-52)+'px'; HND.style.top=Math.round(r.t+r.h/2-36)+'px'; HND.style.display='block'; return; }
       HND.className=up?'up':'dn';
       /* Шигийн цонхны өөрийн товч бол гарыг товчны доор жижиг тавина — текстийг таглахгүй */
       HND.style.width=own?'30px':''; HND.style.height=own?'48px':'';
@@ -29457,6 +29463,18 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   const _s=wmShut; wmShut=function(){ const r=_s.apply(this,arguments); swap(false); unbody(); try{ window.dispatchEvent(new Event('resize')); }catch(e){} return r; };
   window.addEventListener('resize',()=>{ if(document.getElementById('wmap')) setTimeout(apply,50); else if(on){ swap(false); unbody(); } });
   setInterval(()=>{ if(on&&!document.getElementById('wmap')){ swap(false); unbody(); } },1000);
+})();
+</script>
+<script id="zbfix">
+/* Томруулах +/- товч доод цэс, доод мэдээ (#jfeed)-ний ард орохгүй: тэдгээрийн дээр байрлана */
+(function(){
+  function place(){ try{ const z=document.getElementById('zb'); if(!z) return; let lim=innerHeight;
+      const m=document.getElementById('menu'), j=document.getElementById('jfeed'), b=document.getElementById('bar');
+      if(m&&m.getClientRects().length) lim=Math.min(lim,m.getBoundingClientRect().top);
+      if(j&&j.style.display!=='none'&&j.getClientRects().length) lim=Math.min(lim,j.getBoundingClientRect().top);
+      if(b&&b.getClientRects().length&&getComputedStyle(b).display!=='none') lim=Math.min(lim,b.getBoundingClientRect().top);
+      const v=Math.max(100,Math.round(innerHeight-lim+8))+'px'; if(z.style.getPropertyValue('bottom')!==v) z.style.setProperty('bottom',v,'important'); }catch(e){} }
+  setInterval(place,400); window.addEventListener('resize',place);
 })();
 </script>
 </body>
