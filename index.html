@@ -2662,7 +2662,7 @@ function rboxHTML(){ let h='<h2>Сахиусны хайрцаг</h2><div class="
   return h+relicsHTML(); }
 // ================= БААТАР: жагсаалт + баатрын дэлгэц (од, хэлтэрхий) =================
 const DUPSH=3, STC=[3,4,6,8,10,14], stcOf=(id,s)=>id==='jamukha'?50:STC[s], SKB=[0,7,18,32,51,72,98], STMAX=6;
-const RAR={5:{n:'Домогт',g:'#f8c24b,#b5680f'},4:{n:'Эрхэм',g:'#b887f5,#6a3aa8'},3:{n:'Ховор',g:'#62aef5,#2b5fa8'},2:{n:'Сайн',g:'#74d37f,#2f7a3a'},1:{n:'Энгийн',g:'#bcc3cc,#6b727c'}};
+const RAR={5:{n:'S+',g:'#f8c24b,#b5680f'},4:{n:'S',g:'#b887f5,#6a3aa8'},3:{n:'A',g:'#62aef5,#2b5fa8'},2:{n:'B',g:'#74d37f,#2f7a3a'},1:{n:'C',g:'#bcc3cc,#6b727c'}};
 const CLSI={heavy:'🛡',cav:'🐎',archer:'🏹'};
 const SKI={rally:['📯','Дайчлах'],charge:['🐎','Давшилт'],guard:['🛡','Хамгаалалт'],volley:['🏹','Сумны мөндөр'],heal:['✚','Эдгээх']};
 let HLF=0, HDS={id:null,tab:'stats',sel:null,pick:false};
@@ -2680,7 +2680,7 @@ function hdImg(id,dim,cls,px){ const d=SPRDATA['hp_'+id]; if(!d) return ''; cons
   if(px&&!sm&&px>=128) px=Math.max(64,Math.floor(px/64)*64);
   return '<img class="'+(cls||'hd-img')+'" src="'+d[0]+'" style="image-rendering:'+(sm?'auto':'pixelated')+(px?';height:'+px+'px;width:'+px+'px':'')+(f?';filter:'+f:'')+'">'; }
 function hCard(x){ const id=x.id, ow=!!S.heroes[id], r=RAR[x.s], t=Math.min(4,Math.max(0,x.s-1)), up=ow&&canStar(id), cl=htype(id);
-  return '<div class="hc'+(ow?'':' hcn')+' hr'+x.s+'" style="--g:'+r.g+'" onclick="heroInfo(\''+id+'\')"><i class="hc-c">'+CLSI[cl]+'</i>'+(up?'<i class="hc-up">⬆</i>':'')+
+  return '<div class="hc'+(ow?'':' hcn')+' hr'+x.s+'" style="--g:'+r.g+'" onclick="heroInfo(\''+id+'\')"><i class="hc-c">'+CLSI[cl]+'</i><i class="grb g'+x.s+'">'+r.n+'</i>'+(up?'<i class="hc-up">⬆</i>':'')+
     '<div class="hc-a"'+(ow?'':' style="filter:grayscale(1) brightness(.45)"')+'>'+hpf(id,56,t)+'</div><div class="hc-n">'+(ow||admOn()?x.n:'???')+'</div>'+
     (ow?'<div class="hc-l">Lv '+hlv(id)+'</div>'+stRow(starOf(id),11):'<div class="hc-x">Эзэмшээгүй</div>')+'</div>'; }
 function heroListHTML(){
@@ -2694,8 +2694,8 @@ function heroListHTML(){
   return h; }
 function summonHTML(){
   return '<h2>Баатар дуудах</h2><button class="btn" onclick="openM(\'baatar\')">‹ Баатар</button><div class="card" style="margin-top:8px"><h3>Баатар дуудах</h3>'+
-    '<div class="sm">Домогт 2% · Эрхэм 6% · Ховор 14% · Сайн 28% · Энгийн 50%. Давхцсан баатар од нэмнэ (хэлтэрхий хүрмэгц автоматаар).</div><div class="sm" style="color:#ffd35a">Баталгаат Домогт: '+sumPity()+' дуудлагад</div>'+
-    (S.fsum>0?'<div class="card" style="border-color:#7fe08a"><div class="row"><div><b>🎁 Үнэгүй дуудлага: '+S.fsum+' үлдсэн</b><div class="sm">Бэлэг. 1-р дуудлага: 2★ баатар. 2-р дуудлага: Сүбээдэй, Хубилай, Хасар, Мухулай-ийн нэг.</div></div><button class="btn" style="background:#3aa83a" onclick="summon(1,1)">Үнэгүй дуудах</button></div></div>':'')+
+    '<div class="sm">S+ 2% · S 6% · A 14% · B 28% · C 50%. Давхцсан баатар од нэмнэ (хэлтэрхий хүрмэгц автоматаар).</div><div class="sm" style="color:#ffd35a">Баталгаат S+: '+sumPity()+' дуудлагад</div>'+
+    (S.fsum>0?'<div class="card" style="border-color:#7fe08a"><div class="row"><div><b>🎁 Үнэгүй дуудлага: '+S.fsum+' үлдсэн</b><div class="sm">Бэлэг. 1-р дуудлага: B баатар. 2-р дуудлага: Сүбээдэй, Хубилай, Хасар, Мухулай-ийн нэг.</div></div><button class="btn" style="background:#3aa83a" onclick="summon(1,1)">Үнэгүй дуудах</button></div></div>':'')+
     '<div style="margin-top:8px" class="row"><button class="btn" '+(S.res.alt<sumAlt(1)?'disabled':'')+' onclick="summon(1)">1 удаа · '+sumAlt(1)+' '+ico('ui_gem',20)+'</button><button class="btn" '+(S.res.alt<sumAlt(5)?'disabled':'')+' onclick="summon(5)">5 удаа · '+sumAlt(5)+' '+ico('ui_gem',20)+'</button></div></div>'; }
 // ---- баатрын дэлгэц ----
 function hdClose(){ const o=document.getElementById('hd'); if(o) o.remove(); HDS.id=null; if(cur) fillM(); }
@@ -8379,7 +8379,7 @@ function jamRender(){
        +row('🏇','Кланы дайн эсвэл Наадамд оролцох','Долоо хоногт нэг удаа',JAM.week,J.wk===W);
     }
   }
-  h+='<div class="jsk"><b>✦ Анд андгай</b> · Морин цэрэг · ★4<small>'+HSK.jamukha[2]+'</small></div>'
+  h+='<div class="jsk"><b>✦ Анд андгай</b> · Морин цэрэг · S<small>'+HSK.jamukha[2]+'</small></div>'
    +'<div class="jft">Хугацаа дуусвал санал хаагдана. Цуглуулсан хэлтэрхий хадгалагдана. Худалдаж авсан баатар үргэлж чинийх.</div></div>';
   const sc=o.querySelector('.jw'); const st=sc?sc.scrollTop:0; o.innerHTML=h; const n=o.querySelector('.jw'); if(n&&st) n.scrollTop=st;
 }
@@ -11218,7 +11218,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='b9d5b0e2a5';
+var UPDB='bc95b7501b';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -14166,7 +14166,7 @@ var HSEL=null, HSOP=0;
   function card(x){ const id=x.id, ow=!!S.heroes[id], r=RAR[x.s], d=SPRDATA['hp_'+id], up=ow&&canStar(id);
     let h='<button class="hs-c'+(ow?'':' hn')+(HSEL===id?' sel':'')+'" style="--g:'+r.g+';--c1:'+r.g.split(',')[0]+'" data-id="'+id+'" onclick="hsPick(\''+id+'\')">'+
       (d?'<img class="hsp" src="'+d[0]+'">':'')+'<img class="hs-fr" src="hf/hd_frame'+x.s+'.webp" alt="">'+
-      (ow?'<span class="hs-lv">'+lvOf(id)+'</span>':'')+'<i class="hs-ty">'+(CLSI[hcls(id)]||'🗡')+'</i>'+(up?'<i class="hs-up">⬆</i>':'');
+      (ow?'<span class="hs-lv">'+lvOf(id)+'</span>':'')+'<i class="hs-ty">'+(CLSI[hcls(id)]||'🗡')+'</i><i class="grb g'+x.s+'">'+r.n+'</i>'+(up?'<i class="hs-up">⬆</i>':'');
     if(ow&&S.newH&&S.newH[id]) h+='<i class="hc-nw">ШИНЭ</i>';
     h+= ow?'<span class="hs-sr">'+stRow(starOf(id),10)+'</span>':'<span class="hs-x">Эзэмшээгүй</span>';
     return h+'</button>'; }
@@ -16317,7 +16317,7 @@ window.sdDbg={build,step,startRound,endRound,aiOrders,cleanOrd,cleanPack,myPack,
   window.srClose=()=>{ close(); try{ fillM(); }catch(e){} };
   window.srToHero=toHero;
   function frameCard(g,cls){ const id=g.h.id, R=RAR[g.s]||RAR[1], d=SPRDATA['hp_'+id];
-    return '<div class="hs-c srcd '+(cls||'')+'" style="--g:'+R.g+';--c1:'+R.g.split(',')[0]+'">'+(d?'<img class="hsp" src="'+d[0]+'">':'')+'<img class="hs-fr" src="hf/hd_frame'+g.s+'.webp" alt=""><span class="hs-sr">'+stRow(g.st||starOf(id),10)+'</span></div>'; }
+    return '<div class="hs-c srcd '+(cls||'')+'" style="--g:'+R.g+';--c1:'+R.g.split(',')[0]+'">'+(d?'<img class="hsp" src="'+d[0]+'">':'')+'<img class="hs-fr" src="hf/hd_frame'+g.s+'.webp" alt=""><i class="grb g'+g.s+'">'+R.n+'</i><span class="hs-sr">'+stRow(g.st||starOf(id),10)+'</span></div>'; }
   function story(id){ const b=(typeof HBIO!=='undefined')&&HBIO[id]; if(!b) return '';
     const row=(l,t)=>t&&t!=='—'?'<div class="srsr"><b>'+l+'</b><span>'+t+'</span></div>':'';
     return ((typeof HEPI!=='undefined'&&HEPI[id])?'<div class="srep">'+HEPI[id]+'</div>':'')+row('📍 Гарал',b.b)+row('⚔ Үйлс',b.d); }
@@ -25462,7 +25462,11 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     '#sumimg .hs:active{background:rgba(255,220,120,.18)}#sumimg .hs.off{background:rgba(0,0,0,.45);cursor:default}'+
     '#sumimg .pty{position:absolute;display:flex;align-items:center;justify-content:center;background:#24160c;color:#ffd84a;font:800 clamp(13px,4.2vw,19px)/1 sans-serif;border-radius:4px}'+
     '#sumimg .sinfo{position:absolute;left:8%;right:8%;top:40%;background:rgba(20,12,6,.96);border:2px solid #c9972b;border-radius:10px;padding:12px;color:#ffe9b0;font:13px/1.45 sans-serif;z-index:3;display:none}'+
-    '#sumimg .sinfo.on{display:block}';
+    '#sumimg .sinfo.on{display:block}'+
+    '#sumimg{container-type:inline-size}#sumimg .gro{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none;border-radius:1.5cqw;white-space:nowrap;line-height:1}'+
+    '#sumimg .gro.gl{font:900 4.6cqw/1 Georgia,serif;letter-spacing:.2cqw;-webkit-text-stroke:.15cqw #2a1203;text-shadow:0 .3cqw .5cqw #000,0 0 1.2cqw currentColor}'+
+    '#sumimg .gro.gd{flex-direction:column;color:#f3e6cf;font:500 3.25cqw/1.35 sans-serif;text-shadow:0 .2cqw .3cqw #000}'+
+    '#sumimg .gro.gp{justify-content:flex-end;color:#f0e2c8;font:500 3.05cqw/1 sans-serif;padding-right:.6cqw;box-sizing:border-box}';
   document.head.appendChild(st);
   window.sumInfo=function(on){ var e=document.querySelector('#sumimg .sinfo'); if(e) e.classList.toggle('on',on!==undefined?!!on:!e.classList.contains('on')); };
   var _s=summonHTML;
@@ -25474,10 +25478,17 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
       '<button class="hs" style="'+P(30,520,225,85)+'" onclick="openM(\'baatar\')" aria-label="Авсан баатрууд"></button>'+
       '<button class="hs" style="'+P(30,620,225,80)+'" onclick="sumInfo()" aria-label="Магадлал"></button>'+
       '<button class="hs" style="'+P(770,1245,65,65)+'" onclick="sumInfo()" aria-label="Мэдээлэл"></button>'+
+      '<div class="gro gl" style="'+P(93,1127,124,40)+';background:#291103;box-shadow:0 0 1cqw .6cqw #291103;color:#ffcf4a">S+</div>'+
+      '<div class="gro gl" style="'+P(258,1127,124,40)+';background:#270f03;box-shadow:0 0 1cqw .6cqw #270f03;color:#ff6a52">S</div>'+
+      '<div class="gro gl" style="'+P(408,1127,124,40)+';background:#250e07;box-shadow:0 0 1cqw .6cqw #250e07;color:#d58aff">A</div>'+
+      '<div class="gro gl" style="'+P(571,1127,124,40)+';background:#1d0f07;box-shadow:0 0 1cqw .6cqw #1d0f07;color:#62b4ff">B</div>'+
+      '<div class="gro gl" style="'+P(738,1127,124,40)+';background:#1e0e05;box-shadow:0 0 1cqw .6cqw #1e0e05;color:#dfe3e8">C</div>'+
+      '<div class="gro gd" style="'+P(150,889,670,86)+';background:#220f05;box-shadow:0 0 1.2cqw .8cqw #220f05"><span>S+, S, A, B, C зэрэглэлийн санамсаргүй</span><span>1 баатар авах боломжтой.</span></div>'+
+      '<div class="gro gp" style="'+P(222,1262,242,36)+';background:#240e03;box-shadow:0 0 .8cqw .5cqw #240e03">Баталгаат S+:</div>'+
       '<div class="pty" style="'+P(466,1255,58,48)+'">'+sumPity()+'</div>'+
       '<button class="hs'+(a1?'':' off')+'" style="'+P(78,1365,385,140)+'" '+(a1?'onclick="summon(1)"':'')+' aria-label="1 удаа авах"></button>'+
       '<button class="hs'+(a5?'':' off')+'" style="'+P(478,1365,385,140)+'" '+(a5?'onclick="summon(5)"':'')+' aria-label="5 удаа авах"></button>'+
-      '<div class="sinfo" onclick="sumInfo(0)"><b>Гарах магадлал</b><br>Домогт 2% · Эрхэм 6% · Ховор 14% · Сайн 28% · Энгийн 50%.<br>Давхцсан баатар од нэмнэ (хэлтэрхий хүрмэгц автоматаар).<br><span style="color:#ffd35a">Баталгаат Домогт: '+sumPity()+' дуудлагад</span><br><span style="opacity:.7;font-size:11px">Дарж хаана</span></div>'+
+      '<div class="sinfo" onclick="sumInfo(0)"><b>Гарах магадлал</b><br>S+ 2% · S 6% · A 14% · B 28% · C 50%.<br>Давхцсан баатар од нэмнэ (хэлтэрхий хүрмэгц автоматаар).<br><span style="color:#ffd35a">Баталгаат S+: '+sumPity()+' дуудлагад</span><br><span style="opacity:.7;font-size:11px">Дарж хаана</span></div>'+
     '</div>';
   };
 })();
@@ -26656,7 +26667,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   async function load(){ try{ if(typeof FBM==='undefined'||!FBM||!FBM.db) return; const {F,db}=FBM; const q=await F.getDocs(F.query(F.collection(db,'feed'),F.orderBy('t','desc'),F.limit(20)));
       LIST=q.docs.map(d=>d.data()).filter(x=>x&&x.n&&x.e).map(x=>{ const m=/^(.*)~((?:npc\d+|hp_[A-Za-z0-9_]+))(?:~(\d+))?$/.exec(String(x.x||'')); if(m){ x.x=m[1]; x.sp=m[2]; if(m[3]) x.lv=+m[3]; } return x; }); build(); }catch(e){} }
   function items(){ const a=[];
-    LIST.forEach(x=>{ const n='<b>'+esc(x.n)+'</b>'; if(x.e==='skin'){ const m=/^H([45]):(.+)$/.exec(String(x.x||'')); if(m) a.push((m[1]==='5'?'🌟 ':'💜 ')+n+' Баатрын хайрцгаас <b style="color:'+(m[1]==='5'?'#ffc94a':'#c79bff')+'">'+(m[1]==='5'?'Домогт':'Эрхэм')+' баатар</b> '+esc(m[2])+' унагаалаа'); else if(x.x==='Шиги Хутуг') a.push('📘 '+n+' Шиги Хутугийг авлаа'); else a.push('🌟 '+n+' Жамухыг авлаа'); } else if(x.e==='pass') a.push('🎫 '+n+' Хааны пасс авлаа'); else if(x.e==='conq') a.push('⚔ '+n+' '+esc(x.x)+' улсыг эзэллээ'); else if(x.e==='join') a.push('👥 '+n+' '+esc(x.x)+' аймагт нэгдлээ! Тавтай морил!'); });
+    LIST.forEach(x=>{ const n='<b>'+esc(x.n)+'</b>'; if(x.e==='skin'){ const m=/^H([45]):(.+)$/.exec(String(x.x||'')); if(m) a.push((m[1]==='5'?'🌟 ':'💜 ')+n+' Баатрын хайрцгаас <b style="color:'+(m[1]==='5'?'#ffc94a':'#c79bff')+'">'+(m[1]==='5'?'S+':'S')+' баатар</b> '+esc(m[2])+' унагаалаа'); else if(x.x==='Шиги Хутуг') a.push('📘 '+n+' Шиги Хутугийг авлаа'); else a.push('🌟 '+n+' Жамухыг авлаа'); } else if(x.e==='pass') a.push('🎫 '+n+' Хааны пасс авлаа'); else if(x.e==='conq') a.push('⚔ '+n+' '+esc(x.x)+' улсыг эзэллээ'); else if(x.e==='join') a.push('👥 '+n+' '+esc(x.x)+' аймагт нэгдлээ! Тавтай морил!'); });
     try{ if(typeof jamOn==='function'&&jamOn()) a.unshift('⏳ '+(JAM.id==='shigi'?'Шиги Хутугийн':'Жамухын')+' эвент дуусахад <b>'+jamLeftTxt()+'</b>'); }catch(e){}
     try{ if(window.RK) a.push('🏆 '+RK.season()+'-р улирал дуусахад <b>'+RK.left()+'</b> · ⚔ 3 vs 3 Багийн арена'); }catch(e){}
     return a; }
@@ -26752,7 +26763,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     if(x.e==='chap') return {t:'⚔ '+n+' Түүхэн аяны '+esc(x.x)+'-р бүлгийг давлаа',c:'sys'};
     if(x.e==='pass') return {t:n+' Хааны пасс авлаа',c:'sys'};
     if(x.e==='conq') return {t:'🏰 '+n+' '+esc(x.x)+' нутгийг эзэллээ',c:'sys'};
-    if(x.e==='skin'){ const m=/^H([45]):(.+)$/.exec(String(x.x||'')); if(m) return {t:'🦸 '+n+' ★'+m[1]+' '+esc(m[2])+' баатрыг гаргалаа!',c:'sys'}; return {t:n+' '+esc(x.x)+'-г авлаа',c:'sys'}; }
+    if(x.e==='skin'){ const m=/^H([45]):(.+)$/.exec(String(x.x||'')); if(m) return {t:'🦸 '+n+' '+(m[1]==='5'?'S+':'S')+' '+esc(m[2])+' баатрыг гаргалаа!',c:'sys'}; return {t:n+' '+esc(x.x)+'-г авлаа',c:'sys'}; }
     return null; }
   function avL(sp,lv){ let src=''; try{ src=chAv({sp:sp||'npc1'}); }catch(e){}
     try{ if(!lv||typeof PFH==='undefined'||typeof PFR==='undefined') throw 0; const ft=lv<5?0:lv<10?1:lv<20?2:lv<30?3:4, fh=PFH[ft], fs=PFR[ft], A=28, W=A/(2*fh[2])*1.04, x=fh[0]*W, y=fh[1]*W, H=W*(fh[3]||1), bw=Math.max(A,W), bh=Math.max(A,H);
@@ -27318,7 +27329,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   function card(){ const n=(S.ta&&S.ta.en)||0, e=(window.RK?RK.my():1000), pk=Math.max((S.ta&&S.ta.pk)||e,e), ri=RK.of(pk).i, got=!!(S.heroes&&S.heroes.sorkhan);
     const row=(img,nm,how,ok,prog)=>'<div class="s1r"><div class="im">'+img+'</div><div style="flex:1;min-width:0"><b>'+nm+'</b><div class="sm">'+how+'</div><div class="sm '+(ok?'ok':'no')+'">'+prog+'</div></div></div>';
     let h='<div class="card sea"><b>🎁 1-р улирлын онцгой шагнал</b><div class="sm" style="margin-bottom:4px">Зөвхөн энэ улиралд авна. Дараагийн улиралд өөр шагнал гарна.</div>';
-    h+=row('<img src="'+P+'hp.webp'+V+'" style="border:2px solid #4aa8ff">','🛡 Сорхон шар (Ховор баатар)','Улирлын аялалд 20 тулаан тоглоод «20» хайрцгийг нээ.',got,got?'✓ Авсан':'Явц: '+Math.min(n,20)+'/20 тулаан');
+    h+=row('<img src="'+P+'hp.webp'+V+'" style="border:2px solid #4aa8ff">','🛡 Сорхон шар (A баатар)','Улирлын аялалд 20 тулаан тоглоод «20» хайрцгийг нээ.',got,got?'✓ Авсан':'Явц: '+Math.min(n,20)+'/20 тулаан');
     const fr=(id,nm,how,need)=>row('<img src="hf/pfc_'+id+'.webp?v=3">',nm,how,ri>=need,ri>=need?'✓ Цол хүрсэн · улирал дуусахад олгогдоно':'Одоо: '+RK.of(pk).lab);
     h+=fr('s1','🔘 «Тэмүжиний мандал» хүрээ (S1)','Улирлыг <b style="color:#ffd24a">Мянгатын дарга</b>+ цолтой дуусга. Үүрд.',3);
     h+=row('<img src="'+P+'bn_s1.webp'+V+'" style="width:58px;height:40px;object-fit:cover">','🖼 Сорхон шарын баннер','Улирлыг <b style="color:#7fe3d4">Түмэнтийн ноён</b>+ цолтой дуусга. Профайлын дээд хэсэгт.',ri>=4,ri>=4?'✓ Цол хүрсэн · улирал дуусахад олгогдоно':'Одоо: '+RK.of(pk).lab);
@@ -27499,7 +27510,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     return '🎁'; }
   function lbl(x){ const t=x[0];
     if(t==='g') return 'Зоос'; if(t==='a') return 'Алт'; if(t==='w') return 'Мод'; if(t==='m') return 'Мах';
-    if(t==='it') return ITN[x[2]]||'Хурдасгагч'; if(t==='r') return x[2]+'★ сахиус'; if(t==='h') return '3★ баатар'; return ''; }
+    if(t==='it') return ITN[x[2]]||'Хурдасгагч'; if(t==='r') return x[2]+'★ сахиус'; if(t==='h') return 'A баатар'; return ''; }
   function cellH(x){ return '<div class="gh-c" title="'+lbl(x)+'"><div class="gh-i">'+icoOf(x,34)+'</div><b>'+(x[0]==='h'?'Сонгох':fmt(x[1]))+'</b><small>'+lbl(x)+'</small></div>'; }
   const RES={g:'gold',a:'alt',w:'wood',m:'meat'};
   function grant(list,title,sub){
@@ -27517,7 +27528,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   function pickHero(after){
     const all=HEROES.filter(h=>h.s===3&&!h.lim); let c=all.filter(h=>!S.heroes[h.id]); if(c.length<3) c=c.concat(all.filter(h=>S.heroes[h.id])); c=c.slice(0,3);
     const o=document.createElement('div'); o.id='ghpick';
-    o.innerHTML='<div class="gh-pb"><div class="gh-pt">🦸 3★ баатраа сонго</div><div class="gh-ps">Нэгийг нь сонгоно. Байгаа баатар бол хэлтэрхий болно.</div><div class="gh-pl">'+
+    o.innerHTML='<div class="gh-pb"><div class="gh-pt">🦸 A баатраа сонго</div><div class="gh-ps">Нэгийг нь сонгоно. Байгаа баатар бол хэлтэрхий болно.</div><div class="gh-pl">'+
       c.map(h=>'<div class="gh-ph" data-id="'+h.id+'"><div class="gh-pp">'+(typeof hdImg==='function'?hdImg(h.id,0,'',86):'')+'</div><b>'+h.n+'</b><small>'+(S.heroes[h.id]?'Байгаа · хэлтэрхий':'Шинэ')+'</small></div>').join('')+'</div></div>';
     document.body.appendChild(o);
     o.querySelectorAll('.gh-ph').forEach(e=>e.addEventListener('click',()=>{ const id=e.getAttribute('data-id'); try{ giveHero(id); }catch(x){} try{ save(); }catch(x){} o.remove(); say('🦸 '+(HEROES.find(h=>h.id===id)||{}).n+' баатар авлаа!'); after(); render(); }));
@@ -27583,7 +27594,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     T.push(['cal','Өдөр бүр<br>нэвтрэх',calCan()?1:0],['lv','Түвшний<br>шагнал',lvCan()],['dq','Өдрийн<br>даалгавар',0],['wh','Өдрийн<br>хүрд',0],['fr','Найз ба<br>бүртгэл',0],['vip','VIP',0]);
     if(!T.find(t=>t[0]===tab)) tab=T[0][0]; return T; }
   function body(){ const g=G();
-    if(tab==='d7'){ let h='<div class="gh-nt">Өдөр бүр нэвтэрч бэлгээ ав. 7 дахь өдөр <b style="color:#ffd770">3★ баатар</b> сонгож авна!</div>';
+    if(tab==='d7'){ let h='<div class="gh-nt">Өдөр бүр нэвтэрч бэлгээ ав. 7 дахь өдөр <b style="color:#ffd770">A баатар</b> сонгож авна!</div>';
       D7.forEach((r,i)=>{ const done=i<g.d7.n, now=i===g.d7.n&&d7Can();
         h+='<div class="gh-r'+(done?' done':'')+(now?' now':'')+'"><div class="gh-rh">— '+(i+1)+'-р өдөр —</div><div class="gh-rr"><div class="gh-cs">'+r.map(cellH).join('')+'</div>'+
           (done?'<button class="gh-btn ok">✓</button>':now?'<button class="gh-btn" onclick="ghClaim(\'d7\','+i+')">Авах</button>':'<button class="gh-btn off">'+(i===g.d7.n?'Маргааш':'Түгжээтэй')+'</button>')+'</div></div>'; });
@@ -29499,6 +29510,19 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   function all(){ document.querySelectorAll('button').forEach(one); }
   setInterval(all,700); window.addEventListener('resize',()=>setTimeout(all,50));
 })();
+</script>
+<script id="grades">
+/* Баатрын зэрэглэл: C B A S S+ үсгэн тэмдэг */
+(function(){ var st=document.createElement('style'); st.textContent=
+'.grb{position:absolute;z-index:3;font-style:normal;display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:5px;font:900 11px/1 Georgia,serif;color:#fff;letter-spacing:.3px;text-shadow:0 1px 1px #000,0 0 3px #000;border:1.5px solid #ffe3a0;box-shadow:0 1px 3px #000c,inset 0 1px 0 #fff6;pointer-events:none}'+
+'.grb.g5{background:linear-gradient(#ffe27a,#e09a1c 55%,#9a5a08);color:#fff8de;border-color:#fff1b8;box-shadow:0 0 6px #ffcf4aaa,0 1px 3px #000c,inset 0 1px 0 #fff8}'+
+'.grb.g4{background:linear-gradient(#d9a6ff,#8b4fd6 55%,#4f2390)}'+
+'.grb.g3{background:linear-gradient(#9fd2ff,#3f8be0 55%,#1d4f9a)}'+
+'.grb.g2{background:linear-gradient(#a6eba9,#3fa64c 55%,#21652c)}'+
+'.grb.g1{background:linear-gradient(#e6eaee,#9aa2ab 55%,#5c636c);border-color:#f1f1f1}'+
+'.hs-c .grb{left:9%;bottom:27%}.hc .grb{left:8%;top:8%}.srcd .grb{left:9%;bottom:27%}'+
+'.hd-rr,.hs-rr,.srrar{font-family:Georgia,serif!important;font-weight:900!important;letter-spacing:.5px;min-width:1.6em;text-align:center}';
+document.head.appendChild(st); })();
 </script>
 </body>
 </html>
