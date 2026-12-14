@@ -12,7 +12,9 @@
 
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;color:#eee;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none}
-#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;filter:grayscale(1) contrast(1.18) brightness(.78)}
+#game:after{content:'CAM 03  •  REC ●';position:fixed;z-index:3;top:74px;right:14px;color:#e7e7e7a8;font:700 10px monospace;letter-spacing:.12em;pointer-events:none;text-shadow:0 1px 3px #000}
+#vignette{background:repeating-linear-gradient(0deg,#0000 0px,#0000 3px,#0002 4px),radial-gradient(ellipse at center,transparent 35%,#000d 100%)}
 #vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,#000b 100%);z-index:2}
 #top{position:fixed;z-index:4;top:env(safe-area-inset-top,8px);left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 .brand,.objective{background:#08090bd9;border:1px solid #826e50;border-radius:9px;padding:8px 10px;box-shadow:0 4px 20px #0009}
@@ -55,7 +57,7 @@ const assetBase='https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-libra
 const gltfLoader=new GLTFLoader();
 const mixers=[];
 function loadFreeModel(path, parent, targetHeight, position, rotationY=0){
-  gltfLoader.load(assetBase+path, gltf=>{
+  gltfLoader.load(path.startsWith('http')?path:assetBase+path, gltf=>{
     const model=gltf.scene;
     const bounds=new THREE.Box3().setFromObject(model);
     const size=bounds.getSize(new THREE.Vector3());
@@ -111,11 +113,13 @@ pickup(-1.75,.12,-10.2,'Батын камерын SD карт');
 pickup(1.65,.12,-15.2,'Хуучин оршин суугчийн карт');
 pickup(-1.65,.12,-18.2,'Шатсан бичлэгийн карт');
 const ghost=new THREE.Group();scene.add(ghost);ghost.visible=false;
-loadFreeModel('buildings/k-graveyard-character-ghost.glb',ghost,1.95,[0,0,0]);
+loadFreeModel('https://cdn.mint.gg/owned-artifacts/579daeb2df5aa43252f2c1a036979005b138fd7cc246f63bba8dcf4c0efbbd61',ghost,1.9,[0,0,0]);
+const hauntedRoom=new THREE.Group();scene.add(hauntedRoom);
+loadFreeModel('https://cdn.mint.gg/owned-artifacts/c446ef88c7c2b161aaffa5b427f889057c8f04ff2814ff44d23725b698c47e42',hauntedRoom,3.25,[0,0,-18.7]);
 // Үнэгүй CC0 тавилга, хуучин байрны эд зүйлс
 loadFreeModel('props/k-furniture-chair.glb',scene,.85,[-1.35,0,-5.2],.4);
 loadFreeModel('props/k-furniture-table.glb',scene,.78,[1.25,0,-8.1],-.25);
-loadFreeModel('props/k-furniture-bedsingle.glb',scene,.75,[1.25,0,-13.2],Math.PI/2);
+// Орны хуучин тавилга нь Abandoned Room Interior CC0 загварт багтсан.
 loadFreeModel('props/k-furniture-lampsquarefloor.glb',scene,1.45,[-1.45,0,-16.8],0);
 // Байшингийн сүнсний дүр.
 
@@ -144,7 +148,7 @@ renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookPoin
 renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerId===lookPointer)lookPointer=null});
 function collides(pos){const p=new THREE.Vector3(pos.x,pos.y-.8,pos.z);const b=new THREE.Box3(p.clone().add(new THREE.Vector3(-.23,0,-.23)),p.clone().add(new THREE.Vector3(.23,1.65,.23)));return solids.some(s=>s.intersectsBox(b))}
 function movePlayer(dt){const speed=(running?3.6:1.85)*(crouched?.55:1);const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const v=forward.multiplyScalar(-move.y).add(right.multiplyScalar(move.x));if(v.lengthSq()>1)v.normalize();const next=camera.position.clone().addScaledVector(v,speed*dt);if(!collides(new THREE.Vector3(next.x,camera.position.y,next.z)))camera.position.x=next.x;if(!collides(new THREE.Vector3(camera.position.x,camera.position.y,next.z)))camera.position.z=next.z;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-1.75,1.75);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-23,3.1)}
-function animate(t){requestAnimationFrame(animate);const dt=Math.min(.04,(t-(animate.last||t))/1000);animate.last=t;mixers.forEach(m=>m.update(dt));if(started&&!ended){movePlayer(dt);if(t-gameStartTime>16000&&!ghostActive){ghostActive=true;ghost.visible=true;ghost.position.set(0,0,-18);notify('Хонгилын үзүүрт сүнс үзэгдлээ...')}if(ghostActive){ghostTime+=dt;const target=new THREE.Vector3(camera.position.x,0,camera.position.z);ghost.lookAt(target.x,0,target.z);if(ghostTime>5){const dir=target.clone().sub(ghost.position);dir.y=0;if(dir.length()>.7)ghost.position.addScaledVector(dir.normalize(),dt*(running?1.1:.55));if(ghost.position.distanceTo(target)<1.2){document.querySelector('#blackout').style.opacity='1';setTimeout(()=>endGame('СҮНС ЧАМАЙГ ОЛЛОО','Байшингийн сүнс чамайг оллоо. Дахин эхлээд болгоомжтой яв.'),450)}}}if(t-lastToast>2600)toast.style.opacity='0';}
+function animate(t){requestAnimationFrame(animate);const dt=Math.min(.04,(t-(animate.last||t))/1000);animate.last=t;mixers.forEach(m=>m.update(dt));if(started&&!ended){movePlayer(dt);if(t-gameStartTime>16000&&!ghostActive){ghostActive=true;ghost.visible=true;ghost.position.set(0,0,-18);notify('Хонгилын үзүүрт сүнс үзэгдлээ...')}if(ghostActive){ghostTime+=dt;const target=new THREE.Vector3(camera.position.x,0,camera.position.z);ghost.lookAt(target.x,0,target.z);ghost.position.y=.07+Math.sin(t*.0017)*.09;ghost.rotation.z=Math.sin(t*.0011)*.035;if(ghostTime>5){const dir=target.clone().sub(ghost.position);dir.y=0;if(dir.length()>.7)ghost.position.addScaledVector(dir.normalize(),dt*(running?1.1:.55));if(ghost.position.distanceTo(target)<1.2){document.querySelector('#blackout').style.opacity='1';setTimeout(()=>endGame('СҮНС ЧАМАЙГ ОЛЛОО','Байшингийн сүнс чамайг оллоо. Дахин эхлээд болгоомжтой яв.'),450)}}}if(t-lastToast>2600)toast.style.opacity='0';}
 renderer.render(scene,camera)}
 animate(0);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35))});
