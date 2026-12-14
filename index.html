@@ -2510,7 +2510,7 @@ function evoShow(tab){ let o=document.getElementById('hbio'); if(o) o.remove(); 
   o.innerHTML='<div class="hbc hbf">'+tabs+body+'<button class="btn" style="margin-top:8px;width:100%" onclick="document.getElementById(\'hbio\').remove()">Хаах</button></div>'; document.body.appendChild(o); }
 (function(){ const st=document.createElement('style'); st.textContent='.evg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.evd{position:relative;background:#2b1d12;border:2px solid #6b4a24;border-radius:8px;padding:6px 3px;text-align:center;font-size:11px;display:flex;flex-direction:column;gap:3px;min-height:58px;justify-content:center}.evd b{color:#ffd770;font-size:10px}.evd.cu{border-color:#ffd24a;box-shadow:0 0 10px #ffd24a;background:#4a3414}.evd.dn{opacity:.55}.evd i,.pssi i{position:absolute;top:1px;right:4px;color:#9fe08a;font-style:normal;font-size:14px}.evd:nth-child(7){grid-column:span 2}.pssh,.pssi{display:grid;grid-template-columns:34px 1fr 1fr;gap:6px;align-items:stretch}.pssh{margin-top:10px;font-size:11px;color:#c9b58a;text-align:center}.pssl{display:flex;flex-direction:column;gap:5px;margin-top:4px;max-height:42vh;overflow:auto}.pssi{padding:0;background:none;border:0}.pssn{display:flex;align-items:center;justify-content:center;background:#2b1d12;border:2px solid #6b4a24;border-radius:8px;color:#ffd770;font-size:13px}.pssi.rd .pssn{border-color:#ffd24a;box-shadow:0 0 8px #ffd24a}.pssc{position:relative;background:#2b1d12;border:2px solid #6b4a24;border-radius:8px;padding:4px 6px;text-align:center;font-size:13px;min-height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center}.pssc img{vertical-align:middle}.pssc small{font-size:10px;color:#e8c36a}.pssc.pssp{border-color:#a8841f;background:#3a2a10}.pssc.pssk{opacity:.7}.pssc.dn{opacity:.45}.pssc i{position:absolute;top:1px;right:4px;color:#9fe08a;font-style:normal;font-size:13px}.pssc i.lkk{color:#fff;font-size:12px}'; document.head.appendChild(st); })();
 
-const UPQ=()=>1+(S.bld.ger>=3?1:0)+(S.bld.ger>=5?1:0)+(rkLv()>=5?1:0)+(S.qx?1:0);
+const UPQ=()=>1+(S.bld.ger>=3?1:0)+(S.bld.ger>=5?1:0)+(rkLv()>=5?1:0)+((S.qx||(S.qxt&&S.qxt>Date.now()))?1:0);
 const upNeed=k=>Math.round(30*lvK(S.bld[k]));
 const rushC=u=>{ const r=u.need-u.p; return r<=180?0:Math.ceil(r/60)*10; };
 function ecoMig(){ try{ for(const k in S.bld){ if(typeof S.bld[k]==='number'&&S.bld[k]>MAXB) S.bld[k]=MAXB; } if(S.upg) for(const k in S.upg){ const u=S.upg[k]; if(!u) continue; if((S.bld[k]||0)>=MAXB){ delete S.upg[k]; continue; } const n=upNeed(k); if(u.need>n) u.need=n; if(u.p>u.need) u.p=u.need; } }catch(e){} }
@@ -11218,7 +11218,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='1837748a09';
+var UPDB='500fcd56be';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -29523,6 +29523,108 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
 '.hs-c .grb{left:9%;bottom:27%}.hc .grb{left:8%;top:8%}.srcd .grb{left:9%;bottom:27%}'+
 '.hd-rr,.hs-rr,.srrar{font-family:Georgia,serif!important;font-weight:900!important;letter-spacing:.5px;min-width:1.6em;text-align:center}';
 document.head.appendChild(st); })();
+</script>
+<script id="ogdoffer">
+/* «Анхны бэлэг» санал: Өгөдэй (B) + авдар, $0.99, нэг удаа, 3 хоногийн хугацаатай. Төлбөр бусад саналтай адил buyReal-аар. */
+(function(){
+  var ID='ogd1', DUR=3*864e5;
+  var im=function(k,px){ try{ return ico(k,px)||''; }catch(e){ return ''; } };
+  var fmt=function(n){ return Math.round(n).toLocaleString('en-US'); };
+  var BOX=[
+    {i:function(){ return im('nd_alt',54)||'💎'; },n:1000,l:'Алт',c:'gd'},
+    {i:function(){ return '<img src="hf/herobox.webp?v=4" alt="">'; },n:8,l:'Үнэгүй дуудлага',c:'pu'},
+    {i:function(){ return '<img src="hf/herobox.webp?v=4" alt="" style="filter:hue-rotate(-25deg) saturate(1.6) brightness(1.15)">'; },n:3,l:'Хааны дуудлага (A+)',c:'gd'},
+    {i:function(){ return im('m_barilga',50)||'⏩'; },n:20,l:'Хурдасгагч 1ц',c:'bl',t:'1ц'},
+    {i:function(){ return im('m_barilga',50)||'🏗'; },n:'7 хоног',l:'Барилгачин',c:'gr',t:'+1'},
+    {i:function(){ return im('rs_meat',50)||'🍖'; },n:10,l:'Хүнсний авдар 10K',c:'bl',t:'10K'},
+    {i:function(){ return im('rs_wood',50)||'🪵'; },n:10,l:'Модны авдар 10K',c:'bl',t:'10K'},
+    {i:function(){ return im('shop_crown',50)||'👑'; },n:1,l:'7 хоногийн Хааны тэтгэмж',c:'gd'}
+  ];
+  function O(){ S.ofr=S.ofr||{}; var o=S.ofr[ID]||(S.ofr[ID]={t0:0,b:0}); if(!o.t0){ o.t0=Date.now(); try{ save(); }catch(e){} } return o; }
+  function left(){ return O().t0+DUR-Date.now(); }
+  function live(){ try{ if(typeof S==='undefined'||!S||!S.bld) return false; var o=(S.ofr&&S.ofr[ID]); if(o&&o.b) return false; if(o&&o.t0&&o.t0+DUR<=Date.now()) return false; return true; }catch(e){ return false; } }
+  function tstr(ms){ ms=Math.max(0,ms); var d=Math.floor(ms/864e5), h=Math.floor(ms%864e5/36e5), m=Math.floor(ms%36e5/6e4), x=Math.floor(ms%6e4/1e3), z=function(v){ return (v<10?'0':'')+v; };
+    return (d?d+'ө ':'')+z(h)+':'+z(m)+':'+z(x); }
+  /* Хааны дуудлага: A, S, S+ баатраас (14:6:2 жингээр) */
+  function royal(){ var w={3:14,4:6,5:2}, P=HEROES.filter(function(h){ return h.s>=3&&!h.lim; }), tot=0;
+    P.forEach(function(h){ tot+=w[h.s]/P.filter(function(q){ return q.s===h.s; }).length; });
+    var r=Math.random()*tot; for(var i=0;i<P.length;i++){ r-=w[P[i].s]/P.filter(function(q){ return q.s===P[i].s; }).length; if(r<=0) return P[i]; } return P[0]; }
+  function give(){ var it=[], RN={5:'S+',4:'S',3:'A',2:'B',1:'C'};
+    try{ giveHero('ogodei'); }catch(e){} it.push({k:'hero',n:1,l:'Өгөдэй (B баатар)',img:'hf/ogodei.webp'});
+    S.res.alt=(S.res.alt||0)+1000; it.push({k:'alt',n:1000,l:'Алт'});
+    S.fsum=(S.fsum||0)+8; it.push({k:'item',n:8,l:'Үнэгүй дуудлага'});
+    for(var i=0;i<3;i++){ var h=royal(); try{ giveHero(h.id); }catch(e){} it.push({k:'hero',n:1,l:h.n+' ('+RN[h.s]+')'}); }
+    try{ if(typeof itAdd==='function') itAdd('b1',20); else { S.it=S.it||{}; S.it.b1=(S.it.b1||0)+20; } }catch(e){ S.it=S.it||{}; S.it.b1=(S.it.b1||0)+20; } it.push({k:'item',n:20,l:'Барилга 1ц хурдасгагч'});
+    S.qxt=Math.max(Date.now(),S.qxt||0)+7*864e5; it.push({k:'item',n:1,l:'Нэмэлт барилгачин 7 хоног'});
+    S.res.meat=(S.res.meat||0)+100000; it.push({k:'meat',n:100000,l:'Мах'});
+    S.res.wood=(S.res.wood||0)+100000; it.push({k:'wood',n:100000,l:'Мод'});
+    S.vip={end:Math.max(Date.now(),(S.vip&&S.vip.end)||0)+7*864e5,last:(S.vip&&S.vip.last)||''}; it.push({k:'item',n:7,l:'Хааны тэтгэмж (хоног)'});
+    O().b=1; try{ rkAdd(35,'Худалдан авалт'); }catch(e){}
+    try{ save(); }catch(e){} try{ refresh(); }catch(e){}
+    close(); try{ rwShow({t:'🎁 Анхны бэлэг',s:'Өгөдэй баатар болон авдрын бүх зүйл',it:it}); }catch(e){ say('🎁 Анхны бэлэг авлаа!'); } }
+  var _gp=grantPack;
+  grantPack=function(id){ if(id===ID){ payInit(); if(O().b) return; S.paid[ID]=1; give(); return; } return _gp.apply(this,arguments); };
+  function close(){ var e=document.getElementById('ofov'); if(e) e.remove(); }
+  window.ogdClose=close;
+  window.ogdBuy=function(){ if(!live()) { close(); return; } buyReal(ID); };
+  window.ogdOpen=function(){ if(!live()) return; O(); close();
+    var o=document.createElement('div'); o.id='ofov'; o.onclick=function(e){ if(e.target===o) close(); };
+    var cells=BOX.map(function(b){ return '<div class="of-c"><div class="of-i '+b.c+'">'+(b.t?'<em>'+b.t+'</em>':'')+'<span>'+b.i()+'</span><b>'+(typeof b.n==='number'?fmt(b.n):b.n)+'</b></div><small>'+b.l+'</small></div>'; }).join('');
+    o.innerHTML='<div class="of-b">'+
+      '<div class="of-st"><div class="of-ring"></div><img class="of-h" src="hf/ogodei.webp" alt="Өгөдэй">'+
+        '<div class="of-tm">⏱ <span id="oftm">'+tstr(left())+'</span></div>'+
+        '<div class="of-val">×100<br><small>үнэ цэнэ</small></div>'+
+        '<button class="of-x" onclick="ogdClose()" aria-label="Хаах">✕</button>'+
+        '<div class="of-gr"><i class="of-g">B</i><div class="of-nm"><b>Өгөдэй</b><small>+ БЭЛЭГ: B баатар</small></div></div>'+
+      '</div>'+
+      '<div class="of-ti"><b>Анхны бэлэг</b><small>Чамд зориулсан санал: хугацаа дуусахаас өмнө ав!</small></div>'+
+      '<div class="of-bx"><div class="of-bh">Авдар дотор</div><div class="of-gd">'+cells+'</div></div>'+
+      '<div class="of-lf">Энэ саналд үлдсэн: 1</div>'+
+      '<button class="of-buy" onclick="ogdBuy()">$0.99<i>+35 VIP</i></button>'+
+    '</div>';
+    document.body.appendChild(o); };
+  setInterval(function(){ try{ var e=document.getElementById('oftm'); if(e){ if(!live()){ close(); return; } e.textContent=tstr(left()); } }catch(x){} },1000);
+  /* баруун баганын товч */
+  function btn(){ try{ var rc=document.getElementById('rcol'); if(!rc) return; var b=document.getElementById('ofbtn');
+      if(!live()){ if(b) b.remove(); return; }
+      if(!b){ b=document.createElement('button'); b.id='ofbtn'; b.setAttribute('onclick','ogdOpen()');
+        b.innerHTML='<span><img src="hf/ogodei.webp" alt=""></span>Анхны<br>бэлэг<i class="of-bt"></i>'; }
+      var hb=document.getElementById('hboxb'); if(hb&&hb.parentNode===rc){ if(b.nextSibling!==hb) rc.insertBefore(b,hb); } else if(b.parentNode!==rc) rc.appendChild(b);
+      var t=b.querySelector('.of-bt'); var o=S.ofr&&S.ofr[ID]; if(t) t.textContent=(o&&o.t0)?tstr(left()).replace(/:\d\d$/,''):'Шинэ'; }catch(e){} }
+  btn(); setInterval(btn,1000);
+  var st=document.createElement('style'); st.textContent=
+   '#ofbtn{line-height:1.05}#ofbtn span img{height:42px!important;width:auto!important;display:block;margin:0 auto}'+
+   '#ofbtn .of-bt{display:block;font-style:normal;font:700 8px/1 sans-serif;color:#ffe27a;margin-top:2px}'+
+   '#ofov{position:fixed;inset:0;z-index:9100;background:rgba(0,0,0,.7);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:6px 0 14px;-webkit-overflow-scrolling:touch}'+
+   '#ofov .of-b{position:relative;width:min(96vw,440px);margin:auto;container-type:inline-size;background:linear-gradient(#2a0f18,#1b0a10 60%,#120609);border-radius:14px;box-shadow:0 10px 40px #000;overflow:hidden;padding-bottom:3cqw}'+
+   '#ofov .of-st{position:relative;height:min(108cqw,52vh);background:url(hf/hd_bg.webp) 50% 0/cover;overflow:hidden}'+
+   '#ofov .of-st::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(120,60,170,.15),rgba(30,8,30,.7) 75%),linear-gradient(transparent 70%,#2a0f18)}'+
+   '#ofov .of-ring{position:absolute;left:50%;top:48%;width:64cqw;height:64cqw;transform:translate(-50%,-50%);border-radius:50%;border:.8cqw solid rgba(255,214,120,.55);box-shadow:0 0 5cqw rgba(255,200,90,.45),inset 0 0 5cqw rgba(255,200,90,.35)}'+
+   '#ofov .of-h{position:absolute;left:50%;bottom:0;height:96%;transform:translateX(-50%);filter:drop-shadow(0 0 2cqw rgba(0,0,0,.8))}'+
+   '#ofov .of-tm{position:absolute;left:3cqw;top:3cqw;background:#2a1a10e8;border:.4cqw solid #c9972b;color:#fff3d6;border-radius:5cqw;padding:1.2cqw 3cqw;font:800 3.6cqw/1 sans-serif}'+
+   '#ofov .of-val{position:absolute;left:4cqw;top:12cqw;width:19cqw;height:19cqw;border-radius:50%;background:radial-gradient(#c9483a,#7e1c16);border:.5cqw solid #e8a070;color:#fff;font:800 4.2cqw/1.05 sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg);box-shadow:0 1cqw 2cqw #000a}'+
+   '#ofov .of-val small{font:700 2.9cqw/1 sans-serif}'+
+   '#ofov .of-x{position:absolute;right:3cqw;top:3cqw;width:10cqw;height:10cqw;border-radius:50%;border:.5cqw solid #d9c08a;background:#5a4a3acc;color:#fff;font:800 5cqw/1 sans-serif;cursor:pointer}'+
+   '#ofov .of-gr{position:absolute;right:3cqw;top:17cqw;display:flex;flex-direction:column;align-items:flex-end;gap:2cqw}'+
+   '#ofov .of-g{font-style:normal;width:17cqw;height:17cqw;margin-right:6cqw;border-radius:3.5cqw;display:flex;align-items:center;justify-content:center;font:900 12cqw/1 Georgia,serif;color:#fff;text-shadow:0 .5cqw 0 #164a1e,0 0 2cqw #000;background:linear-gradient(#b6f2b0,#3fa64c 55%,#1d5c27);border:.8cqw solid #ffe3a0;box-shadow:0 0 4cqw rgba(120,230,120,.6),0 1cqw 2cqw #000c,inset 0 .6cqw 0 #fff7;transform:rotate(8deg)}'+
+   '#ofov .of-nm{background:linear-gradient(#7a1e1e,#4a0e0e);border:.4cqw solid #d9a35a;border-radius:2cqw;padding:1.6cqw 3cqw;text-align:center;color:#fff}'+
+   '#ofov .of-nm b{display:block;font:800 4.8cqw/1.1 sans-serif}#ofov .of-nm small{display:block;color:#ffd36a;font:700 3cqw/1.2 sans-serif;margin-top:.6cqw}'+
+   '#ofov .of-ti{margin:1cqw 2.5cqw 0;background:linear-gradient(#6a1620,#3a0a10);border:.4cqw solid #b0703a;border-radius:2cqw;text-align:center;padding:2.2cqw 2cqw;color:#fff}'+
+   '#ofov .of-ti b{display:block;font:800 6.4cqw/1.1 sans-serif}#ofov .of-ti small{display:block;color:#ffd36a;font:700 3.3cqw/1.2 sans-serif;margin-top:1.2cqw}'+
+   '#ofov .of-bx{margin:2cqw 2.5cqw 0;background:#f3e8d4;border-radius:1.6cqw;padding:0 1.5cqw 2cqw;border:.4cqw solid #d6c3a0}'+
+   '#ofov .of-bh{margin:0 -1.5cqw;background:linear-gradient(#7a6a58,#5a4a3a);color:#fff;text-align:center;font:700 4cqw/1 sans-serif;padding:1.8cqw 0;border-radius:1.2cqw 1.2cqw 0 0}'+
+   '#ofov .of-gd{display:grid;grid-template-columns:repeat(4,1fr);gap:2cqw 1.5cqw;margin-top:2cqw}'+
+   '#ofov .of-c{text-align:center;min-width:0}#ofov .of-c small{display:block;color:#3a2a1a;font:700 2.5cqw/1.15 sans-serif;margin-top:.8cqw;min-height:5.6cqw}'+
+   '#ofov .of-i{position:relative;aspect-ratio:1;border-radius:1.4cqw;border:.4cqw solid #6a5a40;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 0 2cqw #0004}'+
+   '#ofov .of-i.gd{background:linear-gradient(#e8c870,#b88a2a)}#ofov .of-i.pu{background:linear-gradient(#b08ae0,#6a3aa8)}#ofov .of-i.bl{background:linear-gradient(#7aa8e0,#2b5fa8)}#ofov .of-i.gr{background:linear-gradient(#b8bec6,#6b727c)}'+
+   '#ofov .of-i span{display:flex;align-items:center;justify-content:center;width:78%;height:78%}#ofov .of-i span img{max-width:100%;max-height:100%;width:auto!important;height:auto!important}'+
+   '#ofov .of-i b{position:absolute;right:.8cqw;bottom:.8cqw;background:#000a;color:#fff;font:800 3.6cqw/1 sans-serif;padding:.8cqw 1.4cqw;border-radius:1.2cqw;white-space:nowrap}'+
+   '#ofov .of-i em{position:absolute;left:.8cqw;top:.8cqw;font-style:normal;background:#000a;color:#fff;font:800 2.8cqw/1 sans-serif;padding:.6cqw 1cqw;border-radius:1cqw}'+
+   '#ofov .of-lf{width:max-content;margin:2.5cqw auto 0;background:#2a1a10;border:.4cqw solid #8a6a40;color:#fff3d6;border-radius:5cqw;padding:1.4cqw 4cqw;font:800 3.6cqw/1 sans-serif}'+
+   '#ofov .of-buy{position:relative;display:block;width:82%;margin:3.5cqw auto 0;padding:3.2cqw 0;border:0;border-radius:2cqw;background:linear-gradient(#ffd86a,#e6a92a);box-shadow:0 1.2cqw 0 #8a5a10,0 0 0 .5cqw #fff3;color:#4a2a08;font:900 7.5cqw/1 sans-serif;cursor:pointer}'+
+   '#ofov .of-buy i{position:absolute;right:-3cqw;top:-4cqw;font-style:normal;background:linear-gradient(#8a6ae0,#5a3ab0);color:#fff;font:800 3.4cqw/1 sans-serif;padding:1.4cqw 2.6cqw;border-radius:3cqw;border:.4cqw solid #c8b0ff;transform:rotate(-4deg)}';
+  document.head.appendChild(st);
+})();
 </script>
 </body>
 </html>
