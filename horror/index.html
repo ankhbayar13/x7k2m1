@@ -25,7 +25,7 @@
 #controls{position:fixed;z-index:6;inset:0;pointer-events:none}
 #stick{position:absolute;left:18px;bottom:calc(env(safe-area-inset-bottom,12px) + 24px);width:128px;height:128px;border:1px solid #d4c4a266;border-radius:50%;background:#15130f66;pointer-events:auto;touch-action:none}
 #nub{position:absolute;width:52px;height:52px;left:37px;top:37px;border-radius:50%;background:#b39a6b99;border:2px solid #ead7b5;box-shadow:0 2px 12px #0009}
-.actions{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,12px) + 20px);display:grid;grid-template-columns:repeat(2,68px);gap:9px;pointer-events:auto}
+.actions{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,12px) + 20px);display:grid;grid-template-columns:repeat(2,68px);gap:9px;pointer-events:auto}\n#contextAction{display:none;position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,12px) + 150px);width:145px;min-height:48px;font-size:12px;pointer-events:auto}
 button{font:700 11px system-ui;color:#f5e8ce;border:1px solid #b49661;border-radius:12px;background:linear-gradient(#51412d,#17130f);box-shadow:0 3px 12px #0009;padding:12px 6px;min-height:53px;touch-action:manipulation}
 button:active{transform:scale(.96);background:#765c38}
 #start,#ending{position:fixed;z-index:10;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(#050608eF,#050608eF),radial-gradient(ellipse at 50% 35%,#443326,#08090b 70%)}
@@ -80,8 +80,8 @@ const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-pow
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0x718092,0x1a120d,.23));
 const warm=new THREE.PointLight(0xffc47c,.85,8);warm.position.set(0,2.72,-5);scene.add(warm);
-const flashlight=new THREE.SpotLight(0xffe8c9,32,25,Math.PI/5,.48,1.0);camera.add(flashlight);flashlight.position.set(.12,-.08,-.1);flashlight.target.position.set(0,0,-10);camera.add(flashlight.target);scene.add(camera);
-const flashlightFill=new THREE.PointLight(0xffd9ad,1.8,4.5,1.7);camera.add(flashlightFill);flashlightFill.position.set(0,-.04,-.35);
+const flashlight=new THREE.SpotLight(0xfff3df,65,38,Math.PI/3.2,.32,.65);camera.add(flashlight);flashlight.position.set(.12,-.08,-.1);flashlight.target.position.set(0,0,-10);camera.add(flashlight.target);scene.add(camera);
+const flashlightFill=new THREE.PointLight(0xffe7c9,3.8,7,1.25);camera.add(flashlightFill);flashlightFill.position.set(0,-.04,-.35);
 function mat(color,rough=1,emissive=0x000000){return new THREE.MeshStandardMaterial({color,roughness:rough,emissive,emissiveIntensity:.2})}
 const wall=mat(0x51483e),wallDark=mat(0x29231e),floorMat=mat(0x38332d),doorMat=mat(0x392518),trim=mat(0x17120e),lampMat=mat(0x9d8256,.7,0x6a3b13);
 function box(w,h,d,x,y,z,m,collide=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);scene.add(o);if(collide)solids.push(new THREE.Box3().setFromObject(o));return o}
@@ -106,6 +106,17 @@ const door15=box(1.45,2.15,.14,0,1.08,-22.55,doorMat,false);door15.userData.kind
 box(1.7,.15,.2,0,2.23,-22.55,trim,false);
 box(.12,2.3,.2,-.79,1.1,-22.55,trim,false);box(.12,2.3,.2,.79,1.1,-22.55,trim,false);
 const board=box(.06,1.15,1.3,-2.05,1.55,-10.2,doorMat,false);
+// Тусдаа орж болдог аймшгийн өрөө: ор, шкаф, хаалга
+const roomGroup=new THREE.Group();scene.add(roomGroup);
+function roomBox(w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);roomGroup.add(o);return o}
+roomBox(6,.18,6,8,-.12,-6,floorMat);roomBox(6,.18,6,8,3,-6,wallDark);
+roomBox(.18,3,6,5,1.4,-6,wall);roomBox(.18,3,6,11,1.4,-6,wall);
+roomBox(6,3,.18,8,1.4,-9,wall);roomBox(6,3,.18,8,1.4,-3,wall);
+const wardrobe=roomBox(1.1,2.35,.65,10,1.08,-7.2,doorMat);
+roomBox(1.9,.35,2.5,6.7,.38,-6.1,wallDark);roomBox(1.8,.18,2.4,6.7,.65,-6.1,trim);
+roomBox(.15,.9,2.35,5.8,1.05,-6.1,doorMat);
+const roomLamp=new THREE.PointLight(0x9b876d,.16,5);roomLamp.position.set(8,2.5,-5);roomGroup.add(roomLamp);
+
 function addTextSprite(text,x,y,z){const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle='#18130f';g.fillRect(0,0,256,128);g.strokeStyle='#b38c54';g.lineWidth=8;g.strokeRect(5,5,246,118);g.fillStyle='#e6d2ad';g.font='bold 58px sans-serif';g.textAlign='center';g.fillText(text,128,83);const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));s.position.set(x,y,z);s.scale.set(1,.5,1);scene.add(s)}
 addTextSprite('15',-.95,1.65,-22.3);addTextSprite('15',-1.95,1.45,-10.2);
 const pickups=[];
@@ -124,7 +135,7 @@ loadFreeModel('props/k-furniture-table.glb',scene,.78,[1.25,0,-8.1],-.25);
 loadFreeModel('props/k-furniture-lampsquarefloor.glb',scene,1.45,[-1.45,0,-16.8],0);
 // Байшингийн сүнсний дүр.
 
-let yaw=0,pitch=0,move={x:0,y:0},running=false,crouched=false,lightOn=true,started=false,ended=false,cardCount=0,ghostActive=false,ghostTime=0,lastToast=0,doorOpened=false,gameStartTime=0;
+let yaw=0,pitch=0,move={x:0,y:0},running=false,crouched=false,lightOn=true,started=false,ended=false,cardCount=0,ghostActive=false,ghostTime=0,lastToast=0,doorOpened=false,gameStartTime=0,inRoom=false,hiding='';
 const objective=document.querySelector('#objective'),toast=document.querySelector('#toast'),msg=document.querySelector('#centerMsg');
 function notify(t){toast.textContent=t;toast.style.opacity='1';lastToast=performance.now()}
 function updateObjective(){objective.textContent=cardCount<3?'SD карт ол: '+cardCount+'/3':'Батын гэр (#15)-ийн хаалгыг нээ'}
@@ -137,6 +148,14 @@ document.querySelector('#run').addEventListener('pointerdown',e=>{running=true;e
 const ray=new THREE.Raycaster();
 function interact(){ray.setFromCamera(new THREE.Vector2(0,0),camera);const targets=[door15,...pickups.filter(x=>x.visible)];const hit=ray.intersectObjects(targets,false)[0];if(!hit){notify('Ойр байгаа зүйл рүүгээ хар');return}const o=hit.object;if(o.userData.kind==='card'){o.visible=false;cardCount++;notify(o.userData.label+' оллоо');updateObjective();if(cardCount===3)notify('Гурван карт цугларлаа. №15 хаалгыг нээ!')}else if(o.userData.kind==='door'){if(cardCount>=3){doorOpened=true;notify('Батын гэрийн хаалга онгойлоо. Дотор нь ор!');door15.visible=false;endGame('ҮРГЭЛЖЛЭЛ','Батын гэрт хүрлээ. Дараагийн хэсэгт компьютерийн бичлэгийг шалгана.')}else notify('Түгжээтэй байна. Эхлээд 3 SD карт ол.')}} 
 document.querySelector('#interact').onclick=interact;
+const contextButton=document.querySelector('#contextAction');
+contextButton.onclick=()=>{
+ if(hiding){hiding='';camera.position.set(inRoom?8:1.7,1.62,inRoom?-5:-5);contextButton.textContent=inRoom?'ӨРӨӨНӨӨС ГАРАХ':'ӨРӨӨНД ОРОХ';notify('Нуугдсан газраасаа гарлаа');return;}
+ if(!inRoom){inRoom=true;camera.position.set(8,1.62,-5);yaw=Math.PI/2;camera.rotation.set(pitch,yaw,0);contextButton.textContent='ӨРӨӨНӨӨС ГАРАХ';notify('Өрөөнд орлоо. Шкаф эсвэл орны доор нуугдаж болно.');}
+ else if(Math.abs(camera.position.x-10)<1.5&&Math.abs(camera.position.z+7.2)<1.6){hiding='wardrobe';camera.position.set(10,1.0,-7.2);contextButton.textContent='ШКАФНААС ГАРАХ';notify('Шкафанд нуугдлаа.');}
+ else if(Math.abs(camera.position.x-6.7)<1.5&&Math.abs(camera.position.z+6.1)<1.7){hiding='bed';camera.position.set(6.7,.55,-6.1);contextButton.textContent='ОРНЫ ДООРООС ГАРАХ';notify('Орны доор нуугдлаа.');}
+ else {inRoom=false;camera.position.set(1.7,1.62,-5);yaw=-Math.PI/2;camera.rotation.set(pitch,yaw,0);contextButton.textContent='ӨРӨӨНД ОРОХ';notify('Хонгилд буцаж гарлаа.');}
+};
 function endGame(title,text){ended=true;document.querySelector('#endTitle').textContent=title;document.querySelector('#endText').textContent=text;document.querySelector('#ending').style.display='flex'}
 document.querySelector('#stick').addEventListener('pointerdown',e=>{e.currentTarget.setPointerCapture(e.pointerId);joy(e)});
 document.querySelector('#stick').addEventListener('pointermove',e=>{if(e.buttons)joy(e)});
@@ -148,8 +167,8 @@ renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse
 renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer||!started)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.004;pitch=Math.max(-1.2,Math.min(1.2,pitch-dy*.0035));camera.rotation.set(pitch,yaw,0)});
 renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerId===lookPointer)lookPointer=null});
 function collides(pos){const p=new THREE.Vector3(pos.x,pos.y-.8,pos.z);const b=new THREE.Box3(p.clone().add(new THREE.Vector3(-.23,0,-.23)),p.clone().add(new THREE.Vector3(.23,1.65,.23)));return solids.some(s=>s.intersectsBox(b))}
-function movePlayer(dt){const speed=(running?3.6:1.85)*(crouched?.55:1);const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const v=forward.multiplyScalar(-move.y).add(right.multiplyScalar(move.x));if(v.lengthSq()>1)v.normalize();const next=camera.position.clone().addScaledVector(v,speed*dt);if(!collides(new THREE.Vector3(next.x,camera.position.y,next.z)))camera.position.x=next.x;if(!collides(new THREE.Vector3(camera.position.x,camera.position.y,next.z)))camera.position.z=next.z;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-1.75,1.75);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-23,3.1)}
-function animate(t){requestAnimationFrame(animate);const dt=Math.min(.04,(t-(animate.last||t))/1000);animate.last=t;mixers.forEach(m=>m.update(dt));if(started&&!ended){movePlayer(dt);if(t-gameStartTime>16000&&!ghostActive){ghostActive=true;ghost.visible=true;ghost.position.set(0,0,-18);notify('Хонгилын үзүүрт сүнс үзэгдлээ...')}if(ghostActive){ghostTime+=dt;const target=new THREE.Vector3(camera.position.x,0,camera.position.z);ghost.lookAt(target.x,0,target.z);ghost.position.y=.07+Math.sin(t*.0017)*.09;ghost.rotation.z=Math.sin(t*.0011)*.035;if(ghostTime>5){const dir=target.clone().sub(ghost.position);dir.y=0;if(dir.length()>.7)ghost.position.addScaledVector(dir.normalize(),dt*(running?1.1:.55));if(ghost.position.distanceTo(target)<1.2){document.querySelector('#blackout').style.opacity='1';setTimeout(()=>endGame('СҮНС ЧАМАЙГ ОЛЛОО','Байшингийн сүнс чамайг оллоо. Дахин эхлээд болгоомжтой яв.'),450)}}}if(t-lastToast>2600)toast.style.opacity='0';}
+function movePlayer(dt){const speed=(running?3.6:1.85)*(crouched?.55:1);const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const v=forward.multiplyScalar(-move.y).add(right.multiplyScalar(move.x));if(v.lengthSq()>1)v.normalize();const next=camera.position.clone().addScaledVector(v,speed*dt);if(!collides(new THREE.Vector3(next.x,camera.position.y,next.z)))camera.position.x=next.x;if(!collides(new THREE.Vector3(camera.position.x,camera.position.y,next.z)))camera.position.z=next.z;camera.position.x=THREE.MathUtils.clamp(camera.position.x,inRoom?5.35:-1.75,inRoom?10.65:1.75);camera.position.z=THREE.MathUtils.clamp(camera.position.z,inRoom?-8.65:-23,inRoom?-3.35:3.1)}
+function animate(t){requestAnimationFrame(animate);const dt=Math.min(.04,(t-(animate.last||t))/1000);animate.last=t;mixers.forEach(m=>m.update(dt));if(started&&!ended){movePlayer(dt);const nearRoomDoor=!inRoom&&camera.position.z<-3.5&&camera.position.z>-6.5&&camera.position.x>1.0;const nearWardrobe=inRoom&&!hiding&&Math.hypot(camera.position.x-10,camera.position.z+7.2)<2;const nearBed=inRoom&&!hiding&&Math.hypot(camera.position.x-6.7,camera.position.z+6.1)<2;const nearExit=inRoom&&(camera.position.x<5.9||camera.position.z>-3.8);if(!hiding&&(nearRoomDoor||nearWardrobe||nearBed||nearExit)){contextButton.style.display='block';contextButton.textContent=nearRoomDoor?'ӨРӨӨНД ОРОХ':nearWardrobe?'ШКАФАНД НУУГДАХ':nearBed?'ОРНЫ ДООР НУУГДАХ':'ӨРӨӨНӨӨС ГАРАХ'}else if(!hiding)contextButton.style.display='none';if(hiding){camera.position.x=hiding==='wardrobe'?10:6.7;camera.position.z=hiding==='wardrobe'?-7.2:-6.1;}if(t-gameStartTime>16000&&!ghostActive){ghostActive=true;ghost.visible=true;ghost.position.set(0,0,-18);notify('Хонгилын үзүүрт сүнс үзэгдлээ...')}if(ghostActive){ghostTime+=dt;const target=new THREE.Vector3(camera.position.x,0,camera.position.z);ghost.lookAt(target.x,0,target.z);ghost.position.y=.07+Math.sin(t*.0017)*.09;ghost.rotation.z=Math.sin(t*.0011)*.035;if(ghostTime>5){const dir=target.clone().sub(ghost.position);dir.y=0;if(dir.length()>.7)ghost.position.addScaledVector(dir.normalize(),dt*(running?1.1:.55));if(ghost.position.distanceTo(target)<1.2){document.querySelector('#blackout').style.opacity='1';setTimeout(()=>endGame('СҮНС ЧАМАЙГ ОЛЛОО','Байшингийн сүнс чамайг оллоо. Дахин эхлээд болгоомжтой яв.'),450)}}}if(t-lastToast>2600)toast.style.opacity='0';}
 renderer.render(scene,camera)}
 animate(0);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35))});
