@@ -44,6 +44,9 @@ button:active{transform:scale(.96);background:#765c38}
 <div id="toast"></div>
 <section id="start"><div class="dialog"><h1>ХУУЧИН БАЙР<br>02:15</h1><p>Улаанбаатарын хуучин угсармал байр. Найз Бат чинь сураггүй алга болжээ. Түүний гэрт очиж, болсон явдлын учрыг ол.</p><p><b>Удирдлага:</b> Зүүн joystick — алхах. Баруун талд чирэх — харах. Гэрэл — чийдэн. E — эд зүйл авах, хаалга нээх. Суу — чимээгүй явах.</p><button id="begin">ТОГЛООМ ЭХЛҮҮЛЭХ</button></div></section>
 <section id="ending"><div class="dialog"><h1 id="endTitle">ТӨГСГӨЛ</h1><p id="endText">...</p><button id="again">ДАХИН ТОГЛОХ</button></div></section>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
@@ -117,11 +120,11 @@ loadFreeModel('props/k-furniture-bedsingle.glb',scene,.75,[1.25,0,-13.2],Math.PI
 loadFreeModel('props/k-furniture-lampsquarefloor.glb',scene,1.45,[-1.45,0,-16.8],0);
 // Сүнсний үндсэн дүрийг гаднын үнэгүй GLB model-оор ачаална.
 
-let yaw=0,pitch=0,move={x:0,y:0},running=false,crouched=false,lightOn=true,started=false,ended=false,cardCount=0,ghostActive=false,ghostTime=0,lastToast=0,doorOpened=false;
+let yaw=0,pitch=0,move={x:0,y:0},running=false,crouched=false,lightOn=true,started=false,ended=false,cardCount=0,ghostActive=false,ghostTime=0,lastToast=0,doorOpened=false,gameStartTime=0;
 const objective=document.querySelector('#objective'),toast=document.querySelector('#toast'),msg=document.querySelector('#centerMsg');
 function notify(t){toast.textContent=t;toast.style.opacity='1';lastToast=performance.now()}
 function updateObjective(){objective.textContent=cardCount<3?'SD карт ол: '+cardCount+'/3':'Батын гэр (#15)-ийн хаалгыг нээ'}
-function startGame(){document.querySelector('#start').style.display='none';started=true;notify('Хонгил нам гүм байна. Бат хаана байна?');}
+function startGame(){document.querySelector('#start').style.display='none';started=true;gameStartTime=performance.now();notify('Хонгил нам гүм байна. Бат хаана байна?');}
 document.querySelector('#begin').onclick=startGame;
 document.querySelector('#again').onclick=()=>location.reload();
 document.querySelector('#flash').onclick=()=>{lightOn=!lightOn;flashlight.visible=lightOn;document.querySelector('#health').textContent='🔦 Гар чийдэн: '+(lightOn?'асаалттай':'унтраалттай')};
@@ -142,7 +145,7 @@ renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookPoin
 renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerId===lookPointer)lookPointer=null});
 function collides(pos){const p=new THREE.Vector3(pos.x,pos.y-.8,pos.z);const b=new THREE.Box3(p.clone().add(new THREE.Vector3(-.23,0,-.23)),p.clone().add(new THREE.Vector3(.23,1.65,.23)));return solids.some(s=>s.intersectsBox(b))}
 function movePlayer(dt){const speed=(running?3.6:1.85)*(crouched?.55:1);const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const v=forward.multiplyScalar(-move.y).add(right.multiplyScalar(move.x));if(v.lengthSq()>1)v.normalize();const next=camera.position.clone().addScaledVector(v,speed*dt);if(!collides(new THREE.Vector3(next.x,camera.position.y,next.z)))camera.position.x=next.x;if(!collides(new THREE.Vector3(camera.position.x,camera.position.y,next.z)))camera.position.z=next.z;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-1.75,1.75);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-23,3.1)}
-function animate(t){requestAnimationFrame(animate);const dt=Math.min(.04,(t-(animate.last||t))/1000);animate.last=t;mixers.forEach(m=>m.update(dt));if(started&&!ended){movePlayer(dt);if(t>16000&&!ghostActive){ghostActive=true;ghost.visible=true;ghost.position.set(0,0,-18);zombie.visible=true;zombie.position.set(0,0,-18);notify('Хонгилын үзүүрт ямар нэг зүйл хөдөллөө...')}if(ghostActive){ghostTime+=dt;const target=new THREE.Vector3(camera.position.x,0,camera.position.z);ghost.lookAt(target.x,0,target.z);if(ghostTime>5){const dir=target.clone().sub(ghost.position);dir.y=0;if(dir.length()>.7)ghost.position.addScaledVector(dir.normalize(),dt*(running?1.4:.8));if(ghost.position.distanceTo(target)<1.2){document.querySelector('#blackout').style.opacity='1';setTimeout(()=>endGame('ЧИ БАРИГДЛАА','Сүнс чамайг оллоо. Дахин эхлээд гэрлээ ашиглаж, нуугдаж, болгоомжтой яв.'),450)}}}if(t-lastToast>2600)toast.style.opacity='0';}
+function animate(t){requestAnimationFrame(animate);const dt=Math.min(.04,(t-(animate.last||t))/1000);animate.last=t;mixers.forEach(m=>m.update(dt));if(started&&!ended){movePlayer(dt);if(t-gameStartTime>16000&&!ghostActive){ghostActive=true;ghost.visible=true;ghost.position.set(0,0,-18);zombie.visible=false;notify('Хонгилын үзүүрт ямар нэг зүйл хөдөллөө...')}if(ghostActive){ghostTime+=dt;const target=new THREE.Vector3(camera.position.x,0,camera.position.z);ghost.lookAt(target.x,0,target.z);if(ghostTime>5){const dir=target.clone().sub(ghost.position);dir.y=0;if(dir.length()>.7)ghost.position.addScaledVector(dir.normalize(),dt*(running?1.4:.8));if(ghost.position.distanceTo(target)<1.2){document.querySelector('#blackout').style.opacity='1';setTimeout(()=>endGame('ЧИ БАРИГДЛАА','Сүнс чамайг оллоо. Дахин эхлээд гэрлээ ашиглаж, нуугдаж, болгоомжтой яв.'),450)}}}if(t-lastToast>2600)toast.style.opacity='0';}
 renderer.render(scene,camera)}
 animate(0);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35))});
