@@ -98,12 +98,13 @@ export function setupGame({ B, G, camera, ctl, cities, scene, groundAt }) {
     const pseen = new Set();
     for (const e of D.pls || []) {
       const k = 'p:' + e.id; seen.add(k); pseen.add(k); const o = L.get(k) || mk(k);
-      if (!PB.has(k)) PB.set(k, addPlayerBase(scene, e.x, e.y, e.c, e.id));
+      const sig = (e.df || []).join('.'), old = PB.get(k);
+      if (!old || old.sig !== sig) { if (old && old.m) { scene.remove(old.m); old.m.geometry.dispose(); } PB.set(k, { m: addPlayerBase(scene, e.x, e.y, e.c, e.id, e.df), sig }); }
       o.kind = 'pl'; o.gid = null; o.ex = e.x; o.ey = e.y; o.pri = e.p * 0.001; o.far = 2400;
       o.pos.set(e.x, lift(e.x, e.y, 18) + 6, e.y);
       set(o, '', e.n, '⚔ ' + fmt(e.p), 'pl', e.c);
     }
-    for (const [k, m] of PB) if (!pseen.has(k)) { if (m) { scene.remove(m); m.geometry.dispose(); } PB.delete(k); }
+    for (const [k, m] of PB) if (!pseen.has(k)) { if (m && m.m) { scene.remove(m.m); m.m.geometry.dispose(); } PB.delete(k); }
     const ms = new Set();
     for (const m of D.marches || []) { ms.add(m.id); seen.add('m:' + m.id); march(m); }
     for (const [id, o] of MV) if (!ms.has(id)) { mg.remove(o.line); o.line.geometry.dispose(); o.line.material.dispose(); MV.delete(id); }

@@ -336,7 +336,7 @@ S.steppe = (b, r, c) => {
   for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, R = 47 * k; b.add(BOX, '#7a5a38', Math.cos(a) * R, 0.8, Math.sin(a) * R, 0.35, 0.35, 18.5 * k, -a); b.add(BOX, '#6a4e30', Math.cos(a) * R, 0, Math.sin(a) * R, 0.4, 1.6, 0.4); }
   for (let i = 0; i < 4; i++) { const x = 22 * k + i * 4, z = 26 * k; b.add(BOX, '#7a5634', x, 1.2, z, 2.6, 1.4, 4); b.add(cyl(8), '#4a3626', x - 1.4, 0, z, 1.1, 0.3, 1.1, 0, 0, 0, Math.PI / 2); b.add(cyl(8), '#4a3626', x + 1.4, 0, z, 1.1, 0.3, 1.1, 0, 0, 0, Math.PI / 2); }
 };
-S.home = (b, r, c) => {
+S.homeOld = (b, r, c) => {
   // Их хааны өргөө (тэрэг дээрх алтан ордон гэр)
   b.add(BOX, '#6a4a2c', 0, 0, -8, 30, 2.4, 24);
   for (const dx of [-13, -5, 5, 13]) for (const dz of [-12, 4]) b.add(cyl(10), '#3a2a1a', dx, 1.2, -8 + dz, 1.6, 0.8, 1.6, 0, 0, 0, Math.PI / 2);
@@ -561,24 +561,65 @@ function clanZones(cl) {
 }
 
 let CMAT = null;
-// ---------- бусад тоглогчийн нутаг: миний нутгийн жижиг хувилбар (төв гэр, гэр хороо, хашаа, сүлд) ----------
+S.home = (b, r, c) => S.player(b, r, c);
+// ---------- тоглогчийн нутаг (миний нутаг ч адил): төв гэр, гэр хороо, дөрвөлжин хэрэм ----------
+// df = [цамхаг, хэрэм, цайз] түвшин 0..5. Хэрэм: 0 мод хашаа, 1-2 модон хашлага, 3-4 чулуун хэрэм, 5 бэхлэгдсэн чулуун хэрэм.
+function sqWall(b, H, wl, tl) {
+  const stone = wl >= 3, pal = wl >= 1 && wl <= 2;
+  const h = wl === 0 ? 1.7 : wl <= 2 ? 4.2 : wl === 3 ? 5.5 : wl === 4 ? 6.5 : 8;
+  const th = stone ? (wl >= 5 ? 3.2 : 2.4) : pal ? 1.1 : 0.7;
+  const col = stone ? (wl >= 5 ? '#b0aa9c' : '#a39d90') : pal ? '#6a4a2c' : '#7a5a38';
+  const G = 5; // хаалганы хагас өргөн (+z тал)
+  const seg = (x0, z0, x1, z1) => {
+    const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, L = Math.hypot(x1 - x0, z1 - z0), ry = -Math.atan2(z1 - z0, x1 - x0);
+    b.add(BOX, col, mx, 0, mz, L, h, th, ry);
+    const k = Math.max(1, Math.floor(L / 3.2));
+    for (let j = 0; j < k; j++) {
+      const f = (j + 0.5) / k, x = x0 + (x1 - x0) * f, z = z0 + (z1 - z0) * f;
+      if (stone) b.add(BOX, col, x, h, z, 1.4, 1.1, th + 0.3, ry);
+      else if (pal) b.add(cone(5), '#5a3e22', x, h, z, 1.1, 1.8, 1.1);
+      else b.add(BOX, '#6a4e30', x, 0, z, 0.45, 2.3, 0.45);
+    }
+  };
+  seg(-H, -H, H, -H); seg(-H, -H, -H, H); seg(H, -H, H, H);
+  seg(-H, H, -G, H); seg(G, H, H, H);
+  const gh = Math.max(h, 3.4);
+  b.add(BOX, '#3a2a18', -G, 0, H, 0.9, gh + 0.6, 0.9); b.add(BOX, '#3a2a18', G, 0, H, 0.9, gh + 0.6, 0.9); b.add(BOX, '#3a2a18', 0, gh, H, 2 * G + 0.9, 0.7, 0.9);
+  // булангийн цамхаг (түвшин өндөр байх тусам олон, өндөр)
+  const cs = [[-H, -H], [H, -H], [-H, H], [H, H]], n = Math.min(4, tl);
+  for (let i = 0; i < n; i++) {
+    const [x, z] = cs[i], th2 = 7 + tl * 2.2, tst = wl >= 3 || tl >= 3;
+    b.add(cyl(10), tst ? '#a39d90' : '#8a6a42', x, 0, z, 3.4, th2, 3.4);
+    b.add(cyl(10), tst ? '#8d877b' : '#6a4a2c', x, th2, z, 4.2, 0.8, 4.2);
+    b.add(cone(10), '#9c3b2a', x, th2 + 0.8, z, 4.4, 3.6, 4.4);
+  }
+}
 S.player = (b, r, c) => {
-  const cc = c.c || '#d4a533';
+  const cc = c.c || '#d4a533', df = c.df || [0, 0, 0], tl = df[0] | 0, wl = df[1] | 0, fl = df[2] | 0;
   b.add(cyl(14), '#f6f2e8', 0, 0, 0, 7, 4.6, 7); b.add(cone(14), '#f1ece0', 0, 4.6, 0, 7.6, 3.4, 7.6);
   b.add(cyl(14), cc, 0, 3.2, 0, 7.08, 0.8, 7.08); b.add(cyl(14), cc, 0, 5.4, 0, 6.3, 0.5, 6.3);
-  b.add(BOX, '#b8902a', 0, 0, 6.95, 2, 3.2, 0.3, 0, 1);
+  b.add(BOX, '#b8902a', 0, 0, 6.95, 2, 3.2, 0.3, 0, 1); b.lights.push(b.wp(0, 2, 7.4)); b.smoke.push(b.wp(0, 8.4, 0));
   b.add(cyl(5), '#e8e2d2', 0, 0, -12, 0.35, 15, 0.35); b.add(cone(8), cc, 0, 11.5, -12, 1.4, 5, 1.4, Math.PI);
   for (let i = 0; i < 4; i++) { const a = Math.PI * (0.25 + i * 0.17), x = Math.cos(a) * 14, z = 12 + Math.sin(a) * 3; b.add(cyl(5), '#e8e2d2', x, 0, z, 0.3, 6.5, 0.3); b.add(cone(8), cc, x, 5.2, z, 0.9, 2.4, 0.9, Math.PI); }
   const n = 9;
   for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + 0.3; if (Math.sin(a) > 0.8) continue; const R = 22 + (i % 2) * 5; ger(b, Math.cos(a) * R, Math.sin(a) * R, 0.85 + (i % 3) * 0.1, i % 3 ? '#f1ece0' : cc); }
-  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, R = 36; b.add(BOX, '#7a5a38', Math.cos(a) * R, 0.8, Math.sin(a) * R, 0.35, 0.35, 12.6, -a); b.add(BOX, '#6a4e30', Math.cos(a) * R, 0, Math.sin(a) * R, 0.4, 1.6, 0.4); }
+  // цайз (түвшин): төвийн ард чулуун цамхагт өргөө
+  if (fl >= 1) {
+    const w = 9 + fl * 1.2, hh = 7 + fl * 3.2;
+    b.add(BOX, '#b5ae9f', 0, 0, -27, w, hh, w); b.add(BOX, '#a39d90', 0, hh, -27, w + 1.6, 1.2, w + 1.6);
+    for (let i = 0; i < 4; i++) { const sx = i % 2 ? 1 : -1, sz = i < 2 ? 1 : -1; b.add(BOX, '#a39d90', sx * (w / 2 + 0.2), hh + 1.2, -27 + sz * (w / 2 + 0.2), 1.6, 1.4, 1.6); }
+    if (fl >= 3) b.add(cone(4), '#9c3b2a', 0, hh + 1.2, -27, w * 0.8, 4 + fl, w * 0.8, Math.PI / 4);
+    if (fl >= 2) b.flag(0, hh + 1.2 + (fl >= 3 ? 4 + fl : 0), -27, 7, '#5a4632');
+    b.add(BOX, '#3a2a18', 0, 0, -27 + w / 2, 2.6, 4, 0.3, 0, 1);
+  }
+  sqWall(b, 40, wl, tl);
 };
-export function addPlayerBase(scene, x, y, colStr, seed) {
+export function addPlayerBase(scene, x, y, colStr, seed, df) {
   if (!CMAT || heightAt(x, y) < 0.6) return null;
   let h = 7; for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
   const r = rng(h), gy = Math.max(heightAt(x, y), 0.5) - 0.3, sc = 0.85;
   const M = new THREE.Matrix4().compose(new THREE.Vector3(x, gy, y), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (r() - 0.5) * 1.2, 0)), new THREE.Vector3(sc, sc, sc));
-  const b = new Builder(M); S.player(b, r, { c: colStr });
+  const b = new Builder(M); S.player(b, r, { c: colStr, df });
   const mesh = new THREE.Mesh(b.geom(), CMAT); mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; scene.add(mesh); return mesh;
 }
 
@@ -587,7 +628,7 @@ export function buildCities(scene) {
   CMAT = mat;
   for (const c of ALLX) {
     const r = rng(c.id * 9973 + 17);
-    const sc = c.kind === 'clan' ? 0.95 : c.kind === 'camp' ? 0.8 + (c.lv || 1) * 0.06 : c.home ? 1.15 : c.mn ? 0.78 : THREE.MathUtils.clamp(0.8 + Math.sqrt((c.p || 8000) / 28000) * 0.4, 0.82, 1.2);
+    const sc = c.kind === 'clan' ? 0.95 : c.kind === 'camp' ? 0.8 + (c.lv || 1) * 0.06 : c.home ? 0.85 : c.mn ? 0.78 : THREE.MathUtils.clamp(0.8 + Math.sqrt((c.p || 8000) / 28000) * 0.4, 0.82, 1.2);
     const gy = Math.max(heightAt(c.x, c.y), 0.5) - 0.3;
     const yaw = (r() - 0.5) * 0.5;
     const M = new THREE.Matrix4().compose(new THREE.Vector3(c.x, gy, c.y), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0)), new THREE.Vector3(sc, sc, sc));

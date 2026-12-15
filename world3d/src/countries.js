@@ -57,6 +57,7 @@ EMBLEM.clan = 'flame'; EMBLEM.camp = 'skull';
 export function applyGame(G) {
   const home = ALL.find(c => c.home);
   home.x = HOME.x = G.C.x; home.y = HOME.y = G.C.y; home.gid = 'city';
+  home.df = (G.me && G.me.df) || [0, 0, 0];
   const used = new Set();
   for (const e of G.ents) {
     if (e.t !== 'kingdom') continue;

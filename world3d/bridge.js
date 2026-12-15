@@ -5,7 +5,7 @@
    Бүх тоглогч 3D харна. Унтраах: ?w3d=0 эсвэл 2D товч. */
 (function(){
   if(typeof wmOpen!=='function'||typeof wmGen!=='function'||typeof wmTap!=='function'||typeof wmAll!=='function') return;
-  const VER='3';
+  const VER='4';
   const $i=id=>document.getElementById(id);
   const W=window.W3D={on:false,ready:false,fr:null,fails:0};
   // ?w3d=1 нь 3D-г дахин асаана.
@@ -56,7 +56,7 @@
     if(W.plBusy||Date.now()-W.plT<300000) return; W.plBusy=true;
     try{ const {F,db}=FBM; const q=F.query(F.collection(db,'lb'),F.orderBy('p','desc'),F.limit(60)); const sn=await F.getDocs(q);
       const seen={}, out=[]; sn.docs.forEach(d=>{ const x=d.data(); if(!x||!x.r||d.id===CL.uid) return; const nm=String(x.n||'').trim(); if(!nm) return; const k=nm.toLowerCase(); if(seen[k]) return; seen[k]=1;
-        out.push({id:d.id,n:nm,p:+x.p||0,cl:(x.cl==null?-1:+x.cl)}); });
+        out.push({id:d.id,n:nm,p:+x.p||0,cl:(x.cl==null?-1:+x.cl),df:(Array.isArray(x.df)?x.df.slice(0,3).map(v=>Math.max(0,Math.min(5,+v||0))):[0,0,0])}); });
       W.pl=out; W.plT=Date.now(); }catch(e){ W.plT=Date.now()-240000; }
     W.plBusy=false; };
   function plPos(o,D){ const q=(o.cl>=0&&CLN[o.cl])?CLN[o.cl]:null, a=hsh(o.id+'a')*Math.PI*2, r=q?(120+hsh(o.id+'r')*170):(420+hsh(o.id+'r')*300);
@@ -69,8 +69,8 @@
     const clans=CLN.map((q,i)=>{ let s=null; try{ s=(typeof wmS==='function')?wmS('wm_hq'+i):null; }catch(x){} const mine=(i===my&&s); return {i:i,n:clean(q.n),c:String(q.c||''),x:q.x,y:q.y,hx:mine?q.x-190:q.x,hy:mine?q.y-175:q.y,my:i===my}; });
     const marches=[], now=Date.now(); (st.m||[]).forEach(m=>{ let e=null; try{ e=wmEnt(m.tid)||m.tg; }catch(x){} if(!e||!isFinite(e.x)||!isFinite(m.t0)||!isFinite(m.d)) return; marches.push({id:String(m.id),fx:D.C.x,fy:D.C.y,tx:e.x,ty:e.y,t0:m.t0,d:m.d,k:String(m.ty||'')}); });
     try{ W.loadPl(); }catch(e){}
-    const pls=[]; (W.pl||[]).forEach(o=>{ const g=plPos(o,D); const q=(o.cl>=0&&CLN[o.cl])?CLN[o.cl]:null; pls.push({id:o.id,n:clean(o.n),p:o.p,x:g.x,y:g.y,c:q?String(q.c||''):''}); });
-    return {C:{x:D.C.x,y:D.C.y},ents:ents,clans:clans,pls:pls,marches:marches,sel:(typeof WMS!=='undefined'&&WMS!=null)?String(WMS):null,now:now};
+    const pls=[]; (W.pl||[]).forEach(o=>{ const g=plPos(o,D); const q=(o.cl>=0&&CLN[o.cl])?CLN[o.cl]:null; pls.push({id:o.id,n:clean(o.n),p:o.p,x:g.x,y:g.y,c:q?String(q.c||''):'',df:o.df||[0,0,0]}); });
+    return {C:{x:D.C.x,y:D.C.y},ents:ents,clans:clans,pls:pls,me:{df:(function(){ try{ const d=dfn(); return [d.t||0,d.w||0,d.f||0]; }catch(e){ return [0,0,0]; } })()},marches:marches,sel:(typeof WMS!=='undefined'&&WMS!=null)?String(WMS):null,now:now};
   };
   W.view=function(){ const c=$i('wmc'); if(typeof WMV==='undefined'||!WMV||!c) return null; return {x:WMV.x,y:WMV.y,z:WMV.z,cw:c.clientWidth,ch:c.clientHeight}; };
   W.setView=function(cx,cy,z){ const c=$i('wmc'); if(typeof WMV==='undefined'||!WMV||!c||!(z>0)) return null; WMV.z=z; WMV.x=cx-c.clientWidth/z/2; WMV.y=cy-c.clientHeight/z/2; return {x:WMV.x,y:WMV.y,z:WMV.z}; };
