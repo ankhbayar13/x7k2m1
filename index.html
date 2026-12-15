@@ -21360,8 +21360,10 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
   function bdLearn(i,win){ try{ if(BOTCFG.fix) return; const bd=bdGet(), t=BOTCFG.tg[i]; if(t==null) return; bd[i]=Math.max(BOTCFG.lo,Math.min(BOTCFG.hi,bd[i]*(1+BOTCFG.k*((win?1:0)-t)))); bd[i]=Math.round(bd[i]*1000)/1000; }catch(e){} }
   window.TA_BD={get:bdGet,learn:bdLearn};
   const BN=['Залуу баг','Мэргэн баг','Жанжин баг'], BAND=[[0.80,0.96,0.90],[0.96,1.06,1.00],[1.06,1.32,1.15]];
-  /* Баатрын хүч (сахиус, зэвсэг тооцсон) — зөвхөн дэлгэцэнд харуулна; тулааны тооцоонд heroPower хэвээр */
-  const dpw=id=>{ try{ return heroPowerEff(id); }catch(e){ return heroPower(id); } };
+  /* Арена дахь баатрын хүч: аренад сахиус багасгасан нөлөөтэй (ARREL) — тулаанд яг ийм нөлөөлдөг. Зөвхөн дэлгэцэнд; тулааны тооцоо өөрчлөгдөөгүй */
+  const dpw=id=>{ try{ const b=ARREL(id); return Math.floor(heroPower(id)*(1+((b.a||0)+(b.h||0))/2)); }catch(e){ return heroPower(id); } };
+  const teamD=()=>{ try{ return Math.floor((S.ta.team||[]).filter(id=>S.heroes[id]).reduce((q,id)=>q+dpw(id),0)); }catch(e){ return X.teamPow(); } };
+  const enD=o=>{ try{ const H=(o&&o.h)||[]; if(!H.length||!H.some(x=>x.ra!=null||x.rh!=null)) return o?o.tp:0; return Math.floor(H.reduce((q,x)=>q+(x.p||0)*(1+(((+x.ra)||0)+((+x.rh)||0))/2),0)); }catch(e){ return o?o.tp:0; } };
   var _t2sg;
   setInterval(function(){ try{ if(typeof cur==='undefined'||cur!=='tarena') { _t2sg=undefined; return; }
       var sg=Object.keys(S.heroes||{}).map(function(k){ return k+':'+S.heroes[k]; }).join(',')+'|'+JSON.stringify(S.heq||{})+'|'+JSON.stringify(S.relics||{})+'|'+JSON.stringify(S.equip||[])+'|'+JSON.stringify(S.gear||{});
@@ -21432,7 +21434,7 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
     const ER=erGet(), LG=leagueOf(ER), nx=ELG[ELG.indexOf(LG)+1], lp=nx?Math.max(3,Math.min(100,100*(ER-LG[1])/(nx[1]-LG[1]))):100;
     let h='<div class="t2r"><div class="t2rn" style="color:'+LG[2]+'">'+esc(LG[0])+' лиг</div><div class="t2rs">Эло <b>'+ER+'</b> · Ялалт <b>'+A.w+'</b> · Ялагдал <b>'+A.l+'</b></div>'
       +'<div class="t2rb"><i style="width:'+lp.toFixed(0)+'%"></i></div><div class="t2rf">Өнөөдөр үлдсэн <b>'+free+'/5</b></div><div class="t2rm">Улирал <b>'+seasonDays()+' өдөр</b></div><button class="t2rp" onclick="taPlus()" aria-label="info"></button></div>';
-    h+='<div class="t2sec"><b>Миний баг ('+A.team.length+'/3)</b><span>Багийн хүч <b>'+f(X.teamPow())+'</b> · Амь <b>'+f(Math.round(teamStat().hp))+'</b> · Цохилт <b>'+f(Math.round(teamStat().atk))+'</b></span></div><div class="t2tm">';
+    h+='<div class="t2sec"><b>Миний баг ('+A.team.length+'/3)</b><span>Багийн хүч <b>'+f(teamD())+'</b> · Амь <b>'+f(Math.round(teamStat().hp))+'</b> · Цохилт <b>'+f(Math.round(teamStat().atk))+'</b></span></div><div class="t2tm">';
     [0,1,2].forEach(i=>{ const id=A.team[i]; h+=id?'<div class="t2c">'+pimg(id,'t2cp')+elImg(id,'left:3px;top:3px;width:26%;height:auto')+'<button class="t2x" onclick="taTog(\''+id+'\')">✕</button><button class="t2i" onclick="taHero(\''+id+'\')">Цэс</button><div class="t2cn"><b>'+esc(fst(id))+'</b><span>'+f(dpw(id))+'</span><small style="display:block;font-size:9px;opacity:.85;font-weight:normal">'+esc(RN(grp(id)))+'</small></div></div>':'<div class="t2c emp" onclick="taGoGrid()"><div class="t2pl">+</div><div class="t2ps">Дайчин сонгох</div></div>'; });
     h+='</div>';
     h+=defHTML();
@@ -21448,8 +21450,8 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
     const o=TS.opp[TS.sel==null?1:TS.sel], op=o?o.tp:0, pt=o?taPt(o,P):[0,0];
     const mine=A.team.map(id=>pimg(id,'t2vp')).join('');
     const enemy=o?(o.h||[]).slice(0,3).map(x=>pimg(x.id,'t2vp')).join(''):'';
-    h+='<div class="t2v"><div class="t2vl"><div class="t2vt">Миний баг</div><div class="t2vw">'+f(X.teamPow())+'</div><div class="t2vr">'+mine+'</div></div>'
-      +'<div class="t2vl rt"><div class="t2vt">Өрсөлдөгч баг</div><div class="t2vw">'+(o?f(op):'—')+'</div><div class="t2vr">'+(enemy||'<span class="t2vp q">…</span>')+'</div></div></div>';
+    h+='<div class="t2v"><div class="t2vl"><div class="t2vt">Миний баг</div><div class="t2vw">'+f(teamD())+'</div><div class="t2vr">'+mine+'</div></div>'
+      +'<div class="t2vl rt"><div class="t2vt">Өрсөлдөгч баг</div><div class="t2vw">'+(o?f(enD(o)):'—')+'</div><div class="t2vr">'+(enemy||'<span class="t2vp q">…</span>')+'</div></div></div>';
     h+='<div class="t2pt">'+(o?'Ялвал <b class="g">+'+pt[0]+'</b> Эло · Ялагдвал <b class="r">−'+pt[1]+'</b> Эло':(TS.busy?'Эсрэгч хайж байна…':''))+'</div>';
     /* доод хоёр хайрцаг */
     h+='<div class="t2bx"><div class="t2bm"><div class="t2bt">Тулааны горим</div><div class="t2ms"><div class="mb"><span style="background-image:'+SL('tas_m1')+'"></span><small>3 vs 3</small></div><div class="mb" onclick="say(\'5 vs 5 удахгүй\')"><span style="background-image:'+SL('tas_m2')+'"></span><small>5 vs 5</small></div><div class="mb" onclick="say(\'Удахгүй\')"><span style="background-image:'+SL('tas_m3')+'"></span><small>Өөрийн баг</small></div></div></div>'
@@ -21469,7 +21471,7 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
   function defHTML(){ const A=S.ta, ok=defOk(A), ids=ok?A.def:[];
     const same=ok&&A.team.length===3&&A.team.every(id=>A.def.indexOf(id)>=0);
     return '<div class="t2lg" style="margin:4px 2px 6px;padding:6px 8px;border-radius:8px;background:#00000055;font-size:11px;line-height:1.5;color:#e8d6a8"><b>Хамгаалалтын баг:</b> '
-      +(ok?ids.map(id=>esc(fst(id))).join(' · ')+' · Хүч '+f(Math.floor(ids.reduce((s,id)=>s+heroPower(id),0))):'тусдаа тохируулаагүй (довтлох баг ашиглагдана)')
+      +(ok?ids.map(id=>esc(fst(id))).join(' · ')+' · Хүч '+f(Math.floor(ids.reduce((s,id)=>s+dpw(id),0))):'тусдаа тохируулаагүй (довтлох баг ашиглагдана)')
       +'<div style="margin-top:4px;display:flex;gap:6px;justify-content:center"><button style="padding:4px 10px;border-radius:6px;border:1px solid #c9972b;background:#3a2410;color:#ffe7a8;font-size:11px" onclick="taDef(1)">'+(same?'Хадгалсан':'Одоогийн багийг хамгаалалтад хадгалах')+'</button>'+(ok?'<button style="padding:4px 10px;border-radius:6px;border:1px solid #8a5f1e;background:#2a1c0e;color:#d9c79a;font-size:11px" onclick="taDef(0)">Цэвэрлэх</button>':'')+'</div>'
       +'<div style="opacity:.8;margin-top:3px">Бусад тоглогч таны хамгаалалтын багтай тулна. Довтлох багаа чөлөөтэй солиж болно.</div></div>'; }
   window.taDef=function(on){ X.tInit(); const A=S.ta; if(on){ if(A.team.length<3){ say('Эхлээд 3 баатраа сонго'); return; } A.def=A.team.slice(0,3); say('Хамгаалалтын баг хадгалагдлаа'); } else { A.def=null; say('Хамгаалалтын баг цэвэрлэгдлээ'); }
