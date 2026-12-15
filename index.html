@@ -5443,7 +5443,7 @@ function chatDraw(scroll){ const l=document.getElementById('chl2'); if(!l) retur
   if(!ms.length){ l.innerHTML='<div class="kE">Одоогоор зурвас алга. Эхний зурвасыг та бичээрэй!</div>'; return; }
   const near=l.scrollHeight-l.scrollTop-l.clientHeight<80;
   l.innerHTML=ms.map(m=>{ const av=chAv(m);
-    return '<div class="kM'+(m.uid===me?' me':'')+'"><img src="'+av+'"><div class="kB" onclick="chatSel(\''+m.id+'\')"><div class="kN">'+esc2(m.n||'Хаан')+'<i>Lv '+(m.lv||1)+'</i>'+(m.ti?'<u class="kT" style="color:'+(/^#[0-9a-fA-F]{3,8}$/.test(m.tc||'')?m.tc:'#ffd770')+'">'+esc2(String(m.ti).slice(0,24))+'</u>':'')+'<s>'+chTime(m.t)+'</s></div>'+esc2(m.m)+(CHT.sel===m.id?'<div class="kA">'+(m.uid!==me?'<button onclick="event.stopPropagation();chatHide(\''+m.uid+'\')">🚫 Нуух</button>':'')+(isAdm()?'<button onclick="event.stopPropagation();chatDel(\''+m.id+'\')">🗑 Устгах</button>':'')+'</div>':'')+'</div></div>'; }).join('');
+    return '<div class="kM'+(m.uid===me?' me':'')+'"><img src="'+av+'"><div class="kB" onclick="chatSel(\''+m.id+'\')"><div class="kN">'+(window.rkTag?rkTag({id:m.uid}):'')+esc2(m.n||'Хаан')+'<i>Lv '+(m.lv||1)+'</i>'+(m.ti?'<u class="kT" style="color:'+(/^#[0-9a-fA-F]{3,8}$/.test(m.tc||'')?m.tc:'#ffd770')+'">'+esc2(String(m.ti).slice(0,24))+'</u>':'')+'<s>'+chTime(m.t)+'</s></div>'+esc2(m.m)+(CHT.sel===m.id?'<div class="kA">'+(m.uid!==me?'<button onclick="event.stopPropagation();chatHide(\''+m.uid+'\')">🚫 Нуух</button>':'')+(isAdm()?'<button onclick="event.stopPropagation();chatDel(\''+m.id+'\')">🗑 Устгах</button>':'')+'</div>':'')+'</div></div>'; }).join('');
   if(scroll===true&&near||scroll===2) l.scrollTop=l.scrollHeight; }
 
 /* профайл зураг чатад: зургаа 48px жижиг болгож хавсаргана */
@@ -7248,7 +7248,7 @@ function ckRender(){
       const own=!!(d&&x.id===d.ow), ti=(d&&d.tt&&d.tt[x.id])|0, ag=ckAgo(x.t), onl=ag==='онлайн';
       const tsel=(isOwner&&!own)?'<select onchange="ckTitle('+k+',\''+x.id+'\',this.value)" style="font-size:11px;background:#3b2815;color:#ffe9b0;border:1px solid #c9972b;border-radius:6px;max-width:92px">'+CK_TT.map((t,j)=>'<option value="'+j+'"'+(j===ti?' selected':'')+'>'+(t||'Цолгүй')+'</option>').join('')+'</select>':(own?'<span style="font-size:11px;color:#ffd770;border:1px solid #c9972b;border-radius:6px;padding:0 5px">Хаан</span>':(ti?'<span style="font-size:11px;color:#9be07a;border:1px solid #5a8a4a;border-radius:6px;padding:0 5px">'+CK_TT[ti]+'</span>':''));
       h+='<div style="display:flex;align-items:center;gap:6px;padding:5px 2px;border-top:1px solid #5b3d1e66'+(x.id===me?';background:rgba(255,215,112,.08)':'')+'"><span style="width:20px;text-align:center;opacity:.7">'+(i+1)+'</span><span style="width:8px;height:8px;border-radius:4px;background:'+(onl?'#5fe06a':'#6b6b6b')+';flex:none"></span>'
-        +'<div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(own?'👑 ':'')+'<b>'+esc2(String(x.n||'Тоглогч').slice(0,14))+'</b>'+(x.id===me?' <span class="sm">(чи)</span>':'')+'</div><div class="sm">'+(x.l?'Lv '+x.l+' · ':'')+(ag&&!onl?ag+' өмнө':onl?'онлайн':'')+'</div></div>'
+        +'<div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(own?'👑 ':'')+(window.rkTag?rkTag(x):'')+'<b>'+esc2(String(x.n||'Тоглогч').slice(0,14))+'</b>'+(x.id===me?' <span class="sm">(чи)</span>':'')+'</div><div class="sm">'+(x.l?'Lv '+x.l+' · ':'')+(ag&&!onl?ag+' өмнө':onl?'онлайн':'')+'</div></div>'
         +((isOwner&&!own)?'<button class="btn" onclick="ckGiveAsk('+k+',\''+x.id+'\')" title="Хаан шилжүүлэх" style="padding:1px 7px;font-size:11px;'+(CKX.gc===x.id?'color:#ffe08a;font-weight:900;background:#7a5a10':'')+'">'+(CKX.gc===x.id?'⚠ Хаан болгох?':'👑')+'</button>':'')+tsel+((isOwner&&!own)?'<button class="btn" onclick="ckKickAsk('+k+',\''+x.id+'\')" style="padding:1px 7px;font-size:11px;'+(CKX.kc===x.id?'color:#ffd0c8;font-weight:900':'')+'">'+(CKX.kc===x.id?'⚠ Хасах?':'✕')+'</button>':'')+'<b style="min-width:54px;text-align:right;color:#ffd770">⚔ '+cn(x.p||0)+'</b></div>';
     });
   }
@@ -7858,7 +7858,7 @@ ckRender=function(){
     const own=!!(d&&x.id===d.ow), ti=(d&&d.tt&&d.tt[x.id])|0, ag=ckAgo(x.t), onl=ag==='онлайн';
     const tsel=(isOwner&&!own)?'<select onchange="ckTitle('+k+',\''+x.id+'\',this.value)" style="font-size:11px;background:#3b2815;color:#ffe9b0;border:1px solid #c9972b;border-radius:6px;max-width:84px">'+CK_TT.map((t,j)=>'<option value="'+j+'"'+(j===ti?' selected':'')+'>'+(t||'Цолгүй')+'</option>').join('')+'</select>':(own?'<span class="ckchip ckgold" style="font-size:10px">Хаан</span>':(ti?'<span class="ckchip ckgrn" style="font-size:10px">'+CK_TT[ti]+'</span>':''));
     h+='<div class="ckm'+(x.id===me?' me':'')+'"><span class="rk">'+(['🥇','🥈','🥉'][i]||(i+1))+'</span><span class="dot" style="background:'+(onl?'#5fe06a':'#6b6b6b')+'"></span>'
-      +'<div style="flex:1;min-width:0" onclick="ckInfo('+k+',\''+x.id+'\')"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(own?'👑 ':'')+'<b>'+esc2(String(x.n||'Тоглогч').slice(0,14))+'</b>'+(x.id===me?' <span class="sm">(чи)</span>':'')+' <span class="sm">ℹ</span></div><div class="sm">'+(x.l?'Lv '+x.l+' · ':'')+(ag&&!onl?ag+' өмнө':onl?'онлайн':'')+'</div><div class="pb"><i style="width:'+Math.max(3,Math.round((x.p||0)/mx*100))+'%"></i></div></div>'
+      +'<div style="flex:1;min-width:0" onclick="ckInfo('+k+',\''+x.id+'\')"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(own?'👑 ':'')+(window.rkTag?rkTag(x):'')+'<b>'+esc2(String(x.n||'Тоглогч').slice(0,14))+'</b>'+(x.id===me?' <span class="sm">(чи)</span>':'')+' <span class="sm">ℹ</span></div><div class="sm">'+(x.l?'Lv '+x.l+' · ':'')+(ag&&!onl?ag+' өмнө':onl?'онлайн':'')+'</div><div class="pb"><i style="width:'+Math.max(3,Math.round((x.p||0)/mx*100))+'%"></i></div></div>'
       +((isOwner&&!own)?'<button class="btn" onclick="ckGiveAsk('+k+',\''+x.id+'\')" title="Хаан шилжүүлэх" style="padding:1px 7px;font-size:11px;'+(CKX.gc===x.id?'color:#ffe08a;font-weight:900;background:#7a5a10':'')+'">'+(CKX.gc===x.id?'⚠ Хаан болгох?':'👑')+'</button>':'')+tsel+((isOwner&&!own)?'<button class="btn" onclick="ckKickAsk('+k+',\''+x.id+'\')" style="padding:1px 7px;font-size:11px;'+(CKX.kc===x.id?'color:#ffd0c8;font-weight:900':'')+'">'+(CKX.kc===x.id?'⚠ Хасах?':'✕')+'</button>':'')+'<b class="pw">⚔ '+cn(x.p||0)+'</b></div>';
   });
   try{ h+=ck6LogSec(k,d); }catch(e){}
@@ -29899,7 +29899,10 @@ document.head.appendChild(st); })();
   function flush(){ tm=0; var ids=QU.splice(0,40); if(!ids.length) return;
     try{ if(typeof CL==='undefined'||!CL.ok||typeof FBM==='undefined') return; var F=FBM.F, db=FBM.db;
       Promise.all(ids.map(function(id){ return F.getDoc(F.doc(db,'duel','ta_'+id)).then(function(s){ if(s.exists()){ var e=+(s.data().er)||0; if(e) C[id]=e; } }).catch(function(){}); }))
-        .then(function(){ try{ if(cur==='soc') fillM(); }catch(e){} try{ if(document.getElementById('chl2')&&window.frRefresh) frRefresh(); }catch(e){} });
+        .then(function(){ try{ if(cur==='soc') fillM(); }catch(e){}
+          try{ if(document.getElementById('chl2')&&!document.getElementById('chfr')&&typeof chatDraw==='function'&&typeof CHT!=='undefined'&&CHT.msgs&&CHT.msgs.length) chatDraw(false); }catch(e){}
+          try{ if(typeof cur!=='undefined'&&cur==='clan'&&typeof ckRender==='function') ckRender(); }catch(e){}
+          if(QU.length&&!tm) tm=setTimeout(flush,300); });
     }catch(e){} }
   window.rkNeed=function(id){ if(!id||C[id]||T[id]) return; T[id]=1; QU.push(id); if(!tm) tm=setTimeout(flush,300); };
   window.rkTag=function(x){ try{ var er=rkEr(x); if(!er){ rkNeed(x&&x.id); return ''; } var r=RK.of(er);
