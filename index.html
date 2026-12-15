@@ -29813,7 +29813,7 @@ document.head.appendChild(st); })();
    Унтраах: URL-д ?b3=0 (эсвэл localStorage dxx_b3='0'). */
 (function(){
   if(typeof isStart!=='function'||typeof rtsResult!=='function'||typeof rtsEnd!=='function') return;
-  const VER='5', KIND={foot:'inf',cav:'cav',archer:'arch'};
+  const VER='7', KIND={foot:'inf',cav:'cav',archer:'arch'};
   let B=null;
   const off=()=>{ try{ if(/[?&]b3=0\b/.test(location.search)) return true; if(/[?&]b3=1\b/.test(location.search)) return false; return localStorage.getItem('dxx_b3')==='0'; }catch(e){ return false; } };
   const can=()=>{ try{ if(typeof DecompressionStream==='undefined'||typeof WebAssembly!=='object') return false; return !!document.createElement('canvas').getContext('webgl2'); }catch(e){ return false; } };
