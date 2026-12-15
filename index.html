@@ -21580,7 +21580,7 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
       if(win){ A.w++; S.res.alt+=1; try{ passAdd(5); }catch(e){} } else A.l++;
       if(d!==0) say((d>0?'+':'−')+Math.abs(d)+' Эло · '+A.er); try{ save(); }catch(e){} TS.t=0; pushMe(); };
     E.cb=()=>apply(true); E.cbl=()=>apply(false);
-    TS.fromBt=1; E.hb='tarena'; E.hbf=1; E.prep=1;
+    TS.fromBt=1; E.hb='tarena'; E.hbf=1; E.prep=1; E.abot=!!o.bot;
     closeM(); startBattle(0,E); pkShow(i); };
   /* «Эхлэх»: тулааны тоо / Алт энд л хасагдана, самбар алга болж тулаан шууд эхэлнэ */
   window.taGo=function(ok){ const E=BT&&BT.e; if(!E||!E.prep) return; const A=S.ta, frd=!!E.frd, paid=!frd&&A.n>=5;
@@ -21670,6 +21670,11 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
   window.taEnAct=function(u,extra){ try{ if(typeof window.taAutoAct!=='function') return false; const U=BT.units;
     if(!extra){ u.lastGo=BT.t; try{ window.arTurnStart(u); }catch(e){ u.en=Math.min(5,(u.en==null?1:u.en)+1); }
     try{ if(u.hp<=0||arStun(u)){ u.cd=(u.d?u.d.cd:6)*0.3; BT.ts=0; BT.tq=0.5; return true; } }catch(e){} }
+    /* Ботын тулааны ухаан цолоос хамаарна: бага цолд заримдаа (дор жагсаалт) оновчтой төлөвлөгөө хийлгүй санамсаргүй дайсныг цохино. Зөвхөн ботод; жинхэнэ тоглогчийн хамгаалалтын баг, найзын тулаанд хамаарахгүй */
+    try{ if(BT.e&&BT.e.abot){ let ti=0; try{ ti=(window.RK&&RK.of(erGet()).i)||0; }catch(e){}
+        const pr=[0.5,0.38,0.28,0.18,0.1,0.04,0][Math.min(ti,6)];
+        if(Math.random()<pr){ let fo=U.filter(x=>x.side===0&&x.hp>0&&!x.sup&&!x.tk&&x.id); const vs=fo.filter(x=>!(x.sln>0)); if(vs.length) fo=vs;
+          if(fo.length){ const tg=fo[Math.floor(Math.random()*fo.length)]; u.go={ph:u.type==='archer'?'shoot':'out',tg:tg,t:0,did:0}; BT.ts=0; BT.tq=0.4; return true; } } } }catch(e){}
     U.forEach(x=>{ x.side=x.side?0:1; }); let ok=false; try{ ok=window.taAutoAct(u); }catch(e){ ok=false; } finally{ U.forEach(x=>{ x.side=x.side?0:1; }); }
     if(!ok) return false; BT.ts=0; BT.tq=0.4; return true; }catch(e){ return false; } };
   /* Арена: 3-2-1 зураг байхгүй, шууд тулаан эхэлнэ */
