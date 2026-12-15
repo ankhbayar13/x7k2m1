@@ -8393,8 +8393,8 @@ function jamBtnUpd(){
   b.style.display=(show&&!busy)?'flex':'none'; if(!show) return;
   { const l=JAM.end-wmNow(), d=Math.floor(l/864e5), tx=d>=1?d+' өдөр':Math.max(1,Math.floor(l/36e5))+' цаг'; b.querySelector('b').textContent=tx;
     let u=b.querySelector('.jnm'); if(!u){ u=document.createElement('span'); u.className='jnm'; u.innerHTML='Жамухын<br>эвент'; b.appendChild(u); } }
-  try{ const rc=document.getElementById('rcol'); if(rc){ let bt=0, L=0, W=0; [...rc.children].forEach(x=>{ const cs=getComputedStyle(x); if(cs.display==='none') return; const r=x.getBoundingClientRect(); if(r.height>0&&r.bottom>bt){ bt=r.bottom; L=r.left; W=r.width; } });
-    if(bt>0){ b.style.top=Math.round(bt+8)+'px'; b.style.left=Math.round(L+W/2-27)+'px'; } } }catch(e){}
+  /* зүүн талд, 36/36 самбарын доор байрлана (өмнө нь баруун баганын доор байсан) */
+  b.style.top='268px'; b.style.left='24px';
   const J=jamS(), dot=(J.ld!==jamDay())||(jamOwn()?jamCanStar():J.sh>=JAM.need); const i=b.querySelector('i'); i.style.display=dot?'block':'none'; i.textContent='!';
 }
 (function(){ if(document.getElementById('jamb')) return;
@@ -29870,6 +29870,18 @@ document.head.appendChild(st); })();
       if(!CL.ok||typeof FBM==='undefined') return; const {F,db}=FBM;
       F.getDoc(F.doc(db,'lb',u)).then(s=>{ if(s.exists()&&CL.sv&&CL.sv.id===u){ { const _n=CL.sv.n; CL.sv=Object.assign({},CL.sv,s.data(),{id:u}); if(_n) CL.sv.n=_n; } if(cur==='soc') fillM(); } }).catch(()=>{});
     }catch(e){} };
+})();
+</script>
+<script id="lbtns">
+/* «Анхны бэлэг» товчийг (баруун баганаас) зүүн талд, эвентийн товчны доор байрлуулна. Дүр төрх хэвээр. */
+(function(){
+  var st=document.createElement('style');
+  st.textContent='#rcol #ofbtn{position:fixed!important;left:20px!important;right:auto!important}';
+  document.head.appendChild(st);
+  setInterval(function(){ try{ var ob=document.getElementById('ofbtn'); if(!ob) return;
+      var top=268, jb=document.getElementById('jamb');
+      if(jb&&getComputedStyle(jb).display!=='none'){ top=Math.round(jb.getBoundingClientRect().bottom+8); }
+      ob.style.top=top+'px'; }catch(e){} },400);
 })();
 </script>
 </body>
