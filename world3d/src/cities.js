@@ -560,8 +560,31 @@ function clanZones(cl) {
   const mesh = new THREE.Mesh(g, m); mesh.renderOrder = 2; mesh.frustumCulled = false; return mesh;
 }
 
+let CMAT = null;
+// ---------- бусад тоглогчийн нутаг: миний нутгийн жижиг хувилбар (төв гэр, гэр хороо, хашаа, сүлд) ----------
+S.player = (b, r, c) => {
+  const cc = c.c || '#d4a533';
+  b.add(cyl(14), '#f6f2e8', 0, 0, 0, 7, 4.6, 7); b.add(cone(14), '#f1ece0', 0, 4.6, 0, 7.6, 3.4, 7.6);
+  b.add(cyl(14), cc, 0, 3.2, 0, 7.08, 0.8, 7.08); b.add(cyl(14), cc, 0, 5.4, 0, 6.3, 0.5, 6.3);
+  b.add(BOX, '#b8902a', 0, 0, 6.95, 2, 3.2, 0.3, 0, 1);
+  b.add(cyl(5), '#e8e2d2', 0, 0, -12, 0.35, 15, 0.35); b.add(cone(8), cc, 0, 11.5, -12, 1.4, 5, 1.4, Math.PI);
+  for (let i = 0; i < 4; i++) { const a = Math.PI * (0.25 + i * 0.17), x = Math.cos(a) * 14, z = 12 + Math.sin(a) * 3; b.add(cyl(5), '#e8e2d2', x, 0, z, 0.3, 6.5, 0.3); b.add(cone(8), cc, x, 5.2, z, 0.9, 2.4, 0.9, Math.PI); }
+  const n = 9;
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + 0.3; if (Math.sin(a) > 0.8) continue; const R = 22 + (i % 2) * 5; ger(b, Math.cos(a) * R, Math.sin(a) * R, 0.85 + (i % 3) * 0.1, i % 3 ? '#f1ece0' : cc); }
+  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, R = 36; b.add(BOX, '#7a5a38', Math.cos(a) * R, 0.8, Math.sin(a) * R, 0.35, 0.35, 12.6, -a); b.add(BOX, '#6a4e30', Math.cos(a) * R, 0, Math.sin(a) * R, 0.4, 1.6, 0.4); }
+};
+export function addPlayerBase(scene, x, y, colStr, seed) {
+  if (!CMAT || heightAt(x, y) < 0.6) return null;
+  let h = 7; for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  const r = rng(h), gy = Math.max(heightAt(x, y), 0.5) - 0.3, sc = 0.85;
+  const M = new THREE.Matrix4().compose(new THREE.Vector3(x, gy, y), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (r() - 0.5) * 1.2, 0)), new THREE.Vector3(sc, sc, sc));
+  const b = new Builder(M); S.player(b, r, { c: colStr });
+  const mesh = new THREE.Mesh(b.geom(), CMAT); mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; scene.add(mesh); return mesh;
+}
+
 export function buildCities(scene) {
   const mat = cityMaterial(), byId = {}, spots = [], smoke = [], lights = [], list = [];
+  CMAT = mat;
   for (const c of ALLX) {
     const r = rng(c.id * 9973 + 17);
     const sc = c.kind === 'clan' ? 0.95 : c.kind === 'camp' ? 0.8 + (c.lv || 1) * 0.06 : c.home ? 1.15 : c.mn ? 0.78 : THREE.MathUtils.clamp(0.8 + Math.sqrt((c.p || 8000) / 28000) * 0.4, 0.82, 1.2);

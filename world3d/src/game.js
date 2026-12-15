@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { heightAt } from './world.js';
 import { VIEW } from './controls.js';
 import { fmt } from './countries.js';
+import { addPlayerBase } from './cities.js';
 
 const RT = { wood: ['🌲', 'Модны хаш'], meat: ['🦌', 'Ан агнуур'], gold: ['🪙', 'Алтны уурхай'], grain: ['🌾', 'Тариан талбай'] };
 const TAN = 2 * Math.tan(21 * Math.PI / 180); // камерын fov 42°
@@ -12,6 +13,7 @@ const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + 
 export function setupGame({ B, G, camera, ctl, cities, scene, groundAt }) {
   const root = document.getElementById('labels');
   const L = new Map(); // түлхүүр -> шошго
+  const PB = new Map(); // тоглогчийн нутгийн 3D бүтэц
   const cityOf = {};
   for (const o of cities.list) { const c = o.c; if (c.kind === 'clan') cityOf['clan:' + c.ci] = o; else if (c.gid != null) cityOf[c.gid] = o; }
   const v3 = new THREE.Vector3();
@@ -93,12 +95,15 @@ export function setupGame({ B, G, camera, ctl, cities, scene, groundAt }) {
       if (sel != null && String(sel) === String(e.id)) cls += ' sel';
       set(o, ic, t1, t2, cls, col);
     }
+    const pseen = new Set();
     for (const e of D.pls || []) {
-      const k = 'p:' + e.id; seen.add(k); const o = L.get(k) || mk(k);
+      const k = 'p:' + e.id; seen.add(k); pseen.add(k); const o = L.get(k) || mk(k);
+      if (!PB.has(k)) PB.set(k, addPlayerBase(scene, e.x, e.y, e.c, e.id));
       o.kind = 'pl'; o.gid = null; o.ex = e.x; o.ey = e.y; o.pri = e.p * 0.001; o.far = 2400;
       o.pos.set(e.x, lift(e.x, e.y, 18) + 6, e.y);
-      set(o, '🚩', e.n, '⚔ ' + fmt(e.p), 'pl', e.c);
+      set(o, '', e.n, '⚔ ' + fmt(e.p), 'pl', e.c);
     }
+    for (const [k, m] of PB) if (!pseen.has(k)) { if (m) { scene.remove(m); m.geometry.dispose(); } PB.delete(k); }
     const ms = new Set();
     for (const m of D.marches || []) { ms.add(m.id); seen.add('m:' + m.id); march(m); }
     for (const [id, o] of MV) if (!ms.has(id)) { mg.remove(o.line); o.line.geometry.dispose(); o.line.material.dispose(); MV.delete(id); }
