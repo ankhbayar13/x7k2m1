@@ -10032,7 +10032,7 @@ window.WRB=["data:image/webp;base64,UklGRiRQAABXRUJQVlA4WAoAAAAQAAAA4AAADgEAQUxQ
     try{ if(!CL.sv||CL.sv.id!==id) return;
       if(id===CL.uid){ CL.sv=Object.assign({},CL.sv,{n:String((S.prof&&S.prof.name)||CL.sv.n||'Хаан').slice(0,14),l:S.pl||1,p:Math.floor(totalPower()),v:socSnap()}); fillM(); return; }
       if(!CL.ok||!FBM) return; const {F,db}=FBM;
-      F.getDoc(F.doc(db,'lb',id)).then(s=>{ if(s.exists()&&CL.sv&&CL.sv.id===id&&CL.stab!==undefined&&CL.sv){ CL.sv=Object.assign({},CL.sv,s.data(),{id:id}); if(cur==='soc') fillM(); } }).catch(()=>{});
+      F.getDoc(F.doc(db,'lb',id)).then(s=>{ if(s.exists()&&CL.sv&&CL.sv.id===id&&CL.stab!==undefined&&CL.sv){ { const _n=CL.sv.n; CL.sv=Object.assign({},CL.sv,s.data(),{id:id}); if(_n) CL.sv.n=_n; } if(cur==='soc') fillM(); } }).catch(()=>{});
     }catch(e){} };
   let tm=0; const kick=()=>{ try{ clearTimeout(tm); tm=setTimeout(()=>{ try{ clPushL(true); }catch(e){} },4000); }catch(e){} };
   try{ const _su=starUp; starUp=function(id){ const r=_su(id); kick(); return r; }; }catch(e){}
@@ -29872,7 +29872,7 @@ document.head.appendChild(st); })();
       try{ closeM(); }catch(e){} openM('soc'); CL.sv={id:u,n:n||''}; fillM(); const mb=document.getElementById('mbody'); if(mb) mb.scrollTop=0;
       if(u===CL.uid){ try{ socOpen(u); }catch(e){} return; }
       if(!CL.ok||typeof FBM==='undefined') return; const {F,db}=FBM;
-      F.getDoc(F.doc(db,'lb',u)).then(s=>{ if(s.exists()&&CL.sv&&CL.sv.id===u){ CL.sv=Object.assign({},CL.sv,s.data(),{id:u}); if(cur==='soc') fillM(); } }).catch(()=>{});
+      F.getDoc(F.doc(db,'lb',u)).then(s=>{ if(s.exists()&&CL.sv&&CL.sv.id===u){ { const _n=CL.sv.n; CL.sv=Object.assign({},CL.sv,s.data(),{id:u}); if(_n) CL.sv.n=_n; } if(cur==='soc') fillM(); } }).catch(()=>{});
     }catch(e){} };
 })();
 </script>
