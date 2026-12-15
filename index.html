@@ -2914,7 +2914,7 @@ const NLK=/^(en\d_[ac]|bd_)/;
 function startBattle(i,E){
   if(!Object.keys(S.heroes).length){ say('Эхлээд баатар дууд'); return; }
   const e=E||Object.assign({},ENEMIES[i],{rep:i<S.won}), fb=facBonus().m, rm=relicMul(), el=document.createElement('div'); el.id='btl';
-  el.className='wt'; try{ if(e.hbf||e.land||(typeof e.back==='string'&&e.back.indexOf('cmap:')===0)) window.taRotBt(el); }catch(x){} el.innerHTML='<div id="bti"><canvas id="bc"></canvas><div id="btop"></div><div id="bbtn"><button onclick="btSpeed()" id="bsp">×1</button><button onclick="skToggle()" id="bauto">Авто</button><button onclick="btEnd(true)">Гарах</button></div><div id="bres"></div><div id="btpan"><div id="bthd"></div><div id="btray"></div><div id="bact"><button id="bexit" onclick="btEnd(true)">Гарах</button><button id="bq" onclick="btQuick()">⚡ Шилдэг</button><button id="bstart" onclick="btGo()">⚔ ЭХЛЭХ</button></div></div></div>';
+  el.className='wt'; try{ if(e.hbf||e.hb||e.land||(typeof e.back==='string'&&e.back.indexOf('cmap:')===0)) window.taRotBt(el); }catch(x){} el.innerHTML='<div id="bti"><canvas id="bc"></canvas><div id="btop"></div><div id="bbtn"><button onclick="btSpeed()" id="bsp">×1</button><button onclick="skToggle()" id="bauto">Авто</button><button onclick="btEnd(true)">Гарах</button></div><div id="bres"></div><div id="btpan"><div id="bthd"></div><div id="btray"></div><div id="bact"><button id="bexit" onclick="btEnd(true)">Гарах</button><button id="bq" onclick="btQuick()">⚡ Шилдэг</button><button id="bstart" onclick="btGo()">⚔ ЭХЛЭХ</button></div></div></div>';
   document.body.appendChild(el);
   const BW=el.clientWidth||innerWidth, BH=el.clientHeight||innerHeight, port=BH>BW, VW=port?380:Math.max(560,Math.min(BW,820)), SC=BW/VW, W2=VW, H2=BH/SC;
   const cv2=$('bc'), dp=Math.min(3,(devicePixelRatio||1)*SC); cv2.width=Math.round(W2*dp); cv2.height=Math.round(H2*dp); cv2.style.cssText='width:100%;height:100%;display:block';
@@ -6829,7 +6829,8 @@ function cpHb(ci){ const sk=seasonK(), w=sk==='winter';
   if(t==='desert') return 'cliff_desert'; if(t==='farm') return 'china'; return 'arab'; }
 
 (function(){ const _sb=startBattle; startBattle=function(i,E){
-  if(!(E&&E.hb)||innerWidth>innerHeight) return _sb(i,E);
+  /* «Утсаа хэвтээ эргүүлнэ үү» цонхгүй: тулаан шууд хүчээр хэвтээ (taRotBt), дуусахад босоо руу буцна */
+  if(true) return _sb(i,E);
   let done=0, ok=false, iv=0; window.BT_LAND=1;
   const go=()=>{ if(done) return; done=1; clearInterval(iv); const o=document.getElementById('rotbt'); if(o) o.remove(); _sb(i,E); };
   try{ const p=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape'); if(p&&p.then) p.then(()=>{ ok=true; }).catch(()=>go()); else { go(); return; } }catch(e){ go(); return; }
@@ -21601,7 +21602,7 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
   const UNROT=el=>{ delete el.dataset.tar; ['left','top','width','height','transformOrigin','transform'].forEach(k=>{ el.style[k]=''; }); el.style.inset='0'; };
   window.taRotBt=function(el){ if(innerHeight>innerWidth) ROT(el); };
   /* Түүхэн аян: арена шиг хэвтээ байрлал — самбар зүүн буланд, чадлууд доод ирмэгт, товчнууд баруун ирмэгт */
-  (function(){ const isC=e=>!!(e&&(e.land||(typeof e.back==='string'&&e.back.indexOf('cmap:')===0))), _sb=startBattle;
+  (function(){ const isC=e=>!!(e&&(e.land||e.hb||(typeof e.back==='string'&&e.back.indexOf('cmap:')===0))), _sb=startBattle;
     startBattle=function(i,E){ const r=_sb.apply(this,arguments);
       if(isC(E)){ const iv=setInterval(()=>{ try{ if(!(BT&&BT.e===E)){ clearInterval(iv); return; }
         const el=document.getElementById('btl'); if(!el) return; el.dataset.ar='1';
