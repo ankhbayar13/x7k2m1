@@ -7,6 +7,34 @@ import { fmt } from './countries.js';
 import { addPlayerBase } from './cities.js';
 
 const RT = { wood: ['🌲', 'Модны хаш'], meat: ['🦌', 'Ан агнуур'], gold: ['🪙', 'Алтны уурхай'], grain: ['🌾', 'Тариан талбай'] };
+
+// ---- явж буй цэрэг: морьтон жагсаал ----
+function mergeParts(parts) {
+  const P = [], N = [], C = [], v = new THREE.Vector3(), n3 = new THREE.Matrix3();
+  for (const [g0, c, m] of parts) {
+    const g = g0.index ? g0.toNonIndexed() : g0; g.computeVertexNormals();
+    const p = g.attributes.position.array, nn = g.attributes.normal.array, cc = new THREE.Color(c); n3.getNormalMatrix(m);
+    for (let i = 0; i < p.length; i += 3) {
+      v.set(p[i], p[i + 1], p[i + 2]).applyMatrix4(m); P.push(v.x, v.y, v.z);
+      v.set(nn[i], nn[i + 1], nn[i + 2]).applyMatrix3(n3).normalize(); N.push(v.x, v.y, v.z); C.push(cc.r, cc.g, cc.b);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  return g;
+}
+const MM = (x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, rz)), new THREE.Vector3(sx, sy, sz));
+function riderGeo(coat, flag) {
+  const B = (w, h, d) => new THREE.BoxGeometry(w, h, d), horse = '#5b3c22';
+  return mergeParts([
+    [B(2.6, 1.1, 0.9), horse, MM(0, 1.75)], [B(0.5, 1.2, 0.45), horse, MM(1.45, 2.4, 0, 1, 1, 1, -0.55)], [B(0.9, 0.45, 0.42), horse, MM(2.0, 2.8, 0, 1, 1, 1, -0.3)],
+    ...[[-1, -0.3], [-1, 0.3], [1, -0.3], [1, 0.3]].map(([x, z]) => [B(0.25, 1.3, 0.25), horse, MM(x, 0.65, z)]),
+    [B(0.2, 1.0, 0.2), '#202020', MM(-1.45, 1.6, 0, 1, 1, 1, 0.35)],
+    [B(0.8, 1.3, 0.8), coat, MM(0, 3.0)], [B(0.55, 0.55, 0.55), '#e8c9a0', MM(0, 4.0)], [B(0.7, 0.3, 0.7), '#3a3a3a', MM(0, 4.4)],
+    [B(0.12, 4.2, 0.12), '#7a5a38', MM(0.9, 4.0, 0.5)], [B(1.3, 0.8, 0.1), flag, MM(0.9, 5.9, 0.5)],
+  ]);
+}
+let RG = null;
 const TAN = 2 * Math.tan(21 * Math.PI / 180); // камерын fov 42°
 const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
@@ -41,6 +69,7 @@ export function setupGame({ B, G, camera, ctl, cities, scene, groundAt }) {
   // ---- аян дайны зам (цуваа) ----
   const mg = new THREE.Group(); scene.add(mg);
   const MV = new Map();
+  const RM = new THREE.Matrix4(), RV = new THREE.Vector3(), RQ = new THREE.Quaternion(), RY = new THREE.Vector3(0, 1, 0), RS = new THREE.Vector3();
   function march(m) {
     let o = MV.get(m.id);
     if (!o) {
@@ -48,7 +77,10 @@ export function setupGame({ B, G, camera, ctl, cities, scene, groundAt }) {
       const atk = m.k !== 'gather' && m.k !== 'visit';
       const line = new THREE.Line(g, new THREE.LineDashedMaterial({ color: atk ? 0xff6a40 : 0xffd770, dashSize: 26, gapSize: 16, transparent: true, opacity: 0.9, depthTest: false }));
       line.renderOrder = 6; line.frustumCulled = false; mg.add(line);
-      o = { line, lb: mk('m:' + m.id), atk }; MV.set(m.id, o);
+      if (!RG) RG = { atk: riderGeo('#b8372b', '#d9402e'), res: riderGeo('#c99a2b', '#ffd770') };
+      const n = Math.max(1, Math.min(40, m.n || 10)), mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+      const im = new THREE.InstancedMesh(atk ? RG.atk : RG.res, mat, n); im.frustumCulled = false; im.castShadow = true; mg.add(im);
+      o = { line, lb: mk('m:' + m.id), atk, im, n }; MV.set(m.id, o);
     }
     o.m = m;
     const a = new THREE.Vector3(m.fx, lift(m.fx, m.fy, 10), m.fy), b = new THREE.Vector3(m.tx, lift(m.tx, m.ty, 10), m.ty);
@@ -64,6 +96,16 @@ export function setupGame({ B, G, camera, ctl, cities, scene, groundAt }) {
       if (m.k === 'gather' && el > m.d + 20) p = 1 - Math.min(1, (el - m.d - 20) / m.d); else p = Math.min(1, el / Math.max(1, m.d));
       const x = m.fx + (m.tx - m.fx) * p, y = m.fy + (m.ty - m.fy) * p;
       o.lb.pos.set(x, lift(x, y, 14), y);
+      // цэргүүд: 3 багана, мөр бүр 9 нэгж ардаа
+      { const L = Math.hypot(m.tx - m.fx, m.ty - m.fy) || 1, ux = (m.tx - m.fx) / L, uz = (m.ty - m.fy) / L;
+        const back = m.k === 'gather' && el > m.d + 20, dx = back ? -ux : ux, dz = back ? -uz : uz, ry = -Math.atan2(dz, dx), tNow = now / 1000;
+        for (let i = 0; i < o.n; i++) {
+          const row = Math.floor(i / 3), side = (i % 3 - 1) * 10, d = p * L - row * 13;
+          const dd = Math.max(0, Math.min(L, d)), bx = m.fx + ux * dd - uz * side, bz = m.fy + uz * dd + ux * side;
+          RM.compose(RV.set(bx, lift(bx, bz, 0.2) + Math.abs(Math.sin(tNow * 7 + i * 1.7)) * 0.35, bz), RQ.setFromAxisAngle(RY, ry), RS.set(3.4, 3.4, 3.4));
+          o.im.setMatrixAt(i, RM);
+        }
+        o.im.instanceMatrix.needsUpdate = true; o.im.visible = p > 0.002 && p < 0.998 || m.k === 'gather'; }
     }
   }
 
@@ -107,7 +149,7 @@ export function setupGame({ B, G, camera, ctl, cities, scene, groundAt }) {
     for (const [k, m] of PB) if (!pseen.has(k)) { if (m && m.m) { scene.remove(m.m); m.m.geometry.dispose(); } PB.delete(k); }
     const ms = new Set();
     for (const m of D.marches || []) { ms.add(m.id); seen.add('m:' + m.id); march(m); }
-    for (const [id, o] of MV) if (!ms.has(id)) { mg.remove(o.line); o.line.geometry.dispose(); o.line.material.dispose(); MV.delete(id); }
+    for (const [id, o] of MV) if (!ms.has(id)) { mg.remove(o.line); o.line.geometry.dispose(); o.line.material.dispose(); mg.remove(o.im); o.im.material.dispose(); o.im.dispose(); MV.delete(id); }
     for (const [k, o] of L) if (!seen.has(k)) { o.d.remove(); L.delete(k); }
   }
   function pull() { try { sync(B.data()); } catch (e) { console.error('w3d sync', e); } }
