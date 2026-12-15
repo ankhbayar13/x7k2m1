@@ -29804,10 +29804,11 @@ document.head.appendChild(st); })();
    Тоглоом → 3D: window.B3_CFG (баатар, манай цэрэг, дайсны цэрэг, хүч). 3D → тоглоом: b3Done(r) (ялалт/ялагдал, төрөл бүрийн үлдсэн хувь).
    Үр дүнг хуучин rtsResult/rtsEnd-ээр дамжуулж хадгална (шагнал, хохирол, шархтан, кланы оноо, шинэ үр дүнгийн цонх бүгд хэвээр).
    Хуучин 2D тулаан нөөц: «2D» товч, эсвэл 3D ачаалж чадаагүй/хөтөч дэмжихгүй бол автоматаар 2D руу шилжинэ.
+   Цайзат дайсны хот (E.kt==='kingdom') дээр довтлоход 3 шаттай бүслэлт нээгдэнэ (siege.lv = E.bi).
    Унтраах: URL-д ?b3=0 (эсвэл localStorage dxx_b3='0'). */
 (function(){
   if(typeof isStart!=='function'||typeof rtsResult!=='function'||typeof rtsEnd!=='function') return;
-  const VER='2', KIND={foot:'inf',cav:'cav',archer:'arch'};
+  const VER='5', KIND={foot:'inf',cav:'cav',archer:'arch'};
   let B=null;
   const off=()=>{ try{ if(/[?&]b3=0\b/.test(location.search)) return true; if(/[?&]b3=1\b/.test(location.search)) return false; return localStorage.getItem('dxx_b3')==='0'; }catch(e){ return false; } };
   const can=()=>{ try{ if(typeof DecompressionStream==='undefined'||typeof WebAssembly!=='object') return false; return !!document.createElement('canvas').getContext('webgl2'); }catch(e){ return false; } };
@@ -29843,7 +29844,7 @@ document.head.appendChild(st); })();
     if(!Object.keys(S.heroes).length){ say('Эхлээд баатар дууд'); return; }
     const A=b3Army(E); if(!A) return _is.call(window,i,E);
     try{ if(typeof WMV!=='undefined'&&WMV&&WMV.on&&typeof wmShut==='function') wmShut(); }catch(e){}
-    window.B3_CFG={map:Math.floor(Math.random()*3),hero:A.hero,lv:A.lv,enemy:String(E.n||'Дайсан').replace(/[<>]/g,''),my:A.my,en:A.en,mypow:A.mypow,enpow:A.enpow,st:A.st,e0:A.e0,hq:A.hq,hatk:A.hatk,sk:A.sk,skb:A.skb,cat:A.cat,dm:A.dm,tmax:A.tmax};
+    window.B3_CFG={map:Math.floor(Math.random()*3),hero:A.hero,lv:A.lv,enemy:String(E.n||'Дайсан').replace(/[<>]/g,''),my:A.my,en:A.en,mypow:A.mypow,enpow:A.enpow,st:A.st,e0:A.e0,hq:A.hq,hatk:A.hatk,sk:A.sk,skb:A.skb,cat:A.cat,dm:A.dm,tmax:A.tmax,siege:(E.kt==='kingdom'?{lv:Math.max(0,Math.min(6,+E.bi||0))}:null)};
     const el=document.createElement('div'); el.id='rts'; el.className='b3';
     el.innerHTML='<iframe id="b3f" title="3D тулаан" allow="fullscreen" src="battle3d/index.html?v='+VER+'"></iframe><div id="b3b"><button id="b3x" onclick="b3Exit()">✕</button><button id="b3o" onclick="b3Old()">2D</button></div><div id="rres"></div>';
     document.body.appendChild(el);

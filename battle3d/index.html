@@ -14,18 +14,17 @@ html,body{margin:0;height:100%;background:#1a1208;overflow:hidden;touch-action:n
 #bar i{display:block;height:100%;width:0;background:linear-gradient(#f3cf6a,#c98f2a);transition:width .2s}
 #st{font-size:15px;color:#e8d6a8}
 #rot{display:none;z-index:5}
-@media (orientation:portrait) and (max-width:900px){#rot{display:flex}}
+html.rot .cover{inset:auto;left:0;top:0;width:var(--rh);height:var(--rw);transform-origin:0 0;transform:translateX(var(--rw)) rotate(90deg)}
 </style>
 </head>
 <body>
 <canvas id="canvas">Таны хөтөч canvas дэмжихгүй байна.</canvas>
 <div id="load" class="cover"><h1>Тал нутгийн хаан</h1><div>3D тулаан</div><div id="bar"><i></i></div><div id="st">Ачаалж байна…</div></div>
-<div id="rot" class="cover"><h1>↻</h1><div>Утсаа хэвтээ болгоод тоглоорой</div></div>
 <script>
 /* Тоглоомын Дэлхийн дайн энэ хуудсыг iframe-ээр нээнэ (index.html → b3d хэсэг).
    Тулааны тохиргоо: parent.B3_CFG. Үр дүн: parent.b3Done(r). Ачаалж чадаагүй бол parent.b3Fail(msg).
    Хөдөлгүүр (engine.bin = index.wasm gzip) ба тоглоом (game.bin = index.pck gzip)-ийг энд задална (iOS 16.4+). */
-var B3V = '2';
+var B3V = '5';
 var host = (function(){ try { return (window.parent && window.parent !== window) ? window.parent : null; } catch (e) { return null; } })();
 {
   const realFetch = window.fetch.bind(window);
@@ -43,7 +42,27 @@ var host = (function(){ try { return (window.parent && window.parent !== window)
   };
 }
 </script>
-<script src="index.js?v=2"></script>
+<script>
+/* Утсыг босоо барьсан ч тулаан хэвтээ харагдана: canvas-ийг 90° эргүүлж, хүрэлтийг index.js-д буцааж хөрвүүлнэ. */
+{
+  const coarse = window.matchMedia ? matchMedia('(pointer:coarse)') : { matches: false };
+  window.B3ROT = () => coarse.matches && innerHeight > innerWidth;
+  window.B3W = () => (B3ROT() ? innerHeight : innerWidth);
+  window.B3H = () => (B3ROT() ? innerWidth : innerHeight);
+  const fix = () => {
+    const r = B3ROT(), de = document.documentElement, c = document.getElementById('canvas');
+    de.classList.toggle('rot', r);
+    de.style.setProperty('--rw', innerWidth + 'px');
+    de.style.setProperty('--rh', innerHeight + 'px');
+    if (c) { c.style.transformOrigin = '0 0'; c.style.transform = r ? 'translateX(' + innerWidth + 'px) rotate(90deg)' : ''; }
+  };
+  fix();
+  addEventListener('resize', fix);
+  addEventListener('orientationchange', () => setTimeout(fix, 60));
+  setInterval(fix, 700);
+}
+</script>
+<script src="index.js?v=3"></script>
 <script>
 {
   const st = document.getElementById('st');
