@@ -29936,5 +29936,41 @@ document.head.appendChild(st); })();
 })();
 </script>
 <script src="world3d/bridge.js?v=4"></script>
+<script id="wshc">
+/* Газрын зургийн доод цонх (Дайрах/Тагнуул/цэргийн тоо) — жижиг, нягт. Газрын зургийг бага халхална. Зөвхөн дүр төрх. */
+(function(){
+  var st=document.createElement('style');
+  st.textContent=[
+    '#wmap #wmsheet{max-height:92%!important;overflow-y:auto!important;padding:8px 14px 10px!important;border-width:5px!important;display:grid!important;grid-template-columns:34% 1fr 132px!important;gap:0 12px!important;align-items:center!important}',
+    '#wmap #wmsheet>.sm,#wmap #wmsheet>h3,#wmap #wmsheet>.wsr{grid-column:1!important}',
+    '#wmap #wmsheet>.wt{grid-column:2!important;grid-row:1/span 12!important;align-self:start!important}',
+    '#wmap #wmsheet>div:has(>.btn){grid-column:3!important;grid-row:1!important;margin:0!important;text-align:left!important}',
+    '#wmap #wmsheet>div:has(>.btn) .btn{width:100%!important;margin:0!important}',
+    '#wmap #wmsheet>.btn.red{grid-column:3!important;grid-row:2!important;width:100%!important}',
+    '#wmap #wmsheet>.btn:not(.red){grid-column:3!important;grid-row:3!important;width:100%!important}',
+    '#wmap #wmsheet .wt-nm{display:flex!important;gap:6px;align-items:baseline;flex-wrap:wrap}',
+    '#wmap #wmsheet .wt-nm small{display:inline!important}',
+    '#wmap #wmsheet .wt-in{height:26px!important}',
+    '#wmap #wmsheet .sm{font-size:11.5px!important;line-height:1.25!important;margin:1px 0!important}',
+    '#wmap #wmsheet h3{font-size:13.5px!important;margin:2px 0 3px!important;min-height:0!important}',
+    '#wmap #wmsheet h3 .btn{height:28px!important;min-height:0!important;padding:0 8px!important;font-size:12px!important}',
+    '#wmap #wmsheet .wt{margin:3px 0!important}',
+    '#wmap #wmsheet .wt-g{padding:2px 6px!important;gap:2px 8px!important}',
+    '#wmap #wmsheet .wt-row{grid-template-columns:94px 58px 28px 1fr!important;align-items:center!important}',
+    '#wmap #wmsheet .wt-hd{grid-template-columns:94px 58px 28px!important;font-size:11px!important}',
+    '#wmap #wmsheet .wt-nm small{font-size:10px!important}',
+    '#wmap #wmsheet .wt-sl{grid-column:auto!important;grid-row:auto!important}',
+    '#wmap #wmsheet>div:has(>.btn)>.sm{display:none!important}',
+    '#wmap #wmsheet .wt-in{font-size:13px!important;padding:2px 5px!important}',
+    '#wmap #wmsheet .wt-sl{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:3px;min-width:0}',
+    '#wmap #wmsheet .wt-sl input[type=range]{flex:1 1 auto;min-width:24px;width:auto;margin:0!important}',
+    '#wmap #wmsheet .wt-sl button{height:22px!important;min-height:0!important;min-width:0!important;padding:0 4px!important;font-size:10px!important;flex:0 0 auto}',
+    '#wmap #wmsheet .btn{min-height:0!important;height:34px!important;font-size:13px!important;padding:0 12px!important;margin-top:3px!important}',
+    '#wmap #wmsheet .btn.red{height:38px!important;font-size:15px!important}',
+    '#wmap #wmsheet .btn .emj{width:16px!important;height:16px!important}'
+  ].join('');
+  document.head.appendChild(st);
+})();
+</script>
 </body>
 </html>
