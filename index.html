@@ -29725,6 +29725,8 @@ document.head.appendChild(st); })();
     '#hd .hd-strip button{flex:none;width:52px;height:52px;border-radius:8px;border:2px solid #6a4a22;background:#2a1a0c center/cover no-repeat;padding:0;position:relative;opacity:.75}'+
     '#hd .hd-strip button.on{border-color:#ffd770;box-shadow:0 0 8px #ffd770;opacity:1;transform:scale(1.08)}'+
     '#hd .hd-strip button i{position:absolute;left:1px;bottom:1px;font:800 9px/1 sans-serif;font-style:normal;color:#fff;background:#000a;border-radius:3px;padding:1px 3px}'+
+    '#hd .hd-stage{height:clamp(300px,48vh,480px)!important}'+
+    '#hd .hd-art img.hdfull{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 8px 12px #000b)}#hd .hd-art img.hdfull.dim{filter:grayscale(1) brightness(.35)}'+
     '#hd .hd-swh{position:absolute;left:0;right:0;text-align:center;font:600 10px sans-serif;color:#d9c49a;opacity:.7;pointer-events:none}';
   document.head.appendChild(st);
   /* жагсаалтаас баатар сонгоход шууд том харагдац нээнэ */
@@ -29732,6 +29734,8 @@ document.head.appendChild(st); })();
   /* том харагдац: доод эгнээ + шудрах */
   const _hi=heroInfo;
   heroInfo=function(id){ const r=_hi.apply(this,arguments);
+    try{ const o=document.getElementById('hd'); const art=o&&o.querySelector('.hd-art');
+      if(art&&HFULL.indexOf(id)>=0) art.innerHTML='<img class="hdfull'+(S.heroes[id]?'':' dim')+'" src="hf/'+id+'.webp?v=2" alt="">'; }catch(e){}
     try{ const o=document.getElementById('hd'); if(!o||!S.heroes[id]) return r; const ids=heroOrder(); if(ids.length<2) return r;
       const strip=document.createElement('div'); strip.className='hd-strip';
       strip.innerHTML=ids.map(k=>{ const d=SPRDATA['hp_'+k]; return '<button class="'+(k===id?'on':'')+'" style="background-image:url('+(d?d[0]:'')+')" onclick="HDS.sel=null;heroInfo(\''+k+'\')"><i>'+hlv(k)+'</i></button>'; }).join('');
