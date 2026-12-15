@@ -29525,9 +29525,21 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
 document.head.appendChild(st); })();
 </script>
 <script id="ogdoffer">
-/* «Анхны бэлэг» санал: Өгөдэй (B) + авдар, $0.99, нэг удаа, 3 хоногийн хугацаатай. Төлбөр бусад саналтай адил buyReal-аар. */
+/* «Анхны бэлэг» санал: S баатар + авдар, ₮14,900, тус бүр нэг удаа, 3 хоногийн хугацаатай.
+   Баатрууд дараалан: Хасар → Зэлмэ → Мухулай → Бөртэ → Жамуха → Сорхагтани. Тоглогчид байгаа баатрыг алгасна; бүгд байвал санал гарахгүй.
+   Төлбөрийн ID: 'ofh_'+баатар (Worker дээр тус бүр 14900). */
 (function(){
-  var ID='ogd1', DUR=3*864e5;
+  var DUR=3*864e5, PRICE=14900;
+  var CH=[{k:'khasar',n:'Хасар',d:'Чингисийн дүү, мэргэн харваач'},{k:'jelme',n:'Зэлмэ',d:'Чингисийн үнэнч нөхөр, баатар'},{k:'mukhulai',n:'Мухулай',d:'Их жанжин, дөрвөн хүлгийн нэг'},
+    {k:'borte',n:'Бөртэ хатан',d:'Их хатан, ухаант зөвлөгч'},{k:'jamukha',n:'Жамуха',d:'Чингисийн анд, хүчирхэг өрсөлдөгч'},{k:'sorkh',n:'Сорхагтани бэхи',d:'Ухаант хатан, хаадын эх'}];
+  function own(k){ try{ return !!(S.heroes&&S.heroes[k]); }catch(e){ return false; } }
+  /* одоогийн санал: S.ofh={k,t0,b}. Авсан/дууссан/баатар нь байгаа бол дараагийн байхгүй баатар руу шилжинэ */
+  function cur(){ try{ if(typeof S==='undefined'||!S||!S.heroes) return null; var o=S.ofh;
+      if(o&&!o.b&&!own(o.k)&&!(o.t0&&o.t0+DUR<=Date.now())) return CH.find(function(c){ return c.k===o.k; })||null;
+      var from=o?CH.findIndex(function(c){ return c.k===o.k; })+1:0;
+      for(var i=from;i<CH.length;i++) if(!own(CH[i].k)){ S.ofh={k:CH[i].k,t0:0,b:0}; return CH[i]; }
+      return null; }catch(e){ return null; } }
+  function ID(){ var c=cur(); return c?'ofh_'+c.k:''; }
   var im=function(k,px){ try{ return ico(k,px)||''; }catch(e){ return ''; } };
   var fmt=function(n){ return Math.round(n).toLocaleString('en-US'); };
   var BOX=[
@@ -29540,17 +29552,17 @@ document.head.appendChild(st); })();
     {i:function(){ return im('rs_wood',50)||'🪵'; },n:10,l:'Модны авдар 10K',c:'bl',t:'10K'},
     {i:function(){ return im('shop_crown',50)||'👑'; },n:1,l:'7 хоногийн Хааны тэтгэмж',c:'gd'}
   ];
-  function O(){ S.ofr=S.ofr||{}; var o=S.ofr[ID]||(S.ofr[ID]={t0:0,b:0}); if(!o.t0){ o.t0=Date.now(); try{ save(); }catch(e){} } return o; }
+  function O(){ cur(); var o=S.ofh||(S.ofh={k:'',t0:0,b:0}); if(!o.t0){ o.t0=Date.now(); try{ save(); }catch(e){} } return o; }
   function left(){ return O().t0+DUR-Date.now(); }
-  function live(){ try{ if(typeof S==='undefined'||!S||!S.bld) return false; var o=(S.ofr&&S.ofr[ID]); if(o&&o.b) return false; if(o&&o.t0&&o.t0+DUR<=Date.now()) return false; return true; }catch(e){ return false; } }
+  function live(){ try{ if(typeof S==='undefined'||!S||!S.bld) return false; return !!cur(); }catch(e){ return false; } }
   function tstr(ms){ ms=Math.max(0,ms); var d=Math.floor(ms/864e5), h=Math.floor(ms%864e5/36e5), m=Math.floor(ms%36e5/6e4), x=Math.floor(ms%6e4/1e3), z=function(v){ return (v<10?'0':'')+v; };
     return (d?d+'ө ':'')+z(h)+':'+z(m)+':'+z(x); }
   /* Хааны дуудлага: A, S, S+ баатраас (14:6:2 жингээр) */
   function royal(){ var w={3:14,4:6,5:2}, P=HEROES.filter(function(h){ return h.s>=3&&!h.lim; }), tot=0;
     P.forEach(function(h){ tot+=w[h.s]/P.filter(function(q){ return q.s===h.s; }).length; });
     var r=Math.random()*tot; for(var i=0;i<P.length;i++){ r-=w[P[i].s]/P.filter(function(q){ return q.s===P[i].s; }).length; if(r<=0) return P[i]; } return P[0]; }
-  function give(){ var it=[], RN={5:'S+',4:'S',3:'A',2:'B',1:'C'};
-    try{ giveHero('ogodei'); }catch(e){} it.push({k:'hero',n:1,l:'Өгөдэй (B баатар)',img:'hf/ogodei.webp'});
+  function give(hk){ var it=[], RN={5:'S+',4:'S',3:'A',2:'B',1:'C'}, H=CH.find(function(c){ return c.k===hk; })||CH[0];
+    try{ giveHero(H.k); }catch(e){} it.push({k:'hero',n:1,l:H.n+' (S баатар)',img:'hf/'+H.k+'.webp'});
     S.res.alt=(S.res.alt||0)+1000; it.push({k:'alt',n:1000,l:'Алт'});
     S.fsum=(S.fsum||0)+8; it.push({k:'item',n:8,l:'Үнэгүй дуудлага'});
     for(var i=0;i<3;i++){ var h=royal(); try{ giveHero(h.id); }catch(e){} it.push({k:'hero',n:1,l:h.n+' ('+RN[h.s]+')'}); }
@@ -29559,29 +29571,33 @@ document.head.appendChild(st); })();
     S.res.meat=(S.res.meat||0)+100000; it.push({k:'meat',n:100000,l:'Мах'});
     S.res.wood=(S.res.wood||0)+100000; it.push({k:'wood',n:100000,l:'Мод'});
     S.vip={end:Math.max(Date.now(),(S.vip&&S.vip.end)||0)+7*864e5,last:(S.vip&&S.vip.last)||''}; it.push({k:'item',n:7,l:'Хааны тэтгэмж (хоног)'});
-    O().b=1; try{ rkAdd(35,'Худалдан авалт'); }catch(e){}
+    if(S.ofh&&S.ofh.k===H.k) S.ofh.b=1; try{ rkAdd(35,'Худалдан авалт'); }catch(e){}
     try{ save(); }catch(e){} try{ refresh(); }catch(e){}
-    close(); try{ rwShow({t:'🎁 Анхны бэлэг',s:'Өгөдэй баатар болон авдрын бүх зүйл',it:it}); }catch(e){ say('🎁 Анхны бэлэг авлаа!'); } }
+    close(); try{ rwShow({t:'🎁 Анхны бэлэг',s:H.n+' баатар болон авдрын бүх зүйл',it:it}); }catch(e){ say('🎁 Анхны бэлэг авлаа!'); } }
   var _gp=grantPack;
-  grantPack=function(id){ if(id===ID){ payInit(); if(O().b) return; S.paid[ID]=1; give(); return; } return _gp.apply(this,arguments); };
+  grantPack=function(id){ if(typeof id==='string'&&id.indexOf('ofh_')===0){ payInit(); var hk=id.slice(4); if(S.paid[id]) return; S.paid[id]=1; give(hk); return; } return _gp.apply(this,arguments); };
+  /* QPay цонхны нэр, үнэ */
+  var _pn=payName, _pp=payPrice;
+  payName=function(id){ if(typeof id==='string'&&id.indexOf('ofh_')===0){ var H=CH.find(function(c){ return c.k===id.slice(4); }); return 'Анхны бэлэг · '+(H?H.n:''); } return _pn.apply(this,arguments); };
+  payPrice=function(id){ if(typeof id==='string'&&id.indexOf('ofh_')===0) return PRICE; return _pp.apply(this,arguments); };
   function close(){ var e=document.getElementById('ofov'); if(e) e.remove(); }
   window.ogdClose=close;
-  window.ogdBuy=function(){ if(!live()) { close(); return; } buyReal(ID); };
-  window.ogdOpen=function(){ if(!live()) return; O(); close();
+  window.ogdBuy=function(){ if(!live()) { close(); return; } buyReal(ID()); };
+  window.ogdOpen=function(){ if(!live()) return; O(); close(); var H=cur();
     var o=document.createElement('div'); o.id='ofov'; o.onclick=function(e){ if(e.target===o) close(); };
     var rows=BOX.map(function(b){ return '<div class="of-r"><span class="of-ri '+b.c+'">'+b.i()+'</span><span class="of-rl">'+b.l+'</span><b>'+(typeof b.n==='number'?'×'+fmt(b.n):b.n)+'</b></div>'; }).join('');
     o.innerHTML='<div class="of-b">'+
       '<button class="of-x" onclick="ogdClose()" aria-label="Хаах">✕</button>'+
       '<div class="of-hd">🎁 Анхны бэлэг</div>'+
       '<div class="of-top">'+
-        '<div class="of-pt"><img src="hf/ogodei.webp" alt="Өгөдэй"><i class="grb g2 of-g">B</i></div>'+
-        '<div class="of-inf"><b>Өгөдэй</b><span>Их хааны хүү, харваач баатар</span>'+
+        '<div class="of-pt"><img src="hf/'+H.k+'.webp" alt="'+H.n+'"><i class="grb g4 of-g">S</i></div>'+
+        '<div class="of-inf"><b>'+H.n+'</b><span>'+H.d+'</span>'+
           '<div class="of-tg">Баатар бэлэгт орно</div>'+
           '<div class="of-tm">Дуусах хүртэл<br><b id="oftm">'+tstr(left())+'</b></div></div>'+
       '</div>'+
       '<div class="of-ls"><div class="of-lh">Багцад орсон зүйлс</div>'+rows+'</div>'+
       '<div class="of-ft"><span>Ганцхан удаа авна · +35 хааны зэргийн оноо</span>'+
-      '<button class="btn red of-buy" onclick="ogdBuy()">Авах · $0.99</button></div>'+
+      '<button class="btn red of-buy" onclick="ogdBuy()">Авах · ₮'+fmt(PRICE)+'</button></div>'+
     '</div>';
     document.body.appendChild(o); };
   setInterval(function(){ try{ var e=document.getElementById('oftm'); if(e){ if(!live()){ close(); return; } e.textContent=tstr(left()); } }catch(x){} },1000);
@@ -29589,9 +29605,10 @@ document.head.appendChild(st); })();
   function btn(){ try{ var rc=document.getElementById('rcol'); if(!rc) return; var b=document.getElementById('ofbtn');
       if(!live()){ if(b) b.remove(); return; }
       if(!b){ b=document.createElement('button'); b.id='ofbtn'; b.setAttribute('onclick','ogdOpen()');
-        b.innerHTML='<span><img src="hf/ogodei.webp" alt=""></span>Анхны<br>бэлэг<i class="of-bt"></i>'; }
+        b.innerHTML='<span><img alt=""></span>Анхны<br>бэлэг<i class="of-bt"></i>'; }
+      var c=cur(), bi=b.querySelector('span img'); if(c&&bi&&bi.getAttribute('src')!=='hf/'+c.k+'.webp') bi.setAttribute('src','hf/'+c.k+'.webp');
       var hb=document.getElementById('hboxb'); if(hb&&hb.parentNode===rc){ if(b.nextSibling!==hb) rc.insertBefore(b,hb); } else if(b.parentNode!==rc) rc.appendChild(b);
-      var t=b.querySelector('.of-bt'); var o=S.ofr&&S.ofr[ID]; if(t) t.textContent=(o&&o.t0)?tstr(left()).replace(/:\d\d$/,''):'Шинэ'; }catch(e){} }
+      var t=b.querySelector('.of-bt'); var o=S.ofh; if(t) t.textContent=(o&&o.t0)?tstr(left()).replace(/:\d\d$/,''):'Шинэ'; }catch(e){} }
   btn(); setInterval(btn,1000);
   var st=document.createElement('style'); st.textContent=
    '#rcol #ofbtn{display:flex!important;order:7!important}#ofbtn{line-height:1.05}#ofbtn span img{height:42px!important;width:auto!important;display:block;margin:0 auto}'+
