@@ -27157,7 +27157,16 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
       const kids=[...T.children], top=kids.find(e=>e.classList&&e.classList.contains('card'));
       if(!top) return h;
       const pre=kids.slice(0,kids.indexOf(top)), rest=kids.slice(kids.indexOf(top)+1);
-      const out=pre.map(e=>e.outerHTML).join('')+top.outerHTML;
+      /* дээд хэсэг: өөрийн профайл шиг (баннер/хүчтэй баатрын зураг, хөрөг+хүрээ, нэр, ID, түвшин, хүч, зэрэг) */
+      let hdr='';
+      try{ const pf0=v.pf||{}, cs=v.cs||{}, sg=(pf0.sg&&pf0.sg[0]&&pf0.sg[0][0])||Object.keys(v.h||{}).filter(id=>HEROES.find(x=>x.id===id)).sort((a,c)=>((HEROES.find(x=>x.id===c)||{}).s||0)-((HEROES.find(x=>x.id===a)||{}).s||0))[0];
+        const bn=(cs.bn&&window.COS&&window.COS.bn)?'<div class="bg" style="width:100%;-webkit-mask-image:none;mask-image:none"><img src="'+window.COS.bn.img+'" style="object-position:right center"></div><div class="sh" style="background:linear-gradient(90deg,#120802e6 20%,#12080266 55%,#12080200)"></div>':'<div class="bg">'+(sg?himg(sg,400):'')+'</div><div class="sh"></div>';
+        const av=top.firstElementChild; const avH=av&&!av.querySelector('button')?av.outerHTML:''; if(av&&avH) av.remove();
+        [...top.children].forEach(e=>{ if(!e.querySelector('button')&&!(e.tagName==='BUTTON')&&!/Хүсэлт/.test(e.textContent)) e.remove(); });
+        let rk=''; if(pf0.er){ try{ const rr=RK.of(pf0.er); rk='<div class="rk">'+RK.badge(pf0.er,54)+'<div><b style="color:'+rr.t.c+'">'+rr.lab+'</b><br>'+RK.stars(pf0.er,11)+'<br>'+pf0.er+' Эло</div></div>'; }catch(e){} }
+        hdr='<div class="pml">'+bn+'<div class="in"><div style="flex:none;width:96px;display:flex;justify-content:center">'+avH+'</div><div style="min-width:0"><div class="nm">'+esc2(r.n||'')+'</div><div class="sb">ID #'+(r.pid||pidOf(r.id))+' · Түвшин '+(r.l||1)+'</div><div class="sb">⚔ '+f(r.p||0)+'</div></div>'+rk+'</div></div>';
+      }catch(e){ hdr=''; }
+      const out=pre.map(e=>e.outerHTML).join('')+hdr+(top.children.length?top.outerHTML:'');
       const lock=!me&&v.pv&&!isFr(r.id)&&!isAdm();
       if(lock) return out+'<div class="card" style="text-align:center"><div style="font-size:30px">🔒</div><b>Энэ тоглогч профайлаа нууцалсан</b><div class="sm" style="margin-top:4px">Найз болсны дараа дэлгэрэнгүй мэдээлэл харагдана.</div></div>';
       const pf=v.pf;
@@ -27233,6 +27242,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   const _sj=window.seaJ; window.seaJ=function(k){ const r=_sj.apply(this,arguments); try{ if(k===20&&mi()===S0){ const c=(S.ta&&S.ta.jc&&S.ta.jc.c)||[]; if(c.indexOf(20)>=0) give(); } }catch(e){} return r; };
   /* ---- Улирлын чимэглэл ---- */
   const COS={bn:{n:'Сорхон шарын баннер',img:P+'bn_s1.webp'+V,req:'Түмэнтийн ноён'},bg:{n:'Ноосон тэрэгний шөнө (дэвсгэр)',img:P+'bg_s1.webp'+V,req:'Баатар'}};
+  try{ window.COS=COS; }catch(e){}
   const own=k=>!!((S.cos||{})[k])||isAdm();
   { const st=document.createElement('style'); st.textContent='.cosbg .card{background:rgba(10,5,2,.22)!important;border-image:none!important;border:1px solid #e9c15a55!important;border-radius:12px!important;box-shadow:none!important;padding:10px!important}.cosbg .pgrid div,.cosbg .phc>div{background:rgba(0,0,0,.28)!important}.cosbg .ptab span:not(.on),.cosbg .ftab span:not(.on){background:rgba(40,25,12,.7)}'; document.head.appendChild(st); }
   function grantSeason(A){ try{ if(A.es!==S0) return; const er=A.er||1000, pk=Math.max(A.pk||er,er), i=RK.of(pk).i, got=[]; S.cos=S.cos||{};
