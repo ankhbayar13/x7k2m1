@@ -21373,8 +21373,13 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
   function botHeroes(tp,lv,ms){ const ids=HEROES.map(h=>h.id).filter(id=>{ try{ return !(typeof SUPP!=='undefined'&&SUPP[id]); }catch(e){ return true; } });
     for(let i=ids.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
     const w=[0,1,2].map(()=>0.8+Math.random()*0.4), sw=w[0]+w[1]+w[2];
+    /* Ботын ухаан цолоос хамаарна: 0 Дайчин = санамсаргүй; 1+ = тэнцвэртэй баг (хамгаалагч/довтлогч/нумтан); 2+ = миний багийн элементийг давж чадах элементтэй баатар сонгоно */
+    let ti=0; try{ ti=(window.RK&&RK.of(erGet()).i)||0; }catch(e){}
+    if(ti>=2){ try{ const cnt={}; (S.ta.team||[]).forEach(id=>{ const e=elOf(id); cnt[e]=(cnt[e]||0)+1; });
+        const want=Object.keys(ELW).filter(k=>cnt[ELW[k]]>0).sort((a,b)=>cnt[ELW[b]]-cnt[ELW[a]]);
+        const er=id=>{ const i=want.indexOf(elOf(id)); return i<0?99:i; }; ids.sort((a,b)=>er(a)-er(b)); }catch(e){} }
     if(ms){ const st=id=>{ const h=HEROES.find(x=>x.id===id); return h?h.s:1; }; ids.sort((a,b)=>(st(b)>=ms?1:0)-(st(a)>=ms?1:0)); }
-    let pk=[]; if(BOTCFG.comp){ ['heavy','cav','archer'].forEach(c=>{ const x=ids.find(id=>cls(id)===c&&pk.indexOf(id)<0); if(x) pk.push(x); }); }
+    let pk=[]; if(BOTCFG.comp&&ti>=1){ ['heavy','cav','archer'].forEach(c=>{ const x=ids.find(id=>cls(id)===c&&pk.indexOf(id)<0); if(x) pk.push(x); }); }
     ids.forEach(id=>{ if(pk.length<3&&pk.indexOf(id)<0) pk.push(id); });
     /* Хүчийг одны зэрэглэлээр жинлэж хуваана. Нэг баатар миний хамгийн хүчтэй баатраас (сахиус, зэвсэг тооцсон) хүчтэй байж болохгүй: илүүг үлдсэн баатарт шилжүүлнэ */
     const hs=pk.slice(0,3).map(id=>{ const h=HEROES.find(x=>x.id===id); return {id:id,s:(h&&h.s)||1}; });
