@@ -27092,7 +27092,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     return h+'</div>'; };
   window.actRows=function(){ const L=CL.act||[], now=wmNow(), q=(CL.acq||'').replace('#','').toLowerCase(), dot=t=>{ const m=(now-(t||0))/60000; return m<=5?'🟢':m<=60?'🟡':m<=1440?'🟠':'⚪'; };
     const S2=L.filter(x=>!q||String(x.n||'').toLowerCase().includes(q)||String(x.pid||pidOf(x.id)).includes(q)); if(!S2.length) return '<div class="sm">Олдсонгүй</div>';
-    return S2.map(x=>{ const p=x.pid||pidOf(x.id); return '<div class="row" style="padding:3px 0;gap:4px"><span class="sm" style="flex:1;min-width:0;overflow-wrap:anywhere">'+dot(x.t)+' <b style="color:#ffd770">#'+p+'</b> '+esc2(x.n)+(x.id===CL.uid?' (та)':'')+' · Lv '+(x.l||1)+' · ⚔'+f(x.p||0)+' '+(x.r?'✉':'👤')+'<br><span style="color:#cfe8ff">🕒 Сүүлд орсон: <b>'+(x.t?tm(x.t):'—')+'</b></span>'+(x.t?' <span style="opacity:.7">('+actAgo(x.t)+' өмнө)</span>':'')+'</span><button class="btn" style="padding:2px 6px'+(x.ag&&x.ag.c!==x.ag.e?';background:#a01818':'')+'" onclick="admAlt(\''+x.id+'\')">💎</button><button class="btn" style="padding:2px 6px'+(x.hg&&x.hg.u?';background:#a01818':'')+'" onclick="admHero(\''+x.id+'\')">🦸</button><button class="btn" style="padding:2px 8px" onclick="admTo('+p+')">🎁</button><button class="btn red" style="padding:2px 8px" onclick="adminDel(\'lb\',\''+x.id+'\')">✕</button></div>'; }).join(''); };
+    return S2.map(x=>{ const p=x.pid||pidOf(x.id); return '<div class="row" style="padding:6px 0;gap:6px;flex-wrap:wrap;border-bottom:1px solid #5a3a1c"><span class="sm" style="flex:1 1 100%;min-width:0;overflow-wrap:break-word;font-size:13px">'+dot(x.t)+' <b style="color:#ffd770">#'+p+'</b> '+esc2(x.n)+(x.id===CL.uid?' (та)':'')+' · Lv '+(x.l||1)+' · ⚔'+f(x.p||0)+' '+(x.r?'✉':'👤')+'<br><span style="color:#cfe8ff">🕒 Сүүлд орсон: <b>'+(x.t?tm(x.t):'—')+'</b></span>'+(x.t?' <span style="opacity:.7">('+actAgo(x.t)+' өмнө)</span>':'')+'</span><button class="btn" style="padding:2px 6px'+(x.ag&&x.ag.c!==x.ag.e?';background:#a01818':'')+'" onclick="admAlt(\''+x.id+'\')">💎</button><button class="btn" style="padding:2px 6px'+(x.hg&&x.hg.u?';background:#a01818':'')+'" onclick="admHero(\''+x.id+'\')">🦸</button><button class="btn" style="padding:2px 8px" onclick="admTo('+p+')">🎁</button><button class="btn red" style="padding:2px 8px" onclick="adminDel(\'lb\',\''+x.id+'\')">✕</button></div>'; }).join(''); };
   window.actQ=function(){ CL.acq=(($('actq')||{}).value||'').trim(); const el=$('actl'); if(el) el.innerHTML=actRows(); };
   /* хуучин «Тоглогчид (80)» жагсаалтыг дээрхтэй нэгтгэв: автоматаар уншихгүй */
   admList=function(){ return ''; };
@@ -29750,6 +29750,19 @@ document.head.appendChild(st); })();
         sg.addEventListener('touchstart',e=>{ const t=e.touches[0]; x0=t.clientX; y0=t.clientY; },{passive:true});
         sg.addEventListener('touchend',e=>{ if(x0==null) return; const t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0; x0=null; if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3) hdNav(dx<0?1:-1); },{passive:true}); }
     }catch(e){}
+    return r; };
+})();
+</script>
+<script id="mbscroll">
+/* Цонх дахин зурагдахад (fillM) гүйлгэсэн байрлал алдагдахгүй: хэрэглэгчийн гүйлгэсэн байрлалыг цонх бүрээр санаж, зурсны дараа сэргээнэ */
+(function(){
+  let BX={}, lastCur=null, mute=0;
+  const box=()=>document.querySelector('#modal .box');
+  document.addEventListener('scroll',e=>{ try{ const b=box(); if(b&&e.target===b&&Date.now()>mute) BX[cur]=b.scrollTop; }catch(x){} },true);
+  const _f=fillM;
+  fillM=function(){ if(cur!==lastCur){ BX={}; lastCur=cur; }
+    const r=_f.apply(this,arguments);
+    try{ const b=box(), want=BX[cur]; if(b&&want){ mute=Date.now()+400; b.scrollTop=want; requestAnimationFrame(()=>{ if(b.scrollTop<want) b.scrollTop=want; }); } }catch(e){}
     return r; };
 })();
 </script>
