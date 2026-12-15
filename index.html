@@ -27091,7 +27091,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     return h+'</div>'; };
   window.actRows=function(){ const L=CL.act||[], now=wmNow(), q=(CL.acq||'').replace('#','').toLowerCase(), dot=t=>{ const m=(now-(t||0))/60000; return m<=5?'🟢':m<=60?'🟡':m<=1440?'🟠':'⚪'; };
     const S2=L.filter(x=>!q||String(x.n||'').toLowerCase().includes(q)||String(x.pid||pidOf(x.id)).includes(q)); if(!S2.length) return '<div class="sm">Олдсонгүй</div>';
-    return S2.map(x=>{ const p=x.pid||pidOf(x.id); return '<div class="row" style="padding:3px 0;gap:4px"><span class="sm" style="flex:1;min-width:0;overflow-wrap:anywhere">'+dot(x.t)+' <b style="color:#ffd770">#'+p+'</b> '+esc2(x.n)+(x.id===CL.uid?' (та)':'')+' · Lv '+(x.l||1)+' · ⚔'+f(x.p||0)+' '+(x.r?'✉':'👤')+'<br><span style="color:#cfe8ff">🕒 Сүүлд орсон: <b>'+(x.t?tm(x.t):'—')+'</b></span>'+(x.t?' <span style="opacity:.7">('+actAgo(x.t)+' өмнө)</span>':'')+'</span><button class="btn" style="padding:2px 8px" onclick="admTo('+p+')">🎁</button><button class="btn red" style="padding:2px 8px" onclick="adminDel(\'lb\',\''+x.id+'\')">✕</button></div>'; }).join(''); };
+    return S2.map(x=>{ const p=x.pid||pidOf(x.id); return '<div class="row" style="padding:3px 0;gap:4px"><span class="sm" style="flex:1;min-width:0;overflow-wrap:anywhere">'+dot(x.t)+' <b style="color:#ffd770">#'+p+'</b> '+esc2(x.n)+(x.id===CL.uid?' (та)':'')+' · Lv '+(x.l||1)+' · ⚔'+f(x.p||0)+' '+(x.r?'✉':'👤')+'<br><span style="color:#cfe8ff">🕒 Сүүлд орсон: <b>'+(x.t?tm(x.t):'—')+'</b></span>'+(x.t?' <span style="opacity:.7">('+actAgo(x.t)+' өмнө)</span>':'')+'</span><button class="btn" style="padding:2px 6px'+(x.ag&&x.ag.c!==x.ag.e?';background:#a01818':'')+'" onclick="admAlt(\''+x.id+'\')">💎</button><button class="btn" style="padding:2px 6px'+(x.hg&&x.hg.u?';background:#a01818':'')+'" onclick="admHero(\''+x.id+'\')">🦸</button><button class="btn" style="padding:2px 8px" onclick="admTo('+p+')">🎁</button><button class="btn red" style="padding:2px 8px" onclick="adminDel(\'lb\',\''+x.id+'\')">✕</button></div>'; }).join(''); };
   window.actQ=function(){ CL.acq=(($('actq')||{}).value||'').trim(); const el=$('actl'); if(el) el.innerHTML=actRows(); };
   /* хуучин «Тоглогчид (80)» жагсаалтыг дээрхтэй нэгтгэв: автоматаар уншихгүй */
   admList=function(){ return ''; };
@@ -29638,6 +29638,76 @@ document.head.appendChild(st); })();
    '#ofov .of-ft>span{display:block;font:11px sans-serif;color:#d9c49a;margin-bottom:6px}'+
    '#ofov .of-buy{width:100%;min-height:46px;font:800 18px sans-serif!important}';
   document.head.appendChild(st);
+})();
+</script>
+<script id="audit">
+/* Хяналт: Алт ба баатрын бүртгэл (S.alog, S.hlog), товчоог lb-д (ag, hg) бичнэ → админ 💎 / 🦸.
+   Мөн Топ самбарууд өдөрт биш, 10 минут тутам шинэчлэгдэнэ. */
+(function(){
+  /* --- Топ самбар: 10 минутын кэш --- */
+  try{ const TTL=10*60000;
+    DLB.get=function(k){ try{ const o=JSON.parse(localStorage.getItem('dxxlb_'+k)||'null'); return o&&o.ts&&Date.now()-o.ts<TTL?o.v:null; }catch(e){ return null; } };
+    DLB.set=function(k,v){ try{ localStorage.setItem('dxxlb_'+k,JSON.stringify({ts:Date.now(),v:v})); }catch(e){} };
+    DLB.note=function(){ const t=new Date(Date.now()+8*36e5).toISOString().slice(11,16); return '<div class="sm dlbn" style="margin:6px 0;text-align:center;color:#d9c38e;font-size:11px">Жагсаалт 10 минут тутам шинэчлэгдэнэ. Сүүлд: '+t+'</div>'; };
+  }catch(e){}
+
+  /* --- эх үүсвэрийн нэр (дуудсан функцээс) --- */
+  const NM={payCheck:'💳 QPay төлбөр',grantPack:'🎁 Багц',claimDQ:'📅 Өдрийн даалгавар',dqClaim:'📅 Өдрийн даалгавар',claimQ:'📜 Даалгавар',chClaim:'📖 Бүлгийн шагнал',rwShow:'🎁 Шагнал',
+    gfClaim:'🎁 Админы бэлэг',giftClaim:'🎁 Админы бэлэг',mailClaim:'✉ Шуудан',vipDaily:'👑 Тэтгэмж',summon:'🎲 Дуудлага',doSummon:'🎲 Дуудлага',buyItem:'🛒 Дэлгүүр',shopBuy:'🛒 Дэлгүүр',
+    upgrade:'🏗 Барилга',rushUp:'⚡ Хурдасгах',hsSkip:'⚡ Хурдасгах',talQ2:'🔬 Судалгаа',rkAdd:'🏆 Зэрэг',arenaWin:'⚔ Тэмцээн',passClaim:'🎟 Пасс',evClaim:'🎉 Үйл явдал'};
+  const SKIP=/^(src|stk|log|set|get|Object|Array|Error|eval|anonymous|apply|call|global code|module code|setter|getter)$/;
+  function src(sk){ try{ const st=(new Error().stack||'').split('\n'), out=[];
+      for(const l of st){ let m=/at (?:Object\.|window\.)?([\w$]+)/.exec(l)||/^([\w$]+)@/.exec(l.trim()); if(!m) continue; const n=m[1]; if(SKIP.test(n)||n===sk||n==='rec'||n==='hook') continue; out.push(n); if(out.length>=4) break; }
+      for(const n of out) if(NM[n]) return NM[n];
+      return out.slice(0,2).join('‹')||'?'; }catch(e){ return '?'; } }
+
+  /* --- Алт --- */
+  function AL(){ S.alog=S.alog||{b:Math.floor((S.res&&S.res._a!=null?S.res._a:(S.res&&S.res.alt))||0),t0:Date.now(),i:{},o:{},L:[]}; return S.alog; }
+  function rec(d,s,after){ const L=AL(); d=Math.round(d); if(!d) return; if(d>0) L.i[s]=(L.i[s]||0)+d; else L.o[s]=(L.o[s]||0)-d;
+    L.L.push([Date.now(),d,s,Math.round(after)]); if(L.L.length>100) L.L.splice(0,L.L.length-100); }
+  function hook(){ try{ if(typeof S==='undefined'||!S||!S.res) return; const R=S.res, ds=Object.getOwnPropertyDescriptor(R,'alt'); if(ds&&ds.get&&ds.get.__au) return;
+      let v=+(R.alt||0); AL();
+      const g=function(){ return v; }; g.__au=1;
+      Object.defineProperty(R,'alt',{configurable:true,enumerable:true,get:g,set:function(n){ n=+n||0; const d=n-v; if(d){ rec(d,src(),n); } v=n; }}); }catch(e){} }
+  hook(); setInterval(hook,1000);
+  function exp(){ const L=AL(); let e=L.b; for(const k in L.i) e+=L.i[k]; for(const k in L.o) e-=L.o[k]; return Math.round(e); }
+
+  /* --- Баатар --- */
+  function HL(){ if(!S.hlog){ S.hlog={}; for(const k in (S.heroes||{})) S.hlog[k]=[0,'эхнээс']; } return S.hlog; }
+  try{ const _g=giveHero; giveHero=function(id){ try{ const H=HL(); if(!H[id]) H[id]=[Date.now(),src('giveHero')]; }catch(e){} return _g.apply(this,arguments); }; }catch(e){}
+  setInterval(()=>{ try{ if(typeof S==='undefined'||!S||!S.heroes) return; const H=HL(); for(const k in S.heroes) if(!H[k]) H[k]=[Date.now(),'⚠ бүртгэлгүй']; }catch(e){} },3000);
+
+  /* --- lb товчоо (10 мин тутам, өөрчлөгдсөн үед) --- */
+  function summ(){ const L=AL(), H=HL(), top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,10);
+    let pd=0; for(const k in L.i) if(/QPay/.test(k)) pd+=L.i[k];
+    const SS={}; let u=0; try{ HEROES.forEach(x=>{ if(S.heroes[x.id]&&x.s>=3){ const r=H[x.id]||[0,'?']; SS[x.id]=[r[0],r[1]]; } }); }catch(e){}
+    for(const k in H) if(/бүртгэлгүй/.test(H[k][1])) u++;
+    return {ag:{c:Math.round((S.res&&S.res.alt)||0),e:exp(),b:L.b,t0:L.t0,p:pd,i:top(L.i),o:top(L.o),L:L.L.slice(-20)},hg:{u:u,s:SS}}; }
+  let lastK='', lastT=0;
+  async function push(){ try{ if(!CL||!CL.ok||!CL.uid||typeof FBM==='undefined') return; const s=summ(), k=JSON.stringify(s);
+      if(k===lastK||Date.now()-lastT<10*60000) return; lastK=k; lastT=Date.now(); const {F,db}=FBM; await F.setDoc(F.doc(db,'lb',CL.uid),s,{merge:true}); }catch(e){} }
+  setInterval(push,60000); setTimeout(push,20000);
+
+  /* --- Админ цонхнууд --- */
+  const fm=n=>Math.round(n||0).toLocaleString('en-US'), tm=t=>t?new Date(t+8*36e5).toISOString().slice(5,16).replace('T',' '):'—';
+  function row(x){ return (CL.act||[]).concat(CL.admAll||[]).find(r=>r.id===x)||null; }
+  function sheet(t,b){ const o=document.createElement('div'); o.id='audov'; o.style.cssText='position:fixed;inset:0;z-index:9500;background:#000b;display:flex;align-items:center;justify-content:center;padding:10px';
+    o.onclick=e=>{ if(e.target===o) o.remove(); };
+    o.innerHTML='<div style="background:#2a1a0c;border:2px solid #c9972b;border-radius:10px;width:min(94vw,440px);max-height:86vh;overflow:auto;padding:10px 12px;color:#f1dfae;font:13px/1.35 sans-serif"><div style="display:flex;align-items:center"><b style="flex:1;font:700 17px Georgia,serif;color:#ffd770">'+t+'</b><button class="btn red" onclick="document.getElementById(\'audov\').remove()">✕</button></div>'+b+'</div>';
+    const old=document.getElementById('audov'); if(old) old.remove(); document.body.appendChild(o); }
+  window.admAlt=function(id){ const x=row(id); if(!x) return; const a=x.ag; const nm='#'+(x.pid||'')+' '+(x.n||'');
+    if(!a){ sheet('💎 '+nm,'<p>Бүртгэл алга. Тоглогч шинэ хувилбараар ороогүй байна.</p>'); return; }
+    const bad=a.c!==a.e;
+    let b='<p>Одоо байгаа: <b style="color:#ffd770">'+fm(a.c)+' Алт</b><br>Бүртгэлээр байх ёстой: <b>'+fm(a.e)+'</b> '+(bad?'<b style="color:#ff6a5a">⚠ Сэжигтэй (зөрүү '+fm(a.c-a.e)+')</b>':'<b style="color:#6dff4a">✔ Таарч байна</b>')+'<br>💳 QPay-ээр авсан: <b>'+fm(a.p)+'</b><br>Бүртгэл эхэлсэн: '+tm(a.t0)+' (тэр үеийн үлдэгдэл '+fm(a.b)+')</p>';
+    b+='<p><b>Хаанаас авсан:</b><br>'+(a.i.length?a.i.map(r=>r[0]+': <b style="color:#6dff4a">+'+fm(r[1])+'</b>').join('<br>'):'—')+'</p>';
+    b+='<p><b>Хаана зарцуулсан:</b><br>'+(a.o.length?a.o.map(r=>r[0]+': <b style="color:#ff9a7a">−'+fm(r[1])+'</b>').join('<br>'):'—')+'</p>';
+    b+='<p><b>Сүүлийн гүйлгээ:</b><br>'+(a.L.slice().reverse().map(r=>tm(r[0])+' '+(r[1]>0?'<b style="color:#6dff4a">+':'<b style="color:#ff9a7a">')+fm(r[1])+'</b> '+r[2]+' → '+fm(r[3])).join('<br>')||'—')+'</p>';
+    sheet('💎 '+nm,b); };
+  window.admHero=function(id){ const x=row(id); if(!x) return; const g=x.hg; const nm='#'+(x.pid||'')+' '+(x.n||'');
+    if(!g){ sheet('🦸 '+nm,'<p>Бүртгэл алга. Тоглогч шинэ хувилбараар ороогүй байна.</p>'); return; }
+    const RN={5:'S+',4:'S',3:'A'}; let b='<p>Бүртгэлгүй гарч ирсэн баатар: <b style="color:'+(g.u?'#ff6a5a':'#6dff4a')+'">'+g.u+'</b></p><p><b>A ба түүнээс дээш баатрууд:</b><br>';
+    b+=Object.keys(g.s).map(k=>{ const h=(typeof HEROES!=='undefined'&&HEROES.find(q=>q.id===k))||{n:k,s:0}; const r=g.s[k]; return (RN[h.s]||'')+' <b>'+h.n+'</b> — '+(/бүртгэлгүй/.test(r[1])?'<b style="color:#ff6a5a">'+r[1]+'</b>':r[1])+(r[0]?' · '+tm(r[0]):''); }).join('<br>')+'</p>';
+    sheet('🦸 '+nm,b); };
 })();
 </script>
 </body>
