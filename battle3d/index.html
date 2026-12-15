@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Тал нутгийн хаан · 3D тулаан</title>
+<style>
+html,body{margin:0;height:100%;background:#1a1208;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#canvas{display:block;position:fixed;inset:0;width:100%;height:100%;outline:none;touch-action:none}
+.cover{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 40%,#5a4116,#1a1208 75%);color:#f6e7c1;font:600 17px/1.4 -apple-system,system-ui,sans-serif;text-align:center;padding:20px;box-sizing:border-box}
+.cover h1{font:700 34px/1.1 Georgia,"Times New Roman",serif;color:#f2c45a;margin:0;text-shadow:0 2px 0 #3a2306}
+#bar{width:min(340px,80vw);height:12px;border:2px solid #c9973a;border-radius:7px;overflow:hidden;background:#2a1c08}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(#f3cf6a,#c98f2a);transition:width .2s}
+#st{font-size:15px;color:#e8d6a8}
+#rot{display:none;z-index:5}
+@media (orientation:portrait) and (max-width:900px){#rot{display:flex}}
+</style>
+</head>
+<body>
+<canvas id="canvas">Таны хөтөч canvas дэмжихгүй байна.</canvas>
+<div id="load" class="cover"><h1>Тал нутгийн хаан</h1><div>3D тулаан</div><div id="bar"><i></i></div><div id="st">Ачаалж байна…</div></div>
+<div id="rot" class="cover"><h1>↻</h1><div>Утсаа хэвтээ болгоод тоглоорой</div></div>
+<script>
+/* Тоглоомын Дэлхийн дайн энэ хуудсыг iframe-ээр нээнэ (index.html → b3d хэсэг).
+   Тулааны тохиргоо: parent.B3_CFG. Үр дүн: parent.b3Done(r). Ачаалж чадаагүй бол parent.b3Fail(msg).
+   Хөдөлгүүр (engine.bin = index.wasm gzip) ба тоглоом (game.bin = index.pck gzip)-ийг энд задална (iOS 16.4+). */
+var B3V = '2';
+var host = (function(){ try { return (window.parent && window.parent !== window) ? window.parent : null; } catch (e) { return null; } })();
+{
+  const realFetch = window.fetch.bind(window);
+  const gunzip = async (name, type) => {
+    const res = await realFetch(name + '?v=' + B3V);
+    if (!res.ok) throw new Error(name + ' ' + res.status);
+    const stream = res.body.pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream, { headers: { 'Content-Type': type } });
+  };
+  window.fetch = function (input, init) {
+    const url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (/index\.wasm(\?|$)/.test(url)) return gunzip('engine.bin', 'application/wasm');
+    if (/index\.pck(\?|$)/.test(url)) return gunzip('game.bin', 'application/octet-stream');
+    return realFetch(input, init);
+  };
+}
+</script>
+<script src="index.js?v=2"></script>
+<script>
+{
+  const st = document.getElementById('st');
+  const bar = document.querySelector('#bar i');
+  const load = document.getElementById('load');
+  const fail = (msg) => {
+    st.textContent = msg; st.style.color = '#ff9b85';
+    try { if (host && host.b3Fail) host.b3Fail(msg); } catch (e) {}
+  };
+  const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,
+    "executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1591368,"index.wasm":38034280},
+    "focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"persistentPaths":[]};
+  const missing = Engine.getMissingFeatures({ threads: false });
+  if (missing.length) {
+    fail('Энэ хөтөч 3D дэмжихгүй байна: ' + missing.join(', '));
+  } else if (typeof DecompressionStream === 'undefined') {
+    fail('Хөтчөө шинэчилнэ үү (iOS 16.4+ хэрэгтэй).');
+  } else {
+    const engine = new Engine(cfg);
+    engine.startGame({
+      onProgress: (cur, tot) => {
+        if (tot > 0) {
+          const p = Math.min(100, Math.round(cur / tot * 100));
+          bar.style.width = p + '%';
+          st.textContent = 'Ачаалж байна… ' + (cur / 1048576).toFixed(1) + ' / ' + (tot / 1048576).toFixed(1) + ' MB';
+        }
+      },
+    }).then(() => {
+      load.style.display = 'none';
+      try { if (host && host.b3Ready) host.b3Ready(); } catch (e) {}
+    }).catch((e) => { console.error(e); fail('Ачаалж чадсангүй: ' + (e && e.message ? e.message : e)); });
+  }
+}
+</script>
+</body>
+</html>
