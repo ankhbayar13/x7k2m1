@@ -21376,7 +21376,14 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
     if(ms){ const st=id=>{ const h=HEROES.find(x=>x.id===id); return h?h.s:1; }; ids.sort((a,b)=>(st(b)>=ms?1:0)-(st(a)>=ms?1:0)); }
     let pk=[]; if(BOTCFG.comp){ ['heavy','cav','archer'].forEach(c=>{ const x=ids.find(id=>cls(id)===c&&pk.indexOf(id)<0); if(x) pk.push(x); }); }
     ids.forEach(id=>{ if(pk.length<3&&pk.indexOf(id)<0) pk.push(id); });
-    return pk.slice(0,3).map((id,k)=>({id:id,lv:lv||5,p:Math.round(tp*w[k]/sw)})); }
+    /* Хүчийг одны зэрэглэлээр жинлэж хуваана. Нэг баатар миний хамгийн хүчтэй баатраас (сахиус, зэвсэг тооцсон) хүчтэй байж болохгүй: илүүг үлдсэн баатарт шилжүүлнэ */
+    const hs=pk.slice(0,3).map(id=>{ const h=HEROES.find(x=>x.id===id); return {id:id,s:(h&&h.s)||1}; });
+    let cap=0; try{ Object.keys(S.heroes||{}).forEach(id=>{ const v=dpw(id); if(v>cap) cap=v; }); }catch(e){} if(!(cap>0)) cap=Infinity;
+    const pw=hs.map(()=>0), wt=hs.map(h=>h.s*(0.9+Math.random()*0.2)); let open=hs.map((h,i)=>i), rem=tp;
+    for(let it=0;it<4&&rem>1&&open.length;it++){ const tw=open.reduce((a,i)=>a+wt[i],0), nx=[]; let used=0;
+      open.forEach(i=>{ const add=rem*wt[i]/tw, room=cap-pw[i]; if(add>=room){ pw[i]=cap; used+=room; } else { pw[i]+=add; used+=add; nx.push(i); } });
+      rem-=used; open=nx; }
+    return hs.map((h,k)=>({id:h.id,lv:lv||5,p:Math.round(pw[k])})); }
   async function find(){
     if(TS.busy) return; TS.busy=true; X.tInit(); const P=Math.max(120,X.teamPow()); const all=[];
     if(on()){ const {F,db}=FBM, pick=new Map();
