@@ -2,13 +2,16 @@
    Тоглоомын бүх логик хэвээр: өгөгдөл wmGen()/wmAll()-оос, дарахад тоглоомын өөрийн wmTap → wmSheet → Дайрах (wmSend) → тулаан.
    3D нь зөвхөн дүрслэл; 2D зураг доор нь хэвээр (сүүлдээ 1 секундэд 1 удаа л зурна).
    2D нөөц: газрын зураг дээрх «2D» товч, эсвэл WebGL2 байхгүй / 3D ачаалж чадаагүй бол автоматаар 2D.
-   Унтраах: URL-д ?w3d=0 (эсвэл localStorage dxx_w3d='0'). */
+   Туршилт: ?w3d=1 линкээр нэг удаа орсон төхөөрөмжид л 3D болон 2D/3D товч гарна. Унтраах: ?w3d=0 эсвэл 2D товч. */
 (function(){
   if(typeof wmOpen!=='function'||typeof wmGen!=='function'||typeof wmTap!=='function'||typeof wmAll!=='function') return;
   const VER='1';
   const $i=id=>document.getElementById(id);
   const W=window.W3D={on:false,ready:false,fr:null,fails:0};
-  const pref=()=>{ try{ if(/[?&]w3d=0\b/.test(location.search)) return false; if(/[?&]w3d=1\b/.test(location.search)) return true; return localStorage.getItem('dxx_w3d')!=='0'; }catch(e){ return true; } };
+  // Туршилтын үе: 3D зөвхөн ?w3d=1 линкээр нэг удаа орсон төхөөрөмж дээр (dxx_w3dt) ажиллана; бусад тоглогч 2D-ээ хэвээр харна.
+  try{ if(/[?&]w3d=1\b/.test(location.search)){ localStorage.setItem('dxx_w3dt','1'); localStorage.setItem('dxx_w3d','1'); } }catch(e){}
+  const tester=()=>{ try{ return localStorage.getItem('dxx_w3dt')==='1'; }catch(e){ return false; } };
+  const pref=()=>{ try{ if(!tester()) return false; if(/[?&]w3d=0\b/.test(location.search)) return false; if(/[?&]w3d=1\b/.test(location.search)) return true; return localStorage.getItem('dxx_w3d')!=='0'; }catch(e){ return false; } };
   let CAN=null;
   const can=()=>{ if(CAN===null){ try{ CAN=!!document.createElement('canvas').getContext('webgl2'); }catch(e){ CAN=false; } } return CAN; };
 
@@ -18,7 +21,7 @@
     '#w3dt{position:absolute;right:16px;bottom:12px;min-width:50px;height:40px;border-radius:12px;background:#3b2815ee;border:2px solid #c9972b;color:#ffd770;font:bold 15px system-ui,sans-serif;padding:0 8px;box-shadow:0 2px 6px #0008}';
   document.head.appendChild(st);
 
-  function btn(){ const b=$i('w3dt'); if(b){ b.textContent=W.on?'2D':'3D'; b.style.display=can()?'':'none'; } }
+  function btn(){ const b=$i('w3dt'); if(b){ b.textContent=W.on?'2D':'3D'; b.style.display=(can()&&tester())?'':'none'; } }
   function addBtn(el){ let b=$i('w3dt'); if(!b){ b=document.createElement('button'); b.id='w3dt'; b.onclick=toggle; const sh=$i('wmsheet'); el.insertBefore(b,(sh&&sh.parentNode===el)?sh:null); } btn(); }
   function unmount(){ clearTimeout(W.to); if(W.fr){ try{ W.fr.remove(); }catch(e){} } W.fr=null; W.on=false; W.ready=false; const el=$i('wmap'); if(el) el.classList.remove('w3d'); btn(); }
   function mount(force){
