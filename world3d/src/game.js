@@ -142,7 +142,7 @@ export function setupGame({ B, G, camera, ctl, cities, scene, groundAt }) {
       const k = 'p:' + e.id; seen.add(k); pseen.add(k); const o = L.get(k) || mk(k);
       const sig = (e.df || []).join('.'), old = PB.get(k);
       if (!old || old.sig !== sig) { if (old && old.m) { scene.remove(old.m); old.m.geometry.dispose(); } PB.set(k, { m: addPlayerBase(scene, e.x, e.y, e.c, e.id, e.df), sig }); }
-      o.kind = 'pl'; o.gid = null; o.ex = e.x; o.ey = e.y; o.pri = e.p * 0.001; o.far = 2400;
+      o.kind = 'pl'; o.gid = null; o.pid = e.id; o.pn = e.n; o.ex = e.x; o.ey = e.y; o.pri = e.p * 0.001; o.far = 2400;
       o.pos.set(e.x, lift(e.x, e.y, 18) + 6, e.y);
       set(o, '', e.n, '⚔ ' + fmt(e.p), 'pl', e.c);
     }
@@ -201,7 +201,7 @@ export function setupGame({ B, G, camera, ctl, cities, scene, groundAt }) {
     }
     try {
       if (best && bd < 50) {
-        if (best.kind === 'pl') { /* тоглогч: одоохондоо дарах үйлдэлгүй */ } else if (best.kind === 'clan') B.tapClan(best.ci); else B.tapEnt(best.gid);
+        if (best.kind === 'pl') { B.tapPl(best.pid, best.pn); } else if (best.kind === 'clan') B.tapClan(best.ci); else B.tapEnt(best.gid);
         if (best.kind !== 'clan' && best.kind !== 'pl') ctl.flyTo(best.ex, best.ey + 20, ctl.dist, { dur: 0.7 }); // томруулахгүй, зөвхөн тийш нь шилжинэ
       } else {
         const g = groundAt(sx, sy);

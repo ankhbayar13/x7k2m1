@@ -5,7 +5,7 @@
    Бүх тоглогч 3D харна. Унтраах: ?w3d=0 эсвэл 2D товч. */
 (function(){
   if(typeof wmOpen!=='function'||typeof wmGen!=='function'||typeof wmTap!=='function'||typeof wmAll!=='function') return;
-  const VER='8';
+  const VER='9';
   const $i=id=>document.getElementById(id);
   const W=window.W3D={on:false,ready:false,fr:null,fails:0};
   // ?w3d=1 нь 3D-г дахин асаана.
@@ -108,4 +108,5 @@
   W.tapClan=function(i){ const q=CLN[i]; if(!q) return; let s=null; try{ s=(typeof wmS==='function')?wmS('wm_hq'+i):null; }catch(x){}
     const my=wmClanId(), ww=s?0.85*s.iw:150, hh=s?ww*s.ih/s.iw:150, qx=(i===my&&s)?q.x-190:q.x, qy=(i===my&&s)?q.y-175:q.y; tapAt(qx,qy-hh*0.4); };
   W.tapGround=function(x,y){ tapAt(x,y); };
+  W.tapPl=function(id,n){ try{ if(typeof pfOpenUid==='function') pfOpenUid(id,n); }catch(e){ console.error('w3d pl',e); } };
 })();
