@@ -21360,6 +21360,12 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
   function bdLearn(i,win){ try{ if(BOTCFG.fix) return; const bd=bdGet(), t=BOTCFG.tg[i]; if(t==null) return; bd[i]=Math.max(BOTCFG.lo,Math.min(BOTCFG.hi,bd[i]*(1+BOTCFG.k*((win?1:0)-t)))); bd[i]=Math.round(bd[i]*1000)/1000; }catch(e){} }
   window.TA_BD={get:bdGet,learn:bdLearn};
   const BN=['Залуу баг','Мэргэн баг','Жанжин баг'], BAND=[[0.80,0.96,0.90],[0.96,1.06,1.00],[1.06,1.32,1.15]];
+  /* Баатрын хүч (сахиус, зэвсэг тооцсон) — зөвхөн дэлгэцэнд харуулна; тулааны тооцоонд heroPower хэвээр */
+  const dpw=id=>{ try{ return heroPowerEff(id); }catch(e){ return heroPower(id); } };
+  var _t2sg;
+  setInterval(function(){ try{ if(typeof cur==='undefined'||cur!=='tarena') { _t2sg=undefined; return; }
+      var sg=Object.keys(S.heroes||{}).map(function(k){ return k+':'+S.heroes[k]; }).join(',')+'|'+JSON.stringify(S.heq||{})+'|'+JSON.stringify(S.relics||{})+'|'+JSON.stringify(S.equip||[])+'|'+JSON.stringify(S.gear||{});
+      if(_t2sg===undefined){ _t2sg=sg; return; } if(sg!==_t2sg){ _t2sg=sg; rr(); } }catch(e){} },800);
   function rr(){ try{ if(typeof cur==='undefined'||cur!=='tarena') return; const s=document.getElementById('tascr'), g=document.getElementById('t2g'), t=s?s.scrollTop:0, gt=g?g.scrollTop:0; fillM(); const n=document.getElementById('tascr'), g2=document.getElementById('t2g'); if(n) n.scrollTop=t; if(g2) g2.scrollTop=gt; }catch(e){} }
   /* Ботод санамсаргүй 3 баатар өгнө (тоглогчийн баг шиг баатруудаар тулна) */
   function botHeroes(tp,lv,ms){ const ids=HEROES.map(h=>h.id).filter(id=>{ try{ return !(typeof SUPP!=='undefined'&&SUPP[id]); }catch(e){ return true; } });
@@ -21427,17 +21433,17 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
     let h='<div class="t2r"><div class="t2rn" style="color:'+LG[2]+'">'+esc(LG[0])+' лиг</div><div class="t2rs">Эло <b>'+ER+'</b> · Ялалт <b>'+A.w+'</b> · Ялагдал <b>'+A.l+'</b></div>'
       +'<div class="t2rb"><i style="width:'+lp.toFixed(0)+'%"></i></div><div class="t2rf">Өнөөдөр үлдсэн <b>'+free+'/5</b></div><div class="t2rm">Улирал <b>'+seasonDays()+' өдөр</b></div><button class="t2rp" onclick="taPlus()" aria-label="info"></button></div>';
     h+='<div class="t2sec"><b>Миний баг ('+A.team.length+'/3)</b><span>Багийн хүч <b>'+f(X.teamPow())+'</b> · Амь <b>'+f(Math.round(teamStat().hp))+'</b> · Цохилт <b>'+f(Math.round(teamStat().atk))+'</b></span></div><div class="t2tm">';
-    [0,1,2].forEach(i=>{ const id=A.team[i]; h+=id?'<div class="t2c">'+pimg(id,'t2cp')+elImg(id,'left:3px;top:3px;width:26%;height:auto')+'<button class="t2x" onclick="taTog(\''+id+'\')">✕</button><button class="t2i" onclick="taHero(\''+id+'\')">Цэс</button><div class="t2cn"><b>'+esc(fst(id))+'</b><span>'+f(heroPower(id))+'</span><small style="display:block;font-size:9px;opacity:.85;font-weight:normal">'+esc(RN(grp(id)))+'</small></div></div>':'<div class="t2c emp" onclick="taGoGrid()"><div class="t2pl">+</div><div class="t2ps">Дайчин сонгох</div></div>'; });
+    [0,1,2].forEach(i=>{ const id=A.team[i]; h+=id?'<div class="t2c">'+pimg(id,'t2cp')+elImg(id,'left:3px;top:3px;width:26%;height:auto')+'<button class="t2x" onclick="taTog(\''+id+'\')">✕</button><button class="t2i" onclick="taHero(\''+id+'\')">Цэс</button><div class="t2cn"><b>'+esc(fst(id))+'</b><span>'+f(dpw(id))+'</span><small style="display:block;font-size:9px;opacity:.85;font-weight:normal">'+esc(RN(grp(id)))+'</small></div></div>':'<div class="t2c emp" onclick="taGoGrid()"><div class="t2pl">+</div><div class="t2ps">Дайчин сонгох</div></div>'; });
     h+='</div>';
     h+=defHTML();
     { const o2=TS.opp[TS.sel==null?1:TS.sel], eh2=((o2&&o2.h)||[]).slice(0,3); let ad=0, ds=0;
       A.team.slice(0,3).forEach(mm=>eh2.forEach(e=>{ const q=elMul(mm,e.id); if(q>1) ad++; else if(q<1) ds++; }));
       const tg=!eh2.length?null:(ad>ds?['Давуутай','#9dff7a']:ad<ds?['Сул талтай','#ff8a7a']:['Адил','#ffd770']);
       h+='<div class="t2lg" style="margin:4px 2px 6px;padding:5px 8px;border-radius:8px;background:#00000055;font-size:11px;line-height:1.5;text-align:center;color:#e8d6a8"><b>Элементийн давуу:</b> <span style="color:'+ELC.water+'">Ус</span> › <span style="color:'+ELC.fire+'">Гал</span> › <span style="color:'+ELC.wind+'">Салхи</span> › <span style="color:'+ELC.water+'">Ус</span> <span style="opacity:.8">(давуутай ×1.5, сул талтай ×0.75)</span>'+(tg?'<br>Энэ дайсанд: <b style="color:'+tg[1]+'">'+tg[0]+'</b> <span style="opacity:.8">('+ad+' давуу · '+ds+' сул)</span>':'')+'</div>'; }
-    const list=F.slice().sort((a,b)=>heroPower(b)-heroPower(a)).filter(id=>flt==='all'||grp(id)===flt);
+    const list=F.slice().sort((a,b)=>dpw(b)-dpw(a)).filter(id=>flt==='all'||grp(id)===flt);
     const FL=[['all','Бүх дайчин'],['heavy',RN('heavy')],['cav',RN('cav')],['archer',RN('archer')],['support',RN('support')]];
     h+='<div class="t2pk" id="t2pk"><div class="t2fl">'+FL.map(x=>'<button class="'+(flt===x[0]?'on':'')+'" onclick="taFlt(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div><div class="t2g" id="t2g">'
-      +(list.length?list.map(id=>{ const on2=A.team.indexOf(id)>=0; return '<div class="t2gc'+(on2?' on':'')+'" onclick="taTog(\''+id+'\')">'+pimg(id,'t2gp')+elImg(id,'left:2px;top:2px;width:30%;height:auto')+(on2?'<i class="t2ck">✓</i>':'')+'<span class="t2gv">'+f(heroPower(id))+'</span></div>'; }).join(''):'<div class="t2em">Энэ төрлийн баатар алга</div>')+'</div></div>';
+      +(list.length?list.map(id=>{ const on2=A.team.indexOf(id)>=0; return '<div class="t2gc'+(on2?' on':'')+'" onclick="taTog(\''+id+'\')">'+pimg(id,'t2gp')+elImg(id,'left:2px;top:2px;width:30%;height:auto')+(on2?'<i class="t2ck">✓</i>':'')+'<span class="t2gv">'+f(dpw(id))+'</span></div>'; }).join(''):'<div class="t2em">Энэ төрлийн баатар алга</div>')+'</div></div>';
     /* VS */
     const o=TS.opp[TS.sel==null?1:TS.sel], op=o?o.tp:0, pt=o?taPt(o,P):[0,0];
     const mine=A.team.map(id=>pimg(id,'t2vp')).join('');
