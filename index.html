@@ -28691,7 +28691,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       const ask=document.getElementById('askov'), chAsk=ask&&/бүлэг/i.test(ask.textContent)&&document.getElementById('asky');
       let sp=chAsk?{id:'chask',t:'Бүлэг дууслаа! <b>«Авах»</b> товчийг дарж шагналаа ав.',el:chAsk}:null;
       if(!sp&&vis('boxov')){ const ok=Q('#boxov button[onclick="srClose()"]')||Q('#boxov button[onclick="srSum()"]'), sk=Q('#boxov #rlk0');
-        if(ok) sp={id:'sr_ok',t:'Шинэ баатар олдлоо! <b>«'+ok.textContent.trim()+'»</b> товчийг дар.',el:ok}; else if(sk) sp={id:'sr_sk',t:'Баатар дуудагдаж байна… Хүлээх эсвэл <b>«Алгасах»</b> дар.',el:sk}; }
+        if(ok) sp={id:'sr_ok',t:'Шинэ баатар олдлоо! <b>«'+ok.textContent.trim()+'»</b> товчийг дар.',el:ok}; else if(sk){ hideAll(); return; } }
       if(!sp&&vis('bres')&&Q('#brc')) sp={id:'bres',t:'Тулаан дууслаа! <b>«Үргэлжлүүлэх»</b> товчийг дар.',el:Q('#brc')};
       if(!sp&&vis('offov')&&Q('#offall')) sp={id:'off',t:'Таныг байхгүй үед нөөц хуримтлагдлаа! <b>«Бүгдийг авах»</b> дээр дар.',el:Q('#offall')};
       if(!sp&&blocked()){ hideAll(); return; }
