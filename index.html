@@ -21090,8 +21090,8 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
   }
   function tripsHTML(){ const q=S_oq(), now=Date.now(); if(!q.trips.length) return '';
     return q.trips.map(t=>'<div class="oqt">'+firmDot(t.firm,18)+'<span>'+esc(FIRMS[t.firm].n)+'</span><b>'+mm((t.end-now)/1000)+'</b></div>').join(''); }
-  window.oqTog=function(i){ OQ.open=OQ.open===i?-1:i; oqRender(true); try{ if(typeof cur!=='undefined'&&cur==='orders'&&$('modal')&&$('modal').style.display==='flex') fillM(); }catch(e){} };
-  window.oqGo=function(i){ deliver(i); oqRender(true); try{ if(typeof cur!=='undefined'&&cur==='orders'&&$('modal')&&$('modal').style.display==='flex') fillM(); }catch(e){} };
+  window.oqTog=function(i){ OQ.open=OQ.open===i?-1:i; oqRender(true); try{ if(typeof cur!=='undefined'&&(cur==='orders'||cur==='quests')&&$('modal')&&$('modal').style.display==='flex') fillM(); }catch(e){} };
+  window.oqGo=function(i){ deliver(i); oqRender(true); try{ if(typeof cur!=='undefined'&&(cur==='orders'||cur==='quests')&&$('modal')&&$('modal').style.display==='flex') fillM(); }catch(e){} };
   window.oqCol=function(){ OQ.col=!OQ.col; try{ localStorage.setItem('dxx_oqc',OQ.col?'1':'0'); }catch(e){} oqSync(); };
 
   /* Модал дахь цонх */
