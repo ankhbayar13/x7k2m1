@@ -2,15 +2,15 @@
    Тоглоомын бүх логик хэвээр: өгөгдөл wmGen()/wmAll()-оос, дарахад тоглоомын өөрийн wmTap → wmSheet → Дайрах (wmSend) → тулаан.
    3D нь зөвхөн дүрслэл; 2D зураг доор нь хэвээр (сүүлдээ 1 секундэд 1 удаа л зурна).
    2D нөөц: газрын зураг дээрх «2D» товч, эсвэл WebGL2 байхгүй / 3D ачаалж чадаагүй бол автоматаар 2D.
-   Туршилт: ?w3d=1 линкээр нэг удаа орсон төхөөрөмжид л 3D болон 2D/3D товч гарна. Унтраах: ?w3d=0 эсвэл 2D товч. */
+   Бүх тоглогч 3D харна. Унтраах: ?w3d=0 эсвэл 2D товч. */
 (function(){
   if(typeof wmOpen!=='function'||typeof wmGen!=='function'||typeof wmTap!=='function'||typeof wmAll!=='function') return;
   const VER='1';
   const $i=id=>document.getElementById(id);
   const W=window.W3D={on:false,ready:false,fr:null,fails:0};
-  // Туршилтын үе: 3D зөвхөн ?w3d=1 линкээр нэг удаа орсон төхөөрөмж дээр (dxx_w3dt) ажиллана; бусад тоглогч 2D-ээ хэвээр харна.
+  // ?w3d=1 нь 3D-г дахин асаана.
   try{ if(/[?&]w3d=1\b/.test(location.search)){ localStorage.setItem('dxx_w3dt','1'); localStorage.setItem('dxx_w3d','1'); } }catch(e){}
-  const tester=()=>{ try{ return localStorage.getItem('dxx_w3dt')==='1'; }catch(e){ return false; } };
+  const tester=()=>true; // Бүх тоглогчид нээлттэй (2D товч, автомат 2D нөөц хэвээр).
   const pref=()=>{ try{ if(!tester()) return false; if(/[?&]w3d=0\b/.test(location.search)) return false; if(/[?&]w3d=1\b/.test(location.search)) return true; return localStorage.getItem('dxx_w3d')!=='0'; }catch(e){ return false; } };
   let CAN=null;
   const can=()=>{ if(CAN===null){ try{ CAN=!!document.createElement('canvas').getContext('webgl2'); }catch(e){ CAN=false; } } return CAN; };
