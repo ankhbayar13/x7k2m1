@@ -25,7 +25,7 @@ html,body{margin:0;height:100%;background:#1a1208;overflow:hidden;touch-action:n
 /* Тоглоомын Дэлхийн дайн энэ хуудсыг iframe-ээр нээнэ (index.html → b3d хэсэг).
    Тулааны тохиргоо: parent.B3_CFG. Үр дүн: parent.b3Done(r). Ачаалж чадаагүй бол parent.b3Fail(msg).
    Хөдөлгүүр (engine.bin = index.wasm gzip) ба тоглоом (game.bin = index.pck gzip)-ийг энд задална (iOS 16.4+). */
-var B3V = '3';
+var B3V = '4';
 var host = (function(){ try { return (window.parent && window.parent !== window) ? window.parent : null; } catch (e) { return null; } })();
 {
   const realFetch = window.fetch.bind(window);
