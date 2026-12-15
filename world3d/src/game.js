@@ -93,6 +93,12 @@ export function setupGame({ B, G, camera, ctl, cities, scene, groundAt }) {
       if (sel != null && String(sel) === String(e.id)) cls += ' sel';
       set(o, ic, t1, t2, cls, col);
     }
+    for (const e of D.pls || []) {
+      const k = 'p:' + e.id; seen.add(k); const o = L.get(k) || mk(k);
+      o.kind = 'pl'; o.gid = null; o.ex = e.x; o.ey = e.y; o.pri = e.p * 0.001; o.far = 1300;
+      o.pos.set(e.x, lift(e.x, e.y, 18) + 6, e.y);
+      set(o, '🚩', e.n, '⚔ ' + fmt(e.p), 'pl', e.c);
+    }
     const ms = new Set();
     for (const m of D.marches || []) { ms.add(m.id); seen.add('m:' + m.id); march(m); }
     for (const [id, o] of MV) if (!ms.has(id)) { mg.remove(o.line); o.line.geometry.dispose(); o.line.material.dispose(); MV.delete(id); }
@@ -147,8 +153,8 @@ export function setupGame({ B, G, camera, ctl, cities, scene, groundAt }) {
     }
     try {
       if (best && bd < 50) {
-        if (best.kind === 'clan') B.tapClan(best.ci); else B.tapEnt(best.gid);
-        if (best.kind !== 'clan') ctl.flyTo(best.ex, best.ey + 20, ctl.dist, { dur: 0.7 }); // томруулахгүй, зөвхөн тийш нь шилжинэ
+        if (best.kind === 'pl') { /* тоглогч: одоохондоо дарах үйлдэлгүй */ } else if (best.kind === 'clan') B.tapClan(best.ci); else B.tapEnt(best.gid);
+        if (best.kind !== 'clan' && best.kind !== 'pl') ctl.flyTo(best.ex, best.ey + 20, ctl.dist, { dur: 0.7 }); // томруулахгүй, зөвхөн тийш нь шилжинэ
       } else {
         const g = groundAt(sx, sy);
         B.tapGround(g ? g.x : 1e7, g ? g.z : 1e7);

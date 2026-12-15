@@ -5,7 +5,7 @@
    Бүх тоглогч 3D харна. Унтраах: ?w3d=0 эсвэл 2D товч. */
 (function(){
   if(typeof wmOpen!=='function'||typeof wmGen!=='function'||typeof wmTap!=='function'||typeof wmAll!=='function') return;
-  const VER='1';
+  const VER='2';
   const $i=id=>document.getElementById(id);
   const W=window.W3D={on:false,ready:false,fr:null,fails:0};
   // ?w3d=1 нь 3D-г дахин асаана.
@@ -49,6 +49,18 @@
   W.ready_=function(){ W.ready=true; clearTimeout(W.to); };
   W.fail=function(msg){ try{ console.warn('w3d fail',msg); }catch(e){} W.fails++; const was=!!W.fr; unmount(); if(was){ try{ say('3D газрын зураг нээгдсэнгүй — 2D-ээр харууллаа'); }catch(e){} } };
   const clean=s=>String(s==null?'':s).replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").slice(0,40);
+  /* ---- бусад тоглогчид: Firestore 'lb'-ээс (хүч өндрөөрөө 60), 5 минут тутамд шинэчилнэ. Өөрийн кланы нутгийн орчимд тогтмол байрлана ---- */
+  W.pl=[]; W.plT=0; W.plBusy=false;
+  function hsh(str){ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0)/4294967296; }
+  W.loadPl=async function(){
+    if(W.plBusy||Date.now()-W.plT<300000) return; W.plBusy=true;
+    try{ const {F,db}=FBM; const q=F.query(F.collection(db,'lb'),F.orderBy('p','desc'),F.limit(60)); const sn=await F.getDocs(q);
+      const seen={}, out=[]; sn.docs.forEach(d=>{ const x=d.data(); if(!x||!x.r||d.id===CL.uid) return; const nm=String(x.n||'').trim(); if(!nm) return; const k=nm.toLowerCase(); if(seen[k]) return; seen[k]=1;
+        out.push({id:d.id,n:nm,p:+x.p||0,cl:(x.cl==null?-1:+x.cl)}); });
+      W.pl=out; W.plT=Date.now(); }catch(e){ W.plT=Date.now()-240000; }
+    W.plBusy=false; };
+  function plPos(o,D){ const q=(o.cl>=0&&CLN[o.cl])?CLN[o.cl]:null, a=hsh(o.id+'a')*Math.PI*2, r=q?(120+hsh(o.id+'r')*170):(420+hsh(o.id+'r')*300);
+    const cx=q?q.x:D.C.x, cy=q?q.y:D.C.y; return {x:Math.round(cx+Math.cos(a)*r),y:Math.round(cy+Math.sin(a)*r)}; }
   W.data=function(){
     const D=wmGen(), st=wmSt(), my=wmClanId(), ents=[];
     wmAll().forEach(e=>{ if(!e||!isFinite(e.x)||!isFinite(e.y)) return; let p=0; try{ p=e.t==='kingdom'?wmPw(e):(e.p||0); }catch(x){ p=e.p||0; }
@@ -56,7 +68,9 @@
       ents.push({id:String(e.id),t:String(e.t||''),x:+e.x,y:+e.y,n:clean(e.n),nm:clean(e.nm),p:Math.round(+p||0),lv:+e.lv||0,rt:String(e.rt||''),c:String(e.c||''),ty:String(e.ty||''),cd:cd,w:(st.st&&st.st['w'+e.id])||0,hq:!!e.hq,nf:!!e.nf,cwb:!!e.cwb}); });
     const clans=CLN.map((q,i)=>{ let s=null; try{ s=(typeof wmS==='function')?wmS('wm_hq'+i):null; }catch(x){} const mine=(i===my&&s); return {i:i,n:clean(q.n),c:String(q.c||''),x:q.x,y:q.y,hx:mine?q.x-190:q.x,hy:mine?q.y-175:q.y,my:i===my}; });
     const marches=[], now=Date.now(); (st.m||[]).forEach(m=>{ let e=null; try{ e=wmEnt(m.tid)||m.tg; }catch(x){} if(!e||!isFinite(e.x)||!isFinite(m.t0)||!isFinite(m.d)) return; marches.push({id:String(m.id),fx:D.C.x,fy:D.C.y,tx:e.x,ty:e.y,t0:m.t0,d:m.d,k:String(m.ty||'')}); });
-    return {C:{x:D.C.x,y:D.C.y},ents:ents,clans:clans,marches:marches,sel:(typeof WMS!=='undefined'&&WMS!=null)?String(WMS):null,now:now};
+    try{ W.loadPl(); }catch(e){}
+    const pls=[]; (W.pl||[]).forEach(o=>{ const g=plPos(o,D); const q=(o.cl>=0&&CLN[o.cl])?CLN[o.cl]:null; pls.push({id:o.id,n:clean(o.n),p:o.p,x:g.x,y:g.y,c:q?String(q.c||''):''}); });
+    return {C:{x:D.C.x,y:D.C.y},ents:ents,clans:clans,pls:pls,marches:marches,sel:(typeof WMS!=='undefined'&&WMS!=null)?String(WMS):null,now:now};
   };
   W.view=function(){ const c=$i('wmc'); if(typeof WMV==='undefined'||!WMV||!c) return null; return {x:WMV.x,y:WMV.y,z:WMV.z,cw:c.clientWidth,ch:c.clientHeight}; };
   W.setView=function(cx,cy,z){ const c=$i('wmc'); if(typeof WMV==='undefined'||!WMV||!c||!(z>0)) return null; WMV.z=z; WMV.x=cx-c.clientWidth/z/2; WMV.y=cy-c.clientHeight/z/2; return {x:WMV.x,y:WMV.y,z:WMV.z}; };
