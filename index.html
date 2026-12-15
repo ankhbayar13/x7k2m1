@@ -21477,7 +21477,7 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
     const rows=(TS.lb||[]).slice(0,50), me=rows.findIndex(x=>x.u===(CL&&CL.uid)); let b;
     if(TS.lbSt==='load') b='<div class="t2em">Ачаалж байна…</div>'; else if(TS.lbSt==='off') b='<div class="t2em">Интернет холбогдоогүй байна.</div>'; else if(TS.lbSt==='err') b='<div class="t2em">Жагсаалтыг ачаалж чадсангүй.</div>';
     else if(!rows.length) b='<div class="t2em">Энэ сар жагсаалт хоосон байна. Тулаанд орж Эло цуглуул.</div>';
-    else b=rows.map((x,i)=>{ const pz=CFG.prize[i]; return '<div class="t2lr'+(x.u===(CL&&CL.uid)?' me':'')+'"><div class="t2lk">'+(i<3?'<i class="t2md" style="background-image:'+SL('tas_md'+(i+1))+'"></i>':'<i class="t2rk" style="background-image:'+SL('tas_rk')+'"><u>'+(i+1)+'</u></i>')+'</div><b class="t2ln">'+esc(x.n)+'</b><span class="t2lp"><em>'+x.mp+' Эло</em>'+(pz?'<small>'+pz.alt+' Алт</small>':'')+'</span></div>'; }).join('');
+    else b=rows.map((x,i)=>{ const pz=CFG.prize[i]; return '<div class="t2lr'+(x.u===(CL&&CL.uid)?' me':'')+'" style="cursor:pointer" onclick="pfOpenUid(\''+String(x.u).replace(/[^\w-]/g,'')+'\',\''+esc(x.n).replace(/[\\\'"]/g,'')+'\')"><div class="t2lk">'+(i<3?'<i class="t2md" style="background-image:'+SL('tas_md'+(i+1))+'"></i>':'<i class="t2rk" style="background-image:'+SL('tas_rk')+'"><u>'+(i+1)+'</u></i>')+'</div><b class="t2ln">'+esc(x.n)+'</b><span class="t2lp"><em>'+x.mp+' Эло</em>'+(pz?'<small>'+pz.alt+' Алт</small>':'')+'</span></div>'; }).join('');
     return '<div class="t2pn"><div class="t2sec"><b>Сарын Топ 50</b><span>'+mname(mi())+'</span></div>'+(window.DLB?DLB.note():'')+'<div class="t2dg">Таны Эло: <b>'+erGet()+'</b>'+(me>=0?' · <b>'+(me+1)+'-р байр</b>':(TS.lbSt==='ok'?' · 50-аас доош':''))+'</div>'+b+'</div>'; }
   function arenaHTML(){
     X.tInit(); const F=X.fighters(); const tb=TS.tab||'fight'; let body;
@@ -28389,7 +28389,8 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   const LV=10;
   const nt=()=>{ S.nt=S.nt||{}; S.nt.f=S.nt.f||{}; return S.nt; };
   const F=k=>!!nt().f[k], setF=k=>{ nt().f[k]=1; try{ save(); }catch(e){} };
-  const active=()=>{ try{ return !!S&&!nt().done&&(S.pl||1)<LV&&!lessonsDone(); }catch(e){ return false; } };
+  window.NT_OFF=true;   /* Шинэ тоглогчийн заавар (Шиги + алтан гар) түр унтарсан. Буцааж асаах: false */
+  const active=()=>{ try{ return !window.NT_OFF&&!!S&&!nt().done&&(S.pl||1)<LV&&!lessonsDone(); }catch(e){ return false; } };
   const Q=s=>document.querySelector(s);
   const M=i=>document.querySelectorAll('#menu button')[i];
   const curM=()=>{ try{ return (typeof cur!=='undefined')?cur:null; }catch(e){ return null; } };
@@ -28685,6 +28686,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     HND.className='dn'; HND.style.left=Math.max(4,Math.min(innerWidth-48,r.l+r.w/2-22))+'px'; HND.style.top=(r.t-74)+'px'; HND.style.display='block'; return true; }
   function frame(){
     try{
+      if(window.NT_OFF){ hideAll(); return; }   /* заавар түр унтраасан */
       if(msgFrame()) return;
       const on=active();
       window.NTON=on||(!!S&&nt().i&&!nt().done&&!nt().fin);
@@ -29860,6 +29862,17 @@ document.head.appendChild(st); })();
     '#b3b{position:absolute;right:calc(6px + env(safe-area-inset-right));top:44%;display:flex;flex-direction:column;gap:6px;z-index:4}'+
     '#b3b button{min-width:40px;height:34px;padding:0 6px;border-radius:9px;background:#3b2815ee;border:2px solid #c9972b;color:#ffd770;font-size:13px;font-weight:bold}';
   document.head.appendChild(st);
+})();
+</script>
+<script id="pfopen">
+/* Тоглогчийн профайлыг uid-ээр нээх (Арена Топ 50 гэх мэт газраас): найз болох, 3vs3, захидал товчтой */
+(function(){
+  window.pfOpenUid=function(u,n){ try{ if(!u) return; if(typeof CL==='undefined') return;
+      try{ closeM(); }catch(e){} openM('soc'); CL.sv={id:u,n:n||''}; fillM(); const mb=document.getElementById('mbody'); if(mb) mb.scrollTop=0;
+      if(u===CL.uid){ try{ socOpen(u); }catch(e){} return; }
+      if(!CL.ok||typeof FBM==='undefined') return; const {F,db}=FBM;
+      F.getDoc(F.doc(db,'lb',u)).then(s=>{ if(s.exists()&&CL.sv&&CL.sv.id===u){ CL.sv=Object.assign({},CL.sv,s.data(),{id:u}); if(cur==='soc') fillM(); } }).catch(()=>{});
+    }catch(e){} };
 })();
 </script>
 </body>
