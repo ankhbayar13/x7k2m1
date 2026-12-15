@@ -95,7 +95,7 @@ export function setupGame({ B, G, camera, ctl, cities, scene, groundAt }) {
     }
     for (const e of D.pls || []) {
       const k = 'p:' + e.id; seen.add(k); const o = L.get(k) || mk(k);
-      o.kind = 'pl'; o.gid = null; o.ex = e.x; o.ey = e.y; o.pri = e.p * 0.001; o.far = 1300;
+      o.kind = 'pl'; o.gid = null; o.ex = e.x; o.ey = e.y; o.pri = e.p * 0.001; o.far = 2400;
       o.pos.set(e.x, lift(e.x, e.y, 18) + 6, e.y);
       set(o, '🚩', e.n, '⚔ ' + fmt(e.p), 'pl', e.c);
     }
