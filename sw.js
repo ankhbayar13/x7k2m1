@@ -7,7 +7,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url); if (u.origin !== location.origin) return;          // Firebase, QPay зэргийг оролдохгүй
   if (r.headers.has('range')) return;                                           // ch.bin зэрэг хэсэгчилсэн таталт
   if (r.mode === 'navigate' || /\/(index\.html)?$/.test(u.pathname)) {         // index.html: эхлээд сүлжээ (HTTP кэшийг тойрч шинэчлэлт шалгана), байхгүй бол кэш
-    e.respondWith(fetch(new Request(r.url,{cache:'no-cache',credentials:'same-origin'})).then(x => { if (x.ok && !/\/battle3d\//.test(u.pathname)) { const c = x.clone(); caches.open(CV).then(k => k.put('./index.html', c)); } return x; }).catch(() => caches.match('./index.html')));
+    e.respondWith(fetch(new Request(r.url,{cache:'no-cache',credentials:'same-origin'})).then(x => { if (x.ok && !/\/(battle3d|world3d)\//.test(u.pathname)) { const c = x.clone(); caches.open(CV).then(k => k.put('./index.html', c)); } return x; }).catch(() => caches.match('./index.html')));
     return; }
   if (/\.(bin|m4a|jpg|png|webp|js)$/.test(u.pathname)) {                        // том файл: кэш эхэлж (?v= өөрчлөгдвөл шинээр татна)
     e.respondWith(caches.match(r).then(c => c || fetch(r).then(x => { if (x.ok && x.status === 200) { const y = x.clone(); caches.open(CV).then(k => k.put(r, y)); } return x; }))); }

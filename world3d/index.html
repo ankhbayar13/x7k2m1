@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1b2a3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Тал нутгийн хаан — Дэлхий 3D</title>
+<meta name="claude:search" content="Тал нутгийн хаан тоглоомын дэлхийн газрын зургийн 3D хувилбар. Уул, тал, цөл, ой, гол, далайтай газар дээр 75 улсын 3D хот, туг, хил харагдана; хуруугаар чирч, томруулж, эргүүлж үзнэ, хот дээр дарахад хүч, цэргийн төрөл гарна. Үүл, шувуу, утаа, хөлөг онгоц, тэмээн жин, өдөр шөнийн гэрэлтэй. A 3D medieval world strategy map.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;touch-action:none;-webkit-user-select:none;user-select:none;font-family:Georgia,'Times New Roman',serif}
+#stage{position:fixed;left:0;top:0;overflow:hidden}
+#stage canvas{display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;transform-origin:50% 100%;white-space:nowrap;text-align:center;will-change:transform;pointer-events:none}
+.lb .n{font:700 15px Georgia,serif;color:#fff3cf;text-shadow:0 0 3px #2a1608,0 0 3px #2a1608,0 1px 2px #000;letter-spacing:.3px}
+.lb .p{font:700 11px system-ui,sans-serif;color:#ffd770;text-shadow:0 0 3px #2a1608,0 0 2px #000;margin-top:-1px}
+.lb.home .n{color:#ffd770;font-size:17px}
+.lb.sel .n{color:#fff;text-shadow:0 0 6px #ffb020,0 0 3px #2a1608}
+#ui{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:5}
+#ui button,#top button{width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,215,112,.65);background:rgba(42,26,12,.78);color:#ffe9b8;font:700 20px system-ui;display:flex;align-items:center;justify-content:center;padding:0}
+#ui button:active,#top button:active{background:rgba(120,70,30,.95)}
+#ui button.off{opacity:.55}
+#top{position:absolute;left:10px;top:8px;display:flex;gap:8px;align-items:center;z-index:5}
+#title{padding:6px 12px;border-radius:12px;background:rgba(42,26,12,.72);border:1px solid rgba(255,215,112,.45);color:#ffd770;font:700 15px Georgia,serif}
+#title small{display:block;color:#f3dcae;font:11px system-ui;font-weight:400}
+#toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:6px 14px;border-radius:14px;background:rgba(42,26,12,.85);color:#ffe9b8;font:700 14px system-ui;opacity:0;transition:opacity .3s;pointer-events:none;z-index:6}
+#pop{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);min-width:250px;max-width:92%;display:none;z-index:7;
+ background:linear-gradient(#3a2412f2,#24160bf2);border:2px solid #c9a24a;border-radius:14px;color:#f6e7c4;padding:10px 14px 12px;box-shadow:0 6px 24px #000a}
+#pop .hd{display:flex;align-items:center;gap:10px}
+#pop img{width:54px;height:54px;object-fit:contain;border-radius:10px;background:#0003;border:1px solid #c9a24a88}
+#pop .ic{width:54px;height:54px;flex:none;border-radius:10px;border:1px solid #c9a24a88;display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff6dc;text-shadow:0 1px 2px #000}
+.lb.camp .n{font-size:13px;color:#ffd0c0}.lb.camp .p{color:#ff9a7a}
+#pop h3{margin:0;font:700 19px Georgia,serif;color:#ffd770}
+#pop .r{font:14px system-ui;margin:3px 0}
+#pop .r b{color:#fff}
+#pop .bt{display:flex;gap:8px;margin-top:8px}
+#pop .bt button{flex:1;padding:8px 10px;border-radius:10px;border:1px solid #c9a24a;background:#7a3b16;color:#fff1cf;font:700 14px system-ui}
+#pop .bt button:disabled{opacity:.5}
+#pop .bt button.g{background:#3b2a18}
+#load{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(#2c3e50,#0d141c);color:#ffd770}
+#load h1{font:700 24px Georgia,serif;margin:0 0 4px;text-align:center}
+#load p{font:13px system-ui;color:#e8d7b0;margin:0 0 16px}
+#bar{width:220px;height:10px;border-radius:6px;background:#0006;border:1px solid #c9a24a88;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a24a,#ffd770);transition:width .2s}
+#err{color:#ffb4a0;font:13px system-ui;margin-top:12px;max-width:80%;text-align:center}
+#fps{position:absolute;left:10px;bottom:8px;color:#fff;font:11px monospace;text-shadow:0 0 2px #000;z-index:5;display:none}
+/* тоглоомд суулгасан горим */
+body.game #top,body.game #ui,body.game #pop,body.game #toast{display:none!important}
+.lb.node .n,.lb.yam .n,.lb.chest .n{font-size:12px}
+.lb.node .p,.lb.yam .p{font-size:10px;color:#e9d9a8}
+.lb.chest .n{color:#bfe8ff}
+.lb.foe .n{color:#ffc2b0}.lb.foe .p{color:#ff9a7a}
+.lb.clan .p{color:#e9d9a8}
+.lb.march .n{font-size:18px}.lb.march .p{color:#fff;font-size:11px}
+.lb.sel .p{color:#fff}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="labels"></div>
+  <div id="top"><div id="title">Тал нутгийн хаан<small>Дэлхийн газрын зураг 3D</small></div></div>
+  <div id="ui">
+    <button id="zi" aria-label="Томруулах">+</button>
+    <button id="zo" aria-label="Жижигрүүлэх">−</button>
+    <button id="home" aria-label="Миний нутаг">🏠</button>
+    <button id="north" aria-label="Хойд зүг">🧭</button>
+    <button id="bord" aria-label="Хил">🚩</button>
+    <button id="tod" aria-label="Цаг">☀️</button>
+  </div>
+  <div id="toast"></div>
+  <div id="pop"></div>
+  <div id="fps"></div>
+</div>
+<div id="load"><h1>Тал нутгийн хаан</h1><p>Дэлхийн 3D газрын зураг ачаалж байна…</p><div id="bar"><i></i></div><div id="err"></div></div>
+<script>(function(){var v=new URLSearchParams(location.search).get('v'),s=document.createElement('script');s.type='module';s.src='app.js'+(v?'?v='+encodeURIComponent(v):'');document.body.appendChild(s);})();</script>
+</body>
+</html>

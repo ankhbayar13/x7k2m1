@@ -1,0 +1,68 @@
+/* world3d/bridge.js — Дэлхийн газрын зургийг 3D-ээр харуулна (world3d/index.html, Three.js).
+   Тоглоомын бүх логик хэвээр: өгөгдөл wmGen()/wmAll()-оос, дарахад тоглоомын өөрийн wmTap → wmSheet → Дайрах (wmSend) → тулаан.
+   3D нь зөвхөн дүрслэл; 2D зураг доор нь хэвээр (сүүлдээ 1 секундэд 1 удаа л зурна).
+   2D нөөц: газрын зураг дээрх «2D» товч, эсвэл WebGL2 байхгүй / 3D ачаалж чадаагүй бол автоматаар 2D.
+   Туршилт: ?w3d=1 линкээр нэг удаа орсон төхөөрөмжид л 3D болон 2D/3D товч гарна. Унтраах: ?w3d=0 эсвэл 2D товч. */
+(function(){
+  if(typeof wmOpen!=='function'||typeof wmGen!=='function'||typeof wmTap!=='function'||typeof wmAll!=='function') return;
+  const VER='1';
+  const $i=id=>document.getElementById(id);
+  const W=window.W3D={on:false,ready:false,fr:null,fails:0};
+  // Туршилтын үе: 3D зөвхөн ?w3d=1 линкээр нэг удаа орсон төхөөрөмж дээр (dxx_w3dt) ажиллана; бусад тоглогч 2D-ээ хэвээр харна.
+  try{ if(/[?&]w3d=1\b/.test(location.search)){ localStorage.setItem('dxx_w3dt','1'); localStorage.setItem('dxx_w3d','1'); } }catch(e){}
+  const tester=()=>{ try{ return localStorage.getItem('dxx_w3dt')==='1'; }catch(e){ return false; } };
+  const pref=()=>{ try{ if(!tester()) return false; if(/[?&]w3d=0\b/.test(location.search)) return false; if(/[?&]w3d=1\b/.test(location.search)) return true; return localStorage.getItem('dxx_w3d')!=='0'; }catch(e){ return false; } };
+  let CAN=null;
+  const can=()=>{ if(CAN===null){ try{ CAN=!!document.createElement('canvas').getContext('webgl2'); }catch(e){ CAN=false; } } return CAN; };
+
+  const st=document.createElement('style'); st.textContent=
+    '#wmap.w3d #wmmini,#wmap.w3d #wmmf{display:none!important}'+
+    '#w3df{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;background:#101820}'+
+    '#w3dt{position:absolute;right:16px;bottom:12px;min-width:50px;height:40px;border-radius:12px;background:#3b2815ee;border:2px solid #c9972b;color:#ffd770;font:bold 15px system-ui,sans-serif;padding:0 8px;box-shadow:0 2px 6px #0008}';
+  document.head.appendChild(st);
+
+  function btn(){ const b=$i('w3dt'); if(b){ b.textContent=W.on?'2D':'3D'; b.style.display=(can()&&tester())?'':'none'; } }
+  function addBtn(el){ let b=$i('w3dt'); if(!b){ b=document.createElement('button'); b.id='w3dt'; b.onclick=toggle; const sh=$i('wmsheet'); el.insertBefore(b,(sh&&sh.parentNode===el)?sh:null); } btn(); }
+  function unmount(){ clearTimeout(W.to); if(W.fr){ try{ W.fr.remove(); }catch(e){} } W.fr=null; W.on=false; W.ready=false; const el=$i('wmap'); if(el) el.classList.remove('w3d'); btn(); }
+  function mount(force){
+    const el=$i('wmap'), cv=$i('wmc'); if(!el||!cv) return; addBtn(el);
+    if(W.fr&&W.fr.isConnected) return; W.fr=null;
+    if(!pref()||!can()||(!force&&W.fails>=2)){ W.on=false; W.ready=false; el.classList.remove('w3d'); btn(); return; }
+    const f=document.createElement('iframe'); f.id='w3df'; f.title='Дэлхийн газрын зураг 3D'; f.setAttribute('scrolling','no');
+    f.src='world3d/index.html?game=1&v='+VER; cv.after(f);
+    W.fr=f; W.on=true; W.ready=false; el.classList.add('w3d'); btn();
+    clearTimeout(W.to); W.to=setTimeout(()=>{ if(W.fr===f&&!W.ready) W.fail('timeout'); },60000);
+  }
+  function toggle(){
+    const on=!W.on; try{ localStorage.setItem('dxx_w3d',on?'1':'0'); }catch(e){}
+    if(on) mount(true);
+    else { unmount(); try{ WMV.z=Math.max(wmZmin(),Math.min(window.WMZMAX||1.8,WMV.z)); wmClamp(); }catch(e){} }
+  }
+
+  const _o=wmOpen; wmOpen=function(){ const r=_o.apply(this,arguments); try{ mount(false); }catch(e){ console.error('w3d',e); } return r; };
+  const _s=wmShut; wmShut=function(){ try{ unmount(); }catch(e){} return _s.apply(this,arguments); };
+  /* 3D харагдаж байхад 2D зургийг дэмий зурахгүй (секундэд 1 удаа) */
+  if(typeof wmLoop==='function'){ const _L=wmLoop; let t=0;
+    wmLoop=function(){ if(W.on&&W.ready&&typeof WMV!=='undefined'&&WMV&&WMV.on&&$i('wmc')){ const n=performance.now(); if(n-t<1000){ requestAnimationFrame(wmLoop); return; } t=n; } return _L.apply(this,arguments); }; }
+
+  /* ---- 3D (iframe) ашиглах функцууд ---- */
+  W.ready_=function(){ W.ready=true; clearTimeout(W.to); };
+  W.fail=function(msg){ try{ console.warn('w3d fail',msg); }catch(e){} W.fails++; const was=!!W.fr; unmount(); if(was){ try{ say('3D газрын зураг нээгдсэнгүй — 2D-ээр харууллаа'); }catch(e){} } };
+  const clean=s=>String(s==null?'':s).replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").slice(0,40);
+  W.data=function(){
+    const D=wmGen(), st=wmSt(), my=wmClanId(), ents=[];
+    wmAll().forEach(e=>{ if(!e||!isFinite(e.x)||!isFinite(e.y)) return; let p=0; try{ p=e.t==='kingdom'?wmPw(e):(e.p||0); }catch(x){ p=e.p||0; }
+      let cd=0; try{ cd=wmCd(e.id)||0; }catch(x){}
+      ents.push({id:String(e.id),t:String(e.t||''),x:+e.x,y:+e.y,n:clean(e.n),nm:clean(e.nm),p:Math.round(+p||0),lv:+e.lv||0,rt:String(e.rt||''),c:String(e.c||''),ty:String(e.ty||''),cd:cd,w:(st.st&&st.st['w'+e.id])||0,hq:!!e.hq,nf:!!e.nf,cwb:!!e.cwb}); });
+    const clans=CLN.map((q,i)=>{ let s=null; try{ s=(typeof wmS==='function')?wmS('wm_hq'+i):null; }catch(x){} const mine=(i===my&&s); return {i:i,n:clean(q.n),c:String(q.c||''),x:q.x,y:q.y,hx:mine?q.x-190:q.x,hy:mine?q.y-175:q.y,my:i===my}; });
+    const marches=[], now=Date.now(); (st.m||[]).forEach(m=>{ let e=null; try{ e=wmEnt(m.tid)||m.tg; }catch(x){} if(!e||!isFinite(e.x)||!isFinite(m.t0)||!isFinite(m.d)) return; marches.push({id:String(m.id),fx:D.C.x,fy:D.C.y,tx:e.x,ty:e.y,t0:m.t0,d:m.d,k:String(m.ty||'')}); });
+    return {C:{x:D.C.x,y:D.C.y},ents:ents,clans:clans,marches:marches,sel:(typeof WMS!=='undefined'&&WMS!=null)?String(WMS):null,now:now};
+  };
+  W.view=function(){ const c=$i('wmc'); if(typeof WMV==='undefined'||!WMV||!c) return null; return {x:WMV.x,y:WMV.y,z:WMV.z,cw:c.clientWidth,ch:c.clientHeight}; };
+  W.setView=function(cx,cy,z){ const c=$i('wmc'); if(typeof WMV==='undefined'||!WMV||!c||!(z>0)) return null; WMV.z=z; WMV.x=cx-c.clientWidth/z/2; WMV.y=cy-c.clientHeight/z/2; return {x:WMV.x,y:WMV.y,z:WMV.z}; };
+  function tapAt(wx,wy){ if(typeof WMV==='undefined'||!WMV) return; wmTap((wx-WMV.x)*WMV.z,(wy-WMV.y)*WMV.z); }
+  W.tapEnt=function(id){ const e=wmAll().find(q=>q&&String(q.id)===String(id)); if(e) tapAt(e.x,e.y-14); };
+  W.tapClan=function(i){ const q=CLN[i]; if(!q) return; let s=null; try{ s=(typeof wmS==='function')?wmS('wm_hq'+i):null; }catch(x){}
+    const my=wmClanId(), ww=s?0.85*s.iw:150, hh=s?ww*s.ih/s.iw:150, qx=(i===my&&s)?q.x-190:q.x, qy=(i===my&&s)?q.y-175:q.y; tapAt(qx,qy-hh*0.4); };
+  W.tapGround=function(x,y){ tapAt(x,y); };
+})();
