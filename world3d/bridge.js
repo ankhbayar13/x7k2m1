@@ -5,7 +5,7 @@
    Бүх тоглогч 3D харна. Унтраах: ?w3d=0 эсвэл 2D товч. */
 (function(){
   if(typeof wmOpen!=='function'||typeof wmGen!=='function'||typeof wmTap!=='function'||typeof wmAll!=='function') return;
-  const VER='6';
+  const VER='7';
   const $i=id=>document.getElementById(id);
   const W=window.W3D={on:false,ready:false,fr:null,fails:0};
   // ?w3d=1 нь 3D-г дахин асаана.
@@ -20,6 +20,23 @@
     '#w3df{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;background:#101820}'+
     '#w3dt{position:absolute;right:16px;bottom:12px;min-width:50px;height:40px;border-radius:12px;background:#3b2815ee;border:2px solid #c9972b;color:#ffd770;font:bold 15px system-ui,sans-serif;padding:0 8px;box-shadow:0 2px 6px #0008}';
   document.head.appendChild(st);
+
+  /* 3D горимд интерфэйсийг цэгцэлнэ: ирмэг дагуу, жижиг; газрын зургийг халхлахгүй. (Зөвхөн #wmap.w3d) */
+  const ui=document.createElement('style'); ui.textContent=[
+    '#wmap.w3d #wmfr{display:none!important}',
+    '#wmap.w3d #wmx{left:8px!important;top:8px!important;width:40px!important;height:43px!important}',
+    '#wmap.w3d #wmbar{position:absolute!important;left:54px!important;top:12px!important;width:150px!important;height:30px!important;right:auto!important}',
+    '#wmap.w3d #wmheroes{left:212px!important;top:8px!important;right:auto!important;transform:scale(.82);transform-origin:0 0}',
+    '#wmap.w3d #wmqb1{left:8px!important;top:62px!important;width:40px!important;height:43px!important}',
+    '#wmap.w3d #wmqb2{left:8px!important;top:112px!important;width:40px!important;height:43px!important}',
+    '#wmap.w3d #wmcl{left:6px!important;top:162px!important;width:36px!important;height:62px!important}',
+    '#wmap.w3d #wmcll{left:6px!important;top:226px!important}',
+    '#wmap.w3d .wmz{left:auto!important;right:8px!important;bottom:auto!important;width:40px!important;height:43px!important}',
+    '#wmap.w3d .wmz.k-pl{top:62px!important}#wmap.w3d .wmz.k-mn{top:112px!important}#wmap.w3d .wmz.k-bl{top:162px!important}',
+    '#wmap.w3d #wmhome{left:auto!important;right:6px!important;top:214px!important;bottom:auto!important;width:44px!important;height:49px!important}',
+    '#wmap.w3d #w3dt{right:8px!important;bottom:8px!important;min-width:40px!important;height:34px!important;font-size:13px!important}'
+  ].join('');
+  document.head.appendChild(ui);
 
   function btn(){ const b=$i('w3dt'); if(b){ b.textContent=W.on?'2D':'3D'; b.style.display=(can()&&tester())?'':'none'; } }
   function addBtn(el){ let b=$i('w3dt'); if(!b){ b=document.createElement('button'); b.id='w3dt'; b.onclick=toggle; const sh=$i('wmsheet'); el.insertBefore(b,(sh&&sh.parentNode===el)?sh:null); } btn(); }
