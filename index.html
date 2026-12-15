@@ -11218,7 +11218,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='a564c4b6ce';
+var UPDB='18002163f5';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -29569,18 +29569,19 @@ document.head.appendChild(st); })();
   window.ogdBuy=function(){ if(!live()) { close(); return; } buyReal(ID); };
   window.ogdOpen=function(){ if(!live()) return; O(); close();
     var o=document.createElement('div'); o.id='ofov'; o.onclick=function(e){ if(e.target===o) close(); };
-    var cells=BOX.map(function(b){ return '<div class="of-c"><div class="of-i '+b.c+'">'+(b.t?'<em>'+b.t+'</em>':'')+'<span>'+b.i()+'</span><b>'+(typeof b.n==='number'?fmt(b.n):b.n)+'</b></div><small>'+b.l+'</small></div>'; }).join('');
+    var rows=BOX.map(function(b){ return '<div class="of-r"><span class="of-ri '+b.c+'">'+b.i()+'</span><span class="of-rl">'+b.l+'</span><b>'+(typeof b.n==='number'?'×'+fmt(b.n):b.n)+'</b></div>'; }).join('');
     o.innerHTML='<div class="of-b">'+
-      '<div class="of-st"><div class="of-ring"></div><img class="of-h" src="hf/ogodei.webp" alt="Өгөдэй">'+
-        '<div class="of-tm">⏱ <span id="oftm">'+tstr(left())+'</span></div>'+
-        '<div class="of-val">×100<br><small>үнэ цэнэ</small></div>'+
-        '<button class="of-x" onclick="ogdClose()" aria-label="Хаах">✕</button>'+
-        '<div class="of-gr"><i class="of-g">B</i><div class="of-nm"><b>Өгөдэй</b><small>+ БЭЛЭГ: B баатар</small></div></div>'+
+      '<button class="of-x" onclick="ogdClose()" aria-label="Хаах">✕</button>'+
+      '<div class="of-hd">🎁 Анхны бэлэг</div>'+
+      '<div class="of-top">'+
+        '<div class="of-pt"><img src="hf/ogodei.webp" alt="Өгөдэй"><i class="grb g2 of-g">B</i></div>'+
+        '<div class="of-inf"><b>Өгөдэй</b><span>Их хааны хүү, харваач баатар</span>'+
+          '<div class="of-tg">Баатар бэлэгт орно</div>'+
+          '<div class="of-tm">Дуусах хүртэл<br><b id="oftm">'+tstr(left())+'</b></div></div>'+
       '</div>'+
-      '<div class="of-ti"><b>Анхны бэлэг</b><small>Чамд зориулсан санал: хугацаа дуусахаас өмнө ав!</small></div>'+
-      '<div class="of-bx"><div class="of-bh">Авдар дотор</div><div class="of-gd">'+cells+'</div></div>'+
-      '<div class="of-lf">Энэ саналд үлдсэн: 1</div>'+
-      '<button class="of-buy" onclick="ogdBuy()">$0.99<i>+35 VIP</i></button>'+
+      '<div class="of-ls"><div class="of-lh">Багцад орсон зүйлс</div>'+rows+'</div>'+
+      '<div class="of-ft"><span>Ганцхан удаа авна · +35 хааны зэргийн оноо</span>'+
+      '<button class="btn red of-buy" onclick="ogdBuy()">Авах · $0.99</button></div>'+
     '</div>';
     document.body.appendChild(o); };
   setInterval(function(){ try{ var e=document.getElementById('oftm'); if(e){ if(!live()){ close(); return; } e.textContent=tstr(left()); } }catch(x){} },1000);
@@ -29595,34 +29596,30 @@ document.head.appendChild(st); })();
   var st=document.createElement('style'); st.textContent=
    '#rcol #ofbtn{display:flex!important;order:7!important}#ofbtn{line-height:1.05}#ofbtn span img{height:42px!important;width:auto!important;display:block;margin:0 auto}'+
    '#ofbtn .of-bt{display:block;font-style:normal;font:700 8px/1 sans-serif;color:#ffe27a;margin-top:2px}'+
-   '#ofov{position:fixed;inset:0;z-index:9100;background:rgba(0,0,0,.7);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:6px 0 14px;-webkit-overflow-scrolling:touch}'+
-   '#ofov .of-b{position:relative;width:min(96vw,440px);margin:auto;container-type:inline-size;background:linear-gradient(#2a0f18,#1b0a10 60%,#120609);border-radius:14px;box-shadow:0 10px 40px #000;overflow:hidden;padding-bottom:3cqw}'+
-   '#ofov .of-st{position:relative;height:min(108cqw,max(300px,calc(100vh - 560px)));background:url(hf/hd_bg.webp) 50% 0/cover;overflow:hidden}'+
-   '#ofov .of-st::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(120,60,170,.15),rgba(30,8,30,.7) 75%),linear-gradient(transparent 70%,#2a0f18)}'+
-   '#ofov .of-ring{position:absolute;left:50%;top:48%;width:64cqw;height:64cqw;transform:translate(-50%,-50%);border-radius:50%;border:.8cqw solid rgba(255,214,120,.55);box-shadow:0 0 5cqw rgba(255,200,90,.45),inset 0 0 5cqw rgba(255,200,90,.35)}'+
-   '#ofov .of-h{position:absolute;left:50%;bottom:0;height:96%;transform:translateX(-50%);filter:drop-shadow(0 0 2cqw rgba(0,0,0,.8))}'+
-   '#ofov .of-tm{position:absolute;left:3cqw;top:3cqw;background:#2a1a10e8;border:.4cqw solid #c9972b;color:#fff3d6;border-radius:5cqw;padding:1.2cqw 3cqw;font:800 3.6cqw/1 sans-serif}'+
-   '#ofov .of-val{position:absolute;left:4cqw;top:12cqw;width:19cqw;height:19cqw;border-radius:50%;background:radial-gradient(#c9483a,#7e1c16);border:.5cqw solid #e8a070;color:#fff;font:800 4.2cqw/1.05 sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg);box-shadow:0 1cqw 2cqw #000a}'+
-   '#ofov .of-val small{font:700 2.9cqw/1 sans-serif}'+
-   '#ofov .of-x{position:absolute;right:3cqw;top:3cqw;width:10cqw;height:10cqw;border-radius:50%;border:.5cqw solid #d9c08a;background:#5a4a3acc;color:#fff;font:800 5cqw/1 sans-serif;cursor:pointer}'+
-   '#ofov .of-gr{position:absolute;right:3cqw;top:17cqw;display:flex;flex-direction:column;align-items:flex-end;gap:2cqw}'+
-   '#ofov .of-g{font-style:normal;width:17cqw;height:17cqw;margin-right:6cqw;border-radius:3.5cqw;display:flex;align-items:center;justify-content:center;font:900 12cqw/1 Georgia,serif;color:#fff;text-shadow:0 .5cqw 0 #164a1e,0 0 2cqw #000;background:linear-gradient(#b6f2b0,#3fa64c 55%,#1d5c27);border:.8cqw solid #ffe3a0;box-shadow:0 0 4cqw rgba(120,230,120,.6),0 1cqw 2cqw #000c,inset 0 .6cqw 0 #fff7;transform:rotate(8deg)}'+
-   '#ofov .of-nm{background:linear-gradient(#7a1e1e,#4a0e0e);border:.4cqw solid #d9a35a;border-radius:2cqw;padding:1.6cqw 3cqw;text-align:center;color:#fff}'+
-   '#ofov .of-nm b{display:block;font:800 4.8cqw/1.1 sans-serif}#ofov .of-nm small{display:block;color:#ffd36a;font:700 3cqw/1.2 sans-serif;margin-top:.6cqw}'+
-   '#ofov .of-ti{margin:1cqw 2.5cqw 0;background:linear-gradient(#6a1620,#3a0a10);border:.4cqw solid #b0703a;border-radius:2cqw;text-align:center;padding:2.2cqw 2cqw;color:#fff}'+
-   '#ofov .of-ti b{display:block;font:800 6.4cqw/1.1 sans-serif}#ofov .of-ti small{display:block;color:#ffd36a;font:700 3.3cqw/1.2 sans-serif;margin-top:1.2cqw}'+
-   '#ofov .of-bx{margin:2cqw 2.5cqw 0;background:#f3e8d4;border-radius:1.6cqw;padding:0 1.5cqw 2cqw;border:.4cqw solid #d6c3a0}'+
-   '#ofov .of-bh{margin:0 -1.5cqw;background:linear-gradient(#7a6a58,#5a4a3a);color:#fff;text-align:center;font:700 4cqw/1 sans-serif;padding:1.8cqw 0;border-radius:1.2cqw 1.2cqw 0 0}'+
-   '#ofov .of-gd{display:grid;grid-template-columns:repeat(4,1fr);gap:2cqw 1.5cqw;margin-top:2cqw}'+
-   '#ofov .of-c{text-align:center;min-width:0}#ofov .of-c small{display:block;color:#3a2a1a;font:700 2.5cqw/1.15 sans-serif;margin-top:.8cqw;min-height:5.6cqw}'+
-   '#ofov .of-i{position:relative;aspect-ratio:1;border-radius:1.4cqw;border:.4cqw solid #6a5a40;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 0 2cqw #0004}'+
-   '#ofov .of-i.gd{background:linear-gradient(#e8c870,#b88a2a)}#ofov .of-i.pu{background:linear-gradient(#b08ae0,#6a3aa8)}#ofov .of-i.bl{background:linear-gradient(#7aa8e0,#2b5fa8)}#ofov .of-i.gr{background:linear-gradient(#b8bec6,#6b727c)}'+
-   '#ofov .of-i span{display:flex;align-items:center;justify-content:center;width:78%;height:78%}#ofov .of-i span img{max-width:100%;max-height:100%;width:auto!important;height:auto!important}'+
-   '#ofov .of-i b{position:absolute;right:.8cqw;bottom:.8cqw;background:#000a;color:#fff;font:800 3.6cqw/1 sans-serif;padding:.8cqw 1.4cqw;border-radius:1.2cqw;white-space:nowrap}'+
-   '#ofov .of-i em{position:absolute;left:.8cqw;top:.8cqw;font-style:normal;background:#000a;color:#fff;font:800 2.8cqw/1 sans-serif;padding:.6cqw 1cqw;border-radius:1cqw}'+
-   '#ofov .of-lf{width:max-content;margin:2.5cqw auto 0;background:#2a1a10;border:.4cqw solid #8a6a40;color:#fff3d6;border-radius:5cqw;padding:1.4cqw 4cqw;font:800 3.6cqw/1 sans-serif}'+
-   '#ofov .of-buy{position:relative;display:block;width:82%;margin:3.5cqw auto 0;padding:3.2cqw 0;border:0;border-radius:2cqw;background:linear-gradient(#ffd86a,#e6a92a);box-shadow:0 1.2cqw 0 #8a5a10,0 0 0 .5cqw #fff3;color:#4a2a08;font:900 7.5cqw/1 sans-serif;cursor:pointer}'+
-   '#ofov .of-buy i{position:absolute;right:-3cqw;top:-4cqw;font-style:normal;background:linear-gradient(#8a6ae0,#5a3ab0);color:#fff;font:800 3.4cqw/1 sans-serif;padding:1.4cqw 2.6cqw;border-radius:3cqw;border:.4cqw solid #c8b0ff;transform:rotate(-4deg)}';
+   '#ofov{position:fixed;inset:0;z-index:9100;background:rgba(0,0,0,.66);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:10px 0 14px;-webkit-overflow-scrolling:touch}'+
+   '#ofov .of-b{position:relative;width:min(94vw,420px);margin:auto;border:10px solid transparent;border-image:url(rts/ui_rect.webp?v=1) 95 fill/24px stretch;background:url(rts/ui_felt.webp?v=1) center/320px;background-clip:padding-box;border-radius:6px;box-shadow:0 10px 40px #000;color:#f1dfae;padding:6px 8px 10px;box-sizing:border-box}'+
+   '#ofov .of-x{position:absolute;right:2px;top:2px;width:32px;height:32px;border-radius:50%;border:2px solid #e8c36a;background:radial-gradient(#c0392b,#7a1a12);color:#fff;font:700 17px sans-serif;cursor:pointer;z-index:3}'+
+   '#ofov .of-hd{text-align:center;font:700 21px Georgia,serif;color:#ffd770;text-shadow:0 2px 0 #000;padding:2px 34px 8px}'+
+   '#ofov .of-top{display:flex;gap:10px;align-items:stretch}'+
+   '#ofov .of-pt{position:relative;flex:0 0 44%;height:210px;border-radius:10px;border:2px solid #8a6630;background:radial-gradient(ellipse at 50% 70%,#6a4a22,#2a1a0c 75%);overflow:hidden}'+
+   '#ofov .of-pt img{position:absolute;left:50%;bottom:-4px;height:104%;transform:translateX(-50%);filter:drop-shadow(0 4px 6px #000)}'+
+   '#ofov .of-pt .of-g{left:6px;top:6px;bottom:auto;min-width:30px;height:28px;font-size:18px;border-radius:7px}'+
+   '#ofov .of-inf{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;justify-content:center}'+
+   '#ofov .of-inf>b{font:700 22px Georgia,serif;color:#fff3d0;text-shadow:0 2px 0 #000}'+
+   '#ofov .of-inf>span{font:12px/1.3 sans-serif;color:#d9c49a}'+
+   '#ofov .of-tg{align-self:flex-start;background:linear-gradient(#3fa64c,#21652c);border:1px solid #a6eba9;color:#fff;border-radius:6px;padding:3px 8px;font:700 11px sans-serif}'+
+   '#ofov .of-tm{background:rgba(20,12,5,.7);border:1px solid #8a6630;border-radius:8px;padding:6px 8px;font:11px/1.3 sans-serif;color:#d9c49a}'+
+   '#ofov .of-tm b{font:800 16px/1.2 sans-serif;color:#ffd770}'+
+   '#ofov .of-ls{margin-top:10px;border-radius:10px;border:2px solid #8a6630;background:rgba(40,24,10,.82);padding:6px 8px;display:grid;grid-template-columns:1fr 1fr;gap:5px 10px}'+
+   '#ofov .of-lh{grid-column:1/-1;font:700 14px Georgia,serif;color:#ffd770;border-bottom:1px solid #6a4a22;padding-bottom:4px;margin-bottom:2px}'+
+   '#ofov .of-r{display:flex;align-items:center;gap:6px;min-width:0}'+
+   '#ofov .of-ri{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(#5a3a1c,#2a1a0c);border:1.5px solid #b08a4a;overflow:hidden}'+
+   '#ofov .of-ri img{max-width:28px!important;max-height:28px!important;width:auto!important;height:auto!important}'+
+   '#ofov .of-rl{flex:1;min-width:0;font:11px/1.15 sans-serif;color:#f1dfae}'+
+   '#ofov .of-r>b{flex:none;font:800 12px sans-serif;color:#ffd770;white-space:nowrap}'+
+   '#ofov .of-ft{margin-top:10px;text-align:center}'+
+   '#ofov .of-ft>span{display:block;font:11px sans-serif;color:#d9c49a;margin-bottom:6px}'+
+   '#ofov .of-buy{width:100%;min-height:46px;font:800 18px sans-serif!important}';
   document.head.appendChild(st);
 })();
 </script>
