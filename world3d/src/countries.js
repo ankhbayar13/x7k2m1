@@ -35,7 +35,7 @@ ALL.push({ ...HOME, id: COUNTRIES.length, style: 'home' });
 export const EMBLEM = {
   euro: 'cross', nordic: 'cross', rus: 'cross', byz: 'cross', islam: 'crescent', alamut: 'crescent', sahel: 'crescent',
   india: 'wheel', tibet: 'wheel', seasia: 'wheel', china: 'sun', japan: 'sun', oasis: 'sun', khitan: 'sun', forest: 'tree',
-  steppe: 'flame', home: 'flame',
+  steppe: 'flame', home: 'flame', homeDf: 'flame',
 };
 
 // ---- Тоглоомын (index.html) дэлхийн газрын зургаас: 10 клан (CLN), дээрэмчдийн 20 бааз (wmGen, seed 4242, гэр = Миний нутаг) ----
@@ -49,15 +49,23 @@ export const CAMPS_SRC = [{"x":1939,"y":332,"lv":5,"p":1762},{"x":921,"y":2704,"
 let _id = ALL.length;
 export const CLANS = CLANS_SRC.map(k => { const s = CLAN_SHIFT[k.n]; return { ...k, zx: k.x, zy: k.y, x: s ? s[0] : k.x, y: s ? s[1] : k.y, kind: 'clan', style: 'clan', id: _id++ }; });
 export const CAMPS = CAMPS_SRC.map(k => ({ ...k, n: 'Дээрэмчдийн бааз', c: '#1c1814', kind: 'camp', style: 'camp', id: _id++ }));
-export const ALLX = ALL.concat(CLANS, CAMPS);
-EMBLEM.clan = 'flame'; EMBLEM.camp = 'skull';
-
+// ---- Бусад тоглогчдын хот (демо): live тоглоомд Firestore 'lb' жагсаалтаас ирдэг (нэр n, хүч p, клан cl, түвшин l).
+// Энд хэдэн тоглогчийг янз бүрийн түвшинтэй дуурайлгав. Хот нь тухайн тоглогчийн өөрийн түвшнээс хамаарч томорно.
+export const PLAYERS_SRC = [
+  { n: 'Бат-Эрдэнэ', l: 3, cl: 'Онон' }, { n: 'Сарнай', l: 7, cl: 'Хэрлэн' }, { n: 'Ганзориг', l: 12, cl: 'Хангай' },
+  { n: 'Номин', l: 19, cl: 'Туул' }, { n: 'Төмөр-Очир', l: 28, cl: 'Алтай' }, { n: 'Хулан', l: 45, cl: 'Сэлэнгэ' }];
+export const playerTier = l => l >= 25 ? 3 : l >= 10 ? 2 : 1;
+export const TIER_NAME = { 1: 'Гэр хороо', 2: 'Хэрэмт хот', 3: 'Их ордон' };
+export const PLAYERS = PLAYERS_SRC.map((k, i) => { const cl = CLANS.find(c => c.n === k.cl) || CLANS[0], a = i * 2.4 + 0.7;
+  return { ...k, lv: k.l, p: Math.round(400 + k.l * k.l * 55), c: cl.c, x: cl.x + Math.cos(a) * 190, y: cl.y + Math.sin(a) * 190, kind: 'player', style: 'player', id: _id++ }; });
+export const ALLX = ALL.concat(CLANS, CAMPS, PLAYERS);
+EMBLEM.clan = 'flame'; EMBLEM.camp = 'skull'; EMBLEM.player = 'flame';
 // ---- Тоглоомд суулгасан горим: тоглоомын бодит өгөгдлөөр солих (parent.W3D.data()) ----
 // Газрын зургийн хил 75 улсын дарааллаар бэлдсэн тул ALL[0..75]-ын дараалал хэвээр; бусад улс араас нэмэгдэнэ.
 export function applyGame(G) {
   const home = ALL.find(c => c.home);
   home.x = HOME.x = G.C.x; home.y = HOME.y = G.C.y; home.gid = 'city';
-  home.df = (G.me && G.me.df) || [0, 0, 0];
+  home.df = (G.me && G.me.df) || [0, 0, 0]; home.style = 'homeDf'; // өөрийн хамгаалалтын түвшин (цамхаг, хэрэм, цайз)
   const used = new Set();
   for (const e of G.ents) {
     if (e.t !== 'kingdom') continue;
@@ -75,5 +83,6 @@ export function applyGame(G) {
   for (const q of G.clans) CLANS.push({ n: q.n, c: q.c, zx: q.x, zy: q.y, x: q.hx, y: q.hy, kind: 'clan', style: 'clan', ci: q.i, my: !!q.my, id: id++ });
   CAMPS.length = 0;
   for (const e of G.ents) if (e.t === 'camp' && !e.hq) CAMPS.push({ x: e.x, y: e.y, lv: e.lv || 1, p: e.p, n: 'Дээрэмчдийн бааз', c: '#1c1814', kind: 'camp', style: 'camp', gid: e.id, id: id++ });
+  PLAYERS.length = 0; // демо тоглогчид live-д байхгүй: жинхэнэ тоглогчид bridge-ээс (G.pls) ирнэ
   ALLX.length = 0; ALLX.push(...ALL.filter(c => !c.skip), ...CLANS, ...CAMPS);
 }

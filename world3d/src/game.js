@@ -38,7 +38,7 @@ let RG = null;
 const TAN = 2 * Math.tan(21 * Math.PI / 180); // камерын fov 42°
 const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
-export function setupGame({ B, G, camera, ctl, cities, scene, groundAt }) {
+export function setupGame({ B, G, camera, ctl, cities, scene, groundAt, owned }) {
   const root = document.getElementById('labels');
   const L = new Map(); // түлхүүр -> шошго
   const PB = new Map(); // тоглогчийн нутгийн 3D бүтэц
@@ -137,14 +137,18 @@ export function setupGame({ B, G, camera, ctl, cities, scene, groundAt }) {
       if (sel != null && String(sel) === String(e.id)) cls += ' sel';
       set(o, ic, t1, t2, cls, col);
     }
+    if (owned) { // эзэлсэн нутаг: тоглоомын хадгалсан ялалт (w>0) — дахин ачаалахад алга болохгүй
+      const ids = []; for (const e of D.ents) if (e.t === 'kingdom' && e.w > 0 && cityOf[e.id]) ids.push(cityOf[e.id].c.id);
+      owned.setAll(ids);
+    }
     const pseen = new Set();
     for (const e of D.pls || []) {
       const k = 'p:' + e.id; seen.add(k); pseen.add(k); const o = L.get(k) || mk(k);
-      const sig = (e.df || []).join('.'), old = PB.get(k);
-      if (!old || old.sig !== sig) { if (old && old.m) { scene.remove(old.m); old.m.geometry.dispose(); } PB.set(k, { m: addPlayerBase(scene, e.x, e.y, e.c, e.id, e.df), sig }); }
+      const lv = Math.max(1, e.l | 0), sig = String(lv), old = PB.get(k);
+      if (!old || old.sig !== sig) { if (old && old.m) { scene.remove(old.m); old.m.geometry.dispose(); } PB.set(k, { m: addPlayerBase(scene, e.x, e.y, e.c, e.id, lv), sig }); } // хот нь тухайн тоглогчийн түвшнээр томорно
       o.kind = 'pl'; o.gid = null; o.pid = e.id; o.pn = e.n; o.ex = e.x; o.ey = e.y; o.pri = e.p * 0.001; o.far = 2400;
-      o.pos.set(e.x, lift(e.x, e.y, 18) + 6, e.y);
-      set(o, '', e.n, '⚔ ' + fmt(e.p), 'pl', e.c);
+      o.pos.set(e.x, lift(e.x, e.y, 18 + (lv >= 25 ? 22 : lv >= 10 ? 10 : 0)) + 6, e.y);
+      set(o, '', e.n, 'Lv ' + lv + ' · ⚔ ' + fmt(e.p), 'pl', e.c);
     }
     for (const [k, m] of PB) if (!pseen.has(k)) { if (m && m.m) { scene.remove(m.m); m.m.geometry.dispose(); } PB.delete(k); }
     const ms = new Set();

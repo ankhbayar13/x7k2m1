@@ -6,7 +6,7 @@ import { NOISE } from './glsl.js';
 const CH = 64; // нэг хэсэгт хэдэн нүд
 export const U = {
   uTime: { value: 0 }, uBorder: { value: 1 }, uCloud: { value: 0 }, uNight: { value: 0 },
-  uTerr: { value: null }, uHeight: { value: null }, uSun: { value: new THREE.Vector3(1, 1, 1) },
+  uOwn: { value: null }, uWin: { value: 0 }, uAut: { value: 0 }, uSpr: { value: 0 }, uTerr: { value: null }, uHeight: { value: null }, uSun: { value: new THREE.Vector3(1, 1, 1) },
 };
 
 let NRM;
@@ -74,48 +74,103 @@ export function makeTerrainMaterial() {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
 varying vec3 vWPos; varying vec3 vWN;
-uniform float uTime, uBorder, uCloud, uNight; uniform sampler2D uTerr;
+uniform float uTime, uBorder, uCloud, uNight, uWin, uAut, uSpr; uniform sampler2D uTerr; uniform sampler2D uOwn;
 ${NOISE}
 vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
-float bh(vec2 p){ return vnoise(p*0.2) + vnoise(p*0.62)*0.45 + vnoise(p*1.9)*0.15; }`)
+float bh(vec2 p){ return vnoise(p*0.2) + vnoise(p*0.62)*0.45 + vnoise(p*1.9)*0.15; }
+// төрлөөс хамаарсан жижиг гадаргын өндөр (өвс, элсний долгион, хад, цас)
+float hgt(vec2 p, float gk, float sk, float rk, float sn, float dk){
+  float h = 0.0;
+  if (gk + dk > 0.02) h += (gk*0.7 + dk*0.5) * bh(p);
+  if (sk > 0.02) h += sk * (0.32*sin(dot(p, vec2(0.85,0.52))*1.6 + vnoise(p*0.085)*9.0) + 3.0*sin(dot(p, vec2(0.28,0.96))*0.045 + vnoise(p*0.011)*7.0));
+  if (rk > 0.02) h += rk * ((1.0 - abs(2.0*vnoise(p*0.22) - 1.0))*1.8 + vnoise(p*0.9)*0.5);
+  if (sn > 0.02) h += sn * vnoise(p*0.3)*0.5;
+  return h;
+}`)
       .replace('#include <map_fragment>', `#include <map_fragment>
 vec3 P = vWPos; vec3 N0 = normalize(vWN);
 float camD = length(P - cameraPosition);
 float detail = 1.0 - smoothstep(500.0, 3200.0, camD);
-float slope = 1.0 - N0.y;
+float near = 1.0 - smoothstep(60.0, 420.0, camD);
 float n1 = fbm3(P.xz*0.011);
 float n2 = vnoise(P.xz*0.085);
 float n3 = vnoise(P.xz*0.43);
-vec3 c = diffuseColor.rgb;
-c *= mix(1.0, 0.8 + 0.4*(n2*0.6 + n3*0.4), detail*0.85);
-float rk = smoothstep(0.22, 0.42, slope + (n1-0.5)*0.22) * step(1.0, P.y);
-vec3 rockC = mix(lin(vec3(0.42,0.39,0.34)), lin(vec3(0.62,0.57,0.5)), n3*0.7 + n1*0.3);
-rockC *= 0.82 + 0.3*(0.5 + 0.5*sin(P.y*0.55 + n2*6.0 + n1*4.0));
-
-float sl = clamp(296.0 - (4562.0 - P.z)*0.053, 18.0, 300.0);
-float sn = smoothstep(sl - 14.0, sl + 16.0, P.y + (n1-0.5)*46.0 + (n3-0.5)*10.0) * (1.0 - smoothstep(0.5, 0.78, slope));
-// уулгүй тул цас, хад байхгүй
+float n4 = detail > 0.01 ? vnoise(P.xz*1.9) : 0.5;
+vec3 b0 = diffuseColor.rgb;
+float land = smoothstep(0.25, 1.4, P.y);
+// газрын төрөл: өвс, элс, хуурай тал, хад, цас
+float gK = smoothstep(0.012, 0.1, b0.g - b0.r) * land;
+float sK = smoothstep(0.03, 0.13, b0.r - b0.g) * land;
+float dK = (1.0 - gK) * (1.0 - sK) * land;
+float rK = smoothstep(11.5, 14.5, P.y + (n1 - 0.5)*3.0) * land;
+float snK = max(smoothstep(17.6, 19.8, P.y + (n1 - 0.5)*6.0 + (n3 - 0.5)*1.5),
+  smoothstep(-1150.0, -1450.0, P.z + (n1 - 0.5)*260.0)) * land; // хойд нутаг бүхэлдээ цастай
+vec3 c = b0 * (0.86 + 0.28*fbm3(P.xz*0.0035));
+// өвс: өнгөний толбо, ширхэг, хуурай хэсэг, цэцэг
+vec3 grassC = mix(c*vec3(0.8, 0.96, 0.76), c*vec3(1.16, 1.08, 0.8), smoothstep(0.28, 0.76, fbm3(P.xz*0.045)));
+grassC *= mix(1.0, 0.72 + 0.56*n4, detail*0.9);
+grassC = mix(grassC, c*vec3(1.3, 1.08, 0.66), smoothstep(0.7, 0.9, n2)*0.38);
+float fh = hash12(floor(P.xz*2.2)), fl = step(0.991 - 0.02*uSpr, fh) * near * gK; // хавар цэцэг олон
+grassC = mix(grassC, mix(vec3(0.95, 0.85, 0.25), vec3(0.9, 0.3, 0.5), fract(fh*97.0)), fl*0.85);
+// тод шар ногоон зүлэг (шинэ хэв маяг)
+{ float gl = dot(grassC, vec3(0.3, 0.55, 0.15));
+  vec3 vivid = mix(lin(vec3(0.36, 0.62, 0.14)), lin(vec3(0.55, 0.74, 0.2)), smoothstep(0.25, 0.8, fbm3(P.xz*0.006 + 3.0)));
+  vivid *= 0.82 + 0.36*n2*mix(1.0, n4 + 0.5, detail*0.6);
+  grassC = mix(grassC, vivid * clamp(0.35 + 0.75*gl/0.12, 0.45, 1.05), 0.55);
+  grassC = mix(vec3(dot(grassC, vec3(0.3, 0.55, 0.15))), grassC, 1.1); }
+// элс: манхан, салхины долгион
+float dune = sin(dot(P.xz, vec2(0.28, 0.96))*0.045 + n1*7.0);
+float rip = sin(dot(P.xz, vec2(0.85, 0.52))*1.6 + n2*9.0 + n3*3.0);
+vec3 sandC = c * (0.93 + 0.09*dune + 0.07*rip*detail);
+sandC = mix(sandC, sandC*vec3(1.1, 1.0, 0.86), n3*0.5);
+sandC = mix(sandC, lin(vec3(0.9, 0.74, 0.46)) * (0.88 + 0.12*dune + 0.08*rip*detail), 0.45); // тод алтан элс
+// хуурай тал
+vec3 dryC = c * (0.84 + 0.32*mix(n2, n4, detail*0.6));
+// хад: ан цав
+float cr = 1.0 - abs(2.0*vnoise(P.xz*0.22) - 1.0), cr2 = 1.0 - abs(2.0*vnoise(P.xz*0.9 + 5.0) - 1.0);
+vec3 rockC = mix(lin(vec3(0.44, 0.41, 0.37)), lin(vec3(0.62, 0.58, 0.52)), n3*0.6 + n1*0.4);
+rockC *= (1.0 - 0.45*smoothstep(0.9, 1.0, cr)) * (1.0 - 0.3*smoothstep(0.9, 1.0, cr2)*detail);
+// цас: гялбаа
+vec3 snowC = vec3(0.9, 0.93, 0.99) * (0.9 + 0.1*n3) + step(0.986, hash12(floor(P.xz*4.0))) * near * 0.6;
+snowC = mix(snowC, vec3(0.62, 0.8, 0.95), smoothstep(0.55, 0.75, fbm3(P.xz*0.02 + 7.0))*0.55); // хөх мөсөн толбо
+vec3 lc = grassC*gK + sandC*sK + dryC*dK;
+lc = mix(lc, rockC, rK*0.85);
+lc = mix(lc, snowC, snK);
+// улирал: намар шаргал, өвөл цас (хойд нутагт их), хавар шинэ ногоон; өмнөд халуун бүс, цөлд бага
+{ float lat = smoothstep(4600.0, 3000.0, P.z + (n1 - 0.5)*500.0);
+  vec3 autC = mix(lin(vec3(0.78, 0.68, 0.3)), lin(vec3(0.76, 0.54, 0.24)), smoothstep(0.3, 0.8, n1));
+  autC *= (0.9 + 0.2*n3) * mix(1.0, 0.85 + 0.3*n4, detail*0.5);
+  lc = mix(lc, autC, uAut * gK * (0.3 + 0.32*lat));
+  lc = mix(lc, lc*vec3(0.9, 1.1, 0.86), uSpr * gK * lat);
+  float wc = clamp(uWin*1.7 - (1.0 - lat)*1.3 - (n1 - 0.5)*0.9 - (n3 - 0.5)*0.12 - 0.2, 0.0, 1.0) * (1.0 - 0.9*sK) * (1.0 - snK);
+  lc = mix(lc, vec3(0.86, 0.9, 0.96) * (0.92 + 0.08*n3), wc); }
+c = mix(c, lc, land);
 float wet = (1.0 - smoothstep(0.0, 2.2, P.y)) * step(-0.3, P.y);
 c *= 1.0 - 0.22*wet;
 vec4 tr = texture2D(uTerr, vMapUv);
 float edge = smoothstep(0.6, 0.95, tr.a);
-
 float fill = step(0.02, tr.a) * (0.03 + 0.17*smoothstep(250.0, 2400.0, camD));
 c = mix(c, tr.rgb, uBorder * fill * (1.0 - edge));
 c = mix(c, mix(tr.rgb, vec3(1.0, 0.92, 0.7), 0.3) * 1.2, uBorder * edge * (0.45 + 0.4*smoothstep(150.0, 1200.0, camD)) * step(0.5, P.y));
-float cs = smoothstep(0.5, 0.78, fbm3(P.xz*0.00105 + uTime*vec2(0.010, 0.0035)));
-c *= 1.0 - 0.32*cs*uCloud;
+// эзэлсэн нутаг: таны (алтан) өнгөөр будна, хил нь тод
+{ float om = texture2D(uOwn, vMapUv).r, oL = step(0.3, P.y);
+  float far = smoothstep(200.0, 2400.0, camD);
+  float own = smoothstep(0.42, 0.58, om) * oL;
+  vec3 oc = lin(vec3(1.0, 0.8, 0.3));
+  float strp = step(0.55, fract((P.x + P.z) * 0.0075)) * smoothstep(700.0, 1600.0, camD); // ойроос зураасгүй (тариан талбай шиг харагдахгүй)
+  c = mix(c, oc * (0.95 + 0.2*strp), own * (0.3 + 0.3*far + 0.12*strp));
+  float oe = (1.0 - smoothstep(0.0, 0.12 + 0.25*far, abs(om - 0.5))) * oL;
+  c = mix(c, lin(vec3(1.0, 0.86, 0.35)) * 1.3, oe); }
 diffuseColor.rgb = c;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 if (detail > 0.01) {
-  float b0 = bh(P.xz), bx = bh(P.xz + vec2(0.7, 0.0)), bz = bh(P.xz + vec2(0.0, 0.7));
-  vec3 gr = vec3(bx - b0, 0.0, bz - b0) / 0.7;
-  float amp = (0.35 + 2.2*rk + 0.6*sn) * detail;
-  vec3 nW = normalize(N0 - gr*amp);
+  float e = 0.6, h0 = hgt(P.xz, gK, sK, rK, snK, dK);
+  vec2 gr = vec2(hgt(P.xz + vec2(e, 0.0), gK, sK, rK, snK, dK) - h0, hgt(P.xz + vec2(0.0, e), gK, sK, rK, snK, dK) - h0) / e;
+  vec3 nW = normalize(N0 - vec3(gr.x, 0.0, gr.y) * detail * 0.9);
   normal = normalize((viewMatrix * vec4(nW, 0.0)).xyz);
 }`);
   };
-  m.customProgramCacheKey = () => 'terrain1';
+  m.customProgramCacheKey = () => 'terrain5';
   return m;
 }
 

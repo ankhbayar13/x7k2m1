@@ -5,8 +5,8 @@ import { WU } from './water.js';
 
 const C = (r, g, b) => new THREE.Color(r, g, b);
 export const PRESETS = [
-  { name: 'Өдөр', el: 38, az: 215, sun: C(1.0, 0.95, 0.86), si: 2.7, hs: C(0.62, 0.74, 0.95), hg: C(0.5, 0.43, 0.32), hi: 1.15,
-    fog: C(0.74, 0.83, 0.93), top: C(0.28, 0.5, 0.86), hor: C(0.8, 0.87, 0.95), deep: C(0.04, 0.23, 0.42), sh: C(0.16, 0.6, 0.65), night: 0, exp: 1.0 },
+  { name: 'Өдөр', el: 40, az: 215, sun: C(1.0, 0.95, 0.84), si: 3.5, hs: C(0.62, 0.74, 0.98), hg: C(0.44, 0.42, 0.3), hi: 0.85,
+    fog: C(0.74, 0.83, 0.93), top: C(0.28, 0.5, 0.86), hor: C(0.8, 0.87, 0.95), deep: C(0.04, 0.23, 0.42), sh: C(0.16, 0.6, 0.65), night: 0, exp: 1.06 },
   { name: 'Үдэш', el: 9, az: 250, sun: C(1.0, 0.6, 0.32), si: 2.6, hs: C(0.55, 0.55, 0.78), hg: C(0.38, 0.26, 0.2), hi: 0.95,
     fog: C(0.96, 0.7, 0.52), top: C(0.22, 0.3, 0.6), hor: C(1.0, 0.64, 0.4), deep: C(0.05, 0.16, 0.32), sh: C(0.22, 0.45, 0.5), night: 0.15, exp: 1.05 },
   { name: 'Шөнө', el: 40, az: 140, sun: C(0.55, 0.65, 0.95), si: 0.75, hs: C(0.16, 0.22, 0.4), hg: C(0.05, 0.05, 0.08), hi: 0.55,
@@ -20,7 +20,7 @@ export class Sky {
     this.renderer = renderer;
     this.sun = new THREE.DirectionalLight(0xffffff, 2.5);
     this.sun.castShadow = true;
-    const s = this.sun.shadow; s.mapSize.set(2048, 2048); s.bias = -0.0006; s.normalBias = 0.6;
+    const s = this.sun.shadow; s.mapSize.set(2048, 2048); s.bias = -0.0006; s.normalBias = 0.6; s.radius = 1.5;
     s.camera.near = 10; s.camera.far = 6000;
     scene.add(this.sun, this.sun.target);
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1); scene.add(this.hemi);

@@ -5,7 +5,7 @@
    Бүх тоглогч 3D харна. Унтраах: ?w3d=0 эсвэл 2D товч. */
 (function(){
   if(typeof wmOpen!=='function'||typeof wmGen!=='function'||typeof wmTap!=='function'||typeof wmAll!=='function') return;
-  const VER='14';
+  const VER='15';
   const $i=id=>document.getElementById(id);
   const W=window.W3D={on:false,ready:false,fr:null,fails:0};
   // ?w3d=1 нь 3D-г дахин асаана.
@@ -26,14 +26,14 @@
     '#wmap.w3d #wmfr{display:none!important}',
     '#wmap.w3d #wmx{left:8px!important;top:8px!important;width:40px!important;height:43px!important}',
     '#wmap.w3d #wmbar{position:absolute!important;left:54px!important;top:12px!important;width:150px!important;height:30px!important;right:auto!important}',
-    '#wmap.w3d #wmheroes{left:212px!important;top:8px!important;right:auto!important;transform:scale(.82);transform-origin:0 0}',
+    '#wmap.w3d #wmheroes{left:212px!important;top:8px!important;right:150px!important;transform:scale(.82);transform-origin:0 0}',
     '#wmap.w3d #wmqb1{left:8px!important;top:62px!important;width:40px!important;height:43px!important}',
     '#wmap.w3d #wmqb2{left:8px!important;top:112px!important;width:40px!important;height:43px!important}',
     '#wmap.w3d #wmcl{left:6px!important;top:162px!important;width:36px!important;height:62px!important}',
     '#wmap.w3d #wmcll{left:6px!important;top:226px!important}',
     '#wmap.w3d .wmz{left:auto!important;right:8px!important;bottom:auto!important;width:40px!important;height:43px!important}',
-    '#wmap.w3d .wmz.k-pl{top:62px!important}#wmap.w3d .wmz.k-mn{top:112px!important}#wmap.w3d .wmz.k-bl{top:162px!important}',
-    '#wmap.w3d #wmhome{left:auto!important;right:6px!important;top:214px!important;bottom:auto!important;width:44px!important;height:49px!important}',
+    '#wmap.w3d .wmz.k-pl{top:98px!important}#wmap.w3d .wmz.k-mn{top:148px!important}#wmap.w3d .wmz.k-bl{top:198px!important}', /* баруун дээд буланд 3D жижиг зураг */
+    '#wmap.w3d #wmhome{left:auto!important;right:6px!important;top:250px!important;bottom:auto!important;width:44px!important;height:49px!important}',
     '#wmap.w3d #w3dt{right:8px!important;bottom:8px!important;min-width:40px!important;height:34px!important;font-size:13px!important}'
   ].join('');
   document.head.appendChild(ui);
@@ -73,7 +73,7 @@
     if(W.plBusy||Date.now()-W.plT<300000) return; W.plBusy=true;
     try{ const {F,db}=FBM; const q=F.query(F.collection(db,'lb'),F.orderBy('p','desc'),F.limit(60)); const sn=await F.getDocs(q);
       const seen={}, out=[]; sn.docs.forEach(d=>{ const x=d.data(); if(!x||!x.r||d.id===CL.uid) return; const nm=String(x.n||'').trim(); if(!nm) return; const k=nm.toLowerCase(); if(seen[k]) return; seen[k]=1;
-        out.push({id:d.id,n:nm,p:+x.p||0,cl:(x.cl==null?-1:+x.cl),df:(Array.isArray(x.df)?x.df.slice(0,3).map(v=>Math.max(0,Math.min(5,+v||0))):[0,0,0])}); });
+        out.push({id:d.id,n:nm,p:+x.p||0,l:Math.max(1,Math.min(999,+x.l||1)),cl:(x.cl==null?-1:+x.cl),df:(Array.isArray(x.df)?x.df.slice(0,3).map(v=>Math.max(0,Math.min(5,+v||0))):[0,0,0])}); });
       try{ placeAll(out); }catch(e){ console.error('w3d place',e); } W.pl=out; W.plT=Date.now(); }catch(e){ W.plT=Date.now()-240000; }
     W.plBusy=false; };
   /* Тоглогч бүрийн байрлалыг нэг удаа тооцно (тогтмол): кланы нутгийн орчим, бусад нутаг/улс/кланы төвөөс 130+ зайтай */
@@ -98,7 +98,7 @@
     const clans=CLN.map((q,i)=>{ let s=null; try{ s=(typeof wmS==='function')?wmS('wm_hq'+i):null; }catch(x){} const mine=(i===my&&s); return {i:i,n:clean(q.n),c:String(q.c||''),x:q.x,y:q.y,hx:mine?q.x-190:q.x,hy:mine?q.y-175:q.y,my:i===my}; });
     const marches=[], now=Date.now(); (st.m||[]).forEach(m=>{ let e=null; try{ e=wmEnt(m.tid)||m.tg; }catch(x){} if(!e||!isFinite(e.x)||!isFinite(m.t0)||!isFinite(m.d)) return; marches.push({id:String(m.id),fx:D.C.x,fy:D.C.y,tx:e.x,ty:e.y,t0:m.t0,d:m.d,k:String(m.ty||''),n:Math.max(8,Math.min(40,8+6*((Array.isArray(m.hs)&&m.hs.length)||1)))}); });
     try{ W.loadPl(); }catch(e){}
-    const pls=[]; (W.pl||[]).forEach(o=>{ if(!isFinite(o.x)) return; const q=(o.cl>=0&&CLN[o.cl])?CLN[o.cl]:null; pls.push({id:o.id,n:clean(o.n),p:o.p,x:o.x,y:o.y,c:q?String(q.c||''):'',df:o.df||[0,0,0]}); });
+    const pls=[]; (W.pl||[]).forEach(o=>{ if(!isFinite(o.x)) return; const q=(o.cl>=0&&CLN[o.cl])?CLN[o.cl]:null; pls.push({id:o.id,n:clean(o.n),p:o.p,l:o.l||1,x:o.x,y:o.y,c:q?String(q.c||''):'',df:o.df||[0,0,0]}); });
     return {C:{x:D.C.x,y:D.C.y},ents:ents,clans:clans,pls:pls,me:{df:(function(){ try{ const d=dfn(); return [d.t||0,d.w||0,d.f||0]; }catch(e){ return [0,0,0]; } })()},marches:marches,sel:(typeof WMS!=='undefined'&&WMS!=null)?String(WMS):null,now:now};
   };
   W.view=function(){ const c=$i('wmc'); if(typeof WMV==='undefined'||!WMV||!c) return null; return {x:WMV.x,y:WMV.y,z:WMV.z,cw:c.clientWidth,ch:c.clientHeight}; };

@@ -68,7 +68,7 @@ export class MapControls {
     let y1 = opts.yaw ?? this.yaw; const dy = ((y1 - this.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI; y1 = this.yaw + dy;
     const far = this.t.distanceTo(t1);
     this.anim = { t: 0, dur: opts.dur || THREE.MathUtils.clamp(0.7 + far / 3500, 0.8, 2.2), t0: this.t.clone(), t1, d0: this.dist, d1: d,
-      y0: this.yaw, y1, tl0: this.tilt, tl1: opts.tilt ?? this.tilt, hop: Math.min(far / 2500, 1.4) };
+      y0: this.yaw, y1, tl0: this.tilt, tl1: opts.tilt ?? this.tilt, hop: opts.hop ?? Math.min(far / 2500, 1.4) };
   }
   bind() {
     const el = this.el, P = new Map(); let moved = 0, g = null, last = 0, lastTap = 0;

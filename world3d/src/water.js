@@ -14,7 +14,7 @@ export const WU = {
 };
 
 const COMMON = /* glsl */`
-uniform float uTime, uNight, uAmb; uniform sampler2D uHeight; uniform vec4 uBounds;
+uniform float uTime, uNight, uAmb, uLake; uniform sampler2D uHeight; uniform vec4 uBounds;
 uniform vec3 uSunDir, uSunCol, uSkyCol, uDeep, uShallow;
 varying vec3 vWPos;
 ${NOISE}
@@ -38,34 +38,71 @@ function waterMaterial() {
   return new THREE.ShaderMaterial({
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {}]),
     vertexShader: /* glsl */`
-varying vec3 vWPos;
+varying vec3 vWPos; attribute float bed; varying float vBed;
 #include <fog_pars_vertex>
-void main(){ vec4 wp = modelMatrix * vec4(position,1.0); vWPos = wp.xyz; vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;
+void main(){ vBed = bed; vec4 wp = modelMatrix * vec4(position,1.0); vWPos = wp.xyz; vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;
 #include <fog_vertex>
 }`,
     fragmentShader: /* glsl */`
 ${COMMON}
 #include <fog_pars_fragment>
+// чиглэлтэй долгион (Gerstner маягийн): өндөр
+float sw(vec2 p, float t){
+  return sin(dot(p, vec2(0.016, 0.009)) - t*0.9)*1.0 + sin(dot(p, vec2(-0.011, 0.019)) - t*0.75)*0.8
+       + sin(dot(p, vec2(0.031, -0.006)) - t*1.3)*0.45 + sin(dot(p, vec2(0.007, 0.034)) - t*1.1)*0.4;
+}
+varying float vBed;
 void main(){
   vec2 uv = (vWPos.xz - uBounds.xy) / uBounds.zw;
   float inside = step(0.0, uv.x)*step(uv.x, 1.0)*step(0.0, uv.y)*step(uv.y, 1.0);
-  float th = mix(-90.0, texture2D(uHeight, uv).r, inside);
-  float depth = vWPos.y - th;
+  float th = vBed; // ёроолын өндөр торын оройгоос (CPU): текстураас хамаарахгүй, утсан дээр алдаа гарахгүй
+  float depth = uLake > 0.5 ? 12.0 : vWPos.y - th;
   vec3 V = normalize(cameraPosition - vWPos);
   float camD = length(cameraPosition - vWPos);
   float det = 1.0 - smoothstep(800.0, 6000.0, camD);
+  float near = 1.0 - smoothstep(80.0, 700.0, camD);
   vec2 p = vWPos.xz; float t = uTime;
-  float e = 1.2, w0 = wv(p, t);
-  vec3 n = normalize(vec3(-(wv(p + vec2(e,0.0), t) - w0)/e * 2.2*det, 1.0, -(wv(p + vec2(0.0,e), t) - w0)/e * 2.2*det));
-  vec3 base = mix(uShallow, uDeep, smoothstep(0.5, 38.0, depth));
-  base = mix(base, uShallow*1.25, (1.0 - smoothstep(0.0, 4.0, depth))*0.6);
-  float sh = 1.0 - smoothstep(0.0, 2.6, depth);
-  float foam = sh * (0.55 + 0.45*sin(depth*4.0 - t*1.8 + vnoise(p*0.15)*6.0)) * smoothstep(0.25, 0.65, vnoise(p*0.35 + t*0.2));
-  foam += smoothstep(0.82, 0.95, vnoise(p*0.11 + vec2(t*0.08, -t*0.05)) * vnoise(p*0.31 - t*0.1)*1.8) * 0.35 * det;
-  foam = clamp(foam, 0.0, 1.0);
-  vec3 col = shade(base, n, V, foam, 1.0);
-  float a = mix(0.3, 0.95, smoothstep(0.0, 9.0, depth));
-  a = max(a, foam*0.9);
+  // том долгион + жижиг долгион
+  float e = 1.2, w0 = wv(p, t), s0 = sw(p, t);
+  float sx = sw(p + vec2(e, 0.0), t) - s0, sz = sw(p + vec2(0.0, e), t) - s0;
+  float swK = 0.9 * smoothstep(0.0, 12.0, depth) * (0.4 + 0.6*det);
+  vec3 n = normalize(vec3(-((wv(p + vec2(e,0.0), t) - w0)*2.2*det + sx*swK*1.6)/e, 1.0, -((wv(p + vec2(0.0,e), t) - w0)*2.2*det + sz*swK*1.6)/e));
+  if (near > 0.01) { // ойроос: нарийн долгионт гадарга
+    float q0 = vnoise(p*1.3 + t*vec2(0.5, 0.3)), qx = vnoise((p + vec2(0.3, 0.0))*1.3 + t*vec2(0.5, 0.3)), qz = vnoise((p + vec2(0.0, 0.3))*1.3 + t*vec2(0.5, 0.3));
+    n = normalize(n + vec3(q0 - qx, 0.0, q0 - qz) * 1.4 * near);
+  }
+  // гүний өнгө: эрэг ойр ногоовтор цэнхэр, гүн хар хөх
+  vec3 base = mix(uShallow*1.2, mix(uShallow*0.75, uDeep, 0.55), smoothstep(0.5, 14.0, depth));
+  base = mix(base, uDeep, smoothstep(14.0, 60.0, depth));
+  base = mix(base, uShallow*1.35 + vec3(0.04, 0.05, 0.02), (1.0 - smoothstep(0.0, 3.5, depth))*0.65);
+  // долгионы оройд гэрэл нэвтрэх
+  base += uShallow * 0.25 * smoothstep(0.6, 2.0, s0) * smoothstep(4.0, 20.0, depth);
+  // эргийн хөөс: эрэг рүү ирэх долгионы зураас
+  float sh = 1.0 - smoothstep(0.0, 5.0, depth);
+  float bn = vnoise(p*0.15 + t*0.05);
+  float band1 = smoothstep(0.82, 0.97, fract(depth*0.45 - t*0.22 + bn*0.8)) * (1.0 - smoothstep(0.0, 4.5, depth));
+  float band2 = smoothstep(0.86, 0.98, fract(depth*0.3 - t*0.15 + bn*1.3 + 0.5)) * (1.0 - smoothstep(0.0, 3.0, depth));
+  float edgeF = 1.0 - smoothstep(0.0, 0.7, depth + (bn - 0.5)*0.4);
+  float foam = max(max(band1, band2*0.8) * smoothstep(0.2, 0.6, vnoise(p*0.45 + t*0.25)), edgeF*0.9) * (1.0 - smoothstep(350.0, 800.0, camD)); // эргийн хөөс зөвхөн ойроос
+  foam *= 0.5 + 0.5*sh;
+  // далайн цагаан дал
+  float cap = smoothstep(1.7, 2.4, s0 + (vnoise(p*0.2 - t*0.3) - 0.5)*1.4) * smoothstep(0.3, 0.7, vnoise(p*0.6 + t*0.4)) * near * smoothstep(10.0, 30.0, depth);
+  foam = clamp(foam + cap*0.55, 0.0, 1.0); // далайн цагаан толбыг хассан
+  // тэнгэрийн ойлт + нарны гялбаа
+  vec3 L = normalize(uSunDir);
+  vec3 R = reflect(-V, n);
+  float fr = 0.02 + 0.98*pow(1.0 - max(dot(n, V), 0.0), 5.0);
+  vec3 sky = mix(uSkyCol*1.18, uSkyCol*0.72, pow(clamp(R.y, 0.0, 1.0), 0.6));
+  vec3 col = base * (0.35*uAmb + 0.65*max(dot(n, L), 0.0)*uSunCol);
+  col = mix(col, sky, clamp(fr*0.85 + 0.06, 0.0, 1.0));
+  float sp = max(dot(R, L), 0.0);
+  col += uSunCol * (pow(sp, 220.0)*3.0 + pow(sp, 22.0)*0.16) * (1.0 - uNight*0.5);
+  float gl = step(0.93, hash12(floor(p*2.5 + t*1.5))) * pow(sp, 6.0) * near;
+  col += uSunCol * gl * 1.6;
+  col = mix(col, vec3(0.95, 0.97, 1.0)*(0.45 + 0.55*uSunCol), foam);
+  float a = mix(0.32, 0.96, smoothstep(0.0, 8.0, depth)) * smoothstep(0.0, 0.6, depth); // газрын дээгүүр гүехэн ус харагдахгүй
+  if (uLake > 0.5) a *= smoothstep(0.0, 1.5, vWPos.y - th); // нуурын эрэг зөөлөн
+  a = max(a, foam*0.92);
   gl_FragColor = vec4(col, a);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -107,16 +144,36 @@ void main(){
   });
 }
 
-function bindU(mat) {
-  Object.assign(mat.uniforms, { uTime: U.uTime, uNight: U.uNight, uHeight: U.uHeight }, WU,
+function bindU(mat, lake) {
+  Object.assign(mat.uniforms, { uLake: { value: lake ? 1 : 0 }, uTime: U.uTime, uNight: U.uNight, uHeight: U.uHeight }, WU,
     { uBounds: { value: new THREE.Vector4(W.X0, W.Y0, W.X1 - W.X0, W.Y1 - W.Y0) } });
   return mat;
 }
 
 export function buildWater(scene) {
   // далай
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(W.X1 - W.X0 + 30000, W.Y1 - W.Y0 + 24000, 1, 1).rotateX(-Math.PI / 2), bindU(waterMaterial()));
-  sea.position.set((W.X0 + W.X1) / 2, 0, (W.Y0 + W.Y1) / 2);
+  // далайн торыг зөвхөн усан дээр хийнэ: газрын доор далай байхгүй тул утсан дээр газраар нэвтэрч харагдахгүй
+  const sp = [], si = [], sd = [];
+  const quad = (x0, z0, x1, z1, dp = -60) => { const b = sp.length / 3; sp.push(x0, 0, z0, x1, 0, z0, x0, 0, z1, x1, 0, z1); sd.push(dp, dp, dp, dp); si.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); };
+  { const S = 4, HW = W.HW, HH = W.HH, H = W.H, vm = new Map();
+    const vx = (i, j) => { const k = j * HW + i; let v = vm.get(k); if (v === undefined) { v = sp.length / 3; sp.push(W.X0 + i * W.cell, 0, W.Y0 + j * W.cellZ); sd.push(Math.max(H[k], -60)); vm.set(k, v); } return v; };
+    for (let cj = 0; cj < HH - 1; cj += S) for (let ci = 0; ci < HW - 1; ci += S) {
+      let lo = 1e9, hi = -1e9;
+      for (let j = Math.max(cj - 1, 0); j <= Math.min(cj + S + 1, HH - 1); j++) for (let i = Math.max(ci - 1, 0); i <= Math.min(ci + S + 1, HW - 1); i++) { const v = H[j * HW + i]; lo = Math.min(lo, v); hi = Math.max(hi, v); }
+      if (lo >= 1.0) continue;
+      const i1 = Math.min(ci + S, HW - 1), j1 = Math.min(cj + S, HH - 1);
+      if (hi < -8) { // гүн: нэг дөрвөлжин, булан бүр өөрийн гүнтэй
+        const b = sp.length / 3, dv = (i, j) => Math.max(-60, Math.min(-8, H[j * HW + i]));
+        sp.push(W.X0 + ci * W.cell, 0, W.Y0 + cj * W.cellZ, W.X0 + i1 * W.cell, 0, W.Y0 + cj * W.cellZ, W.X0 + ci * W.cell, 0, W.Y0 + j1 * W.cellZ, W.X0 + i1 * W.cell, 0, W.Y0 + j1 * W.cellZ);
+        sd.push(dv(ci, cj), dv(i1, cj), dv(ci, j1), dv(i1, j1)); si.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); continue; }
+      for (let j = cj; j < j1; j++) for (let i = ci; i < i1; i++) { // эрэг орчим: нүд бүр өөрийн гүнтэй
+        const p = vx(i, j), q = vx(i + 1, j), r = vx(i, j + 1), t = vx(i + 1, j + 1); si.push(p, r, q, q, r, t); }
+    }
+    const E = 15000; // дэлхийн гадна
+    quad(W.X0 - E, W.Y0 - E, W.X1 + E, W.Y0); quad(W.X0 - E, W.Y1, W.X1 + E, W.Y1 + E);
+    quad(W.X0 - E, W.Y0, W.X0, W.Y1); quad(W.X1, W.Y0, W.X1 + E, W.Y1); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setAttribute('bed', new THREE.Float32BufferAttribute(sd, 1)); sg.setIndex(si);
+  const sea = new THREE.Mesh(sg, bindU(waterMaterial()));
   sea.renderOrder = 2; scene.add(sea);
   // нуурууд: нуурын маскаас тор
   const pos = [], idx = [];
@@ -136,8 +193,8 @@ export function buildWater(scene) {
     idx.push(p, r, q, q, r, s);
   }
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
-  const lakes = new THREE.Mesh(g, bindU(waterMaterial())); lakes.renderOrder = 2; scene.add(lakes);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('bed', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3), 1)); g.setIndex(idx);
+  const lakes = new THREE.Mesh(g, bindU(waterMaterial(), true)); lakes.renderOrder = 2; scene.add(lakes);
   // голууд
   const rp = [], ruv = [], ri = [];
   for (const r of W.rivers) {

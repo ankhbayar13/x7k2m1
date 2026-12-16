@@ -1,11 +1,11 @@
 // Амьд байдал: мод, үүл, шувуу, утаа, адуу мал, хөлөг онгоц, тэмээн жин, шөнийн гэрэл
 import * as THREE from 'three';
-import { W, heightAt, isLand, vegAt, rng } from './world.js';
+import { W, heightAt, isLand, solidLand, vegAt, colAt, rng } from './world.js';
 import { U } from './terrain.js';
 import { WU } from './water.js';
 
 const col = h => new THREE.Color(h);
-function merge(parts) { // [[geo, color, matrix]]
+export function merge(parts) { // [[geo, color, matrix]]
   const P = [], N = [], C = [], v = new THREE.Vector3(), n3 = new THREE.Matrix3();
   for (const [g0, c, m] of parts) {
     const g = g0.index ? g0.toNonIndexed() : g0; g.computeVertexNormals();
@@ -19,23 +19,31 @@ function merge(parts) { // [[geo, color, matrix]]
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
   return g;
 }
-const M = (x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
+export const M = (x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
 const fixHeight = g => { g.computeBoundingSphere(); return g; };
 
 // ------------- салхинд найгах материал -------------
 function swayMat(amount, key) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.onBeforeCompile = sh => {
-    sh.uniforms.uTime = U.uTime;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;')
+    sh.uniforms.uTime = U.uTime; sh.uniforms.uWin = U.uWin; sh.uniforms.uAut = U.uAut;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uWin, uAut; varying float vSz;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+{ float leaf = smoothstep(0.015, 0.08, diffuseColor.g - diffuseColor.r), lat = smoothstep(4600.0, 3000.0, vSz);
+  vec3 au = mix(vec3(0.55, 0.3, 0.05), vec3(0.62, 0.12, 0.04), fract(vSz*0.013)) ;
+  diffuseColor.rgb = mix(diffuseColor.rgb, au, uAut * leaf * (0.35 + 0.5*lat));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.85, 0.9), uWin * lat * (0.25 + 0.45*leaf)); } // өвөл: мод цастай`);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; varying float vSz;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
+vSz = modelMatrix[3].z;
 #ifdef USE_INSTANCING
+ vSz = instanceMatrix[3].z;
  float ph = instanceMatrix[3].x*0.07 + instanceMatrix[3].z*0.05;
  float k = max(position.y, 0.0); k *= k * ${amount.toFixed(4)};
  transformed.x += sin(uTime*1.7 + ph) * k; transformed.z += cos(uTime*1.3 + ph*1.3) * k*0.6;
 #endif`);
   };
-  m.customProgramCacheKey = () => key; return m;
+  m.customProgramCacheKey = () => key + 's'; return m;
 }
 
 // ------------- мод -------------
@@ -54,25 +62,39 @@ function treeGeos() {
   const pp = [[new THREE.CylinderGeometry(0.2, 0.3, 1, 5).translate(0, 0.5, 0), '#7a5c3a', M(0, 0, 0, 1, 7, 1, 0, 0, 0.12)]];
   for (let i = 0; i < 5; i++) pp.push([new THREE.ConeGeometry(0.45, 3.8, 3).translate(0, 1.9, 0), i % 2 ? '#3f7a2c' : '#4c8a34', M(0.84, 6.9, 0, 1, 1, 0.5, 0, i * 1.26, -1.25)]);
   const palm = merge(pp);
-  for (const g of [con, dec, palm]) fixHeight(g);
-  return { con, dec, palm };
+  const bush = merge([
+    [new THREE.IcosahedronGeometry(1, 0), '#ffffff', M(0, 0.7, 0, 1.3, 0.85, 1.2)],
+    [new THREE.IcosahedronGeometry(0.8, 0), '#e8eee0', M(0.9, 0.55, 0.3, 1, 0.8, 1)],
+    [new THREE.IcosahedronGeometry(0.7, 0), '#f4f8ee', M(-0.6, 0.5, 0.7, 1, 0.8, 1)],
+  ]);
+  const tp = [];
+  for (let i = 0; i < 6; i++) { // өвсний бут: нимгэн навчнууд
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.09, 0, 0, 0.09, 0, 0, 0, 1, 0.12], 3));
+    tp.push([g, i % 2 ? '#ffffff' : '#dfe8cf', M(Math.cos(i * 2.1) * 0.25, 0, Math.sin(i * 2.1) * 0.25, 1, 0.7 + (i % 3) * 0.25, 1, (i % 3 - 1) * 0.35, i * 1.05, (i % 2 - 0.5) * 0.5)]);
+  }
+  const tuft = merge(tp);
+  { const n = tuft.attributes.normal.array; for (let i = 0; i < n.length; i += 3) { n[i] *= 0.3; n[i + 1] = 1; n[i + 2] *= 0.3; } } // дээрээс гэрэлтэнэ
+  for (const g of [con, dec, palm, bush, tuft]) fixHeight(g);
+  return { con, dec, palm, bush, tuft };
 }
 
 class Trees {
   constructor(scene, cities) {
     const G = treeGeos(); this.T = 360; this.cache = new Map(); this.key = '';
-    this.cap = 9000;
-    this.meshes = ['con', 'dec', 'palm'].map((k, i) => {
-      const im = new THREE.InstancedMesh(G[k], swayMat(i === 2 ? 0.0016 : 0.003, 'tree' + i), this.cap);
-      im.count = 0; im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;
-      im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(this.cap * 3), 3);
+    this.caps = [12000, 12000, 6000, 12000, 16000];
+    this.meshes = ['con', 'dec', 'palm', 'bush', 'tuft'].map((k, i) => {
+      const cap = this.caps[i], mt = swayMat([0.003, 0.003, 0.0016, 0.004, 0.05][i], 'tree' + i);
+      if (i === 4) mt.side = THREE.DoubleSide;
+      const im = new THREE.InstancedMesh(G[k], mt, cap);
+      im.count = 0; im.castShadow = i < 4; im.receiveShadow = true; im.frustumCulled = false;
+      im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
       scene.add(im); return im;
     });
     this.avoid = cities.list.map(o => [o.c.x, o.c.y, (['steppe', 'home', 'forest', 'khitan', 'alamut', 'tibet'].includes(o.c.style) ? 70 : 145) * o.sc]);
   }
   tile(ti, tj) {
     const k = ti + '_' + tj; if (this.cache.has(k)) return this.cache.get(k);
-    const r = rng(ti * 7919 + tj * 104729 + 3), T = this.T, g = 8.5, out = [[], [], []];
+    const r = rng(ti * 7919 + tj * 104729 + 3), T = this.T, g = 6.2, out = [[], [], [], [], []];
     const av = this.avoid.filter(([x, z, R]) => x > ti * T - R && x < (ti + 1) * T + R && z > tj * T - R && z < (tj + 1) * T + R);
     for (let a = 0; a < T; a += g) for (let b = 0; b < T; b += g) {
       const x = ti * T + a + r() * g, z = tj * T + b + r() * g;
@@ -80,10 +102,20 @@ class Trees {
       const v = vegAt(x, z), tot = v[0] + v[1] + v[2];
       // ойн дунд нүх, цоорхой
       const clump = 0.55 + 0.45 * Math.sin(x * 0.021 + Math.sin(z * 0.017) * 2) * Math.sin(z * 0.019 + x * 0.004);
-      if (r() > tot * 1.15 * clump) continue;
+      if (r() > tot * 1.15 * clump) { // мод биш бол: бут, өвс
+        const cc = colAt(x, z), gr = cc[1] - cc[0], sand = cc[0] - cc[1];
+        const pb = gr > 0.04 ? 0.09 : sand > 0.06 ? 0.012 : 0.05, pt = gr > 0.04 ? 0.5 : sand > 0.06 ? 0.03 : 0.3;
+        const q = r(); if (q > pb + pt) continue;
+        const h = heightAt(x, z); if (h < 1.4 || !isLand(x, z) || !solidLand(x, z)) continue;
+        if (av.some(([cx, cz, R]) => (x - cx) ** 2 + (z - cz) ** 2 < R * R)) continue;
+        const t = q < pb ? 3 : 4, n = t === 4 ? 2 + Math.floor(r() * 3) : 1;
+        for (let k = 0; k < n; k++) out[t].push(x + (r() - 0.5) * 5, h - 0.1, z + (r() - 0.5) * 5, t === 3 ? 0.9 + r() * 1.0 : 1.7 + r() * 1.4, r() * 6.28, r());
+        continue;
+      }
       const h = heightAt(x, z); if (h < 1.2 || h > 215) continue;
+      if (z < -1150 && r() < Math.min((-1150 - z) / 300, 1) * 0.8) continue; // цастай хойд нутагт мод цөөн
       if (Math.abs(heightAt(x + 5, z) - h) > 3.6 || Math.abs(heightAt(x, z + 5) - h) > 3.6) continue;
-      if (!isLand(x, z)) continue;
+      if (!isLand(x, z) || !solidLand(x, z)) continue;
       if (av.some(([cx, cz, R]) => (x - cx) ** 2 + (z - cz) ** 2 < R * R)) continue;
       let p = r() * tot, t = 0; if (p > v[0]) t = p > v[0] + v[1] ? 2 : 1;
       const s = (t === 2 ? 1.0 : 0.85) + r() * 0.6;
@@ -94,7 +126,7 @@ class Trees {
     return res;
   }
   update(ctl) {
-    const on = ctl.dist < 1250; this.meshes.forEach(m => { m.visible = on; m.castShadow = ctl.dist < 520; }); if (!on) return;
+    const on = ctl.dist < 1250; this.meshes.forEach((m, i) => { m.visible = on && (i < 3 || ctl.dist < (i === 4 ? 420 : 800)); m.castShadow = i < 4 && ctl.dist < 760; }); if (!on) return;
     const T = this.T, R = Math.min(ctl.dist * 0.95 + 260, 1400), cx = ctl.t.x, cz = ctl.t.z;
     const key = Math.round(cx / (T / 2)) + ',' + Math.round(cz / (T / 2)) + ',' + Math.round(R / 250);
     if (key === this.key) return; this.key = key;
@@ -104,14 +136,16 @@ class Trees {
     }
     tiles.sort((a, b) => a[0] - b[0]);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
-    const n = [0, 0, 0];
-    const tint = [['#2b4f2f', '#3d6b3c', '#2f5e3e'], ['#4c7a34', '#6f8f3a', '#8f9a3c', '#a98a3a', '#5f8a40'], ['#4c8a34', '#5e9a3c']];
+    const n = [0, 0, 0, 0, 0];
+    const tint = [['#2b4f2f', '#3d6b3c', '#2f5e3e', '#24452a'], ['#4c7a34', '#6f8f3a', '#8f9a3c', '#a98a3a', '#5f8a40', '#3f6e2e'], ['#4c8a34', '#5e9a3c'],
+      ['#4a6e2e', '#5d7d34', '#6b7a3a', '#3f6430', '#7a7440'], ['#6f9440', '#87a24a', '#9aa451', '#7d9a3e', '#a8a058']];
     for (const [d, ti, tj] of tiles) {
       const data = this.tile(ti, tj), thin = d < 450 ? 1 : d < 800 ? 2 : 4;
-      for (let t = 0; t < 3; t++) {
+      for (let t = 0; t < 5; t++) {
+        if (t === 4 && d > 330) continue; if (t === 3 && d > 700) continue;
         const A = data[t], im = this.meshes[t];
         for (let i = 0; i < A.length; i += 6 * thin) {
-          if (n[t] >= this.cap) break;
+          if (n[t] >= this.caps[t]) break;
           q.setFromAxisAngle(up, A[i + 4]); const sc = A[i + 3] * (thin > 1 ? 1 + (thin - 1) * 0.25 : 1);
           m4.compose(p.set(A[i], A[i + 1], A[i + 2]), q, s.set(sc, sc * (0.9 + A[i + 5] * 0.3), sc)); im.setMatrixAt(n[t], m4);
           const tl = tint[t]; c.set(tl[Math.floor(A[i + 5] * tl.length) % tl.length]); c.multiplyScalar(1.6 + A[i + 5] * 0.5);
@@ -231,7 +265,8 @@ void main(){ gl_FragColor = vec4(mix(vec3(0.13,0.11,0.1), vec3(0.02), uNight), 1
 }
 
 // ------------- цэг бөөмс (утаа, гэрэл) -------------
-function pointsMat(frag, extraV, blending) {
+export const PSCALE = { value: 500 };
+export function pointsMat(frag, extraV, blending) {
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending, fog: true,
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uScale: { value: 500 } }]),
@@ -250,7 +285,7 @@ void main(){ vec2 q = gl_PointCoord*2.0-1.0; float d = dot(q,q); if (d > 1.0) di
 #include <fog_fragment>
 }`,
   });
-  mat.uniforms.uTime = U.uTime; mat.uniforms.uNight = U.uNight; return mat;
+  mat.uniforms.uTime = U.uTime; mat.uniforms.uNight = U.uNight; mat.uniforms.uScale = PSCALE; return mat;
 }
 function buildSmoke(scene, src) {
   const P = [], D = [], r = rng(9), K = 6;
@@ -292,10 +327,10 @@ function buildHerds(scene, cities) {
     const groups = many ? 3 : 1;
     for (let gI = 0; gI < groups; gI++) {
       const a = r() * 6.28, d = (st === 'home' ? 105 : 62) + r() * 45, gx = o.c.x + Math.cos(a) * d, gz = o.c.y + Math.sin(a) * d;
-      if (!isLand(gx, gz)) continue;
+      if (!isLand(gx, gz) || !solidLand(gx, gz)) continue;
       const isSheep = r() < 0.45, n = (many ? 10 : 5) + Math.floor(r() * 10);
       for (let i = 0; i < n; i++) {
-        const x = gx + (r() - 0.5) * 30, z = gz + (r() - 0.5) * 30; if (!isLand(x, z)) continue;
+        const x = gx + (r() - 0.5) * 30, z = gz + (r() - 0.5) * 30; if (!isLand(x, z) || !solidLand(x, z)) continue;
         (isSheep ? S : H).push([x, heightAt(x, z), z, r() * 6.28, r()]);
       }
     }
@@ -319,7 +354,7 @@ transformed.y -= max(position.x - 0.6, 0.0) * (0.5 + 0.5*sin(uTime*0.9 + ph)) * 
 }
 
 // ------------- зам дагаж хөдлөх (хөлөг, тэмээ) -------------
-class Path {
+export class Path {
   constructor(flat) {
     this.p = []; for (let i = 0; i < flat.length; i += 2) this.p.push([flat[i], flat[i + 1]]);
     const a = this.p[0], b = this.p[this.p.length - 1]; this.loop = Math.hypot(a[0] - b[0], a[1] - b[1]) < 700;
@@ -382,6 +417,29 @@ function buildCaravans(scene) {
   } };
 }
 
+// ------------- хойд цастай нутгийн хөх мөсөн хад (шинэ хэв маяг) -------------
+function buildIce(scene, cities) {
+  const shard = (h, rad, x, z, tx, tz, col) => [new THREE.ConeGeometry(rad, h, 5).translate(0, h / 2, 0), col, M(x, 0, z, 1, 1, 1, tx, 0, tz)];
+  const ice = merge([
+    shard(6.5, 1.3, 0, 0, 0.05, -0.08, '#bfe6ff'), shard(4.2, 1.0, 1.4, 0.6, 0.35, -0.3, '#8fd0ff'), shard(3.6, 0.9, -1.2, 0.8, -0.3, 0.25, '#d8f2ff'),
+    shard(2.8, 0.8, 0.3, -1.3, 0.3, 0.35, '#7cc4f4'), [new THREE.DodecahedronGeometry(1.6, 0), '#e8f4fa', M(0, 0.4, 0, 1.4, 0.5, 1.2)],
+  ]);
+  const r = rng(77), L = [], avoid = cities.list.map(o => [o.c.x, o.c.y, 150 * o.sc]);
+  for (let k = 0; k < 26000 && L.length < 2600; k++) {
+    const x = W.X0 + r() * (W.X1 - W.X0), z = W.Y0 + r() * 900; // хойд зах
+    const edge = (z - W.Y0) / 900; if (r() < edge * edge * 1.4 - 0.25) continue; // урагшаа цөөрнө
+    if (!solidLand(x, z) || heightAt(x, z) < 1.4) continue;
+    if (avoid.some(([cx, cz, R]) => (x - cx) ** 2 + (z - cz) ** 2 < R * R)) continue;
+    const n = 1 + Math.floor(r() * 3);
+    for (let i = 0; i < n; i++) { const xx = x + (r() - 0.5) * 18, zz = z + (r() - 0.5) * 18; if (!solidLand(xx, zz)) continue; L.push([xx, heightAt(xx, zz) - 0.3, zz, 1.2 + r() * 1.3, r() * 6.28]); }
+  }
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: new THREE.Color(0x163448) });
+  const im = new THREE.InstancedMesh(ice, mat, Math.max(L.length, 1)); im.count = L.length;
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), sv = new THREE.Vector3();
+  L.forEach(([x, y, z, sc, ry], i) => { q.setFromAxisAngle(up, ry); m4.compose(p.set(x, y, z), q, sv.set(sc, sc * (0.8 + (i % 5) * 0.12), sc)); im.setMatrixAt(i, m4); });
+  im.castShadow = true; im.receiveShadow = true; scene.add(im); im.computeBoundingSphere(); return im;
+}
+
 export function buildLife(scene, cities) {
   const trees = new Trees(scene, cities);
   const birds = buildBirds(scene, cities);
@@ -389,6 +447,7 @@ export function buildLife(scene, cities) {
   const lights = buildLights(scene, cities.lights);
   const herds = buildHerds(scene, cities);
   const ships = buildShips(scene), cars = buildCaravans(scene);
+  const ice = buildIce(scene, cities);
   let t = 0;
   return {
     trees,
@@ -397,7 +456,7 @@ export function buildLife(scene, cities) {
       trees.update(ctl);
       const canvas = document.querySelector('canvas'); const sc = (canvas ? canvas.height : innerHeight) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
       smoke.material.uniforms.uScale.value = sc; lights.material.uniforms.uScale.value = sc;
-      smoke.visible = d < 1500; birds.visible = d < 1400; herds.forEach(h => h.visible = d < 900);
+      smoke.visible = d < 1500; ice.visible = d < 1600; birds.visible = d < 1400; herds.forEach(h => h.visible = d < 900);
       lights.visible = U.uNight.value > 0.05;
       const nearShips = d < 4500; ships.im.visible = nearShips; cars.im.visible = d < 2500;
       if (nearShips) ships.update(t); if (d < 2500) cars.update(t);
