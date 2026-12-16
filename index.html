@@ -19207,7 +19207,7 @@ body.sh2fs #modal .box>.x{position:fixed!important;left:10px!important;right:aut
 #alsub #cwp .btn{margin:4px 4px 0 0}
 #alsub .ali-sb{max-height:84vh}
 #alsub .ali-mh{margin-bottom:6px}#alsub .ali-mh b{white-space:nowrap}#alsub .ali-sb .ali-mh .ali-b{width:auto!important;margin:0!important;padding:6px 14px}
-`; document.head.appendChild(st);
+`; /* alsk off: цайвар загвар */
 })();
 
 
@@ -23902,10 +23902,6 @@ window.RINGAR=0.4557291666666667;
     +'body.pbg-trade #modal .w2root .card,body.pbg-trade #modal .w2root .w2-p{border-image-slice:42 52!important;background:rgba(26,13,6,.5)!important}'
     +'body.pbg-trade #modal .w2root .w2-top{border-image-slice:95!important;background:rgba(26,13,6,.4)!important}'
     +'body.pbg-trade #modal .w2root .w2-tip{background:rgba(37,24,12,.55)!important}';
-  /* Клан (#alv): cover зураг + шуудархан картууд */
-  css+='#alv .ali-bd{background:linear-gradient(rgba(22,11,4,.55),rgba(22,11,4,.42)),url(rts/bg_clan.webp?v=1) center top/cover no-repeat #1c1109!important}'
-    +'#alv .ali-card,#alv .ali-rk,#alv .ali-rr,#alv .ali-lg,#alv .ali-inf,#alv .ali-an,#alv .ali-si,#alv .ali-it,#alv .cm-card{border-image-slice:42 52!important}'
-    +'#alv .ali-card,#alv .ali-rk,#alv .ali-lg,#alv .ali-inf,#alv .ali-an,#alv .ali-si,#alv .ali-it:not(.red),#alv .cm-card,#alv .ali-rr:not(.t1):not(.t2):not(.t3){background:rgba(26,13,6,.5)!important}';
   /* Нэвтрэх / холбогдох дэлгэц (#gate): cover зураг, карт шуудархан */
   css+='#gate{background:linear-gradient(rgba(12,6,2,.6),rgba(12,6,2,.18) 38%,rgba(12,6,2,.34)),url(rts/bg_login.webp?v=1) center/cover no-repeat #120a04!important}'
     +'#gate .card{border-image-slice:44!important;background:rgba(26,13,6,.58)!important}'
@@ -30397,6 +30393,61 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
 .ckm .ttc{background:#2f5a24;color:#c8f5a8;border:1px solid #6aa84f;border-radius:6px;padding:0 6px;font:bold 12px/17px sans-serif}.ckm .ttc.k{background:#6a4a0c;color:#ffe08a;border-color:#e0b040}
 .ckm .ago{font-size:12px;color:#a89570}.ckm .ago.on{color:#6fe07a}
 .ckm .ckact select{font-size:13px!important;max-width:130px!important;padding:3px 4px}
+</style>
+<style id="wlight">
+/* ===== Кланы бүх цонх: цайвар энгийн загвар (Клан жагсаалтын загвар) ===== */
+#alv .ct-root{background:none!important;color:#3a2a1a!important;padding:0!important;margin:0!important}
+#alv .ct-hero,#alv .cm-card{border:1px solid #e3d3b8!important;border-image:none!important;background:#f1e6d3!important;border-radius:12px!important;padding:10px!important;color:#3a2a1a!important;margin:0 0 8px!important}
+#alv .ct-st,#alv .ct-day,#alv .ct-ds,#alv .ct-sc span,#alv .ct-c i,#alv .ct-lb,#alv .ct-tp,#alv .cm-tx,#alv .cm-lb,#alv .cm-kv,#alv .cm-kv span,#alv .cm-sum,#alv .cm-sum span,#alv .cm-nt,#alv .ct-nt,#alv .ct-nm small,#alv .cm-nm small,#alv .ct-lo .ct-pz,#alv .ct-lo i,#alv .ew-sec,#alv .cm-v small,#alv .ct-bxs span,#alv .ct-tr .ct-nm small,#alv .ew-in small{color:#7a6a56!important}
+#alv .ct-th,#alv .ct-sc b,#alv .ct-big,#alv .ct-rk b,#alv .ct-lo b,#alv .ct-t3 b,#alv .ct-t3 .ct-pz,#alv .ct-tp b,#alv .cm-st,#alv .cm-vs b,#alv .cm-kv b,#alv .cm-sum b,#alv .cm-v,#alv .cm-pw{color:#5a3410!important}
+#alv .ct-nm,#alv .cm-nm b{color:#3a2a1a!important}
+#alv .ct-c{background:#e9dcc2!important;border:1px solid #d3bd8c!important}#alv .ct-c b{color:#3a2a1a!important}
+#alv .ct-c.now{background:linear-gradient(#5a9a4a,#3f7a34)!important;border-color:#2f6a26!important}#alv .ct-c.now i,#alv .ct-c.now b{color:#fff!important}
+#alv .ct-tabs button,#alv .cm-tabs button{border:2px solid #d3bd8c!important;border-image:none!important;border-radius:10px!important;background:#e9dcc2!important;color:#5a3410!important;height:auto!important;line-height:normal!important;padding:9px 0!important;box-sizing:border-box!important;font:bold 14px sans-serif!important}
+#alv .ct-tabs button.on,#alv .cm-tabs button.on{background:linear-gradient(#5a9a4a,#3f7a34)!important;color:#fff!important;border-color:#2f6a26!important}
+#alv .ct-w{border:1px solid #e3d3b8!important;border-image:none!important;background:#f1e6d3!important;border-radius:10px!important;padding:6px 8px!important;margin:0 0 5px!important}
+#alv .ct-bd{border:2px solid #d3bd8c!important;border-image:none!important;border-radius:8px!important;background:#e9dcc2!important;color:#3a2a1a!important}
+#alv .ct-bd.m1{background:#ffd24a!important}#alv .ct-bd.m2{background:#d9dde3!important}#alv .ct-bd.m3{background:#d08a4e!important}
+#alv .ct-ls,#alv .cm-list{background:#f1e6d3!important;border:1px solid #e3d3b8!important;border-radius:10px!important}
+#alv .ct-lo,#alv .cm-r{border-bottom:1px solid #d9c9ad!important}
+#alv .ct-lo.me,#alv .cm-r.me,#alv .ct-t3.me{background:#e6f0cf!important;box-shadow:inset 3px 0 0 #5a9a4a!important}
+#alv .ct-lo.me i{color:#3f7a34!important}
+#alv .ct-bar,#alv .cm-bar{background:#d9c8a0!important;border:1px solid #b79a64!important}#alv .ct-bar u{background:linear-gradient(#d9a53a,#a8761a)!important}#alv .ct-bar i{background:#5a3410!important}
+#alv .ct-bxs span{background:#e9dcc2!important}#alv .ct-bxs span.on{background:linear-gradient(#5a9a4a,#3f7a34)!important;color:#fff!important}
+#alv .ct-go,#alv .ct-bn{border:0!important;border-image:none!important;box-sizing:border-box!important;width:100%!important;height:auto!important;line-height:normal!important;padding:12px 14px!important;margin:8px 0 0!important;background:linear-gradient(#5a9a4a,#3f7a34)!important;color:#fff!important;text-shadow:0 1px 1px #0006!important;border-radius:12px!important;box-shadow:0 3px 0 #2d5c24!important}
+#alv .ct-bn{margin:0 0 10px!important}#alv .ct-bn u{right:-4px!important;top:-6px!important}
+#alv .ew-t{background:#e9dcc2!important;color:#5a3410!important;border:2px solid #d3bd8c!important}#alv .ew-t.on{background:linear-gradient(#5a9a4a,#3f7a34)!important;color:#fff!important;border-color:#2f6a26!important}
+#alv .ew-in{background:#f6d8d0!important}#alv .ew-in .ct-nm{color:#8a2a1e!important}
+#alv .ali-md.mdl,#alv .ct-md{filter:none}
+#alv .ali-b{background:linear-gradient(#5a9a4a,#3f7a34)!important;color:#fff!important;border:0!important;border-radius:12px!important;box-shadow:0 3px 0 #2d5c24!important;text-shadow:0 1px 1px #0006!important}
+#alv .ali-b.blue{background:linear-gradient(#4a7cab,#2f5a85)!important;box-shadow:0 3px 0 #1d3f5e!important}
+#alv .ali-b.red{background:linear-gradient(#e0705a,#b13a28)!important;box-shadow:0 3px 0 #6a1f14!important}
+#alv .ali-b:disabled{background:#b5a894!important;color:#efe6d4!important;box-shadow:0 3px 0 #8a7e6a!important}
+#alv .ali-seg button{background:#e9dcc2!important;color:#5a3410!important;border:2px solid #d3bd8c!important}#alv .ali-seg button.on{background:linear-gradient(#5a9a4a,#3f7a34)!important;color:#fff!important;border-color:#2f6a26!important}
+#alv input,#alv textarea,#alv select,#alsub input,#alsub textarea{background:#fffaf0!important;color:#3a2a1a!important;border:2px solid #d3bd8c!important}
+#alv .ali-meb{background:#f1e6d3!important;border-top:2px solid #d3bd8c!important}
+/* Дэд цонх */
+#alsub .ali-sb{background:#f1e6d3!important;border:2px solid #d3bd8c!important;border-image:none!important;border-radius:14px!important;color:#3a2a1a!important}
+#alsub .ali-sb .ali-nm,#alsub .ali-sb b{color:#5a3410!important}
+#alsub #cwp,#alsub .cwr,#alsub #cwp .sm{color:#3a2a1a!important}
+/* Хуучин «Тохиргоо» цонх (.ckw) */
+.ckw{background:#efe3cc!important;border:2px solid #d3bd8c!important;color:#3a2a1a!important;box-shadow:0 8px 28px #0007!important}
+.ckw .ckh b,.ckw .ckmh,.ckw .ckt b,.ckw .pw,.ckw .ckking b{color:#5a3410!important;text-shadow:none!important}
+.ckw .ckcard,.ckw .ckt,.ckw .ckm{background:#f1e6d3!important;border:1px solid #e3d3b8!important;box-shadow:none!important}
+.ckw .ckm.me,.ckw .ckcard.me{background:#e6f0cf!important;border-color:#5a9a4a!important}
+.ckw .ckcard .nm,.ckw .ckhero .nm,.ckw .ckm b,.ckw .ckm .rk{color:#3a2a1a!important;text-shadow:none!important}
+.ckw .sm,.ckw .sb,.ckw .ckt small,.ckw .ckin,.ckw .ckinf span:nth-child(odd){color:#7a6a56!important}
+.ckw .ckking{background:#e9dcc2!important;border-color:#d3bd8c!important;color:#3a2a1a!important}
+.ckw .ckbar,.ckw .ckm .pb{background:#d9c8a0!important;border-color:#b79a64!important}
+.ckw .ckchip{background:#e9dcc2!important;color:#5a3410!important;border-color:#d3bd8c!important}.ckw .ckgold{background:linear-gradient(#d9a53a,#a8761a)!important;color:#fff!important}.ckw .ckgrn{color:#2f6a26!important;border-color:#5a9a4a!important}.ckw .ckblue{color:#2f5a85!important}.ckw .ckred{color:#a8322a!important}
+.ckw .btn{border:0!important;border-image:none!important;border-radius:12px!important;background:linear-gradient(#d9a53a,#a8761a)!important;color:#fff!important;filter:none!important;box-shadow:0 3px 0 #0005!important;text-shadow:0 1px 1px #0006!important;padding:10px 12px!important}
+.ckw .btn.ckjoin{background:linear-gradient(#5a9a4a,#3f7a34)!important}.ckw .btn.ckchat{background:linear-gradient(#4a7cab,#2f5a85)!important}.ckw .btn.ckwarn{background:linear-gradient(#e0705a,#b13a28)!important}
+.ckw .ckm .ckact .btn{all:unset;box-sizing:border-box;cursor:pointer;width:38px;height:32px;display:flex;align-items:center;justify-content:center;font-size:15px;color:#5a3410!important;background:#e9dcc2!important;border:1px solid #b79a64!important;border-radius:8px!important;box-shadow:none!important;text-shadow:none!important;padding:0!important}
+.ckw .ckm .ckact .btn:last-child{color:#a8322a!important;border-color:#c9786a!important;background:#f6d8d0!important}
+.ckw .ckm .ckact .btn[title]{width:auto;min-width:38px;padding:0 8px!important;font-size:13px}
+.ckw .ckm .ckact select{background:#fffaf0!important;color:#3a2a1a!important;border:1px solid #b79a64!important}
+.ckm .lvc{background:#e9dcc2!important;color:#5a3410!important;border-color:#b79a64!important}.ckm .ttc{background:#dcefc8!important;color:#2f6a26!important;border-color:#5a9a4a!important}.ckm .ttc.k{background:#f6e2a0!important;color:#7a5410!important;border-color:#d9a53a!important}.ckm .ago{color:#7a6a56!important}.ckm .ago.on{color:#2f8a2a!important}
+.ckm .ckact{border-top-color:#d9c9ad!important}
 </style>
 </body>
 </html>
