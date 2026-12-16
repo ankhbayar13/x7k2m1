@@ -30089,6 +30089,19 @@ document.head.appendChild(st); })();
   ].join('');
   document.head.appendChild(st);
   window.RKV=null;
+  (function(){
+    function mk(){
+      var pi=document.querySelector('#pcard .pi'); if(!pi) return;
+      var r=document.getElementById('vipbtn');
+      if(!r){ r=document.createElement('div'); r.className='pl'; r.id='vipbtn'; r.style.cssText='font-size:12px;margin-top:2px;cursor:pointer;color:#ffd75a;font-weight:bold;white-space:nowrap';
+        pi.addEventListener('click',function(e){ if(!(e.target&&e.target.closest&&e.target.closest('#vipbtn'))) return; e.stopPropagation(); e.preventDefault(); window.RKV=null; setTimeout(function(){ try{ openM('rank'); }catch(x){} },30); },true);
+        pi.appendChild(r); }
+      var lv=(function(){try{return rkLv();}catch(e){return 0;}})(), ok=(function(){try{return vipActive();}catch(e){return false;}})();
+      var t='<img src="hf/gh/vip_tag.webp" style="height:21px;width:auto;display:block;margin:-3px -12px;pointer-events:none" title="VIP '+lv+(ok?' ✓':'')+'">';
+      if(r.dataset.t!==t){ r.dataset.t=t; r.innerHTML=t; }
+    }
+    setInterval(mk,1500); setTimeout(mk,800);
+  })();
   window.rkPage=function(d){ var l=(window.RKV==null?Math.min(10,rkLv()+1):window.RKV)+d; window.RKV=Math.max(1,Math.min(10,l)); try{ fillM(); }catch(e){} };
   function hrs(l){ return Math.round(Math.max(2,4-0.2*l)*10)/10; }
   function perks(L){ var g=rkGiftOf(L), p=rkGiftOf(L-1), t=rkTH(), o=[];
