@@ -27288,11 +27288,11 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
       const fr=(id)=>{ try{ chfGrant(id,3650); const x=(S.chf||{})[id]; if(x){ x.p=1; } got.push(chfName(id)); }catch(e){} };
       if(i>=3) fr('s1'); if(i>=4&&!S.cos.bn){ S.cos.bn=1; got.push(COS.bn.n); } if(i>=5&&!S.cos.bg){ S.cos.bg=1; got.push(COS.bg.n); } if(i>=6) fr('s1k');
       if((A.en||0)>=20&&give()) got.push('Сорхон шар баатар');
-      if(got.length){ try{ mailAdd('🎨 1-р улирлын чимэглэл','Таны авсан шагнал: '+got.join(', ')+'<br>«Миний хөрөг» дээр сонгож тавина уу.'); }catch(e){} }
+      if(got.length){ try{ mailAdd('🎨 1-р улирлын чимэглэл','Таны авсан шагнал: '+got.join(', ')+'<br>Баннер, дэвсгэр профайл дээр автоматаар тавигдсан. «Миний хөрөг» дээр хүссэнээрээ солино.'); }catch(e){} }
       try{ save(); }catch(e){} }catch(e){} }
   const _se=window.seaEnd; window.seaEnd=function(A){ const done=!!(S.sea&&S.sea.h&&A&&S.sea.h.some(x=>x.m===A.es)); const r=_se.apply(this,arguments); try{ if(!done&&A) grantSeason(A); }catch(e){} return r; };
-  window.cosSel=function(k){ if(!own(k)) return; S.cosOn=S.cosOn||{}; S.cosOn[k]=!S.cosOn[k]; try{ save(); }catch(e){} try{ clPushL(true); }catch(e){} try{ fillM(); }catch(e){} };
-  const on=k=>own(k)&&S.cosOn&&S.cosOn[k];
+  window.cosSel=function(k){ if(!own(k)) return; S.cosOn=S.cosOn||{}; S.cosOn[k]=!on(k); try{ save(); }catch(e){} try{ clPushL(true); }catch(e){} try{ fillM(); }catch(e){} };
+  const on=k=>own(k)&&((S.cosOn&&S.cosOn[k]!==undefined)?!!S.cosOn[k]:!!(S.cos||{})[k]);
   /* Миний хөрөг */
   const _ph=profHTML; profHTML=function(){ let h=_ph.apply(this,arguments); try{
       if(on('bn')) h=h.replace(/<div class="bg">[\s\S]*?<\/div><div class="sh">/,'<div class="bg" style="width:100%;-webkit-mask-image:none;mask-image:none"><img src="'+COS.bn.img+'" style="object-position:right center"></div><div class="sh" style="background:linear-gradient(90deg,#120802e6 20%,#12080266 55%,#12080200)">');
