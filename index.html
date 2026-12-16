@@ -5741,7 +5741,9 @@ srvSync(); setInterval(srvSync,600000); document.addEventListener('visibilitycha
 const CLN=[
  {n:'Хэнтий',c:'#e0b030',x:1600,y:2700},{n:'Онон',c:'#d9534f',x:2400,y:2150},{n:'Хэрлэн',c:'#e67e22',x:2700,y:2950},
  {n:'Хангай',c:'#2e86c1',x:1500,y:1500},{n:'Алтай',c:'#8e44ad',x:700,y:1900},{n:'Говь',c:'#16a085',x:700,y:3000},
- {n:'Туул',c:'#95a5a6',x:1700,y:3700},{n:'Хөвсгөл',c:'#27ae60',x:500,y:900},{n:'Сэлэнгэ',c:'#c0392b',x:2500,y:3800},{n:'Орхон',c:'#5dade2',x:2600,y:900}];
+ {n:'Туул',c:'#95a5a6',x:1700,y:3700},{n:'Хөвсгөл',c:'#27ae60',x:500,y:900},{n:'Сэлэнгэ',c:'#c0392b',x:2500,y:3800},{n:'Орхон',c:'#5dade2',x:2600,y:900},
+ {n:'Архангай',c:'#1abc9c',x:1600,y:700},{n:'Дорнод',c:'#e84393',x:2900,y:1600},{n:'Сүхбаатар',c:'#d35400',x:3000,y:4100},{n:'Увс',c:'#3498db',x:400,y:1500},{n:'Завхан',c:'#6c5ce7',x:1100,y:2250},
+ {n:'Ховд',c:'#fd79a8',x:400,y:3800},{n:'Баянхонгор',c:'#b8860b',x:1000,y:4100},{n:'Өвөрхангай',c:'#00b894',x:2100,y:1000},{n:'Дундговь',c:'#a29bfe',x:2000,y:3200},{n:'Өмнөговь',c:'#e17055',x:1900,y:1800}];
 const WM_KPOS=[[2150,2650],[1950,2250],[1450,2050],[1100,2350],[300,2400],[2900,2100],[3000,2600],[2300,3350],[250,3400],[1200,3200],[3000,3500],[250,1600],[400,4050],[1100,400]];
 const WM_TAC=[{id:1,n:'Хуурамч ухрах',ic:'🏹',v:'heavy',d:'Хүнд явган цэрэгт сайн'},{id:2,n:'Сумны шуурга',ic:'🌧',v:'cav',d:'Морьт цэрэгт сайн'},{id:3,n:'Бүслэлт',ic:'🔄',v:'archer',d:'Харваачдад сайн'},{id:4,n:'Хоёр жигүүр',ic:'⚔',v:'',d:'Бүх дайсанд бага зэрэг'}];
 const WM_TYN={heavy:'Хүнд явган',cav:'Морьт',archer:'Харваач'};
@@ -5754,7 +5756,7 @@ function wmHomePos(){ const k=wmClanId(), z=CLN[k<0?0:k]; return {x:z.x,y:z.y}; 
 function wmNow(){ return (typeof srvNow==='function')?srvNow():Date.now(); }
 function wmWeek(t){ return Math.floor(((t==null?wmNow():t)+8*3600e3)/(7*864e5)); }
 function wmWeekLeft(){ const w=wmWeek(); return Math.max(0,(w+1)*7*864e5-8*3600e3-wmNow()); }
-function wmOpp(cl,w){ const r=((w%9)+9)%9; if(cl===9) return (r*5)%9; const y=(((r-cl)%9)+9)%9; return y===cl?9:y; }
+function wmOpp(cl,w){ const n=CLN.length, m=n-1, h=n/2, r=((w%m)+m)%m; if(cl===m) return (r*h)%m; const y=(((r-cl)%m)+m)%m; return y===cl?m:y; }
 function wmCsGet(){ S.cwk=S.cwk||{w:0,s:0,pw:0,ps:0}; const w=wmWeek(), K=S.cwk; if(K.w!==w){ if(K.w===w-1){ K.pw=K.w; K.ps=K.s; } else { K.pw=0; K.ps=0; } K.w=w; K.s=0; } return K; }
 function wmCsAdd(n){ const K=wmCsGet(); K.s+=n; try{ clPushL(true); }catch(e){} }
 function cwScore(rows,w,skip){ let s=0; rows.forEach(x=>{ if(skip&&x.id===skip) return; s+=(x.cw===w?(x.cs||0):(x.pw===w?(x.ps||0):0)); }); return s; }
@@ -6981,7 +6983,7 @@ async function ckFetch(force){
   if(!ckOn()) return false;
   if(!force&&CKD.t&&Date.now()-CKD.t<45000) return true;
   try{
-    const {F,db}=FBM; const s=await F.getDocs(F.query(F.collection(db,'clans'),F.limit(12))); const d={};
+    const {F,db}=FBM; const s=await F.getDocs(F.query(F.collection(db,'clans'),F.limit(40))); const d={};
     s.docs.forEach(x=>{ const m=/^c(\d+)$/.exec(x.id); if(m) d[+m[1]]=x.data(); });
     CKD.docs=d; CKD.t=Date.now(); CKD.err='';
     let mine=-1; for(const k in d){ if(d[k]&&d[k].ow===CL.uid) mine=+k; }
@@ -19523,7 +19525,7 @@ body.sh2fs #modal .box>.x{position:fixed!important;left:10px!important;right:aut
 /* p32/flg.js — Кланы туг: 20 туг, Хаан сонгоно (clans/c{k}.fl = 0..19). Сонгоогүй бол клан бүр өөрийн анхны тугтай.
    Харагдах газар: клан цонхны толгой, Нутаг хуудас, тэмцээний эрэмбэ. Сонгох: Удирдах → Туг сонгох (зөвхөн Хаан). */
 (function(){
-  const N=20, DEF=[0,1,5,15,6,7,13,12,9,2];            /* Хэнтий,Онон,Хэрлэн,Хангай,Алтай,Говь,Туул,Хөвсгөл,Сэлэнгэ,Орхон */
+  const N=20, DEF=[0,1,5,15,6,7,13,12,9,2,3,4,8,10,11,14,16,17,18,19];            /* Хэнтий,Онон,Хэрлэн,Хангай,Алтай,Говь,Туул,Хөвсгөл,Сэлэнгэ,Орхон */
   const FN=['Нар сар','Цагаан морь','Хөх чоно','Цасан ирвэс','Хөх бүргэд','Бар','Нум сум','Тэмээ','Наран уул','Хөх сэлэм','Лянхуа','Бух','Шонхор','Цагаан чоно','Мөнхийн зангилаа','Алтан уул','Буга','Гэр','Дайны бөмбөр','Луу'];
   function flgOf(k){ try{ const d=CKD.docs[k]; if(d&&typeof d.fl==='number'&&d.fl>=0&&d.fl<N) return d.fl|0; }catch(e){} return DEF[k]!=null?DEF[k]:0; }
   const src=i=>'rts/flag'+(i<9?'0':'')+(i+1)+'.webp?v=1';
@@ -22942,7 +22944,7 @@ const ox=W-52*U-6, oy=112*U, Ls=40*U, r0=10*U, lw=4*U, ro=r0+5*lw; c.fillStyle='
 
   /* ---- хос: 9 тойргийн хуваарьт (wmOpp) өдөр бүр өөр тойрог ---- */
   const _op=wmOpp;
-  function oppOf(k,w,d){ const base=(((w*5+3)%9)+9)%9, R=(base+(d-4)*4)%9; return _op(k,R); }
+  function oppOf(k,w,d){ const m=CLN.length-1, base=(((w*5+3)%m)+m)%m, R=(base+(d-4)*4)%m; return _op(k,R); }
   wmOpp=function(cl,w){ try{ const d=warDay(); if(d>=0&&cl>=0&&(w==null||w===wmWeek())){ if(window.ckNoKing&&ckNoKing(cl)) return -1; const r=oppOf(cl,st().w,d); return (window.ckNoKing&&ckNoKing(r))?-1:r; } }catch(e){} return _op(cl,w); };
   function opp(){ const k=myK(); const d=warDay(); if(!(k>=0&&d>=0)) return -1; if(window.ckNoKing&&ckNoKing(k)) return -1; const r=oppOf(k,st().w,d); return (window.ckNoKing&&ckNoKing(r))?-1:r; }
 
@@ -28311,7 +28313,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   '.cklt{display:flex;font-size:12px;color:#7a6a56;padding:6px 14px 2px}.cklt span:first-child{flex:1;text-align:left!important}.cklt span{min-width:64px;text-align:right}'+
   '.cklr{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid #d9c9ad;font-size:13px;cursor:pointer}.cklr .n{flex:1;font-weight:800;color:#3a2a1a;text-align:left!important}.cklr span{min-width:64px;text-align:right;color:#5a4a36}';
   document.head.appendChild(st);
-  const CKFL=[11,1,6,2,7,8,14,3,17,9];
+  const CKFL=[11,1,6,2,7,8,14,3,17,9,4,5,10,12,13,15,16,18,19,20];
   window.ckFlag=i=>'rts/flag'+String(CKFL[i]||1).padStart(2,'0')+'.webp';
   function ban(q,i){ return '<img class="bn" src="'+ckFlag(i)+'" alt="" style="object-fit:contain;filter:drop-shadow(0 2px 2px #0006)">'; }
   function banOld(q,i){ const L=(q.n||'?')[0];
