@@ -29322,7 +29322,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       const c=chCur(); let ic='📋', tx='Даалгавар', rdy=false;
       if(c){ if(chDone(c)){ ic='🎁'; tx=c.n.split(' · ')[0]+' дууслаа! Шагналаа ав'; rdy=true; } else { const o=c.t.find(i=>!TASKS[i].ok()); if(o!=null) tx=TASKS[o].t; } }
       const n=chRdy()+dqRdy()+(orOn()?orRdy():0);
-      const html='<span class="ic">'+ic+'</span><span class="tx">'+tx+'</span>'+(n?'<i>'+n+'</i>':'');
+      tx=rdy?'Шагналаа ав!':'Даалгавар'; const html='<span class="ic">'+ic+'</span><span class="tx">'+tx+'</span>'+(n?'<i>'+n+'</i>':'');
       if(el.dataset.h!==html){ el.dataset.h=html; el.innerHTML=html; }
       el.classList.toggle('rdy',rdy); let ty=Math.round(t.getBoundingClientRect().top);
       /* доод мэдээ (#jfeed) / доод цэсний ард нуугдахгүй: тэдгээрийн дээр гаргана */
@@ -30366,7 +30366,7 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
   try{ const _tc=tutCheck; tutCheck=function(){ if(window.NOGUIDE){ if(!S.tutDone||!S.coachOff){ S.tutDone=1; S.coachOff=1; try{ save(); }catch(e){} } return; } return _tc.apply(this,arguments); }; }catch(e){}
   setInterval(()=>{ try{ if(!window.NOGUIDE) return; if(!S.tutDone||!S.coachOff){ S.tutDone=1; S.coachOff=1; save(); } const o=document.getElementById('tutov'); if(o) o.remove(); const c=document.getElementById('coach'); if(c) c.remove(); }catch(e){} },1000);
 })();</script>
-<style id="wleft">#jfeed{left:2px!important;transform:none!important}#tline{left:2px!important;width:210px!important;height:67px!important;padding:20px 7% 13px 29%!important}#tline .tx{font-size:11.5px!important;font-weight:800!important;line-height:1.22!important;text-align:center!important;width:100%!important;letter-spacing:.1px;color:#ffe9b0!important}#tline i{min-width:15px!important;height:15px!important;font:bold 9px/15px sans-serif!important;top:0!important}</style>
+<style id="wleft">#jfeed{left:2px!important;transform:none!important}#tline{left:2px!important;width:210px!important;height:67px!important;padding:20px 7% 13px 29%!important}#tline .tx{font-size:15px!important;font-weight:800!important;line-height:1.22!important;text-align:center!important;width:100%!important;letter-spacing:.1px;color:#ffe9b0!important}#tline i{min-width:15px!important;height:15px!important;font:bold 9px/15px sans-serif!important;top:0!important}</style>
 <style id="wjobs">#bar.jobs .btn:not(.red){flex:1 1 calc(33.3% - 6px)!important;min-height:62px!important;background:linear-gradient(#4a3320,#2c1d11)!important;border:2px solid #c9972b!important;border-image:none!important;border-radius:10px!important;color:#ffe9b0!important;box-shadow:inset 0 1px 0 #ffffff22,0 2px 4px #0008!important;font-size:12.5px!important;text-shadow:0 1px 2px #000!important}
 #bar.jobs .btn.red{flex:1 1 100%!important;min-height:32px!important;background:linear-gradient(#7a2a1c,#4a150d)!important;border:2px solid #c9972b!important;border-image:none!important;border-radius:10px!important;font-size:14px!important;color:#ffe9b0!important;box-shadow:inset 0 1px 0 #ffffff22!important}</style>
 </body>
