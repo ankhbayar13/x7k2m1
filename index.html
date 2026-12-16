@@ -3149,7 +3149,7 @@ function wmProcess(){
 function wmBattle(e){
   const k=e.t==='kingdom', p=wmPw(e), st=wmSt(), kid=e.id;
   (typeof rtsStart==='function'&&!window.RTS_OFF?rtsStart:startBattle)(0,{kt:e.t,dh:e.dh,ty:e.ty,rs:e.rs,n:e.n||('Дээрэмчид Lv'+e.lv),fc:k?(e.i%5):'b',p:p,g:Math.round(p*(k?0.6:0.5)),m:Math.round(p*0.12),bi:Math.min(6,k?Math.floor(e.i/2):e.lv),back:'wmap',
-    cb:()=>{ if(k){ st.st['w'+kid]=(st.st['w'+kid]||0)+1; st.st[kid]=Date.now()+15*60000; S.rp=(S.rp||0)+10; S.res.alt+=1+(e.i>6?1:0); addXP(40+e.i*6); say('Улс ялагдлаа! +'+Math.round(p*0.6)+' 🪙'); } else { st.st[kid]=Date.now()+8*60000; if(e.lv>=4) S.res.alt+=1; addXP(15*e.lv); say('Бааз устгагдлаа!'); } refresh(); }}); }
+    cb:()=>{ if(k){ st.st['w'+kid]=(st.st['w'+kid]||0)+1; st.st[kid]=Date.now()+15*60000; S.rp=(S.rp||0)+10; S.res.alt+=1+(e.i>6?1:0); addXP(40+e.i*6); say('Улс ялагдлаа! +'+Math.round(p*0.6)+' 🪙'); } else { st.st[kid]=Date.now()+8*60000; if(e.lv>=4&&campAltOk()) S.res.alt+=1; addXP(15*e.lv); say('Бааз устгагдлаа!'); } refresh(); }}); }
 setInterval(()=>{ try{ wmProcess(); }catch(x){} },1000);
 // ---- UI ----
 function wmOpen(){
@@ -3407,11 +3407,11 @@ const dayKey=()=>nowD().toDateString();
 function arInit(){ if(!S.ar) S.ar={r:0,d:'',n:0,w:0,l:0}; if(S.ar.d!==dayKey()){ S.ar.d=dayKey(); S.ar.n=0; } }
 function arRank(r){ let x=ARR[0]; ARR.forEach(a=>{ if(r>=a[1]) x=a; }); return x; }
 function hsh(str){ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0); }
-function arOpps(){ const P=Math.max(150,totalPower()), d=dayKey(); return [0.75,1,1.3].map((m,i)=>({i,n:ARN[hsh(d+i)%ARN.length]+' '+['отог','цэрэг','жанжин'][i],p:Math.round(P*m),m,pts:[15,25,40][i]})); }
-function arBoard(){ const d=dayKey(), me=S.ar.r, L=[]; for(let i=0;i<9;i++){ const b=Math.round(150+(hsh(d+'b'+i)%2200)); L.push({n:['Сүбээдэй-фэн','Хулан','Тэмүүжин-2','Алтангэрэл','Баатар Б.','Эрдэнэ','Номин','Дорж','Хас'][i],r:b,me:0}); } L.push({n:'Та',r:me,me:1}); return L.sort((a,b)=>b.r-a.r); }
+function arOpps(){ const P=Math.max(150,totalPower()), d=dayKey(); return [0.85,1.1,1.4].map((m,i)=>({i,n:ARN[hsh(d+i)%ARN.length]+' '+['отог','цэрэг','жанжин'][i],p:Math.round(P*m),m,pts:[15,25,40][i]})); }
+function arBoard(){ const d=dayKey(), me=S.ar.r, L=[]; for(let i=0;i<9;i++){ const b=Math.round(150+(hsh(d+'b'+i)%2200)); L.push({bot:1,n:['Сүбээдэй-фэн','Хулан','Тэмүүжин-2','Алтангэрэл','Баатар Б.','Эрдэнэ','Номин','Дорж','Хас'][i],r:b,me:0}); } L.push({n:'Та',r:me,me:1}); return L.sort((a,b)=>b.r-a.r); }
 function arenaHTML(){ arInit(); const A=S.ar, rk=arRank(A.r), free=Math.max(0,5-A.n); let h='<h2>'+qa('🏟',28,'ui_tour')+' Тэмцээн</h2><div class="card row"><div><b>'+rk[0]+'</b><div class="sm">Оноо: '+A.r+' · Ялалт '+A.w+' · Ялагдал '+A.l+'</div></div><div class="sm">Өнөөдөр үнэгүй: <b>'+free+'</b>/5</div></div>';
   arOpps().forEach(o=>{ h+='<div class="card"><div class="row"><div><b>'+o.n+'</b><div class="sm">Хүч '+f(o.p)+' · Ялвал +'+o.pts+' оноо, +'+Math.round(o.p*0.15)+' 🪙</div></div><button class="btn" onclick="arFight('+o.i+')">'+(free>0?'Тулах':'Тулах · 5 Алт')+'</button></div></div>'; });
-  h+=arRealHTML(); h+='<div class="card"><h3>Тэргүүлэгчид</h3>'+arBoard().map((x,i)=>'<div class="row" style="'+(x.me?'color:#ffd770;font-weight:bold':'')+'"><span>'+(i+1)+'. '+x.n+'</span><span>'+x.r+'</span></div>').join('')+'</div>'; return h; }
+  h+=arRealHTML(); h+='<div class="card"><h3>Тэргүүлэгчид</h3>'+arBoard().map((x,i)=>'<div class="row" style="'+(x.me?'color:#ffd770;font-weight:bold':'')+'"><span>'+(i+1)+'. '+(x.bot?'🤖 ':'')+x.n+'</span><span>'+x.r+'</span></div>').join('')+'<div class="sm" style="margin-top:4px">🤖 = бот өрсөлдөгч</div></div>'; return h; }
 function arFight(i){ arInit(); if(!Object.keys(S.heroes).length){ say('Эхлээд баатар дууд'); return; } const A=S.ar, o=arOpps()[i]; if(A.n>=5){ if(S.res.alt<5){ say('Алт хүрэхгүй байна'); sfx('err'); return; } S.res.alt-=5; } A.n++; 
   closeM(); startBattle(0,{n:'Тэмцээн: '+o.n,p:o.p,g:Math.round(o.p*0.15),m:Math.round(o.p*0.04),bi:Math.min(6,Math.floor(i*2)),rep:false,cb:()=>{ A.r+=o.pts; A.w++; S.res.alt+=1; passAdd(5); },cbl:()=>{ A.r=Math.max(0,A.r-Math.round(o.pts/2)); A.l++; },back:'arena'}); }
 // ---- ДАЙСНЫ БҮРЭЛДЭХҮҮН ----
@@ -5782,18 +5782,18 @@ function wmTacSheet(id){ const e=wmEnt(id), sh=$('wmsheet'); if(!e||!sh) return;
   h+='<button class="btn" style="background:#5b3d1e" onclick="wmSend(\''+id+'\',0)">Тактикгүй дайрах</button><button class="btn" style="background:#5b3d1e" onclick="wmSelSheet(\''+id+'\')">Буцах</button>'; sh.innerHTML=h; sh.style.display='block'; }
 (function(){ const _s=wmSend; wmSend=function(id,tc){ const e=wmEnt(id); if(e&&(e.t==='kingdom'||e.t==='camp'||e.t==='clan')&&tc==null){ wmSelSheet(id); return; } window.WM_TC=tc||0; window.WM_SEL=wmSelEff(); try{ _s(id); }finally{ window.WM_TC=0; } }; })();
 (function(){ const _o=wmOpen; wmOpen=function(){ if(WMD&&(WMD.wk!==wmWeek()||WMD.cl!==wmClanId())) WMD=null; _o(); try{ cwFetch(); if(S.clan==null&&!S.clanAsk){ S.clanAsk=1; setTimeout(cwOpen,500); } }catch(e){} }; })();
-function wmCwPts(e,tm){ const ratio=e.p/Math.max(150,totalPower()); let b=Math.max(5,Math.min(30,Math.round(15*ratio))); if(e.real) b=Math.round(b*1.5); return b+(tm&&tm.ok?2:0); }
+function campAltOk(){ const d=new Date(Date.now()+8*36e5).toISOString().slice(0,10); if(!S.cpa||S.cpa.d!==d) S.cpa={d:d,n:0}; if(S.cpa.n>=20) return false; S.cpa.n++; return true; } function campPw(e){ let P=0; try{ P=totalPower()||0; }catch(x){} return Math.max(e.p||0,Math.round(P*0.02*(e.lv||1))); } function wmCwPts(e,tm){ const ratio=e.p/Math.max(150,totalPower()); let b=Math.max(5,Math.min(30,Math.round(15*ratio))); if(e.real) b=Math.round(b*1.5); return b+(tm&&tm.ok?2:0); }
 function wmRelicGrant(){ const pool=RELICS.filter(r=>r.s<=1); const r=pool[Math.floor(Math.random()*pool.length)]||RELICS[RELICS.length-1]; S.relics[r.id]=(S.relics[r.id]||0)+1; return r.n; }
 const wmRI=e=>(e.ri!=null?e.ri:e.i);
 function wmBattle(e,tc,mm){
-  const k=e.t==='kingdom', cn=e.t==='clan', st=wmSt(), kid=e.id, tm=wmTacMul(e,tc), p0=k?wmPw(e):Math.round(e.p*((cn&&e.real)?(1+0.05*((e.v&&e.v.b&&e.v.b.tower)||e.tw||0)):1)), p=Math.max(30,Math.round(p0*tm.p)), first=k&&!(st.st['w'+kid]); let dn=0;
+  const k=e.t==='kingdom', cn=e.t==='clan', st=wmSt(), kid=e.id, tm=wmTacMul(e,tc), p0=k?wmPw(e):e.t==='camp'?campPw(e):Math.round(e.p*((cn&&e.real)?(1+0.05*((e.v&&e.v.b&&e.v.b.tower)||e.tw||0)):1)), p=Math.max(30,Math.round(p0*tm.p)), first=k&&!(st.st['w'+kid]); let dn=0;
   (typeof rtsStart==='function'&&!window.RTS_OFF?rtsStart:startBattle)(0,{kt:e.t,dh:e.dh,ty:e.ty,rs:e.rs,n:e.n||('Дээрэмчид Lv'+e.lv),fc:k?(wmRI(e)%5):cn?(hsh(String(e.id))%5):'b',p:p,g:Math.round(p*(k?0.6:cn?0.3:0.5)*tm.r),m:Math.round(p*0.12),bi:Math.min(6,k?Math.floor(wmRI(e)/2):cn?3:e.lv),back:'wmap',hs:mm&&mm.hs,pc:mm&&mm.pc,
     cb:()=>{ if(dn) return; dn=1; const tt=tm.ok?' · Тактик таарлаа ×1.4':'';
       if(k){ st.st['w'+kid]=(st.st['w'+kid]||0)+1; st.st[kid]=Date.now()+6*3600*1000; S.rp=(S.rp||0)+10; S.res.alt+=1+(wmRI(e)>6?1:0); addXP(40+wmRI(e)*6);
         if(first){ const al=5, gg=Math.round(p0*1.0); S.res.alt+=al; S.res.gold+=gg; let rt=''; if(Math.random()<0.5) rt=' + '+wmRelicGrant(); passAdd(15); say('🏆 Анхны эзлэлт! +'+al+' Алт, +'+f(gg)+' 🪙'+rt); }
         else say('Улс ялагдлаа! +'+Math.round(p*0.6*tm.r)+' 🪙'+tt); }
       else if(cn){ st.st[kid]=Date.now()+30*60000; const pts=wmCwPts(e,tm); wmCsAdd(pts); S.cwn=(S.cwn||0)+1; if(e.real){ const lp=wmLootPct(e); if(lp>0) cwRaidDo(e,lp); } S.res.alt+=1; addXP(30); passAdd(8); say('⚔ Клан дайн: +'+pts+' оноо'+tt); }
-      else { st.st[kid]=Date.now()+8*60000; if(e.lv>=4) S.res.alt+=1; addXP(15*e.lv); say('Бааз устгагдлаа!'+tt); }
+      else { st.st[kid]=Date.now()+8*60000; if(e.lv>=4&&campAltOk()) S.res.alt+=1; addXP(15*e.lv); say('Бааз устгагдлаа!'+tt); }
       refresh(); }}); }
 function wmDecorDraw(c,d){ if(d.k==='mt') wmMt(c,d.x,d.y,d.s); else wmDrawS(c,d.k||'tree',d.x,d.y,(d.w||26)*d.s); }
 function wmMt(c,x,y,s){ const w=62*s, h=88*s;
@@ -11235,7 +11235,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='6d581b4e7f';
+var UPDB='a6e89ce354';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -30638,6 +30638,42 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
     }catch(e){}
     return r;
   };
+})();
+</script>
+<script id="wcamp">
+/* Газрын зургийн дээрэмчдийн бааз: хүч нь тоглогчийн хүчтэй уялдана (5-р түвшин ≈ 10%), шагнал дагаж өснө */
+(function(){
+  if(typeof wmGen!=='function') return;
+  let P=0,T=0; const PP=()=>{ const n=Date.now(); if(n-T>4000){ T=n; try{ P=totalPower()||0; }catch(e){ P=0; } } return P; };
+  const _g=wmGen;
+  wmGen=function(){ const D=_g.apply(this,arguments);
+    try{ (D.camps||[]).forEach(c=>{ if(c._dyn) return; const base=c.p||0; c._dyn=1; Object.defineProperty(c,'p',{configurable:true,enumerable:true,get(){ return Math.max(base,Math.round(PP()*0.02*(c.lv||1))); },set(v){} }); }); }catch(e){}
+    return D; };
+})();
+</script>
+<script id="wgate">
+/* Шинэ тоглогч төөрөхгүй: зарим цэс түвшнээр нээгдэнэ. «Миний бонус» нэгдсэн цонх. */
+(function(){
+  const G={arena:[3,'Тэмцээн'],tarena:[3,'Тэмцээн'],naadam:[4,'Наадам'],zasag:[6,'Их Засаг'],herem:[6,'Хэрэм']};
+  const _o=openM;
+  openM=function(k){
+    try{ const g=G[k]; if(g&&(S.pl||1)<g[0]&&!(typeof admOn==='function'&&admOn())){ say('🔒 '+g[1]+' Lv '+g[0]+'-д нээгдэнэ (одоо Lv '+(S.pl||1)+')'); try{ sfx('err'); }catch(e){} return; } }catch(e){}
+    return _o.apply(this,arguments);
+  };
+  const L=[['eco_prod','Үйлдвэрлэл'],['eco_proc','Цехийн хурд'],['eco_sell','Зарах үнэ'],['eco_farm','Тариа'],['eco_cap','Агуулах (+тоо)',1],['eco_herd','Хашааны мал (+тоо)',1],
+    ['mil_troop','Цэргийн хүч'],['tr_cav','Морьт цэрэг'],['tr_archer','Харваач'],['tr_foot','Явган цэрэг'],['mil_all','Баатрын хүч'],['mil_atk','Баатрын цохилт'],['mil_hp','Баатрын бие'],['mil_def','Хамгаалалт'],
+    ['cul_xp','Туршлага'],['cul_cd','Чадварын хурд'],['cul_pass','Шагналын оноо'],['cul_pop','Хүн ам (+тоо)',1],['bld_spd','Барилгын хурд']];
+  function html(){
+    let h='<h2>📊 Миний бонус</h2><div class="card"><div class="sm">Судалгаа, Хархорум, Их Засаг, Хуралдай, эрин зэрэг бүх эх үүсвэрийн нийлбэр.</div>';
+    let n=0; L.forEach(x=>{ let v=0; try{ v=rsb(x[0])||0; }catch(e){} if(!v) return; n++; h+='<div class="row" style="padding:3px 0"><span>'+x[1]+'</span><b style="color:#9fe08a">+'+(x[2]?Math.round(v):Math.round(v*1000)/10+'%')+'</b></div>'; });
+    if(!n) h+='<div class="sm">Одоохондоо бонус алга. Судалгаа хийж эхлээрэй.</div>';
+    h+='</div><div class="card"><h3>⚔ Хүчний үржвэр</h3>';
+    try{ const hm=(typeof trHeroMul==='function')?trHeroMul():1; h+='<div class="row" style="padding:3px 0"><span>👑 Баатрын удирдлага (цэрэг)</span><b>+'+Math.round((hm-1)*100)+'%</b></div>'; }catch(e){}
+    try{ h+='<div class="row" style="padding:3px 0"><span>Цэргийн хуаран</span><b>+'+Math.round(10*Math.max(0,(S.bld.hureo||0)-1))+'%</b></div>'; h+='<div class="row" style="padding:3px 0"><span>Чингисийн хөшөө</span><b>+'+Math.round(5*(S.bld.hushuu||0))+'%</b></div>'; }catch(e){}
+    return h+'</div>';
+  }
+  const _mc=modalContent; modalContent=function(k){ if(k==='bonus'){ try{ return html(); }catch(e){ return '<h2>📊 Миний бонус</h2>'; } } return _mc.apply(this,arguments); };
+  try{ MENU[1].i.push(['📊','Миний бонус',"openM('bonus')"]); }catch(e){}
 })();
 </script>
 </body>
