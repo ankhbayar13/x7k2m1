@@ -30234,7 +30234,7 @@ document.head.appendChild(st); })();
     '#chat .kM{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}',
     '#rxbar{position:fixed;z-index:1100;display:flex;gap:4px;padding:6px 8px;border-radius:22px;background:#2b1d12;border:2px solid #c9972b;box-shadow:0 4px 14px #000a}',
     '#rxbar b{font-size:26px;line-height:1;padding:4px 5px;border-radius:14px;font-weight:normal;cursor:pointer}',
-    '#rxbar b.on{background:#c9972b66}',
+    '#rxbar b.on{background:#c9972b66}','#rxbar b.hv{background:#c9972baa;transform:scale(1.35);transition:transform .08s}',
     '#chat .kM.kx .rxr{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}',
     '#chat .kM.kx .rxr i{font-style:normal;font-size:13px;line-height:1;padding:3px 7px;border-radius:12px;background:#0007;border:1px solid #8a6a2a;color:#ffe9b0}',
     '#chat .kM.kx .rxr i.me{border-color:#ffd24a;background:#c9972b55}',
@@ -30250,7 +30250,7 @@ document.head.appendChild(st); })();
     catch(err){ try{ say('Реакци зөвхөн танд харагдаж байна (чатын дүрэм зөвшөөрөхгүй байна)'); }catch(x){} } }
   function closeBar(){ var b=document.getElementById('rxbar'); if(b) b.remove(); }
   function showBar(row,m){ closeBar(); var cur=rxOf(m)[CL.uid], b=document.createElement('div'); b.id='rxbar'; b.innerHTML=EM.map(function(e){ return '<b class="'+(cur===e?'on':'')+'" data-e="'+e+'">'+e+'</b>'; }).join('');
-    document.body.appendChild(b); var r=row.getBoundingClientRect(), w=b.offsetWidth, x=Math.max(6,Math.min(innerWidth-w-6,r.left+50)), y=Math.max(8,r.top-50); b.style.left=x+'px'; b.style.top=y+'px';
+    b._m=m; document.body.appendChild(b); var r=row.getBoundingClientRect(), w=b.offsetWidth, x=Math.max(6,Math.min(innerWidth-w-6,r.left+50)), y=Math.max(8,r.top-50); b.style.left=x+'px'; b.style.top=y+'px';
     var pick=function(ev){ var t=ev.target.closest&&ev.target.closest('b'); if(!t) return; ev.stopPropagation(); ev.preventDefault(); if(b._done) return; b._done=1; var e=t.dataset.e; closeBar(); setRx(m,e); };
     b.addEventListener('touchend',pick); b.addEventListener('click',pick); window._rxT=Date.now(); }
   var tm=0, sx=0, sy=0, fired=0;
@@ -30263,6 +30263,13 @@ document.head.appendChild(st); })();
   document.addEventListener('contextmenu',function(ev){ if(ev.target.closest&&ev.target.closest('#chl2 .kM')) ev.preventDefault(); });
   document.addEventListener('click',function(ev){ if(ev.target.closest&&ev.target.closest('#rxbar')) return; if(fired){ fired=0; ev.stopPropagation(); ev.preventDefault(); return; } if(Date.now()-(window._rxT||0)>500) closeBar(); },true);
   try{ var _cd=chatDraw; chatDraw=function(){ var r=_cd.apply(this,arguments); paint(); setTimeout(paint,420); return r; }; }catch(e){}
+  /* барьсан хэвээрээ эможи руу гулсуулж, хуруугаа авахад сонгоно */
+  function under(ev){ var p=(ev.changedTouches&&ev.changedTouches[0])||(ev.touches&&ev.touches[0])||ev; var el=document.elementFromPoint(p.clientX,p.clientY); return el&&el.closest?el.closest('#rxbar b'):null; }
+  function hl(ev){ var bar=document.getElementById('rxbar'); if(!bar||!bar._m) return; var u=under(ev); [].forEach.call(bar.querySelectorAll('b'),function(x){ x.classList.toggle('hv',x===u); }); if(ev.cancelable&&ev.touches) ev.preventDefault(); }
+  document.addEventListener('touchmove',hl,{passive:false}); 
+  document.addEventListener('mousemove',function(ev){ if(ev.buttons) hl(ev); });
+  function rel(ev){ var bar=document.getElementById('rxbar'); if(!bar||!bar._m||bar._done||Date.now()-(window._rxT||0)<250) return; var u=under(ev); if(u){ bar._done=1; var e=u.dataset.e, m=bar._m; closeBar(); setRx(m,e); ev.preventDefault&&ev.cancelable&&ev.preventDefault(); } }
+  document.addEventListener('touchend',rel,true); document.addEventListener('mouseup',rel,true);
   window.chRxTest=function(i,e){ var m=msgs()[i]; if(m) return setRx(m,e); };
 })();
 </script>
