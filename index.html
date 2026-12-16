@@ -11235,7 +11235,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='f8376c30b2';
+var UPDB='a35c17e8e6';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -30258,10 +30258,10 @@ document.head.appendChild(st); })();
     '#chat .kM.kx .rxr i{display:inline-flex;align-items:center}'
   ].join(''); document.head.appendChild(st);
   function msgs(){ return CHT.msgs.filter(function(m){ return !CHT.hid[m.uid]; }); }
-  function rxOf(m){ var o={}, r=m.rx||{}; Object.keys(r).forEach(function(u){ if(r[u]) o[u]=r[u]; }); if(LOC[m.id]!==undefined){ if(LOC[m.id]) o[CL.uid]=LOC[m.id]; else delete o[CL.uid]; } return o; }
+  function rxOf(m){ var o={}, r=Object.assign({},m.rx||{},(CHT.rxm&&CHT.rxm[m.id])||{}); Object.keys(r).forEach(function(u){ if(r[u]) o[u]=r[u]; }); if(LOC[m.id]!==undefined){ if(LOC[m.id]) o[CL.uid]=LOC[m.id]; else delete o[CL.uid]; } return o; }
   function paint(){ try{ var l=document.getElementById('chl2'); if(!l) return; var ms=msgs(); l.querySelectorAll('.kM').forEach(function(row,i){ var m=ms[i]; if(!m) return; var old=row.querySelector('.rxr'); if(old) old.remove(); var r=rxOf(m), c={}; Object.keys(r).forEach(function(u){ c[r[u]]=(c[r[u]]||0)+1; }); var ks=Object.keys(c); if(!ks.length) return; var mine=r[CL.uid], d=document.createElement('div'); d.className='rxr'; d.innerHTML=ks.map(function(e){ return '<i class="'+(mine===e?'me':'')+'">'+e+' '+c[e]+'</i>'; }).join(''); var kb=row.querySelector('.kB'); if(kb) kb.appendChild(d); }); }catch(e){} }
   async function setRx(m,e){ var cur=rxOf(m)[CL.uid], nv=(cur===e)?'':e; LOC[m.id]=nv; locSave(); paint();
-    try{ var FB=FBM, F=FB.F, db=FB.db, o={}; o['rx.'+CL.uid]=nv; await F.updateDoc(chDoc(F,db,m.id),o); try{ m.rx=m.rx||{}; m.rx[CL.uid]=nv; }catch(x){} paint(); }
+    try{ var FB=FBM, F=FB.F, db=FB.db; await F.addDoc(chColl(F,db),{uid:CL.uid,n:String((S.prof&&S.prof.name)||'Хаан').replace(/[<>&"]/g,'').slice(0,14),lv:(S.pl||1),sp:'',ti:'',tc:'',im:'',m:'\u2063RX|'+m.id+'|'+nv,t:F.serverTimestamp()}); paint(); }
     catch(err){ try{ say('Реакци зөвхөн танд харагдаж байна (чатын дүрэм зөвшөөрөхгүй байна)'); }catch(x){} } }
   function closeBar(){ var b=document.getElementById('rxbar'); if(b) b.remove(); }
   function showBar(row,m){ closeBar(); var cur=rxOf(m)[CL.uid], b=document.createElement('div'); b.id='rxbar'; b.innerHTML=EM.map(function(e){ return '<b class="'+(cur===e?'on':'')+'" data-e="'+e+'">'+e+'</b>'; }).join('');
@@ -30691,6 +30691,19 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
 window.NT_OFF=false;
 (function(){ let n=0; const t=setInterval(()=>{ try{ if(typeof S==='undefined'||!S||!S.res){ if(++n>120) clearInterval(t); return; } clearInterval(t);
   if(!S.nt&&(S.pl||1)>=3){ S.nt={f:{},i:1,done:1}; try{ save(); }catch(e){} } }catch(e){ clearInterval(t); } },500); })();
+</script>
+<script id="wchrx">
+/* Чатын реакц: Supabase-д rx талбар байхгүй тул реакцийг нууц мөр ('\u2063RX|msgId|emoji') болгон хадгална.
+   CHT.msgs-д орохдоо ийм мөрүүд шүүгдэж, CHT.rxm[msgId][uid]=emoji болж нэгтгэгдэнэ (хамгийн сүүлийнх нь хүчинтэй). */
+(function(){
+  if(typeof CHT==='undefined') return;
+  let _m=CHT.msgs||[];
+  const isRx=x=>x&&typeof x.m==='string'&&x.m.indexOf('\u2063RX|')===0;
+  Object.defineProperty(CHT,'msgs',{configurable:true,enumerable:true,get(){ return _m; },set(v){
+    try{ const a=Array.isArray(v)?v:[]; const rx=a.filter(isRx), ms=a.filter(x=>!isRx(x)); const tm=x=>{ const t=x.t; return t&&t.toMillis?t.toMillis():(t&&t.seconds?t.seconds*1000:(+t||0)); };
+      const M={}; rx.slice().sort((p,q)=>tm(p)-tm(q)).forEach(x=>{ const p=x.m.split('|'); const id=p[1], e=p.slice(2).join('|'); if(!id||!x.uid) return; (M[id]=M[id]||{})[x.uid]=e; });
+      CHT.rxm=M; _m=ms; }catch(e){ _m=v; } } });
+})();
 </script>
 </body>
 </html>
