@@ -11235,7 +11235,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='acc963fe1a';
+var UPDB='8241bf87f5';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28489,6 +28489,12 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     if(!b) return null; if(curM()) return {id:'other'};
     return {id:'col',t:'Малаас нөөц гарлаа! Бөмбөлөг дээр дарж <b>цуглуул</b>.',w:{x:b.x+b.w/2,y:b.y+b.w/2}};
   }
+  function heroStep2(){ const c=curM();
+    if(c==='summon') return {id:'hero_sum2',t:'Дахин нэг <b>үнэгүй дуудлага</b> байна! Товчийг дар.',el:Q('#mbody button[onclick="summon(1,1)"]')||Q('#mbody button[onclick^="summon(1"]')};
+    if(vis('hs')) return {id:'hero_hs2',t:'Баатар дуудах хэсгийг нээ.',el:Q('#hs button[onclick="hsGo(\'summon\')"]')};
+    if(c==='baatar') return {id:'hero_go2',t:'Баатар дуудах хэсгийг нээ.',el:Q('#mbody button[onclick="openM(\'summon\')"]')};
+    if(c) return {id:'other'};
+    return {id:'hero_menu2',t:'Танд дахин нэг <b>үнэгүй баатар</b> байна! Доорх <b>«Баатар»</b> товчийг дар.',el:M(2)}; }
   function heroStep(){
     if(Object.keys(S.heroes||{}).length) return null;
     const c=curM();
@@ -28656,6 +28662,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     if(!nt().i) return {id:'intro',t:'Тавтай морил, Хаан минь! Би бол <b>Шиги Хутуг</b>, таны зөвлөх. Нутгаа хэрхэн өсгөхийг алхам алхмаар зааж өгье.',btn:'Эхэлье ▶'};
     if(!S.met){ if(curM()) return {id:'other'}; let w=null; try{ const e=ents.find(e=>e.kind==='person'&&e.idx===0); if(e) w={x:e.x+entCx(e),y:e.y+entH(e)*0.45}; }catch(x){}
       return {id:'met',t:'Энэ бол нутгийн ахмад <b>Мөнлиг өвгөн</b>. Түүн дээр дар.',w:w}; }
+    if(Object.keys(S.heroes||{}).length&&(S.fsum||0)>0&&(S.chap||0)<=2){ const r2=heroStep2(); if(r2) return r2; }
     let ch=null; try{ ch=chCur(); }catch(e){}
     if((S.chap||0)>=3){ if(ch&&chDone(ch)) return claimStep(); for(let i=0;i<LESS.length;i++){ const s=LESS[i](); if(s){ CURL=LKEYS[i]; return s; } } return null; }
     if(!ch) return null;
