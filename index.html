@@ -30371,5 +30371,14 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
 <style id="wleft">#jfeed{left:2px!important;transform:none!important}#tline{left:2px!important;width:176px!important;height:56px!important;padding:16px 15px 11px 47px!important}#tline .tx{font-size:13px!important;font-weight:800!important;line-height:1.22!important;text-align:center!important;width:100%!important;letter-spacing:.1px;color:#ffe9b0!important}#tline i{min-width:15px!important;height:15px!important;font:bold 9px/15px sans-serif!important;top:0!important}</style>
 <style id="wjobs">#bar.jobs .btn:not(.red){flex:1 1 calc(33.3% - 6px)!important;min-height:62px!important;background:linear-gradient(#4a3320,#2c1d11)!important;border:2px solid #c9972b!important;border-image:none!important;border-radius:10px!important;color:#ffe9b0!important;box-shadow:inset 0 1px 0 #ffffff22,0 2px 4px #0008!important;font-size:12.5px!important;text-shadow:0 1px 2px #000!important}
 #bar.jobs .btn.red{flex:1 1 100%!important;min-height:32px!important;background:linear-gradient(#7a2a1c,#4a150d)!important;border:2px solid #c9972b!important;border-image:none!important;border-radius:10px!important;font-size:14px!important;color:#ffe9b0!important;box-shadow:inset 0 1px 0 #ffffff22!important}</style>
+<script id="wclbtn">
+(function(){ function add(){ try{ const r=document.getElementById('rcol'); if(!r||document.getElementById('clbtn')) return;
+    const soc=r.querySelector('[onclick="openM(\'soc\')"]'); if(!soc) return;
+    const b=document.createElement('button'); b.id='clbtn'; b.setAttribute('onclick','ckOpen()');
+    b.innerHTML='<span><img src="rts/flag01.webp" style="height:38px;width:auto;display:block;margin:0 auto;filter:drop-shadow(0 2px 2px #000)"></span>Клан';
+    r.insertBefore(b,soc); }catch(e){} }
+  function show(){ try{ const b=document.getElementById('clbtn'), soc=document.querySelector('#rcol [data-x=soc]'); if(!b) return; const vis=soc?getComputedStyle(soc).display!=='none':true; b.style.setProperty('display',vis?'flex':'none','important'); }catch(e){} }
+  add(); setInterval(()=>{ add(); show(); },600); })();
+</script>
 </body>
 </html>
