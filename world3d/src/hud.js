@@ -31,7 +31,7 @@ export function buildOwned(startIds) {
 
 // ---------------- жижиг зураг ----------------
 export function buildMinimap(stage, ctl, camera, owned, home, getArmy, onJump, game = false) {
-  const CW = game ? 132 : 168, CH = Math.round(CW * (W.Y1 - W.Y0) / (W.X1 - W.X0)), R = 2;
+  const CW = game ? 190 : 168, CH = Math.round(CW * (W.Y1 - W.Y0) / (W.X1 - W.X0)), R = 2;
   const st = document.createElement('style');
   st.textContent = (game ? `#mini{position:absolute;right:8px;top:8px;` : `#top{left:188px !important}
 #mini{position:absolute;left:10px;top:8px;`) + `width:${CW}px;height:${CH}px;border-radius:10px;border:1.5px solid rgba(255,215,112,.75);

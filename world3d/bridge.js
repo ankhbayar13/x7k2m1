@@ -5,7 +5,7 @@
    Бүх тоглогч 3D харна. Унтраах: ?w3d=0 эсвэл 2D товч. */
 (function(){
   if(typeof wmOpen!=='function'||typeof wmGen!=='function'||typeof wmTap!=='function'||typeof wmAll!=='function') return;
-  const VER='22';
+  const VER='23';
   const $i=id=>document.getElementById(id);
   const W=window.W3D={on:false,ready:false,fr:null,fails:0};
   // ?w3d=1 нь 3D-г дахин асаана.
@@ -26,14 +26,14 @@
     '#wmap.w3d #wmfr{display:none!important}',
     '#wmap.w3d #wmx{left:8px!important;top:8px!important;width:40px!important;height:43px!important}',
     '#wmap.w3d #wmbar{position:absolute!important;left:54px!important;top:12px!important;width:150px!important;height:30px!important;right:auto!important}',
-    '#wmap.w3d #wmheroes{left:212px!important;top:8px!important;right:150px!important;transform:scale(.82);transform-origin:0 0}',
-    '#wmap.w3d #wmqb1{left:8px!important;top:62px!important;width:40px!important;height:43px!important}',
-    '#wmap.w3d #wmqb2{left:8px!important;top:112px!important;width:40px!important;height:43px!important}',
-    '#wmap.w3d #wmcl{left:6px!important;top:162px!important;width:36px!important;height:62px!important}',
-    '#wmap.w3d #wmcll{left:6px!important;top:226px!important}',
-    '#wmap.w3d .wmz{left:auto!important;right:8px!important;bottom:auto!important;width:40px!important;height:43px!important}',
+    '#wmap.w3d #wmheroes{left:212px!important;top:8px!important;right:262px!important;transform:scale(.82);transform-origin:0 0}',
+    '#wmap.w3d #wmqb1{left:8px!important;top:auto!important;bottom:10px!important;width:40px!important;height:43px!important}',
+    '#wmap.w3d #wmqb2{left:56px!important;top:auto!important;bottom:10px!important;width:40px!important;height:43px!important}',
+    '#wmap.w3d #wmcl{left:106px!important;top:auto!important;bottom:20px!important;width:36px!important;height:62px!important}',
+    '#wmap.w3d #wmcll{left:102px!important;top:auto!important;bottom:2px!important}',
+    '#wmap.w3d .wmz{display:none!important;left:auto!important;right:8px!important;bottom:auto!important;width:40px!important;height:43px!important}',
     '#wmap.w3d .wmz.k-pl{top:98px!important}#wmap.w3d .wmz.k-mn{top:148px!important}#wmap.w3d .wmz.k-bl{top:198px!important}', /* баруун дээд буланд 3D жижиг зураг */
-    '#wmap.w3d #wmhome{left:auto!important;right:6px!important;top:250px!important;bottom:auto!important;width:44px!important;height:49px!important}',
+    '#wmap.w3d #wmhome{left:152px!important;right:auto!important;top:auto!important;bottom:8px!important;width:44px!important;height:49px!important}',
     '#wmap.w3d #w3dt{right:8px!important;bottom:8px!important;min-width:40px!important;height:34px!important;font-size:13px!important}'
   ].join('');
   document.head.appendChild(ui);
