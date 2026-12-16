@@ -5428,9 +5428,11 @@ try{ CHT.hid=JSON.parse(localStorage.getItem('chhid')||'{}')||{}; }catch(e){}
 '#chat .kE{text-align:center;color:#c9b890;font-size:13px;padding:20px 8px}';
 document.head.appendChild(st);
 const b=document.createElement('button'); b.setAttribute('onclick','chatOpen()'); b.innerHTML='<span style="font-size:24px;line-height:1.1">💬</span>Чат'; const rc=document.getElementById('rcol'); if(rc) rc.appendChild(b);
-const d=document.createElement('div'); d.id='chat'; d.onclick=e=>{ if(e.target===d) chatClose(); }; d.innerHTML='<div class="kP"><div class="kH"><span>💬 Нийтийн чат</span><button onclick="chatClose()">✕</button></div><div class="kL" id="chl2"></div><div class="kF"><input id="chin" maxlength="120" placeholder="Зурвас бичих…" autocomplete="off"><button onclick="chatSend()">Илгээх</button></div></div>'; document.body.appendChild(d);
+const d=document.createElement('div'); d.id='chat'; d.onclick=e=>{ if(e.target===d) chatClose(); }; d.innerHTML='<div class="kP"><div class="kH"><span>💬 Нийтийн чат</span><button onclick="chatClose()">✕</button></div><div class="kL" id="chl2"></div><div class="kF"><input id="chin" maxlength="360" placeholder="Зурвас бичих…" autocomplete="off"><button onclick="chatSend()">Илгээх</button></div></div>'; document.body.appendChild(d);
 d.querySelector('#chin').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); chatSend(); } }); })();
 const CH_BAD=['новш','шалз','гичий','хөгшин гичий','сойз','пизд','хуц '];
+/* урт зурвасыг 120 тэмдэгтийн хэсгүүдэд (хамгийн ихдээ 3) хувааж илгээнэ: сангийн дүрэм 120-оос урт зурвас хүлээж авдаггүй */
+function chSplit(t){ let s=String(t||'').replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,360), out=[]; while(s&&out.length<3){ if(s.length<=120){ out.push(s); break; } let k=s.lastIndexOf(' ',120); if(k<60) k=120; out.push(s.slice(0,k).trim()); s=s.slice(k).trim(); } return out.map(chClean).filter(Boolean); }
 function chClean(t){ let s=String(t||'').replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,120); CH_BAD.forEach(w=>{ const re=new RegExp(w.trim(),'ig'); s=s.replace(re,m=>'*'.repeat(m.length)); }); return s; }
 function chColl(F,db){ return CHT.room==null?F.collection(db,'chat'):F.collection(db,'clanchat','c'+CHT.room,'m'); }
 function chDoc(F,db,id){ return CHT.room==null?F.doc(db,'chat',id):F.doc(db,'clanchat','c'+CHT.room,'m',id); }
@@ -5460,9 +5462,9 @@ async function chatDel(id){ try{ const {F,db}=FBM; await F.deleteDoc(chDoc(F,db,
 async function chatSend(){ const i=document.getElementById('chin'); if(!i) return; const now=Date.now();
   if(!CL.ok||!FBM){ try{ say('Интернет холбогдоогүй'); }catch(e){} return; }
   if(now-CHT.last<3000){ try{ say('3 секунд хүлээнэ үү'); }catch(e){} return; }
-  const t=chClean(i.value); if(!t) return; CHT.last=now; i.value='';
+  const parts=chSplit(i.value); if(!parts.length) return; CHT.last=now; i.value='';
   let im=''; try{ im=await chThumb(); }catch(e){}
-  try{ const {F,db}=FBM; await F.addDoc(chColl(F,db),{uid:CL.uid,n:String(S.prof.name||'Хаан').replace(/[<>&"]/g,'').slice(0,14),lv:(S.pl||1),sp:chSp(),ti:(window.ttlSend?ttlSend():''),tc:(window.ttlCol?ttlCol():''),im:im,m:t,t:F.serverTimestamp()}); setTimeout(()=>chatDraw(2),300); }
+  try{ const {F,db}=FBM; for(const t of parts){ await F.addDoc(chColl(F,db),{uid:CL.uid,n:String(S.prof.name||'Хаан').replace(/[<>&"]/g,'').slice(0,14),lv:(S.pl||1),sp:chSp(),ti:(window.ttlSend?ttlSend():''),tc:(window.ttlCol?ttlCol():''),im:im,m:t,t:F.serverTimestamp()}); } setTimeout(()=>chatDraw(2),300); }
   catch(e){ try{ say((e&&e.code==='permission-denied')?'Чат хараахан идэвхжээгүй байна':'Илгээж чадсангүй'); }catch(_){} } }
 
 
