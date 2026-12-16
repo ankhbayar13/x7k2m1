@@ -604,7 +604,6 @@ function roads(cs) {
 function clanZones(cl) {
   const P = [], C = [], A = [], I = [], R = 235, n = 96;
   for (const k of cl) {
-    if (k.my) continue; // миний кланы том хүрээг зурахгүй (Миний нутаг дээр зөвхөн сум)
     const cc = col(k.c), base = P.length / 3;
     // төв
     P.push(k.zx, Math.max(heightAt(k.zx, k.zy), 0) + 0.6, k.zy); C.push(cc.r, cc.g, cc.b); A.push(0.12);
