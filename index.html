@@ -6975,6 +6975,7 @@ const CK={BUY:3000,SL0:20,SLP:10,SLC:1000,MAX:100};
 const CK_TT=['','Жанжин','Ноён','Тайж','Мэргэн','Бэхи'];
 var CKD={t:0,docs:{},busy:0,mem:{},mt:{},err:'',cf:-1,view:null};
 const ckOn=()=>!!(typeof CL!=='undefined'&&CL.ok&&CL.uid&&typeof FBM!=='undefined'&&FBM&&FBM.F);
+window.ckNoKing=k=>{ try{ return k!=null&&k>=0&&CKD.t>0&&!(CKD.docs[k]&&CKD.docs[k].ow); }catch(e){ return false; } };
 function ckOwnerK(){ if(typeof CL!=='undefined'&&CL.uid){ for(const k in CKD.docs){ if(CKD.docs[k]&&CKD.docs[k].ow===CL.uid) return +k; } } return (S.ckOwn!=null&&CKD.t===0)?S.ckOwn:-1; }
 async function ckFetch(force){
   if(!ckOn()) return false;
@@ -17619,7 +17620,7 @@ function aliCoin(n){ const a=aliMe(); a.co=Math.max(0,a.co+Math.floor(n)); }
 var _aliPushT=0;
 function aliPushMe(){ clearTimeout(_aliPushT); _aliPushT=setTimeout(async()=>{ try{ if(!ckOn()||S.clan==null||S.clan<0) return; const c=aliCt(); await ALD.set(['cxm','c'+S.clan,'u',CL.uid],{n:String(S.prof&&S.prof.name||'Тоглогч').slice(0,20),da:c.da,dd:c.dd,dk:c.dk,dw:c.dw,wk:c.wk,hp:c.hp,t:Date.now()}); }catch(e){} },1800); }
 /* хандив/тусламжийн оноо: өөрийн + кланы нийт оноо (pt) */
-function aliContrib(n,pts){ const c=aliCt(); n=Math.max(0,Math.floor(n)); c.da+=n; c.dd+=n; c.dw+=n; try{ save(); }catch(e){} aliPushMe(); const k=S.clan; if(k!=null&&k>=0&&ckOn()&&pts>0){ pts=Math.floor(pts); const lo=ALI.cx?aliLv(ALI.cx.pt).l:0; ALD.set(['cx','c'+k],{pt:ALD.inc(pts)},true).catch(()=>{}); if(ALI.cx){ ALI.cx.pt=(ALI.cx.pt||0)+pts; const ln=aliLv(ALI.cx.pt).l; if(lo&&ln>lo) aliLog('lvl',CLN[k].n,ln); } } }
+function aliContrib(n,pts){ const c=aliCt(); n=Math.max(0,Math.floor(n)); c.da+=n; c.dd+=n; c.dw+=n; try{ save(); }catch(e){} aliPushMe(); const k=S.clan; if(k!=null&&k>=0&&ckOn()&&pts>0&&!ckNoKing(k)){ pts=Math.floor(pts); const lo=ALI.cx?aliLv(ALI.cx.pt).l:0; ALD.set(['cx','c'+k],{pt:ALD.inc(pts)},true).catch(()=>{}); if(ALI.cx){ ALI.cx.pt=(ALI.cx.pt||0)+pts; const ln=aliLv(ALI.cx.pt).l; if(lo&&ln>lo) aliLog('lvl',CLN[k].n,ln); } } }
 function aliLog(e,n,x){ try{ if(S.clan!=null&&S.clan>=0) ckLog(S.clan,e,n,x); }catch(er){} }
 
 /* ---------- өгөгдөл ачаалах ---------- */
@@ -17990,7 +17991,7 @@ function aliDonate(id,r){
   ALI.cx=ALI.cx||{pt:0,te:{}}; ALI.cx.te=ALI.cx.te||{}; ALI.cx.te[id]=(ALI.cx.te[id]||0)+x;
   const pts=Math.max(1,Math.round(x/4));
   aliContrib(x,0); aliCoin(x/10);
-  if(ckOn()){ const lo=aliLv(ALI.cx.pt).l; ALD.set(['cx','c'+S.clan],{pt:ALD.inc(pts),te:{[id]:ALD.inc(x)}},true).catch(()=>{}); ALI.cx.pt=(ALI.cx.pt||0)+pts; const ln=aliLv(ALI.cx.pt).l; if(ln>lo) aliLog('lvl',CLN[S.clan].n,ln); }
+  if(ckOn()&&!ckNoKing(S.clan)){ const lo=aliLv(ALI.cx.pt).l; ALD.set(['cx','c'+S.clan],{pt:ALD.inc(pts),te:{[id]:ALD.inc(x)}},true).catch(()=>{}); ALI.cx.pt=(ALI.cx.pt||0)+pts; const ln=aliLv(ALI.cx.pt).l; if(ln>lo) aliLog('lvl',CLN[S.clan].n,ln); }
   const l1=aliTL(t); if(l1>l0){ aliLog('tech',t.n.slice(0,14),l1); say('🔬 '+t.n+' · '+l1+'-р түвшин!'); try{ sfx('lvl'); }catch(e){} } else { try{ sfx('ok'); }catch(e){} }
   try{ refresh(); }catch(e){}
   aliTechOpen(id); aliRender();
@@ -22942,8 +22943,8 @@ const ox=W-52*U-6, oy=112*U, Ls=40*U, r0=10*U, lw=4*U, ro=r0+5*lw; c.fillStyle='
   /* ---- хос: 9 тойргийн хуваарьт (wmOpp) өдөр бүр өөр тойрог ---- */
   const _op=wmOpp;
   function oppOf(k,w,d){ const base=(((w*5+3)%9)+9)%9, R=(base+(d-4)*4)%9; return _op(k,R); }
-  wmOpp=function(cl,w){ try{ const d=warDay(); if(d>=0&&cl>=0&&(w==null||w===wmWeek())) return oppOf(cl,st().w,d); }catch(e){} return _op(cl,w); };
-  function opp(){ const k=myK(); const d=warDay(); return (k>=0&&d>=0)?oppOf(k,st().w,d):-1; }
+  wmOpp=function(cl,w){ try{ const d=warDay(); if(d>=0&&cl>=0&&(w==null||w===wmWeek())){ if(window.ckNoKing&&ckNoKing(cl)) return -1; const r=oppOf(cl,st().w,d); return (window.ckNoKing&&ckNoKing(r))?-1:r; } }catch(e){} return _op(cl,w); };
+  function opp(){ const k=myK(); const d=warDay(); if(!(k>=0&&d>=0)) return -1; if(window.ckNoKing&&ckNoKing(k)) return -1; const r=oppOf(k,st().w,d); return (window.ckNoKing&&ckNoKing(r))?-1:r; }
 
   /* ---- мэдээлэл ---- */
   function hk(){ let s=0; const me=cu(); try{ (CWD.my||[]).forEach(x=>{ if(x.id!==me&&x.p>0) s+=x.p; }); }catch(e){} s+=Math.max(0,totalPower()); return Math.max(1500,Math.round(s)); }
@@ -30489,9 +30490,40 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
   setTimeout(run,9000); setInterval(run,120000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(run,2000); });
   /* Тайлбар: Гишүүд хуудас */
-  function note(){ try{ const L=aliLv((ALI.cx&&ALI.cx.pt)||0).l, t=ckTaxOf(L);
+  function note(){ try{ if(ckNoKing(ALI.k)) return ''; const L=aliLv((ALI.cx&&ALI.cx.pt)||0).l, t=ckTaxOf(L);
     return '<div class="cm-nt">Татвар: гишүүн бүр 7 хоногт <b>'+t+' алт</b> Хаанд өгнө (кланы Lv '+L+'). Lv 1-9: 3 · 10-19: 5 · 20-29: 10 · 30-39: 15 · 40+: 20</div>'; }catch(e){ return ''; } }
   if(typeof ALP!=='undefined'&&ALP.members){ const _m=ALP.members; ALP.members=function(){ const r=_m.apply(this,arguments); try{ r.h+=note(); }catch(e){} return r; }; }
+})();
+</script>
+<script id="wrnd">
+/* Эзэнгүй кланы тэмдэглэл + нэг удаагийн санамсаргүй хуваарилалт */
+(function(){
+  /* 1) Тэмдэглэл: Нүүр / Дайн хуудсанд */
+  const NOTE='<div class="cm-card" style="text-align:center"><b>👑 Эзэнгүй клан</b><div class="cm-tx" style="margin-top:4px">Хаан байхгүй тул дайнд оролцохгүй, Lv-ийн оноо цугларахгүй, цол/хасалт/мэдэгдэл ажиллахгүй. Хаан болж авбал бүгд ажиллана.</div></div>';
+  function wrap(pg){ try{ if(typeof ALP==='undefined'||!ALP[pg]) return; const f=ALP[pg]; ALP[pg]=function(){ const r=f.apply(this,arguments); try{ if(ckNoKing(ALI.k)&&r&&typeof r.h==='string') r.h=NOTE+r.h; }catch(e){} return r; }; }catch(e){} }
+  ['home','war','ct'].forEach(wrap);
+  /* 2) Нэг удаагийн санамсаргүй хуваарилалт */
+  let busy=0;
+  async function run(){
+    if(busy||S.clanRnd) return; busy=1;
+    try{
+      if((S.pl||1)<2){ S.clanRnd=2; try{ save(); }catch(e){} return; }
+      if(S.clan!=null&&S.clan>=0){ S.clanRnd=1; try{ save(); }catch(e){} return; }
+      if(!ckOn()) return;
+      try{ if(wmSt().m.length) return; }catch(e){}
+      await ckFetch(true); if(!CKD.t) return;
+      const idx=CLN.map((q,i)=>i).filter(i=>!(CKD.docs[i]&&CKD.docs[i].ow)&&!ckKicked(CKD.docs[i],CL.uid));
+      for(let j=idx.length-1;j>0;j--){ const r=Math.floor(Math.random()*(j+1)); const t=idx[j]; idx[j]=idx[r]; idx[r]=t; }
+      let pick=-1;
+      for(const i of idx){ await ckMem(i,true); const d=CKD.docs[i]; if(ckCnt(i)<((d&&d.sl)||CK.SL0)){ pick=i; break; } }
+      if(pick<0){ S.clanRnd=1; try{ save(); }catch(e){} return; }
+      cwJoin(pick); if(S.clan!==pick) return;
+      S.clanT=0; S.clanRnd=1; try{ save(); }catch(e){}
+      say('⚑ Таныг '+CLN[pick].n+' кланд санамсаргүй хуваарилалаа'); try{ ckMem(pick,true); }catch(e){}
+    }catch(e){} finally{ busy=0; }
+  }
+  window.ckRndRun=run;
+  setTimeout(run,12000); setInterval(run,60000);
 })();
 </script>
 </body>
