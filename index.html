@@ -11235,7 +11235,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='a6e89ce354';
+var UPDB='ed46810f66';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -16671,7 +16671,7 @@ window.sdDbg={build,step,startRound,endRound,aiOrders,cleanOrd,cleanPack,myPack,
       if(!nw.length) return;
       nw.forEach(k=>{ b.seen[k]=1; });
       try{ save(); }catch(e){}
-      if(window.ntSay) ntSay('Хаан минь, шинэ барилга нээгдлээ: <b>'+nw.slice(0,3).map(k=>BUILD[k].n).join(', ')+'</b>! Эдгээр нь <b>«Барилга»</b> цэсэнд орлоо. Доорх «Барилга» товчийг дарж бариарай.','menu0'); else pop(nw.slice(0,3),'🏗 Шинэ барилга нээгдлээ!');
+      if(window.ntSay) ntSay('Хаан минь, шинэ барилга нээгдлээ: <b>'+[...new Set(nw.map(k=>BUILD[k].n))].slice(0,3).join(', ')+'</b>! Эдгээр нь <b>«Барилга»</b> цэсэнд орлоо. Доорх «Барилга» товчийг дарж бариарай.','menu0'); else pop(nw.slice(0,3),'🏗 Шинэ барилга нээгдлээ!');
     }catch(e){}
   },2500);
 })();
@@ -28531,7 +28531,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
         if(tab!=='stats') return {id:'h_tab1',t:'<b>«Үзүүлэлт»</b> хэсгийг нээ.',el:Q('#hd [onclick="hdTab(\'stats\')"]')};
         const sel=(typeof HDS!=='undefined'&&HDS.sel&&HDS.sel.t==='w');
         if(!sel) return {id:'h_w',t:'Зүүн талын 3 нүд бол <b>зэвсэг</b>: сэлэм, нум, жад. Сэлэм дээр дар.',el:Q('#hd [onclick="hdSel(\'w\',\'sw\')"]')};
-        return {id:'h_w2',t:'Зэвсгийг <b>«Ахиулах»</b> товчоор сайжруулбал цохилт, бие хүчтэй болно.'+nx('h_w'),el:Q('#hd .hd-sel button[onclick^="hwUp("]')};
+        let okw=false; try{ const l=hwl(id,'sw'); okw=S.res.gold>=(l+1)*200&&stnN()>=(l+1)*2; }catch(e){} return {id:'h_w2',t:'Зэвсгийг <b>«Ахиулах»</b> товчоор сайжруулбал цохилт, бие хүчтэй болно.'+(okw?'':' Одоохондоо чулуу дутуу — дараа ахиулаарай.')+nx('h_w'),el:okw?Q('#hd .hd-sel button[onclick^="hwUp("]'):null};
       }
       if(!F('h_r')) return {id:'h_r',t:'Баруун талын 3 нүдэнд <b>сахиус</b> зүүнэ. Сахиусыг тулаан, хайрцаг, өдрийн шагналаас олно. «+» дээр дарж зүүнэ.'+nx('h_r'),el:Q('#hd .hd-s[onclick*="\',1)"]')};
       if(!F('h_sk')){
@@ -28545,7 +28545,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       return {id:'h_back',t:'Сайн байна! Одоо буцъя. <b>‹ Баатар</b> товчийг дар.',el:Q('#hd .hd-bk')};
     }
     if(F('h_st')){ if(hs) return {id:'h_back2',t:'Буцах <b>‹</b> товчийг дар.',el:Q('#hs .hs-bk'),ck:'h_end'}; setF('h_end'); return null; }
-    if(hs){ return {id:'h_det',t:'Баатрын том зураг дээр дарж <b>дэлгэрэнгүй</b>-г нээ.',el:Q('#hs img[onclick="hsDetail()"]')}; }
+    if(hs){ return {id:'h_det',t:'Баатрын зураг дээр дарж <b>дэлгэрэнгүй</b>-г нээ.',el:Q('#hs .hs-c:not(.hn)')||Q('#hs img[onclick="hsDetail()"]')}; }
     if(curM()) return {id:'other'};
     return {id:'h_menu',t:'Баатраа хүчжүүлэх цаг боллоо! Доорх <b>«Баатар»</b> товчийг дар.',el:M(2)};
   }
@@ -28562,7 +28562,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   function dailyLesson(){
     if(F('d_end')) return null;
     const c=curM();
-    if(c==='quests'){ if(!F('d_ex')) return {id:'d_ex',t:'Энд <b>өдрийн даалгавар</b> байна. Өдөр бүр шинэчлэгдэнэ — биелүүлээд шагналаа аваарай!'+nx('d_ex'),el:Q('#mbody [onclick^="dqGo("]'),scroll:1};
+    if(c==='quests'){ if(!F('d_ex')) return {id:'d_ex',t:'Энд <b>өдрийн даалгавар</b> байна. Өдөр бүр шинэчлэгдэнэ — биелүүлээд шагналаа аваарай!'+nx('d_ex')};
       return {id:'d_x',t:'Цонхоо <b>✕</b> дарж хаа.',el:closeBtn(),ck:'d_end'}; }
     if(F('d_ex')){ setF('d_end'); return null; }
     if(c) return {id:'other'};
@@ -28591,7 +28591,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   function worldLesson(){
     if(F('m_end')||(S.pl||1)<5) return null;
     if(vis('wmap')){ if(!F('m_ex')) return {id:'m_ex',t:'Энэ бол <b>Дэлхийн газрын зураг</b>. Бусад тоглогчдын нутаг, хотууд энд бий. Хүчээ нэмээд дайрч, газар эзлээрэй!'+nx('m_ex')};
-      return {id:'m_x',t:'Нутаг руугаа буцъя. <b>✕</b> товчийг дар.',el:Q('#wmx'),ck:'m_end'}; }
+      return {id:'m_x',t:'Газрын зургаас гарахдаа баруун дээд буланд байгаа <b>✕</b> товчийг дарна.'+nx('m_end')}; }
     if(F('m_ex')){ setF('m_end'); return null; }
     const c=curM();
     if(c==='menu') return {id:'m_m2',t:'<b>«Дэлхий»</b> дээр дар.',el:Q('#mbody [onclick*="openM(\'wmap\')"]'),scroll:1};
@@ -28600,11 +28600,12 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   }
   function clanLesson(){
     if(F('k_end')||!(S.bld.hureo>0)) return null;
-    if(vis('ckov')){ return {id:'k_ex',t:'<b>Клан (Холбоо)</b>: бусад тоглогчидтой нэгдэж хамт тулалдана. Нэгдэх эсвэл 1000 зоосоор өөрөө байгуулж болно.'+nx('k_end')}; }
+    if(vis('ckov')){ return {id:'k_ex',t:'<b>Клан</b>: бусад тоглогчидтой нэгдэж хамт тулалдана. «Одоо нэгдэх» товчоор нэгдэнэ. Эзэнгүй кланыг худалдаж авбал та түүний Хаан болно.'+nx('k_end')}; }
     const c=curM();
     if(c==='bld:hureo') return {id:'k_b',t:'<b>«Клан»</b> товчийг дар.',el:Q('#mbody button[onclick="ckOpen()"]'),scroll:1};
     if(c) return {id:'other'};
     if(typeof RADK!=='undefined'&&RADK==='hureo'){ const ib=Q('#rad .rb[onclick*="bld:hureo"]'); if(ib) return {id:'k_rad',t:'<b>ℹ</b> товчийг дарж Цэргийн хуаранг нээ.',el:ib}; }
+    { const cb=Q('#clbtn'); if(cb&&cb.offsetWidth>4) return {id:'k_cb',t:'<b>Клан</b>-тай танилцъя. Баруун талын <b>«Клан»</b> товчийг дар.',el:cb}; }
     let w=null; try{ const r=brect('hureo'); w={x:r.x+r.w/2,y:r.y+(r.sh||r.h)*0.55}; }catch(e){}
     return {id:'k_tap',t:'<b>Клан</b>-тай танилцъя. <b>Цэргийн хуаран</b> дээр дар.',w:w};
   }
@@ -28718,6 +28719,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   window.ntSay=function(t,tg){ window.__ntMsg={t:t,tg:tg}; };
   window.ntMsgOk=function(){ window.__ntMsg=null; hideAll(); lastTx=''; try{ sfx('tap'); }catch(e){} };
   function msgFrame(){ const m=window.__ntMsg; if(!m) return false;
+    if(curM()){ window.__ntMsg=null; lastTx=''; return false; }
     if(vis('splash')||vis('nmaskov')||vis('tutov')||blocked()||curM()||(typeof BT!=='undefined'&&BT)) { hideAll(); return true; }
     const tx=m.t+'<br><button onclick="ntMsgOk()">Ойлголоо ▶</button>'; if(lastTx!==tx){ lastTx=tx; D.querySelector('.tx').innerHTML=tx; }
     D.style.top=''; D.style.bottom='calc(env(safe-area-inset-bottom,0px) + 96px)'; D.style.display='flex';
@@ -28749,7 +28751,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       if(!sp&&vis('bres')&&Q('#brc')) sp={id:'bres',t:'Тулаан дууслаа! <b>«Үргэлжлүүлэх»</b> товчийг дар.',el:Q('#brc')};
       if(!sp&&vis('offov')&&Q('#offall')) sp={id:'off',t:'Таныг байхгүй үед нөөц хуримтлагдлаа! <b>«Бүгдийг авах»</b> дээр дар.',el:Q('#offall')};
       if(!sp&&blocked()){ hideAll(); return; }
-      let s=sp||current();
+      let s=sp||current(); window.__ntCur=s?s.id:null;
       if(s&&s.id!=='w_ex'&&s.id!=='w_x'&&vis('bar')&&!plc()&&Q('#bar button[onclick="deselect()"]')) s={id:'barx',t:'Энэ самбарыг <b>✕</b> дарж хаагаад үргэлжлүүлье.',el:Q('#bar button[onclick="deselect()"]')};
       if(s&&s.id==='other'&&vis('modal')){ let ce=null; for(const e of document.querySelectorAll('[onclick="closeM()"]')){ const b=e.getBoundingClientRect(); if(b.width<8||b.height<8) continue; const x=b.left+b.width/2, y=b.top+b.height/2; if(x<0||y<0||x>innerWidth||y>innerHeight) continue; if(!covered(e,x,y)){ ce=e; break; } }
         s={id:'close',t:'Энэ цонхыг хаагаад үргэлжлүүлье. <b>✕</b> товчийг дар.',el:ce||Q('#modal .x')}; }
@@ -28800,7 +28802,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       HND.style.left=Math.max(4,Math.min(innerWidth-48,r.l+r.w/2-(own?15:22)))+'px';
       HND.style.top=(up?(r.t+r.h+(own?1:4)):(r.t-74))+'px';
       HND.style.display='block';
-    }catch(e){ hideAll(); }
+    }catch(e){ window.__ntErr=String((e&&e.stack)||e).slice(0,300); hideAll(); }
   }
   setInterval(frame,120);
   /* Шигийн цонх нээлттэй үед бусад заагч гар/сум нуугдана */
@@ -30361,7 +30363,7 @@ document.head.appendChild(st); })();
 #tline .tx{font:700 11.5px/1.25 sans-serif!important;text-shadow:0 1px 2px #000!important;-webkit-line-clamp:2!important}
 #tline i{top:2px!important;right:4px!important}
 #tline.rdy{animation:none!important;filter:drop-shadow(0 0 8px #ffd770) drop-shadow(0 3px 4px #000a)}</style>
-<style id="wnoguide">#tutov,#coach,#gdar,#gdsp,#nth,#ntr,#tskh .hint{display:none!important}.hint,.fsHint,#tskh.hint,#menu button.hint{animation:none!important;box-shadow:none!important}.hint::before,.fsHint::after,#menu button.hint::before{display:none!important}#tasks .tk[style*="ffd770"]{display:none!important}</style>
+<style id="wnoguide">#tutov,#coach,#gdar,#gdsp,#tskh .hint{display:none!important}.hint,.fsHint,#tskh.hint,#menu button.hint{animation:none!important;box-shadow:none!important}.hint::before,.fsHint::after,#menu button.hint::before{display:none!important}#tasks .tk[style*="ffd770"]{display:none!important}</style>
 <script id="wnoguide2">/* Шинэ тоглогчийн заавар бүгдийг түр унтраасан (дахин шинээр хийнэ). Буцаах: window.NOGUIDE=false */
 window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заавар асаалттай */
 (function(){ try{ const _ts=tutShow; tutShow=function(){ if(window.NOGUIDE){ try{ const o=document.getElementById('tutov'); if(o) o.remove(); TUTI=-1; }catch(e){} return; } return _ts.apply(this,arguments); }; }catch(e){}
@@ -30675,6 +30677,12 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
   const _mc=modalContent; modalContent=function(k){ if(k==='bonus'){ try{ return html(); }catch(e){ return '<h2>📊 Миний бонус</h2>'; } } return _mc.apply(this,arguments); };
   try{ MENU[1].i.push(['📊','Миний бонус',"openM('bonus')"]); }catch(e){}
 })();
+</script>
+<script id="wnton">
+/* Шинэ тоглогчийн заавар (Шиги Хутуг + алтан гар) асаав. Зөвхөн шинэ тоглогчид (Lv1–2) эхэлнэ; түүнээс дээш хүмүүст гарахгүй. */
+window.NT_OFF=false;
+(function(){ let n=0; const t=setInterval(()=>{ try{ if(typeof S==='undefined'||!S||!S.res){ if(++n>120) clearInterval(t); return; } clearInterval(t);
+  if(!S.nt&&(S.pl||1)>=3){ S.nt={f:{},i:1,done:1}; try{ save(); }catch(e){} } }catch(e){ clearInterval(t); } },500); })();
 </script>
 </body>
 </html>
