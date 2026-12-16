@@ -5260,7 +5260,7 @@ var EMSKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,OPTION:1,TITLE:1,NOSCRIPT:1,SELE
 (function(){ const st=document.createElement('style'); st.textContent='img.emj.emx{height:1.7em;vertical-align:-.5em;margin:-.2em .05em}img.emj{height:1.15em;width:auto;vertical-align:-.2em;display:inline-block;margin:0 .05em;pointer-events:none}'; document.head.appendChild(st); })();
 function emjText(n){
   if(typeof IC==='undefined'||!IC) return;
-  const p=n.parentNode; if(!p||EMSKIP[p.nodeName]||p.isContentEditable) return; if(p.closest&&p.closest('button[onclick="chatOpen()"]')) return;
+  const p=n.parentNode; if(!p||EMSKIP[p.nodeName]||p.isContentEditable) return; if(p.closest&&(p.closest('button[onclick="chatOpen()"]')||p.closest('#rxbar,.rxr'))) return;
   const s=n.nodeValue; if(!s||!EMTEST.test(s)) return;
   EMRE.lastIndex=0; let m, last=0, fr=null;
   while((m=EMRE.exec(s))){ const xu=window.EMXU[m[1]]; const u=xu||((EMJ[m[1]]==='stone'&&window.STONEI)?window.STONEI:IC['gi_'+EMJ[m[1]]]); if(!u) continue; fr=fr||document.createDocumentFragment(); if(m.index>last) fr.appendChild(document.createTextNode(s.slice(last,m.index))); const im=document.createElement('img'); im.className=xu?'emj emx':'emj'; im.src=u; im.alt=m[1]; fr.appendChild(im); last=m.index+m[0].length; }
