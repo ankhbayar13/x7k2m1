@@ -17,6 +17,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;tou
 .lb .n{font:700 15px Georgia,serif;color:#fff3cf;text-shadow:0 0 3px #2a1608,0 0 3px #2a1608,0 1px 2px #000;letter-spacing:.3px}
 .lb .p{font:700 11px system-ui,sans-serif;color:#ffd770;text-shadow:0 0 3px #2a1608,0 0 2px #000;margin-top:-1px}
 .lb.home .n{color:#ffd770;font-size:17px}
+.lb.home::after{content:'';display:block;width:0;height:0;margin:2px auto 0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:18px solid #ffd770;filter:drop-shadow(0 1px 2px #000);animation:hmb 1s ease-in-out infinite}
+@keyframes hmb{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
 .lb.sel .n{color:#fff;text-shadow:0 0 6px #ffb020,0 0 3px #2a1608}
 #ui{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:5}
 #ui button,#top button{width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,215,112,.65);background:rgba(42,26,12,.78);color:#ffe9b8;font:700 20px system-ui;display:flex;align-items:center;justify-content:center;padding:0}

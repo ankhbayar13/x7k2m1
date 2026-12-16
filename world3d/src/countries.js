@@ -72,7 +72,7 @@ export function applyGame(G) {
   }
   let id = ALL.length;
   CLANS.length = 0;
-  for (const q of G.clans) CLANS.push({ n: q.n, c: q.c, zx: q.x, zy: q.y, x: q.hx, y: q.hy, kind: 'clan', style: 'clan', ci: q.i, id: id++ });
+  for (const q of G.clans) CLANS.push({ n: q.n, c: q.c, zx: q.x, zy: q.y, x: q.hx, y: q.hy, kind: 'clan', style: 'clan', ci: q.i, my: !!q.my, id: id++ });
   CAMPS.length = 0;
   for (const e of G.ents) if (e.t === 'camp' && !e.hq) CAMPS.push({ x: e.x, y: e.y, lv: e.lv || 1, p: e.p, n: 'Дээрэмчдийн бааз', c: '#1c1814', kind: 'camp', style: 'camp', gid: e.id, id: id++ });
   ALLX.length = 0; ALLX.push(...ALL.filter(c => !c.skip), ...CLANS, ...CAMPS);
