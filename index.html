@@ -2160,7 +2160,7 @@ function profHTML(){
     '<div class="pfDv"></div><div class="pfLr">'+MED.map((m,i)=>lr(m[0],m[1](),i)).join('')+'</div></div>'+
     pidCard()+'<div class="card" onclick="openM(\'rank\')" style="display:flex;justify-content:space-between;align-items:center"><b>👑 Хааны зэрэг: Lv '+rkLv()+' · '+rkNames()[rkLv()]+'</b><span style="color:#ffd770">›</span></div>'+'<div class="card" style="text-align:center"><div style="margin:2px 0 4px" class="sm">Нэр (14 тэмдэгт хүртэл)</div>'+
     '<input id="pnm" maxlength="14" value="'+(S.prof.name||'').replace(/"/g,'')+'" style="width:100%;font-size:16px;padding:8px;border-radius:8px;border:2px solid #c9972b;background:#2b1d12;color:#fff;text-align:center">'+
-    '<div style="margin-top:8px"><button class="btn" onclick="setName($(\'pnm\').value)">Нэр хадгалах</button></div></div>'+
+    '<div style="margin-top:8px"><button class="btn" onclick="setName($(\'pnm\').value)">Нэр хадгалах</button></div><div class="sm" style="margin-top:6px;opacity:.85">'+(typeof nameNote==='function'?nameNote():'')+'</div></div>'+
     '<div class="card"><div class="sm" style="margin-bottom:6px">Өөрийн зураг (утасны зургаас)</div>'+
     '<label class="btn" style="display:inline-block">📷 Зураг сонгох<input type="file" accept="image/*" onchange="pickImg(this)" style="display:none"></label> '+
     '<button class="btn red" onclick="setSp(\'npc1\')">Анхных</button></div>'+
@@ -5433,6 +5433,8 @@ d.querySelector('#chin').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.
 const CH_BAD=['новш','шалз','гичий','хөгшин гичий','сойз','пизд','хуц '];
 /* урт зурвасыг 120 тэмдэгтийн хэсгүүдэд (хамгийн ихдээ 3) хувааж илгээнэ: сангийн дүрэм 120-оос урт зурвас хүлээж авдаггүй */
 function chSplit(t){ let s=String(t||'').replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,360), out=[]; while(s&&out.length<3){ if(s.length<=120){ out.push(s); break; } let k=s.lastIndexOf(' ',120); if(k<60) k=120; out.push(s.slice(0,k).trim()); s=s.slice(k).trim(); } return out.map(chClean).filter(Boolean); }
+/* чатад тоглогчийн ОДООГИЙН нэрийг харуулна */
+function chNm(m){ try{ if(m.uid===CL.uid&&S.prof&&S.prof.name) return S.prof.name; const p=window.PXC&&PXC[m.uid]; if(p&&p.n) return p.n; }catch(e){} return m.n||'Хаан'; }
 function chClean(t){ let s=String(t||'').replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,120); CH_BAD.forEach(w=>{ const re=new RegExp(w.trim(),'ig'); s=s.replace(re,m=>'*'.repeat(m.length)); }); return s; }
 function chColl(F,db){ return CHT.room==null?F.collection(db,'chat'):F.collection(db,'clanchat','c'+CHT.room,'m'); }
 function chDoc(F,db,id){ return CHT.room==null?F.doc(db,'chat',id):F.doc(db,'clanchat','c'+CHT.room,'m',id); }
@@ -5447,7 +5449,7 @@ function chatDraw(scroll){ const l=document.getElementById('chl2'); if(!l) retur
   if(!ms.length){ l.innerHTML='<div class="kE">Одоогоор зурвас алга. Эхний зурвасыг та бичээрэй!</div>'; return; }
   const near=l.scrollHeight-l.scrollTop-l.clientHeight<80;
   l.innerHTML=ms.map(m=>{ const av=chAv(m);
-    return '<div class="kM kx'+(m.uid===me?' me':'')+'"><img src="'+av+'"><div class="kB" onclick="chatSel(\''+m.id+'\')"><div class="kN">'+(window.rkTag?rkTag({id:m.uid}):'')+esc2(m.n||'Хаан')+'<i>Lv '+(m.lv||1)+'</i>'+(m.ti?'<u class="kT" style="color:'+(/^#[0-9a-fA-F]{3,8}$/.test(m.tc||'')?m.tc:'#ffd770')+'">'+esc2(String(m.ti).slice(0,24))+'</u>':'')+'<s>'+chTime(m.t)+'</s></div><div class="kT2">'+esc2(m.m)+'</div>'+(CHT.sel===m.id?'<div class="kA">'+(m.uid!==me?'<button onclick="event.stopPropagation();chatHide(\''+m.uid+'\')">🚫 Нуух</button>':'')+(isAdm()?'<button onclick="event.stopPropagation();chatDel(\''+m.id+'\')">🗑 Устгах</button>':'')+'</div>':'')+'</div></div>'; }).join('');
+    return '<div class="kM kx'+(m.uid===me?' me':'')+'"><img src="'+av+'"><div class="kB" onclick="chatSel(\''+m.id+'\')"><div class="kN">'+(window.rkTag?rkTag({id:m.uid}):'')+esc2(chNm(m))+'<i>Lv '+(m.lv||1)+'</i>'+(m.ti?'<u class="kT" style="color:'+(/^#[0-9a-fA-F]{3,8}$/.test(m.tc||'')?m.tc:'#ffd770')+'">'+esc2(String(m.ti).slice(0,24))+'</u>':'')+'<s>'+chTime(m.t)+'</s></div><div class="kT2">'+esc2(m.m)+'</div>'+(CHT.sel===m.id?'<div class="kA">'+(m.uid!==me?'<button onclick="event.stopPropagation();chatHide(\''+m.uid+'\')">🚫 Нуух</button>':'')+(isAdm()?'<button onclick="event.stopPropagation();chatDel(\''+m.id+'\')">🗑 Устгах</button>':'')+'</div>':'')+'</div></div>'; }).join('');
   if(scroll===true&&near||scroll===2) l.scrollTop=l.scrollHeight; }
 
 /* профайл зураг чатад: зургаа 48px жижиг болгож хавсаргана */
@@ -14457,8 +14459,8 @@ rkGiftOf=function(l){ return {alt:[0,0,50,60,70,80,90,100,200,300,400][l]||0, go
 
   /* 3) Чат: бусдын хүрээг lb/{uid}-ээс нэг удаа уншиж кэшлэнэ */
   const PXC=window.PXC={}; let pxBusy=0;
-  async function pxFetch(uids){ if(pxBusy||!CL||!CL.ok||!FBM) return; const miss=uids.filter(u=>u&&u!==CL.uid&&!(u in PXC)); if(!miss.length) return; pxBusy=1; let hit=0;
-    try{ const {F,db}=FBM; await Promise.all(miss.slice(0,40).map(async u=>{ PXC[u]={}; try{ const s=await F.getDoc(F.doc(db,'lb',u)); if(s.exists()){ const v=(s.data()||{}).v||{}; if(byId(v.px)||(v.vl||0)>Date.now()||(v.vt||0)>Date.now()){ PXC[u]={px:byId(v.px)?v.px:'',vl:v.vl||0,vt:v.vt||0}; hit++; } } }catch(e){} })); }catch(e){}
+  async function pxFetch(uids){ if(pxBusy||!CL||!CL.ok||!FBM) return; const miss=uids.filter(u=>u&&u!==CL.uid&&(!(u in PXC)||(PXC[u]._t&&Date.now()-PXC[u]._t>300000))); if(!miss.length) return; pxBusy=1; let hit=0;
+    try{ const {F,db}=FBM; await Promise.all(miss.slice(0,40).map(async u=>{ const _o=PXC[u]||{}; PXC[u]={_t:Date.now(),n:_o.n,px:_o.px,vl:_o.vl,vt:_o.vt}; try{ const s=await F.getDoc(F.doc(db,'lb',u)); if(s.exists()){ const d=s.data()||{}, v=d.v||{}, nn=String(d.n||'').slice(0,14); PXC[u]={_t:Date.now(),n:nn,px:byId(v.px)?v.px:'',vl:v.vl||0,vt:v.vt||0}; if(nn!==_o.n||(PXC[u].px||'')!==(_o.px||'')) hit++; } }catch(e){} })); }catch(e){}
     pxBusy=0; if(hit&&CHT&&CHT.on){ try{ chatDraw(); }catch(e){} } }
   const _cd=chatDraw;
   chatDraw=function(){ const r=_cd.apply(this,arguments);
@@ -30255,6 +30257,31 @@ document.head.appendChild(st); })();
   document.addEventListener('click',function(ev){ if(fired){ fired=0; ev.stopPropagation(); ev.preventDefault(); return; } if(!ev.target.closest||!ev.target.closest('#rxbar')) closeBar(); },true);
   try{ var _cd=chatDraw; chatDraw=function(){ var r=_cd.apply(this,arguments); paint(); setTimeout(paint,420); return r; }; }catch(e){}
   window.chRxTest=function(i,e){ var m=msgs()[i]; if(m) return setRx(m,e); };
+})();
+</script>
+<script id="wname">
+/* Нэр солих: эхний удаа үнэгүй, дараа нь 200 Алт, 7 хоногт 1 удаа. Солигдмогц cloud, клан, чат руу шууд шинэчилнэ. */
+(function(){
+  var COST=200, WAIT=7*864e5;
+  function left(){ var p=S.prof||{}; return p.nset&&p.nt?Math.max(0,WAIT-(Date.now()-p.nt)):0; }
+  window.nameNote=function(){ var p=S.prof||{}; if(!p.nset) return 'Эхний удаа үнэгүй · дараагаас '+COST+' Алт, 7 хоногт 1 удаа'; var l=left(); return l>0?('Дараагийн нэр солилт: '+Math.ceil(l/864e5)+' хоногийн дараа · '+COST+' Алт'):('Нэр солих: '+COST+' Алт (7 хоногт 1 удаа)'); };
+  var _sn=setName;
+  setName=async function(v){
+    var p=S.prof, nv=String(v||'').replace(/\s+/g,' ').trim().slice(0,14);
+    if(!p||nv===(p.name||'')||nv.length<2) return _sn.apply(this,arguments);
+    var initial=!p.name||p.name==='Хаан'||!!p.auto;
+    var first=!p.nset;
+    if(initial){ var ok0=await _sn.call(this,nv); if(ok0){ try{ save(); clPush(true); aliPushMe(); chatDraw(); }catch(e){} } return ok0; }
+    if(!first){
+      var l=left(); if(l>0){ try{ say('Нэрээ 7 хоногт 1 удаа солино. '+Math.ceil(l/864e5)+' хоногийн дараа'); }catch(e){} return false; }
+      if((S.res.alt||0)<COST){ try{ say('Нэр солиход '+COST+' Алт хэрэгтэй'); }catch(e){} return false; }
+      var yes=await new Promise(function(res){ try{ dxAsk('Нэр солиход <b>'+COST+' Алт</b> зарцуулна. Солих уу?','Солих',function(){ res(true); }); var n=document.getElementById('askn'); if(n) n.addEventListener('click',function(){ res(false); }); }catch(e){ res(false); } });
+      if(!yes) return false;
+    }
+    var ok=await _sn.call(this,nv);
+    if(ok){ p.nset=1; p.nt=Date.now(); if(!first){ S.res.alt=Math.max(0,(S.res.alt||0)-COST); try{ say('−'+COST+' Алт · Нэр: '+nv); }catch(e){} }
+      try{ save(); }catch(e){} try{ refresh(); }catch(e){} try{ clPush(true); }catch(e){} try{ aliPushMe(); }catch(e){} try{ chatDraw(); }catch(e){} }
+    return ok; };
 })();
 </script>
 </body>
