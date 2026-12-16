@@ -5459,7 +5459,7 @@ function chatDraw(scroll){ const l=document.getElementById('chl2'); if(!l) retur
 
 /* профайл зураг чатад: зургаа 48px жижиг болгож хавсаргана */
 function chSp(){ const k=S.prof&&S.prof.sp; return (k&&/^(npc\d+|hp_[A-Za-z0-9_]+)$/.test(k)&&typeof SPRDATA!=='undefined'&&SPRDATA[k])?k:'npc1'; }
-function chAv(m){ if(m.im&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(m.im)&&m.im.length<9000) return m.im; const k=(typeof SPRDATA!=='undefined'&&SPRDATA[m.sp||'npc1'])?(m.sp||'npc1'):'npc1'; return (typeof SPRDATA!=='undefined'&&SPRDATA[k])?SPRDATA[k][0]:''; }
+function chAv(m){ try{ const c=(m.uid===CL.uid)?{sp:chSp(),im:((S.prof&&S.prof.img&&CHTH.src===S.prof.img)?CHTH.v:'')}:(window.PXC&&PXC[m.uid]); if(c&&(c.im||c.sp)) m=Object.assign({},m,{im:c.im||'',sp:c.sp||m.sp}); }catch(e){} if(m.im&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(m.im)&&m.im.length<9000) return m.im; const k=(typeof SPRDATA!=='undefined'&&SPRDATA[m.sp||'npc1'])?(m.sp||'npc1'):'npc1'; return (typeof SPRDATA!=='undefined'&&SPRDATA[k])?SPRDATA[k][0]:''; }
 const CHTH={src:'',v:''};
 function chThumb(){ return new Promise(res=>{ const u=S.prof&&S.prof.img; if(!u){ res(''); return; } if(CHTH.src===u){ res(CHTH.v); return; }
   const im=new Image(); im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=c.height=48; const x=c.getContext('2d'), w=im.naturalWidth||48, h=im.naturalHeight||48, q=Math.min(w,h); x.drawImage(im,(w-q)/2,(h-q)/2,q,q,0,0,48,48); let v=c.toDataURL('image/jpeg',0.7); if(v.length>8500) v=c.toDataURL('image/jpeg',0.4); if(v.length>8500) v=''; CHTH.src=u; CHTH.v=v; res(v); }catch(e){ res(''); } }; im.onerror=()=>res(''); im.src=u; setTimeout(()=>res(''),2500); }); }
@@ -14465,7 +14465,7 @@ rkGiftOf=function(l){ return {alt:[0,0,50,60,70,80,90,100,200,300,400][l]||0, go
   /* 3) Чат: бусдын хүрээг lb/{uid}-ээс нэг удаа уншиж кэшлэнэ */
   const PXC=window.PXC={}; let pxBusy=0;
   async function pxFetch(uids){ if(pxBusy||!CL||!CL.ok||!FBM) return; const miss=uids.filter(u=>u&&u!==CL.uid&&(!(u in PXC)||(PXC[u]._t&&Date.now()-PXC[u]._t>300000))); if(!miss.length) return; pxBusy=1; let hit=0;
-    try{ const {F,db}=FBM; await Promise.all(miss.slice(0,40).map(async u=>{ const _o=PXC[u]||{}; PXC[u]={_t:Date.now(),n:_o.n,px:_o.px,vl:_o.vl,vt:_o.vt}; try{ const s=await F.getDoc(F.doc(db,'lb',u)); if(s.exists()){ const d=s.data()||{}, v=d.v||{}, nn=String(d.n||'').slice(0,14); PXC[u]={_t:Date.now(),n:nn,px:byId(v.px)?v.px:'',vl:v.vl||0,vt:v.vt||0}; if(nn!==_o.n||(PXC[u].px||'')!==(_o.px||'')) hit++; } }catch(e){} })); }catch(e){}
+    try{ const {F,db}=FBM; await Promise.all(miss.slice(0,40).map(async u=>{ const _o=PXC[u]||{}; PXC[u]={_t:Date.now(),n:_o.n,px:_o.px,vl:_o.vl,vt:_o.vt,sp:_o.sp,im:_o.im}; try{ const s=await F.getDoc(F.doc(db,'lb',u)); if(s.exists()){ const d=s.data()||{}, v=d.v||{}, nn=String(d.n||'').slice(0,14); PXC[u]={_t:Date.now(),n:nn,px:byId(v.px)?v.px:'',vl:v.vl||0,vt:v.vt||0,sp:(typeof v.sp==='string'&&v.sp.length<40)?v.sp:'',im:(typeof v.im==='string'&&v.im.length<9000)?v.im:''}; if(nn!==_o.n||(PXC[u].px||'')!==(_o.px||'')||(PXC[u].sp||'')!==(_o.sp||'')||(PXC[u].im||'')!==(_o.im||'')) hit++; } }catch(e){} })); }catch(e){}
     pxBusy=0; if(hit&&CHT&&CHT.on){ try{ chatDraw(); }catch(e){} } }
   const _cd=chatDraw;
   chatDraw=function(){ const r=_cd.apply(this,arguments);
@@ -30336,5 +30336,15 @@ document.head.appendChild(st); })();
 #chat .kM.kx .kA button{font-size:11px!important;padding:4px 10px!important}
 #chat .kM.kx .rxr i{font-size:11px!important;padding:2px 6px!important}
 </style>
+<script id="wav">
+/* Зураг (аватар) солигдоход cloud-д шууд шинэчилнэ; чатын хуучин зурвасууд ч шинэ зургийг харуулна */
+(function(){
+  try{ var _s=socSnap; socSnap=function(){ var o=_s.apply(this,arguments); try{ o.sp=chSp(); if(S.prof&&S.prof.img){ if(CHTH.src===S.prof.img&&CHTH.v) o.im=CHTH.v; else chThumb(); } }catch(e){} return o; }; }catch(e){}
+  var last=null;
+  function sig(){ return ((S.prof&&S.prof.sp)||'')+'|'+((S.prof&&S.prof.img)||'').length; }
+  setInterval(function(){ try{ if(!S||!S.prof||!CL||!CL.ok) return; var g=sig(); if(last===null){ last=g; return; } if(g===last) return; last=g;
+    Promise.resolve(chThumb()).catch(function(){}).then(function(){ try{ clPush(true); }catch(e){} try{ chatDraw(); }catch(e){} }); }catch(e){} },2500);
+})();
+</script>
 </body>
 </html>
