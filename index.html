@@ -11235,7 +11235,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='8241bf87f5';
+var UPDB='f8376c30b2';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -29339,7 +29339,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       try{ const jf=document.getElementById('jfeed'), mn=document.getElementById('menu'); let lim=innerHeight;
         if(jf&&jf.style.display!=='none'&&jf.getClientRects().length) lim=Math.min(lim,jf.getBoundingClientRect().top);
         if(mn&&mn.getClientRects().length) lim=Math.min(lim,mn.getBoundingClientRect().top);
-        const eh=el.offsetHeight||40; if(ty+eh+10>lim) ty=Math.round(lim-eh-10); }catch(e){}
+        const eh=el.offsetHeight||40; ty=Math.round(lim-eh-8); }catch(e){}
       el.style.top=ty+'px';
       if(QT&&cur==='quests'&&QT==='or'){ const w=document.getElementById('qwor'), p=document.getElementById('oqp'); if(w&&p&&w.dataset.h!==p.innerHTML){ w.dataset.h=p.innerHTML; w.innerHTML=p.innerHTML; } }
     }catch(e){} }
