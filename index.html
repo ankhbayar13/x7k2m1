@@ -30359,9 +30359,9 @@ document.head.appendChild(st); })();
 #tline .tx{font:700 11.5px/1.25 sans-serif!important;text-shadow:0 1px 2px #000!important;-webkit-line-clamp:2!important}
 #tline i{top:2px!important;right:4px!important}
 #tline.rdy{animation:none!important;filter:drop-shadow(0 0 8px #ffd770) drop-shadow(0 3px 4px #000a)}</style>
-<style id="wnoguide">#tutov,#coach,#ntd,#gdar,#gdsp,#tskh .hint{display:none!important}.hint,.fsHint,#tskh.hint,#menu button.hint{animation:none!important;box-shadow:none!important}.hint::before,.fsHint::after,#menu button.hint::before{display:none!important}#tasks .tk[style*="ffd770"]{display:none!important}</style>
+<style id="wnoguide">#tutov,#coach,#gdar,#gdsp,#nth,#ntr,#tskh .hint{display:none!important}.hint,.fsHint,#tskh.hint,#menu button.hint{animation:none!important;box-shadow:none!important}.hint::before,.fsHint::after,#menu button.hint::before{display:none!important}#tasks .tk[style*="ffd770"]{display:none!important}</style>
 <script id="wnoguide2">/* Шинэ тоглогчийн заавар бүгдийг түр унтраасан (дахин шинээр хийнэ). Буцаах: window.NOGUIDE=false */
-window.NOGUIDE=true;
+window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заавар асаалттай */
 (function(){ try{ const _ts=tutShow; tutShow=function(){ if(window.NOGUIDE){ try{ const o=document.getElementById('tutov'); if(o) o.remove(); TUTI=-1; }catch(e){} return; } return _ts.apply(this,arguments); }; }catch(e){}
   try{ const _tc=tutCheck; tutCheck=function(){ if(window.NOGUIDE){ if(!S.tutDone||!S.coachOff){ S.tutDone=1; S.coachOff=1; try{ save(); }catch(e){} } return; } return _tc.apply(this,arguments); }; }catch(e){}
   setInterval(()=>{ try{ if(!window.NOGUIDE) return; if(!S.tutDone||!S.coachOff){ S.tutDone=1; S.coachOff=1; save(); } const o=document.getElementById('tutov'); if(o) o.remove(); const c=document.getElementById('coach'); if(c) c.remove(); }catch(e){} },1000);
