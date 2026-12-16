@@ -8065,7 +8065,7 @@ async function ckInfo(k,uid){
   if(!r){ ck6Modal('ckinf','<h3>Мэдээлэл олдсонгүй</h3><div class="row"><button class="btn" onclick="ck6Close(\'ckinf\')">Хаах</button></div>'); return; }
   const v=r.v||{}, W=wmWeek(), wk=w=>r.cw===w?(r.cs||0):(r.pw===w?(r.ps||0):0), hn=v.h?Object.keys(v.h).length:0, bl=v.b?Object.keys(v.b).reduce((a,x)=>a+(v.b[x]||0),0):0;
   const d=CKD.docs[k], ti=d&&d.tt&&d.tt[uid]|0, own=d&&d.ow===uid;
-  const rows=[['⚔ Нийт хүч',cn(r.p||0)],['⭐ Түвшин','Lv '+(r.l||1)],['🕒 Сүүлд орсон',ck6Seen(r.t)]];
+  const rows=[['⚔ Нийт хүч',cn(r.p||0)],['⭐ Түвшин','Lv '+(r.l||1)]];
   if(hn) rows.push(['🦸 Баатар',hn]); if(v.z) rows.push(['🗺 Эзэлсэн нутаг',v.z]); if(v.w) rows.push(['🏆 Ялсан тулаан',cn(v.w)]); if(bl) rows.push(['🏠 Барилгын нийт түвшин',bl]);
   rows.push(['⚑ Клан дайн (энэ 7х / өнгөрсөн)',f(wk(W))+' / '+f(wk(W-1))]);
   if(r.hw===W&&r.hs) rows.push(['🏹 Энэ 7х-ийн ан',f(r.hs)]);
@@ -11235,7 +11235,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='67dcc37efd';
+var UPDB='53b053c289';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -23159,7 +23159,7 @@ const ox=W-52*U-6, oy=112*U, Ls=40*U, r0=10*U, lw=4*U, ro=r0+5*lw; c.fillStyle='
     let h='<div class="cm-sum"><span>Гишүүд <b>'+rows.length+'/'+sl+'</b></span><span>24 цагт идэвхтэй <b>'+on+'</b></span><span>Нийт хүч <b>'+cn(pw)+'</b></span></div>';
     h+='<div class="cm-tabs">'+MODES.map(m=>'<button class="'+(mode===m[0]?'on':'')+'" onclick="ALI.sub.mem=\''+m[0]+'\';aliRender()">'+m[1]+'</button>').join('')+'</div>';
     h+='<div class="cm-list">'+rows.map((x,i)=>{ const own=d.ow===x.id, r=rk(x), a=ckAgo(x.t), ol=a==='онлайн'; const w=ms[x.id];
-      const right=mode==='wr'?'<div class="cm-v">'+(w&&w.t.a>0?pct(w.t.bp):'–')+'<small>'+(w?w.t.a:0)+'/'+CLW.max+'</small></div>':'<div class="cm-v"><span class="cm-pw">'+cn(x.p||0)+'</span><small class="'+(ol?'ol':'')+'">'+(a||'–')+'</small></div>';
+      const right=mode==='wr'?'<div class="cm-v">'+(w&&w.t.a>0?pct(w.t.bp):'–')+'<small>'+(w?w.t.a:0)+'/'+CLW.max+'</small></div>':'<div class="cm-v"><span class="cm-pw">'+cn(x.p||0)+'</span></div>';
       return '<div class="cm-r'+(x.id===CL.uid?' me':'')+'" onclick="aliMemOpen(\''+x.id+'\')"><i class="cm-n">'+(i+1)+'</i>'+aliAv(x.n,own?'#c9972b':'',34)+'<div class="cm-nm"><b>'+esc2(String(x.n||'Тоглогч').slice(0,14))+'</b><small><em class="cmrl cmr'+r+'">'+role(d,x)+'</em> Lv '+(x.l||1)+'</small></div>'+right+'</div>'; }).join('')+'</div>';
     h+='<div class="cm-nt">Гишүүн дээр дарвал дэлгэрэнгүй, зурвас, цол олгох цонх нээгдэнэ.</div>';
     return {t:'Гишүүд',h:h};
