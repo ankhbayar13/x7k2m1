@@ -30629,7 +30629,7 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
     let was=true; try{ cpInit(); was=!!S.camp.join[ci]; }catch(e){}
     const r=_cw.apply(this,arguments);
     try{
-      const t=CAMP[ci], hp=(typeof HPICK!=='undefined'&&HPICK.includes(ci));
+      const t=CAMP[ci], hp=[15,19,24].includes(ci);
       if(!was&&S.camp.join[ci]&&ci>=13&&t&&!t.hero&&!hp&&s===CSN(ci)-1){
         const sq=squad().filter(id=>starOf(id)<STMAX); const id=sq.length?sq[Math.floor(Math.random()*sq.length)]:null;
         if(id){ const n=3+Math.floor((ci-13)/3); S.sh=S.sh||{}; S.sh[id]=(S.sh[id]||0)+n; let up=0; while(canStar(id)){ const st=starOf(id); S.sh[id]-=stcOf(id,st); S.heroes[id]=st+2; up++; }
