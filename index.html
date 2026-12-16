@@ -11235,7 +11235,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='bcb2497eb9';
+var UPDB='0ea8cccc36';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28596,8 +28596,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   }
   function worldLesson(){
     if(F('m_end')||(S.pl||1)<5) return null;
-    if(vis('wmap')){ if(!F('m_ex')) return {id:'m_ex',t:'Энэ бол <b>Дэлхийн газрын зураг</b>. Бусад тоглогчдын нутаг, хотууд энд бий. Хүчээ нэмээд дайрч, газар эзлээрэй!'+nx('m_ex')};
-      return {id:'m_x',t:'Газрын зургаас гарахдаа баруун дээд буланд байгаа <b>✕</b> товчийг дарна.'+nx('m_end')}; }
+    if(vis('wmap')){ setF('m_ex'); setF('m_end'); return null; }
     if(F('m_ex')){ setF('m_end'); return null; }
     const c=curM();
     if(c==='menu') return {id:'m_m2',t:'<b>«Дэлхий»</b> дээр дар.',el:Q('#mbody [onclick*="openM(\'wmap\')"]'),scroll:1};
@@ -28751,7 +28750,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
         document.body.classList.remove('nton'); hideAll(); return; }
       document.body.classList.add('nton');
       { const bq=document.getElementById('bqpop'); if(bq) bq.remove(); }
-      if(vis('splash')||vis('nmaskov')||vis('tutov')||vis('lvov')){ hideAll(); return; }
+      if(vis('splash')||vis('nmaskov')||vis('tutov')||vis('lvov')||vis('wmap')){ hideAll(); return; }
       const ask=document.getElementById('askov'), chAsk=ask&&/бүлэг/i.test(ask.textContent)&&document.getElementById('asky');
       let sp=chAsk?{id:'chask',t:'Бүлэг дууслаа! <b>«Авах»</b> товчийг дарж шагналаа ав.',el:chAsk}:null;
       if(!sp&&vis('boxov')){ const ok=Q('#boxov button[onclick="srClose()"]')||Q('#boxov button[onclick="srSum()"]'), sk=Q('#boxov #rlk0');
@@ -30689,6 +30688,10 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
 <script id="wnton">
 /* Шинэ тоглогчийн заавар (Шиги Хутуг + алтан гар) асаав. Зөвхөн шинэ тоглогчид (Lv1–2) эхэлнэ; түүнээс дээш хүмүүст гарахгүй. */
 window.NT_OFF=false;
+/* Дэлхийн газрын зураг нээгдэхэд ард үлдсэн цэсийг хаана (эргүүлсэн зураг дээр ✕ товч дарагдахгүй болгодог байсан) */
+(function(){ let was=false; setInterval(()=>{ try{ const w=document.getElementById('wmap'), on=!!(w&&getComputedStyle(w).display!=='none'&&w.offsetWidth>0);
+  if(on&&!was){ const m=document.getElementById('modal'); if(m&&/flex/.test(m.style.display)&&typeof closeM==='function') closeM(); const d=document.getElementById('ntd'); if(d) d.style.display='none'; }
+  was=on; }catch(e){} },300); })();
 (function(){ let n=0; const t=setInterval(()=>{ try{ if(typeof S==='undefined'||!S||!S.res){ if(++n>120) clearInterval(t); return; } clearInterval(t);
   if(!S.nt&&(S.pl||1)>=3){ S.nt={f:{},i:1,done:1}; try{ save(); }catch(e){} } }catch(e){ clearInterval(t); } },500); })();
 </script>
