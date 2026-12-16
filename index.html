@@ -30061,5 +30061,71 @@ document.head.appendChild(st); })();
   window.chFitFr=fitFr; try{ var _c9=chatDraw; chatDraw=function(){ var r=_c9.apply(this,arguments); fitFr(); setTimeout(fitFr,60); return r; }; }catch(e){}
 })();
 </script>
+<script id="wvip">
+/* Хааны зэрэг (VIP маягийн) цонхны шинэ загвар: түвшний тэмдэг, оноо, давуу талын жагсаалт (сумаар), өдрийн авдар. Тоглоомын тооцоо өөрчлөгдөхгүй. */
+(function(){
+  var st=document.createElement('style');
+  st.textContent=[
+    '.vph{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:linear-gradient(#f0c75e,#d9a238);border:2px solid #fff1b0;box-shadow:0 3px 0 #7a5410,inset 0 0 0 2px #b9801f;color:#3b2200;margin-bottom:10px}',
+    '.vph .vpe{flex:none;width:92px;height:92px;position:relative;display:flex;align-items:center;justify-content:center}',
+    '.vph .vpe .vpn{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:900 34px/1 Georgia,serif;color:#fff;text-shadow:0 2px 0 #7a4a00,0 0 8px #ffe08a}',
+    '.vph .vpt{flex:1;min-width:0}.vph .vpt b{display:block;font-size:17px}.vph .vpt small{display:block;font-size:12px;margin-top:4px}',
+    '.vph .vpb{height:20px;border-radius:10px;background:#3b2200;margin-top:6px;overflow:hidden;position:relative;border:2px solid #7a5410}.vph .vpb i{display:block;height:100%;background:linear-gradient(#ffe083,#f0a526)}',
+    '.vph .vpb span{position:absolute;left:0;right:0;top:0;text-align:center;font:800 12px/16px sans-serif;color:#fff;text-shadow:0 1px 2px #000}',
+    '.vpr{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 8px}',
+    '.vpr .vpa{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid #fff1b0;background:linear-gradient(#f0c75e,#c98a1f);color:#3b2200;font:900 20px/30px sans-serif;text-align:center;box-shadow:0 2px 0 #7a5410}',
+    '.vpr .vpa.off{opacity:.35;pointer-events:none}',
+    '.vpr .vpl{flex:1;text-align:center;padding:8px 6px;border-radius:8px;background:linear-gradient(#9a2a24,#6e1712);border:2px solid #e0b24a;color:#fff3cf;font-weight:900;font-size:16px}',
+    '.vpp{background:#00000033;border:2px solid #5a4026;border-radius:12px;padding:6px 10px;margin-bottom:10px}',
+    '.vpp .vpo{text-align:center;font-size:12px;color:#e8d3a0;padding:3px 0 6px}',
+    '.vpp .vpw{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #ffffff14;font-size:14px;color:#fff3cf}',
+    '.vpp .vpw:first-of-type{border-top:0}',
+    '.vpp .vpw em{flex:none;font-style:normal;font-size:11px;font-weight:900;padding:1px 8px;border-radius:10px;background:linear-gradient(#52b43a,#2f7d22);border:1px solid #9be07f;color:#fff;min-width:46px;text-align:center}',
+    '.vpp .vpw em.n{background:linear-gradient(#ffb53a,#d67a10);border-color:#ffe08a}',
+    '.vpp .vpw span{flex:1;min-width:0}.vpp .vpw b{flex:none;color:#9fe08a;text-align:right}',
+    '.vpg{display:flex;gap:10px;align-items:center;padding:10px;border-radius:14px;background:linear-gradient(#2f6b3a,#1f4a28);border:2px solid #8fd18a;margin-bottom:10px;color:#eaffea}',
+    '.vpg .vpi{flex:none;font-size:38px;line-height:1}.vpg .vpx{flex:1;min-width:0}.vpg .vpx b{display:block;font-size:15px}.vpg .vpx small{font-size:12px;color:#cfe9cf}',
+    '.vpg .btn{flex:none}'
+  ].join('');
+  document.head.appendChild(st);
+  window.RKV=null;
+  window.rkPage=function(d){ var l=(window.RKV==null?Math.min(10,rkLv()+1):window.RKV)+d; window.RKV=Math.max(1,Math.min(10,l)); try{ fillM(); }catch(e){} };
+  function hrs(l){ return Math.round(Math.max(2,4-0.2*l)*10)/10; }
+  function perks(L){ var g=rkGiftOf(L), p=rkGiftOf(L-1), t=rkTH(), o=[];
+    o.push(['Үйлдвэрлэл','+'+(2*L)+'%','+2%',0]);
+    o.push(['Тоглоогүй үеийн орлого',(12+L)+' цаг','+1 цаг',0]);
+    o.push(['Өдрийн бэлэг (Алт)',String(g.alt),g.alt>p.alt?'+'+(g.alt-p.alt):'',0]);
+    o.push(['Өдрийн бэлэг (Мөнгө)',f(g.gold)+' 🪙','+'+f(g.gold-p.gold),0]);
+    o.push(['Үнэгүй сав',''+hrs(L)+' цаг тутам',hrs(L)<hrs(L-1)?'-'+(Math.round((hrs(L-1)-hrs(L))*10)/10)+' цаг':'',0]);
+    if(L===5) o.push(['Барилгын дараалал','+1','ШИНЭ',1]);
+    if(L===7) o.push(['Үнэгүй дуусгах цаг','нэмэгдэнэ','ШИНЭ',1]);
+    if(L===10) o.push(['Дээд цол',rkNames()[10],'ШИНЭ',1]);
+    o.push(['Зэрэг ахих шагнал','+'+(5*L)+' Алт · '+f(500*L)+' 🪙','',0]);
+    return o; }
+  rkHTML=function(){
+    var r=rkS(), lv=rkLv(), t=rkTH(), N=rkNames(), nx=lv<10?t[lv+1]:null, cu=t[lv], today=nowD().toDateString();
+    var pct=nx?Math.max(3,Math.min(100,(r.p-cu)/(nx-cu)*100)):100;
+    var V=(window.RKV==null)?Math.min(10,lv+1):window.RKV; V=Math.max(1,Math.min(10,V));
+    var h='<h2>👑 Хааны зэрэг</h2>';
+    h+='<div class="vph"><div class="vpe">'+icRank(lv,86,'<span style="font-size:52px">👑</span>')+'<div class="vpn">'+lv+'</div></div><div class="vpt"><b>Зэрэг: Lv '+lv+' · '+N[lv]+'</b>'+
+      '<div class="vpb"><i style="width:'+pct+'%"></i><span>'+(nx?r.p+' / '+nx:'Дээд зэрэг')+'</span></div>'+
+      '<small>'+(nx?'«'+N[lv+1]+'» хүртэл '+(nx-r.p)+' оноо дутуу':'Хамгийн дээд зэрэгт хүрлээ!')+'</small></div>'+
+      '<button class="btn" style="flex:none;padding:8px 10px" onclick="openM(\'shop\')">＋ Оноо</button></div>';
+    var on=lv>=V;
+    h+='<div class="vpr"><div class="vpa'+(V<=1?' off':'')+'" onclick="rkPage(-1)">‹</div><div class="vpl">'+(on?'✅':'🔒')+' Lv '+V+' · '+N[V]+' давуу тал</div><div class="vpa'+(V>=10?' off':'')+'" onclick="rkPage(1)">›</div></div>';
+    h+='<div class="vpp"><div class="vpo">'+(on?'Энэ зэрэгт хүрсэн · давуу тал идэвхтэй':'Шаардлагатай: '+t[V]+' оноо ('+Math.max(0,t[V]-r.p)+' дутуу)')+'</div>';
+    perks(V).forEach(function(q){ h+='<div class="vpw">'+(q[2]?'<em'+(q[3]?' class="n"':'')+'>'+q[2]+'</em>':'<em style="visibility:hidden">·</em>')+'<span>'+q[0]+'</span><b>'+q[1]+'</b></div>'; });
+    h+='</div>';
+    var g=rkGiftOf(Math.max(1,lv)), got=r.g===today;
+    h+='<div class="vpg"><div class="vpi">🎁</div><div class="vpx"><b>Өдрийн зэргийн авдар</b><small>'+(lv>=1?g.alt+' Алт + '+f(g.gold)+' 🪙 · өдөр бүр нэг удаа':'Lv 1 (50 оноо) болоход нээгдэнэ')+'</small></div><button class="btn" '+((lv<1||got)?'disabled':'')+' onclick="rkGift();fillM()">'+(got?'Авсан ✓':'Авах')+'</button></div>';
+    h+='<div class="card"><h3 class="rb">Оноо хэрхэн авах вэ?</h3>'+
+      '<div class="row" style="padding:4px 0"><span>📅 Өдөр бүр тоглох</span><b>'+(r.d===today?'+10 ✓':'+10')+'</b></div>'+
+      '<div class="row" style="padding:4px 0"><span>📜 Өдрийн 5 даалгавар дуусгах</span><b>'+((S.dq&&S.dq.box)?'+5 ✓':'+5')+'</b></div>'+
+      '<div class="row" style="padding:4px 0"><span>💎 Дэлгүүрээс Алт авах</span><b>100₮ = 1 оноо</b></div>'+
+      '<button class="btn" style="width:100%;margin-top:8px" onclick="openM(\'shop\')">💎 Дэлгүүр</button></div>';
+    try{ h+='<div class="card"><button class="btn" style="width:100%" onclick="cpLbOpen()">📜 Түүхэн аяны Топ 10 · '+f(campPts())+' оноо</button></div>'; }catch(e){}
+    return h; };
+})();
+</script>
 </body>
 </html>
