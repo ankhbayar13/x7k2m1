@@ -394,7 +394,7 @@ const BUILD = {
 const PROD=['airag','aaruul','tos','esgii','buuz','stable','range','yard'];
 const TR=[{k:'t_cav',b:'stable',ty:'cav',pw:9,key:'tpc',n:'Морьт цэрэг'},{k:'t_arc',b:'range',ty:'archer',pw:8,key:'tpa',n:'Харваач'},{k:'t_spr',b:'yard',ty:'foot',pw:7,key:'tps',n:'Явган цэрэг'}];
 const trPow=T=>Math.floor((S.res[T.k]||0)*ttMul(T)*T.pw*(1+0.15*Math.max(0,(S.bld[T.b]||1)-1))*trHeroMul()*(1+rsb('mil_troop')+rsb('tr_'+T.ty)));
-let _thm={t:0,v:1}; function trHeroMul(){ const n=Date.now(); if(n-_thm.t<500) return _thm.v; let v=1; try{ squad().forEach(id=>{ const st=Math.min(6,Math.max(0,(S.heroes[id]||1)-1)), lv=((S.hl&&S.hl[id])||1); v+=0.04*st+0.005*(lv-1)+0.02; }); }catch(e){ v=1; } _thm={t:n,v:v}; return v; }
+let _thm={t:0,v:1}; function trHeroMul(){ const n=Date.now(); if(n-_thm.t<500) return _thm.v; let v=1; try{ squad().forEach(id=>{ const st=Math.min(6,Math.max(0,(S.heroes[id]||1)-1)), lv=((S.hl&&S.hl[id])||1); v+=0.025*st+0.01*(lv-1)+0.02; }); }catch(e){ v=1; } _thm={t:n,v:v}; return v; }
 const trTier=T=>Math.min(4,1+Math.floor(((S.bld[T.b]||1)-1)/2));
 const trKey=(T,f)=>T.key==='tps'?'tps'+(trTier(T)-1):T.key+((trTier(T)-1)*2+(f||0));
 const GEAR=[{id:'helm',n:'Дуулга',c:0,st:'h',v:[3,6,10]},{id:'armor',n:'Хуяг',c:1,st:'h',v:[3,6,10]},{id:'boots',n:'Гутал',c:2,st:'a',v:[2,4,7]},{id:'bow',n:'Нум',c:3,st:'a',v:[3,6,10]},{id:'sabre',n:'Сэлэм',c:4,st:'a',v:[3,6,10]},{id:'saddle',n:'Эмээл',c:5,st:'h',v:[2,4,7]},{id:'quiver',n:'Сумны уут',c:6,st:'a',v:[2,4,7]},{id:'belt',n:'Бүс',c:7,st:'h',v:[2,4,7]}];
@@ -475,8 +475,8 @@ function lvUp(l){
 function chCur(){ return CHAP[S.chap||0]||null; }
 function chDone(c){ return c.t.every(i=>TASKS[i].ok()); }
 function claimChap(){ const c=chCur(); if(!c||!chDone(c)) return; for(const k in c.r) S.res[k]+=c.r[k]; S.chap=(S.chap||0)+1; addXP(60); say('Бүлэг дууслаа! +'+c.r.gold+' 🪙 +'+c.r.alt+' Алт'); refresh(); }
-function dqClaim(k){ dqInit(); const q=DQ.find(x=>x.k===k); if(!q||S.dq.cl[k]||(S.dq.c[k]||0)<q.g) return; S.dq.cl[k]=1; for(const x in q.r) S.res[x]+=q.r[x]; addXP(10); refresh(); }
-function dqBox(){ dqInit(); if(S.dq.box||!DQ.every(q=>S.dq.cl[q.k])) return; S.dq.box=1; try{ rkAdd(5,'Өдрийн даалгавар'); }catch(e){} S.res.gold+=300; S.res.alt+=5; stnGain(10); addXP(40); { const rlx=dayRelic(); say('Сав нээгдлээ! +300 🪙 +5 Алт +10 🔮'+(rlx?' + '+rlx.n+' '+stars(rlx.s):'')); } refresh(); }
+function dqClaim(k){ dqInit(); const q=DQ.find(x=>x.k===k); if(!q||S.dq.cl[k]||(S.dq.c[k]||0)<q.g) return; S.dq.cl[k]=1; for(const x in q.r) S.res[x]+=(x==='gold'?q.r[x]*dqMul():q.r[x]); addXP(10); refresh(); } function dqMul(){ return Math.max(1,(S&&S.bld&&S.bld.ger)||1); }
+function dqBox(){ dqInit(); if(S.dq.box||!DQ.every(q=>S.dq.cl[q.k])) return; S.dq.box=1; try{ rkAdd(5,'Өдрийн даалгавар'); }catch(e){} S.res.gold+=300*dqMul(); S.res.alt+=5; stnGain(10); addXP(40); { const rlx=dayRelic(); say('Сав нээгдлээ! +'+f(300*dqMul())+' 🪙 +5 Алт +10 🔮'+(rlx?' + '+rlx.n+' '+stars(rlx.s):'')); } refresh(); }
 function qBadge(){ dqInit(); let n=DQ.filter(q=>!S.dq.cl[q.k]&&(S.dq.c[q.k]||0)>=q.g).length; const c=chCur(); if(c&&chDone(c)) n++; if(!S.dq.box&&DQ.every(q=>S.dq.cl[q.k])) n++; return n; }
 function questsHTML(){
   dqInit(); const c=chCur(); let h='<h2>Даалгавар</h2>';
@@ -488,7 +488,7 @@ function questsHTML(){
   h+='<div class="card"><h3>Өдрийн даалгавар</h3><div class="sm">Өдөр бүр шинэчлэгдэнэ</div>';
   for(const q of DQ){ const v=Math.min(q.g,S.dq.c[q.k]||0), ok=v>=q.g, cl=S.dq.cl[q.k];
     h+='<div class="row" style="margin-top:8px"><div style="display:flex;gap:8px;align-items:center;flex:1">'+'<img src="'+PIC[({col:5,ord:7,up:2,win:0,sell:6})[q.k]||0]+'" style="width:36px;height:36px;flex:none">'+'<div style="flex:1"><div style="font-size:13px;cursor:pointer" onclick="dqGo(\''+q.k+'\')">'+q.n+' › <span class="sm">'+v+'/'+q.g+'</span></div><div class="hb"><i style="width:'+(v/q.g*100)+'%;background:#6ab0ff"></i></div></div></div>'+
-      (cl?'<span class="sm">✓</span>':'<button class="btn" '+(ok?'':'disabled')+' onclick="dqClaim(\''+q.k+'\')">'+q.r.gold+' 🪙</button>')+'</div>'; }
+      (cl?'<span class="sm">✓</span>':'<button class="btn" '+(ok?'':'disabled')+' onclick="dqClaim(\''+q.k+'\')">'+f(q.r.gold*dqMul())+' 🪙</button>')+'</div>'; }
   const all=DQ.every(q=>S.dq.cl[q.k]);
   h+='<div style="text-align:center;margin-top:10px">'+ico(S.dq.box?'q_chestopen':'q_chest',56)+'<div class="sm">'+(S.dq.box?'Сав нээгдсэн':'5 даалгавар дуусгавал сав нээгдэнэ')+'</div>'+(all&&!S.dq.box?'<button class="btn" onclick="dqBox()">Сав нээх</button>':'')+'</div></div>';
   return h;
