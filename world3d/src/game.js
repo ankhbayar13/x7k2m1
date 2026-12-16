@@ -128,12 +128,12 @@ export function setupGame({ B, G, camera, ctl, cities, scene, groundAt, owned })
       const cd = e.cd ? ' · ⏳' + mmss(e.cd) : '';
       let ic = '', t1 = '', t2 = '', cls = '', col = '';
       if (e.t === 'city') { ic = '🏠'; t1 = 'Миний нутаг'; cls = 'home'; o.pri = 1e9; o.far = 1e9; }
-      else if (e.t === 'kingdom') { t1 = e.n; t2 = '⚔ ' + fmt(e.p) + cd; o.pri = e.p; o.far = 1e9; }
-      else if (e.t === 'camp') { ic = '☠'; t1 = e.hq && e.n ? e.n : 'Дээрэмчид'; t2 = 'Lv ' + e.lv + ' · ⚔ ' + fmt(e.p) + cd; cls = 'camp'; o.pri = e.hq ? 5e5 : e.lv; o.far = e.hq ? 1e9 : 2300; }
+      else if (e.t === 'kingdom') { t1 = e.n; t2 = (e.sc ? '⚔ ' + fmt(e.p) : '⚔ ❓') + cd; o.pri = e.p; o.far = 1e9; }
+      else if (e.t === 'camp') { ic = '☠'; t1 = e.hq && e.n ? e.n : 'Дээрэмчид'; t2 = 'Lv ' + e.lv + (e.sc ? ' · ⚔ ' + fmt(e.p) : '') + cd; cls = 'camp'; o.pri = e.hq ? 5e5 : e.lv; o.far = e.hq ? 1e9 : 2300; }
       else if (e.t === 'node') { const r = RT[e.rt] || ['⛏', 'Нөөц']; ic = r[0]; t1 = r[1]; t2 = 'Lv ' + e.lv + cd; cls = 'node'; o.pri = e.lv * 0.01; o.far = 1500; }
       else if (e.t === 'chest') { ic = '💎'; t1 = e.nm || 'Эрдэнэс'; cls = 'chest'; o.pri = 0.5; o.far = 2600; }
       else if (e.t === 'yam') { ic = '🐎'; t1 = e.n || 'Ям'; cls = 'yam'; o.pri = 0.3; o.far = 1800; }
-      else { ic = e.nf ? '⛺' : '⚔'; t1 = e.n || 'Дайсан'; t2 = e.p ? '⚔ ' + fmt(e.p) + cd : ''; cls = 'foe'; col = e.c; o.pri = 3000; o.far = e.cwb ? 1e9 : 3200; }
+      else { ic = e.nf ? '⛺' : '⚔'; t1 = e.n || 'Дайсан'; t2 = (e.p && e.sc ? '⚔ ' + fmt(e.p) : '') + cd; cls = 'foe'; col = e.c; o.pri = 3000; o.far = e.cwb ? 1e9 : 3200; }
       if (sel != null && String(sel) === String(e.id)) cls += ' sel';
       set(o, ic, t1, t2, cls, col);
     }
@@ -148,7 +148,7 @@ export function setupGame({ B, G, camera, ctl, cities, scene, groundAt, owned })
       if (!old || old.sig !== sig) { if (old && old.m) { scene.remove(old.m); old.m.geometry.dispose(); } PB.set(k, { m: addPlayerBase(scene, e.x, e.y, e.c, e.id, lv), sig }); } // хот нь тухайн тоглогчийн түвшнээр томорно
       o.kind = 'pl'; o.gid = null; o.pid = e.id; o.pn = e.n; o.ex = e.x; o.ey = e.y; o.pri = e.p * 0.001; o.far = 2400;
       o.pos.set(e.x, lift(e.x, e.y, 18 + (lv >= 25 ? 22 : lv >= 10 ? 10 : 0)) + 6, e.y);
-      set(o, '', e.n, 'Lv ' + lv + ' · ⚔ ' + fmt(e.p), 'pl', e.c);
+      set(o, '', e.n, 'Lv ' + lv + (e.sc ? ' · ⚔ ' + fmt(e.p) : ''), 'pl', e.c);
     }
     for (const [k, m] of PB) if (!pseen.has(k)) { if (m && m.m) { scene.remove(m.m); m.m.geometry.dispose(); } PB.delete(k); }
     const ms = new Set();

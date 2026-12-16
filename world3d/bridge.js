@@ -5,7 +5,7 @@
    Бүх тоглогч 3D харна. Унтраах: ?w3d=0 эсвэл 2D товч. */
 (function(){
   if(typeof wmOpen!=='function'||typeof wmGen!=='function'||typeof wmTap!=='function'||typeof wmAll!=='function') return;
-  const VER='20';
+  const VER='21';
   const $i=id=>document.getElementById(id);
   const W=window.W3D={on:false,ready:false,fr:null,fails:0};
   // ?w3d=1 нь 3D-г дахин асаана.
@@ -92,13 +92,14 @@
   }
   W.data=function(){
     const D=wmGen(), st=wmSt(), my=wmClanId(), ents=[];
-    wmAll().forEach(e=>{ if(!e||!isFinite(e.x)||!isFinite(e.y)) return; let p=0; try{ p=e.t==='kingdom'?wmPw(e):(e.p||0); }catch(x){ p=e.p||0; }
+    const SCU={}; const scd=e=>{ try{ return !!wmScouted(e); }catch(x){ return false; } };
+    wmAll().forEach(e=>{ if(!e||!isFinite(e.x)||!isFinite(e.y)) return; const sc=scd(e); if(e.uid&&sc) SCU[e.uid]=1; if(e.kg) return; let p=0; try{ p=e.t==='kingdom'?wmPw(e):(e.p||0); }catch(x){ p=e.p||0; }
       let cd=0; try{ cd=wmCd(e.id)||0; }catch(x){}
-      ents.push({id:String(e.id),t:String(e.t||''),x:+e.x,y:+e.y,n:clean(e.n),nm:clean(e.nm),p:Math.round(+p||0),lv:+e.lv||0,rt:String(e.rt||''),c:String(e.c||''),ty:String(e.ty||''),cd:cd,w:(st.st&&st.st['w'+e.id])||0,hq:!!e.hq,nf:!!e.nf,cwb:!!e.cwb}); });
+      ents.push({id:String(e.id),t:String(e.t||''),x:+e.x,y:+e.y,n:clean(e.n),nm:clean(e.nm),p:Math.round(+p||0),lv:+e.lv||0,rt:String(e.rt||''),c:String(e.c||''),ty:String(e.ty||''),cd:cd,w:(st.st&&st.st['w'+e.id])||0,hq:!!e.hq,nf:!!e.nf,cwb:!!e.cwb,sc:sc}); });
     const clans=CLN.map((q,i)=>{ let s=null; try{ s=(typeof wmS==='function')?wmS('wm_hq'+i):null; }catch(x){} const mine=(i===my&&s); return {i:i,n:clean(q.n),c:String(q.c||''),x:q.x,y:q.y,hx:mine?q.x-190:q.x,hy:mine?q.y-175:q.y,my:i===my}; });
     const marches=[], now=Date.now(); (st.m||[]).forEach(m=>{ let e=null; try{ e=wmEnt(m.tid)||m.tg; }catch(x){} if(!e||!isFinite(e.x)||!isFinite(m.t0)||!isFinite(m.d)) return; marches.push({id:String(m.id),fx:D.C.x,fy:D.C.y,tx:e.x,ty:e.y,t0:m.t0,d:m.d,k:String(m.ty||''),n:Math.max(8,Math.min(40,8+6*((Array.isArray(m.hs)&&m.hs.length)||1)))}); });
     try{ W.loadPl(); }catch(e){}
-    const pls=[]; (W.pl||[]).forEach(o=>{ if(!isFinite(o.x)) return; const q=(o.cl>=0&&CLN[o.cl])?CLN[o.cl]:null; pls.push({id:o.id,n:clean(o.n),p:o.p,l:o.l||1,x:o.x,y:o.y,c:q?String(q.c||''):'',df:o.df||[0,0,0]}); });
+    const pls=[]; (W.pl||[]).forEach(o=>{ if(!isFinite(o.x)) return; const q=(o.cl>=0&&CLN[o.cl])?CLN[o.cl]:null; pls.push({id:o.id,n:clean(o.n),p:o.p,l:o.l||1,x:o.x,y:o.y,c:q?String(q.c||''):'',df:o.df||[0,0,0],sc:!!SCU[o.id]}); });
     return {C:{x:D.C.x,y:D.C.y},ents:ents,clans:clans,pls:pls,me:{df:(function(){ try{ const d=dfn(); return [d.t||0,d.w||0,d.f||0]; }catch(e){ return [0,0,0]; } })()},marches:marches,sel:(typeof WMS!=='undefined'&&WMS!=null)?String(WMS):null,now:now};
   };
   W.view=function(){ const c=$i('wmc'); if(typeof WMV==='undefined'||!WMV||!c) return null; return {x:WMV.x,y:WMV.y,z:WMV.z,cw:c.clientWidth,ch:c.clientHeight}; };
@@ -115,7 +116,7 @@
     let my=-1; try{ my=wmClanId(); }catch(x){}
     const H=v=>clean(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), q=(o.cl>=0&&CLN[o.cl])?CLN[o.cl]:null, fm=v=>String(Math.round(v||0)).replace(/\B(?=(\d{3})+(?!\d))/g,',');
     const why=(o.cl>=0&&o.cl===my)?'Манай кланы гишүүн тул дайрахгүй.':'Одоо дайрах боломжгүй. Кланы дайнд таарсан клан эсвэл клангүй тоглогчийг л дайрна.';
-    wmPanel('<h3>🏯 '+H(o.n||n)+'</h3><div class="qc"><div>Lv '+(o.l||1)+' · ⚔ '+fm(o.p)+'</div>'+(q?'<div class="qs">Клан: '+clean(q.n)+'</div>':'')+'</div>'
+    wmPanel('<h3>🏯 '+H(o.n||n)+'</h3><div class="qc"><div>Lv '+(o.l||1)+' · ⚔ ❓ тагнаагүй</div>'+(q?'<div class="qs">Клан: '+clean(q.n)+'</div>':'')+'</div>'
       +'<div class="qc" style="display:flex;gap:8px"><button class="btn" disabled style="flex:1;opacity:.5">Дайрах</button><button class="btn" disabled style="flex:1;opacity:.5">Тагнах</button></div><div class="qd">'+why+'</div>');
   }catch(e){ console.error('w3d pl',e); } };
 })();
