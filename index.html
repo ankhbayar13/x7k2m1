@@ -11235,7 +11235,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='a35c17e8e6';
+var UPDB='3af87eef54';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -30703,6 +30703,34 @@ window.NT_OFF=false;
     try{ const a=Array.isArray(v)?v:[]; const rx=a.filter(isRx), ms=a.filter(x=>!isRx(x)); const tm=x=>{ const t=x.t; return t&&t.toMillis?t.toMillis():(t&&t.seconds?t.seconds*1000:(+t||0)); };
       const M={}; rx.slice().sort((p,q)=>tm(p)-tm(q)).forEach(x=>{ const p=x.m.split('|'); const id=p[1], e=p.slice(2).join('|'); if(!id||!x.uid) return; (M[id]=M[id]||{})[x.uid]=e; });
       CHT.rxm=M; _m=ms; }catch(e){ _m=v; } } });
+})();
+</script>
+<script id="wband">
+/* Тулааны дэвсгэр бүрт баатрууд хад, гол, барилга дээр биш — шороон талбай дээр зогсоно.
+   btLayout-ийн дараа бүх нэгжийг тухайн зургийн «газрын хэсэг» (зургийн хувиар) руу шилжүүлнэ. */
+(function(){
+  const BAND={arab:[.16,.84,.5,.8],china:[.16,.84,.5,.8],cliff_desert:[.18,.82,.5,.74],cliff_green:[.16,.84,.46,.8],cliff_wi:[.14,.82,.48,.74],
+    forest_camp:[.22,.86,.5,.8],forest_wf:[.14,.86,.48,.78],lake_peaks:[.14,.86,.46,.82],rus_wi:[.14,.84,.52,.8],steppe_su:[.16,.84,.52,.82],steppe_wi:[.1,.9,.48,.84],village_wi:[.06,.94,.52,.9]};
+  function band(W,H){ try{ const e=BT&&BT.e; if(!e||!e.hb||e.hbf||!BAND[e.hb]) return null; const im=BT.hbi; const iw=(im&&im.naturalWidth)||1672, ih=(im&&im.naturalHeight)||941;
+      const pt=H>W, T=pt?ih*0.20:0, sc=Math.max(W/iw,H/(ih-T)), dh=ih*sc, dy=pt?-T*sc:-(dh-H)*0.3, dx=(W-iw*sc)/2, b=BAND[e.hb];
+      let x0=dx+b[0]*iw*sc, x1=dx+b[1]*iw*sc, y0=dy+b[2]*ih*sc, y1=dy+b[3]*ih*sc;
+      x0=Math.max(x0,W*0.06); x1=Math.min(x1,W*0.94); y0=Math.max(y0,H*0.2); y1=Math.min(y1,H*0.92); return {x0,x1,y0,y1}; }catch(x){ return null; } }
+  function fit(v0,v1,b0,b1){ const w=v1-v0, bw=b1-b0; if(w<=0) return [1,(b0+b1)/2-v0]; if(w>bw){ const k=bw/w; return [k,b0-v0*k]; } let o=0; if(v0<b0) o=b0-v0; else if(v1>b1) o=b1-v1; return [1,o]; }
+  if(typeof btLayout==='function'){ const _l=btLayout;
+    btLayout=function(U,W,H,e){ try{ if(BT) BT._bm=null; }catch(x){} const r=_l.apply(this,arguments);
+      try{ const B=band(W,H); if(B&&U&&U.length){ const xs=U.map(u=>u.x), ys=U.map(u=>u.y);
+          const fx=fit(Math.min(...xs),Math.max(...xs),B.x0,B.x1), fy=fit(Math.min(...ys),Math.max(...ys),B.y0,B.y1);
+          U.forEach(u=>{ u.x=u.x*fx[0]+fx[1]; u.y=u.y*fy[0]+fy[1]; }); BT._bm={fx,fy}; } else if(BT) BT._bm=null; }catch(x){}
+      return r; }; }
+  function refit(){ try{ if(!BT||!BT.units||!BT.units.length) return; const B=band(BT.W,BT.H); if(!B) return; const U=BT.units.filter(u=>u.hx!=null);
+      if(!U.length) return; const xs=U.map(u=>u.hx), ys=U.map(u=>u.hy); const fx=fit(Math.min(...xs),Math.max(...xs),B.x0,B.x1), fy=fit(Math.min(...ys),Math.max(...ys),B.y0,B.y1);
+      if(fx[0]===1&&Math.abs(fx[1])<0.5&&fy[0]===1&&Math.abs(fy[1])<0.5) return;
+      U.forEach(u=>{ ['x','hx','sx'].forEach(k=>{ if(u[k]!=null) u[k]=u[k]*fx[0]+fx[1]; }); ['y','hy','sy'].forEach(k=>{ if(u[k]!=null) u[k]=u[k]*fy[0]+fy[1]; }); }); }catch(x){} }
+  window.btBandRefit=refit;
+  if(typeof btResize==='function'){ const _r=btResize; btResize=function(){ const r=_r.apply(this,arguments); refit(); return r; }; }
+  setInterval(()=>{ try{ if(BT&&!BT.done) refit(); }catch(x){} },700);
+  if(typeof btSlotXY==='function'){ const _s=btSlotXY;
+    btSlotXY=function(j,W,H){ const p=_s.apply(this,arguments); try{ const m=BT&&BT._bm; if(m) return [p[0]*m.fx[0]+m.fx[1],p[1]*m.fy[0]+m.fy[1]]; }catch(x){} return p; }; }
 })();
 </script>
 </body>
