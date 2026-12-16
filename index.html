@@ -30511,7 +30511,7 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
       if(!ckOn()||(S.clan!=null&&S.clan>=0)) return;
       try{ if(wmSt().m.length) return; }catch(e){}
       if(Date.now()-(window._aclT||0)<600000) return; window._aclT=Date.now();
-      const m=await ALD.get('lb',CL.uid); const a=m&&m.acl;
+      const m=await ALD.get('ann','main'); const a=m&&m.ra?m.ra[CL.uid]:null;
       if(a==null||a<0||!CLN[a]||S.aclSeen===a) return;
       try{ await ckFetch(false); }catch(e){}
       if(ckKicked(CKD.docs[a],CL.uid)) return;
@@ -30548,11 +30548,11 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
 (function(){
   const CAP=()=>CK.SL0;
   function plan(){
-    const L=(CL.admAll||[]).slice(), now=wmNow(), D30=30*864e5;
+    const L=(CL.admAll||[]).slice(), now=wmNow(), D30=30*864e5, RA=CL.admRa||{};
     const free=[]; const cnt={};
     CLN.forEach((q,i)=>{ const d=CKD.docs[i]; if(d&&d.ow) return; cnt[i]=0; });
-    L.forEach(x=>{ const k=(x.acl!=null&&x.acl>=0)?x.acl:x.cl; if(k!=null&&k>=0&&cnt[k]!=null) cnt[k]++; });
-    const P=L.filter(x=>x.id&&(x.cl==null||x.cl<0)&&!(x.acl>=0)&&(now-(x.t||0))<=D30&&(x.l||1)>=2).sort((a,b)=>(b.p||0)-(a.p||0));
+    L.forEach(x=>{ const k=(RA[x.id]!=null)?RA[x.id]:x.cl; if(k!=null&&k>=0&&cnt[k]!=null) cnt[k]++; });
+    const P=L.filter(x=>x.id&&(x.cl==null||x.cl<0)&&RA[x.id]==null&&(now-(x.t||0))<=D30&&(x.l||1)>=2).sort((a,b)=>(b.p||0)-(a.p||0));
     const open=()=>Object.keys(cnt).filter(k=>cnt[k]<CAP());
     const out=[];
     for(const x of P){ const o=open(); if(!o.length) break; const k=+o[Math.floor(Math.random()*o.length)]; cnt[k]++; out.push({x:x,k:k}); }
@@ -30562,15 +30562,16 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
     if(!isAdm()) return;
     if(!CL.admAll){ say('Эхлээд «Шинэчлэх» дарж тоглогчдыг ачаална уу'); return; }
     try{ await ckFetch(true); }catch(e){}
+    try{ const cur=await ALD.get('ann','main'); CL.admRa=(cur&&cur.ra)||{}; }catch(e){ CL.admRa=CL.admRa||{}; }
     const pl=plan();
     if(!pl.out.length){ say('Хуваарилах тоглогч алга (бүгд кланд орсон эсвэл байр дүүрсэн)'); return; }
     if(!confirm('Кланд ороогүй, 30 хоногт тоглосон '+pl.cand+' тоглогчоос хамгийн хүчтэй '+pl.out.length+' хүнийг Хаангүй кланууд руу санамсаргүй хуваарилах уу?')) return;
-    const {F,db}=FBM; let ok=0, bad=0, i=0;
-    async function w(){ while(i<pl.out.length){ const t=pl.out[i++]; try{ await F.setDoc(F.doc(db,'lb',t.x.id),{cl:t.k,acl:t.k},{merge:true}); ok++; }catch(e){ bad++; } } }
+    const {F,db}=FBM; let ok=0, bad=0; const add={};
+    pl.out.forEach(t=>{ add[t.x.id]=t.k; });
     say('⏳ Хуваарилж байна…');
-    await Promise.all([w(),w(),w(),w(),w(),w()]);
     let chk='';
-    try{ const g=await F.getDoc(F.doc(db,'lb',pl.out[0].x.id)); const dd=g.exists()?g.data():null; const q=await F.getDocs(F.query(F.collection(db,'lb'),F.where('cl','>=',0),F.limit(500))); chk=' · шалгалт: эхний хүн cl='+(dd?dd.cl:'байхгүй')+', кланд нийт '+q.size; }catch(e){ chk=' · шалгалт алдаа: '+((e&&(e.code||e.message))||''); }
+    try{ await F.setDoc(F.doc(db,'ann','main'),{ra:add},{merge:true}); ok=pl.out.length; }catch(e){ bad=pl.out.length; chk=' · алдаа: '+((e&&(e.code||e.message))||''); }
+    try{ const g=await F.getDoc(F.doc(db,'ann','main')); const ra=(g.exists()&&g.data().ra)||{}; CL.admRa=ra; chk+=' · шалгалт: жагсаалтад '+Object.keys(ra).length+' хүн'; }catch(e){ chk+=' · шалгалт алдаа'; }
     CL.rndRes='Сүүлийн хуваарилалт: бичсэн '+ok+(bad?', алдаатай '+bad:'')+chk;
     say('✓ Хуваарилсан: '+ok+(bad?' · алдаатай: '+bad:'')); try{ sfx(bad?'err':'ok'); }catch(e){}
     try{ actFetch('btn'); }catch(e){}
