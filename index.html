@@ -30506,23 +30506,35 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
   ['home','war','ct'].forEach(wrap);
   /* 2) Нэг удаагийн санамсаргүй хуваарилалт */
   let busy=0;
+  async function adopt(){
+    try{
+      if(!ckOn()||(S.clan!=null&&S.clan>=0)) return;
+      try{ if(wmSt().m.length) return; }catch(e){}
+      if(Date.now()-(window._aclT||0)<600000) return; window._aclT=Date.now();
+      const m=await ALD.get('lb',CL.uid); const a=m&&m.acl;
+      if(a==null||a<0||!CLN[a]||S.aclSeen===a) return;
+      try{ await ckFetch(false); }catch(e){}
+      if(ckKicked(CKD.docs[a],CL.uid)) return;
+      if(await joinWait(a)){ S.clanT=0; S.clanRnd=1; S.aclSeen=a; try{ save(); }catch(e){} say('⚑ Таныг '+CLN[a].n+' кланд хуваарилалаа'); }
+    }catch(e){}
+  }
+  window.ckAdoptRun=adopt;
+  async function joinWait(k){ try{ cwJoin(k); }catch(e){ return false; } for(let i=0;i<30;i++){ if(S.clan===k) return true; await new Promise(r=>setTimeout(r,250)); } return S.clan===k; }
   async function run(){
+    await adopt();
     if(busy||S.clanRnd) return; busy=1;
     try{
       if((S.pl||1)<2){ S.clanRnd=2; try{ save(); }catch(e){} return; }
       if(S.clan!=null&&S.clan>=0){ S.clanRnd=1; try{ save(); }catch(e){} return; }
       if(!ckOn()) return;
       try{ if(wmSt().m.length) return; }catch(e){}
-      /* Админ хуваарилсан клан (lb/{uid}.acl) байвал түүнийг авна */
-      try{ const m=await ALD.get('lb',CL.uid); const a=m&&m.acl;
-        if(a!=null&&a>=0&&CLN[a]&&!ckKicked(CKD.docs[a],CL.uid)){ cwJoin(a); if(S.clan===a){ S.clanT=0; S.clanRnd=1; try{ save(); }catch(e){} say('⚑ Таныг '+CLN[a].n+' кланд хуваарилалаа'); return; } return; } }catch(e){}
       await ckFetch(true); if(!CKD.t) return;
       const idx=CLN.map((q,i)=>i).filter(i=>!(CKD.docs[i]&&CKD.docs[i].ow)&&!ckKicked(CKD.docs[i],CL.uid));
       for(let j=idx.length-1;j>0;j--){ const r=Math.floor(Math.random()*(j+1)); const t=idx[j]; idx[j]=idx[r]; idx[r]=t; }
       let pick=-1;
       for(const i of idx){ await ckMem(i,true); const d=CKD.docs[i]; if(ckCnt(i)<((d&&d.sl)||CK.SL0)){ pick=i; break; } }
       if(pick<0){ S.clanRnd=1; try{ save(); }catch(e){} return; }
-      cwJoin(pick); if(S.clan!==pick) return;
+      if(!(await joinWait(pick))) return;
       S.clanT=0; S.clanRnd=1; try{ save(); }catch(e){}
       say('⚑ Таныг '+CLN[pick].n+' кланд санамсаргүй хуваарилалаа'); try{ ckMem(pick,true); }catch(e){}
     }catch(e){} finally{ busy=0; }
@@ -30557,13 +30569,16 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
     async function w(){ while(i<pl.out.length){ const t=pl.out[i++]; try{ await F.setDoc(F.doc(db,'lb',t.x.id),{cl:t.k,acl:t.k},{merge:true}); ok++; }catch(e){ bad++; } } }
     say('⏳ Хуваарилж байна…');
     await Promise.all([w(),w(),w(),w(),w(),w()]);
+    let chk='';
+    try{ const g=await F.getDoc(F.doc(db,'lb',pl.out[0].x.id)); const dd=g.exists()?g.data():null; const q=await F.getDocs(F.query(F.collection(db,'lb'),F.where('cl','>=',0),F.limit(500))); chk=' · шалгалт: эхний хүн cl='+(dd?dd.cl:'байхгүй')+', кланд нийт '+q.size; }catch(e){ chk=' · шалгалт алдаа: '+((e&&(e.code||e.message))||''); }
+    CL.rndRes='Сүүлийн хуваарилалт: бичсэн '+ok+(bad?', алдаатай '+bad:'')+chk;
     say('✓ Хуваарилсан: '+ok+(bad?' · алдаатай: '+bad:'')); try{ sfx(bad?'err':'ok'); }catch(e){}
     try{ actFetch('btn'); }catch(e){}
     try{ CKR.t=0; CKD.mt={}; ckRankFetch(true); }catch(e){}
   };
   if(typeof actHTML==='function'){ const _a=actHTML; actHTML=function(){ let h=_a.apply(this,arguments);
     try{ let info=''; if(CL.admAll){ const pl=plan(); info='<div class="sm" style="margin-top:4px">Кланд ороогүй идэвхтэй (30 хоног, Lv2+): <b>'+pl.cand+'</b> · хуваарилагдах: <b>'+pl.out.length+'</b></div>'; }
-      const btn='<div style="margin-top:8px;padding-top:8px;border-top:1px solid #5a3a1c"><button class="btn" onclick="admRndAll()">🎲 Кланд ороогүйг хуваарилах</button>'+info+'</div>';
+      const btn='<div style="margin-top:8px;padding-top:8px;border-top:1px solid #5a3a1c"><button class="btn" onclick="admRndAll()">🎲 Кланд ороогүйг хуваарилах</button>'+info+(CL.rndRes?'<div class="sm" style="margin-top:4px;color:#ffe08a">'+esc2(CL.rndRes)+'</div>':'')+'</div>';
       const k=h.lastIndexOf('</div>'); if(k>0) h=h.slice(0,k)+btn+h.slice(k); }catch(e){} return h; }; }
 })();
 </script>
