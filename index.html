@@ -28353,7 +28353,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       +'<div class="ckl2"><button class="cklbt g" onclick="cklQuick()">Одоо нэгдэх</button><button class="cklbt b" onclick="ckRank()">🏆 Зэрэглэл</button></div>'
       +'<div class="cklsec">Чамд санал болгох</div>'+(rec.length?rec.map(card).join(''):'<div class="cklt"><span>Санал болгох клан алга</span></div>')
       +'<div class="cklsec">Бүх клан</div><div class="cklt"><span>Клан</span><span>Хүч</span><span>Гишүүд</span></div>'
-      +all.map(i=>{ const d=CKD.docs[i], own=!!(d&&d.ow); return '<div class="cklr" onclick="ckShow('+i+')"><img src="'+ckFlag(i)+'" style="width:20px;height:30px;object-fit:contain"><span class="n">'+nmOf(i)+(S.clan===i?' · <small style="color:#3f7a34">чиний</small>':'')+(own?'':' <small style="color:#a8761a">· эзэнгүй</small>')+'</span><span>'+cn(pw(i))+'</span><span>'+(own?cnt(i)+'/'+(d.sl||CK.SL0):'—')+'</span></div>'; }).join('')
+      +all.map(i=>{ const d=CKD.docs[i], own=!!(d&&d.ow); return '<div class="cklr" onclick="ckShow('+i+')"><img src="'+ckFlag(i)+'" style="width:20px;height:30px;object-fit:contain"><span class="n">'+nmOf(i)+(S.clan===i?' · <small style="color:#3f7a34">чиний</small>':'')+(own?'':' <small style="color:#a8761a">· эзэнгүй</small>')+'</span><span>'+cn(pw(i))+'</span><span>'+cnt(i)+'/'+(own?(d.sl||CK.SL0):CK.SL0)+'</span></div>'; }).join('')
       +'</div></div>';
     o.innerHTML=h;
   };
