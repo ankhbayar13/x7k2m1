@@ -4523,7 +4523,7 @@ function chpicBuild(i){
   h+=c.ent?'<div class="hs" style="left:'+(c.ent[0]-(i===0?15:25))+'%;top:'+(c.ent[1]-(i===0?8.5:3.4))+'%;width:'+(i===0?30:50)+'%;height:'+(i===0?17:6.8)+'%" onclick="chsEnter()"></div>':'';
   if(i<13) h+='<div class="hs nx" style="left:'+(i===0?80:79)+'%;top:46%;width:20%;height:20%" onclick="chsGo(1)"></div>';
   if(i>0) h+='<div class="hs nx" style="left:1%;top:46%;width:20%;height:20%" onclick="chsGo(-1)"></div>';
-  if(!op) h+='<div class="chlk">🔒</div><div class="chlp" style="left:'+(c.ent[0]-31)+'%;top:'+(c.ent[1]-2.8)+'%">🔒 Өмнөх бүлгийг ялж нээ</div>';
+  if(!op) h+='<div class="kLnk">🔒</div><div class="chlp" style="left:'+(c.ent[0]-31)+'%;top:'+(c.ent[1]-2.8)+'%">🔒 Өмнөх бүлгийг ялж нээ</div>';
   if(jn) h+='<div class="chjn" style="left:'+(c.c4[0]+6.2)+'%;top:'+(c.c4[1]-1.9)+'%">✓</div>';
   st.innerHTML=h; chpicLayout();
 }
@@ -5439,7 +5439,7 @@ function chNm(m){ try{ if(m.uid===CL.uid&&S.prof&&S.prof.name) return S.prof.nam
 function chLk(m){ const t=esc2(m.m); try{ const adm=(m.uid&&pidOf(m.uid)===436364)||(m.uid===CL.uid&&isAdm()); if(!adm) return t;
   return t.replace(/https:\/\/[^\s<>"']+/g,u=>{ let h=''; try{ h=new URL(u.replace(/&amp;/g,'&')).hostname.toLowerCase(); }catch(e){ return u; }
     if(!/(^|\.)(facebook\.com|fb\.com|fb\.me|m\.me|instagram\.com|tiktok\.com|youtube\.com|youtu\.be)$/.test(h)) return u;
-    return '<a class="chlk" href="'+u+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">'+u.replace(/^https:\/\/(www\.)?/,'')+'</a>'; }); }catch(e){ return t; } }
+    return '<a class="kLnk" href="'+u+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">'+u.replace(/^https:\/\/(www\.)?/,'')+'</a>'; }); }catch(e){ return t; } }
 function chClean(t){ let s=String(t||'').replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,120); CH_BAD.forEach(w=>{ const re=new RegExp(w.trim(),'ig'); s=s.replace(re,m=>'*'.repeat(m.length)); }); return s; }
 function chColl(F,db){ return CHT.room==null?F.collection(db,'chat'):F.collection(db,'clanchat','c'+CHT.room,'m'); }
 function chDoc(F,db,id){ return CHT.room==null?F.doc(db,'chat',id):F.doc(db,'clanchat','c'+CHT.room,'m',id); }
@@ -30290,6 +30290,6 @@ document.head.appendChild(st); })();
     return ok; };
 })();
 </script>
-<style id="wlk">#chat .chlk{color:#6ec1ff!important;text-decoration:underline!important;font-weight:bold;word-break:break-all;pointer-events:auto}</style>
+<style id="wlk">#chat a.kLnk{position:static!important;transform:none!important;display:inline!important;width:auto!important;height:auto!important;text-shadow:none!important;color:#1a6fd4!important;text-decoration:underline!important;font-weight:bold;word-break:break-all;pointer-events:auto}</style>
 </body>
 </html>
