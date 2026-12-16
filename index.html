@@ -30085,7 +30085,8 @@ document.head.appendChild(st); })();
     '.vpp .vpw span{flex:1;min-width:0}.vpp .vpw b{flex:none;color:#9fe08a;text-align:right}',
     '.vpg{display:flex;gap:10px;align-items:center;padding:10px;border-radius:14px;background:linear-gradient(#2f6b3a,#1f4a28);border:2px solid #8fd18a;margin-bottom:10px;color:#eaffea}',
     '.vpg .vpi{flex:none;font-size:38px;line-height:1}.vpg .vpx{flex:1;min-width:0}.vpg .vpx b{display:block;font-size:15px}.vpg .vpx small{font-size:12px;color:#cfe9cf}',
-    '.vpg .btn{flex:none}'
+    '.vpg .btn{flex:none}',
+    '#pcard #vipbtn{background:none!important;border:0!important;border-image:none!important;padding:0!important;margin:4px 0 0 2px!important;width:96px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}'
   ].join('');
   document.head.appendChild(st);
   window.RKV=null;
@@ -30097,7 +30098,7 @@ document.head.appendChild(st); })();
         pi.addEventListener('click',function(e){ if(!(e.target&&e.target.closest&&e.target.closest('#vipbtn'))) return; e.stopPropagation(); e.preventDefault(); window.RKV=null; setTimeout(function(){ try{ openM('rank'); }catch(x){} },30); },true);
         pi.appendChild(r); }
       var lv=(function(){try{return rkLv();}catch(e){return 0;}})(), ok=(function(){try{return vipActive();}catch(e){return false;}})();
-      var t='<img src="hf/gh/vip_tag.webp" style="height:21px;width:auto;display:block;margin:-3px -12px;pointer-events:none" title="VIP '+lv+(ok?' ✓':'')+'">';
+      var t='<img src="hf/gh/vip_tag.webp" style="width:96px;height:auto;display:block;pointer-events:none" title="VIP '+lv+(ok?' ✓':'')+'">';
       if(r.dataset.t!==t){ r.dataset.t=t; r.innerHTML=t; }
     }
     setInterval(mk,1500); setTimeout(mk,800);
