@@ -11235,7 +11235,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='a7d575feaf';
+var UPDB='4b37242a31';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -30753,6 +30753,36 @@ window.NT_OFF=false;
     }catch(x){}
     return _sb.call(this,i,E);
   };
+})();
+</script>
+<script id="wcard2">
+/* Газрын зургийн бүх энгийн цонхыг (нөөцийн талбай, эрдэнэс, ям г.м.) шинэ цайвар картын загвараар харуулна.
+   «Түүх» товчийг картын толгой руу оруулж ✕ товчтой давхцахгүй болгоно. */
+(function(){
+  if(typeof wmSheet!=='function') return;
+  const st=document.createElement('style'); st.textContent='.wcd .wcl{padding:4px 12px 2px;font-size:13px;color:#4a3a28;line-height:1.35}.wcd .wcl+.wcl{padding-top:0}#wmap #wmsheet.wcard>.btn.khist{display:none!important}#wmap #wmsheet .wcd .wch .wcb{position:static!important;flex:0 0 34px!important;margin:0!important;transform:none!important}'; document.head.appendChild(st);
+  const T=el=>(el.textContent||'').replace(/\s+/g,' ').trim();
+  const _ws=wmSheet;
+  wmSheet=function(){ const r=_ws.apply(this,arguments);
+    try{ const sh=document.getElementById('wmsheet'); if(!sh||sh.style.display==='none'||!WMS) return r;
+      const kh=sh.querySelector(':scope>.btn.khist'), wch=sh.querySelector('.wch');
+      const mv=()=>{ try{ const k2=sh.querySelector(':scope>.btn.khist'), wcf=sh.querySelector('.wcd .wcf'); if(k2&&wcf&&!wcf.querySelector('.khb')){ const c=document.createElement('button'); c.className='btn khb'; c.textContent='📜 Түүх'; c.addEventListener('click',ev=>{ ev.stopPropagation(); try{ k2.click(); }catch(e){} }); wcf.appendChild(c); } }catch(e){} };
+      mv(); setTimeout(mv,60); setTimeout(mv,300);
+      if(sh.querySelector('.wcd')||window.WCD) return r;
+      if(sh.querySelector('input,select,textarea,canvas')) return r;
+      const all=[...sh.querySelectorAll('button')]; const close=all.filter(b=>/WMS=null/.test(b.getAttribute('onclick')||''));
+      const act=all.filter(b=>close.indexOf(b)<0&&!b.classList.contains('khist'));
+      if(act.length>4) return r;
+      const h3=sh.querySelector('h3'); const ttl=h3?T(h3):''; if(!ttl) return r;
+      const ic=h3.querySelector('img'); const icon=ic?ic.outerHTML.replace(/style="[^"]*"/,'style="width:30px;height:30px;object-fit:contain"'):'📍';
+      const lines=[...sh.querySelectorAll('.sm')].map(T).filter(Boolean).slice(0,5);
+      let h='<div class="wcd"><div class="wch"><span class="wci">'+icon+'</span><b>'+ttl.replace(/[<>&]/g,'')+'</b><button class="wcb x" onclick="WMS=null;WCD=null;wmSheet()">✕</button></div>';
+      lines.forEach(t=>{ h+='<div class="wcl">'+t.replace(/[<>&]/g,'')+'</div>'; });
+      h+='<div class="wcf">'+act.map((b,i)=>{ const oc=(b.getAttribute('onclick')||'').replace(/"/g,'&quot;'); return '<button class="btn'+(i===0?' red':'')+'"'+(b.disabled?' disabled':'')+' onclick="'+oc+'">'+T(b).replace(/[<>&]/g,'')+'</button>'; }).join('')+'</div></div>';
+      if(!act.length) h=h.replace('<div class="wcf"></div>','<div style="height:8px"></div>');
+      sh.innerHTML=h;
+    }catch(e){}
+    return r; };
 })();
 </script>
 </body>
