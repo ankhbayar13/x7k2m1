@@ -4201,7 +4201,7 @@ function raceFinish(){ const R=RCE, a=raceInfo(), pl=R.place, tm=R.hs[R.me].fin,
   st.textContent='#rotov{position:fixed;inset:0;z-index:900;background:#1b120aee;display:none;align-items:center;justify-content:center;text-align:center;color:#ffe9b0;padding:16px}#rotov .rb2{max-width:300px;line-height:1.4;font-size:15px}#rotov .big{font-size:44px;margin-bottom:4px}#rotov b{font-size:19px}#rotov .btn{margin-top:12px;padding:10px 24px}';
   document.head.appendChild(st);
   const o=document.createElement('div'); o.id='rotov'; o.innerHTML='<div class="rb2"><div class="big">📱</div><b>Утсаа босоо барь</b><br><span>Энэ тоглоом босоо дэлгэцэнд зориулагдсан.</span><br><button class="btn" id="rotok">Ойлголоо</button></div>'; document.body.appendChild(o);
-  let was=0; const busy=()=>!!(document.getElementById('wmap')||window.BT_LAND||(typeof BT!=='undefined'&&BT)||(typeof RT!=='undefined'&&RT&&RT.iso));
+  let was=0; const busy=()=>!!(document.getElementById('wmap')||document.getElementById('b3f')||document.querySelector('#rts.b3')||window.BT_LAND||(typeof BT!=='undefined'&&BT)||(typeof RT!=='undefined'&&RT&&RT.iso));
   function chk(){ const land=innerWidth>innerHeight*1.15&&innerHeight<520, bz=busy(); if(bz) was=1; else if(was){ was=0; dis=0; } o.style.display=(land&&!dis&&!bz)?'flex':'none'; }
   o.querySelector('#rotok').onclick=()=>{ dis=1; chk(); };
   setInterval(chk,500);
