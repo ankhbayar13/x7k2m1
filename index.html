@@ -5428,10 +5428,10 @@ try{ CHT.hid=JSON.parse(localStorage.getItem('chhid')||'{}')||{}; }catch(e){}
 '#chat .kE{text-align:center;color:#c9b890;font-size:13px;padding:20px 8px}';
 document.head.appendChild(st);
 const b=document.createElement('button'); b.setAttribute('onclick','chatOpen()'); b.innerHTML='<span style="font-size:24px;line-height:1.1">💬</span>Чат'; const rc=document.getElementById('rcol'); if(rc) rc.appendChild(b);
-const d=document.createElement('div'); d.id='chat'; d.onclick=e=>{ if(e.target===d) chatClose(); }; d.innerHTML='<div class="kP"><div class="kH"><span>💬 Нийтийн чат</span><button onclick="chatClose()">✕</button></div><div class="kL" id="chl2"></div><div class="kF"><input id="chin" maxlength="300" placeholder="Зурвас бичих…" autocomplete="off"><button onclick="chatSend()">Илгээх</button></div></div>'; document.body.appendChild(d);
+const d=document.createElement('div'); d.id='chat'; d.onclick=e=>{ if(e.target===d) chatClose(); }; d.innerHTML='<div class="kP"><div class="kH"><span>💬 Нийтийн чат</span><button onclick="chatClose()">✕</button></div><div class="kL" id="chl2"></div><div class="kF"><input id="chin" maxlength="120" placeholder="Зурвас бичих…" autocomplete="off"><button onclick="chatSend()">Илгээх</button></div></div>'; document.body.appendChild(d);
 d.querySelector('#chin').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); chatSend(); } }); })();
 const CH_BAD=['новш','шалз','гичий','хөгшин гичий','сойз','пизд','хуц '];
-function chClean(t){ let s=String(t||'').replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,300); CH_BAD.forEach(w=>{ const re=new RegExp(w.trim(),'ig'); s=s.replace(re,m=>'*'.repeat(m.length)); }); return s; }
+function chClean(t){ let s=String(t||'').replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,120); CH_BAD.forEach(w=>{ const re=new RegExp(w.trim(),'ig'); s=s.replace(re,m=>'*'.repeat(m.length)); }); return s; }
 function chColl(F,db){ return CHT.room==null?F.collection(db,'chat'):F.collection(db,'clanchat','c'+CHT.room,'m'); }
 function chDoc(F,db,id){ return CHT.room==null?F.doc(db,'chat',id):F.doc(db,'clanchat','c'+CHT.room,'m',id); }
 function chatOpen(room){ CHT.room=(typeof room==='number')?room:null; CHT.msgs=[]; CHT.sel=null; const d=document.getElementById('chat'); d.style.display='flex'; try{ closeM(); }catch(e){} try{ const hs=d.querySelector('.kH span'); if(hs) hs.textContent=CHT.room==null?'💬 Нийтийн чат':'💬 '+((typeof CLN!=='undefined'&&CLN[CHT.room])?CLN[CHT.room].n:'Клан')+' кланы чат'; }catch(e){} CHT.on=1; chatDraw();
