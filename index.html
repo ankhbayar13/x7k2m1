@@ -9172,7 +9172,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; s
       window.NBJOBS=1;
       showBar('<b>'+(N.n||'')+'</b> · '+(N.role||'')+'<br><span style="font-size:11px">'+((e.fat||0)>=60?'😴 Ядарч байна ('+Math.round(e.fat)+'%). Амраавал сайн.':'Ядаргаа '+Math.round(e.fat||0)+'%')+' · ажлаа сонго, эсвэл газар дар</span>',[
         ['🪓 Мод',"quickTask('wood')"],['🏹 Ан',"quickTask('hunt')"],['🌾 Тариалан',"nbJob('farm')"],['🔨 Барих',"nbJob('build')"],
-        ['🛡 Манаач',"nbJob('guard')"],[sp?(sp.ic+' '+sp.lab):'⭐ Онцлог',"nbJob('spec')"],['😴 Амрах',"window.nbRest&&nbRest()"],['💬 Ярих','talkSel()'],['✕','deselect()','red']]);
+        ['🛡 Манаач',"nbJob('guard')"],[sp?(sp.ic+' '+sp.lab):'⭐ Онцлог',"nbJob('spec')"],['✕','deselect()','red']]);
     }catch(x){}
   };
 })();
@@ -30367,5 +30367,7 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
   setInterval(()=>{ try{ if(!window.NOGUIDE) return; if(!S.tutDone||!S.coachOff){ S.tutDone=1; S.coachOff=1; save(); } const o=document.getElementById('tutov'); if(o) o.remove(); const c=document.getElementById('coach'); if(c) c.remove(); }catch(e){} },1000);
 })();</script>
 <style id="wleft">#jfeed{left:2px!important;transform:none!important}#tline{left:2px!important;width:210px!important;height:67px!important;padding:21px 9% 13px 28%!important}#tline .tx{font-size:10px!important;line-height:1.2!important}#tline i{min-width:15px!important;height:15px!important;font:bold 9px/15px sans-serif!important;top:0!important}</style>
+<style id="wjobs">#bar.jobs .btn:not(.red){flex:1 1 calc(33.3% - 6px)!important;min-height:62px!important;background:linear-gradient(#4a3320,#2c1d11)!important;border:2px solid #c9972b!important;border-image:none!important;border-radius:10px!important;color:#ffe9b0!important;box-shadow:inset 0 1px 0 #ffffff22,0 2px 4px #0008!important;font-size:12.5px!important;text-shadow:0 1px 2px #000!important}
+#bar.jobs .btn.red{flex:1 1 100%!important;min-height:32px!important;background:linear-gradient(#7a2a1c,#4a150d)!important;border:2px solid #c9972b!important;border-image:none!important;border-radius:10px!important;font-size:14px!important;color:#ffe9b0!important;box-shadow:inset 0 1px 0 #ffffff22!important}</style>
 </body>
 </html>
