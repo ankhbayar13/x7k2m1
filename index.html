@@ -7871,7 +7871,7 @@ ckRender=function(){
     const tsel=(isOwner&&!own)?'<select onchange="ckTitle('+k+',\''+x.id+'\',this.value)" style="font-size:11px;background:#3b2815;color:#ffe9b0;border:1px solid #c9972b;border-radius:6px;max-width:84px">'+CK_TT.map((t,j)=>'<option value="'+j+'"'+(j===ti?' selected':'')+'>'+(t||'Цолгүй')+'</option>').join('')+'</select>':(own?'<span class="ckchip ckgold" style="font-size:10px">Хаан</span>':(ti?'<span class="ckchip ckgrn" style="font-size:10px">'+CK_TT[ti]+'</span>':''));
     h+='<div class="ckm'+(x.id===me?' me':'')+'"><span class="rk">'+(['🥇','🥈','🥉'][i]||(i+1))+'</span><span class="dot" style="background:'+(onl?'#5fe06a':'#6b6b6b')+'"></span>'
       +'<div style="flex:1;min-width:0" onclick="ckInfo('+k+',\''+x.id+'\')"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(own?'👑 ':'')+(window.rkTag?rkTag(x):'')+'<b>'+esc2(String(x.n||'Тоглогч').slice(0,14))+'</b>'+(x.id===me?' <span class="sm">(чи)</span>':'')+' <span class="sm">ℹ</span></div><div class="sm">'+(x.l?'Lv '+x.l+' · ':'')+(ag&&!onl?ag+' өмнө':onl?'онлайн':'')+'</div><div class="pb"><i style="width:'+Math.max(3,Math.round((x.p||0)/mx*100))+'%"></i></div></div>'
-      +((isOwner&&!own)?'<button class="btn" onclick="ckGiveAsk('+k+',\''+x.id+'\')" title="Хаан шилжүүлэх" style="padding:1px 7px;font-size:11px;'+(CKX.gc===x.id?'color:#ffe08a;font-weight:900;background:#7a5a10':'')+'">'+(CKX.gc===x.id?'⚠ Хаан болгох?':'👑')+'</button>':'')+tsel+((isOwner&&!own)?'<button class="btn" onclick="ckKickAsk('+k+',\''+x.id+'\')" style="padding:1px 7px;font-size:11px;'+(CKX.kc===x.id?'color:#ffd0c8;font-weight:900':'')+'">'+(CKX.kc===x.id?'⚠ Хасах?':'✕')+'</button>':'')+'<b class="pw">⚔ '+cn(x.p||0)+'</b></div>';
+      +'<div class="ckact">'+((isOwner&&!own)?'<button class="btn" onclick="ckGiveAsk('+k+',\''+x.id+'\')" title="Хаан шилжүүлэх" style="padding:1px 7px;font-size:11px;'+(CKX.gc===x.id?'color:#ffe08a;font-weight:900;background:#7a5a10':'')+'">'+(CKX.gc===x.id?'⚠ Хаан болгох?':'👑')+'</button>':'')+tsel+((isOwner&&!own)?'<button class="btn" onclick="ckKickAsk('+k+',\''+x.id+'\')" style="padding:1px 7px;font-size:11px;'+(CKX.kc===x.id?'color:#ffd0c8;font-weight:900':'')+'">'+(CKX.kc===x.id?'⚠ Хасах?':'✕')+'</button>':'')+'</div><b class="pw">⚔ '+cn(x.p||0)+'</b></div>';
   });
   try{ h+=ck6LogSec(k,d); }catch(e){}
   o.innerHTML=wrap(h);
@@ -30380,5 +30380,16 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
   function show(){ }
   add(); setInterval(()=>{ add(); show(); },600); })();
 </script>
+<style id="wmem">
+.ckm{display:grid!important;grid-template-columns:auto auto minmax(0,1fr) auto;column-gap:7px;row-gap:6px;align-items:center}
+.ckm .rk{width:26px!important}
+.ckm>div:not(.ckact){grid-column:3;grid-row:1;min-width:0}
+.ckm>div:not(.ckact) .sm{white-space:nowrap}
+.ckm .pw{grid-column:4;grid-row:1;white-space:nowrap}
+.ckm .ckact{grid-column:1/-1;grid-row:2;display:flex;gap:8px;justify-content:flex-end;align-items:center;padding-top:5px;border-top:1px solid #4a331866}
+.ckm .ckact:empty{display:none}
+.ckm .ckact .btn{padding:0!important;font-size:14px!important;width:54px!important;min-width:0!important;height:32px!important;flex:none}.ckm .ckact select{height:32px}
+.ckm .ckact select{font-size:13px!important;max-width:130px!important;padding:3px 4px}
+</style>
 </body>
 </html>
