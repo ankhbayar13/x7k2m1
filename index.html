@@ -6971,7 +6971,7 @@ function wmHeroChip(hid,hole,full){
 
 
 // ===== Клан эзэмших систем: Хаан, слот, цол, гишүүд =====
-const CK={BUY:1000,SL0:20,SLP:10,SLC:1000,MAX:100};
+const CK={BUY:3000,SL0:20,SLP:10,SLC:1000,MAX:100};
 const CK_TT=['','Жанжин','Ноён','Тайж','Мэргэн','Бэхи'];
 var CKD={t:0,docs:{},busy:0,mem:{},mt:{},err:'',cf:-1,view:null};
 const ckOn=()=>!!(typeof CL!=='undefined'&&CL.ok&&CL.uid&&typeof FBM!=='undefined'&&FBM&&FBM.F);
@@ -30449,5 +30449,50 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
 .ckm .lvc{background:#e9dcc2!important;color:#5a3410!important;border-color:#b79a64!important}.ckm .ttc{background:#dcefc8!important;color:#2f6a26!important;border-color:#5a9a4a!important}.ckm .ttc.k{background:#f6e2a0!important;color:#7a5410!important;border-color:#d9a53a!important}.ckm .ago{color:#7a6a56!important}.ckm .ago.on{color:#2f8a2a!important}
 .ckm .ckact{border-top-color:#d9c9ad!important}
 </style>
+<script id="wtax">
+/* Кланы татвар: гишүүн бүр 7 хоногт нэг удаа Хаанд алт өгнө. Хэмжээ нь кланы Lv-ээс: 1-9:3, 10-19:5, 20-29:10, 30-39:15, 40+:20 */
+(function(){
+  window.ckTaxOf=function(lv){ return lv>=40?20:lv>=30?15:lv>=20?10:lv>=10?5:3; };
+  const wkNow=()=>Math.floor((wmNow()+8*36e5-4*864e5)/6048e5);
+  let busy=0, warned=0;
+  async function cxGet(k){ try{ return (await ALD.get('cx','c'+k))||{pt:0}; }catch(e){ return null; } }
+  async function pay(){
+    const k=S.clan; if(k==null||k<0||!CL.uid||!CL.email) return;
+    const d=CKD.docs[k]; if(!d||!d.ow||d.ow===CL.uid) return;
+    try{ if(ckKicked(d,CL.uid)) return; }catch(e){}
+    const w=wkNow(); S.ckTxm=S.ckTxm||{}; if(S.ckTxm[k]===w) return;
+    const cx=await cxGet(k); if(!cx) return;
+    const mine=cx.tx&&cx.tx[CL.uid]; if(mine&&mine.w===w){ S.ckTxm[k]=w; try{ save(); }catch(e){} return; }
+    const tax=ckTaxOf(aliLv(cx.pt||0).l);
+    if((S.res.alt||0)<tax){ if(!warned){ warned=1; say('Кланы татвар '+tax+' алт төлөх алт хүрэхгүй байна'); } return; }
+    await ALD.set(['cx','c'+k],{tx:{[CL.uid]:{w:w,a:tax}}},true);
+    S.res.alt=Math.max(0,(S.res.alt||0)-tax); S.ckTxm[k]=w; try{ save(); }catch(e){}
+    say('Кланы татвар '+tax+' алт төллөө'); try{ refresh(); }catch(e){}
+  }
+  async function claim(){
+    let k=-1; try{ k=ckOwnerK(); }catch(e){} if(k==null||k<0||!CL.uid) return;
+    const d=CKD.docs[k]; if(!d||d.ow!==CL.uid) return;
+    const cx=await cxGet(k); if(!cx||!cx.tx) return;
+    const tc=cx.tc||{}; let sum=0; const upd={};
+    Object.keys(cx.tx).forEach(u=>{ if(u===CL.uid) return; const t=cx.tx[u]; if(t&&t.w>(tc[u]||0)){ sum+=Math.max(0,Math.min(20,t.a|0)); upd[u]=t.w; } });
+    if(!sum) return;
+    await ALD.set(['cx','c'+k],{tc:upd},true);
+    S.res.alt=(S.res.alt||0)+sum; try{ save(); }catch(e){}
+    say('👑 Кланы татвараас +'+sum+' алт ирлээ'); try{ refresh(); }catch(e){}
+  }
+  async function run(){
+    if(busy) return; busy=1;
+    try{ if(!ckOn()||!CL.email) return; try{ await ckFetch(false); }catch(e){} await claim(); await pay(); }
+    catch(e){} finally{ busy=0; }
+  }
+  window.ckTaxRun=run;
+  setTimeout(run,9000); setInterval(run,120000);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(run,2000); });
+  /* Тайлбар: Гишүүд хуудас */
+  function note(){ try{ const L=aliLv((ALI.cx&&ALI.cx.pt)||0).l, t=ckTaxOf(L);
+    return '<div class="cm-nt">Татвар: гишүүн бүр 7 хоногт <b>'+t+' алт</b> Хаанд өгнө (кланы Lv '+L+'). Lv 1-9: 3 · 10-19: 5 · 20-29: 10 · 30-39: 15 · 40+: 20</div>'; }catch(e){ return ''; } }
+  if(typeof ALP!=='undefined'&&ALP.members){ const _m=ALP.members; ALP.members=function(){ const r=_m.apply(this,arguments); try{ r.h+=note(); }catch(e){} return r; }; }
+})();
+</script>
 </body>
 </html>
