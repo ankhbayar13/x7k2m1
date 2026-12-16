@@ -11235,7 +11235,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='121c450065';
+var UPDB='6e315c6811';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -30036,7 +30036,7 @@ document.head.appendChild(st); })();
     var sc=wmScouted(e);
     return '<div class="wcd"><div class="wch"><span class="wci">'+icon+'</span><b>'+ttl+'</b><button class="wcb" onclick="wcdDet()">i</button><button class="wcb x" onclick="WMS=null;WCD=null;wmSheet()">✕</button></div>'
       +'<div class="wcr"><span>'+own+'</span><span>X:'+Math.round(e.x)+' Y:'+Math.round(e.y)+'</span></div>'+sh2
-      +'<div class="wcc"><div><small>Дайсны хүч</small><b>'+f(ep)+'</b></div><div><small>Таны хүч</small><b style="color:'+(ok?'#2e7d32':'#b3261e')+'">'+f(pw)+'</b></div><div><small>Ирэх хугацаа</small><b style="color:#2e7d32">'+wmFmt(d)+'</b></div></div>'
+      +'<div class="wcc"><div><small>Дайсны хүч</small><b>'+(sc?f(ep):'❓')+'</b></div><div><small>Таны хүч</small><b style="color:'+(sc?(ok?'#2e7d32':'#b3261e'):'#3a2a18')+'">'+f(pw)+'</b></div><div><small>Ирэх хугацаа</small><b style="color:#2e7d32">'+wmFmt(d)+'</b></div></div>'
       +'<div class="wcf"><button class="btn red" '+(cd||busy?'disabled':'')+' onclick="wmSend(\''+e.id+'\')">'+(cd?'🛡 '+wmFmt(cd):busy?'Цуваа явж байна':'Дайрах')+'</button>'
       +'<button class="btn" onclick="wmScout(\''+e.id+'\')">'+(sc?'Тагнасан ✓':'Тагнах · '+wmScoutCost(e))+'</button>'
       +'<button class="btn" onclick="wcdDet()">Дэлгэрэнгүй</button></div></div>';
