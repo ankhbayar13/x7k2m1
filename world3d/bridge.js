@@ -5,7 +5,7 @@
    Бүх тоглогч 3D харна. Унтраах: ?w3d=0 эсвэл 2D товч. */
 (function(){
   if(typeof wmOpen!=='function'||typeof wmGen!=='function'||typeof wmTap!=='function'||typeof wmAll!=='function') return;
-  const VER='26';
+  const VER='27';
   const $i=id=>document.getElementById(id);
   const W=window.W3D={on:false,ready:false,fr:null,fails:0};
   // ?w3d=1 нь 3D-г дахин асаана.
@@ -34,6 +34,7 @@
     '#wmap.w3d .wmz{display:none!important;left:auto!important;right:8px!important;bottom:auto!important;width:40px!important;height:43px!important}',
     '#wmap.w3d .wmz.k-pl{top:98px!important}#wmap.w3d .wmz.k-mn{top:148px!important}#wmap.w3d .wmz.k-bl{top:198px!important}', /* баруун дээд буланд 3D жижиг зураг */
     '#wmap.w3d #wmhome{left:6px!important;right:auto!important;top:236px!important;bottom:auto!important;width:44px!important;height:49px!important}',
+    '#wmap.w3d #wmmr{top:auto!important;bottom:8px!important;left:64px!important;right:auto!important}',
     '#wmap.w3d #w3dt{right:8px!important;bottom:8px!important;min-width:40px!important;height:34px!important;font-size:13px!important}'
   ].join('');
   document.head.appendChild(ui);
