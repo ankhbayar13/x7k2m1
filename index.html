@@ -11235,7 +11235,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='71b8b16f61';
+var UPDB='acc963fe1a';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28601,7 +28601,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   function clanLesson(){
     if(F('k_end')||!(S.bld.hureo>0)) return null;
     if(typeof S.clan==='number'&&S.clan>=0){ setF('k_end'); return null; }
-    if(vis('ckov')){ const qb=Q('#ckov button[onclick="cklQuick()"]'); return {id:'k_ex',t:'<b>Клан</b>: бусад тоглогчидтой нэгдэж хамт тулалдана. Жагсаалтаас клан сонгоод нэгд, эсвэл <b>«Одоо нэгдэх»</b> товчийг дар.',el:qb}; }
+    if(vis('ckov')){ const qb=Q('#ckov button[onclick="cklQuick()"]'); return {id:'k_ex',t:'<b>Клан</b>: бусад тоглогчидтой нэгдэж хамт тулалдана. Жагсаалтаас клан сонгоод нэгд, эсвэл <b>«Одоо нэгдэх»</b> товчийг дар.'+nx('k_end'),el:qb}; }
     const c=curM();
     if(c==='bld:hureo') return {id:'k_b',t:'<b>«Клан»</b> товчийг дар.',el:Q('#mbody button[onclick="ckOpen()"]'),scroll:1};
     if(c) return {id:'other'};
