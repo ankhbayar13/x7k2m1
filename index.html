@@ -30583,5 +30583,22 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
       const k=h.lastIndexOf('</div>'); if(k>0) h=h.slice(0,k)+btn+h.slice(k); }catch(e){} return h; }; }
 })();
 </script>
+<script id="wtrmin">
+(function(){
+  var MIN=50;
+  function cnt(){ try{ return TR.reduce(function(a,T){ return a+Math.floor((S.res[T.k]||0)); },0); }catch(e){ return 999; } }
+  window.trMinOk=function(){ return cnt()>=MIN; };
+  function hook(){
+    if(typeof wmSend!=='function'||wmSend._trm) return;
+    var o=wmSend;
+    var w=function(id){
+      try{ var e=wmEnt(id); if(e&&e.t==='clan'&&cnt()<MIN){ say('Дайнд орохын тулд хамгийн багадаа '+MIN+' цэрэгтэй байх ёстой (одоо '+cnt()+'). Цэрэг үйлдвэрлэ.'); return; } }catch(x){}
+      return o.apply(this,arguments);
+    };
+    w._trm=1; window.wmSend=w; try{ wmSend=w; }catch(x){}
+  }
+  hook(); setTimeout(hook,3000); setTimeout(hook,10000);
+})();
+</script>
 </body>
 </html>
