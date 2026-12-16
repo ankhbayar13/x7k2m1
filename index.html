@@ -779,7 +779,7 @@ function raidPrompt(name,p,tag){ p=Math.round(p/defMul());
   window._rp={name,p,tag};
   e.innerHTML='<div class="pib"><div>'+(tag==='bandit'?ico('bd_h0',80)+ico('bd_f0',72):ico('en'+(name.length%5)+'_c',84)+ico('en'+(name.length%5)+'_s',80))+'</div><h3>'+name+' дайрлаа!</h3><div class="sm">Хүч '+f(p)+'. Хамгаалахгүй бол 🪙-ийн '+Math.round(15/defMul())+'%-ийг алдана.</div><div class="row" style="margin-top:12px"><button class="btn red" onclick="raidDef()">Хамгаалах</button><button class="btn" onclick="raidPay()">Төлөх</button></div></div>'; e.style.display='flex';
 }
-function raidDef(){ const r=window._rp; $('rpop').style.display='none'; startBattle(0,{n:r.name,fc:(r.tag==='bandit'?'b':(r.name.length%5)),p:r.p,g:Math.round(r.p*0.5),m:Math.round(r.p*0.1),bi:5,cb:()=>{ addXP(30); say('Хамгаалалт амжилттай!'); if(r.tag==='clan'){ S.rp=(S.rp||0)+5; } refresh(); }}); }
+function raidDef(){ const r=window._rp; $('rpop').style.display='none'; startBattle(0,{raid:1,n:r.name,fc:(r.tag==='bandit'?'b':(r.name.length%5)),p:r.p,g:Math.round(r.p*0.5),m:Math.round(r.p*0.1),bi:5,cb:()=>{ addXP(30); say('Хамгаалалт амжилттай!'); if(r.tag==='clan'){ S.rp=(S.rp||0)+5; } refresh(); }}); }
 function raidPay(){ $('rpop').style.display='none'; const l=Math.floor(S.res.gold*0.15/defMul()); S.res.gold-=l; say(l+' 🪙 алдлаа'); refresh(); }
 function raidTick(dt){
   S.bt1=(S.bt1||0)+dt; { const _d=new Date(), _k=_d.getFullYear()+'-'+(_d.getMonth()+1)+'-'+_d.getDate(); if(!S.bd||S.bd.d!==_k) S.bd={d:_k,n:0}; if(S.bd.n>=3) S.bt1=Math.min(S.bt1,1700); else if(S.bt1>1800&&raidOK()){ S.bt1=0; S.bd.n++; raidPrompt('Дээрэмчид',Math.max(60,Math.round(totalPower()*0.6)),'bandit'); } }
@@ -11235,7 +11235,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='3af87eef54';
+var UPDB='bcb2497eb9';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -26133,7 +26133,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   /* ---------- тоглоомын үр нөлөө ---------- */
   if(typeof defMul==='function'){ var _dm=defMul; defMul=function(){ return _dm.apply(this,arguments)*(1+hrmBonus()); }; }
   var R=function(a,b){ return a+Math.random()*(b-a); };
-  raidDef=function(){ var r=window._rp; $('rpop').style.display='none'; startBattle(0,{n:r.name,fc:(r.tag==='bandit'?'b':(r.name.length%5)),p:r.p,g:Math.round(r.p*0.5),m:Math.round(r.p*0.1),bi:5,
+  raidDef=function(){ var r=window._rp; $('rpop').style.display='none'; startBattle(0,{raid:1,n:r.name,fc:(r.tag==='bandit'?'b':(r.name.length%5)),p:r.p,g:Math.round(r.p*0.5),m:Math.round(r.p*0.1),bi:5,
       cb:function(){ addXP(30); say('Хамгаалалт амжилттай!'); if(r.tag==='clan'){ S.rp=(S.rp||0)+5; } hrmHit(R(0.05,0.10),'Дээрэмчдийг няцаалаа',r.name,1); refresh(); },
       cbl:function(){ hrmHit(R(0.25,0.40),'Дээрэмчид давлаа',r.name,0); refresh(); }}); };
   var _rp=raidPay; raidPay=function(){ var r=_rp.apply(this,arguments); hrmHit(R(0.25,0.40),'Дээрэмчид орж ирлээ',(window._rp||{}).name,0); return r; };
@@ -30731,6 +30731,25 @@ window.NT_OFF=false;
   setInterval(()=>{ try{ if(BT&&!BT.done) refit(); }catch(x){} },700);
   if(typeof btSlotXY==='function'){ const _s=btSlotXY;
     btSlotXY=function(j,W,H){ const p=_s.apply(this,arguments); try{ const m=BT&&BT._bm; if(m) return [p[0]*m.fx[0]+m.fx[1],p[1]*m.fy[0]+m.fy[1]]; }catch(x){} return p; }; }
+})();
+</script>
+<script id="wwarland">
+/* Аймгийн дайн (Дайн цэс, өдрийн дайн) ба дээрэмчдийн дайралт: Түүхэн аян шиг хэвтээ, AI дэвсгэртэй */
+(function(){
+  if(typeof startBattle!=='function') return;
+  const win=()=>{ try{ return (typeof seasonK==='function'?seasonK():gSeasonK())==='winter'; }catch(e){ return false; } };
+  const SU=['steppe_su','forest_camp','cliff_green','lake_peaks','forest_wf','cliff_desert','arab','china'], WI=['steppe_wi','cliff_wi','village_wi','rus_wi'];
+  const warHb=i=>{ const L=win()?WI:SU; return L[Math.abs(+i||0)%L.length]; };
+  window.warHb=warHb;
+  const _sb=startBattle;
+  startBattle=function(i,E){
+    try{
+      if(!E&&typeof ENEMIES!=='undefined'&&ENEMIES[i]) E=Object.assign({},ENEMIES[i],{rep:i<(S.won||0),bi:i,land:1,hb:warHb(i)});
+      else if(E&&!E.hb&&!E.hbf&&E.dci!=null) E.hb=warHb(E.dci);
+      else if(E&&!E.hb&&!E.hbf&&E.raid) { E.hb=win()?'village_wi':'steppe_su'; E.land=1; }
+    }catch(x){}
+    return _sb.call(this,i,E);
+  };
 })();
 </script>
 </body>
