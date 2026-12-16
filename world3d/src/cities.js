@@ -793,7 +793,7 @@ export function buildCities(scene) {
   placePlayers();
   for (const c of ALLX) {
     const r = rng(c.id * 9973 + 17);
-    const sc = c.kind === 'player' ? 0.8 + Math.min(c.lv, 50) * 0.005 : c.kind === 'clan' ? 0.95 : c.kind === 'camp' ? 0.8 + (c.lv || 1) * 0.06 : c.home ? (c.style === 'homeDf' ? 0.6 : 1.15) : c.mn ? 0.78 : THREE.MathUtils.clamp(0.8 + Math.sqrt((c.p || 8000) / 28000) * 0.4, 0.82, 1.2);
+    const sc = c.kind === 'player' ? 0.8 + Math.min(c.lv, 50) * 0.005 : c.kind === 'clan' ? 0.95 : c.kind === 'camp' ? 0.8 + (c.lv || 1) * 0.06 : c.home ? (c.style === 'player' ? 0.8 + Math.min(c.lv || 1, 50) * 0.005 : c.style === 'homeDf' ? 0.6 : 1.15) : c.mn ? 0.78 : THREE.MathUtils.clamp(0.8 + Math.sqrt((c.p || 8000) / 28000) * 0.4, 0.82, 1.2);
     const gy = Math.max(heightAt(c.x, c.y), 0.5) - 0.3;
     const yaw = (r() - 0.5) * 0.5;
     const M = new THREE.Matrix4().compose(new THREE.Vector3(c.x, gy, c.y), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0)), new THREE.Vector3(sc, sc, sc));

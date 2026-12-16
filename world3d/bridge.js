@@ -5,7 +5,7 @@
    Бүх тоглогч 3D харна. Унтраах: ?w3d=0 эсвэл 2D товч. */
 (function(){
   if(typeof wmOpen!=='function'||typeof wmGen!=='function'||typeof wmTap!=='function'||typeof wmAll!=='function') return;
-  const VER='25';
+  const VER='26';
   const $i=id=>document.getElementById(id);
   const W=window.W3D={on:false,ready:false,fr:null,fails:0};
   // ?w3d=1 нь 3D-г дахин асаана.
@@ -100,7 +100,7 @@
     const marches=[], now=Date.now(); (st.m||[]).forEach(m=>{ let e=null; try{ e=wmEnt(m.tid)||m.tg; }catch(x){} if(!e||!isFinite(e.x)||!isFinite(m.t0)||!isFinite(m.d)) return; marches.push({id:String(m.id),fx:D.C.x,fy:D.C.y,tx:e.x,ty:e.y,t0:m.t0,d:m.d,k:String(m.ty||''),n:Math.max(8,Math.min(40,8+6*((Array.isArray(m.hs)&&m.hs.length)||1)))}); });
     try{ W.loadPl(); }catch(e){}
     const pls=[]; (W.pl||[]).forEach(o=>{ if(!isFinite(o.x)) return; const q=(o.cl>=0&&CLN[o.cl])?CLN[o.cl]:null; pls.push({id:o.id,n:clean(o.n),p:o.p,l:o.l||1,x:o.x,y:o.y,c:q?String(q.c||''):'',df:o.df||[0,0,0],sc:!!SCU[o.id]}); });
-    return {C:{x:D.C.x,y:D.C.y},ents:ents,clans:clans,pls:pls,me:{df:(function(){ try{ const d=dfn(); return [d.t||0,d.w||0,d.f||0]; }catch(e){ return [0,0,0]; } })()},marches:marches,sel:(typeof WMS!=='undefined'&&WMS!=null)?String(WMS):null,now:now};
+    return {C:{x:D.C.x,y:D.C.y},ents:ents,clans:clans,pls:pls,me:{lv:(typeof S!=='undefined'&&S.pl)||1,df:(function(){ try{ const d=dfn(); return [d.t||0,d.w||0,d.f||0]; }catch(e){ return [0,0,0]; } })()},marches:marches,sel:(typeof WMS!=='undefined'&&WMS!=null)?String(WMS):null,now:now};
   };
   W.view=function(){ const c=$i('wmc'); if(typeof WMV==='undefined'||!WMV||!c) return null; return {x:WMV.x,y:WMV.y,z:WMV.z,cw:c.clientWidth,ch:c.clientHeight}; };
   W.setView=function(cx,cy,z){ const c=$i('wmc'); if(typeof WMV==='undefined'||!WMV||!c||!(z>0)) return null; WMV.z=z; WMV.x=cx-c.clientWidth/z/2; WMV.y=cy-c.clientHeight/z/2; return {x:WMV.x,y:WMV.y,z:WMV.z}; };

@@ -65,7 +65,7 @@ EMBLEM.clan = 'flame'; EMBLEM.camp = 'skull'; EMBLEM.player = 'flame';
 export function applyGame(G) {
   const home = ALL.find(c => c.home);
   home.x = HOME.x = G.C.x; home.y = HOME.y = G.C.y; home.gid = 'city';
-  home.df = (G.me && G.me.df) || [0, 0, 0]; home.style = 'homeDf'; // өөрийн хамгаалалтын түвшин (цамхаг, хэрэм, цайз)
+  home.df = (G.me && G.me.df) || [0, 0, 0]; home.lv = Math.max(1, (G.me && G.me.lv) | 0); home.style = 'player'; { const mc = (G.clans || []).find(q => q.my); if (mc && mc.c) home.c = mc.c; } // бусад тоглогчийн адил түвшнээр // өөрийн хамгаалалтын түвшин (цамхаг, хэрэм, цайз)
   const used = new Set();
   for (const e of G.ents) {
     if (e.t !== 'kingdom') continue;
