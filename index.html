@@ -5443,7 +5443,7 @@ function chatDraw(scroll){ const l=document.getElementById('chl2'); if(!l) retur
   if(!ms.length){ l.innerHTML='<div class="kE">Одоогоор зурвас алга. Эхний зурвасыг та бичээрэй!</div>'; return; }
   const near=l.scrollHeight-l.scrollTop-l.clientHeight<80;
   l.innerHTML=ms.map(m=>{ const av=chAv(m);
-    return '<div class="kM'+(m.uid===me?' me':'')+'"><img src="'+av+'"><div class="kB" onclick="chatSel(\''+m.id+'\')"><div class="kN">'+(window.rkTag?rkTag({id:m.uid}):'')+esc2(m.n||'Хаан')+'<i>Lv '+(m.lv||1)+'</i>'+(m.ti?'<u class="kT" style="color:'+(/^#[0-9a-fA-F]{3,8}$/.test(m.tc||'')?m.tc:'#ffd770')+'">'+esc2(String(m.ti).slice(0,24))+'</u>':'')+'<s>'+chTime(m.t)+'</s></div>'+esc2(m.m)+(CHT.sel===m.id?'<div class="kA">'+(m.uid!==me?'<button onclick="event.stopPropagation();chatHide(\''+m.uid+'\')">🚫 Нуух</button>':'')+(isAdm()?'<button onclick="event.stopPropagation();chatDel(\''+m.id+'\')">🗑 Устгах</button>':'')+'</div>':'')+'</div></div>'; }).join('');
+    return '<div class="kM kx'+(m.uid===me?' me':'')+'"><img src="'+av+'"><div class="kB" onclick="chatSel(\''+m.id+'\')"><div class="kN">'+(window.rkTag?rkTag({id:m.uid}):'')+esc2(m.n||'Хаан')+'<i>Lv '+(m.lv||1)+'</i>'+(m.ti?'<u class="kT" style="color:'+(/^#[0-9a-fA-F]{3,8}$/.test(m.tc||'')?m.tc:'#ffd770')+'">'+esc2(String(m.ti).slice(0,24))+'</u>':'')+'<s>'+chTime(m.t)+'</s></div><div class="kT2">'+esc2(m.m)+'</div>'+(CHT.sel===m.id?'<div class="kA">'+(m.uid!==me?'<button onclick="event.stopPropagation();chatHide(\''+m.uid+'\')">🚫 Нуух</button>':'')+(isAdm()?'<button onclick="event.stopPropagation();chatDel(\''+m.id+'\')">🗑 Устгах</button>':'')+'</div>':'')+'</div></div>'; }).join('');
   if(scroll===true&&near||scroll===2) l.scrollTop=l.scrollHeight; }
 
 /* профайл зураг чатад: зургаа 48px жижиг болгож хавсаргана */
@@ -30030,6 +30030,27 @@ document.head.appendChild(st); })();
   };
   /* карт харагдаж байгаа үед л загварыг идэвхжүүлнэ (цэрэг сонгох цонх гэх мэт бусад үед хуучин загвар) */
   function obs(sh0){ if(!sh0||sh0._wco) return; sh0._wco=1; new MutationObserver(function(){ sh0.classList.toggle('wcard',!!sh0.querySelector(':scope>.wcd')); }).observe(sh0,{childList:true}); }
+})();
+</script>
+<script id="wchat">
+/* Чат: нэг мөрөнд нэр/Lv/цол/цаг, доор нь зурвасын хайрцаг. Зураг бүгд ижил жижиг. Зөвхөн дүр төрх. */
+(function(){
+  var st=document.createElement('style');
+  st.textContent=[
+    '#chat .kM.kx{gap:9px!important;align-items:flex-start!important}',
+    '#chat .kM.kx>img{width:44px!important;height:44px!important;border-radius:50%!important;object-fit:cover!important;object-position:top!important}',
+    '#chat .kM.kx .kB{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;min-width:0;flex:1 1 auto;max-width:calc(100% - 54px)!important}',
+    '#chat .kM.kx .kN{display:flex!important;align-items:center;flex-wrap:wrap;gap:3px 6px;margin:0 0 3px!important;line-height:1.2!important;font-size:13px!important;color:#ffd770!important;text-shadow:0 1px 2px #000}',
+    '#chat .kM.kx .kN i{color:#9fd0ff!important;margin:0!important;font-size:12px}',
+    '#chat .kM.kx .kN s{color:#c9b890!important;margin:0 0 0 2px!important;font-size:11px!important}',
+    '#chat .kM.kx .kN img{width:20px!important;height:20px!important;min-width:0!important;border:0!important;border-radius:0!important;object-fit:contain!important;display:inline-block;margin:0!important}',
+    '#chat .kM.kx .kN .rkm{margin:0!important;display:inline-flex;align-items:center}',
+    '#chat .kM.kx .kN u.kT{text-decoration:none;font-size:11px;font-weight:800;padding:1px 8px;border-radius:9px;background:#0007;border:1px solid currentColor;line-height:1.3}',
+    '#chat .kM.kx .kT2{display:inline-block;max-width:100%;box-sizing:border-box;background:#f7f0dd;color:#2b1d12;border:1px solid #d9c48f;border-radius:4px 13px 13px 13px;padding:6px 12px;font-size:14.5px;line-height:1.35;box-shadow:0 1px 3px #0007;word-break:break-word}',
+    '#chat .kM.kx.me .kT2{background:#dcebc8;border-color:#b5cf96}',
+    '#chat .kM.kx .kA{margin-top:5px}'
+  ].join('');
+  document.head.appendChild(st);
 })();
 </script>
 </body>
