@@ -30144,6 +30144,7 @@ document.head.appendChild(st); })();
     h+='</div>';
     var g=rkGiftOf(Math.max(1,lv)), got=r.g===today;
     h+='<div class="vpg"><div class="vpi">🎁</div><div class="vpx"><b>Өдрийн зэргийн авдар</b><small>'+(lv>=1?g.alt+' Алт + '+f(g.gold)+' 🪙 · өдөр бүр нэг удаа':'Lv 1 (50 оноо) болоход нээгдэнэ')+'</small></div><button class="btn" '+((lv<1||got)?'disabled':'')+' onclick="rkGift();fillM()">'+(got?'Авсан ✓':'Авах')+'</button></div>';
+    try{ var vs0=vsS(); h+='<div class="vpg" style="background:linear-gradient(#5a3b86,#3b2560);border-color:#c9a8ff"><div class="vpi">🛒</div><div class="vpx"><b>VIP дэлгүүр · тусгай багц</b><small>'+(vs0.pk?'Тусгай багц авсан · өдөр бүр шинэчлэгдэнэ':'Нэг удаагийн тусгай багц + өдөр бүрийн хямдрал')+'</small></div><button class="btn" onclick="openM(\'vshop\')">Нээх</button></div>'; }catch(e){}
     h+='<div class="card"><h3 class="rb">Оноо хэрхэн авах вэ?</h3>'+
       '<div class="row" style="padding:4px 0"><span>📅 Өдөр бүр тоглох</span><b>'+(r.d===today?'+10 ✓':'+10')+'</b></div>'+
       '<div class="row" style="padding:4px 0"><span>📜 Өдрийн 5 даалгавар дуусгах</span><b>'+((S.dq&&S.dq.box)?'+5 ✓':'+5')+'</b></div>'+
@@ -30153,6 +30154,47 @@ document.head.appendChild(st); })();
       '<button class="btn" style="width:100%;margin-top:8px" onclick="openM(\'shop\')">💎 Дэлгүүр</button></div>';
     try{ h+='<div class="card"><button class="btn" style="width:100%" onclick="cpLbOpen()">📜 Түүхэн аяны Топ 10 · '+f(campPts())+' оноо</button></div>'; }catch(e){}
     return h; };
+
+  /* ===== VIP дэлгүүр + тусгай багц (Алтаар, зэргийн шаардлагатай, өдрийн хязгаартай) ===== */
+  var VSI=[
+    {id:'g1',ic:'🪙',n:'Мөнгө',a:1500,k:'gold',c:10,l:1,m:3},
+    {id:'m1',ic:'🥩',n:'Мах',a:800,k:'meat',c:6,l:2,m:3},
+    {id:'k1',ic:'🥛',n:'Сүү',a:800,k:'milk',c:6,l:3,m:3},
+    {id:'w1',ic:'🧶',n:'Ноос',a:800,k:'wool',c:6,l:4,m:3},
+    {id:'g2',ic:'🪙',n:'Их мөнгө',a:6000,k:'gold',c:35,l:6,m:2},
+    {id:'g3',ic:'👑',n:'Хааны сан',a:20000,k:'gold',c:100,l:8,m:1}
+  ];
+  var VPK={c:100,l:1,gold:4000,meat:2000,milk:2000,wool:2000,alt:40};
+  function P(){ return Math.max(1,S.pl||1); }
+  window.vsS=function(){ var r=rkS(), d=nowD().toDateString(); if(!r.vs) r.vs={d:d,b:{},pk:0}; if(r.vs.d!==d){ r.vs.d=d; r.vs.b={}; } return r.vs; };
+  window.vsBuy=function(id){
+    var v=vsS(), lv=rkLv(), it=VSI.filter(function(x){return x.id===id;})[0]; if(!it) return;
+    if(lv<it.l){ say('🔒 Хааны зэрэг Lv '+it.l+' хэрэгтэй'); return; }
+    if((v.b[id]||0)>=it.m){ say('Өнөөдрийн хязгаар дууссан'); return; }
+    if((S.res.alt||0)<it.c){ say('Алт хүрэхгүй байна'); try{ sfx('err'); }catch(e){} return; }
+    S.res.alt-=it.c; v.b[id]=(v.b[id]||0)+1; var q=it.a*P();
+    if(it.k==='gold') S.res.gold=(S.res.gold||0)+q; else S.res[it.k]=Math.min(cap(),(S.res[it.k]||0)+q);
+    say(it.ic+' +'+f(q)+' '+it.n); try{ save(); }catch(e){} try{ refresh(); }catch(e){} try{ fillM(); }catch(e){} };
+  window.vsPack=function(){
+    var v=vsS(), lv=rkLv();
+    if(v.pk){ say('Тусгай багцыг аль хэдийн авсан'); return; }
+    if(lv<VPK.l){ say('🔒 Хааны зэрэг Lv '+VPK.l+' хэрэгтэй'); return; }
+    if((S.res.alt||0)<VPK.c){ say('Алт хүрэхгүй байна'); try{ sfx('err'); }catch(e){} return; }
+    var p=P(); S.res.alt=S.res.alt-VPK.c+VPK.alt; S.res.gold=(S.res.gold||0)+VPK.gold*p;
+    ['meat','milk','wool'].forEach(function(k){ S.res[k]=Math.min(cap(),(S.res[k]||0)+VPK[k]*p); });
+    v.pk=1; say('🎁 VIP тусгай багц авлаа!'); try{ save(); }catch(e){} try{ refresh(); }catch(e){} try{ fillM(); }catch(e){} };
+  function vsHTML(){
+    var v=vsS(), lv=rkLv(), p=P(), h='<h2>🛒 VIP дэлгүүр</h2>';
+    h+='<div class="card sm" style="display:flex;justify-content:space-between"><span>Хааны зэрэг: <b>Lv '+lv+'</b></span><span>💎 <b>'+f(S.res.alt||0)+'</b> Алт</span></div>';
+    h+='<div class="vpg" style="background:linear-gradient(#5a3b86,#3b2560);border-color:#c9a8ff"><div class="vpi">🎁</div><div class="vpx"><b>VIP тусгай багц · нэг удаа</b><small>'+f(VPK.gold*p)+' 🪙 · '+f(VPK.meat*p)+' 🥩🥛🧶 тус бүр · +'+VPK.alt+' Алт</small></div>'+
+      (v.pk?'<span style="flex:none;font-weight:800;color:#cfe9cf">✓ Авсан</span>':(lv<VPK.l?'<span style="flex:none">🔒 Lv '+VPK.l+'</span>':'<button class="btn" onclick="vsPack()">'+VPK.c+' 💎</button>'))+'</div>';
+    h+='<div class="card"><h3 class="rb">Өдрийн хямдрал</h3>';
+    VSI.forEach(function(it){ var used=v.b[it.id]||0, lock=lv<it.l, done=used>=it.m;
+      h+='<div class="row" style="padding:6px 0;align-items:center;gap:8px;opacity:'+(lock?.55:1)+'"><span style="font-size:26px;flex:none">'+it.ic+'</span><span style="flex:1;min-width:0"><b>'+it.n+' +'+f(it.a*p)+'</b><br><small>'+(lock?'🔒 Lv '+it.l+' хэрэгтэй':'Өнөөдөр '+used+'/'+it.m)+'</small></span>'+
+        (lock?'':(done?'<span style="flex:none;color:#9fd">✓</span>':'<button class="btn" style="flex:none" onclick="vsBuy(\''+it.id+'\')">'+it.c+' 💎</button>'))+'</div>'; });
+    h+='</div><div class="card sm" style="font-size:12px">Өдөр бүр шинэчлэгдэнэ. Зэрэг өндөр байх тусам илүү бараа нээгдэнэ.</div>';
+    return h; }
+  try{ var _mcv=modalContent; modalContent=function(k){ if(k==='vshop'){ try{ return vsHTML(); }catch(e){ return '<h2>VIP дэлгүүр</h2><div class="card sm">Алдаа гарлаа.</div>'; } } return _mcv.apply(this,arguments); }; }catch(e){}
 })();
 </script>
 <script id="wfeed">
