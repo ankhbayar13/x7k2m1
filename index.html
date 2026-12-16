@@ -30228,7 +30228,8 @@ document.head.appendChild(st); })();
 <script id="wrx">
 /* Чат: зурвас дээр удаан дарахад эможи реакци. Реакци нь зурвасын баримтын rx{uid:эможи} талбарт хадгалагдана; сангийн дүрэм зөвшөөрөхгүй бол зөвхөн энэ утсанд харагдана. */
 (function(){
-  var EM=['👍','❤️','😂','😮','😢','🔥'], LOC={};
+  var EM=['👍','❤️','😂','😮','😢','🔥'], LOC={}; try{ LOC=JSON.parse(localStorage.getItem('dxx_rx')||'{}')||{}; }catch(e){ LOC={}; }
+  function locSave(){ try{ var k=Object.keys(LOC); if(k.length>300){ k.slice(0,k.length-300).forEach(function(x){ delete LOC[x]; }); } localStorage.setItem('dxx_rx',JSON.stringify(LOC)); }catch(e){} }
   var st=document.createElement('style'); st.textContent=[
     '#chat .kM{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}',
     '#rxbar{position:fixed;z-index:1100;display:flex;gap:4px;padding:6px 8px;border-radius:22px;background:#2b1d12;border:2px solid #c9972b;box-shadow:0 4px 14px #000a}',
@@ -30244,8 +30245,8 @@ document.head.appendChild(st); })();
   function msgs(){ return CHT.msgs.filter(function(m){ return !CHT.hid[m.uid]; }); }
   function rxOf(m){ var o={}, r=m.rx||{}; Object.keys(r).forEach(function(u){ if(r[u]) o[u]=r[u]; }); if(LOC[m.id]!==undefined){ if(LOC[m.id]) o[CL.uid]=LOC[m.id]; else delete o[CL.uid]; } return o; }
   function paint(){ try{ var l=document.getElementById('chl2'); if(!l) return; var ms=msgs(); l.querySelectorAll('.kM').forEach(function(row,i){ var m=ms[i]; if(!m) return; var old=row.querySelector('.rxr'); if(old) old.remove(); var r=rxOf(m), c={}; Object.keys(r).forEach(function(u){ c[r[u]]=(c[r[u]]||0)+1; }); var ks=Object.keys(c); if(!ks.length) return; var mine=r[CL.uid], d=document.createElement('div'); d.className='rxr'; d.innerHTML=ks.map(function(e){ return '<i class="'+(mine===e?'me':'')+'">'+e+' '+c[e]+'</i>'; }).join(''); var kb=row.querySelector('.kB'); if(kb) kb.appendChild(d); }); }catch(e){} }
-  async function setRx(m,e){ var cur=rxOf(m)[CL.uid], nv=(cur===e)?'':e; LOC[m.id]=nv; paint();
-    try{ var FB=FBM, F=FB.F, db=FB.db, o={}; o['rx.'+CL.uid]=nv; await F.updateDoc(chDoc(F,db,m.id),o); try{ m.rx=m.rx||{}; m.rx[CL.uid]=nv; delete LOC[m.id]; }catch(x){} paint(); }
+  async function setRx(m,e){ var cur=rxOf(m)[CL.uid], nv=(cur===e)?'':e; LOC[m.id]=nv; locSave(); paint();
+    try{ var FB=FBM, F=FB.F, db=FB.db, o={}; o['rx.'+CL.uid]=nv; await F.updateDoc(chDoc(F,db,m.id),o); try{ m.rx=m.rx||{}; m.rx[CL.uid]=nv; }catch(x){} paint(); }
     catch(err){ try{ say('Реакци зөвхөн танд харагдаж байна (чатын дүрэм зөвшөөрөхгүй байна)'); }catch(x){} } }
   function closeBar(){ var b=document.getElementById('rxbar'); if(b) b.remove(); }
   function showBar(row,m){ closeBar(); var cur=rxOf(m)[CL.uid], b=document.createElement('div'); b.id='rxbar'; b.innerHTML=EM.map(function(e){ return '<b class="'+(cur===e?'on':'')+'" data-e="'+e+'">'+e+'</b>'; }).join('');
