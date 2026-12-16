@@ -11235,7 +11235,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='1b9b2034a3';
+var UPDB='67dcc37efd';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -29876,7 +29876,7 @@ document.head.appendChild(st); })();
     try{ if(typeof WMV!=='undefined'&&WMV&&WMV.on&&typeof wmShut==='function') wmShut(); }catch(e){}
     window.B3_CFG={map:Math.floor(Math.random()*3),hero:A.hero,lv:A.lv,enemy:String(E.n||'Дайсан').replace(/[<>]/g,''),my:A.my,en:A.en,mypow:A.mypow,enpow:A.enpow,st:A.st,e0:A.e0,hq:A.hq,hatk:A.hatk,sk:A.sk,skb:A.skb,cat:A.cat,dm:A.dm,tmax:A.tmax,siege:(E.kt==='kingdom'?{lv:Math.max(0,Math.min(6,+E.bi||0))}:null)};
     const el=document.createElement('div'); el.id='rts'; el.className='b3';
-    el.innerHTML='<iframe id="b3f" title="3D тулаан" allow="fullscreen" src="battle3d/index.html?v='+VER+'"></iframe><div id="b3b"><button id="b3x" onclick="b3Exit()">✕</button><button id="b3o" onclick="b3Old()">2D</button></div><div id="rres"></div>';
+    el.innerHTML='<iframe id="b3f" title="3D тулаан" allow="fullscreen" src="battle3d/index.html?v='+VER+'"></iframe><div id="b3b"><button id="b3x" onclick="b3Exit()">✕ Гарах</button></div><div id="rres"></div>';
     document.body.appendChild(el);
     B={i:i,E:E,A:A,ready:false};
     try{ window.dispatchEvent(new Event('resize')); }catch(e){}
@@ -29890,7 +29890,7 @@ document.head.appendChild(st); })();
   window.b3Old=function(){ if(!B) return; const b=B; b3Close(); setTimeout(()=>_is.call(window,b.i,b.E),50); };
   /* гарах: 2D-гийн ✕ шиг үр дүнгүй буцна (2 дарж батлана) */
   window.b3Exit=function(){ if(!B) return; const x=document.getElementById('b3x');
-    if(x&&x.dataset.c!=='1'){ x.dataset.c='1'; x.textContent='Гарах?'; setTimeout(()=>{ if(x&&x.parentNode){ x.dataset.c=''; x.textContent='✕'; } },2200); return; }
+    if(x&&x.dataset.c!=='1'){ x.dataset.c='1'; x.textContent='Гарах?'; setTimeout(()=>{ if(x&&x.parentNode){ x.dataset.c=''; x.textContent='✕ Гарах'; } },2200); return; }
     const E=B.E; b3Close(); try{ musPlay('village'); }catch(e){} if(E&&E.back) setTimeout(()=>openM(E.back),60); };
 
   /* 3D-ийн үр дүнг тоглоомын RT бүтэц болгоод хуучин rtsResult-ээр хадгална */
@@ -29909,8 +29909,8 @@ document.head.appendChild(st); })();
 
   const st=document.createElement('style');
   st.textContent='#rts.b3{background:#1a1208}#rts.b3 #b3f{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}'+
-    '#b3b{position:absolute;right:calc(6px + env(safe-area-inset-right));top:44%;display:flex;flex-direction:column;gap:6px;z-index:4}'+
-    '#b3b button{min-width:40px;height:34px;padding:0 6px;border-radius:9px;background:#3b2815ee;border:2px solid #c9972b;color:#ffd770;font-size:13px;font-weight:bold}';
+    '#b3b{position:absolute;left:calc(68px + env(safe-area-inset-left));top:112px;display:flex;flex-direction:column;gap:6px;z-index:4}'+
+    '#b3b button{min-width:64px;height:32px;padding:0 10px;border-radius:9px;background:#3b2815ee;border:2px solid #c9972b;color:#ffd770;font-size:13px;font-weight:bold}';
   document.head.appendChild(st);
 })();
 </script>
