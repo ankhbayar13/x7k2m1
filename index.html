@@ -30559,6 +30559,7 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
     await Promise.all([w(),w(),w(),w(),w(),w()]);
     say('✓ Хуваарилсан: '+ok+(bad?' · алдаатай: '+bad:'')); try{ sfx(bad?'err':'ok'); }catch(e){}
     try{ actFetch('btn'); }catch(e){}
+    try{ CKR.t=0; CKD.mt={}; ckRankFetch(true); }catch(e){}
   };
   if(typeof actHTML==='function'){ const _a=actHTML; actHTML=function(){ let h=_a.apply(this,arguments);
     try{ let info=''; if(CL.admAll){ const pl=plan(); info='<div class="sm" style="margin-top:4px">Кланд ороогүй идэвхтэй (30 хоног, Lv2+): <b>'+pl.cand+'</b> · хуваарилагдах: <b>'+pl.out.length+'</b></div>'; }
