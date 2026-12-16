@@ -5435,6 +5435,11 @@ const CH_BAD=['новш','шалз','гичий','хөгшин гичий','со
 function chSplit(t){ let s=String(t||'').replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,360), out=[]; while(s&&out.length<3){ if(s.length<=120){ out.push(s); break; } let k=s.lastIndexOf(' ',120); if(k<60) k=120; out.push(s.slice(0,k).trim()); s=s.slice(k).trim(); } return out.map(chClean).filter(Boolean); }
 /* чатад тоглогчийн ОДООГИЙН нэрийг харуулна */
 function chNm(m){ try{ if(m.uid===CL.uid&&S.prof&&S.prof.name) return S.prof.name; const p=window.PXC&&PXC[m.uid]; if(p&&p.n) return p.n; }catch(e){} return m.n||'Хаан'; }
+/* Зөвхөн админ (ID #436364 эсвэл админ имэйл) тавьсан линк товшигдоно; зөвхөн зөвшөөрсөн сайтууд */
+function chLk(m){ const t=esc2(m.m); try{ const adm=(m.uid&&pidOf(m.uid)===436364)||(m.uid===CL.uid&&isAdm()); if(!adm) return t;
+  return t.replace(/https:\/\/[^\s<>"']+/g,u=>{ let h=''; try{ h=new URL(u.replace(/&amp;/g,'&')).hostname.toLowerCase(); }catch(e){ return u; }
+    if(!/(^|\.)(facebook\.com|fb\.com|fb\.me|m\.me|instagram\.com|tiktok\.com|youtube\.com|youtu\.be)$/.test(h)) return u;
+    return '<a class="chlk" href="'+u+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">'+u.replace(/^https:\/\/(www\.)?/,'')+'</a>'; }); }catch(e){ return t; } }
 function chClean(t){ let s=String(t||'').replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,120); CH_BAD.forEach(w=>{ const re=new RegExp(w.trim(),'ig'); s=s.replace(re,m=>'*'.repeat(m.length)); }); return s; }
 function chColl(F,db){ return CHT.room==null?F.collection(db,'chat'):F.collection(db,'clanchat','c'+CHT.room,'m'); }
 function chDoc(F,db,id){ return CHT.room==null?F.doc(db,'chat',id):F.doc(db,'clanchat','c'+CHT.room,'m',id); }
@@ -5449,7 +5454,7 @@ function chatDraw(scroll){ const l=document.getElementById('chl2'); if(!l) retur
   if(!ms.length){ l.innerHTML='<div class="kE">Одоогоор зурвас алга. Эхний зурвасыг та бичээрэй!</div>'; return; }
   const near=l.scrollHeight-l.scrollTop-l.clientHeight<80;
   l.innerHTML=ms.map(m=>{ const av=chAv(m);
-    return '<div class="kM kx'+(m.uid===me?' me':'')+'"><img src="'+av+'"><div class="kB" onclick="chatSel(\''+m.id+'\')"><div class="kN">'+(window.rkTag?rkTag({id:m.uid}):'')+esc2(chNm(m))+'<i>Lv '+(m.lv||1)+'</i>'+(m.ti?'<u class="kT" style="color:'+(/^#[0-9a-fA-F]{3,8}$/.test(m.tc||'')?m.tc:'#ffd770')+'">'+esc2(String(m.ti).slice(0,24))+'</u>':'')+'<s>'+chTime(m.t)+'</s></div><div class="kT2">'+esc2(m.m)+'</div>'+(CHT.sel===m.id?'<div class="kA">'+(m.uid!==me?'<button onclick="event.stopPropagation();chatHide(\''+m.uid+'\')">🚫 Нуух</button>':'')+(isAdm()?'<button onclick="event.stopPropagation();chatDel(\''+m.id+'\')">🗑 Устгах</button>':'')+'</div>':'')+'</div></div>'; }).join('');
+    return '<div class="kM kx'+(m.uid===me?' me':'')+'"><img src="'+av+'"><div class="kB" onclick="chatSel(\''+m.id+'\')"><div class="kN">'+(window.rkTag?rkTag({id:m.uid}):'')+esc2(chNm(m))+'<i>Lv '+(m.lv||1)+'</i>'+(m.ti?'<u class="kT" style="color:'+(/^#[0-9a-fA-F]{3,8}$/.test(m.tc||'')?m.tc:'#ffd770')+'">'+esc2(String(m.ti).slice(0,24))+'</u>':'')+'<s>'+chTime(m.t)+'</s></div><div class="kT2">'+chLk(m)+'</div>'+(CHT.sel===m.id?'<div class="kA">'+(m.uid!==me?'<button onclick="event.stopPropagation();chatHide(\''+m.uid+'\')">🚫 Нуух</button>':'')+(isAdm()?'<button onclick="event.stopPropagation();chatDel(\''+m.id+'\')">🗑 Устгах</button>':'')+'</div>':'')+'</div></div>'; }).join('');
   if(scroll===true&&near||scroll===2) l.scrollTop=l.scrollHeight; }
 
 /* профайл зураг чатад: зургаа 48px жижиг болгож хавсаргана */
@@ -30284,5 +30289,6 @@ document.head.appendChild(st); })();
     return ok; };
 })();
 </script>
+<style id="wlk">#chat .chlk{color:#6ec1ff!important;text-decoration:underline!important;font-weight:bold;word-break:break-all;pointer-events:auto}</style>
 </body>
 </html>
