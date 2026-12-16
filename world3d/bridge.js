@@ -5,7 +5,7 @@
    Бүх тоглогч 3D харна. Унтраах: ?w3d=0 эсвэл 2D товч. */
 (function(){
   if(typeof wmOpen!=='function'||typeof wmGen!=='function'||typeof wmTap!=='function'||typeof wmAll!=='function') return;
-  const VER='12';
+  const VER='13';
   const $i=id=>document.getElementById(id);
   const W=window.W3D={on:false,ready:false,fr:null,fails:0};
   // ?w3d=1 нь 3D-г дахин асаана.
@@ -38,7 +38,7 @@
   ].join('');
   document.head.appendChild(ui);
 
-  function btn(){ const b=$i('w3dt'); if(b){ b.textContent=W.on?'2D':'3D'; b.style.display=(can()&&tester())?'':'none'; } }
+  function btn(){ const b=$i('w3dt'); if(b){ b.textContent=W.on?'2D':'3D'; b.style.display=(can()&&tester()&&!W.on)?'':'none'; } }
   function addBtn(el){ let b=$i('w3dt'); if(!b){ b=document.createElement('button'); b.id='w3dt'; b.onclick=toggle; const sh=$i('wmsheet'); el.insertBefore(b,(sh&&sh.parentNode===el)?sh:null); } btn(); }
   function unmount(){ clearTimeout(W.to); if(W.fr){ try{ W.fr.remove(); }catch(e){} } W.fr=null; W.on=false; W.ready=false; const el=$i('wmap'); if(el) el.classList.remove('w3d'); btn(); }
   function mount(force){
