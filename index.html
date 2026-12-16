@@ -4662,7 +4662,7 @@ window.GATE=(location.search.indexOf('dxxtest')<0);
 const GATE_T0=Date.now();
 (function(){ const st=document.createElement('style'); st.textContent='#gate{position:fixed;inset:0;z-index:350;background:radial-gradient(ellipse at 50% 20%,#3a2a14,#120a04 75%);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 14px 30px;box-sizing:border-box;color:#ffe9b0}#gate .gw{max-width:420px;margin:0 auto}#gate h1{font:bold 24px Georgia,serif;text-align:center;color:#ffd770;text-shadow:0 2px 6px #000;margin:10px 0 2px}#gate .gs{text-align:center;font-size:14px;margin-bottom:12px;color:#e8cf9a}.msg{z-index:450!important}'; document.head.appendChild(st); })();
 function gateOk(){ return !!(CL.ok&&CL.email&&navigator.onLine!==false&&!window._clR); }
-function gateMode(){ if(!CL.ok) return (CL.err||navigator.onLine===false||Date.now()-GATE_T0>14000)?'off':'load'; if(navigator.onLine===false) return 'off'; return 'auth'; }
+function gateMode(){ if(!CL.ok) return (CL.err||navigator.onLine===false||Date.now()-GATE_T0>14000)?'off':'load'; if(navigator.onLine===false) return 'off'; try{ if(window._clR||(!CL.email&&localStorage.getItem('dxx_wasin')&&Date.now()-GATE_T0<7000)) return 'load'; }catch(e){} return 'auth'; }
 function gateRetry(){ CL.err=''; CL.ri=Date.now(); try{ clInit(); }catch(e){} gateRender(1); }
 
 function gateRender(force){ const g=$('gate'); if(!g) return;
@@ -4675,7 +4675,7 @@ function gateRender(force){ const g=$('gate'); if(!g) return;
   g.innerHTML='<div class="gw"><h1>Тал Нутгийн Хаан</h1>'+b+'</div>'; }
 function gateTrig(){ try{ if(localStorage.getItem('dxx_login')){ S.gt=1; S.glogin=1; CL.tab='in'; localStorage.removeItem('dxx_login'); save(); } else if(!S.gt&&((S.pl||1)>=3||(S.ptm||0)>=300)){ S.gt=1; save(); } }catch(e){} }
 setInterval(()=>{ if(window.GATE&&!document.hidden&&!$('splash')) S.ptm=(S.ptm||0)+5; },5000);
-function gateTick(){ if(!window.GATE) return; const sp=$('splash'), spOn=sp&&!sp.classList.contains('off'); let g=$('gate');
+function gateTick(){ if(!window.GATE) return; try{ if(CL.email) localStorage.setItem('dxx_wasin','1'); }catch(e){} const sp=$('splash'), spOn=sp&&!sp.classList.contains('off'); let g=$('gate');
   if(!spOn) gateTrig();
   if(gateOk()||(!S.gt&&!CL.email)){ if(g) g.remove(); return; }
   if(spOn) return;
