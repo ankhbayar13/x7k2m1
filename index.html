@@ -29511,7 +29511,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     if(v){ Object.defineProperty(window,'innerWidth',{configurable:true,get:RH}); Object.defineProperty(window,'innerHeight',{configurable:true,get:RW}); }
     else { try{ delete window.innerWidth; delete window.innerHeight; }catch(e){} if(window.innerWidth!==RW()){ Object.defineProperty(window,'innerWidth',dW); Object.defineProperty(window,'innerHeight',dH); } } }
   function apply(){ const el=document.getElementById('wmap'); if(!el){ swap(false); return; }
-    const rot=RH()>RW(); swap(rot);
+    const rot=RH()>RW()&&!document.getElementById('alv'); swap(rot);
     /* бүх цонх (клан, мэдэгдэл, цэс) хамт хэвтээ болохын тулд body-г бүхэлд нь эргүүлнэ */
     const B=document.body;
     if(rot) Object.assign(B.style,{position:'fixed',left:RW()+'px',top:'0',width:RH()+'px',height:RW()+'px',transformOrigin:'0 0',transform:'rotate(90deg)',overflow:'hidden'});
@@ -29531,6 +29531,8 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   const _s=wmShut; wmShut=function(){ const r=_s.apply(this,arguments); swap(false); unbody(); try{ window.dispatchEvent(new Event('resize')); }catch(e){} return r; };
   window.addEventListener('resize',()=>{ if(document.getElementById('wmap')) setTimeout(apply,50); else if(on){ swap(false); unbody(); } });
   setInterval(()=>{ if(on&&!document.getElementById('wmap')){ swap(false); unbody(); } },1000);
+  /* Клан дэлгэц нээлттэй үед босоо хэвээр (эргүүлэхгүй) */
+  let _al=false; setInterval(()=>{ try{ const a=!!document.getElementById('alv'); if(a!==_al){ _al=a; if(document.getElementById('wmap')){ apply(); if(a){ swap(false); unbody(); } } } }catch(e){} },250);
 })();
 </script>
 <script id="zbfix">
