@@ -606,11 +606,11 @@ function clanZones(cl) {
   for (const k of cl) {
     const cc = col(k.c), base = P.length / 3;
     // төв
-    P.push(k.zx, Math.max(heightAt(k.zx, k.zy), 0) + 0.6, k.zy); C.push(cc.r, cc.g, cc.b); A.push(0.12);
+    P.push(k.x, Math.max(heightAt(k.x, k.y), 0) + 0.6, k.y); C.push(cc.r, cc.g, cc.b); A.push(0.12);
     for (let i = 0; i <= n; i++) {
       const a = i / n * Math.PI * 2;
       for (const [rr, al] of [[R - 26, 0.14], [R - 5, 0.35], [R, 1], [R + 4, 1], [R + 9, 0]]) {
-        const x = k.zx + Math.cos(a) * rr, z = k.zy + Math.sin(a) * rr;
+        const x = k.x + Math.cos(a) * rr, z = k.y + Math.sin(a) * rr;
         P.push(x, Math.max(heightAt(x, z), 0) + 0.7, z); C.push(cc.r, cc.g, cc.b); A.push(al);
       }
     }
