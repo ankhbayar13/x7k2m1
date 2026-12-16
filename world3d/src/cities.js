@@ -534,7 +534,7 @@ function roads(cs) {
 
 // ---------- кланы бүс: газар дээр нь өнгөт хүрээ + бүдэг дэвсгэр ----------
 function clanZones(cl) {
-  const P = [], C = [], A = [], I = [], R = 350, n = 128;
+  const P = [], C = [], A = [], I = [], R = 440, n = 128;
   for (const k of cl) {
     const cc = col(k.c), base = P.length / 3;
     // төв
