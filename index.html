@@ -30310,6 +30310,10 @@ document.head.appendChild(st); })();
         try{ if(CL.ok&&FBM){ var s=await FBM.F.getDoc(FBM.F.doc(FBM.db,'lb',id)); if(s.exists()) r=Object.assign({},r,s.data(),{id:id}); } }catch(e){} }
       CL.sv=r; CL.stab='lb'; openM('soc'); var md=document.getElementById('modal'); if(md) md.style.zIndex=320; try{ fillM(); }catch(e){} }catch(e){} }
   var _cm=closeM; closeM=function(){ var md=document.getElementById('modal'); if(md) md.style.zIndex=''; return _cm.apply(this,arguments); };
+  /* iOS: товшилтгүй элемент дээр click ирдэггүй тул cursor:pointer + хоосон onclick тавина */
+  var st=document.createElement('style'); st.textContent='#chl2 .kM>img,#chl2 .kM .kN{cursor:pointer;-webkit-tap-highlight-color:transparent}'; document.head.appendChild(st);
+  function mark(){ try{ [].forEach.call(document.querySelectorAll('#chl2 .kM>img'),function(i){ if(!i.onclick) i.onclick=function(){}; }); }catch(e){} }
+  try{ var _cd=chatDraw; chatDraw=function(){ var r=_cd.apply(this,arguments); mark(); setTimeout(mark,450); return r; }; }catch(e){}
   document.addEventListener('click',function(ev){
     var t=ev.target; if(!t||!t.closest) return; var row=t.closest('#chl2 .kM'); if(!row) return;
     var hit=(t.tagName==='IMG'&&t.parentElement===row)||t.closest('.kN i,.kN s')===null&&!!t.closest('.kN')&&!t.closest('.kT');
