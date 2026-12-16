@@ -5,13 +5,13 @@
    Бүх тоглогч 3D харна. Унтраах: ?w3d=0 эсвэл 2D товч. */
 (function(){
   if(typeof wmOpen!=='function'||typeof wmGen!=='function'||typeof wmTap!=='function'||typeof wmAll!=='function') return;
-  const VER='21';
+  const VER='22';
   const $i=id=>document.getElementById(id);
   const W=window.W3D={on:false,ready:false,fr:null,fails:0};
   // ?w3d=1 нь 3D-г дахин асаана.
   try{ if(/[?&]w3d=1\b/.test(location.search)){ localStorage.setItem('dxx_w3dt','1'); localStorage.setItem('dxx_w3d','1'); } }catch(e){}
   const tester=()=>true; // Бүх тоглогчид нээлттэй (2D товч, автомат 2D нөөц хэвээр).
-  const pref=()=>{ try{ if(!tester()) return false; if(/[?&]w3d=0\b/.test(location.search)) return false; if(/[?&]w3d=1\b/.test(location.search)) return true; return localStorage.getItem('dxx_w3d')!=='0'; }catch(e){ return false; } };
+  const pref=()=>{ try{ if(!tester()) return false; if(/[?&]w3d=0\b/.test(location.search)) return false; if(/[?&]w3d=1\b/.test(location.search)) return true; return true; }catch(e){ return false; } };
   let CAN=null;
   const can=()=>{ if(CAN===null){ try{ CAN=!!document.createElement('canvas').getContext('webgl2'); }catch(e){ CAN=false; } } return CAN; };
 
@@ -38,7 +38,7 @@
   ].join('');
   document.head.appendChild(ui);
 
-  function btn(){ const b=$i('w3dt'); if(b){ b.textContent=W.on?'2D':'3D'; b.style.display=(can()&&tester()&&!W.on)?'':'none'; } }
+  function btn(){ const b=$i('w3dt'); if(b){ b.textContent=W.on?'2D':'3D'; b.style.display='none'; } }
   function addBtn(el){ let b=$i('w3dt'); if(!b){ b=document.createElement('button'); b.id='w3dt'; b.onclick=toggle; const sh=$i('wmsheet'); el.insertBefore(b,(sh&&sh.parentNode===el)?sh:null); } btn(); }
   function unmount(){ clearTimeout(W.to); if(W.fr){ try{ W.fr.remove(); }catch(e){} } W.fr=null; W.on=false; W.ready=false; const el=$i('wmap'); if(el) el.classList.remove('w3d'); btn(); }
   function mount(force){
