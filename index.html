@@ -30155,5 +30155,15 @@ document.head.appendChild(st); })();
     return h; };
 })();
 </script>
+<script id="wfeed">
+/* Доод мэдээ: жижиг хайрцаг (босоо: 82vw/360px, хэвтээ: 40vw/340px). Фонт хайрцгийн өргөнөөр масштаблана */
+(function(){
+  var st=document.createElement('style');
+  st.textContent='#jfeed{--jw:min(82vw,360px);width:var(--jw)!important}'
+   +'#jfeed .jl div{font:700 max(9px,calc(var(--jw)*.03))/calc(var(--jw)*.05) sans-serif!important}'
+   +'@media (orientation:landscape){#jfeed{--jw:min(40vw,340px)}}';
+  document.head.appendChild(st);
+})();
+</script>
 </body>
 </html>
