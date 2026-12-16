@@ -30291,5 +30291,24 @@ document.head.appendChild(st); })();
 })();
 </script>
 <style id="wlk">#chat a.kLnk{position:static!important;transform:none!important;display:inline!important;width:auto!important;height:auto!important;text-shadow:none!important;color:#1a6fd4!important;text-decoration:underline!important;font-weight:bold;word-break:break-all;pointer-events:auto}</style>
+<script id="wprof">
+/* Чат: зураг эсвэл нэр дээр дарахад тэр тоглогчийн профайл (socView) нээгдэнэ */
+(function(){
+  function msgs(){ return CHT.msgs.filter(function(m){ return !CHT.hid[m.uid]; }); }
+  async function openP(m){
+    try{ var id=m.uid; if(!id) return; var r;
+      if(id===CL.uid){ r={id:id,n:String((S.prof&&S.prof.name)||'Хаан').slice(0,14),l:S.pl||1,p:Math.floor(totalPower()),v:socSnap(),pid:pidOf(id)}; }
+      else{ r={id:id,n:String(m.n||'Хаан').slice(0,14),l:m.lv||1,p:0,v:{b:{},h:{},z:0,w:0},pid:pidOf(id)};
+        try{ if(CL.ok&&FBM){ var s=await FBM.F.getDoc(FBM.F.doc(FBM.db,'lb',id)); if(s.exists()) r=Object.assign({},r,s.data(),{id:id}); } }catch(e){} }
+      CL.sv=r; CL.stab='lb'; openM('soc'); var md=document.getElementById('modal'); if(md) md.style.zIndex=320; try{ fillM(); }catch(e){} }catch(e){} }
+  var _cm=closeM; closeM=function(){ var md=document.getElementById('modal'); if(md) md.style.zIndex=''; return _cm.apply(this,arguments); };
+  document.addEventListener('click',function(ev){
+    var t=ev.target; if(!t||!t.closest) return; var row=t.closest('#chl2 .kM'); if(!row) return;
+    var hit=(t.tagName==='IMG'&&t.parentElement===row)||t.closest('.kN i,.kN s')===null&&!!t.closest('.kN')&&!t.closest('.kT');
+    if(!hit) return;
+    var i=[].slice.call(document.querySelectorAll('#chl2 .kM')).indexOf(row), m=msgs()[i]; if(!m) return;
+    ev.stopPropagation(); ev.preventDefault(); openP(m); },true);
+})();
+</script>
 </body>
 </html>
