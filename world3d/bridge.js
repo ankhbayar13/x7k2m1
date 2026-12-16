@@ -5,7 +5,7 @@
    Бүх тоглогч 3D харна. Унтраах: ?w3d=0 эсвэл 2D товч. */
 (function(){
   if(typeof wmOpen!=='function'||typeof wmGen!=='function'||typeof wmTap!=='function'||typeof wmAll!=='function') return;
-  const VER='19';
+  const VER='20';
   const $i=id=>document.getElementById(id);
   const W=window.W3D={on:false,ready:false,fr:null,fails:0};
   // ?w3d=1 нь 3D-г дахин асаана.
@@ -108,5 +108,14 @@
   W.tapClan=function(i){ const q=CLN[i]; if(!q) return; let s=null; try{ s=(typeof wmS==='function')?wmS('wm_hq'+i):null; }catch(x){}
     const my=wmClanId(), ww=s?0.85*s.iw:150, hh=s?ww*s.ih/s.iw:150, qx=(i===my&&s)?q.x-190:q.x, qy=(i===my&&s)?q.y-175:q.y; tapAt(qx,qy-hh*0.4); };
   W.tapGround=function(x,y){ tapAt(x,y); };
-  W.tapPl=function(id,n){ try{ if(typeof pfOpenUid==='function') pfOpenUid(id,n); }catch(e){ console.error('w3d pl',e); } };
+  W.tapPl=function(id,n){ try{
+    const e=wmAll().find(q=>q&&q.uid&&String(q.uid)===String(id));
+    if(e){ WMS=e.id; wmSheet(); return; }
+    const o=(W.pl||[]).find(q=>String(q.id)===String(id))||{n:n,p:0,l:1,cl:-1};
+    let my=-1; try{ my=wmClanId(); }catch(x){}
+    const H=v=>clean(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), q=(o.cl>=0&&CLN[o.cl])?CLN[o.cl]:null, fm=v=>String(Math.round(v||0)).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+    const why=(o.cl>=0&&o.cl===my)?'Манай кланы гишүүн тул дайрахгүй.':'Одоо дайрах боломжгүй. Кланы дайнд таарсан клан эсвэл клангүй тоглогчийг л дайрна.';
+    wmPanel('<h3>🏯 '+H(o.n||n)+'</h3><div class="qc"><div>Lv '+(o.l||1)+' · ⚔ '+fm(o.p)+'</div>'+(q?'<div class="qs">Клан: '+clean(q.n)+'</div>':'')+'</div>'
+      +'<div class="qc" style="display:flex;gap:8px"><button class="btn" disabled style="flex:1;opacity:.5">Дайрах</button><button class="btn" disabled style="flex:1;opacity:.5">Тагнах</button></div><div class="qd">'+why+'</div>');
+  }catch(e){ console.error('w3d pl',e); } };
 })();
