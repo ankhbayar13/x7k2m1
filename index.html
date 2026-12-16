@@ -4801,7 +4801,7 @@ function menuHTML(){
       const bd=x[3]==='m'?mb:x[3]==='q'?qb:x[3]==='r'?rkBadge():0, u=MNI[x[1]];
       if(x[1]==='Заавар'&&SPRDATA.shop_guide) return '<div style="grid-column:1/-1;cursor:pointer;-webkit-tap-highlight-color:transparent" onclick="'+x[2]+'"><img src="'+SPRDATA.shop_guide[0]+'" alt="Заавар" style="width:100%;max-width:420px;display:block;margin:2px auto;pointer-events:none"></div>';
       if(!u) return '<button class="btn" style="padding:12px 4px;font-size:14px" onclick="'+x[2]+'">'+x[0]+' '+x[1]+'</button>';
-      const lk=((x[1]==='Дэлхий'&&!worldOpen()&&!admOn())||(x[2].indexOf("openM('")===0&&wLocked(x[2].slice(7,-2)))); return mnWrap(x[1],'<div class="mnc"'+(lk?(fr?fr.replace('style="','style="opacity:.55;'):' style="opacity:.55"'):fr)+' onclick="'+x[2]+'"><img src="'+u+'" alt="'+x[1]+'">'+(lk?'<em style="background:none;font-size:20px;right:50%;top:25%;margin-right:-10px">🔒</em>':(bd?'<em>'+bd+'</em>':''))+'</div>');
+      const lk=((x[1]==='Дэлхий'&&(S.pl||1)<5&&!worldOpen()&&!admOn())||(x[2].indexOf("openM('")===0&&wLocked(x[2].slice(7,-2)))); return mnWrap(x[1],'<div class="mnc"'+(lk?(fr?fr.replace('style="','style="opacity:.55;'):' style="opacity:.55"'):fr)+' onclick="'+x[2]+'"><img src="'+u+'" alt="'+x[1]+'">'+(lk?'<em style="background:none;font-size:20px;right:50%;top:25%;margin-right:-10px">🔒</em>':(bd?'<em>'+bd+'</em>':''))+'</div>');
     }).join('');
     h+='<div class="mnh">'+nm+'</div><div class="mng">'+items+'</div>';
   });
@@ -11235,7 +11235,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='0ea8cccc36';
+var UPDB='a7d575feaf';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -30663,7 +30663,7 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
 <script id="wgate">
 /* Шинэ тоглогч төөрөхгүй: зарим цэс түвшнээр нээгдэнэ. «Миний бонус» нэгдсэн цонх. */
 (function(){
-  const G={arena:[3,'Тэмцээн'],tarena:[3,'Тэмцээн'],naadam:[4,'Наадам'],zasag:[6,'Их Засаг'],herem:[6,'Хэрэм']};
+  const G={zasag:[6,'Их Засаг'],herem:[6,'Хэрэм']};
   const _o=openM;
   openM=function(k){
     try{ const g=G[k]; if(g&&(S.pl||1)<g[0]&&!(typeof admOn==='function'&&admOn())){ say('🔒 '+g[1]+' Lv '+g[0]+'-д нээгдэнэ (одоо Lv '+(S.pl||1)+')'); try{ sfx('err'); }catch(e){} return; } }catch(e){}
