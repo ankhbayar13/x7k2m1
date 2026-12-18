@@ -111,5 +111,10 @@ window.BAL_PATCHES = [
   [",o:pool}; else S.res.alt=(S.res.alt||0)+100; save(); } }catch(e", ",o:pool}; else S.res.alt=(S.res.alt||0)+(window.balGA?balGA('once',100):100); save(); } }catch(e", 1],
   ["'.webp'});\n    S.res.alt=(S.res.alt||0)+450; it.push({k:'alt',n", "'.webp'});\n    S.res.alt=(S.res.alt||0)+(window.balGA?balGA('once',450):450); it.push({k:'alt',n", 1],
   ["const wRew=q=>({gold:Math.round(500*pl()+1000),alt:2});", "const wRew=q=>(window.balRw?balRw({gold:Math.round(500*pl()+1000),alt:2},'wkq'):{gold:Math.round(500*pl()+1000),alt:2});", 1],
-  ["{id:'s3',e:'💎',n:'Алт ×20',c:3000,lim:3,give:()=>{ S.res.alt=(S.res.alt||0)+20; return true; }},", "{id:'s3',e:'🧩',n:'Баатрын хэлтэрхий ×3',c:3000,lim:3,give:()=>{ const ids=Object.keys(S.heroes||{}); if(!ids.length){ say('Баатар алга'); return false; } S.sh=S.sh||{}; for(let i=0;i<3;i++){ const id=ids[Math.floor(Math.random()*ids.length)]; S.sh[id]=(S.sh[id]||0)+1; } say('🧩 Баатрын хэлтэрхий +3'); return true; }},", 1]
+  ["{id:'s3',e:'💎',n:'Алт ×20',c:3000,lim:3,give:()=>{ S.res.alt=(S.res.alt||0)+20; return true; }},", "{id:'s3',e:'🧩',n:'Баатрын хэлтэрхий ×3',c:3000,lim:3,give:()=>{ const ids=Object.keys(S.heroes||{}); if(!ids.length){ say('Баатар алга'); return false; } S.sh=S.sh||{}; for(let i=0;i<3;i++){ const id=ids[Math.floor(Math.random()*ids.length)]; S.sh[id]=(S.sh[id]||0)+1; } say('🧩 Баатрын хэлтэрхий +3'); return true; }},", 1],
+  // 12. Олзны хайрцаг (2026-12-19)
+  ["addXP(40+wmRI(e)*6);\n        if(first){", "addXP(40+wmRI(e)*6); try{ window.balCh&&balCh(first?'conq':'war'); }catch(_){}\n        if(first){", 1],
+  ["addXP(30); passAdd(8); say('⚔ Клан дайн:", "addXP(30); passAdd(8); try{ window.balCh&&balCh('clan'); }catch(_){} say('⚔ Клан дайн:", 1],
+  ["addXP(15*e.lv); say('Бааз устгагдлаа!'+tt);", "addXP(15*e.lv); try{ window.balCh&&e.lv>=3&&balCh('base'); }catch(_){} say('Бааз устгагдлаа!'+tt);", 1],
+  ["if(win){ qh('win',1); passAdd(10); const rp=!!e.rep,", "if(win){ qh('win',1); passAdd(10); try{ window.balCh&&!e.rep&&!e.kt&&balCh('war'); }catch(_){} const rp=!!e.rep,", 1]
 ];
