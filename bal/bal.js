@@ -413,6 +413,244 @@ W.balUpGold = function(k, L){ try{ var b = BUILD[k], g = BUILD.ger; if(!b || !b.
   return Math.round(b.up/g.up*BAL_INC[L-1]*BAL.upT0*Math.pow(BAL.upTg, L-1)/10)*10; }catch(e){ return 0; } };
 ok(function(){ var _uc = upCost; W.balUpCost0 = _uc; upCost = function(k){ var o = _uc.apply(this, arguments); if(!BAL.on || !o) return o; return Math.max(o, balUpGold(k, S.bld[k] || 1)); }; });
 
+/* ================= 9. ХАМГААЛАЛТ, МОДЕРАЦИ, АЛДАА (2026-12-18) =================
+   - Хадгалалт ачаалах алдаа: хуучин хадгалалтыг дарж бичихгүй, тоглогчид сонголт өгнө
+   - Алдааны бүртгэл: тоглогчдын утсанд гарсан алдаа админы самбарт ирнэ (errs)
+   - Хоёр утас: серверийн цаг, төхөөрөмжийн тэмдгээр харьцуулна
+   - Админ: бүх нийтийн жагсаалтаас нуугдана, 999 саяыг асааж/унтраана
+   - Гомдол, чат хаах, бүртгэл хаах, нэр/зураг цэвэрлэх (mod, rep)
+   - Нэр, чатын муу үгийн шүүлтүүр */
+var SEC = W.BAL_SEC = { admPid: 436364,
+  hideW: {lb:1, duel:1, feed:1, taHit:1, ctm:1, raid:1, ewar:1},   // админ эдгээрт бичихгүй
+  hideR: {lb:1, duel:1, feed:1, raid:1},                          // бусад тоглогчид эдгээрээс админыг харахгүй
+  outH: '' };
+function lsG(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsS(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+function isA(){ try{ return !!isAdm(); }catch(e){ return false; } }
+function fbx(){ try{ return (typeof FBM !== 'undefined' && FBM && FBM.F && FBM.db) ? FBM : null; }catch(e){ return null; } }
+function clOk(){ try{ return !!(CL && CL.ok && CL.uid); }catch(e){ return false; } }
+function tsN(x){ try{ if(!x) return 0; if(typeof x === 'number') return x; if(x.toMillis) return x.toMillis(); return +x || 0; }catch(e){ return 0; } }
+function sxE(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function sy(t){ try{ say(t); }catch(e){} }
+function pidS(u){ try{ return pidOf(u); }catch(e){ return 0; } }
+function sxDt(ms){ try{ var d = new Date(ms); return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }catch(e){ return ''; } }
+var DEV = (function(){ var v = lsG('dxx_dev'); if(!v){ v = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); lsS('dxx_dev', v); } return v; })();
+
+// 9.1 Алдааны бүртгэл: сесс тутам ≤5, өдөрт ≤15 (утас бүрээс), давхардалгүй
+var sxER = {n: 0, seen: {}, q: []};
+function erFlush(){ var f = fbx(); if(!f || !sxER.q.length || !clOk()) return; var F = f.F, a = sxER.q.splice(0, sxER.q.length);
+  a.forEach(function(x){ try{ F.addDoc(F.collection(f.db, 'errs'), {u: CL.uid, v: String(W.UPDB || '').slice(0, 20), m: x.m, s: x.s, k: x.k, p: pidS(CL.uid), d: String(navigator.userAgent || '').slice(0, 80), t: F.serverTimestamp()}).catch(function(){}); }catch(e){} }); }
+W.balErr = function(m, s, k){ try{
+  m = String(m || '').slice(0, 200); if(!m) return;
+  if(/Script error|ResizeObserver|extension:|webkit-masked-url|permission-denied|Failed to fetch|NetworkError|Load failed|network|offline|unavailable|deadline|quota|AbortError/i.test(m + ' ' + (s || ''))) return;
+  var key = m.slice(0, 80); if(sxER.seen[key]) return; sxER.seen[key] = 1; if(++sxER.n > 5) return;
+  var day = new Date().toISOString().slice(0, 10), c = {}; try{ c = JSON.parse(lsG('dxx_errc') || '{}') || {}; }catch(e){ c = {}; }
+  if(c.d !== day) c = {d: day, n: 0}; if(c.n >= 15) return; c.n++; lsS('dxx_errc', JSON.stringify(c));
+  sxER.q.push({m: m, s: String(s || '').slice(0, 600), k: String(k || 'js').slice(0, 10)}); setTimeout(erFlush, 3000);
+}catch(e){} };
+W.addEventListener('error', function(e){ try{ if(e && e.target && e.target !== W && e.target.tagName) return; var er = e && e.error;
+  balErr((e && e.message) || (er && er.message), (er && er.stack) || ((e && e.filename || '') + ':' + (e && e.lineno || 0)), 'js'); }catch(x){} }, true);
+W.addEventListener('unhandledrejection', function(e){ try{ var r = e && e.reason; balErr((r && (r.message || r.code)) || String(r), r && r.stack, 'pr'); }catch(x){} });
+setInterval(erFlush, 20000);
+
+// 9.2 Хадгалалт ачаалах алдаа: тоглоом шинээр эхэлж хуучныг дарж бичихгүй
+var sxLE = {wait: 0};
+function leShow(){ if(!W.DXX_LOADERR || document.getElementById('balle')) return;
+  balErr('LOADERR ' + String(W.DXX_LOADERR).slice(0, 120), W.DXX_LOADERR, 'load');
+  var o = document.createElement('div'); o.id = 'balle';
+  o.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:99998;background:#1b120ae6;display:flex;align-items:center;justify-content:center;padding:18px;font:15px sans-serif';
+  o.innerHTML = '<div style="background:#2b1d12;border:3px solid #c9972b;border-radius:12px;padding:16px;max-width:340px;color:#ffe9b0;text-align:center"><div style="font-size:38px">⚠</div><h3 style="color:#ffd770;margin:6px 0">Хадгалалтыг ачаалж чадсангүй</h3><div style="font-size:13px;margin-bottom:12px">Таны тоглоом устаагүй. Хуулбар нь энэ утсанд хадгалагдсан, алдааг админд мэдэгдлээ. Сонгоно уу:</div>'
+    + '<button class="btn" style="width:100%;margin:4px 0" onclick="location.reload()">🔄 Дахин ачаалах</button>'
+    + '<button class="btn" style="width:100%;margin:4px 0" onclick="balLeCloud()">☁ Cloud-аас сэргээх</button>'
+    + '<button class="btn red" style="width:100%;margin:4px 0" onclick="balLeNew()">Шинээр эхлэх</button></div>';
+  document.body.appendChild(o); }
+W.balLeCloud = async function(){ var f = fbx();
+  if(!f || !clOk()){ var o = document.getElementById('balle'); if(o) o.remove(); sxLE.wait = 1; sy('Хөрөг → ☁ Cloud-д нэвтэрнэ үү. Нэвтэрмэгц сэргээх цонх дахин гарна'); return; }
+  try{ var sn = await f.F.getDoc(f.F.doc(f.db, 'saves', CL.uid)); var d = sn.exists() ? sn.data().d : null;
+    if(!d || !acUnpack(d)){ sy('Cloud дээр уншигдах хадгалалт алга'); return; }
+    if(d.dev) lsS('dxx_cts', String(tsN(d.ts))); clAdopt(d, CL.uid); }catch(e){ sy('Сэргээж чадсангүй. Интернетээ шалгана уу'); } };
+W.balLeNew = function(){ dxAsk('Шинэ тоглоом эхлэх үү? Хуучин хадгалалтын хуулбар утсанд үлдэнэ. Cloud-д нэвтэрсэн бол cloud дээрх хуучин тоглоом шинээр дарагдана.', 'Тийм, шинээр', function(){
+  W.DXX_LOADERR = null; var o = document.getElementById('balle'); if(o) o.remove(); try{ save(); }catch(e){} try{ refresh(); }catch(e){} }); };
+setTimeout(leShow, 1200);
+setInterval(function(){ if(sxLE.wait && W.DXX_LOADERR && clOk()){ sxLE.wait = 0; leShow(); } }, 3000);
+
+// 9.3 Хоёр утас: хадгалалт бүрт төхөөрөмж (dev) + серверийн цаг (ts) нэмнэ.
+var sxSY = {off: null, noF: 0, chk: 0, ask: 0};
+function syNewer(d, me){ if(!d || !d.dev || !d.ts || d.dev === DEV) return 0; var ts = tsN(d.ts), base = +(lsG('dxx_cts') || 0) || me || 0; return ts > base + 1000 ? ts : 0; }
+W.balSyncNewer = function(d, t, me){ try{ if(d && d.dev && d.ts){ var n = syNewer(d, me); if(n){ lsS('dxx_cts', String(n)); return true; } return false; } }catch(e){} return t > me + 3000; };
+async function syAfter(){ try{ if(sxSY.off == null){ var f = fbx(); if(!f || !clOk()) return; var sn = await f.F.getDoc(f.F.doc(f.db, 'saves', CL.uid)); var ts = sn.exists() ? tsN(sn.data().ts) : 0; if(!ts) return; sxSY.off = ts - Date.now(); lsS('dxx_cts', String(ts)); return; }
+  lsS('dxx_cts', String(Date.now() + sxSY.off)); }catch(e){} }
+function syAsk(d, n){ if(sxSY.ask || document.getElementById('balsy')) return; sxSY.ask = 1;
+  var o = document.createElement('div'); o.id = 'balsy'; o.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:99997;background:#0009;display:flex;align-items:center;justify-content:center;padding:18px;font:15px sans-serif';
+  o.innerHTML = '<div style="background:#2b1d12;border:3px solid #c9972b;border-radius:12px;padding:16px;max-width:340px;color:#ffe9b0;text-align:center"><div style="font-size:34px">📱📱</div><div style="margin:8px 0 12px">Энэ бүртгэлээр өөр утсан дээр сүүлд тоглосон байна. Аль утасны тоглоомыг үлдээх вэ?</div>'
+    + '<button class="btn" style="width:100%;margin:4px 0" id="balsy1">Тэр утасны тоглоомыг ачаалах</button><button class="btn" style="width:100%;margin:4px 0;background:#5b3d1e" id="balsy2">Энэ утасны тоглоомыг үлдээх</button></div>';
+  document.body.appendChild(o);
+  o.querySelector('#balsy1').onclick = function(){ o.remove(); lsS('dxx_cts', String(n)); clAdopt(d.d, CL.uid); };
+  o.querySelector('#balsy2').onclick = function(){ o.remove(); sxSY.ask = 0; lsS('dxx_cts', String(n)); sxSY.chk = Date.now(); try{ CL.sync = 1; }catch(e){} try{ clPush(true); }catch(e){} }; }
+ok(function(){ var _cp = clPush; clPush = async function(){ if(W.DXX_LOADERR || W.DXX_BAN || sxSY.ask) return false;
+  try{ var f = fbx(); if(f && clOk() && !W.__BT && !sxSY.noF && Date.now() - sxSY.chk > 300000){ sxSY.chk = Date.now();
+    var sn = await f.F.getDoc(f.F.doc(f.db, 'saves', CL.uid)); if(sn.exists()){ var d = sn.data(), n = syNewer(d, +(lsG('dxx_cst') || 0)); if(n && d.d && acUnpack(d.d)){ syAsk(d, n); return false; } } } }catch(e){}
+  return _cp.apply(this, arguments); }; });
+
+// 9.4 Firebase давхарга: админы бичилтийг нуух, бусдын уншилтаас админыг шүүх, хадгалалтад dev/ts нэмэх
+function rootOf(r){ try{ if(!r) return ''; if(r.__r) return r.__r; if(typeof r.path === 'string') return r.path.split('/')[0]; }catch(e){} return ''; }
+function sxPath(r){ try{ return typeof r.path === 'string' ? r.path : ''; }catch(e){ return ''; } }
+function admHide(){ try{ return isA() && !(S && S.admHide === 0); }catch(e){ return false; } }
+function hideW(ref){ return admHide() && !!SEC.hideW[sxPath(ref).split('/')[0]]; }
+function idAdm(id){ id = String(id || ''); if(!id) return false; return pidS(id) === SEC.admPid || pidS(id.replace(/^[a-z]{1,3}_/, '')) === SEC.admPid; }
+W.balIdAdm = idAdm;
+function sxFilt(snap, rt){ try{ if(!snap || !snap.docs || !SEC.hideR[rt] || isA()) return snap;
+  var keep = snap.docs.filter(function(x){ if(idAdm(x.id)) return false; try{ var v = x.data() || {}; if((v.uid && idAdm(v.uid)) || +v.pid === SEC.admPid) return false; }catch(e){} return true; });
+  if(keep.length === snap.docs.length) return snap;
+  var o = Object.create(snap); Object.defineProperty(o, 'docs', {value: keep}); Object.defineProperty(o, 'size', {value: keep.length}); Object.defineProperty(o, 'empty', {value: !keep.length});
+  o.forEach = function(cb, t){ keep.forEach(cb, t); }; return o; }catch(e){ return snap; } }
+function wrapF(F){ if(!F || F.__bal) return F; var H = Object.assign({}, F); H.__bal = 1;
+  if(F.query) H.query = function(r){ var q = F.query.apply(this, arguments); try{ var rt = rootOf(r); if(rt && q && typeof q === 'object') q.__r = rt; }catch(e){} return q; };
+  if(F.getDocs) H.getDocs = function(q){ var rt = rootOf(q); return F.getDocs.apply(this, arguments).then(function(s){ return sxFilt(s, rt); }); };
+  if(F.onSnapshot) H.onSnapshot = function(q){ var a = Array.prototype.slice.call(arguments), rt = rootOf(q);
+    if(rt && SEC.hideR[rt]) for(var i = 1; i < a.length; i++){ if(typeof a[i] === 'function'){ (function(cb){ a[i] = function(s){ return cb.call(this, sxFilt(s, rt)); }; })(a[i]); break; } }
+    return F.onSnapshot.apply(this, a); };
+  if(F.setDoc) H.setDoc = function(ref, data){ if(hideW(ref)) return Promise.resolve(); var a = Array.prototype.slice.call(arguments), self = this;
+    if(/^saves\//.test(sxPath(ref)) && data && data.d && !sxSY.noF && !W.__BT && F.serverTimestamp){
+      var b = a.slice(); b[1] = Object.assign({}, data, {dev: DEV, ts: F.serverTimestamp()});
+      return F.setDoc.apply(self, b).then(function(r){ syAfter(); return r; }, function(e){ if(/permission/i.test(String((e && (e.code || e.message)) || ''))){ sxSY.noF = 1; return F.setDoc.apply(self, a); } throw e; }); }
+    return F.setDoc.apply(this, a); };
+  if(F.updateDoc) H.updateDoc = function(ref){ if(hideW(ref)) return Promise.resolve(); return F.updateDoc.apply(this, arguments); };
+  if(F.addDoc) H.addDoc = function(ref){ if(hideW(ref)) return Promise.resolve({id: 'h' + Date.now()}); return F.addDoc.apply(this, arguments); };
+  return H; }
+var sxADS = {done: 0};
+async function admSetup(){ var f = fbx(); if(!f || !clOk() || !admHide()) return; sxADS.done = 1; var F = f.F, db = f.db, u = CL.uid;
+  var ds = [['lb', u], ['duel', 'k_' + u], ['duel', 'ta_' + u], ['duel', 'w_' + u], ['duel', 'wc_' + u], ['raid', u]];
+  for(var i = 0; i < ds.length; i++){ try{ await F.deleteDoc(F.doc(db, ds[i][0], ds[i][1])); }catch(e){} } }
+setInterval(function(){ try{ var f = fbx(); if(f && !f.F.__bal) FBM.F = wrapF(f.F); if(!sxADS.done && f && clOk() && admHide()) admSetup(); }catch(e){} }, 400);
+
+// 9.5 Админы 999 сая нөөц: асаах/унтраах
+ok(function(){ var _at = admTick; admTick = function(){ try{ if(S && S.admInf === 0) return; }catch(e){} return _at.apply(this, arguments); }; });
+
+// 9.6 Муу үгийн шүүлтүүр (кирилл, латин, тоо-үсэг солих, давхар үсгийг танина)
+var sxTR = {'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'e','ж':'j','з':'z','и':'i','й':'i','к':'k','л':'l','м':'m','н':'n','о':'o','ө':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ү':'u','ф':'f','х':'h','ц':'ts','ч':'ch','ш':'sh','щ':'sh','ъ':'','ы':'i','ь':'','э':'e','ю':'iu','я':'ia',
+  'x':'h','y':'i','w':'v','q':'k','0':'o','1':'i','3':'e','4':'a','@':'a','$':'s','!':'i'};
+var BADS = ['pizd','pisd','gichi','novsh','shalz','ianhan','huja','soiz','ologchin','ulugchin','bliad','bliat','pidor','pidar','mudak','fuck','fuk','bitch','niga','niger','nigr','porn'];
+var BADX = ['hui','huts'], BADP = ['suka','dick','shit'], sxRES = ['admin','moder','sistem','gm'];
+function sxNrm(w){ w = String(w || '').toLowerCase(); var o = ''; for(var i = 0; i < w.length; i++){ var c = w[i]; o += (sxTR[c] != null) ? sxTR[c] : c; } return o.replace(/[^a-z]/g, '').replace(/(.)\1+/g, '$1'); }
+function badTok(w){ var n = sxNrm(w); if(!n) return false; for(var i = 0; i < BADS.length; i++) if(n.indexOf(BADS[i]) >= 0) return true;
+  if(BADX.indexOf(n) >= 0) return true; for(var j = 0; j < BADP.length; j++) if(n.indexOf(BADP[j]) === 0 && n.length <= BADP[j].length + 3) return true; return false; }
+W.balBad = function(s){ return String(s || '').split(/\s+/).some(badTok) || badTok(String(s || '').replace(/\s+/g, '')) && sxNrm(s).length <= 12; };
+W.balRes = function(s){ return String(s || '').split(/[\s_.\-]+/).some(function(w){ var n = sxNrm(w); return sxRES.some(function(r){ return r === 'gm' ? n === 'gm' : n.indexOf(r) === 0; }); }); };
+W.balMask = function(s){ return String(s == null ? '' : s).replace(/\S+/g, function(w){ return badTok(w) ? '*'.repeat(w.length) : w; }); };
+ok(function(){ var _cc = chClean; chClean = function(){ return balMask(_cc.apply(this, arguments)); }; });
+ok(function(){ var _cn = chNm; chNm = function(){ return balMask(_cn.apply(this, arguments)); }; });
+ok(function(){ var _sn = setName; setName = async function(v){ if(!isA() && (balBad(v) || balRes(v))){ sy('Энэ нэрийг авах боломжгүй. Өөр нэр сонго'); return false; } return _sn.apply(this, arguments); }; });
+
+// 9.7 Профайл зураг: буруу файлд мэдэгдэнэ, сонгосон зураг шууд хадгалагдана
+ok(function(){ pickImg = function(inp){ var fl = inp && inp.files && inp.files[0]; if(!fl) return;
+  if(fl.type && !/^image\//.test(fl.type)){ sy('Зөвхөн зураг (JPG, PNG) сонгоно уу'); return; }
+  if(fl.size > 20e6){ sy('Зураг хэт том байна (20MB-аас бага)'); return; }
+  var rd = new FileReader(); rd.onerror = function(){ sy('Зургийг уншиж чадсангүй'); };
+  rd.onload = function(){ var im = new Image(); im.onerror = function(){ sy('Энэ зургийг нээж чадсангүй. JPG эсвэл PNG сонгоно уу'); };
+    im.onload = function(){ try{ var c = document.createElement('canvas'); c.width = c.height = 128; var g = c.getContext('2d'), s = Math.min(im.width, im.height);
+      g.drawImage(im, (im.width - s)/2, (im.height - s)/2, s, s, 0, 0, 128, 128); S.prof.img = c.toDataURL('image/jpeg', 0.85); S.prof.sp = S.prof.sp || '';
+      sy('Зураг хадгалагдлаа'); try{ refresh(); }catch(e){} try{ save(); }catch(e){} setTimeout(function(){ try{ clPushL(true); }catch(e){} }, 1500);
+    }catch(e){ sy('Зургийг боловсруулж чадсангүй'); } };
+    im.src = rd.result; };
+  rd.readAsDataURL(fl); }; });
+
+// 9.8 Модераци: mod/{uid} = {mu: чат хаасан хугацаа, bu: бүртгэл хаасан хугацаа, cl: цэвэрлэсэн цаг, why}
+var sxMOD = {d: {}, t: 0};
+async function modLoad(){ var f = fbx(); if(!f || !clOk() || isA() || W.__BT) return; try{ var sn = await f.F.getDoc(f.F.doc(f.db, 'mod', CL.uid)); sxMOD.d = sn.exists() ? (sn.data() || {}) : {}; sxMOD.t = Date.now(); modApply(); }catch(e){} }
+function banShow(d){ if(document.getElementById('balban')) return; var o = document.createElement('div'); o.id = 'balban';
+  o.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#1b120a;display:flex;align-items:center;justify-content:center;padding:20px;font:16px sans-serif;color:#ffe9b0;text-align:center';
+  o.innerHTML = '<div style="max-width:320px"><div style="font-size:44px">⛔</div><h3 style="color:#ffd770">Таны бүртгэлийг хаасан</h3><div>' + sxDt(tsN(d.bu)) + ' хүртэл тоглох боломжгүй.' + (d.why ? '<br>Шалтгаан: ' + sxE(String(d.why).slice(0, 120)) : '') + '</div></div>';
+  document.body.appendChild(o); }
+function modApply(){ var d = sxMOD.d || {}, now = Date.now();
+  W.DXX_BAN = tsN(d.bu) > now ? tsN(d.bu) : 0;
+  if(W.DXX_BAN) banShow(d); else { var o = document.getElementById('balban'); if(o) o.remove(); }
+  var cl = tsN(d.cl); try{ if(cl && S && S.prof && cl > (S.modClr || 0)){ S.modClr = cl; var nm = (typeof randName === 'function') ? randName() : 'Хаан';
+    S.prof.img = ''; S.prof.sp = ''; S.prof.name = nm; S.prof.nameKey = '';
+    try{ mailAdd('⚠ Профайл цэвэрлэгдлээ', 'Таны нэр эсвэл зураг дүрэм зөрчсөн тул админ цэвэрлэлээ. Шинэ нэр: ' + nm + '. Хөрөг дотроос өөр нэр, зураг сонгож болно.'); }catch(e){}
+    try{ save(); }catch(e){} try{ refresh(); }catch(e){} setTimeout(function(){ try{ clPushL(true); }catch(e){} }, 1500); } }catch(e){} }
+var _ml = setInterval(function(){ if(clOk() && fbx()){ clearInterval(_ml); modLoad(); setInterval(modLoad, 600000); } }, 2000);
+
+// 9.9 Чат: хаагдсан бол бичихгүй, ижил зурвас 60 секундэд давтахгүй, гомдол илгээх товч
+var sxCS = {t: 0, m: ''};
+ok(function(){ var _cs = chatSend; chatSend = async function(){ var i = document.getElementById('chin'), v = i ? String(i.value || '').trim() : '', now = Date.now();
+  if(!isA()){ var mu = tsN(sxMOD.d && sxMOD.d.mu); if(mu > now){ sy('Таныг чатаас ' + sxDt(mu) + ' хүртэл хаасан'); return; } if(W.DXX_BAN) return;
+    if(v && v === sxCS.m && now - sxCS.t < 60000){ sy('Ижил зурвасыг дахин бүү илгээ'); return; } }
+  if(v){ sxCS.m = v; sxCS.t = now; } return _cs.apply(this, arguments); }; });
+ok(function(){ var _cd = chatDraw; chatDraw = function(){ var r = _cd.apply(this, arguments); try{
+  if(typeof CHT === 'undefined' || !CHT.sel) return r; var m = (CHT.msgs || []).find(function(x){ return x.id === CHT.sel; }); if(!m || m.uid === CL.uid) return r;
+  var l = document.getElementById('chl2'); if(!l) return r; var a = l.querySelector('.kA'); if(!a || a.querySelector('.balrep')) return r;
+  var b = document.createElement('button'); b.className = 'balrep'; b.textContent = '⚠ Гомдол'; b.onclick = function(e){ e.stopPropagation(); balReport(m.id); }; a.appendChild(b);
+  if(isA()){ var c = document.createElement('button'); c.className = 'balrep'; c.textContent = '🔇 1 өдөр'; c.onclick = function(e){ e.stopPropagation(); secMod(m.uid, 'm1'); }; a.appendChild(c); }
+}catch(e){} return r; }; });
+W.balReport = function(mid){ var m = (CHT.msgs || []).find(function(x){ return x.id === mid; }); if(!m || !clOk()) return;
+  var day = new Date().toISOString().slice(0, 10), st = {}; try{ st = JSON.parse(lsG('dxx_rep') || '{}') || {}; }catch(e){}
+  if(st.d !== day) st = {d: day, n: 0, g: {}}; st.g = st.g || {};
+  if(st.n >= 10){ sy('Өнөөдөр 10 гомдол илгээсэн байна'); return; } if(st.g[m.uid]){ sy('Энэ хүний талаар өнөөдөр гомдол илгээсэн'); return; }
+  dxAsk('Энэ зурвасыг админд гомдол болгон илгээх үү? (Муу үг, зохисгүй зураг, спам)', 'Илгээх', async function(){ var f = fbx(); if(!f) return;
+    try{ var F = f.F; await F.addDoc(F.collection(f.db, 'rep'), {from: CL.uid, fp: pidS(CL.uid), tg: m.uid, tp: pidS(m.uid), tn: String(chNm(m) || '').slice(0, 20), m: String(m.m || '').slice(0, 120),
+        im: (m.im && String(m.im).length < 9000) ? String(m.im) : '', mid: String(m.id), room: (CHT.room == null ? -1 : +CHT.room), t: F.serverTimestamp()});
+      st.n++; st.g[m.uid] = 1; lsS('dxx_rep', JSON.stringify(st)); sy('Гомдол илгээгдлээ. Баярлалаа'); }catch(e){ sy('Гомдол илгээж чадсангүй'); } }); };
+
+// 9.10 Supabase DM: өрөөний нэрээр бусдын захиа уншигдах эрсдэлтэй тул асаахгүй
+ok(function(){ var _sa = sbApply; sbApply = function(c){ c = Object.assign({}, c || {}); c.dm = 0; return _sa.call(this, c); }; });
+ok(function(){ var _ss = sbSet; sbSet = function(k){ if(k === 'dm'){ sy('Supabase DM-ийг асаахгүй: өрөөний нэрээр бусдын захиаг уншиж болох эрсдэлтэй'); return; } return _ss.apply(this, arguments); }; });
+
+// 9.11 Админы самбар: хамгаалалт, гомдол, хаалт, алдаа
+function secRe(){ try{ if(typeof cur !== 'undefined' && cur === 'cloud') fillMA(); }catch(e){} }
+function secOut(h){ SEC.outH = h; var o = document.getElementById('secOut'); if(o) o.innerHTML = h; else secRe(); }
+async function secMod(uid, kind, why){ if(!isA() || !uid) return; var f = fbx(); if(!f) return; var now = Date.now(), d = {t: now};
+  if(kind === 'm1') d.mu = now + 864e5; else if(kind === 'm7') d.mu = now + 7*864e5; else if(kind === 'b30') d.bu = now + 30*864e5; else if(kind === 'cl') d.cl = now; else if(kind === 'free'){ d.mu = 0; d.bu = 0; } else return;
+  if(why) d.why = String(why).slice(0, 120);
+  try{ await f.F.setDoc(f.F.doc(f.db, 'mod', uid), d, {merge: true}); sy('#' + pidS(uid) + ': ' + ({m1: 'чат 1 өдөр хаалаа', m7: 'чат 7 хоног хаалаа', b30: 'бүртгэл 30 хоног хаалаа', cl: 'нэр, зураг цэвэрлэгдэнэ', free: 'хаалтыг цуцаллаа'})[kind]); }
+  catch(e){ sy('Алдаа: ' + ((e && e.code) || '') + ' (Firebase дүрэм нэмсэн эсэхийг шалгана уу)'); } }
+W.secMod = secMod;
+function repRow(id, x){ var t = tsN(x.t);
+  return '<div style="border-top:1px solid #5b3d1e;padding:6px 0" id="rp_' + sxE(id) + '"><div class="sm">' + (x.im && /^data:image\/(jpeg|png|webp);base64,/.test(x.im) ? '<img src="' + sxE(x.im) + '" style="width:32px;height:32px;border-radius:6px;vertical-align:middle;margin-right:6px">' : '')
+    + '<b>#' + sxE(x.tp) + ' ' + sxE(x.tn) + '</b>: “' + sxE(x.m) + '”<br><span style="opacity:.7">гомдол #' + sxE(x.fp) + ' · ' + sxDt(t) + '</span></div>'
+    + '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">'
+    + '<button class="btn" style="padding:2px 8px" onclick="secA(\'mod\',\'' + sxE(x.tg) + '\',\'m1\')">🔇 1 өдөр</button>'
+    + '<button class="btn" style="padding:2px 8px" onclick="secA(\'mod\',\'' + sxE(x.tg) + '\',\'m7\')">🔇 7 хоног</button>'
+    + '<button class="btn red" style="padding:2px 8px" onclick="secA(\'mod\',\'' + sxE(x.tg) + '\',\'b30\')">⛔ 30 хоног</button>'
+    + '<button class="btn" style="padding:2px 8px" onclick="secA(\'mod\',\'' + sxE(x.tg) + '\',\'cl\')">🧹 Нэр, зураг</button>'
+    + '<button class="btn" style="padding:2px 8px" onclick="secA(\'msg\',\'' + sxE(x.mid) + '\',' + (+x.room || 0) + ')">🗑 Зурвас</button>'
+    + '<button class="btn" style="padding:2px 8px;background:#5b3d1e" onclick="secA(\'dis\',\'' + sxE(id) + '\')">✓ Хаах</button></div></div>'; }
+W.secA = async function(a, x, y){ if(!isA()) return; var f = fbx(), F = f && f.F, db = f && f.db;
+  try{
+    if(a === 'inf'){ S.admInf = (S.admInf === 0) ? 1 : 0; save(); sy(S.admInf ? 'Хязгааргүй нөөц асаалаа' : 'Хязгааргүй нөөц унтарлаа (одоо байгаа нөөц хэвээр)'); secRe(); return; }
+    if(a === 'hide'){ S.admHide = (S.admHide === 0) ? 1 : 0; save(); if(S.admHide){ sxADS.done = 0; } sy(S.admHide ? 'Та бусдаас нуугдлаа' : 'Та жагсаалтад дахин харагдана'); secRe(); return; }
+    if(!f){ sy('Интернет холбогдоогүй'); return; }
+    if(a === 'rep'){ secOut('<div class="sm">Ачаалж байна…</div>'); var s = await F.getDocs(F.query(F.collection(db, 'rep'), F.orderBy('t', 'desc'), F.limit(30)));
+      secOut(s.docs.length ? '<div class="sm"><b>Гомдол (' + s.docs.length + ')</b></div>' + s.docs.map(function(d){ return repRow(d.id, d.data() || {}); }).join('') : '<div class="sm">Гомдол алга</div>'); return; }
+    if(a === 'mod'){ await secMod(x, y); return; }
+    if(a === 'msg'){ var ref = (+y >= 0) ? F.doc(db, 'clanchat', 'c' + (+y), 'm', String(x)) : F.doc(db, 'chat', String(x)); await F.deleteDoc(ref); sy('Зурвас устгагдлаа'); return; }
+    if(a === 'dis'){ await F.deleteDoc(F.doc(db, 'rep', String(x))); var r = document.getElementById('rp_' + x); if(r) r.remove(); SEC.outH = (document.getElementById('secOut') || {}).innerHTML || ''; return; }
+    if(a === 'id'){ var p = String(((document.getElementById('sec_id') || {}).value) || '').replace(/\D/g, ''); if(p.length !== 6){ sy('ID 6 оронтой байна'); return; }
+      var q = await F.getDocs(F.query(F.collection(db, 'lb'), F.where('pid', '==', +p), F.limit(1))); if(!q.docs.length){ sy('#' + p + ' тоглогч олдсонгүй'); return; }
+      var why = String(((document.getElementById('sec_why') || {}).value) || '').trim(); await secMod(q.docs[0].id, x, why); return; }
+    if(a === 'mods'){ secOut('<div class="sm">Ачаалж байна…</div>'); var m = await F.getDocs(F.query(F.collection(db, 'mod'), F.orderBy('t', 'desc'), F.limit(30))), now = Date.now();
+      var rows = m.docs.map(function(d){ var v = d.data() || {}, mu = tsN(v.mu), bu = tsN(v.bu); if(mu <= now && bu <= now) return '';
+        return '<div class="row" style="padding:3px 0"><span class="sm">#' + pidS(d.id) + (bu > now ? ' ⛔ ' + sxDt(bu) : '') + (mu > now ? ' 🔇 ' + sxDt(mu) : '') + (v.why ? ' · ' + sxE(v.why) : '') + '</span><button class="btn" style="padding:2px 8px" onclick="secA(\'mod\',\'' + sxE(d.id) + '\',\'free\')">Чөлөөлөх</button></div>'; }).join('');
+      secOut(rows ? '<div class="sm"><b>Хаагдсан тоглогчид</b></div>' + rows : '<div class="sm">Одоо хаагдсан хүн алга</div>'); return; }
+    if(a === 'err'){ secOut('<div class="sm">Ачаалж байна…</div>'); var es = await F.getDocs(F.query(F.collection(db, 'errs'), F.orderBy('t', 'desc'), F.limit(60))), G = {};
+      SEC.errIds = es.docs.map(function(d){ return d.id; });
+      es.docs.forEach(function(d){ var v = d.data() || {}, k = String(v.m || '').slice(0, 80); var g = G[k] || (G[k] = {n: 0, v: {}, u: {}, t: 0, s: v.s || '', k: v.k || ''}); g.n++; g.v[v.v || '?'] = 1; g.u[v.u || '?'] = 1; g.t = Math.max(g.t, tsN(v.t)); });
+      var ks = Object.keys(G).sort(function(p, q){ return G[q].n - G[p].n; });
+      secOut(ks.length ? '<div class="sm"><b>Алдаа (сүүлийн ' + es.docs.length + ')</b> <button class="btn" style="padding:2px 8px;background:#5b3d1e" onclick="secA(\'errclr\')">Цэвэрлэх</button></div>' + ks.map(function(k){ var g = G[k];
+        return '<div style="border-top:1px solid #5b3d1e;padding:4px 0" class="sm"><b>' + g.n + '×</b> ' + sxE(k) + '<br><span style="opacity:.7">' + Object.keys(g.u).length + ' тоглогч · ' + sxE(Object.keys(g.v).join(', ')) + ' · ' + sxDt(g.t) + ' · ' + sxE(g.k) + '</span><div style="opacity:.6;font-size:11px;word-break:break-all">' + sxE(String(g.s).slice(0, 200)) + '</div></div>'; }).join('') : '<div class="sm">Алдаа алга</div>'); return; }
+    if(a === 'errclr'){ var ids = SEC.errIds || []; await Promise.all(ids.map(function(id){ return F.deleteDoc(F.doc(db, 'errs', id)).catch(function(){}); })); SEC.errIds = []; secOut('<div class="sm">Цэвэрлэгдлээ</div>'); return; }
+  }catch(e){ var c = (e && (e.code || e.message)) || ''; secOut('<div class="sm">Алдаа: ' + sxE(c) + (/permission/.test(c) ? '<br>Firebase-д «Админ, хамгаалалт» дүрмийг нэмэх шаардлагатай.' : '') + '</div>'); } };
+function secHTML(){ var inf = !(S && S.admInf === 0), hid = !(S && S.admHide === 0), bs = 'padding:4px 10px;margin:3px 3px 0 0';
+  var inp = 'width:100%;font-size:16px;padding:8px;margin-top:6px;border-radius:8px;border:2px solid #c9972b;background:#2b1d12;color:#fff;box-sizing:border-box';
+  return '<div class="card" style="border-color:#ff8a7a"><h3>🛡 Хамгаалалт, модераци</h3>'
+    + '<div class="sm">Админ UID: <span style="user-select:all;word-break:break-all">' + sxE(CL.uid || '') + '</span></div>'
+    + '<div style="margin-top:6px"><button class="btn" style="' + bs + '" onclick="secA(\'inf\')">♾ Хязгааргүй нөөц: ' + (inf ? 'Асаалттай' : 'Унтраалттай') + '</button><button class="btn" style="' + bs + '" onclick="secA(\'hide\')">🙈 Бусдаас нуух: ' + (hid ? 'Асаалттай' : 'Унтраалттай') + '</button></div>'
+    + '<div style="margin-top:6px"><button class="btn" style="' + bs + '" onclick="secA(\'rep\')">📋 Гомдлууд</button><button class="btn" style="' + bs + '" onclick="secA(\'mods\')">⛔ Хаагдсан</button><button class="btn" style="' + bs + '" onclick="secA(\'err\')">🐞 Алдаанууд</button></div>'
+    + '<input id="sec_id" inputmode="numeric" maxlength="7" placeholder="Тоглогчийн ID (#123456)" style="' + inp + '"><input id="sec_why" maxlength="120" placeholder="Шалтгаан (заавал биш)" style="' + inp + '">'
+    + '<div><button class="btn" style="' + bs + '" onclick="secA(\'id\',\'m1\')">🔇 Чат 1 өдөр</button><button class="btn" style="' + bs + '" onclick="secA(\'id\',\'m7\')">🔇 7 хоног</button><button class="btn red" style="' + bs + '" onclick="secA(\'id\',\'b30\')">⛔ 30 хоног</button><button class="btn" style="' + bs + '" onclick="secA(\'id\',\'cl\')">🧹 Нэр, зураг</button><button class="btn" style="' + bs + ';background:#5b3d1e" onclick="secA(\'id\',\'free\')">Чөлөөлөх</button></div>'
+    + '<div id="secOut" style="margin-top:8px">' + (SEC.outH || '') + '</div></div>'; }
+ok(function(){ var _ah = adminHTML; adminHTML = function(){ var h = _ah.apply(this, arguments); try{ if(isA()) h = secHTML() + h; }catch(e){} return h; }; });
+
 /* ================= ШИЛЖИЛТ (нэг удаа, зөөлөн) ================= */
 function migrate(){ ok(function(){
   if(!S || !S.res) return; S.bal = S.bal || {};

@@ -57,4 +57,14 @@ window.BAL_PATCHES = [
   ["{k:'t1',t:'t',n:'Цэрэг 1ц',s:3600,p:15,e:'⚔'},{k:'t8',t:'t',n:'Цэрэг 8ц',s:28800,p:100,e:'🛡'}", "{k:'t1',t:'t',n:'Цэрэг 1ц',s:3600,p:10,e:'⚔'},{k:'t8',t:'t',n:'Цэрэг 8ц',s:28800,p:80,e:'🛡'}", 1],
   // 8г. Кланы 7 хоногийн шагнал: 1-р клан 800 Алт нь бусад бүх үнэгүй Алтнаас их байсан
   ["const PRIZE=[{a:800,c:1000},{a:500,c:800},{a:300,c:500},{a:100,c:300},{a:80,c:150},{a:80,c:150},{a:80,c:150},{a:80,c:150},{a:80,c:150},{a:80,c:150}];", "const PRIZE=[{a:300,c:1000},{a:200,c:800},{a:150,c:500},{a:100,c:300},{a:60,c:150},{a:60,c:150},{a:60,c:150},{a:60,c:150},{a:60,c:150},{a:60,c:150}];", 1]
+  ,
+  // 9а. Хадгалалтыг ачаалахад алдаа гарвал хуучин хадгалалтыг шинэ (хоосон) тоглоомоор дарж бичихгүй: _crash хуулбар үлдээж, хадгалалтыг зогсооно
+  ["  }catch(e){}\n  S = fresh();\n}\nfunction save(){ acHook(); acWrite(); }", "  }catch(e){ try{ window.DXX_LOADERR=String((e&&(e.stack||e.message))||e).slice(0,400); }catch(_){ window.DXX_LOADERR='load'; } }\n  try{ if(!window.DXX_LOADERR){ const _r0=localStorage.getItem(SAVE_KEY)||'', _r1=localStorage.getItem(SAVE_KEY+'_b')||''; if(_r0.length>50||_r1.length>50) window.DXX_LOADERR='unreadable'; } if(window.DXX_LOADERR&&!localStorage.getItem(SAVE_KEY+'_crash')){ const _r=localStorage.getItem(SAVE_KEY)||localStorage.getItem(SAVE_KEY+'_b'); if(_r) localStorage.setItem(SAVE_KEY+'_crash',_r); } }catch(_){}\n  S = fresh();\n}\nfunction save(){ if(window.DXX_LOADERR) return; acHook(); acWrite(); }", 1],
+  ["async function clPush(quiet){ if(!CL.ok||CL.busy||window._clR) return false;", "async function clPush(quiet){ if(!CL.ok||CL.busy||window._clR||window.DXX_LOADERR||window.DXX_BAN) return false;", 1],
+  // 9б. Хоёр утас: серверийн цагаар харьцуулна (утасны цаг зөрсөн ч зөв)
+  ["if(t>me+3000&&d.d&&acUnpack(d.d)){", "if((window.balSyncNewer?balSyncNewer(d,t,me):t>me+3000)&&d.d&&acUnpack(d.d)){", 1],
+  // 9в. Профайл зураг солиход ч cloud руу шууд хадгална
+  ["(S.prof&&S.prof.name)||''].join('|')", "(S.prof&&S.prof.name)||'',(S.prof&&S.prof.sp)||'',((S.prof&&S.prof.img)||'').length].join('|')", 1],
+  // 9г. Service worker файлыг HTTP кэшгүй шалгана (шинэчлэлт шууд хүрнэ)
+  ["navigator.serviceWorker.register('sw.js')", "navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})", 1]
 ];
