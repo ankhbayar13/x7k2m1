@@ -14,3 +14,25 @@ match /raid/{uid} {
 ```
 
 Илүү найдвартай нь: дээрмийг Cloud Function (сервер) тооцоолох. Firebase-ийн rules-ийг өөрчлөх нь бүх тоглогчид шууд нөлөөлдөг тул эзний зөвшөөрөлгүйгээр хийхгүй.
+
+## 3v3 хамгаалагчийн Эло (эзэн зөвшөөрсөн 2026-12-19)
+
+Firebase Console → Firestore Database → Rules. `match /databases/{database}/documents {` дотор, бусад `match`-уудын хажууд энэ блокийг НЭМНЭ (одоо байгаа мөрийг өөрчлөхгүй):
+
+```
+    match /taHit/{uid}/h/{hid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null
+        && request.auth.uid != uid
+        && hid == request.auth.uid + '_' + string(math.floor(request.time.toMillis() / 86400000))
+        && request.resource.data.keys().hasOnly(['from', 'd'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.d is int
+        && request.resource.data.d >= -40 && request.resource.data.d <= 40;
+    }
+```
+
+- Шинэ цуглуулга тул одоогийн тоглоом өөрчлөгдөхгүй.
+- Нэг дайрагч нэг хамгаалагчид өдөрт 1 бичлэг, ±40-өөс хэтрэхгүй.
+- Буцаах: энэ блокийг устгаад Publish.
+- Клиентийн хэсэг (bal.js 7з2) тоглоом live болсон үед л ажиллана.
