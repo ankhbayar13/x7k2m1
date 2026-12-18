@@ -1201,6 +1201,17 @@ ok(function(){ var _sf = W.shopFree; W.shopFree = function(){ if(lsG('dxx_rvoff'
     dxAsk('<b>🎁 Үнэгүй сав</b><br>Дотор нь: 150–400 🪙 зоос<br>Нээгдэх хүртэл: ' + (m >= 60 ? Math.floor(m / 60) + ' цаг ' + (m % 60) + ' мин' : m + ' мин'), 'OK', function(){}); return; } return _sf.apply(this, arguments); }; W.shopFree.__rv = 1; });
 ok(function(){ var _sh = shopHTML; shopHTML = function(){ var h = _sh.apply(this, arguments); try{ if(lsG('dxx_rvoff') !== '1') h = h.split('disabled onclick="shopFree()"').join('style="opacity:.6" onclick="shopFree()"'); }catch(e){} return h; }; });
 
+// /bal/?probe=1 — төлбөрийн Worker-ийг шалгах (нэхэмжлэх үүсгэхгүй шалгалт + хуучин a60 багц). Зөвхөн тест хуудсанд.
+(function(){ try{ if(location.pathname.indexOf('/bal/') !== 0 || !/[?&]probe=1\b/.test(location.search)) return; }catch(e){ return; }
+  setTimeout(async function(){ var out = [], all = ['sh','st','b8','r8','t8','sd','g','rl'], pk = wkPick().map(function(x){ return x.k; }), off = all.filter(function(k){ return pk.indexOf(k) < 0; })[0];
+    var P = function(path, b){ return fetch(PAY.url + path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(b)}).then(function(r){ return r.json(); }).catch(function(e){ return {err: String(e)}; }); };
+    out.push('limited(wk_' + off + '): ' + JSON.stringify(await P('/create', {item: 'wk_' + off, uid: 'probeUser0000000001'})));
+    out.push('lv10 guest: ' + JSON.stringify(await P('/create', {item: 'lv10', uid: 'guest'})));
+    var a = await P('/create', {item: 'a60', uid: 'guest'}); out.push('a60: ok=' + a.ok + ' inv=' + !!a.invoice_id + ' amt=' + a.amount + (a.e ? ' e=' + a.e : ''));
+    if(a.invoice_id) out.push('a60 check: ' + JSON.stringify(await P('/check', {item: 'a60', invoice_id: a.invoice_id})));
+    if(a.invoice_id) out.push('a60 as lv10: ' + JSON.stringify(await P('/check', {item: 'lv10', invoice_id: a.invoice_id})));
+    var d = document.createElement('pre'); d.id = 'probe'; d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:999999;background:#000;color:#0f0;font:12px monospace;white-space:pre-wrap;padding:8px';
+    d.textContent = 'PROBE\n' + out.join('\n'); document.body.appendChild(d); }, 9000); })();
 /* ================= ШИЛЖИЛТ (нэг удаа, зөөлөн) ================= */
 function migrate(){ ok(function(){
   if(!S || !S.res) return;
