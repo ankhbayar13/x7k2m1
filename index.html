@@ -770,7 +770,7 @@ function worldHTML(){
 }
 function worldAttack(i){
   const n=AICL[i][0], p=Math.round(aiPower(i)*0.8); S.wcd=S.wcd||{}; if((S.wcd[n]||0)>Date.now()) return; if(!Object.keys(S.heroes).length) return; closeM();
-  startBattle(0,{n:n+' овог',fc:i%5,p:p,g:Math.round(p*0.25),m:Math.round(p*0.06),bi:6,cb:()=>{ S.wcd[n]=Date.now()+10*60000; S.rp=(S.rp||0)+10; S.res.alt+=1; addXP(40); say('Ялав! +10 оноо, +1 Алт'); refresh(); },back:'world'});
+  startBattle(0,{n:n+' овог',fc:i%5,p:p,g:Math.round(p*0.25),m:Math.round(p*0.06),bi:6,cb:()=>{ S.wcd[n]=Date.now()+10*60000; S.rp=(S.rp||0)+10; S.res.alt+=(window.balAlt?balAlt(1):1); addXP(40); say('Ялав! +10 оноо'); refresh(); },back:'world'});
 }
 // ================= ДАЙРАЛТ (дээрэмчин / овог) =================
 function raidOK(){ return !BT && !RT && !cur && !$('rpop')?.style.display.includes('flex') && Object.keys(S.heroes).length>0 && S.bld.hureo>0; }
@@ -930,7 +930,7 @@ function deliver(i){
   const o=S.orders[i]; if(!o) return;
   if(!Object.keys(o.need).every(k=>(S.res[k]||0)>=o.need[k])) return;
   for(const k in o.need) S.res[k]-=o.need[k]; qh('ord',1);
-  S.res.gold+=o.gold; if(o.alt) S.res.alt+=o.alt;
+  S.res.gold+=o.gold; if(o.alt) S.res.alt+=(window.balAlt?balAlt(o.alt):o.alt);
   S.orders.splice(i,1); S.ordT=30;
   say(NPCS[o.who].n+': Баярлалаа! +'+o.gold+' 🪙'+(o.alt?' +1 Алт':'')); refresh();
 }
@@ -3148,8 +3148,8 @@ function wmProcess(){
   wmRefreshBar(); }
 function wmBattle(e){
   const k=e.t==='kingdom', p=wmPw(e), st=wmSt(), kid=e.id;
-  (typeof rtsStart==='function'&&!window.RTS_OFF?rtsStart:startBattle)(0,{kt:e.t,dh:e.dh,ty:e.ty,rs:e.rs,n:e.n||('Дээрэмчид Lv'+e.lv),fc:k?(e.i%5):'b',p:p,g:Math.round(p*(k?0.6:0.5)),m:Math.round(p*0.12),bi:Math.min(6,k?Math.floor(e.i/2):e.lv),back:'wmap',
-    cb:()=>{ if(k){ st.st['w'+kid]=(st.st['w'+kid]||0)+1; st.st[kid]=Date.now()+15*60000; S.rp=(S.rp||0)+10; S.res.alt+=1+(e.i>6?1:0); addXP(40+e.i*6); say('Улс ялагдлаа! +'+Math.round(p*0.6)+' 🪙'); } else { st.st[kid]=Date.now()+8*60000; if(e.lv>=4&&campAltOk()) S.res.alt+=1; addXP(15*e.lv); say('Бааз устгагдлаа!'); } refresh(); }}); }
+  (typeof rtsStart==='function'&&!window.RTS_OFF?rtsStart:startBattle)(0,{kt:e.t,dh:e.dh,ty:wmEty(e),rs:e.rs,n:e.n||('Дээрэмчид Lv'+e.lv),fc:k?(e.i%5):'b',p:p,g:Math.round(p*(k?0.6:0.5)),m:Math.round(p*0.12),bi:Math.min(6,k?Math.floor(e.i/2):e.lv),back:'wmap',
+    cb:()=>{ if(k){ st.st['w'+kid]=(st.st['w'+kid]||0)+1; st.st[kid]=Date.now()+15*60000; S.rp=(S.rp||0)+10; S.res.alt+=1+(e.i>6?1:0); addXP(40+e.i*6); say('Улс ялагдлаа! +'+Math.round(p*0.6)+' 🪙'); } else { st.st[kid]=Date.now()+8*60000; if(e.lv>=4&&campAltOk()) S.res.alt+=(window.balAlt?balAlt(1):1); addXP(15*e.lv); say('Бааз устгагдлаа!'); } refresh(); }}); }
 setInterval(()=>{ try{ wmProcess(); }catch(x){} },1000);
 // ---- UI ----
 function wmOpen(){
@@ -3413,7 +3413,7 @@ function arenaHTML(){ arInit(); const A=S.ar, rk=arRank(A.r), free=Math.max(0,5-
   arOpps().forEach(o=>{ h+='<div class="card"><div class="row"><div><b>'+o.n+'</b><div class="sm">Хүч '+f(o.p)+' · Ялвал +'+o.pts+' оноо, +'+Math.round(o.p*0.15)+' 🪙</div></div><button class="btn" onclick="arFight('+o.i+')">'+(free>0?'Тулах':'Тулах · 5 Алт')+'</button></div></div>'; });
   h+=arRealHTML(); h+='<div class="card"><h3>Тэргүүлэгчид</h3>'+arBoard().map((x,i)=>'<div class="row" style="'+(x.me?'color:#ffd770;font-weight:bold':'')+'"><span>'+(i+1)+'. '+(x.bot?'🤖 ':'')+x.n+'</span><span>'+x.r+'</span></div>').join('')+'<div class="sm" style="margin-top:4px">🤖 = бот өрсөлдөгч</div></div>'; return h; }
 function arFight(i){ arInit(); if(!Object.keys(S.heroes).length){ say('Эхлээд баатар дууд'); return; } const A=S.ar, o=arOpps()[i]; if(A.n>=5){ if(S.res.alt<5){ say('Алт хүрэхгүй байна'); sfx('err'); return; } S.res.alt-=5; } A.n++; 
-  closeM(); startBattle(0,{n:'Тэмцээн: '+o.n,p:o.p,g:Math.round(o.p*0.15),m:Math.round(o.p*0.04),bi:Math.min(6,Math.floor(i*2)),rep:false,cb:()=>{ A.r+=o.pts; A.w++; S.res.alt+=1; passAdd(5); },cbl:()=>{ A.r=Math.max(0,A.r-Math.round(o.pts/2)); A.l++; },back:'arena'}); }
+  closeM(); startBattle(0,{n:'Тэмцээн: '+o.n,p:o.p,g:Math.round(o.p*0.15),m:Math.round(o.p*0.04),bi:Math.min(6,Math.floor(i*2)),rep:false,cb:()=>{ A.r+=o.pts; A.w++; S.res.alt+=(window.balAlt?balAlt(1):1); passAdd(5); },cbl:()=>{ A.r=Math.max(0,A.r-Math.round(o.pts/2)); A.l++; },back:'arena'}); }
 // ---- ДАЙСНЫ БҮРЭЛДЭХҮҮН ----
 function matchHint(){ if(!BT) return; const E=BT.units.filter(u=>u.side&&!u.sup), c={heavy:0,cav:0,archer:0}; E.forEach(u=>{ if(c[u.type]!=null) c[u.type]+=Math.max(1,u.c0||1); }); const tot=c.heavy+c.cav+c.archer||1, top=Object.keys(c).sort((a,b)=>c[b]-c[a])[0], ctr=Object.keys(BTBEAT).find(k=>BTBEAT[k]===top);
   let el=document.getElementById('bmatch'); if(!el){ el=document.createElement('div'); el.id='bmatch'; const p=document.getElementById('btpan'), tr0=document.getElementById('btray'); if(p&&tr0) p.insertBefore(el,tr0); else return; }
@@ -5728,7 +5728,7 @@ function arRealHTML(){ arInit(); const R=window.AR_R, free=Math.max(0,5-S.ar.n),
 function arFightR(i){ arInit(); const R=window.AR_R, o=R&&R[i]; if(!o) return; if(!Object.keys(S.heroes).length){ say('Эхлээд баатар дууд'); return; }
   const A=S.ar, P=Math.max(150,totalPower()), pts=o.p<P*0.9?15:o.p<P*1.15?25:40, g=Math.round(Math.min(o.p,P*1.5)*0.15), pw=Math.min(o.p,Math.round(P*1.5));
   if(A.n>=5){ if(S.res.alt<5){ say('Алт хүрэхгүй байна'); sfx('err'); return; } S.res.alt-=5; } A.n++;
-  closeM(); startBattle(0,{n:'Тулаан: '+o.n,p:pw,g:g,m:Math.round(pw*0.04),bi:Math.min(6,i*2),rep:false,cb:()=>{ A.r+=pts; A.w++; S.res.alt+=1; passAdd(5); },cbl:()=>{ A.r=Math.max(0,A.r-Math.round(pts/2)); A.l++; },back:'arena'}); }
+  closeM(); startBattle(0,{n:'Тулаан: '+o.n,p:pw,g:g,m:Math.round(pw*0.04),bi:Math.min(6,i*2),rep:false,cb:()=>{ A.r+=pts; A.w++; S.res.alt+=(window.balAlt?balAlt(1):1); passAdd(5); },cbl:()=>{ A.r=Math.max(0,A.r-Math.round(pts/2)); A.l++; },back:'arena'}); }
 
 
 /* p32/stime.js — 148: серверийн цаг (өдрийн шагнал хууран мэхлэлтээс хамгаалах) */
@@ -5787,13 +5787,13 @@ function wmRelicGrant(){ const pool=RELICS.filter(r=>r.s<=1); const r=pool[Math.
 const wmRI=e=>(e.ri!=null?e.ri:e.i);
 function wmBattle(e,tc,mm){
   const k=e.t==='kingdom', cn=e.t==='clan', st=wmSt(), kid=e.id, tm=wmTacMul(e,tc), p0=k?wmPw(e):e.t==='camp'?campPw(e):Math.round(e.p*((cn&&e.real)?(1+0.05*((e.v&&e.v.b&&e.v.b.tower)||e.tw||0)):1)), p=Math.max(30,Math.round(p0*tm.p)), first=k&&!(st.st['w'+kid]); let dn=0;
-  (typeof rtsStart==='function'&&!window.RTS_OFF?rtsStart:startBattle)(0,{kt:e.t,dh:e.dh,ty:e.ty,rs:e.rs,n:e.n||('Дээрэмчид Lv'+e.lv),fc:k?(wmRI(e)%5):cn?(hsh(String(e.id))%5):'b',p:p,g:Math.round(p*(k?0.6:cn?0.3:0.5)*tm.r),m:Math.round(p*0.12),bi:Math.min(6,k?Math.floor(wmRI(e)/2):cn?3:e.lv),back:'wmap',hs:mm&&mm.hs,pc:mm&&mm.pc,
+  (typeof rtsStart==='function'&&!window.RTS_OFF?rtsStart:startBattle)(0,{kt:e.t,dh:e.dh,ty:wmEty(e),rs:e.rs,n:e.n||('Дээрэмчид Lv'+e.lv),fc:k?(wmRI(e)%5):cn?(hsh(String(e.id))%5):'b',p:p,g:Math.round(p*(k?0.6:cn?0.3:0.5)*tm.r),m:Math.round(p*0.12),bi:Math.min(6,k?Math.floor(wmRI(e)/2):cn?3:e.lv),back:'wmap',hs:mm&&mm.hs,pc:mm&&mm.pc,
     cb:()=>{ if(dn) return; dn=1; const tt=tm.ok?' · Тактик таарлаа ×1.4':'';
-      if(k){ st.st['w'+kid]=(st.st['w'+kid]||0)+1; st.st[kid]=Date.now()+6*3600*1000; S.rp=(S.rp||0)+10; S.res.alt+=1+(wmRI(e)>6?1:0); addXP(40+wmRI(e)*6);
+      if(k){ st.st['w'+kid]=(st.st['w'+kid]||0)+1; st.st[kid]=Date.now()+6*3600*1000; S.rp=(S.rp||0)+10; S.res.alt+=(window.balAlt?balAlt(1+(wmRI(e)>6?1:0)):1+(wmRI(e)>6?1:0)); addXP(40+wmRI(e)*6);
         if(first){ const al=5, gg=Math.round(p0*1.0); S.res.alt+=al; S.res.gold+=gg; let rt=''; if(Math.random()<0.5) rt=' + '+wmRelicGrant(); passAdd(15); say('🏆 Анхны эзлэлт! +'+al+' Алт, +'+f(gg)+' 🪙'+rt); }
         else say('Улс ялагдлаа! +'+Math.round(p*0.6*tm.r)+' 🪙'+tt); }
-      else if(cn){ st.st[kid]=Date.now()+30*60000; const pts=wmCwPts(e,tm); wmCsAdd(pts); S.cwn=(S.cwn||0)+1; if(e.real){ const lp=wmLootPct(e); if(lp>0) cwRaidDo(e,lp); } S.res.alt+=1; addXP(30); passAdd(8); say('⚔ Клан дайн: +'+pts+' оноо'+tt); }
-      else { st.st[kid]=Date.now()+8*60000; if(e.lv>=4&&campAltOk()) S.res.alt+=1; addXP(15*e.lv); say('Бааз устгагдлаа!'+tt); }
+      else if(cn){ st.st[kid]=Date.now()+30*60000; const pts=wmCwPts(e,tm); wmCsAdd(pts); S.cwn=(S.cwn||0)+1; if(e.real){ const lp=wmLootPct(e); if(lp>0) cwRaidDo(e,lp); } S.res.alt+=(window.balAlt?balAlt(1):1); addXP(30); passAdd(8); say('⚔ Клан дайн: +'+pts+' оноо'+tt); }
+      else { st.st[kid]=Date.now()+8*60000; if(e.lv>=4&&campAltOk()) S.res.alt+=(window.balAlt?balAlt(1):1); addXP(15*e.lv); say('Бааз устгагдлаа!'+tt); }
       refresh(); }}); }
 function wmDecorDraw(c,d){ if(d.k==='mt') wmMt(c,d.x,d.y,d.s); else wmDrawS(c,d.k||'tree',d.x,d.y,(d.w||26)*d.s); }
 function wmMt(c,x,y,s){ const w=62*s, h=88*s;
@@ -18666,7 +18666,7 @@ body.sh2fs #modal .box>.x{position:fixed!important;left:10px!important;right:aut
   window.taFight=function(i){ tInit(); const F=fighters(); if(F.length<3){ say('Багийн арена: 3 баатар хэрэгтэй'); return; } if(S.ta.team.length<3){ say('Баг дутуу. 3 баатар сонго'); return; }
     const A=S.ta, o=opps()[i]; if(A.n>=5){ if(S.res.alt<5){ say('Алт хүрэхгүй байна'); try{ sfx('err'); }catch(e){} return; } S.res.alt-=5; } A.n++; S.taPick=false;
     closeM(); startBattle(0,{pc:{cav:0,archer:0,foot:0},n:'Багийн арена: '+o.n,p:o.p,g:Math.round(o.p*0.15),m:Math.round(o.p*0.04),bi:Math.min(6,i*2),rep:false,hs:A.team.slice(),slots:3,
-      cb:()=>{ A.r+=o.pts; A.w++; S.res.alt+=1; try{ passAdd(5); }catch(e){} },cbl:()=>{ A.r=Math.max(0,A.r-Math.round(o.pts/2)); A.l++; },back:'tarena'}); };
+      cb:()=>{ A.r+=o.pts; A.w++; S.res.alt+=(window.balAlt?balAlt(1):1); try{ passAdd(5); }catch(e){} },cbl:()=>{ A.r=Math.max(0,A.r-Math.round(o.pts/2)); A.l++; },back:'tarena'}); };
   function tarenaHTML(){
     tInit(); const A=S.ta, F=fighters(), r=rk(A.r), free=Math.max(0,5-A.n);
     let h='<h2>'+im('ic_arena',34)+' Багийн арена</h2>';
@@ -21068,7 +21068,7 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
   function S_oq(){ S.oq=S.oq||{trips:[]}; if(!S.oq.trips) S.oq.trips=[]; return S.oq; }
   function arrive(){ const q=S_oq(), now=Date.now(); if(!q.trips.length) return;
     const done=q.trips.filter(t=>t.end<=now); if(!done.length) return; q.trips=q.trips.filter(t=>t.end>now);
-    done.forEach(t=>{ S.res.gold+=t.gold; if(t.alt) S.res.alt+=t.alt; try{ qh('ord',1); }catch(e){}
+    done.forEach(t=>{ S.res.gold+=t.gold; if(t.alt) S.res.alt+=(window.balAlt?balAlt(t.alt):t.alt); try{ qh('ord',1); }catch(e){}
       say(FIRMS[t.firm].n+': хүлээн авлаа. +'+t.gold+' зоос'+(t.alt?' +'+t.alt+' Алт':''));
       try{ const r=brect('orders'); if(r) addFloat(r.x+r.w/2,r.y-8,'+'+t.gold,'#ffe9a0'); }catch(e){} });
     try{ refresh(); }catch(e){} }
@@ -21092,7 +21092,7 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
       say(FIRMS[o.firm].n+': '+cartName(L)+' гарлаа ('+mm(d/1000)+')'); try{ sfx('click'); }catch(e){} refresh(); return;
     }
     for(const k in o.need) S.res[k]-=o.need[k]; try{ qh('ord',1); }catch(e){}
-    const g=rew(o); S.res.gold+=g; if(o.alt) S.res.alt+=o.alt; S.orders.splice(i,1); S.ordT=30; OQ.open=-1;
+    const g=rew(o); S.res.gold+=g; if(o.alt) S.res.alt+=(window.balAlt?balAlt(o.alt):o.alt); S.orders.splice(i,1); S.ordT=30; OQ.open=-1;
     say(FIRMS[o.firm].n+': Баярлалаа! +'+g+' зоос'+(o.alt?' +'+o.alt+' Алт':'')); refresh();
   };
 
@@ -21592,10 +21592,10 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
     const P=Math.max(120,X.teamPow()), E={pc:{cav:0,archer:0,foot:0},n:'Багийн арена: '+o.n,p:o.tp,g:Math.round(o.tp*0.15),m:Math.round(o.tp*0.04),bi:0,rep:false,hs:A.team.slice(),slots:3,back:'tarena'};
     { const L=(o.h||[]).filter(h=>HEROES.find(x=>x.id===h.id)), sum=L.reduce((a,x)=>a+(x.p||0),0)||1, k=o.tp/sum;
       E.fr=1; E.eh=L.map(h=>Object.assign({id:h.id,lv:h.lv||1,p:Math.max(1,(h.p||1)*k)},window.taX?taX(h):{})); }
-    const apply=win=>{ const Rm=erGet(), pt=taPt(o,P), d=win?pt[0]:-pt[1]; A.er=Math.max(0,Rm+d); A.pk=Math.max(A.pk||A.er,A.er); A.en=(A.en||0)+1; const m=M(); m.n=(m.n||0)+1; m.p=Math.max(0,m.p+d);
+    const apply=win=>{ const Rm=erGet(), pt=taPt(o,P), d=window.balTaD?balTaD(o,P,win,pt):(win?pt[0]:-pt[1]); A.er=Math.max(0,Rm+d); A.pk=Math.max(A.pk||A.er,A.er); A.en=(A.en||0)+1; const m=M(); m.n=(m.n||0)+1; m.p=Math.max(0,m.p+d);
       if(!o.bot){ A.rm=A.rm||{}; const now=Date.now(); A.rm[o.u]=now; Object.keys(A.rm).forEach(k=>{ if(now-A.rm[k]>2*RMT) delete A.rm[k]; }); }
       if(o.bot&&typeof o.i==='number') bdLearn(o.i,win);
-      if(win){ A.w++; S.res.alt+=1; try{ passAdd(5); }catch(e){} } else A.l++;
+      if(win){ A.w++; S.res.alt+=(window.balAlt?balAlt(1):1); try{ passAdd(5); }catch(e){} } else A.l++;
       if(d!==0) say((d>0?'+':'−')+Math.abs(d)+' Эло · '+A.er); try{ save(); }catch(e){} TS.t=0; pushMe(); };
     E.cb=()=>apply(true); E.cbl=()=>apply(false);
     TS.fromBt=1; E.hb='tarena'; E.hbf=1; E.prep=1; E.abot=!!o.bot;
@@ -29131,7 +29131,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   let TAB=0, SEL=0, N=10;
   const UC={grain:6,wood:4,sec:3};
   function maxT(T){ return Math.min(10,1+((T&&S.bld[T.b])||1)); }
-  function unitPow(T,i){ const m=ttMults(); return T.pw*m[i]*(1+0.35*Math.max(0,(S.bld[T.b]||1)-1))*(1+rsb('mil_troop')+rsb('tr_'+T.ty)); }
+  function unitPow(T,i){ if(window.balUnitPow) return balUnitPow(T,i); const m=ttMults(); return T.pw*m[i]*(1+0.35*Math.max(0,(S.bld[T.b]||1)-1))*(1+rsb('mil_troop')+rsb('tr_'+T.ty)); }
   function trainCost(n){ return {grain:UC.grain*n,wood:UC.wood*n,sec:Math.max(5,Math.round(UC.sec*n))}; }
   function canAff(n){ const c=trainCost(n); return (S.res.grain||0)>=c.grain&&(S.res.wood||0)>=c.wood; }
   function maxAff(){ return Math.max(0,Math.min(1000,Math.floor(Math.min((S.res.grain||0)/UC.grain,(S.res.wood||0)/UC.wood)))); }
@@ -29262,7 +29262,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   function setup(){ const R=RT; if(!R) return; R.cat=[]; R.fbl=[]; const n=catCount(); if(n<1) return;
     const my=R.U.filter(u=>!u.side&&u.hp>0); if(!my.length) return; const px=my.reduce((a,u)=>a+u.x,0)/my.length, py=my.reduce((a,u)=>a+u.y,0)/my.length;
     const hx=R.hq?R.hq.x:px, hy=R.hq?R.hq.y:py-500; let dx=px-hx, dy=py-hy; const L=Math.hypot(dx,dy)||1; dx/=L; dy/=L;
-    const bx=px+dx*120, by=py+dy*120, lv=catLv(), hp=Math.max(50,(R.e0||1000)*0.05); R.catDmg=Math.max(5,(R.e0||1000)*0.012*(1+lv*0.05));
+    const bx=px+dx*120, by=py+dy*120, lv=catLv(), hp=Math.max(50,(R.e0||1000)*0.05); R.catDmg=(window.balCatDmg?balCatDmg(R.e0||1000,null,lv):Math.max(5,(R.e0||1000)*0.012*(1+lv*0.05)));
     for(let i=0;i<n;i++){ const o=(i-(n-1)/2)*80; R.cat.push({x:bx-dy*o,y:by+dx*o,hp:hp,max:hp,cd:1.2+i*0.5,ft:0,fr:hx>=bx?1:-1}); } }
   function step(dt){ const R=RT; if(!R||!R.cat||!R.cat.length) return;
     try{ const en=R.U.filter(u=>u.side&&u.hp>0);
@@ -29866,7 +29866,7 @@ document.head.appendChild(st); })();
     let rl={a:1}; try{ rl=relicMul(hid); }catch(e){}
     let sk=[]; try{ sk=rtsHeroSkills(hid).map(s=>({k:s.k,n:String(s.n||''),cd:+s.cd||10,m:+s.m||1,c:+s.c||0})); }catch(e){}
     const lv=S.heroes[hid]||1; let skb=0; try{ skb=SKB[Math.min(6,Math.max(1,lv)-1)]||0; }catch(e){}
-    let cat={n:0}; try{ const cn=window.catCount?catCount():0, cl=window.catLv?catLv():0; if(cn>0) cat={n:cn,hp:Math.max(50,e0*0.05),dmg:Math.max(5,e0*0.012*(1+cl*0.05))}; }catch(e){}
+    let cat={n:0}; try{ const cn=window.catCount?catCount():0, cl=window.catLv?catLv():0; if(cn>0) cat={n:cn,hp:Math.max(50,e0*0.05),dmg:(window.balCatDmg?balCatDmg(e0,(PT+ph*0.9)*14,cl):Math.max(5,e0*0.012*(1+cl*0.05)))}; }catch(e){}
     return {hid:hid,hero:hd?hd.n:'Баатар',lv:lv,tp:tp,my:my,en:en,mypow:Math.max(1,PT+ph*0.9),enpow:Math.max(1,rest*EB),
       st:st,e0:e0,hq:Math.round(e0*0.3),hatk:ph*0.5*rl.a,sk:sk,skb:skb,cat:cat,dm:(typeof RTDM==='number'?RTDM:0.26),tmax:(typeof RTT==='number'?RTT:300)}; }
 
@@ -30855,6 +30855,6 @@ html body #wmap #wmsheet:not(.wcard) .btn:not(.red):first-child,html body #wmap 
 html body #wmap #wmsheet:not(.wcard) .btn *{color:inherit!important}
 html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 </style>
-<script src="bal/bal.js?v=1"></script>
+<script src="bal/bal.js?v=2"></script>
 </body>
 </html>

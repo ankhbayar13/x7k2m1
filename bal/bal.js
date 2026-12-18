@@ -9,7 +9,7 @@ if(W.BAL) return;
 var BAL = W.BAL = {
   v: 1, on: true,
   // хүч
-  ptBase: 10, ptGrow: 1.28,            // нэг цэргийн хүч P_t = 10·1.28^(t−1)
+  ptBase: 10, ptGrow: 1.28,            // нэг цэргийн хүч P_t = 10·(шатны үржвэр 1, 1.5, … 9.5)
   bMax: 1.5,                           // нэмэлтийн сан B-ийн дээд хязгаар
   heroLead: 0.04, heroLeadMax: 0.4,    // баатрын удирдлага: од тутам +4%, нийт ≤ 40%
   heroBase: 400,                       // баатрын өөрийн хүч H = 400·(1+0.15(түвшин−1))·(1+0.2(од−1))
@@ -26,7 +26,7 @@ var BAL = W.BAL = {
   // эдийн засаг
   sellMax: 1.5, sellTax: 0.9,          // захын үржвэр ≤ 1.5, 10% татвар
   butcherK: 0.8,                       // нядалгааны мах ≤ малын үнийн 80%
-  carPerDay: 4,                        // жингийн цуваа өдөрт
+  carPerDay: 12,                       // жингийн цуваа өдөрт (захын түвшнээр ойр ирнэ)
   skipSec: 300,                        // 5 минут = 1 Алт
   // шагнал
   winFull: 24, winLate: 0.2,           // өдрийн эхний 24 ялалт бүтэн, дараа нь 20%
@@ -103,7 +103,7 @@ ok(function(){
 });
 
 /* ================= 2. ХҮЧ ================= */
-function tierP(i){ return BAL.ptBase * Math.pow(BAL.ptGrow, i); }
+function tierP(i){ var m = null; try{ m = ttMults(); }catch(e){} return BAL.ptBase * (m && m[i] ? m[i] : Math.pow(BAL.ptGrow, i)); }
 function trAvgP(T){ var a, tot = 0, s = 0; try{ ttSync(T); a = ttArr(T.k); for(var i=0;i<10;i++){ tot += a[i]||0; s += (a[i]||0)*tierP(i); } }catch(e){} return tot > 0 ? s/tot : tierP(0); }
 function heroStars(id){ return Math.max(1, +S.heroes[id] || 1); }
 function heroLv(id){ return Math.max(1, +((S.hl && S.hl[id]) || 1)); }
@@ -257,6 +257,123 @@ ok(function(){ hsSkipCost = function(end){ return Math.max(1, Math.ceil((end - D
 ok(function(){ rushC = function(u){ var r = u.need - u.p; return r <= 180 ? 0 : Math.ceil(r/BAL.skipSec); }; });
 // барилгын хугацаа: 60·L^2.3 сек, одоогийнхоос урт болгохгүй
 ok(function(){ var _un = upNeed; upNeed = function(k){ var o = _un(k), L = Math.max(1, lv(k) + 1); return Math.min(o, Math.round(60*Math.pow(L, 2.3))); }; });
+
+/* ================= 7. ТОГЛООМ ХӨГЖҮҮЛЭГЧИЙН ШАЛГАЛТЫН ЗАСВАР ================= */
+// 7а. Цэргийн дэлгэц: харуулдаг хүч = тулааны хүч
+W.balUnitPow = function(T, i){ var p = 0; ok(function(){ p = tierP(i)*(1 + balB(T))*(hungry() ? BAL.hungerK : 1); }); return p; };
+
+// 7б. Барилга: материал логиктой (мод Lv2-оос, чулуу Lv9-өөс), тайлбар зөв
+ok(function(){
+  W.upNeedRes = function(k){ var c = upCost(k), n = lv(k) + 1; if(!c || !BUILD[k] || !BUILD[k].up || k === 'ger') return {wood: 0, stone: 0};
+    var w = n >= 13 ? 0.12 : n >= 5 ? 0.15 : n >= 2 ? 0.1 : 0, st = n >= 13 ? 0.08 : n >= 9 ? 0.04 : 0;
+    return {wood: Math.round(c*w), stone: Math.round(c*st)}; };
+});
+ok(function(){
+  BUILD.horgo.desc = 'Нөөцийн багтаамжийг ихэсгэнэ';
+  BUILD.market.desc = 'Зарах үнэ өснө, караван ойр ойрхон ирж илүү их бараа авна';
+  // гурван цэрэг ижил үнэтэй (≈14 зоос), ижил хугацаатай
+  BUILD.stable.proc = {in: {meat: 4, gold: 6}, out: 't_cav', t: 24}; BUILD.stable.desc = 'Морьт цэрэг бэлтгэнэ (4 мах + 6🪙 → 1)';
+  BUILD.range.proc = {in: {wood: 6, gold: 8}, out: 't_arc', t: 24}; BUILD.range.desc = 'Харваач бэлтгэнэ (6 мод + 8🪙 → 1)';
+  BUILD.yard.proc = {in: {meat: 3, gold: 8}, out: 't_spr', t: 24}; BUILD.yard.desc = 'Явган цэрэг бэлтгэнэ (3 мах + 8🪙 → 1)';
+});
+
+// 7в. Олзны бараа: дайнд ялахад олз авч, зах эсвэл караванд зарна
+ok(function(){ if(!ITEMS.olz) ITEMS.olz = {n: 'Олзны бараа', e: '🎁', p: 6}; if(SELL && SELL.olz == null) SELL.olz = 6; });
+function olzGive(E){ ok(function(){ if(!E || E.fr || (BT && BT.duel)) return; var n = Math.max(1, Math.min(500, Math.round((+E.p || 0)/60)));
+  S.res.olz = (S.res.olz || 0) + n; sayQ('🎁 Олз: +'+n+' бараа (зах, караванд зарна)'); }); }
+ok(function(){ var _bf = btFinish; btFinish = function(win){ var E = BT && BT.E; var r = _bf.apply(this, arguments); if(win) olzGive(E); return r; }; });
+ok(function(){ var _rr = rtsResult; rtsResult = function(){ var E = RT && RT.E, win = !!(RT && RT.win); var r = _rr.apply(this, arguments); if(win) olzGive(E); return r; }; });
+
+// 7г. Караван: захын түвшнээс хамаарч ойр ирнэ, ирэх бүрд хэмжээтэй бараа авна
+function carDem(){ var m = lv('market'), d = {}; ok(function(){ ['meat','milk','wool','grain','wood','olz'].forEach(function(k){ d[k] = 60 + 40*m; }); ['airag','aaruul','tos','esgii','buuz'].forEach(function(k){ d[k] = 10 + 6*m; }); if(car && d[car.want] != null) d[car.want] *= 2; }); return d; }
+ok(function(){
+  var _cs = carStep;
+  carStep = function(dt){ ok(function(){ if(!car){ var iv = Math.max(150, 450 - 40*lv('market')); carT += dt*(450/iv - 1); } });
+    var had = !!car; var r = _cs.apply(this, arguments); if(!had && car) ok(function(){ car.dem = carDem(); }); return r; };
+});
+ok(function(){
+  var _ts = tradeSell;
+  tradeSell = function(k){ if(!car) return; if(!car.dem) car.dem = carDem(); var have = Math.floor(S.res[k] || 0), q = Math.min(have, Math.floor(car.dem[k] || 0));
+    if(q < 1){ sayQ('Наймаачин '+ITEMS[k].n+' дахиж авахгүй'); return; }
+    var rest = (S.res[k] || 0) - q; S.res[k] = q; var r = _ts.apply(this, arguments); S.res[k] = (S.res[k] || 0) + rest; car.dem[k] -= q; ok(function(){ refresh(); }); return r; };
+});
+ok(function(){
+  tradeHTML = function(){
+    if(!car || car.state !== 'stay') return '<h2>Караван</h2><div class="card"><div class="sm">Караван явсан байна.</div></div>';
+    if(!car.dem) car.dem = carDem();
+    var m = car.m || {n: 'Караван', from: '', goods: '', hi: 1.9}, left = Math.max(0, Math.ceil(100 - car.t));
+    var h = '<h2>'+ico('or_caravan',40)+' '+m.n+'</h2><div class="card"><div class="sm">'+(m.from ? m.from+'<br>' : '')+(m.goods ? 'Бараа: '+m.goods+'.<br>' : '')+ITEMS[car.want].n+' ихээр авна (×'+m.hi+'). Бусад нь ×1.35. Наймаачин бараа бүрээс хязгаартай авна, зах ахиулбал илүү авна. Явахад '+left+'с үлдсэн.</div></div>';
+    if(car.offers && car.offers.length){ h += '<div class="card"><h3>Сахиус</h3>';
+      car.offers.forEach(function(o, i){ var r = RELICS.find(function(x){ return x.id === o.id; }); if(!r) return; var can = !o.sold && (S.res.gold || 0) >= o.price;
+        h += '<div class="row" style="margin-top:6px"><div>'+ico(r.ic,40)+' <b>'+r.n+'</b> '+stars(r.s)+'<div class="sm">'+(r.st === 'atk' ? 'Цохилт' : 'Бие')+' +'+r.v+'%</div></div><button class="btn" '+(can ? '' : 'disabled')+' onclick="silkBuy('+i+')">'+(o.sold ? 'Авсан' : f(o.price)+' 🪙')+'</button></div>'; });
+      h += '</div>'; }
+    h += '<div class="card"><h3>Нөөц зарах</h3></div>';
+    ['olz','meat','milk','wool','grain','wood','airag','aaruul','tos','esgii','buuz'].forEach(function(k){ var n = Math.floor(S.res[k] || 0), q = Math.min(n, Math.floor(car.dem[k] || 0));
+      if(k === 'olz' && n < 1) return;
+      h += '<div class="card"><div class="row"><div>'+iconHTML(k,26)+' <b>'+ITEMS[k].n+'</b>: '+f(n)+(k === car.want ? ' ⭐' : '')+'<div class="sm">Авах: '+f(Math.floor(car.dem[k] || 0))+'</div></div><button class="btn" '+(q < 1 ? 'disabled' : '')+' onclick="tradeSell(\''+k+'\')">'+f(q)+' → '+f(q*tradePrice(k))+' 🪙</button></div></div>'; });
+    return h;
+  };
+});
+
+// 7д. Катапульт: хүч нь таны армиас хамаарна (дайсны хүчнээс биш), түвшин бүр +3%
+W.balCatDmg = function(e0, myHP, cl){ if(myHP == null) ok(function(){ myHP = totalPower()*14; }); var b = Math.min(+e0 || 1000, +myHP || 0)*0.005*(1 + 0.03*(+cl || 0)); return Math.max(5, b); };
+
+// 7е. Дэлхийн зураг: харуулах тоо = тулаанд гарах тоо
+function eMix(ty){ return ty === 'cav' ? {cav: 0.5, foot: 0.25, archer: 0.25} : ty === 'archer' ? {archer: 0.5, foot: 0.25, cav: 0.25} : {heavy: 0.4, foot: 0.35, archer: 0.25}; }
+W.balEMix = eMix;
+ok(function(){
+  wmPowLine = function(e){
+    var my = {foot: [0,0], archer: [0,0], cav: [0,0]}, hp = 0;
+    ok(function(){ TR.forEach(function(T){ my[T.ty][0] += Math.floor(S.res[T.k] || 0); my[T.ty][1] += trPow(T); }); squad().forEach(function(id){ hp += heroPower(id); }); });
+    var ep = e.t === 'kingdom' ? wmPw(e) : e.p, d;
+    if(wmScouted(e)){ var mx = eMix(wmEty(e)), rest = ep*0.92, nm = {heavy: '🛡', foot: '🗡', archer: '🏹', cav: '🐎'};
+      d = Object.keys(mx).map(function(t){ return nm[t]+f(Math.max(3, Math.round(rest*mx[t]/8))); }).join(' · ')+' · хүч '+f(ep); }
+    else d = '❓ тагнаагүй';
+    return '<div class="sm">Таны цэрэг: 🗡'+f(my.foot[0])+' · 🏹'+f(my.archer[0])+' · 🐎'+f(my.cav[0])+' · хүч '+f(my.foot[1]+my.archer[1]+my.cav[1]+hp)+'</div><div class="sm">Дайсны цэрэг: '+d+'</div>';
+  };
+});
+// Улсууд: тоглогчоос үл хамааран өөрсдөө өснө (өдөрт 3%, ×3 хүртэл), том улс таныхаас хүчтэй байж болно
+ok(function(){
+  if(typeof W.wmScaleBase !== 'function') return;
+  W.wmScaleBase = function(e){ var P = 0; ok(function(){ P = totalPower() || 0; }); S.wstart = S.wstart || Date.now();
+    var days = Math.max(0, (Date.now() - S.wstart)/864e5), g = Math.min(3, 1 + 0.03*days), rel = Math.min(1, (e.p || 0)/30000), F = 0.3 + 1.2*Math.pow(rel, 1.5);
+    return Math.max(Math.round((e.p || 0)*g), Math.round(F*P)); };
+});
+// Эзэлсэн улс 7 хоног харьяат: цаг тутам алба (зоос, тариа) өгнө, энэ хугацаанд дахин дайрахгүй
+BAL.vasDays = 7; BAL.vasMax = 8; BAL.vasGold = 0.005; BAL.vasGrain = 0.003;
+function vasS(){ S.bal = S.bal || {}; S.bal.vas = S.bal.vas || {}; return S.bal.vas; }
+function vasAlive(id){ var v = vasS()[id]; return v && Date.now() - v.t < BAL.vasDays*864e5 ? v : null; }
+W.balVassal = vasAlive;
+function vasTick(){ ok(function(){
+  if(!S || !S.res || typeof wmSt !== 'function') return; var st = wmSt().st || {}, V = vasS(), seen = S.bal.vw;
+  if(!seen){ seen = S.bal.vw = {}; Object.keys(st).forEach(function(k){ if(/^wk\d+$/.test(k)) seen[k] = st[k]; }); }
+  Object.keys(st).forEach(function(k){ if(!/^wk\d+$/.test(k)) return; if((st[k] || 0) > (seen[k] || 0)){ seen[k] = st[k]; var id = k.slice(1), e = null; try{ e = wmEnt(id); }catch(x){}
+    var p = e ? (e.p || 0) : 0; ok(function(){ if(e) p = wmScaleBase(e); }); V[id] = {t: Date.now(), p: p, n: e ? (e.n || '') : ''};
+    var ids = Object.keys(V).sort(function(a, b){ return V[a].t - V[b].t; }); while(ids.length > BAL.vasMax){ delete V[ids.shift()]; }
+    sayQ('🏳 '+(V[id].n || 'Улс')+' таны харьяат боллоо: '+BAL.vasDays+' хоног алба өгнө'); } });
+  var now = Date.now(), last = S.bal.vt || now, hrs = Math.min(12, Math.max(0, (now - last)/36e5)); S.bal.vt = now; if(hrs <= 0) return;
+  var g = 0, gr = 0; Object.keys(V).forEach(function(id){ var v = V[id]; if(now - v.t >= BAL.vasDays*864e5){ delete V[id]; return; } g += v.p*BAL.vasGold*hrs; gr += v.p*BAL.vasGrain*hrs; });
+  S.bal.vg = (S.bal.vg || 0) + g; S.bal.vr = (S.bal.vr || 0) + gr;
+  if(S.bal.vg >= 1){ var a = Math.floor(S.bal.vg); S.res.gold += a; S.bal.vg -= a; } if(S.bal.vr >= 1){ var b = Math.floor(S.bal.vr); S.res.grain = (S.res.grain || 0) + b; S.bal.vr -= b; }
+}); }
+setInterval(vasTick, 10000); W.balVasTick = vasTick;
+ok(function(){ var _wb = wmBattle; wmBattle = function(e, tc, mm){ var v = e && e.t === 'kingdom' && vasAlive(e.id);
+  if(v){ var dl = Math.ceil((BAL.vasDays*864e5 - (Date.now() - v.t))/864e5); sayQ('🏳 '+(e.n || 'Энэ улс')+' таны харьяат ('+dl+' хоног). Алба өгч байна, дайрах шаардлагагүй'); ok(function(){ refresh(); }); return; }
+  return _wb.apply(this, arguments); }; });
+
+// 7ж. Алт (бодит мөнгөөр авдаг): давтагддаг тулааны Алт өдөрт 25 хүртэл
+BAL.altDay = 25;
+W.balAlt = function(n){ n = Math.max(0, +n || 0); if(!n) return 0; var d = null; ok(function(){ d = day(S, 'balAD'); }); if(!d) return n;
+  var g = Math.max(0, Math.min(n, BAL.altDay - d.n)); d.n += g; if(g < n && !d.w){ d.w = 1; sayQ('Өнөөдрийн тулааны Алт '+BAL.altDay+'-д хүрлээ. Маргааш дахин'); } return g; };
+
+// 7з. 3v3: жинхэнэ Эло, ботоос оноо хязгаартай
+W.balTaD = function(o, P, win, pt){ var d = win ? pt[0] : -pt[1];
+  ok(function(){ var X = W.TA_ELO; if(!X) return; var Rm = X.get(), Ro = X.opp(o, P), K = ((S.ta && S.ta.en) || 0) < 10 ? 40 : 32, r = X.delta(Rm, Ro, K); d = win ? r[0] : -r[1];
+    if(o && o.bot && win){ var b = day(S, 'balTB'); if(b.n >= 5 || Rm >= 1300) d = 0; else { b.n++; d = Math.max(1, Math.round(d/2)); } } });
+  return d; };
+
+// 7и. Аян дайн: 13 ба 14-р бүлгийн хооронд үсрэлтгүй
+ok(function(){ var _sp = stepP; stepP = function(ci, s){ if(ci < 13) return _sp.apply(this, arguments); var n = CSN(ci), b = Math.round(stepP0(12,3)*Math.pow(1.0285, CPOFF(ci) + s + 1)); return s === n - 1 ? Math.round(b*1.5) : b; }; });
 
 /* ================= ШИЛЖИЛТ (нэг удаа, зөөлөн) ================= */
 function migrate(){ ok(function(){
