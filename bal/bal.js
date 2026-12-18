@@ -685,7 +685,7 @@ function gaApply(){ ok(function(){
 }); }
 ok(function(){ var _pr = passRew; passRew = function(i){ var r = _pr.apply(this, arguments); try{ return W.balRw(r, (i === PASSN - 1) ? 'passF' : 'pass'); }catch(e){ return r; } }; });
 // алсаас унтраах: ann/bal { gaOff: true }
-async function gaLoad(){ var f = fbx(); if(!f || W.__BT) return; try{ var sn = await f.F.getDoc(f.F.doc(f.db, 'ann', 'bal')); var d = sn.exists() ? (sn.data() || {}) : {}; var o = !!d.gaOff, so = !!d.shopOff; gaCfg.chOff = !!d.chOff; gaCfg.itOff = !!d.itOff; gaCfg.mgOn = !!d.mgOn; gaCfg.tlOff = !!d.tlOff; gaCfg.frOff = !!d.frOff; if(o !== gaCfg.off){ gaCfg.off = o; gaApply(); } if(so !== !!gaCfg.shopOff){ gaCfg.shopOff = so; try{ shpApply(); }catch(e){} } }catch(e){} }
+async function gaLoad(){ var f = fbx(); if(!f || W.__BT) return; try{ var sn = await f.F.getDoc(f.F.doc(f.db, 'ann', 'bal')); var d = sn.exists() ? (sn.data() || {}) : {}; var o = !!d.gaOff, so = !!d.shopOff; gaCfg.chOff = !!d.chOff; gaCfg.itOff = !!d.itOff; gaCfg.mgOn = !!d.mgOn; gaCfg.tlOff = !!d.tlOff; gaCfg.frOff = !!d.frOff; gaCfg.dnOff = !!d.dnOff; if(o !== gaCfg.off){ gaCfg.off = o; gaApply(); } if(so !== !!gaCfg.shopOff){ gaCfg.shopOff = so; try{ shpApply(); }catch(e){} } }catch(e){} }
 W.balGAset = async function(off, shopOff, chOff, itOff, mgOn, tlOff){ var f = fbx(); if(!f || !isA()) return; var d = {t: Date.now()}; if(off != null) d.gaOff = !!off; if(shopOff != null) d.shopOff = !!shopOff; if(chOff != null) d.chOff = !!chOff; if(itOff != null) d.itOff = !!itOff; if(mgOn != null) d.mgOn = !!mgOn; if(tlOff != null) d.tlOff = !!tlOff; try{ await f.F.setDoc(f.F.doc(f.db, 'ann', 'bal'), d, {merge: true}); if(off != null){ gaCfg.off = !!off; gaApply(); } if(shopOff != null){ gaCfg.shopOff = !!shopOff; shpApply(); } if(chOff != null) gaCfg.chOff = !!chOff; if(itOff != null) gaCfg.itOff = !!itOff; if(mgOn != null) gaCfg.mgOn = !!mgOn; if(tlOff != null) gaCfg.tlOff = !!tlOff; try{ sayQ(tlOff != null ? 'Цол: ' + (tlOff ? 'унтраалаа' : 'асаалаа') : mgOn != null ? 'Карт, шатар: ' + (mgOn ? 'харууллаа' : 'нууллаа') : off != null ? 'Алт ховор: ' + (off ? 'унтраалаа' : 'асаалаа') : shopOff != null ? 'Шинэ дэлгүүр: ' + (shopOff ? 'унтраалаа' : 'асаалаа') : chOff != null ? 'Хайрцаг: ' + (chOff ? 'унтраалаа' : 'асаалаа') : 'Цэргийн хэрэгсэл: ' + (itOff ? 'унтраалаа' : 'асаалаа')); }catch(e){} try{ fillM(); }catch(e){} }catch(e){ try{ sayQ('Алдаа: ' + ((e && e.code) || '')); }catch(x){} } };
 gaApply(); setTimeout(gaLoad, 6000); setInterval(gaLoad, 1800000);
 ok(function(){ var _ah = adminHTML; adminHTML = function(){ var h = _ah.apply(this, arguments); try{ if(isA()){ var off = W.balGAoff();
@@ -1007,6 +1007,59 @@ ok(function(){ var _bf = btFinish; btFinish = function(win){
   if(fr && snap){ ok(function(){ FRK.forEach(function(k){ if(snap[k] !== undefined) S[k] = JSON.parse(snap[k]); }); if(ch && S.bal) S.bal.ch = JSON.parse(ch);
     try{ syncEnts(false); }catch(x){} var b = document.getElementById('bres'); if(b){ b.innerHTML = '<h2>' + (win ? 'Ялалт!' : 'Ялагдлаа') + '</h2><div class="sm">🤝 Нөхөрсөг тулаан — шагналгүй</div><button class="btn" onclick="btEnd()">Үргэлжлүүлэх</button>'; }
     try{ save(); refresh(); }catch(x){} }); }
+  return r; }; });
+
+/* ================= 18. «ДАЙН» ТӨВ + ДАВТАН ДАЙРАЛТ + АЯНД ШУУД ҮРГЭЛЖЛЭХ =================
+   «Дайн» цэс: дээр нь Түүхэн аян (гол зам), доор нь Дэлхийн дайн, 3v3, Клан дайн товч.
+   Санамсаргүй Татар дайралтын оронд ялсан бүлгээ давтан тоглоно (өдрийн хязгаар, шагнал хэвээр).
+   Аянд ялахад «Дараагийн тулаан ▶» товчоор тэр бүлгийн дараагийн тулаан руу шууд орно.
+   Унтраах: ann/bal.dnOff эсвэл dxx_dnoff=1 → хуучин «Дайн». S.dnw хадгалагдсан хэвээр. */
+W.balDnOff = function(){ return !!(gaCfg.dnOff || lsG('dxx_dnoff') === '1'); };
+function dnCamp(){ var n = 0, t = 0; ok(function(){ cpInit(); n = Object.keys(S.camp.done).length; t = CAMP.reduce(function(a, _, i){ return a + CSN(i); }, 0); }); return {n: n, t: t}; }
+function dnNextSt(){ var r = null; ok(function(){ cpInit(); for(var ci = 0; ci < CAMP.length && !r; ci++){ if(!chOpen(ci)) continue; for(var s = 0; s < CSN(ci); s++) if(!S.camp.done[ci + ':' + s]){ r = {ci: ci, s: s}; break; } } }); return r; }
+function dnHub(){
+  var c = dnCamp(), nx = dnNextSt(), nm = '';
+  ok(function(){ if(nx) nm = CAMP[nx.ci].n + ' · ' + (nx.s === CSN(nx.ci) - 1 ? 'БОСС' : stName(nx.ci, nx.s)); });
+  var b = 'style="flex:1;min-width:0;padding:10px 4px;font-size:13px;line-height:1.2"';
+  return '<div class="card" style="border-color:#e9c15a;box-shadow:0 0 10px #e9c15a44"><h3>🗺 Түүхэн аян</h3><div class="sm">Гол зам. Овог, аймгуудыг нэгтгэж баатар, Алт ав.</div>'
+    + '<div class="sm" style="margin:4px 0">Явц: <b>' + c.n + '/' + c.t + '</b> тулаан' + (nm ? ' · Дараагийнх: <b>' + nm + '</b>' : '') + '</div>'
+    + '<button class="btn red" style="width:100%" onclick="' + (nx ? 'closeM();campStart(' + nx.ci + ',' + nx.s + ')' : "openM('camp')") + '//startBattle(0)">⚔ ' + (nx ? 'Аянд орох' : 'Аян нээх') + '</button>'
+    + '<button class="btn" style="width:100%;margin-top:4px;background:#5b3d1e" onclick="openM(\'camp\')">📜 Аяны газрын зураг</button></div>'
+    + '<div class="card"><div style="display:flex;gap:6px">'
+    + '<button class="btn" ' + b + ' onclick="closeM();openM(\'wmap\')">🌍<br>Дэлхийн дайн</button>'
+    + '<button class="btn" ' + b + ' onclick="openM(\'tarena\')">🏟<br>3v3 арена</button>'
+    + '<button class="btn" ' + b + ' onclick="closeM();openM(\'wmap\');setTimeout(function(){try{cwOpen()}catch(e){}},700)">🛡<br>Клан дайн</button></div></div>'; }
+// ялсан бүлгээ давтах (хуучин өдрийн дайралтын хязгаар, шагнал)
+function dnBeaten(){ var L = []; ok(function(){ cpInit(); for(var ci = 0; ci < CAMP.length; ci++) if(S.camp.join[ci] || chDoneN(ci) >= CSN(ci)) L.push(ci); }); return L; }
+function dnRew(){ var L = S.pl || 1; return {g: Math.round(150 + L * 45), m: Math.round(40 + L * 12), bi: Math.min(6, Math.floor(L / 6))}; }
+W.balRaid = function(ci){ try{
+  if(!Object.keys(S.heroes || {}).length){ say('Эхлээд баатар дууд'); return; }
+  if(dnLeft() <= 0){ say('⚔ Өнөөдрийн ' + DNMAX + ' давтан дайралт дууссан. Шөнө 00:00-д шинэчлэгдэнэ'); return; }
+  if(dnBeaten().indexOf(ci) < 0){ say('Эхлээд энэ бүлгийг аянд ял'); return; }
+  var t = CAMP[ci], r = dnRew();
+  var E = {n: t.n + ' · давтан дайралт', p: stepP(ci, CSN(ci) - 1), fc: t.fc, g: r.g, m: r.m, bi: r.bi, land: 1, back: 'dain',
+    cb: function(){ try{ dqInit(); S.dq.dn = (S.dq.dn || 0) + 1; if((S.won || 0) < ENEMIES.length) S.won = (S.won || 0) + 1; save(); }catch(e){} }};
+  closeM(); startBattle(0, E); }catch(e){} };
+function dnRaidCard(){
+  var L = dnBeaten(); if(!L.length) return '';
+  var r = dnRew(), P = 0; ok(function(){ P = totalPower(); });
+  var h = '<div class="card"><h3>🔁 Давтан дайралт</h3><div class="sm">Ялсан бүлгээ дахин дайрч олз ав. Өдөрт <b>' + dnLeft() + '/' + DNMAX + '</b> · Шагнал: ' + f(r.g) + ' 🪙 · ' + f(r.m) + ' мах · ' + (3 + r.bi) + ' 🔮</div>';
+  L.slice(-4).reverse().forEach(function(ci){ var t = CAMP[ci], p = stepP(ci, CSN(ci) - 1), k = P / p;
+    h += '<div class="row" style="margin-top:6px"><div><b>' + t.n + '</b><div class="sm">Дайсны хүч ' + f(p) + ' · ' + (k >= 1.3 ? 'Амархан' : k >= 0.9 ? 'Тэнцүү' : 'Хэцүү') + '</div></div><button class="btn red" onclick="balRaid(' + ci + ')">Дайрах</button></div>'; });
+  return h + '</div>'; }
+ok(function(){ var _dh = W.dnDailyHTML; W.dnDailyHTML = function(){ if(W.balDnOff() || (S.won || 0) < 1) return _dh.apply(this, arguments); return dnRaidCard(); }; });
+ok(function(){ var _mc = modalContent; modalContent = function(k){ var h = _mc.apply(this, arguments); try{ if(k === 'dain' && !W.balDnOff() && typeof h === 'string'){
+  h = h.replace(/<div class="sm" style="text-align:center;margin:-4px 0 6px">⚔ Өнөөдрийн дайралт:[\s\S]*?<\/div>/, '');
+  var i = h.indexOf('<h2>Дайн</h2>'); if(i >= 0 && (S.won || 0) >= 1) h = h.slice(0, i + 13) + dnHub() + h.slice(i + 13); } }catch(e){} return h; }; });
+// аянд ялахад дараагийн тулаан руу шууд
+var CPC = null;
+ok(function(){ var _cs = campStart; campStart = function(ci, s, skip){ CPC = {ci: ci, s: s}; return _cs.apply(this, arguments); }; });
+W.balCpNext = function(ci, s){ try{ btEnd(); }catch(e){} setTimeout(function(){ try{ closeM(); }catch(e){} try{ campStart(ci, s, 1); }catch(e){} }, 250); };
+ok(function(){ var _bf = btFinish; btFinish = function(win){ var e = (typeof BT !== 'undefined' && BT) ? BT.e : null, cp = !!(e && typeof e.back === 'string' && e.back.indexOf('cmap:') === 0 && !BT.done), cur = CPC;
+  var r = _bf.apply(this, arguments);
+  ok(function(){ if(!win || !cp || W.balDnOff() || !cur || e.back !== 'cmap:' + cur.ci) return; var ns = cur.s + 1; if(ns >= CSN(cur.ci)) return;
+    var b = document.getElementById('bres'); if(!b) return; var p = stepP(cur.ci, ns);
+    b.insertAdjacentHTML('beforeend', '<button class="btn red" style="margin-top:6px" onclick="balCpNext(' + cur.ci + ',' + ns + ')">Дараагийн тулаан ▶ <span class="sm">' + (ns === CSN(cur.ci) - 1 ? 'БОСС' : stName(cur.ci, ns)) + ' · ' + f(p) + '</span></button>'); });
   return r; }; });
 
 /* ================= ШИЛЖИЛТ (нэг удаа, зөөлөн) ================= */
