@@ -1064,7 +1064,10 @@ ok(function(){ var _bf = btFinish; btFinish = function(win){ var e = (typeof BT 
 
 /* ================= ШИЛЖИЛТ (нэг удаа, зөөлөн) ================= */
 function migrate(){ ok(function(){
-  if(!S || !S.res) return; S.bal = S.bal || {};
+  if(!S || !S.res) return;
+  // шинэ системийн өмнөх хадгалалтын нөөц (нэг удаа, энэ төхөөрөмж дээр)
+  if(!(S.bal && S.bal.v)){ try{ if(!localStorage.getItem('dxx_bak_prebal')) localStorage.setItem('dxx_bak_prebal', JSON.stringify({t: Date.now(), s: S})); }catch(e){} }
+  S.bal = S.bal || {};
   if(!S.bal.v){
     var mx = 0; ['meat','grain','wood','milk','wool'].forEach(function(k){ mx = Math.max(mx, Math.floor(S.res[k]||0)); });
     S.bal.capF = mx;                       // хуучин нөөцийг хасахгүй
