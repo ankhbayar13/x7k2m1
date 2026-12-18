@@ -685,11 +685,84 @@ function gaApply(){ ok(function(){
 }); }
 ok(function(){ var _pr = passRew; passRew = function(i){ var r = _pr.apply(this, arguments); try{ return W.balRw(r, (i === PASSN - 1) ? 'passF' : 'pass'); }catch(e){ return r; } }; });
 // алсаас унтраах: ann/bal { gaOff: true }
-async function gaLoad(){ var f = fbx(); if(!f || W.__BT) return; try{ var sn = await f.F.getDoc(f.F.doc(f.db, 'ann', 'bal')); var d = sn.exists() ? (sn.data() || {}) : {}; var o = !!d.gaOff; if(o !== gaCfg.off){ gaCfg.off = o; gaApply(); } }catch(e){} }
-W.balGAset = async function(off){ var f = fbx(); if(!f || !isA()) return; try{ await f.F.setDoc(f.F.doc(f.db, 'ann', 'bal'), {gaOff: !!off, t: Date.now()}, {merge: true}); gaCfg.off = !!off; gaApply(); try{ sayQ('Алт ховор: ' + (off ? 'унтраалаа' : 'асаалаа')); }catch(e){} try{ fillM(); }catch(e){} }catch(e){ try{ sayQ('Алдаа: ' + ((e && e.code) || '')); }catch(x){} } };
+async function gaLoad(){ var f = fbx(); if(!f || W.__BT) return; try{ var sn = await f.F.getDoc(f.F.doc(f.db, 'ann', 'bal')); var d = sn.exists() ? (sn.data() || {}) : {}; var o = !!d.gaOff, so = !!d.shopOff; if(o !== gaCfg.off){ gaCfg.off = o; gaApply(); } if(so !== !!gaCfg.shopOff){ gaCfg.shopOff = so; try{ shpApply(); }catch(e){} } }catch(e){} }
+W.balGAset = async function(off, shopOff){ var f = fbx(); if(!f || !isA()) return; var d = {t: Date.now()}; if(off != null) d.gaOff = !!off; if(shopOff != null) d.shopOff = !!shopOff; try{ await f.F.setDoc(f.F.doc(f.db, 'ann', 'bal'), d, {merge: true}); if(off != null){ gaCfg.off = !!off; gaApply(); } if(shopOff != null){ gaCfg.shopOff = !!shopOff; shpApply(); } try{ sayQ(off != null ? 'Алт ховор: ' + (off ? 'унтраалаа' : 'асаалаа') : 'Шинэ дэлгүүр: ' + (shopOff ? 'унтраалаа' : 'асаалаа')); }catch(e){} try{ fillM(); }catch(e){} }catch(e){ try{ sayQ('Алдаа: ' + ((e && e.code) || '')); }catch(x){} } };
 gaApply(); setTimeout(gaLoad, 6000); setInterval(gaLoad, 1800000);
 ok(function(){ var _ah = adminHTML; adminHTML = function(){ var h = _ah.apply(this, arguments); try{ if(isA()){ var off = W.balGAoff();
   h = '<div class="card" style="border-color:#ffd770"><h3>💎 Алт ховор</h3><div class="sm">Тулааны Алт → зоос, нэг удаагийн шагнал хагас. Бүх тоглогчид нөлөөлнө.</div><button class="btn" style="margin-top:6px" onclick="balGAset(' + (off ? 'false' : 'true') + ')">' + (off ? 'Унтраалттай · Асаах' : 'Асаалттай · Унтраах') + '</button></div>' + h; } }catch(e){} return h; }; });
+
+/* ================= 11. ДЭЛГҮҮР (2026-12-19) =================
+   Алтны багц томрох тусам ашигтай, эхлэлийн багц ~500 Алт, VIP өдөрт 25 Алт + 2-р барилгын дараалал,
+   түвшний багц (Lv10/20/30, 72 цаг), домогт баатрыг шууд сонгох, 7 хоног тутмын хямдрал (Алтаар).
+   ₮-ийн үнэ, багцын ID хэвээр (төлбөрийн сервер өөрчлөгдөхгүй). Унтраах: ann/bal.shopOff эсвэл dxx_shopoff=1. */
+W.balShopOff = function(){ return !!(gaCfg.shopOff || lsG('dxx_shopoff') === '1'); };
+var SHP = { packs: [60, 360, 800, 2400, 6600], tags: ['', 'Алдартай · +15%', '+27%', '+52%', 'Хамгийн ашигтай · +111%'],
+  st: {alt: 500, gold: 10000, meat: 500, milk: 500, wool: 500}, stSh: 10, stIt: {b8: 2, t8: 2}, vip: 25, vipOld: 50, leg: 6000 };
+var shp0 = null;
+function shpApply(){ ok(function(){
+  if(!shp0) shp0 = { packs: PACKS.map(function(p){ return {alt: p.alt, tag: p.tag}; }), st: JSON.parse(JSON.stringify(STARTER.give)) };
+  var on = !W.balShopOff();
+  PACKS.forEach(function(p, i){ var o = shp0.packs[i]; if(!o) return; p.alt = on ? (SHP.packs[i] || o.alt) : o.alt; p.tag = on ? (SHP.tags[i] || undefined) : o.tag; if(!p.tag) delete p.tag; });
+  var g = on ? SHP.st : shp0.st; for(var k in g) STARTER.give[k] = g[k];
+}); }
+function shSh(n){ var ids = []; ok(function(){ ids = Object.keys(S.heroes || {}); }); if(!ids.length) return 0; S.sh = S.sh || {}; for(var i = 0; i < n; i++){ var id = ids[Math.floor(Math.random() * ids.length)]; S.sh[id] = (S.sh[id] || 0) + 1; } return n; }
+function shIt(o){ S.it = S.it || {}; for(var k in o) S.it[k] = (S.it[k] || 0) + o[k]; }
+function vipAmt(){ return W.balShopOff() ? SHP.vipOld : ((S.bal && S.bal.vip50 && Date.now() < S.bal.vip50) ? SHP.vipOld : SHP.vip); }
+function vipQ(){ ok(function(){ if(!W.balShopOff() && vipActive()) S.qxt = Math.max(S.qxt || 0, S.vip.end); }); }
+ok(function(){ var _gp = grantPack; grantPack = function(id){ var had = !!(S.paid && S.paid.starter); var r = _gp.apply(this, arguments);
+  try{ if(!W.balShopOff()){ if(id === 'starter' && !had && S.paid.starter){ shSh(SHP.stSh); shIt(SHP.stIt); try{ save(); }catch(e){} } if(id === 'month') vipQ(); } }catch(e){} return r; }; });
+ok(function(){ vipClaim = function(){ if(!vipActive()) return; var d = nowD().toDateString(); if(S.vip.last === d) return; S.vip.last = d; var a = vipAmt(); S.res.alt += a; vipQ(); say('+' + a + ' Алт (Хааны тэтгэмж)'); refresh(); }; });
+// түвшний багц: Lv хүрснээс хойш 72 цаг, нэг удаа, Алтаар
+var LVP = [
+  {lv: 10, p: 100, g: 50000, sh: 10, it: {b8: 2, sd24: 1}, st: 0, rl: 0},
+  {lv: 20, p: 250, g: 150000, sh: 25, it: {b8: 3, t8: 3}, st: 30, rl: 0},
+  {lv: 30, p: 500, g: 400000, sh: 50, it: {b8: 5, r8: 5}, st: 80, rl: 1}];
+function lvpTxt(x){ return f(x.g) + ' 🪙 · ' + x.sh + ' 🧩' + (x.st ? ' · ' + x.st + ' 🔮' : '') + ' · ' + Object.keys(x.it).map(function(k){ return x.it[k] + '× ' + ({b8: 'Барилга 8ц', t8: 'Цэрэг 8ц', r8: 'Судалгаа 8ц', sd24: 'Хамгаалалт 24ц'})[k]; }).join(' · ') + (x.rl ? ' · ★ сахиус' : ''); }
+function lvpOpen(){ var L = 0; ok(function(){ L = S.pl || 1; }); S.bal = S.bal || {}; var lp = S.bal.lp = S.bal.lp || {}, now = Date.now(), out = [];
+  LVP.forEach(function(x){ if(L >= x.lv && !lp[x.lv]) lp[x.lv] = now; var t = lp[x.lv]; if(t && t > 1 && now - t < 72 * 36e5) out.push({x: x, left: 72 * 36e5 - (now - t)}); }); return out; }
+W.balLvp = function(lv){ var x = LVP.find(function(y){ return y.lv === lv; }); if(!x || W.balShopOff()) return; var o = lvpOpen().find(function(y){ return y.x === x; }); if(!o){ say('Энэ багцын хугацаа дууссан'); return; }
+  dxAsk('<b>Lv ' + lv + ' багц</b><br>' + lvpTxt(x) + '<br>Үнэ: ' + x.p + ' Алт', 'Авах · ' + x.p + ' Алт', function(){ if((S.res.alt || 0) < x.p){ say('Алт хүрэхгүй байна'); return; }
+    S.res.alt -= x.p; S.bal.lp[lv] = 1; S.res.gold += x.g; shSh(x.sh); shIt(x.it); if(x.st) try{ stnGain(x.st); }catch(e){}
+    if(x.rl) try{ var P = RELICS.filter(function(r){ return r.s >= 4; }); var r = P[Math.floor(Math.random() * P.length)]; if(r) S.relics[r.id] = (S.relics[r.id] || 0) + 1; }catch(e){}
+    try{ sfx('win'); }catch(e){} say('🎁 Lv ' + lv + ' багц авлаа'); try{ save(); }catch(e){} refresh(); try{ fillM(); }catch(e){} }); };
+// домогт баатар шууд сонгох: 30 хоногт 1 удаа
+W.balLeg = function(id){ if(W.balShopOff()) return; var h = HEROES.find(function(x){ return x.id === id && x.s === 5; }); if(!h) return; S.bal = S.bal || {};
+  if(S.bal.leg && Date.now() - S.bal.leg < 30 * 864e5){ say('Дараагийн сонголт ' + Math.ceil((30 * 864e5 - (Date.now() - S.bal.leg)) / 864e5) + ' хоногийн дараа'); return; }
+  dxAsk('<b>' + h.n + '</b> (домогт баатар)<br>' + (S.heroes[id] ? 'Танд байгаа тул хэлтэрхий болж од ахиулна.' : 'Шууд таны баатар болно.') + '<br>Үнэ: ' + SHP.leg + ' Алт', 'Авах · ' + SHP.leg + ' Алт', function(){
+    if((S.res.alt || 0) < SHP.leg){ say('Алт хүрэхгүй байна'); return; } S.res.alt -= SHP.leg; S.bal.leg = Date.now(); giveHero(id); try{ sfx('win'); }catch(e){} say('👑 ' + h.n + ' таных боллоо'); try{ save(); }catch(e){} refresh(); try{ fillM(); }catch(e){} }); };
+// 7 хоногийн хямдрал: 8 саналаас 3 нь, тус бүр 1 удаа
+var WKO = [
+  {k: 'sh', n: '20 баатрын хэлтэрхий', p: 120, o: 240, f: function(){ shSh(20); }},
+  {k: 'st', n: '100 🔮 ид шидийн чулуу', p: 30, o: 40, f: function(){ stnGain(100); }},
+  {k: 'b8', n: '4× Барилга хурдасгах 8ц', p: 160, o: 320, f: function(){ shIt({b8: 4}); }},
+  {k: 'r8', n: '4× Судалгаа хурдасгах 8ц', p: 140, o: 280, f: function(){ shIt({r8: 4}); }},
+  {k: 't8', n: '4× Цэрэг хурдасгах 8ц', p: 160, o: 320, f: function(){ shIt({t8: 4}); }},
+  {k: 'sd', n: 'Хамгаалалт 72 цаг', p: 100, o: 200, f: function(){ shIt({sd72: 1}); }},
+  {k: 'g', n: '100,000 🪙 зоос', p: 50, o: 100, f: function(){ S.res.gold += 100000; }},
+  {k: 'rl', n: '★ сахиус (энгийн)', p: 150, o: 300, f: function(){ var P = RELICS.filter(function(r){ return r.s <= 2; }); var r = P[0]; if(r) S.relics[r.id] = (S.relics[r.id] || 0) + 1; }}];
+function wkId(){ return Math.floor((Date.now() + 8 * 36e5 - 4 * 864e5) / (7 * 864e5)); }
+function wkPick(){ var w = wkId(), a = WKO.slice(), out = [], s = (w * 2654435761) >>> 0; for(var i = 0; i < 3; i++){ s = (s * 1103515245 + 12345) >>> 0; out.push(a.splice(s % a.length, 1)[0]); } return out; }
+W.balWko = function(k){ if(W.balShopOff()) return; var o = wkPick().find(function(x){ return x.k === k; }); if(!o) return; S.bal = S.bal || {}; var b = S.bal.wk = (S.bal.wk && S.bal.wk.w === wkId()) ? S.bal.wk : {w: wkId(), b: {}};
+  if(b.b[k]){ say('Энэ 7 хоногт авсан'); return; } if((S.res.alt || 0) < o.p){ say('Алт хүрэхгүй байна'); return; }
+  dxAsk('<b>' + o.n + '</b><br>Үнэ: ' + o.p + ' Алт (ердийн ' + o.o + ')', 'Авах · ' + o.p + ' Алт', function(){ if((S.res.alt || 0) < o.p) return; S.res.alt -= o.p; b.b[k] = 1; try{ o.f(); }catch(e){} try{ sfx('coin'); }catch(e){} say('✔ ' + o.n); try{ save(); }catch(e){} refresh(); try{ fillM(); }catch(e){} }); };
+function shpCards(){ var h = '', bs = 'padding:5px 10px;font-size:13px';
+  lvpOpen().forEach(function(o){ var x = o.x; h += '<div class="card sp"><div class="tagx">' + Math.ceil(o.left / 36e5) + ' цаг үлдлээ</div><h3>🎁 Lv ' + x.lv + ' багц</h3><div class="sm">' + lvpTxt(x) + '</div><button class="btn" style="margin-top:6px" onclick="balLvp(' + x.lv + ')">' + x.p + ' Алт</button></div>'; });
+  var b = (S.bal && S.bal.wk && S.bal.wk.w === wkId()) ? S.bal.wk.b : {}, left = 7 * 864e5 - ((Date.now() + 8 * 36e5 - 4 * 864e5) % (7 * 864e5));
+  h += '<div class="card"><h3>🏷 7 хоногийн хямдрал</h3><div class="sm">' + Math.ceil(left / 864e5) + ' хоногийн дараа солигдоно · тус бүр 1 удаа</div>';
+  wkPick().forEach(function(o){ h += '<div class="row" style="margin-top:6px"><div>' + o.n + ' <span class="sm" style="text-decoration:line-through;opacity:.6">' + o.o + '</span></div><button class="btn" style="' + bs + '" ' + (b[o.k] ? 'disabled' : '') + ' onclick="balWko(\'' + o.k + '\')">' + (b[o.k] ? 'Авсан' : o.p + ' Алт') + '</button></div>'; });
+  h += '</div>';
+  var cd = (S.bal && S.bal.leg) ? Math.max(0, 30 * 864e5 - (Date.now() - S.bal.leg)) : 0;
+  h += '<div class="card"><h3>👑 Домогт баатар сонгох</h3><div class="sm">Санамсаргүй биш: хүссэн баатраа шууд ав. ' + SHP.leg + ' Алт · 30 хоногт 1 удаа' + (cd ? ' · ' + Math.ceil(cd / 864e5) + ' хоног үлдлээ' : '') + '</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">';
+  HEROES.filter(function(x){ return x.s === 5; }).forEach(function(x){ h += '<button class="btn" style="' + bs + '" ' + (cd ? 'disabled' : '') + ' onclick="balLeg(\'' + x.id + '\')">' + x.n + (S.heroes[x.id] ? ' ✓' : '') + '</button>'; });
+  return h + '</div></div>'; }
+ok(function(){ var _sh = shopHTML; shopHTML = function(){ var h = _sh.apply(this, arguments); try{ if(W.balShopOff()) return h; var a = vipAmt();
+  h = h.split('150 Алт · 3000 🪙 · 300 мах · 300 сүү · 200 ноос').join('500 Алт · 10,000 🪙 · 500 мах, сүү, ноос · 10 🧩 · 4 хурдасгагч')
+       .split('30 хоног: өдөр бүр 50 Алт, үйлдвэрлэл +10%').join('30 хоног: өдөр бүр ' + a + ' Алт, үйлдвэрлэл +10%, барилгын 2-р дараалал')
+       .split('Өнөөдрийн 50 Алт авах').join('Өнөөдрийн ' + a + ' Алт авах');
+  var m = '<h3 style="margin:12px 4px 4px">Алт худалдан авах</h3>', i = h.indexOf(m); if(i >= 0) h = h.slice(0, i) + shpCards() + h.slice(i); }catch(e){} return h; }; });
+shpApply(); vipQ();
+ok(function(){ var _ah = adminHTML; adminHTML = function(){ var h = _ah.apply(this, arguments); try{ if(isA()){ var off = W.balShopOff();
+  h = '<div class="card" style="border-color:#ffd770"><h3>🏪 Шинэ дэлгүүр</h3><div class="sm">Багцын урамшуулал, VIP 25, түвшний багц, 7 хоногийн хямдрал.</div><button class="btn" style="margin-top:6px" onclick="balGAset(null,' + (off ? 'false' : 'true') + ')">' + (off ? 'Унтраалттай · Асаах' : 'Асаалттай · Унтраах') + '</button></div>' + h; } }catch(e){} return h; }; });
 
 /* ================= ШИЛЖИЛТ (нэг удаа, зөөлөн) ================= */
 function migrate(){ ok(function(){
@@ -702,6 +775,7 @@ function migrate(){ ok(function(){
     try{ mailAdd('⚖ Тоглоомын тэнцвэр шинэчлэгдлээ', 'Хүч, тулаан, эдийн засгийн дүрэм шинэчлэгдлээ. Таны барилга, цэрэг, баатар, нөөц бүгд хэвээр. Хүчний тоо шинэ томьёогоор тоологдоно.'); }catch(e){}
     try{ save(); }catch(e){}
   }
+  if(!S.bal.shp){ S.bal.shp = Date.now(); if(S.vip && S.vip.end > Date.now()) S.bal.vip50 = S.vip.end; try{ save(); }catch(e){} }
   if(!S.bal.ga){ S.bal.ga = Date.now();
     try{ mailAdd('💎 Алт одоо ховор', 'Алт бол тоглоомын хамгийн ховор зүйл боллоо. Тулаан, дуэль, мини тоглоом, дэлхийн дайнаас Алтны оронд зоос авна. Өдрийн сав, нэвтрэлтийн бэлгээр Алт авсаар байна. Таны одоо байгаа Алт хэвээр.'); }catch(e){}
     try{ save(); }catch(e){} }
