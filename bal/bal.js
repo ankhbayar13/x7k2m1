@@ -1201,6 +1201,106 @@ ok(function(){ var _sf = W.shopFree; W.shopFree = function(){ if(lsG('dxx_rvoff'
     dxAsk('<b>🎁 Үнэгүй сав</b><br>Дотор нь: 150–400 🪙 зоос<br>Нээгдэх хүртэл: ' + (m >= 60 ? Math.floor(m / 60) + ' цаг ' + (m % 60) + ' мин' : m + ' мин'), 'OK', function(){}); return; } return _sf.apply(this, arguments); }; W.shopFree.__rv = 1; });
 ok(function(){ var _sh = shopHTML; shopHTML = function(){ var h = _sh.apply(this, arguments); try{ if(lsG('dxx_rvoff') !== '1') h = h.split('disabled onclick="shopFree()"').join('style="opacity:.6" onclick="shopFree()"'); }catch(e){} return h; }; });
 
+/* ================= 22. ТОНОГЛОЛ v2 (2026-12-19) =================
+   5 тоноглол: сэлэм, бамбай, дуулга, хуяг, гутал. 3 зэрэг: Энгийн, Ховор, Домогт. Од 1→5 ид шидийн чулуугаар.
+   Илүүдлийг хайлуулж чулуу болгоно. Зөвхөн тулаанаас унана (аян, дэлхийн дайн, клан дайн, бааз, хайрцаг). Домогт нь ховор.
+   Шинэ баатар гарахад тэр баатрын нэртэй Ховор тоноглол бүх тоглогчид бэлэг (админ). Эвентийн санал (админ, анхдагч унтраалттай).
+   Хуучин 4 нүхтэй хувцас алдагдахгүй шилжинэ. Асаах: /bal/ дээр үргэлж, эсвэл ann/bal.hg2On, dxx_hg2=1. Унтраах dxx_hg2off=1. */
+var G2 = { sl: [['sword', 'Сэлэм', '🗡', 'a'], ['shield', 'Бамбай', '🛡', 'h'], ['helm', 'Дуулга', '⛑', 'a'], ['armor', 'Хуяг', '🥋', 'h'], ['boots', 'Гутал', '🥾', 'h']],
+  rn: ['', 'Энгийн', 'Ховор', 'Домогт'], col: ['', '#d8cfc0', '#6db3ff', '#ffd770'], v: [0, 0.03, 0.06, 0.12], stM: 0.25, hb: 0.05,
+  up: [0, 10, 25, 50, 100], upM: [0, 1, 2, 4], melt: [0, 4, 12, 40], drop: 0.10, dr: [85, 14, 1], boss: [70, 27, 3], stone: [1, 3] };
+W.balHg2 = function(){ if(lsG('dxx_hg2off') === '1') return false; var tp = false; try{ tp = location.pathname.indexOf('/bal/') === 0; }catch(e){} return !W.balItOff() && !!(gaCfg.hg2On || lsG('dxx_hg2') === '1' || tp); };
+function g2S(){ S.bal = S.bal || {}; var o = S.bal.hg2 = S.bal.hg2 || {}; o.it = o.it || []; o.eq = o.eq || {}; o.nx = o.nx || 1; o.nh = o.nh || {}; if(!o.mig) g2Mig(o); return o; }
+function g2Sl(s){ return G2.sl.find(function(x){ return x[0] === s; }); }
+function g2New(s, r, st, h){ var o = g2S(), it = {id: o.nx++, s: s, r: r, st: st || 1}; if(h) it.h = h; o.it.push(it); return it; }
+// хуучин хувцаснаас шилжүүлэх: зэвсэг→сэлэм, Эрхэм→Ховор 3★, Домогт→Домогт 3★ (хүч буурахгүй)
+function g2Mig(o){ o.mig = 1; var v1 = (S.bal && S.bal.hg) || null; if(!v1) return; var map = {weapon: 'sword', helm: 'helm', armor: 'armor', boots: 'boots'}, rr = [0, [1, 1], [2, 1], [2, 3], [3, 3]];
+  var mk = function(s1, r1){ var s = map[s1], x = rr[r1]; if(!s || !x) return null; var it = {id: o.nx++, s: s, r: x[0], st: x[1]}; o.it.push(it); return it; };
+  Object.keys(v1.inv || {}).forEach(function(k){ var p = k.split('_'), n = v1.inv[k] || 0; for(var i = 0; i < n; i++) mk(p[0], +p[1]); });
+  Object.keys(v1.eq || {}).forEach(function(hid){ var e = v1.eq[hid] || {}; Object.keys(e).forEach(function(s1){ var it = mk(s1, e[s1]); if(it){ o.eq[hid] = o.eq[hid] || {}; o.eq[hid][it.s] = it.id; } }); }); }
+function g2Get(id){ return g2S().it.find(function(x){ return x.id === id; }); }
+function g2Who(id){ var eq = g2S().eq; for(var h in eq) for(var s in eq[h]) if(eq[h][s] === id) return h; return ''; }
+function g2Val(it, hid){ if(!it) return 0; var v = G2.v[it.r] * (1 + G2.stM * ((it.st || 1) - 1)); if(it.h && it.h === hid) v += G2.hb; return v; }
+function g2Name(it){ var sl = g2Sl(it.s) || ['', '?', '?'], hn = ''; if(it.h){ var h = HEROES.find(function(x){ return x.id === it.h; }); hn = (h ? h.n : it.h) + 'ын '; } return hn + sl[1].toLowerCase(); }
+function g2Stars(n){ var h = ''; for(var i = 1; i <= 5; i++) h += '<span style="color:' + (i <= n ? '#ffd23f' : '#5a4630') + '">★</span>'; return '<span style="font-size:12px;letter-spacing:-1px">' + h + '</span>'; }
+function g2Ico(it, sz){ var sl = g2Sl(it.s) || ['', '', '❔']; return '<span style="display:inline-block;border:2px solid ' + G2.col[it.r] + ';border-radius:8px;padding:1px;line-height:0;vertical-align:middle">' + itIco('it_hg_' + it.s + '_' + it.r, sl[2], sz) + '</span>'; }
+function g2B(hid, st){ if(!hid || !W.balHg2()) return 0; var e = g2S().eq[hid] || {}, b = 0; G2.sl.forEach(function(x){ if(x[3] === st && e[x[0]]) b += g2Val(g2Get(e[x[0]]), hid); }); return b; }
+// баатрын хүч: v2 асаалттай үед хуучин хувцасны оронд
+ok(function(){ var _a = hxA, _h = hxH; hxA = function(id){ var v = _a.apply(this, arguments); if(!W.balHg2()) return v; return v - hgB(id, 'a') + g2B(id, 'a'); };
+  hxH = function(id){ var v = _h.apply(this, arguments); if(!W.balHg2()) return v; return v - hgB(id, 'h') + g2B(id, 'h'); }; });
+function g2Cost(it){ return it.st >= 5 ? 0 : G2.up[it.st] * G2.upM[it.r]; }
+W.balG2Up = function(id){ if(!W.balHg2()) return; var it = g2Get(id); if(!it || it.st >= 5) return; var c = g2Cost(it); if((S.stn || 0) < c){ say('Ид шидийн чулуу хүрэхгүй (' + c + ' 🔮)'); return; }
+  S.stn -= c; it.st++; try{ sfx('win'); }catch(e){} say('✨ ' + g2Name(it) + ' ' + it.st + '★ боллоо'); try{ save(); }catch(e){} refresh(); try{ fillM(); }catch(e){} };
+W.balG2Melt = function(id){ if(!W.balHg2()) return; var it = g2Get(id); if(!it || g2Who(id)) return; var back = G2.melt[it.r]; for(var i = 1; i < it.st; i++) back += Math.floor(G2.up[i] * G2.upM[it.r] / 2);
+  dxAsk('<b>' + G2.rn[it.r] + ' ' + g2Name(it) + ' ' + it.st + '★</b><br>Хайлуулбал ' + back + ' 🔮 ид шидийн чулуу болно.', 'Хайлуулах', function(){ var o = g2S(), i2 = o.it.indexOf(it); if(i2 < 0 || g2Who(id)) return; o.it.splice(i2, 1); stnGain(back); try{ sfx('coin'); }catch(e){} say('🔮 +' + back); try{ save(); }catch(e){} refresh(); try{ fillM(); }catch(e){} }); };
+W.balG2Eq = function(hid, id){ if(!W.balHg2() || !S.heroes[hid]) return; var it = g2Get(id); if(!it) return; var o = g2S(), w = g2Who(id); if(w) delete o.eq[w][it.s]; o.eq[hid] = o.eq[hid] || {}; o.eq[hid][it.s] = id;
+  try{ sfx('ok'); }catch(e){} try{ save(); }catch(e){} try{ closeAsk && closeAsk(); }catch(e){} var x = document.getElementById('g2pk'); if(x) x.remove(); try{ heroInfo(hid); }catch(e){} refresh(); };
+W.balG2Off = function(hid, s){ var o = g2S(); if(o.eq[hid]) delete o.eq[hid][s]; try{ save(); }catch(e){} try{ heroInfo(hid); }catch(e){} refresh(); };
+W.balG2Pick = function(hid, s){ var o = g2S(), cur = (o.eq[hid] || {})[s], L = o.it.filter(function(x){ return x.s === s && x.id !== cur; }).sort(function(a, b){ return g2Val(b, hid) - g2Val(a, hid); });
+  var p = document.getElementById('g2pk'); if(p) p.remove(); p = document.createElement('div'); p.id = 'g2pk'; p.style.cssText = 'position:fixed;inset:0;z-index:99980;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:14px';
+  p.onclick = function(e){ if(e.target === p) p.remove(); };
+  p.innerHTML = '<div style="background:#2b1d12;border:2px solid #c9a24a;border-radius:14px;max-width:380px;width:100%;max-height:80vh;overflow:auto;padding:12px;color:#ffe9b0"><h3>' + g2Sl(s)[1] + ' сонгох</h3>'
+    + (L.length ? L.map(function(it){ var w = g2Who(it.id); return '<div class="row" style="margin-top:6px"><div>' + g2Ico(it, 30) + ' <b style="color:' + G2.col[it.r] + '">' + G2.rn[it.r] + ' ' + g2Name(it) + '</b> ' + g2Stars(it.st) + '<div class="sm">+' + Math.round(g2Val(it, hid) * 100) + '%' + (w ? ' · ' + ((HEROES.find(function(x){ return x.id === w; }) || {}).n || '') + ' өмссөн' : '') + '</div></div><button class="btn" style="padding:4px 8px;font-size:12px" onclick="balG2Eq(\'' + hid + '\',' + it.id + ')">Өмсгөх</button></div>'; }).join('') : '<div class="sm">Энэ төрлийн тоноглол алга. Тулаанаас унана.</div>')
+    + '<button class="btn" style="width:100%;margin-top:10px" onclick="this.closest(\'#g2pk\').remove()">Хаах</button></div>'; document.body.appendChild(p); };
+function g2HeroCard(hid){ var o = g2S(), e = o.eq[hid] || {}, bs = 'padding:4px 8px;font-size:12px', h = '<div class="card"><h3>⚔ Тоноглол</h3><div class="sm">Цохилт +' + Math.round(g2B(hid, 'a') * 100) + '%, бие +' + Math.round(g2B(hid, 'h') * 100) + '%</div>';
+  G2.sl.forEach(function(x){ var it = e[x[0]] ? g2Get(e[x[0]]) : null, av = o.it.some(function(y){ return y.s === x[0] && (!it || y.id !== it.id); });
+    h += '<div class="row" style="margin-top:6px"><div>' + (it ? g2Ico(it, 30) + ' <b style="color:' + G2.col[it.r] + '">' + G2.rn[it.r] + ' ' + g2Name(it) + '</b> ' + g2Stars(it.st) + ' <span class="sm">+' + Math.round(g2Val(it, hid) * 100) + '%</span>' : '<span style="font-size:22px;opacity:.4">' + x[2] + '</span> ' + x[1] + ': <span class="sm">хоосон</span>') + '</div><div style="white-space:nowrap">'
+      + (av ? '<button class="btn" style="' + bs + '" onclick="balG2Pick(\'' + hid + '\',\'' + x[0] + '\')">' + (it ? 'Солих' : 'Өмсгөх') + '</button>' : '')
+      + (it && it.st < 5 ? '<button class="btn" style="' + bs + ';margin-left:4px" onclick="balG2Up(' + it.id + ')">★ ' + g2Cost(it) + '🔮</button>' : '')
+      + (it ? '<button class="btn" style="' + bs + ';margin-left:4px;background:#5b3d1e" onclick="balG2Off(\'' + hid + '\',\'' + x[0] + '\')">Тайлах</button>' : '') + '</div></div>'; });
+  return h + '</div>'; }
+function g2InvCard(){ var o = g2S(), bs = 'padding:4px 8px;font-size:12px', L = o.it.slice().sort(function(a, b){ return b.r - a.r || b.st - a.st; });
+  var h = '<div class="card"><h3>⚔ Тоноглолын агуулах (' + L.length + ')</h3><div class="sm">Тулаанаас унана. Од ахиулахад 🔮 ид шидийн чулуу хэрэгтэй (танд ' + f(S.stn || 0) + '). Илүүдлийг хайлуулж чулуу болгоно. Баатрын «Үзүүлэлт» хэсэгт өмсгөнө.</div>';
+  if(!L.length) return h + '<div class="sm" style="margin-top:6px">Одоогоор тоноглол алга.</div></div>';
+  L.slice(0, 60).forEach(function(it){ var w = g2Who(it.id), wn = w ? ((HEROES.find(function(x){ return x.id === w; }) || {}).n || '') : '';
+    h += '<div class="row" style="margin-top:6px"><div>' + g2Ico(it, 30) + ' <b style="color:' + G2.col[it.r] + '">' + G2.rn[it.r] + ' ' + g2Name(it) + '</b> ' + g2Stars(it.st) + (wn ? '<div class="sm">' + wn + ' өмссөн</div>' : '') + '</div><div style="white-space:nowrap">'
+      + (it.st < 5 ? '<button class="btn" style="' + bs + '" onclick="balG2Up(' + it.id + ')">★ ' + g2Cost(it) + '🔮</button>' : '') + (w ? '' : '<button class="btn" style="' + bs + ';margin-left:4px;background:#5b3d1e" onclick="balG2Melt(' + it.id + ')">Хайлуулах</button>') + '</div></div>'; });
+  return h + '</div>'; }
+ok(function(){ var _hs = hdStatsHTML; hdStatsHTML = function(id){ var h = _hs.apply(this, arguments); try{ if(W.balHg2() && S.heroes[id]){ var i = h.indexOf('<div class="card"><h3>Баатрын хувцас</h3>'); if(i >= 0) h = h.slice(0, i); h += g2HeroCard(id); } }catch(e){} return h; }; });
+ok(function(){ var _sh = shopHTML; shopHTML = function(){ var h = _sh.apply(this, arguments); try{ if(!W.balHg2()) return h; var i = h.indexOf('<div class="card"><h3>Баатрын хувцасны агуулах</h3>'); if(i >= 0){ var j = h.indexOf('<div class="card">', i + 10); h = h.slice(0, i) + (j > 0 ? h.slice(j) : ''); }
+  var m = '<h3 style="margin:12px 4px 4px">Алт худалдан авах</h3>', k = h.indexOf(m), x = g2InvCard() + g2EvCard(); h = k >= 0 ? h.slice(0, k) + x + h.slice(k) : h + x; }catch(e){} return h; }; });
+// унах: хайрцагны хувцас v2 болно
+function g2Roll(t){ var x = Math.random() * 100, a = 0; for(var r = 1; r <= 3; r++){ a += t[r - 1]; if(x < a) return r; } return 1; }
+function g2Item(it){ var sl = g2Sl(it.s); return {k: 'g2_' + it.id, e: sl[2], n: G2.rn[it.r] + ' ' + g2Name(it) + ' ' + it.st + '★', c: CHC[[0, 1, 2, 4][it.r]], q: 1}; }
+ok(function(){ var _c = chHgI; chHgI = function(r){ if(!W.balHg2()) return _c.apply(this, arguments); var r2 = [0, 1, 2, 2, 3][r] || 1, it = g2New(G2.sl[Math.floor(Math.random() * 5)][0], r2, 1); return g2Item(it); }; });
+// тулааны ялалтаас: 10% тоноглол + 1–3 🔮, бүлгийн сүүлийн тулаан (босс) баталгаатай тоноглол. Нөхөрсөг, давталтад үгүй.
+ok(function(){ var _bf = btFinish; btFinish = function(win){ var e = (typeof BT !== 'undefined' && BT) ? BT.e : null, done = !!(typeof BT !== 'undefined' && BT && BT.done), cur = CPC, r = _bf.apply(this, arguments);
+  try{ if(win && e && !done && W.balHg2() && !frIs(e) && !e.rep){ var got = [], boss = false;
+    try{ boss = !!(cur && typeof e.back === 'string' && e.back.indexOf('cmap:') === 0 && cur.s >= CSN(cur.ci) - 1); }catch(x){}
+    var sn = G2.stone[0] + Math.floor(Math.random() * (G2.stone[1] - G2.stone[0] + 1)); stnGain(sn); got.push({k: 'stn', e: '🔮', n: 'Ид шидийн чулуу', c: CHC[2], q: sn});
+    if(boss || Math.random() < G2.drop){ var it = g2New(G2.sl[Math.floor(Math.random() * 5)][0], g2Roll(boss ? G2.boss : G2.dr), 1); got.push(g2Item(it)); }
+    try{ save(); }catch(x){}
+    if(got.length > 1) setTimeout(function(){ try{ rvShow('Тулааны олз', '<span style="font-size:46px">⚔</span>', got); }catch(x){} }, 900); } }catch(x){} return r; }; });
+// шинэ баатрын бэлэг (админ ann/bal.nh = {h, t})
+function g2Nh(){ ok(function(){ if(!W.balHg2() || !gaCfg.nh || !gaCfg.nh.h) return; var o = g2S(), hid = gaCfg.nh.h, k = hid + ':' + (gaCfg.nh.t || 0); if(o.nh[k]) return; var hh = HEROES.find(function(x){ return x.id === hid; }); if(!hh) return;
+  o.nh[k] = 1; var it = g2New(gaCfg.nh.s || 'sword', 2, 1, hid); try{ mailAdd('🎁 Шинэ баатар: ' + hh.n, hh.n + ' гарч ирсэн баярт зориулж «' + G2.rn[2] + ' ' + g2Name(it) + '» бэлэглэлээ. ' + hh.n + ' өмсвөл +' + Math.round(G2.hb * 100) + '% нэмэлт хүч өгнө. Агуулахад орсон.'); }catch(e){} try{ save(); }catch(e){}
+  setTimeout(function(){ try{ rvShow('Шинэ баатрын бэлэг', '<span style="font-size:46px">🎁</span>', [g2Item(it)]); }catch(e){} }, 3000); }); }
+// эвентийн санал (админ ann/bal.ev = {on, s, r, st, n, p, lim}) — тогтмол зүйл, санамсаргүй биш, Алтаар
+function g2EvCard(){ var v = gaCfg.ev; if(!v || !v.on || !g2Sl(v.s)) return ''; var o = g2S(), key = 'ev:' + (v.t || 0), n = (o.nh[key] || 0), lim = v.lim || 1, r = Math.min(3, Math.max(1, v.r || 2)), st = Math.min(5, Math.max(1, v.st || 1));
+  var it = {s: v.s, r: r, st: st}; return '<div class="card sp"><div class="tagx">Эвент</div><h3>' + g2Ico(it, 36) + ' ' + (v.n || (G2.rn[r] + ' ' + g2Sl(v.s)[1].toLowerCase())) + ' ' + g2Stars(st) + '</h3><div class="sm">Тогтмол зүйл, санамсаргүй биш · ' + n + '/' + lim + ' авсан</div>'
+    + '<button class="btn" style="margin-top:6px" ' + (n >= lim ? 'disabled' : '') + ' onclick="balG2Ev()">' + (n >= lim ? 'Авсан' : (v.p || 100) + ' Алт') + '</button></div>'; }
+W.balG2Ev = function(){ var v = gaCfg.ev; if(!W.balHg2() || !v || !v.on || !g2Sl(v.s)) return; var o = g2S(), key = 'ev:' + (v.t || 0), lim = v.lim || 1, p = Math.max(1, +v.p || 100); if((o.nh[key] || 0) >= lim) return;
+  if((S.res.alt || 0) < p){ say('Алт хүрэхгүй байна'); return; }
+  dxAsk('<b>' + (v.n || 'Эвентийн тоноглол') + '</b><br>Үнэ: ' + p + ' Алт', 'Авах · ' + p + ' Алт', function(){ if((S.res.alt || 0) < p || (o.nh[key] || 0) >= lim) return; S.res.alt -= p; o.nh[key] = (o.nh[key] || 0) + 1;
+    var it = g2New(v.s, Math.min(3, Math.max(1, v.r || 2)), Math.min(5, Math.max(1, v.st || 1))); try{ save(); }catch(e){} refresh(); try{ fillM(); }catch(e){} rvShow('Эвентийн тоноглол', '<span style="font-size:46px">🎪</span>', [g2Item(it)]); }); };
+// админ: шинэ баатрын бэлэг, эвентийн санал, асаах
+async function g2AdmSet(d){ var fb = fbx(); if(!fb || !isA()) return; try{ await fb.F.setDoc(fb.F.doc(fb.db, 'ann', 'bal'), d, {merge: true}); for(var k in d) gaCfg[k === 'hg2On' ? 'hg2On' : k] = d[k]; sayQ('Хадгаллаа'); try{ fillM(); }catch(e){} }catch(e){ sayQ('Алдаа: ' + ((e && e.code) || '')); } }
+W.balG2Adm = function(a){ if(!isA()) return; if(a === 'on') return g2AdmSet({hg2On: !gaCfg.hg2On});
+  if(a === 'nh'){ var hid = (document.getElementById('g2nh') || {}).value, s = (document.getElementById('g2nhs') || {}).value || 'sword'; if(!hid) return; g2AdmSet({nh: {h: hid, s: s, t: Date.now()}}); }
+  if(a === 'ev'){ var g = function(i){ return (document.getElementById(i) || {}).value; }; g2AdmSet({ev: {on: true, s: g('g2es') || 'sword', r: +g('g2er') || 2, st: +g('g2est') || 1, n: g('g2en') || '', p: +g('g2ep') || 100, lim: +g('g2el') || 1, t: Date.now()}}); }
+  if(a === 'evoff') g2AdmSet({ev: {on: false}}); };
+ok(function(){ var _ah = adminHTML; adminHTML = function(){ var h = _ah.apply(this, arguments); try{ if(isA()){ var opt = G2.sl.map(function(x){ return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join(''), I = 'style="width:100%;margin-top:4px"';
+  h = '<div class="card" style="border-color:#ffd770"><h3>⚔ Тоноглол v2</h3><div class="sm">5 тоноглол, 3 зэрэг, од. ' + (gaCfg.hg2On ? 'Бүх тоглогчид асаалттай' : 'Зөвхөн /bal/ дээр') + '</div><button class="btn" style="margin-top:6px" onclick="balG2Adm(\'on\')">' + (gaCfg.hg2On ? 'Унтраах' : 'Бүгдэд асаах') + '</button>'
+    + '<div class="sm" style="margin-top:8px"><b>Шинэ баатрын бэлэг</b> (Ховор, тухайн баатарт +5%)</div><select id="g2nh" ' + I + '>' + HEROES.map(function(x){ return '<option value="' + x.id + '">' + x.n + '</option>'; }).join('') + '</select><select id="g2nhs" ' + I + '>' + opt + '</select><button class="btn" style="margin-top:4px" onclick="balG2Adm(\'nh\')">Бүгдэд бэлэглэх</button>'
+    + '<div class="sm" style="margin-top:8px"><b>Эвентийн санал</b> ' + (gaCfg.ev && gaCfg.ev.on ? '(идэвхтэй)' : '(унтраалттай)') + '</div><select id="g2es" ' + I + '>' + opt + '</select><select id="g2er" ' + I + '><option value="2">Ховор</option><option value="3">Домогт</option><option value="1">Энгийн</option></select>'
+    + '<input id="g2est" type="number" min="1" max="5" value="1" placeholder="Од" ' + I + '><input id="g2en" placeholder="Нэр (заавал биш)" ' + I + '><input id="g2ep" type="number" value="300" placeholder="Үнэ (Алт)" ' + I + '><input id="g2el" type="number" value="1" placeholder="Хүн бүр хэдэн удаа" ' + I + '>'
+    + '<button class="btn" style="margin-top:4px" onclick="balG2Adm(\'ev\')">Эвент эхлүүлэх</button> <button class="btn" style="margin-top:4px;background:#5b3d1e" onclick="balG2Adm(\'evoff\')">Зогсоох</button></div>' + h; } }catch(e){} return h; }; });
+ok(function(){ var _gl = gaLoad; gaLoad = async function(){ var r = await _gl.apply(this, arguments); try{ var fb = fbx(); if(fb && !W.__BT){ var sn = await fb.F.getDoc(fb.F.doc(fb.db, 'ann', 'bal')); var d = sn.exists() ? (sn.data() || {}) : {}; gaCfg.hg2On = !!d.hg2On; gaCfg.nh = d.nh || null; gaCfg.ev = d.ev || null; g2Nh(); } }catch(e){} return r; }; });
+setInterval(function(){ try{ g2Nh(); }catch(e){} }, 60000);
+W.__g2 = {S: g2S, Who: g2Who, Name: g2Name, Nh: g2Nh, G2: G2, cfg: gaCfg};
+// шагналын дэлгэцэнд шинэ тоноглолыг харуулах
+ok(function(){ var _sn = rvSnap, _df = rvDiff; rvSnap = function(){ var o = _sn(); ok(function(){ o.g2 = ((S.bal && S.bal.hg2 && S.bal.hg2.it) || []).map(function(x){ return x.id; }); }); return o; };
+  rvDiff = function(a, b){ var out = _df(a, b); ok(function(){ var was = {}; (a.g2 || []).forEach(function(i){ was[i] = 1; }); (S.bal && S.bal.hg2 && S.bal.hg2.it || []).forEach(function(it){ if(!was[it.id]) out.push(g2Item(it)); }); }); return out; }; });
 // /bal/?probe=1 — төлбөрийн Worker-ийг шалгах (нэхэмжлэх үүсгэхгүй шалгалт + хуучин a60 багц). Зөвхөн тест хуудсанд.
 (function(){ try{ if(location.pathname.indexOf('/bal/') !== 0 || !/[?&]probe=1\b/.test(location.search)) return; }catch(e){ return; }
   setTimeout(async function(){ var out = [], all = ['sh','st','b8','r8','t8','sd','g','rl'], pk = wkPick().map(function(x){ return x.k; }), off = all.filter(function(k){ return pk.indexOf(k) < 0; })[0];
