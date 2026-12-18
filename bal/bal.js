@@ -790,7 +790,10 @@ function chLv(){ var L = 1; ok(function(){ L = Math.max(1, (S.bld && S.bld.ger) 
 function chIco(k, sz){ var x = CH[k]; return '<img src="rts/' + x.ic + '.webp" style="width:' + sz + 'px;height:' + sz + 'px;vertical-align:middle" onerror="this.outerHTML=\'<span style=&quot;font-size:' + Math.round(sz * 0.7) + 'px&quot;>' + x.e + '</span>\'">'; }
 var CHN = {g: 'Зоос', r: 'Мах, тариа', it: 'Хурдасгагч', ls: '🧿 Домогт хэлтэрхий', rl: 'сахиус', alt: 'Алт', leg: '★5 сахиус + Домогт хувцас + 10 🧿', hg: 'Баатрын хувцас'};
 function chOdds(k){ return CH[k].t.map(function(r){ return (r[0] === 'rl' ? '★' + r[2] + '+ ' : '') + CHN[r[0]] + (r[0] === 'hg' ? ' (' + HG.rn[r[2]] + ')' : '') + ' ' + r[1] + '%'; }).join(' · '); }
-function chRel(minS){ var P = []; ok(function(){ P = RELICS.filter(function(r){ return r.s >= minS; }); if(!P.length) P = RELICS.filter(function(r){ return r.s >= 3; }); }); var r = P[Math.floor(Math.random() * P.length)]; if(!r) return ''; S.relics = S.relics || {}; S.relics[r.id] = (S.relics[r.id] || 0) + 1; return '★' + r.s + ' ' + r.n; }
+function chRel(minS){ var P = []; ok(function(){ P = RELICS.filter(function(r){ return r.s >= minS; }); if(!P.length) P = RELICS.filter(function(r){ return r.s >= 3; }); }); var r = P[Math.floor(Math.random() * P.length)]; if(!r) return null; S.relics = S.relics || {}; S.relics[r.id] = (S.relics[r.id] || 0) + 1; return r; }
+var CHC = ['#d8cfc0', '#d8cfc0', '#6db3ff', '#c58cff', '#ffd770'];   // энгийн, энгийн, ховор, эрхэм, домогт
+function chRelI(r, tag){ return {k: 'rl_' + r.id, e: '📿', n: '★' + r.s + ' ' + r.n + (tag || ''), c: CHC[Math.min(4, Math.max(1, r.s - 1))], q: 1}; }
+function chHgI(r){ var sl = HG.sl[Math.floor(Math.random() * 4)]; hgAdd(sl[0], r); return {k: 'hg_' + sl[0] + r, e: sl[2], n: HG.rn[r] + ' ' + sl[1].toLowerCase(), c: CHC[r] || CHC[1], q: 1}; }
 // хайрцаг нэмэх (тулааны дараа)
 W.balCh = function(k){ if(W.balChOff() || !CH[k]) return; var c = chS(), d = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);
   if(c.d !== d){ c.d = d; c.dn = {}; } c.dn = c.dn || {};
@@ -801,20 +804,38 @@ W.balCh = function(k){ if(W.balChOff() || !CH[k]) return; var c = chS(), d = new
   setTimeout(function(){ sayQ('🎁 ' + CH[k].n + ' олдлоо! Дэлгүүр → Хайрцаг'); }, 1500); ok(function(){ save(); }); };
 function chGive(k){ var x = CH[k], L = chLv(), c = chS(), roll = Math.random() * 100, a = 0, out = [];
   for(var i = 0; i < x.t.length; i++){ var r = x.t[i]; a += r[1]; if(roll < a || i === x.t.length - 1){
-    if(r[0] === 'g'){ var g = r[2] * L; S.res.gold += g; out.push('+' + f(g) + ' 🪙'); }
-    else if(r[0] === 'r'){ var v = r[2] * L; ok(function(){ var cp = typeof cap === 'function' ? cap() : 1e12; S.res.meat = Math.min(cp, (S.res.meat || 0) + v); S.res.grain = Math.min(cp, (S.res.grain || 0) + v); }); out.push('+' + f(v) + ' мах, тариа'); }
-    else if(r[0] === 'it'){ var ks = r[2] === 8 ? ['b8', 't8', 'r8'] : ['b1', 't1', 'r1'], kk = ks[Math.floor(Math.random() * 3)], nn = r[2] === 8 ? 1 : 2; shIt((function(){ var o = {}; o[kk] = nn; return o; })()); out.push(nn + '× ' + ({b1: 'Барилга 1ц', t1: 'Цэрэг 1ц', r1: 'Судалгаа 1ц', b8: 'Барилга 8ц', t8: 'Цэрэг 8ц', r8: 'Судалгаа 8ц'})[kk]); }
-    else if(r[0] === 'ls'){ c.ls += r[2]; out.push('+' + r[2] + ' 🧿'); }
-    else if(r[0] === 'rl'){ var t = chRel(r[2]); if(t){ out.push(t); if(r[2] >= 4) c.pc = -1; } }
-    else if(r[0] === 'alt'){ S.res.alt += r[2]; out.push('+' + r[2] + ' Алт'); }
-    else if(r[0] === 'hg'){ out.push(hgAdd(null, r[2])); }
-    else if(r[0] === 'leg'){ var t2 = chRel(5); if(t2) out.push(t2); c.ls += 10; out.push('+10 🧿'); out.push(hgAdd(null, 4)); c.pc = -1; }
+    if(r[0] === 'g'){ var g = r[2] * L; S.res.gold += g; out.push({k: 'g', e: '🪙', n: 'Зоос', c: CHC[1], q: g}); }
+    else if(r[0] === 'r'){ var v = r[2] * L; ok(function(){ var cp = typeof cap === 'function' ? cap() : 1e12; S.res.meat = Math.min(cp, (S.res.meat || 0) + v); S.res.grain = Math.min(cp, (S.res.grain || 0) + v); }); out.push({k: 'm', e: '🍖', n: 'Мах', c: CHC[1], q: v}); out.push({k: 'gr', e: '🌾', n: 'Тариа', c: CHC[1], q: v}); }
+    else if(r[0] === 'it'){ var ks = r[2] === 8 ? ['b8', 't8', 'r8'] : ['b1', 't1', 'r1'], kk = ks[Math.floor(Math.random() * 3)], nn = r[2] === 8 ? 1 : 2; shIt((function(){ var o = {}; o[kk] = nn; return o; })());
+      out.push({k: kk, e: ({b: '🔨', t: '⚔', r: '🔬'})[kk[0]], n: ({b: 'Барилга', t: 'Цэрэг', r: 'Судалгаа'})[kk[0]] + ' хурдасгагч ' + kk.slice(1) + 'ц', c: r[2] === 8 ? CHC[2] : CHC[1], q: nn}); }
+    else if(r[0] === 'ls'){ c.ls += r[2]; out.push({k: 'ls', e: '🧿', n: 'Домогт хэлтэрхий', c: CHC[3], q: r[2]}); }
+    else if(r[0] === 'rl'){ var t = chRel(r[2]); if(t){ out.push(chRelI(t)); if(r[2] >= 4) c.pc = -1; } }
+    else if(r[0] === 'alt'){ S.res.alt += r[2]; out.push({k: 'alt', e: '💎', n: 'Алт', c: CHC[4], q: r[2]}); }
+    else if(r[0] === 'hg'){ out.push(chHgI(r[2])); }
+    else if(r[0] === 'leg'){ var t2 = chRel(5); if(t2) out.push(chRelI(t2)); c.ls += 10; out.push({k: 'ls', e: '🧿', n: 'Домогт хэлтэрхий', c: CHC[3], q: 10}); out.push(chHgI(4)); c.pc = -1; }
     break; } }
-  c.pc++; if(c.pc >= CHP){ var t3 = chRel(4); if(t3){ out.push(t3 + ' (баталгаа)'); } c.pc = 0; }
+  c.pc++; if(c.pc >= CHP){ var t3 = chRel(4); if(t3){ out.push(chRelI(t3, ' (баталгаа)')); } c.pc = 0; }
   return out; }
+function rvShow(title, icon, items, extra){ var agg = [], idx = {};
+  items.forEach(function(it){ if(idx[it.k] != null){ agg[idx[it.k]].q += it.q; } else { idx[it.k] = agg.length; agg.push({k: it.k, e: it.e, n: it.n, c: it.c, q: it.q}); } });
+  agg.sort(function(a, b){ return CHC.indexOf(b.c) - CHC.indexOf(a.c); });
+  var o = document.getElementById('chrv'); if(o) o.remove(); o = document.createElement('div'); o.id = 'chrv';
+  o.style.cssText = 'position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box';
+  var rows = agg.length ? agg.map(function(it){ return '<div style="display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,.05);margin-top:6px;border-left:3px solid ' + it.c + '">'
+    + '<span style="font-size:28px;line-height:1">' + it.e + '</span><b style="flex:1;color:' + it.c + '">' + it.n + '</b><b style="color:#ffe9b0">' + ((it.q >= 1000 || /^(r_|g$|m$|gr$|alt$|stn$|ls$)/.test(it.k)) ? '+' + f(it.q) : '×' + it.q) + '</b></div>'; }).join('') : '<div class="sm" style="margin-top:8px;text-align:center">Шагнал алга</div>';
+  o.innerHTML = '<div style="background:#2b1d12;border:2px solid #c9a24a;border-radius:14px;max-width:380px;width:100%;max-height:86vh;overflow:auto;padding:14px;color:#ffe9b0;box-sizing:border-box">'
+    + '<div style="text-align:center">' + (icon || '') + '<h3 style="margin:6px 0 2px">' + title + '</h3><div class="sm">Таны авсан зүйлс</div></div>' + rows + (extra || '')
+    + '<button class="btn red" id="chrvok" style="width:100%;margin-top:12px">OK</button></div>';
+  o.onclick = function(e){ if(e.target === o) o.remove(); };
+  document.body.appendChild(o); o.querySelector('#chrvok').onclick = function(){ o.remove(); }; }
+W.balRv = rvShow;
+function chShow(k, m, res){ var c = chS();
+  rvShow(CH[k].n + (m > 1 ? ' ×' + m : ''), chIco(k, 64), res,
+    '<div class="sm" style="margin-top:10px">🧿 Домогт хэлтэрхий: <b>' + c.ls + '/' + LSN + '</b></div><div style="height:8px;background:#1a120a;border-radius:4px;margin-top:4px"><div style="height:8px;width:' + Math.min(100, Math.round(c.ls / LSN * 100)) + '%;background:#7ac;border-radius:4px"></div></div>'
+    + '<div class="sm" style="margin-top:6px;opacity:.8">Дараагийн ★4+ сахиус баталгаа: ' + Math.max(0, CHP - c.pc) + ' хайрцгийн дараа</div>'); }
 W.balChO = function(k, all){ if(W.balChOff()) return; var c = chS(), n = c.n[k] || 0; if(!n) return; var m = all ? n : 1, res = [];
   for(var i = 0; i < m; i++){ c.n[k]--; res = res.concat(chGive(k)); }
-  try{ sfx('win'); }catch(e){} say('🎁 ' + CH[k].n + (m > 1 ? ' ×' + m : '') + ': ' + res.join(', ')); try{ save(); }catch(e){} refresh(); try{ fillM(); }catch(e){} };
+  try{ save(); }catch(e){} try{ refresh(); }catch(e){} try{ fillM(); }catch(e){} try{ sfx('win'); }catch(e){} chShow(k, m, res); };
 // 50 домогт хэлтэрхий = хүссэн домогт баатар
 W.balLs = function(id){ if(W.balChOff()) return; var c = chS(), h = HEROES.find(function(x){ return x.id === id && x.s === 5; }); if(!h || c.ls < LSN) return;
   dxAsk('<b>' + h.n + '</b><br>' + LSN + ' 🧿 домогт хэлтэрхийгээр авах уу?' + (S.heroes[id] ? '<br>Танд байгаа тул хэлтэрхий болж од ахиулна.' : ''), 'Авах · ' + LSN + ' 🧿', function(){ if(c.ls < LSN) return; c.ls -= LSN; giveHero(id); try{ sfx('win'); }catch(e){} say('👑 ' + h.n + ' таных боллоо'); try{ save(); }catch(e){} refresh(); try{ fillM(); }catch(e){} }); };
@@ -1143,6 +1164,42 @@ shpCards = function(){ var h = _spc(); if(!mntOk()) return h;
   WKO.forEach(function(o){ h = h.split('onclick="balWko(\'' + o.k + '\')">' + o.p + ' Алт<').join('onclick="balWko(\'' + o.k + '\')">' + mntF(MNTP['wk_' + o.k]) + '<'); });
   h = h.split(SHP.leg + ' Алт · 30 хоногт 1 удаа').join(mntF(49900) + ' · 30 хоногт 1 удаа');
   return h; };
+
+/* ================= 21. ШАГНАЛ ХАРУУЛАХ ДЭЛГЭЦ (2026-12-19) =================
+   Үнэгүй сав, өдрийн сав, Pass, Хааны тэтгэмж, админы бэлэг: нээхэд юу авснаа жагсааж харуулна (өмнө нь зөвхөн жижиг бичиг).
+   Авахаас өмнөх, дараах өгөгдлийг харьцуулж нэмэгдсэнийг бүгдийг гаргана. Унтраах: dxx_rvoff=1. */
+var RVN = {gold: ['🪙', 'Зоос'], alt: ['💎', 'Алт', 4], meat: ['🍖', 'Мах'], milk: ['🥛', 'Сүү'], wool: ['🧶', 'Ноос'], wood: ['🪵', 'Мод'], grain: ['🌾', 'Тариа'], stone: ['🪨', 'Чулуу'], iron: ['⛓', 'Төмөр']};
+var RVI = {b1: ['🔨', 'Барилга хурдасгагч 1ц'], b8: ['🏗', 'Барилга хурдасгагч 8ц', 2], r1: ['🔬', 'Судалгаа хурдасгагч 1ц'], r8: ['📚', 'Судалгаа хурдасгагч 8ц', 2], t1: ['⚔', 'Цэрэг хурдасгагч 1ц'], t8: ['🛡', 'Цэрэг хурдасгагч 8ц', 2], tp: ['📍', 'Нүүлгэгч', 2]};
+function rvSnap(){ var o = {}; ok(function(){ var b = S.bal || {};
+  o.res = JSON.parse(JSON.stringify(S.res || {})); o.stn = S.stn || 0; o.it = JSON.parse(JSON.stringify(S.it || {})); o.rl = JSON.parse(JSON.stringify(S.relics || {}));
+  o.sh = JSON.parse(JSON.stringify(S.sh || {})); o.he = JSON.parse(JSON.stringify(S.heroes || {})); o.ls = (b.ch && b.ch.ls) || 0; o.chn = JSON.parse(JSON.stringify((b.ch && b.ch.n) || {}));
+  o.hg = JSON.parse(JSON.stringify((b.hg && b.hg.inv) || {})); }); return o; }
+function rvDiff(a, b){ var out = [], d = function(x, y){ return (+y || 0) - (+x || 0); };
+  ok(function(){
+    Object.keys(b.res).forEach(function(k){ var q = Math.floor(d(a.res[k], b.res[k])); if(q > 0 && typeof b.res[k] === 'number'){ var n = RVN[k] || ['✨', k]; out.push({k: 'r_' + k, e: n[0], n: n[1], c: CHC[n[2] || 1], q: q}); } });
+    var st = d(a.stn, b.stn); if(st > 0) out.push({k: 'stn', e: '🔮', n: 'Ид шидийн чулуу', c: CHC[2], q: st});
+    Object.keys(b.it).forEach(function(k){ var q = d(a.it[k], b.it[k]); if(q > 0){ var n = RVI[k] || (/^sd\d+$/.test(k) ? ['🛡', 'Хамгаалалт ' + k.slice(2) + 'ц', 2] : ['🎒', k]); out.push({k: 'i_' + k, e: n[0], n: n[1], c: CHC[n[2] || 1], q: q}); } });
+    Object.keys(b.rl).forEach(function(k){ var q = d(a.rl[k], b.rl[k]); if(q > 0){ var r = (RELICS || []).find(function(x){ return x.id === k; }) || {s: 1, n: k}; out.push({k: 'rl_' + k, e: '📿', n: '★' + r.s + ' ' + r.n, c: CHC[Math.min(4, Math.max(1, r.s - 1))], q: q}); } });
+    Object.keys(b.he).forEach(function(k){ if(!a.he[k]){ var h = HEROES.find(function(x){ return x.id === k; }) || {n: k, s: 3}; out.push({k: 'he_' + k, e: '🦸', n: h.n + ' (шинэ баатар)', c: CHC[Math.min(4, Math.max(1, h.s - 1))], q: 1}); } });
+    Object.keys(b.sh).forEach(function(k){ var q = d(a.sh[k], b.sh[k]); if(q > 0){ var h = HEROES.find(function(x){ return x.id === k; }) || {n: k}; out.push({k: 'sh_' + k, e: '🧩', n: h.n + ' хэлтэрхий', c: CHC[2], q: q}); } });
+    var ls = d(a.ls, b.ls); if(ls > 0) out.push({k: 'ls', e: '🧿', n: 'Домогт хэлтэрхий', c: CHC[3], q: ls});
+    Object.keys(b.chn).forEach(function(k){ var q = d(a.chn[k], b.chn[k]); if(q > 0 && CH[k]) out.push({k: 'ch_' + k, e: CH[k].e, n: CH[k].n, c: CHC[k === 'leg' ? 4 : 2], q: q}); });
+    Object.keys(b.hg).forEach(function(k){ var q = d(a.hg[k], b.hg[k]); if(q > 0){ var p = k.split('_'), sl = HG.sl.find(function(x){ return x[0] === p[0]; }) || ['', k, '🎽'], r = +p[1] || 1; out.push({k: 'hg_' + k, e: sl[2], n: HG.rn[r] + ' ' + String(sl[1]).toLowerCase(), c: CHC[r] || CHC[1], q: q}); } });
+  }); return out; }
+function rvWrap(fn, title, icon, skip){ ok(function(){ var o = W[fn]; if(typeof o !== 'function' || o.__rv) return;
+  var w = function(){ if(lsG('dxx_rvoff') === '1' || (skip && skip.apply(this, arguments))) return o.apply(this, arguments); var a = rvSnap(), r = o.apply(this, arguments), items = rvDiff(a, rvSnap());
+    if(items.length) try{ rvShow(typeof title === 'function' ? title() : title, typeof icon === 'function' ? icon() : icon, items); }catch(e){} return r; };
+  w.__rv = 1; W[fn] = w; }); }
+function rvIco(k, e){ var h = ''; ok(function(){ h = ico(k, 64) || ''; }); return h || '<span style="font-size:46px">' + e + '</span>'; }
+rvWrap('shopFree', 'Үнэгүй сав', function(){ return rvIco('shop_free', '🎁'); });
+rvWrap('dqBox', 'Өдрийн даалгаврын сав', function(){ return '<span style="font-size:46px">🎁</span>'; });
+rvWrap('passClaim', 'Pass шагнал', function(){ return '<span style="font-size:46px">🏅</span>'; });
+rvWrap('vipClaim', 'Хааны тэтгэмж', function(){ return '<span style="font-size:46px">👑</span>'; });
+rvWrap('giftClaim', 'Бэлэг', function(){ return '<span style="font-size:46px">🎁</span>'; }, function(id, q){ return !!q; });
+// Үнэгүй сав: хугацаа болоогүй үед дарвал юу гарахыг харуулна
+ok(function(){ var _sf = W.shopFree; W.shopFree = function(){ if(lsG('dxx_rvoff') !== '1' && S.shopT > Date.now()){ var m = Math.ceil((S.shopT - Date.now()) / 60000);
+    dxAsk('<b>🎁 Үнэгүй сав</b><br>Дотор нь: 150–400 🪙 зоос<br>Нээгдэх хүртэл: ' + (m >= 60 ? Math.floor(m / 60) + ' цаг ' + (m % 60) + ' мин' : m + ' мин'), 'OK', function(){}); return; } return _sf.apply(this, arguments); }; W.shopFree.__rv = 1; });
+ok(function(){ var _sh = shopHTML; shopHTML = function(){ var h = _sh.apply(this, arguments); try{ if(lsG('dxx_rvoff') !== '1') h = h.split('disabled onclick="shopFree()"').join('style="opacity:.6" onclick="shopFree()"'); }catch(e){} return h; }; });
 
 /* ================= ШИЛЖИЛТ (нэг удаа, зөөлөн) ================= */
 function migrate(){ ok(function(){
