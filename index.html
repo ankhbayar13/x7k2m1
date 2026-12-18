@@ -846,10 +846,11 @@ function load(){
       heroMig(); ecoMig();
       return;
     }
-  }catch(e){}
+  }catch(e){ try{ window.DXX_LOADERR=String((e&&(e.stack||e.message))||e).slice(0,400); }catch(_){ window.DXX_LOADERR='load'; } }
+  try{ if(!window.DXX_LOADERR){ const _r0=localStorage.getItem(SAVE_KEY)||'', _r1=localStorage.getItem(SAVE_KEY+'_b')||''; if(_r0.length>50||_r1.length>50) window.DXX_LOADERR='unreadable'; } if(window.DXX_LOADERR&&!localStorage.getItem(SAVE_KEY+'_crash')){ const _r=localStorage.getItem(SAVE_KEY)||localStorage.getItem(SAVE_KEY+'_b'); if(_r) localStorage.setItem(SAVE_KEY+'_crash',_r); } }catch(_){}
   S = fresh();
 }
-function save(){ acHook(); acWrite(); }
+function save(){ if(window.DXX_LOADERR) return; acHook(); acWrite(); }
 
 // ---------- тооцоо ----------
 let capL = () => 300 + 300 * S.bld.horgo + rsb('eco_cap'); let cap = () => 1e12;
@@ -3770,7 +3771,7 @@ document.head.appendChild(st); })();
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 function dxAsk(msg,yes,cb,no){ const o=document.createElement('div'); o.id='askov'; o.innerHTML='<div class="askb"><div class="askt">'+msg+'</div><div class="askr"><button class="btn" id="askn">'+(no||'Болих')+'</button><button class="btn red" id="asky">'+yes+'</button></div></div>'; document.body.appendChild(o); o.querySelector('#askn').onclick=()=>o.remove(); o.querySelector('#asky').onclick=()=>{ o.remove(); cb(); }; }
-async function clPush(quiet){ if(!CL.ok||CL.busy||window._clR) return false;
+async function clPush(quiet){ if(!CL.ok||CL.busy||window._clR||window.DXX_LOADERR||window.DXX_BAN) return false;
   const own=lsGet('dxx_own'); if(own&&own!==CL.uid&&CL.email){ CL.err='Өөр бүртгэлийн өгөгдөл'; if(!quiet) say('Энэ утсан дээрх тоглоом өөр бүртгэлийнх тул cloud руу хадгалсангүй'); return false; }
   CL.busy=1; let ok=false; try{
     const {F,db}=FBM; const d=acPack(JSON.stringify(S));
@@ -5707,7 +5708,7 @@ async function payCheck(){ const T=PAY.t; if(!T||PAY.chk) return; if(Date.now()-
 (function(){ const st=document.createElement('style'); st.textContent='#payq{position:fixed;inset:0;z-index:400;background:#000d;display:flex;align-items:center;justify-content:center;padding:12px}.pqb{background:linear-gradient(#3b2815,#241709);border:3px solid #c9972b;border-radius:14px;padding:14px;max-width:360px;width:100%;max-height:92vh;overflow:auto;color:#f3e4bd;text-align:center}.pqb h3{margin:0 0 4px}.pqp{font-size:22px;font-weight:900;color:#ffd24a;margin-bottom:8px}.pqw{background:#5a2a10;border:1px solid #e8a24a;border-radius:8px;padding:6px 8px;margin:6px 0;font-size:12px;color:#ffe2b0}.pqr{width:170px;height:170px;background:#fff;padding:6px;border-radius:8px;margin:4px auto}.pqk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.pql{display:flex;align-items:center;gap:6px;background:#2b1d12;border:1px solid #6b4a24;border-radius:8px;padding:5px;color:#f3e4bd;text-decoration:none;font-size:11px;text-align:left}.pql img{width:24px;height:24px;border-radius:5px}#pqs{margin:6px 0}'; document.head.appendChild(st); })();
 
 
-try{ if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){}
+try{ if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){}); }catch(e){}
 
 /* p32/arreal.js — 147: Тэмцээн дэх жинхэнэ тоглогчтой тулаан */
 window.AR_R=null;
@@ -24723,7 +24724,7 @@ window.RINGAR=0.4557291666666667;
 })();
 
 
-function clPushL(q){ try{ const now=Date.now(), sg=[Math.floor((S.res&&S.res.alt)||0),Object.keys(S.heroes||{}).length,(S.paidInv||[]).length,(S.friends||[]).length,S.pl||1,S.clan,(S.prof&&S.prof.name)||''].join('|'); const key=(window._clSg!==sg); if(key) window._clSg=sg;
+function clPushL(q){ try{ const now=Date.now(), sg=[Math.floor((S.res&&S.res.alt)||0),Object.keys(S.heroes||{}).length,(S.paidInv||[]).length,(S.friends||[]).length,S.pl||1,S.clan,(S.prof&&S.prof.name)||'',(S.prof&&S.prof.sp)||'',((S.prof&&S.prof.img)||'').length].join('|'); const key=(window._clSg!==sg); if(key) window._clSg=sg;
     if(key||document.hidden||!CL.last||now-CL.last>=900000) return clPush(q);
     if(!window._clTm){ window._clTm=setTimeout(()=>{ window._clTm=0; try{ clPush(true); }catch(e){} },Math.max(1500,900000-(now-CL.last))); } return true; }catch(e){ try{ return clPush(q); }catch(e2){} } }
 </script><script>(function(){
@@ -26191,7 +26192,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     try{ if(!CL.ok||!CL.uid||!FBM) return; var F=FBM.F, db=FBM.db, sn=await F.getDoc(F.doc(db,'saves',CL.uid)); if(!sn.exists()){ CL.sync=1; return; }
       var d=sn.data(), t=+d.t||0, me=+(lsGet(CK)||0), own=lsGet('dxx_own');
       if(own&&own!==CL.uid){ CL.sync=1; return; }
-      if(t>me+3000&&d.d&&acUnpack(d.d)){ lsSet(CK,String(t)); CL.sync=0; try{ say('☁ Өөр төхөөрөмж дээрх сүүлийн тоглоомыг ачаалж байна…'); }catch(e){} clAdopt(d.d,CL.uid); return; }
+      if((window.balSyncNewer?balSyncNewer(d,t,me):t>me+3000)&&d.d&&acUnpack(d.d)){ lsSet(CK,String(t)); CL.sync=0; try{ say('☁ Өөр төхөөрөмж дээрх сүүлийн тоглоомыг ачаалж байна…'); }catch(e){} clAdopt(d.d,CL.uid); return; }
       CL.sync=1; }catch(e){ CL.sync=1; } }
   var iv=setInterval(function(){ if(CL.ok&&FBM){ clearInterval(iv); check('start'); } },300);
   setTimeout(function(){ if(!CL.sync&&!window._clR) CL.sync=1; },30000);
@@ -30855,6 +30856,6 @@ html body #wmap #wmsheet:not(.wcard) .btn:not(.red):first-child,html body #wmap 
 html body #wmap #wmsheet:not(.wcard) .btn *{color:inherit!important}
 html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 </style>
-<script src="bal/bal.js?v=6"></script>
+<script src="bal/bal.js?v=7"></script>
 </body>
 </html>
