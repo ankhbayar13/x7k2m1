@@ -685,8 +685,8 @@ function gaApply(){ ok(function(){
 }); }
 ok(function(){ var _pr = passRew; passRew = function(i){ var r = _pr.apply(this, arguments); try{ return W.balRw(r, (i === PASSN - 1) ? 'passF' : 'pass'); }catch(e){ return r; } }; });
 // алсаас унтраах: ann/bal { gaOff: true }
-async function gaLoad(){ var f = fbx(); if(!f || W.__BT) return; try{ var sn = await f.F.getDoc(f.F.doc(f.db, 'ann', 'bal')); var d = sn.exists() ? (sn.data() || {}) : {}; var o = !!d.gaOff, so = !!d.shopOff; gaCfg.chOff = !!d.chOff; if(o !== gaCfg.off){ gaCfg.off = o; gaApply(); } if(so !== !!gaCfg.shopOff){ gaCfg.shopOff = so; try{ shpApply(); }catch(e){} } }catch(e){} }
-W.balGAset = async function(off, shopOff, chOff){ var f = fbx(); if(!f || !isA()) return; var d = {t: Date.now()}; if(off != null) d.gaOff = !!off; if(shopOff != null) d.shopOff = !!shopOff; if(chOff != null) d.chOff = !!chOff; try{ await f.F.setDoc(f.F.doc(f.db, 'ann', 'bal'), d, {merge: true}); if(off != null){ gaCfg.off = !!off; gaApply(); } if(shopOff != null){ gaCfg.shopOff = !!shopOff; shpApply(); } if(chOff != null) gaCfg.chOff = !!chOff; try{ sayQ(off != null ? 'Алт ховор: ' + (off ? 'унтраалаа' : 'асаалаа') : shopOff != null ? 'Шинэ дэлгүүр: ' + (shopOff ? 'унтраалаа' : 'асаалаа') : 'Хайрцаг: ' + (chOff ? 'унтраалаа' : 'асаалаа')); }catch(e){} try{ fillM(); }catch(e){} }catch(e){ try{ sayQ('Алдаа: ' + ((e && e.code) || '')); }catch(x){} } };
+async function gaLoad(){ var f = fbx(); if(!f || W.__BT) return; try{ var sn = await f.F.getDoc(f.F.doc(f.db, 'ann', 'bal')); var d = sn.exists() ? (sn.data() || {}) : {}; var o = !!d.gaOff, so = !!d.shopOff; gaCfg.chOff = !!d.chOff; gaCfg.itOff = !!d.itOff; if(o !== gaCfg.off){ gaCfg.off = o; gaApply(); } if(so !== !!gaCfg.shopOff){ gaCfg.shopOff = so; try{ shpApply(); }catch(e){} } }catch(e){} }
+W.balGAset = async function(off, shopOff, chOff, itOff){ var f = fbx(); if(!f || !isA()) return; var d = {t: Date.now()}; if(off != null) d.gaOff = !!off; if(shopOff != null) d.shopOff = !!shopOff; if(chOff != null) d.chOff = !!chOff; if(itOff != null) d.itOff = !!itOff; try{ await f.F.setDoc(f.F.doc(f.db, 'ann', 'bal'), d, {merge: true}); if(off != null){ gaCfg.off = !!off; gaApply(); } if(shopOff != null){ gaCfg.shopOff = !!shopOff; shpApply(); } if(chOff != null) gaCfg.chOff = !!chOff; if(itOff != null) gaCfg.itOff = !!itOff; try{ sayQ(off != null ? 'Алт ховор: ' + (off ? 'унтраалаа' : 'асаалаа') : shopOff != null ? 'Шинэ дэлгүүр: ' + (shopOff ? 'унтраалаа' : 'асаалаа') : chOff != null ? 'Хайрцаг: ' + (chOff ? 'унтраалаа' : 'асаалаа') : 'Цэргийн хэрэгсэл: ' + (itOff ? 'унтраалаа' : 'асаалаа')); }catch(e){} try{ fillM(); }catch(e){} }catch(e){ try{ sayQ('Алдаа: ' + ((e && e.code) || '')); }catch(x){} } };
 gaApply(); setTimeout(gaLoad, 6000); setInterval(gaLoad, 1800000);
 ok(function(){ var _ah = adminHTML; adminHTML = function(){ var h = _ah.apply(this, arguments); try{ if(isA()){ var off = W.balGAoff();
   h = '<div class="card" style="border-color:#ffd770"><h3>💎 Алт ховор</h3><div class="sm">Тулааны Алт → зоос, нэг удаагийн шагнал хагас. Бүх тоглогчид нөлөөлнө.</div><button class="btn" style="margin-top:6px" onclick="balGAset(' + (off ? 'false' : 'true') + ')">' + (off ? 'Унтраалттай · Асаах' : 'Асаалттай · Унтраах') + '</button></div>' + h; } }catch(e){} return h; }; });
@@ -838,6 +838,62 @@ ok(function(){ var _sh = shopHTML; shopHTML = function(){ var h = _sh.apply(this
 setInterval(function(){ chGoals(); }, 60000);
 ok(function(){ var _ah = adminHTML; adminHTML = function(){ var h = _ah.apply(this, arguments); try{ if(isA()){ var off = W.balChOff();
   h = '<div class="card" style="border-color:#ffd770"><h3>🎁 Олзны хайрцаг</h3><div class="sm">Тулааны хайрцаг, домогт хэлтэрхий, зорилго.</div><button class="btn" style="margin-top:6px" onclick="balGAset(null,null,' + (off ? 'false' : 'true') + ')">' + (off ? 'Унтраалттай · Асаах' : 'Асаалттай · Унтраах') + '</button></div>' + h; } }catch(e){} return h; }; });
+
+/* ================= 13. ЦЭРГИЙН ХЭРЭГСЭЛ, ЭМ (2026-12-19) =================
+   Цэргийн төрөл бүрт хэрэгсэл (явган: хуяг бамбай, морьт: морин хуяг, харваач: нум сум). Хэрэгсэлтэй цэрэг +15% хүч.
+   Цэрэг үхэхэд (шархтан биш) хэрэгсэл хамт алга болно. Эмчийн гэр ургамал ургуулна, 5 ургамал = 1 эм, эм шархтныг шууд эдгээнэ.
+   Унтраах: ann/bal.itOff эсвэл dxx_itoff=1 (өгөгдөл хадгалагдана). */
+W.balItOff = function(){ return !!(gaCfg.itOff || lsG('dxx_itoff') === '1'); };
+var TG = { b: 0.15,
+  foot: {n: 'Хуяг бамбай', e: '🛡', ic: 'it_tg_foot', m: {wood: 1, wool: 1}, g: 8},
+  cav:  {n: 'Морин хуяг', e: '🐎', ic: 'it_tg_cav', m: {wool: 2, meat: 1}, g: 10},
+  archer: {n: 'Нум сум', e: '🏹', ic: 'it_tg_arch', m: {wood: 2}, g: 9}};
+var RN = {wood: 'мод', wool: 'ноос', meat: 'мах', grain: 'тариа', gold: '🪙'};
+function tgS(){ S.bal = S.bal || {}; var t = S.bal.tg = S.bal.tg || {}; return t; }
+function tgN(T){ return Math.max(0, Math.floor(tgS()[T.k] || 0)); }
+function tgFr(T){ var n = Math.max(0, Math.floor(S.res[T.k] || 0)); return n ? Math.min(1, tgN(T) / n) : 0; }
+function tgLv(){ var L = 1; ok(function(){ L = Math.max(1, lv('hureo')); }); return L; }
+function tgCost(T, n){ var d = TG[T.ty], c = {gold: d.g * tgLv() * n}; for(var k in d.m) c[k] = d.m[k] * n; return c; }
+function tgHas(c){ for(var k in c) if((S.res[k] || 0) < c[k]) return false; return true; }
+function tgTxt(c){ return Object.keys(c).map(function(k){ return f(c[k]) + ' ' + RN[k]; }).join(' · '); }
+function itIco(ic, e, sz){ return '<img src="rts/' + ic + '.webp" style="width:' + sz + 'px;height:' + sz + 'px;vertical-align:middle" onerror="this.outerHTML=\'<span style=&quot;font-size:' + Math.round(sz * 0.7) + 'px&quot;>' + e + '</span>\'">'; }
+// хүч: хэрэгсэлтэй хувь × 15%
+ok(function(){ var _tp = trPow; trPow = function(T){ var p = _tp.apply(this, arguments); if(W.balItOff()) return p; return Math.floor(p * (1 + TG.b * tgFr(T))); }; });
+// үхсэн цэргийн хэрэгсэл алга болно (шархтан хэрэгсэлээ хадгална)
+ok(function(){ var _wa = woundAdd; woundAdd = function(T, lost){ var n0 = 0; ok(function(){ n0 = Math.max(0, Math.floor(S.res[T.k] || 0)); }); var got = _wa.apply(this, arguments);
+  ok(function(){ if(W.balItOff()) return; var g = tgN(T); if(!g || !n0) return; var dead = Math.max(0, Math.floor(lost) - (got || 0)), x = Math.min(g, Math.round(g * dead / n0)); if(x > 0) tgS()[T.k] = g - x; }); return got; }; });
+W.balTg = function(k, n){ if(W.balItOff()) return; var T = TR.find(function(x){ return x.k === k; }); if(!T) return; var need = Math.max(0, Math.floor(S.res[T.k] || 0) - tgN(T)); n = Math.min(+n || 0, need); if(n <= 0){ say('Бүх цэрэг хэрэгсэлтэй байна'); return; }
+  var c = tgCost(T, n); if(!tgHas(c)){ say('Нөөц хүрэхгүй: ' + tgTxt(c)); return; } for(var r in c) S.res[r] -= c[r]; tgS()[T.k] = tgN(T) + n;
+  try{ sfx('ok'); }catch(e){} say(TG[T.ty].e + ' ' + n + ' ' + TG[T.ty].n + ' хийлээ'); try{ save(); }catch(e){} refresh(); try{ fillM(); }catch(e){} };
+function tgCard(T){ var d = TG[T.ty], n = Math.max(0, Math.floor(S.res[T.k] || 0)), g = tgN(T), need = Math.max(0, n - g), bs = 'padding:5px 10px;font-size:13px', h = '';
+  h += '<div class="card"><h3>' + itIco(d.ic, d.e, 34) + ' ' + d.n + '</h3><div class="sm">Хэрэгсэлтэй цэрэг +' + Math.round(TG.b * 100) + '% хүч. Цэрэг үхвэл хэрэгсэл хамт алга болно, шархтан бол хадгална.</div>';
+  h += '<div class="sm" style="margin-top:4px">Хэрэгсэлтэй: <b>' + f(Math.min(g, n)) + ' / ' + f(n) + '</b>' + (g > n ? ' · агуулахад ' + f(g - n) : '') + '</div>';
+  if(need > 0){ [Math.min(need, 10), Math.min(need, 100), need].filter(function(v, i, a){ return v > 0 && a.indexOf(v) === i; }).forEach(function(v){ var c = tgCost(T, v);
+    h += '<div class="row" style="margin-top:6px"><div class="sm">' + f(v) + ' ш: ' + tgTxt(c) + '</div><button class="btn" style="' + bs + '" ' + (tgHas(c) ? '' : 'disabled') + ' onclick="balTg(\'' + T.k + '\',' + v + ')">Хийх</button></div>'; }); }
+  return h + '</div>'; }
+// ургамал, эм
+var HB = { mk: 5, mg: 50, cap: 40 };
+function hbS(){ S.bal = S.bal || {}; var o = S.bal.hb = S.bal.hb || {n: 0, md: 0, t: Date.now()}; return o; }
+function hbRate(){ var L = 0; ok(function(){ L = S.bld.healer || 0; }); return L ? 1 + L * 0.5 : 0; }
+function hbTick(){ var o = hbS(), r = hbRate(), now = Date.now(); if(!r){ o.t = now; return o; } var cp = Math.round(HB.cap + 10 * r), add = Math.floor((now - o.t) / 36e5 * r); if(add > 0){ o.n = Math.min(cp, o.n + add); o.t += add / r * 36e5; } if(o.n >= cp) o.t = now; return o; }
+function mdHeal(){ var L = 1; ok(function(){ L = Math.max(1, S.bld.healer || 1); }); return 20 + 15 * L; }
+W.balMk = function(n){ if(W.balItOff()) return; var o = hbTick(); n = Math.min(+n || 1, Math.floor(o.n / HB.mk)); if(n <= 0){ say('Ургамал хүрэхгүй'); return; } var g = HB.mg * n * tgLv(); if((S.res.gold || 0) < g){ say('Зоос хүрэхгүй'); return; }
+  o.n -= HB.mk * n; o.md += n; S.res.gold -= g; try{ sfx('ok'); }catch(e){} say('🧪 ' + n + ' эм хийлээ'); try{ save(); }catch(e){} refresh(); try{ fillM(); }catch(e){} };
+W.balMd = function(){ if(W.balItOff()) return; var o = hbS(); if(o.md < 1) return; var cap = mdHeal(), tot = 0; ok(function(){ tot = hpTotal(); }); if(tot <= 0){ say('Шархтан цэрэг алга'); return; }
+  var left = Math.min(cap, tot), healed = 0;
+  ok(function(){ TR.forEach(function(T){ var w = ttArr(T.k, 1), a = ttArr(T.k); ttSync(T); var tw = ttSum(w); if(!tw) return; var take = Math.min(tw, Math.round(left * tw / tot)) || 0;
+    for(var i = 0; i < 10 && take > 0; i++){ var x = Math.min(w[i], take); w[i] -= x; a[i] += x; S.res[T.k] = (S.res[T.k] || 0) + x; take -= x; healed += x; } }); });
+  o.md--; try{ sfx('win'); }catch(e){} say('🧪 Эм: ' + healed + ' шархтан эдгэрлээ'); try{ save(); }catch(e){} refresh(); try{ fillM(); }catch(e){} };
+function hbCard(){ var o = hbTick(), r = hbRate(), bs = 'padding:5px 10px;font-size:13px', cp = Math.round(HB.cap + 10 * r), mk = Math.floor(o.n / HB.mk), g = HB.mg * tgLv();
+  return '<div class="card"><h3>' + itIco('it_herb', '🌿', 30) + ' Ургамал: ' + o.n + '/' + cp + ' · ' + itIco('it_med', '🧪', 30) + ' Эм: ' + o.md + '</h3>'
+    + '<div class="sm">Эмчийн гэр цагт ' + r + ' ургамал ургуулна. ' + HB.mk + ' ургамал + ' + f(g) + ' 🪙 = 1 эм. 1 эм ' + mdHeal() + ' шархтныг шууд эдгээнэ.</div>'
+    + '<div style="margin-top:6px"><button class="btn" style="' + bs + '" ' + (mk ? '' : 'disabled') + ' onclick="balMk(1)">Эм хийх</button>' + (mk > 1 ? '<button class="btn" style="' + bs + ';margin-left:4px" onclick="balMk(' + mk + ')">Бүгд (' + mk + ')</button>' : '')
+    + '<button class="btn" style="' + bs + ';margin-left:4px" ' + (o.md ? '' : 'disabled') + ' onclick="balMd()">Эм хэрэглэх</button></div></div>'; }
+ok(function(){ var _bh = bldHTML; bldHTML = function(k){ var h = _bh.apply(this, arguments); try{ if(W.balItOff()) return h; var x = '', T = TR.find(function(y){ return y.b === k; });
+  if(T) x = tgCard(T); else if(k === 'healer') x = hbCard(); if(!x) return h;
+  var m = '<div class="card"><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" onclick="startMove(', i = h.indexOf(m); h = i >= 0 ? h.slice(0, i) + x + h.slice(i) : h + x; }catch(e){} return h; }; });
+ok(function(){ var _ah = adminHTML; adminHTML = function(){ var h = _ah.apply(this, arguments); try{ if(isA()){ var off = W.balItOff();
+  h = '<div class="card" style="border-color:#ffd770"><h3>🛡 Цэргийн хэрэгсэл, эм</h3><div class="sm">Хэрэгсэл +15% хүч, ургамал, эм.</div><button class="btn" style="margin-top:6px" onclick="balGAset(null,null,null,' + (off ? 'false' : 'true') + ')">' + (off ? 'Унтраалттай · Асаах' : 'Асаалттай · Унтраах') + '</button></div>' + h; } }catch(e){} return h; }; });
 
 /* ================= ШИЛЖИЛТ (нэг удаа, зөөлөн) ================= */
 function migrate(){ ok(function(){
