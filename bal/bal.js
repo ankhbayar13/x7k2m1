@@ -685,8 +685,8 @@ function gaApply(){ ok(function(){
 }); }
 ok(function(){ var _pr = passRew; passRew = function(i){ var r = _pr.apply(this, arguments); try{ return W.balRw(r, (i === PASSN - 1) ? 'passF' : 'pass'); }catch(e){ return r; } }; });
 // алсаас унтраах: ann/bal { gaOff: true }
-async function gaLoad(){ var f = fbx(); if(!f || W.__BT) return; try{ var sn = await f.F.getDoc(f.F.doc(f.db, 'ann', 'bal')); var d = sn.exists() ? (sn.data() || {}) : {}; var o = !!d.gaOff, so = !!d.shopOff; gaCfg.chOff = !!d.chOff; gaCfg.itOff = !!d.itOff; gaCfg.mgOn = !!d.mgOn; if(o !== gaCfg.off){ gaCfg.off = o; gaApply(); } if(so !== !!gaCfg.shopOff){ gaCfg.shopOff = so; try{ shpApply(); }catch(e){} } }catch(e){} }
-W.balGAset = async function(off, shopOff, chOff, itOff, mgOn){ var f = fbx(); if(!f || !isA()) return; var d = {t: Date.now()}; if(off != null) d.gaOff = !!off; if(shopOff != null) d.shopOff = !!shopOff; if(chOff != null) d.chOff = !!chOff; if(itOff != null) d.itOff = !!itOff; if(mgOn != null) d.mgOn = !!mgOn; try{ await f.F.setDoc(f.F.doc(f.db, 'ann', 'bal'), d, {merge: true}); if(off != null){ gaCfg.off = !!off; gaApply(); } if(shopOff != null){ gaCfg.shopOff = !!shopOff; shpApply(); } if(chOff != null) gaCfg.chOff = !!chOff; if(itOff != null) gaCfg.itOff = !!itOff; if(mgOn != null) gaCfg.mgOn = !!mgOn; try{ sayQ(mgOn != null ? 'Карт, шатар: ' + (mgOn ? 'харууллаа' : 'нууллаа') : off != null ? 'Алт ховор: ' + (off ? 'унтраалаа' : 'асаалаа') : shopOff != null ? 'Шинэ дэлгүүр: ' + (shopOff ? 'унтраалаа' : 'асаалаа') : chOff != null ? 'Хайрцаг: ' + (chOff ? 'унтраалаа' : 'асаалаа') : 'Цэргийн хэрэгсэл: ' + (itOff ? 'унтраалаа' : 'асаалаа')); }catch(e){} try{ fillM(); }catch(e){} }catch(e){ try{ sayQ('Алдаа: ' + ((e && e.code) || '')); }catch(x){} } };
+async function gaLoad(){ var f = fbx(); if(!f || W.__BT) return; try{ var sn = await f.F.getDoc(f.F.doc(f.db, 'ann', 'bal')); var d = sn.exists() ? (sn.data() || {}) : {}; var o = !!d.gaOff, so = !!d.shopOff; gaCfg.chOff = !!d.chOff; gaCfg.itOff = !!d.itOff; gaCfg.mgOn = !!d.mgOn; gaCfg.tlOff = !!d.tlOff; if(o !== gaCfg.off){ gaCfg.off = o; gaApply(); } if(so !== !!gaCfg.shopOff){ gaCfg.shopOff = so; try{ shpApply(); }catch(e){} } }catch(e){} }
+W.balGAset = async function(off, shopOff, chOff, itOff, mgOn, tlOff){ var f = fbx(); if(!f || !isA()) return; var d = {t: Date.now()}; if(off != null) d.gaOff = !!off; if(shopOff != null) d.shopOff = !!shopOff; if(chOff != null) d.chOff = !!chOff; if(itOff != null) d.itOff = !!itOff; if(mgOn != null) d.mgOn = !!mgOn; if(tlOff != null) d.tlOff = !!tlOff; try{ await f.F.setDoc(f.F.doc(f.db, 'ann', 'bal'), d, {merge: true}); if(off != null){ gaCfg.off = !!off; gaApply(); } if(shopOff != null){ gaCfg.shopOff = !!shopOff; shpApply(); } if(chOff != null) gaCfg.chOff = !!chOff; if(itOff != null) gaCfg.itOff = !!itOff; if(mgOn != null) gaCfg.mgOn = !!mgOn; if(tlOff != null) gaCfg.tlOff = !!tlOff; try{ sayQ(tlOff != null ? 'Цол: ' + (tlOff ? 'унтраалаа' : 'асаалаа') : mgOn != null ? 'Карт, шатар: ' + (mgOn ? 'харууллаа' : 'нууллаа') : off != null ? 'Алт ховор: ' + (off ? 'унтраалаа' : 'асаалаа') : shopOff != null ? 'Шинэ дэлгүүр: ' + (shopOff ? 'унтраалаа' : 'асаалаа') : chOff != null ? 'Хайрцаг: ' + (chOff ? 'унтраалаа' : 'асаалаа') : 'Цэргийн хэрэгсэл: ' + (itOff ? 'унтраалаа' : 'асаалаа')); }catch(e){} try{ fillM(); }catch(e){} }catch(e){ try{ sayQ('Алдаа: ' + ((e && e.code) || '')); }catch(x){} } };
 gaApply(); setTimeout(gaLoad, 6000); setInterval(gaLoad, 1800000);
 ok(function(){ var _ah = adminHTML; adminHTML = function(){ var h = _ah.apply(this, arguments); try{ if(isA()){ var off = W.balGAoff();
   h = '<div class="card" style="border-color:#ffd770"><h3>💎 Алт ховор</h3><div class="sm">Тулааны Алт → зоос, нэг удаагийн шагнал хагас. Бүх тоглогчид нөлөөлнө.</div><button class="btn" style="margin-top:6px" onclick="balGAset(' + (off ? 'false' : 'true') + ')">' + (off ? 'Унтраалттай · Асаах' : 'Асаалттай · Унтраах') + '</button></div>' + h; } }catch(e){} return h; }; });
@@ -934,6 +934,64 @@ ok(function(){ var _mh = menuHTML; menuHTML = function(){ var h = _mh.apply(this
 ['cardOpen', 'chessOpen'].forEach(function(k){ ok(function(){ var o = W[k]; if(typeof o !== 'function') return; W[k] = function(){ if(!W.balMgOn()){ try{ sayQ('Энэ тоглоом түр хаалттай'); }catch(e){} return; } return o.apply(this, arguments); }; }); });
 ok(function(){ var _ah = adminHTML; adminHTML = function(){ var h = _ah.apply(this, arguments); try{ if(isA()){ var on = W.balMgOn();
   h = '<div class="card" style="border-color:#ffd770"><h3>🃏 Картын тулаан, шатар</h3><div class="sm">Цэснээс нуух эсвэл харуулах. Өгөгдөл хадгалагдана.</div><button class="btn" style="margin-top:6px" onclick="balGAset(null,null,null,null,' + (on ? 'false' : 'true') + ')">' + (on ? 'Харагдаж байна · Нуух' : 'Нуусан · Харуулах') + '</button></div>' + h; } }catch(e){} return h; }; });
+
+/* ================= 16. ЦОЛ =================
+   Гол цол = 3v3 улирлын зэрэг (нэрийн хажууд rkTag аль хэдийн харуулдаг).
+   Нэмэлт цол = авсан цолноосоо нэгийг сонгоно (хуучин хааны зэрэг, бөх, медаль хэвээр + шинэ).
+   VIP цол = зөвхөн гоёл, хүчгүй, VIP дуусвал алга болно.
+   Профайл дээр: гол цол дээд талд, авсан цол, аваагүй нь саарал + яаж авах.
+   Унтраах: ann/bal.tlOff эсвэл dxx_tloff=1 → хуучин цолны карт. */
+W.balTlOff = function(){ return !!(gaCfg.tlOff || lsG('dxx_tloff') === '1'); };
+var TLD = [
+  {id: 'cp10', t: '📜 Аянчин', c: '#e8c07a', how: 'Түүхэн аянд 10 тулалдаан ял', f: function(){ var n = 0; ok(function(){ cpInit(); n = Object.keys(S.camp.done).length; }); return n >= 10; }},
+  {id: 'cp30', t: '🏹 Аяны баатар', c: '#ffb04a', how: 'Түүхэн аянд 30 тулалдаан ял', f: function(){ var n = 0; ok(function(){ cpInit(); n = Object.keys(S.camp.done).length; }); return n >= 30; }},
+  {id: 'q10', t: '🗺 Газар эзлэгч', c: '#9fe08a', how: 'Дэлхийн дайнд 10 улс эзэл', f: function(){ return chCq() >= 10; }},
+  {id: 'q25', t: '🌍 Их байлдан дагуулагч', c: '#5fd0a0', how: 'Дэлхийн дайнд 25 улс эзэл', f: function(){ return chCq() >= 25; }},
+  {id: 'c10', t: '🛡 Кланы дайчин', c: '#8fc0ff', how: 'Клан дайнд 10 ялалт', f: function(){ return (S.cwn || 0) >= 10; }},
+  {id: 'c50', t: '⚔ Кланы баатар', c: '#5f9fff', how: 'Клан дайнд 50 ялалт', f: function(){ return (S.cwn || 0) >= 50; }},
+  {id: 'vm', t: '🏇 Дэлхийн байлдан дагуулагч', c: '#ff8a5a', how: 'Ялалтын зам: аяныг бүтэн дуусга', f: function(){ return !!(S.vic && S.vic.m); }},
+  {id: 've', t: '💰 Их эдийн засагч', c: '#ffd24a', how: 'Ялалтын зам: эдийн засаг', f: function(){ return !!(S.vic && S.vic.e); }},
+  {id: 'vc', t: '📚 Мэргэн хаан', c: '#c9a0ff', how: 'Ялалтын зам: бүх 15 судалгаа', f: function(){ return !!(S.vic && S.vic.c); }},
+  {id: 'kh', t: '🏯 Их Хаан', c: '#ffd770', how: 'Хархорумыг босго', f: function(){ return !!S.title; }},
+  {id: 'vip', t: '💎 VIP', c: '#ff7bf0', how: 'VIP идэвхтэй үед (гоёл, хүч өгөхгүй)', vip: 1, f: function(){ return vipActive(); }}];
+function tlSea(){ var L = []; ok(function(){ var h = (S.sea && S.sea.h) || []; h.forEach(function(x){ if(!x || x.s == null || !W.RK) return; var r = RK.of(x.pk || x.er); L.push({id: 's' + x.s, t: 'S' + x.s + ' · ' + r.t.n, c: r.t.c, sea: 1}); }); }); return L; }
+var _ttlOw = null;
+function tlOwned(){ var L = []; ok(function(){ if(_ttlOw) L = _ttlOw().slice(); }); L = L.concat(tlSea()); TLD.forEach(function(d){ var y = false; ok(function(){ y = d.f(); }); if(y) L.push({id: d.id, t: d.t, c: d.c, vip: d.vip}); }); return L; }
+function tlCur(){ var id = S.prof && S.prof.ti; if(!id) return null; var L = tlOwned(); for(var i = 0; i < L.length; i++) if(L[i].id === id) return L[i]; return null; }
+function tlEsc(t){ return String(t || '').replace(/[<>&"]/g, ''); }
+function tlChip(x, on, click){ var vip = x.vip ? ';background:linear-gradient(135deg,#5a1b52,#2b0f3a);border-color:#ff7bf0;box-shadow:0 0 8px #ff7bf088' : ''; return '<button ' + (click ? 'onclick="setTitle(\'' + x.id + '\')" ' : '') + 'style="margin:3px;padding:6px 10px;border-radius:14px;border:2px solid ' + (on ? '#ffd770' : '#6b4a24') + ';background:' + (on ? '#5a3b17' : '#2b1d12') + ';color:' + x.c + ';font-weight:bold;font-size:13px' + vip + '">' + tlEsc(x.t) + '</button>'; }
+function tlGrey(d){ return '<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 6px;border-bottom:1px solid #fff1;opacity:.55;filter:grayscale(1)"><b style="font-size:12px">' + tlEsc(d.t) + '</b><span class="sm" style="text-align:right">' + tlEsc(d.how) + '</span></div>'; }
+function tlMain(er){ if(!W.RK) return ''; var r = RK.of(er || 1000); return '<div style="display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 6px">' + RK.badge(r.e, 30) + '<div style="text-align:left"><div class="sm">Гол цол · 3v3 улирал ' + RK.season() + '</div><b style="color:' + r.t.c + ';font-size:16px">' + r.lab + '</b></div></div>'; }
+function tlCard(){
+  var L = tlOwned(), c = tlCur(), ids = {}; L.forEach(function(x){ ids[x.id] = 1; });
+  var h = '<div class="card"><div class="sm" style="margin-bottom:4px">🏷 Цол</div>' + tlMain(RK && RK.my ? RK.my() : 1000)
+    + '<div style="text-align:center;margin-bottom:4px">Нэмэлт цол: <b style="color:' + (c ? c.c : '#c9b890') + '">' + (c ? tlEsc(c.t) : 'байхгүй') + '</b></div>'
+    + '<div style="display:flex;flex-wrap:wrap;justify-content:center">' + tlChip({id: '', t: 'Цолгүй', c: '#c9b890'}, !c, 1) + L.map(function(x){ return tlChip(x, c && c.id === x.id, 1); }).join('') + '</div>';
+  var gr = TLD.filter(function(d){ return !ids[d.id]; });
+  if(gr.length) h += '<div class="sm" style="margin:8px 0 2px">Авах боломжтой цол</div>' + gr.map(tlGrey).join('');
+  return h + '<div class="sm" style="margin-top:6px;opacity:.8">Гол цол нэрийн хажууд үргэлж харагдана. Нэмэлт цолыг чат дээр харуулна.</div></div>'; }
+ok(function(){
+  _ttlOw = W.ttlOwned;
+  var _ts = W.ttlSend, _tc = W.ttlCol, _st = W.setTitle;
+  W.ttlOwned = function(){ return W.balTlOff() ? _ttlOw() : tlOwned(); };
+  W.ttlSend = function(){ if(W.balTlOff()) return _ts(); var c = tlCur(); return c ? tlEsc(c.t).slice(0, 24) : ''; };
+  W.ttlCol = function(){ if(W.balTlOff()) return _tc(); var c = tlCur(); return (c && /^#[0-9a-fA-F]{3,8}$/.test(c.c || '')) ? c.c : ''; };
+  W.setTitle = function(id){ if(W.balTlOff()) return _st(id); try{ if(id && !tlOwned().some(function(x){ return x.id === id; })) return; S.prof.ti = id || ''; save(); refresh(); say(id ? 'Цол солигдлоо ✓' : 'Цол авлаа'); }catch(e){} setTimeout(function(){ try{ clPushL(true); }catch(e){} }, 2000); };
+});
+ok(function(){ var _ph = profHTML; profHTML = function(){ var h = _ph.apply(this, arguments); try{ if(W.balTlOff()) return h;
+  var a = h.indexOf('<div class="card"><div class="sm" style="margin-bottom:4px">🏷 Цол тэмдэг'), m = 'сонголт нэмэгдэнэ</div></div>', b = a >= 0 ? h.indexOf(m, a) : -1;
+  if(a >= 0 && b > a) h = h.slice(0, a) + tlCard() + h.slice(b + m.length); }catch(e){} return h; }; });
+// бусад тоглогч харах: lb.v.tl = [[id, текст, өнгө], ...], v.tc = одоогийн
+ok(function(){ var _ss = socSnap; socSnap = function(){ var o = _ss.apply(this, arguments); try{ if(!W.balTlOff()){ o.tl = tlOwned().slice(0, 30).map(function(x){ return [String(x.id).slice(0, 8), tlEsc(x.t).slice(0, 28), /^#[0-9a-fA-F]{3,8}$/.test(x.c || '') ? x.c : '#ffd770']; }); var c = tlCur(); o.tc = c ? String(c.id).slice(0, 8) : ''; } }catch(e){} return o; }; });
+function tlOther(r){ var v = (r && r.v) || {}, er = 0; ok(function(){ er = W.rkEr ? rkEr(r) : 0; }); var tl = Array.isArray(v.tl) ? v.tl : [], ids = {};
+  var h = '<div class="card"><div class="sm" style="margin-bottom:4px">🏷 Цол</div>' + (er ? tlMain(er) : '<div class="sm" style="text-align:center">3v3 тоглоогүй</div>');
+  if(tl.length){ h += '<div style="display:flex;flex-wrap:wrap;justify-content:center">' + tl.map(function(x){ if(!Array.isArray(x)) return ''; ids[x[0]] = 1; var col = /^#[0-9a-fA-F]{3,8}$/.test(x[2] || '') ? x[2] : '#ffd770'; return tlChip({id: '', t: x[1], c: col, vip: x[0] === 'vip'}, x[0] === v.tc, 0); }).join('') + '</div>'; }
+  else h += '<div class="sm" style="text-align:center;opacity:.7">Нэмэлт цол алга</div>';
+  var gr = TLD.filter(function(d){ return !ids[d.id] && !d.vip; }); if(tl.length && gr.length) h += '<div class="sm" style="margin:8px 0 2px">Аваагүй цол</div>' + gr.map(tlGrey).join('');
+  return h + '</div>'; }
+ok(function(){ var _sv = socView; socView = function(){ var h = _sv.apply(this, arguments); try{ if(W.balTlOff() || !CL || !CL.sv || CL.sv.id === CL.uid) return h; h += tlOther(CL.sv); }catch(e){} return h; }; });
+ok(function(){ var _ah = adminHTML; adminHTML = function(){ var h = _ah.apply(this, arguments); try{ if(isA()){ var off = W.balTlOff();
+  h = '<div class="card" style="border-color:#ffd770"><h3>🏷 Шинэ цолны систем</h3><div class="sm">3v3 гол цол, нэмэлт цол, VIP цол, профайл дээрх жагсаалт.</div><button class="btn" style="margin-top:6px" onclick="balGAset(null,null,null,null,null,' + (off ? 'false' : 'true') + ')">' + (off ? 'Унтраалттай · Асаах' : 'Асаалттай · Унтраах') + '</button></div>' + h; } }catch(e){} return h; }; });
 
 /* ================= ШИЛЖИЛТ (нэг удаа, зөөлөн) ================= */
 function migrate(){ ok(function(){
