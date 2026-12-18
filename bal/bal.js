@@ -685,7 +685,7 @@ function gaApply(){ ok(function(){
 }); }
 ok(function(){ var _pr = passRew; passRew = function(i){ var r = _pr.apply(this, arguments); try{ return W.balRw(r, (i === PASSN - 1) ? 'passF' : 'pass'); }catch(e){ return r; } }; });
 // алсаас унтраах: ann/bal { gaOff: true }
-async function gaLoad(){ var f = fbx(); if(!f || W.__BT) return; try{ var sn = await f.F.getDoc(f.F.doc(f.db, 'ann', 'bal')); var d = sn.exists() ? (sn.data() || {}) : {}; var o = !!d.gaOff, so = !!d.shopOff; gaCfg.chOff = !!d.chOff; gaCfg.itOff = !!d.itOff; gaCfg.mgOn = !!d.mgOn; gaCfg.tlOff = !!d.tlOff; gaCfg.frOff = !!d.frOff; gaCfg.dnOff = !!d.dnOff; if(o !== gaCfg.off){ gaCfg.off = o; gaApply(); } if(so !== !!gaCfg.shopOff){ gaCfg.shopOff = so; try{ shpApply(); }catch(e){} } }catch(e){} }
+async function gaLoad(){ var f = fbx(); if(!f || W.__BT) return; try{ var sn = await f.F.getDoc(f.F.doc(f.db, 'ann', 'bal')); var d = sn.exists() ? (sn.data() || {}) : {}; var o = !!d.gaOff, so = !!d.shopOff; gaCfg.chOff = !!d.chOff; gaCfg.itOff = !!d.itOff; gaCfg.mgOn = !!d.mgOn; gaCfg.tlOff = !!d.tlOff; gaCfg.frOff = !!d.frOff; gaCfg.dnOff = !!d.dnOff; gaCfg.fxOff = !!d.fxOff; if(o !== gaCfg.off){ gaCfg.off = o; gaApply(); } if(so !== !!gaCfg.shopOff){ gaCfg.shopOff = so; try{ shpApply(); }catch(e){} } }catch(e){} }
 W.balGAset = async function(off, shopOff, chOff, itOff, mgOn, tlOff){ var f = fbx(); if(!f || !isA()) return; var d = {t: Date.now()}; if(off != null) d.gaOff = !!off; if(shopOff != null) d.shopOff = !!shopOff; if(chOff != null) d.chOff = !!chOff; if(itOff != null) d.itOff = !!itOff; if(mgOn != null) d.mgOn = !!mgOn; if(tlOff != null) d.tlOff = !!tlOff; try{ await f.F.setDoc(f.F.doc(f.db, 'ann', 'bal'), d, {merge: true}); if(off != null){ gaCfg.off = !!off; gaApply(); } if(shopOff != null){ gaCfg.shopOff = !!shopOff; shpApply(); } if(chOff != null) gaCfg.chOff = !!chOff; if(itOff != null) gaCfg.itOff = !!itOff; if(mgOn != null) gaCfg.mgOn = !!mgOn; if(tlOff != null) gaCfg.tlOff = !!tlOff; try{ sayQ(tlOff != null ? 'Цол: ' + (tlOff ? 'унтраалаа' : 'асаалаа') : mgOn != null ? 'Карт, шатар: ' + (mgOn ? 'харууллаа' : 'нууллаа') : off != null ? 'Алт ховор: ' + (off ? 'унтраалаа' : 'асаалаа') : shopOff != null ? 'Шинэ дэлгүүр: ' + (shopOff ? 'унтраалаа' : 'асаалаа') : chOff != null ? 'Хайрцаг: ' + (chOff ? 'унтраалаа' : 'асаалаа') : 'Цэргийн хэрэгсэл: ' + (itOff ? 'унтраалаа' : 'асаалаа')); }catch(e){} try{ fillM(); }catch(e){} }catch(e){ try{ sayQ('Алдаа: ' + ((e && e.code) || '')); }catch(x){} } };
 gaApply(); setTimeout(gaLoad, 6000); setInterval(gaLoad, 1800000);
 ok(function(){ var _ah = adminHTML; adminHTML = function(){ var h = _ah.apply(this, arguments); try{ if(isA()){ var off = W.balGAoff();
@@ -1061,6 +1061,36 @@ ok(function(){ var _bf = btFinish; btFinish = function(win){ var e = (typeof BT 
     var b = document.getElementById('bres'); if(!b) return; var p = stepP(cur.ci, ns);
     b.insertAdjacentHTML('beforeend', '<button class="btn red" style="margin-top:6px" onclick="balCpNext(' + cur.ci + ',' + ns + ')">Дараагийн тулаан ▶ <span class="sm">' + (ns === CSN(cur.ci) - 1 ? 'БОСС' : stName(cur.ci, ns)) + ' · ' + f(p) + '</span></button>'); });
   return r; }; });
+
+/* ================= 19. АЛДАА ЗАСВАР: ДУУ, ДАЙН ӨӨРӨӨ ЭХЛЭХ, УДААН АЧААЛАЛТ =================
+   1) Эхлэлийн дуу тоглоомд орсны дараа зогсоно; тулаан дууссан бол тулааны дуу тосгоны дуу руу солигдоно.
+   2) Тоглоомоо нээхэд газрын зураг дээрх цуваа дайралт өөрөө эхлэхгүй: «Дайнаа үргэлжлүүлэх үү?» гэж асууна.
+   3) 3D тулаан (38 MB) удаан ачаалбал «2D тулаанаар эхлэх» / «Болих» товч гарна.
+   Унтраах: ann/bal.fxOff эсвэл dxx_fxoff=1. */
+W.balFxOff = function(){ return !!(gaCfg.fxOff || lsG('dxx_fxoff') === '1'); };
+function fxInBattle(){ var b = false; ok(function(){ b = !!((typeof BT !== 'undefined' && BT) || (typeof RT !== 'undefined' && RT) || document.getElementById('rts') || document.getElementById('btl') || (W.SD && W.SD.st && W.SD.st !== 'idle')); }); return b; }
+var FX = {t0: Date.now(), b3: 0, b3r: 0};
+setInterval(function(){ if(W.balFxOff()) return; ok(function(){
+  // 1) эхлэлийн дуу
+  var a = W.DXX_SPL; if(a && !a.paused && (W.DXX_SPLDONE || !document.getElementById('splash') || getComputedStyle(document.getElementById('splash')).display === 'none')){ if(W.DXX_SPLSTOP && !W.DXX_SPLDONE) DXX_SPLSTOP(); else a.pause(); }
+  // тулааны дуу тулаангүй үед
+  if(W.MUSV && MUSV.a && MUSV.a.battle && !MUSV.a.battle.paused && !fxInBattle()){ MUSV.a.battle.pause(); try{ musPlay('village'); }catch(e){} }
+  else if(W.MUSV && MUSV.want === 'battle' && !fxInBattle()){ try{ musPlay('village'); }catch(e){} }
+  // 3) 3D ачаалалт
+  var el = document.getElementById('rts'); if(el && el.classList.contains('b3')){ if(!FX.b3){ FX.b3 = Date.now(); FX.b3r = 0; } if(!FX.b3r && Date.now() - FX.b3 > 7000 && !document.getElementById('b3slow')){ var d = document.createElement('div'); d.id = 'b3slow'; d.style.cssText = 'position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:9;display:flex;gap:8px;background:#000b;padding:8px 10px;border-radius:12px;align-items:center;color:#ffeab5;font:13px sans-serif'; d.innerHTML = '<span>3D тулаан ачаалж байна…</span><button class="btn red" onclick="balB3Old()">2D тулаанаар эхлэх</button><button class="btn" onclick="balB3Stop()">Болих</button>'; el.appendChild(d); } }
+  else { FX.b3 = 0; FX.b3r = 0; }
+}); }, 1000);
+ok(function(){ var _r = W.b3Ready; if(typeof _r !== 'function') return; W.b3Ready = function(){ FX.b3r = 1; try{ var d = document.getElementById('b3slow'); if(d) d.remove(); }catch(e){} return _r.apply(this, arguments); }; });
+W.balB3Old = function(){ try{ if(W.b3Old) b3Old(); }catch(e){} };
+W.balB3Stop = function(){ try{ var x = document.getElementById('b3x'); if(x) x.dataset.c = '1'; if(W.b3Exit) b3Exit(); }catch(e){} };
+// 2) цуваа ирэхэд асуух
+ok(function(){ var _wb = wmBattle; wmBattle = function(e, tc, mm){ var self = this, args = arguments;
+  if(W.balFxOff() || !mm || mm.ty === 'camp') return _wb.apply(self, args);
+  var away = !document.getElementById('wmap') || (Date.now() - FX.t0 < 90000);
+  if(!away) return _wb.apply(self, args);
+  var nm = ''; try{ nm = String((e && e.n) || 'Дайсан').replace(/[<>&"]/g, ''); }catch(x){}
+  try{ dxAsk('<b>Дайнаа үргэлжлүүлэх үү?</b><br><span class="sm">Таны цуваа ' + nm + ' дээр хүрч ирлээ.</span>', 'Үргэлжлүүлэх', function(){ if(fxInBattle()){ say('Одоо тулаан явж байна'); return; } _wb.apply(self, args); }, 'Дараа'); }
+  catch(x){ return _wb.apply(self, args); } }; });
 
 /* ================= ШИЛЖИЛТ (нэг удаа, зөөлөн) ================= */
 function migrate(){ ok(function(){
