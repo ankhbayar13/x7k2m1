@@ -770,10 +770,10 @@ ok(function(){ var _ah = adminHTML; adminHTML = function(){ var h = _ah.apply(th
    Том зорилго (түвшин, эзлэлт, аян, клан дайн) → домогт хайрцаг. Унтраах: ann/bal.chOff эсвэл dxx_choff=1. */
 W.balChOff = function(){ return !!(gaCfg.chOff || lsG('dxx_choff') === '1'); };
 var CH = {
-  war:  {n: 'Дайны хайрцаг', e: '🧰', ic: 'it_ch_war',  cap: 3, t: [['g', 55, 1500], ['r', 25, 1200], ['it', 12, 1], ['ls', 6, 1], ['rl', 2, 3]]},
-  conq: {n: 'Эзлэлтийн хайрцаг', e: '🎁', ic: 'it_ch_conq', cap: 0, t: [['g', 40, 4000], ['it', 25, 8], ['ls', 20, 2], ['rl', 10, 4], ['alt', 5, 10]]},
-  base: {n: 'Баазын хайрцаг', e: '📦', ic: 'it_ch_base', cap: 2, t: [['r', 50, 2000], ['g', 30, 2000], ['ls', 15, 1], ['rl', 5, 3]]},
-  clan: {n: 'Клан дайны хайрцаг', e: '🛡', ic: 'it_ch_clan', cap: 2, t: [['g', 35, 3000], ['it', 25, 8], ['ls', 25, 2], ['rl', 12, 4], ['alt', 3, 10]]},
+  war:  {n: 'Дайны хайрцаг', e: '🧰', ic: 'it_ch_war',  cap: 3, t: [['g', 50, 1500], ['r', 22, 1200], ['it', 12, 1], ['hg', 8, 1], ['ls', 6, 1], ['rl', 2, 3]]},
+  conq: {n: 'Эзлэлтийн хайрцаг', e: '🎁', ic: 'it_ch_conq', cap: 0, t: [['g', 35, 4000], ['it', 22, 8], ['ls', 18, 2], ['hg', 10, 2], ['rl', 10, 4], ['alt', 5, 10]]},
+  base: {n: 'Баазын хайрцаг', e: '📦', ic: 'it_ch_base', cap: 2, t: [['r', 45, 2000], ['g', 27, 2000], ['hg', 8, 1], ['ls', 15, 1], ['rl', 5, 3]]},
+  clan: {n: 'Клан дайны хайрцаг', e: '🛡', ic: 'it_ch_clan', cap: 2, t: [['g', 30, 3000], ['it', 22, 8], ['ls', 23, 2], ['hg', 10, 2], ['rl', 12, 4], ['alt', 3, 10]]},
   leg:  {n: 'Домогт хайрцаг', e: '👑', ic: 'it_ch_leg', cap: 0, t: [['leg', 100, 1]]}};
 var CHP = 30, LSN = 50;
 var LG = [
@@ -788,8 +788,8 @@ function chCq(){ var n = 0; ok(function(){ var st = S.wm && S.wm.st ? S.wm.st : 
 function chS(){ S.bal = S.bal || {}; var c = S.bal.ch = S.bal.ch || {}; c.n = c.n || {}; c.pc = c.pc || 0; c.ls = c.ls || 0; c.g = c.g || {}; return c; }
 function chLv(){ var L = 1; ok(function(){ L = Math.max(1, (S.bld && S.bld.ger) || 1); }); return L; }
 function chIco(k, sz){ var x = CH[k]; return '<img src="rts/' + x.ic + '.webp" style="width:' + sz + 'px;height:' + sz + 'px;vertical-align:middle" onerror="this.outerHTML=\'<span style=&quot;font-size:' + Math.round(sz * 0.7) + 'px&quot;>' + x.e + '</span>\'">'; }
-var CHN = {g: 'Зоос', r: 'Мах, тариа', it: 'Хурдасгагч', ls: '🧿 Домогт хэлтэрхий', rl: 'сахиус', alt: 'Алт', leg: '★5 сахиус + 10 🧿'};
-function chOdds(k){ return CH[k].t.map(function(r){ return (r[0] === 'rl' ? '★' + r[2] + '+ ' : '') + CHN[r[0]] + ' ' + r[1] + '%'; }).join(' · '); }
+var CHN = {g: 'Зоос', r: 'Мах, тариа', it: 'Хурдасгагч', ls: '🧿 Домогт хэлтэрхий', rl: 'сахиус', alt: 'Алт', leg: '★5 сахиус + Домогт хувцас + 10 🧿', hg: 'Баатрын хувцас'};
+function chOdds(k){ return CH[k].t.map(function(r){ return (r[0] === 'rl' ? '★' + r[2] + '+ ' : '') + CHN[r[0]] + (r[0] === 'hg' ? ' (' + HG.rn[r[2]] + ')' : '') + ' ' + r[1] + '%'; }).join(' · '); }
 function chRel(minS){ var P = []; ok(function(){ P = RELICS.filter(function(r){ return r.s >= minS; }); if(!P.length) P = RELICS.filter(function(r){ return r.s >= 3; }); }); var r = P[Math.floor(Math.random() * P.length)]; if(!r) return ''; S.relics = S.relics || {}; S.relics[r.id] = (S.relics[r.id] || 0) + 1; return '★' + r.s + ' ' + r.n; }
 // хайрцаг нэмэх (тулааны дараа)
 W.balCh = function(k){ if(W.balChOff() || !CH[k]) return; var c = chS(), d = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);
@@ -807,7 +807,8 @@ function chGive(k){ var x = CH[k], L = chLv(), c = chS(), roll = Math.random() *
     else if(r[0] === 'ls'){ c.ls += r[2]; out.push('+' + r[2] + ' 🧿'); }
     else if(r[0] === 'rl'){ var t = chRel(r[2]); if(t){ out.push(t); if(r[2] >= 4) c.pc = -1; } }
     else if(r[0] === 'alt'){ S.res.alt += r[2]; out.push('+' + r[2] + ' Алт'); }
-    else if(r[0] === 'leg'){ var t2 = chRel(5); if(t2) out.push(t2); c.ls += 10; out.push('+10 🧿'); c.pc = -1; }
+    else if(r[0] === 'hg'){ out.push(hgAdd(null, r[2])); }
+    else if(r[0] === 'leg'){ var t2 = chRel(5); if(t2) out.push(t2); c.ls += 10; out.push('+10 🧿'); out.push(hgAdd(null, 4)); c.pc = -1; }
     break; } }
   c.pc++; if(c.pc >= CHP){ var t3 = chRel(4); if(t3){ out.push(t3 + ' (баталгаа)'); } c.pc = 0; }
   return out; }
@@ -894,6 +895,36 @@ ok(function(){ var _bh = bldHTML; bldHTML = function(k){ var h = _bh.apply(this,
   var m = '<div class="card"><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" onclick="startMove(', i = h.indexOf(m); h = i >= 0 ? h.slice(0, i) + x + h.slice(i) : h + x; }catch(e){} return h; }; });
 ok(function(){ var _ah = adminHTML; adminHTML = function(){ var h = _ah.apply(this, arguments); try{ if(isA()){ var off = W.balItOff();
   h = '<div class="card" style="border-color:#ffd770"><h3>🛡 Цэргийн хэрэгсэл, эм</h3><div class="sm">Хэрэгсэл +15% хүч, ургамал, эм.</div><button class="btn" style="margin-top:6px" onclick="balGAset(null,null,null,' + (off ? 'false' : 'true') + ')">' + (off ? 'Унтраалттай · Асаах' : 'Асаалттай · Унтраах') + '</button></div>' + h; } }catch(e){} return h; }; });
+
+/* ================= 14. БААТРЫН ХУВЦАС (2026-12-19) =================
+   4 нүх: дуулга, хуяг, зэвсэг, гутал. 4 зэрэг: Энгийн, Ховор, Эрхэм, Домогт. Хайрцагнаас олдоно.
+   Ижил 3 ширхэгийг нийлүүлж дараагийн зэрэг болгоно. Дуулга, зэвсэг = цохилт; хуяг, гутал = бие.
+   Унтраах: itOff (цэргийн хэрэгсэлтэй хамт). */
+var HG = { sl: [['helm', 'Дуулга', '⛑', 'a'], ['armor', 'Хуяг', '🥋', 'h'], ['weapon', 'Зэвсэг', '🗡', 'a'], ['boots', 'Гутал', '🥾', 'h']],
+  rn: ['', 'Энгийн', 'Ховор', 'Эрхэм', 'Домогт'], v: [0, 0.03, 0.06, 0.10, 0.16], col: ['', '#c98a4a', '#cfd6de', '#6fb0ff', '#ffd23f'] };
+function hgS(){ S.bal = S.bal || {}; var o = S.bal.hg = S.bal.hg || {}; o.inv = o.inv || {}; o.eq = o.eq || {}; return o; }
+function hgSl(s){ return HG.sl.find(function(x){ return x[0] === s; }); }
+function hgAdd(s, r){ if(!s) s = HG.sl[Math.floor(Math.random() * 4)][0]; var o = hgS(), k = s + '_' + r; o.inv[k] = (o.inv[k] || 0) + 1; return HG.rn[r] + ' ' + hgSl(s)[1].toLowerCase(); }
+function hgB(id, st){ if(!id || W.balItOff()) return 0; var e = (S.bal && S.bal.hg && S.bal.hg.eq && S.bal.hg.eq[id]) || {}, b = 0; HG.sl.forEach(function(x){ if(x[3] === st && e[x[0]]) b += HG.v[e[x[0]]] || 0; }); return b; }
+ok(function(){ var _a = hxA, _h = hxH; hxA = function(id){ return _a.apply(this, arguments) + hgB(id, 'a'); }; hxH = function(id){ return _h.apply(this, arguments) + hgB(id, 'h'); }; });
+W.balHgEq = function(id, s){ if(W.balItOff() || !S.heroes[id]) return; var o = hgS(), e = o.eq[id] = o.eq[id] || {}, cur = e[s] || 0, best = 0;
+  for(var r = 4; r >= 1; r--) if((o.inv[s + '_' + r] || 0) > 0 && r > cur){ best = r; break; }
+  if(!best){ say('Илүү сайн ' + hgSl(s)[1].toLowerCase() + ' алга'); return; }
+  o.inv[s + '_' + best]--; if(cur) o.inv[s + '_' + cur] = (o.inv[s + '_' + cur] || 0) + 1; e[s] = best; try{ sfx('ok'); }catch(x){} try{ save(); }catch(x){} try{ heroInfo(id); }catch(x){} refresh(); };
+W.balHgOff = function(id, s){ var o = hgS(), e = o.eq[id]; if(!e || !e[s]) return; o.inv[s + '_' + e[s]] = (o.inv[s + '_' + e[s]] || 0) + 1; delete e[s]; try{ save(); }catch(x){} try{ heroInfo(id); }catch(x){} refresh(); };
+W.balHgMg = function(s, r){ if(W.balItOff() || r >= 4) return; var o = hgS(), k = s + '_' + r; if((o.inv[k] || 0) < 3) return; o.inv[k] -= 3; hgAdd(s, r + 1); try{ sfx('win'); }catch(x){} say('✨ ' + HG.rn[r + 1] + ' ' + hgSl(s)[1].toLowerCase() + ' болголоо'); try{ save(); }catch(x){} try{ fillM(); }catch(x){} };
+function hgIco(s, r, sz){ return itIco('it_hg_' + s + '_' + r, hgSl(s)[2], sz); }
+function hgHeroCard(id){ var o = hgS(), e = o.eq[id] || {}, bs = 'padding:4px 8px;font-size:12px', h = '<div class="card"><h3>Баатрын хувцас</h3><div class="sm">Цохилт +' + Math.round(hgB(id, 'a') * 100) + '%, бие +' + Math.round(hgB(id, 'h') * 100) + '%</div>';
+  HG.sl.forEach(function(x){ var r = e[x[0]] || 0, av = 0; for(var q = r + 1; q <= 4; q++) av += o.inv[x[0] + '_' + q] || 0;
+    h += '<div class="row" style="margin-top:6px"><div>' + (r ? hgIco(x[0], r, 32) : '<span style="font-size:22px;opacity:.4">' + x[2] + '</span>') + ' ' + x[1] + ': <b style="color:' + (HG.col[r] || '#999') + '">' + (r ? HG.rn[r] + ' +' + Math.round(HG.v[r] * 100) + '%' : 'хоосон') + '</b></div><div>'
+      + (av ? '<button class="btn" style="' + bs + '" onclick="balHgEq(\'' + id + '\',\'' + x[0] + '\')">Өмсгөх</button>' : '') + (r ? '<button class="btn" style="' + bs + ';margin-left:4px;background:#5b3d1e" onclick="balHgOff(\'' + id + '\',\'' + x[0] + '\')">Тайлах</button>' : '') + '</div></div>'; });
+  return h + '</div>'; }
+function hgInvCard(){ var o = hgS(), any = 0, bs = 'padding:4px 8px;font-size:12px', h = '<div class="card"><h3>Баатрын хувцасны агуулах</h3><div class="sm">Хайрцагнаас олдоно. Ижил 3-ыг нийлүүлбэл дараагийн зэрэг болно. Баатрын «Үзүүлэлт» хэсэгт өмсгөнө.</div>';
+  HG.sl.forEach(function(x){ for(var r = 1; r <= 4; r++){ var n = o.inv[x[0] + '_' + r] || 0; if(!n) continue; any = 1;
+    h += '<div class="row" style="margin-top:6px"><div>' + hgIco(x[0], r, 30) + ' <span style="color:' + HG.col[r] + '">' + HG.rn[r] + '</span> ' + x[1].toLowerCase() + ' ×' + n + '</div>' + (r < 4 && n >= 3 ? '<button class="btn" style="' + bs + '" onclick="balHgMg(\'' + x[0] + '\',' + r + ')">3 → ' + HG.rn[r + 1] + '</button>' : '') + '</div>'; } });
+  return any ? h + '</div>' : ''; }
+ok(function(){ var _hs = hdStatsHTML; hdStatsHTML = function(id){ var h = _hs.apply(this, arguments); try{ if(!W.balItOff() && S.heroes[id]) h += hgHeroCard(id); }catch(e){} return h; }; });
+ok(function(){ var _sh = shopHTML; shopHTML = function(){ var h = _sh.apply(this, arguments); try{ if(W.balItOff() || W.balChOff()) return h; var x = hgInvCard(); if(!x) return h; var m = '<h3 style="margin:12px 4px 4px">Алт худалдан авах</h3>', i = h.indexOf(m); h = i >= 0 ? h.slice(0, i) + x + h.slice(i) : h + x; }catch(e){} return h; }; });
 
 /* ================= ШИЛЖИЛТ (нэг удаа, зөөлөн) ================= */
 function migrate(){ ok(function(){
