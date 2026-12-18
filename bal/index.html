@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Тал нутгийн хаан · Тест (тэнцвэр v2)</title>
+<style>html,body{margin:0;height:100%;background:#241709;color:#ffe9b0;font:17px system-ui,sans-serif}#m{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;padding:20px;box-sizing:border-box}#m small{opacity:.7;margin-top:8px}</style>
+</head>
+<body>
+<div id="m"><b>Тест хувилбар ачаалж байна…</b><small>Энэ хуудас жинхэнэ тоглогчдын өгөгдөлд юу ч бичихгүй.</small></div>
+<script src="patches.js"></script>
+<script>
+(async function(){
+  var m = document.getElementById('m');
+  try{
+    var v = Date.now(), get = function(u){ return fetch(u, {cache: 'no-cache'}).then(function(r){ if(!r.ok) throw new Error(u+' '+r.status); return r.text(); }); };
+    var a = await Promise.all([get('/index.html?bt='+v), get('pre.js?'+v), get('bal.js?'+v), get('post.js?'+v)]);
+    var s = a[0], miss = [];
+    var P = window.BAL_PATCHES.concat([["FBM={A,Au,F:(typeof dxxWrapF==='function'?", "FBM={A,Au,F:(window.__btF||(x=>x))(typeof dxxWrapF==='function'?", 1]]);
+    P.forEach(function(p){ if(s.indexOf(p[0]) < 0) miss.push(p[0].slice(0, 30)); s = s.split(p[0]).join(p[1]); });
+    if(miss.length) console.warn('[bal] patch missing', miss);
+    s = s.replace(/<head([^>]*)>/i, function(x){ return x+'<base href="/"><script>'+a[1]+'<\/script>'; });
+    var i = s.lastIndexOf('</body>');
+    s = s.slice(0, i)+(s.indexOf('bal/bal.js') < 0 ? '<script>'+a[2]+'<\/script>' : '')+'<script>'+a[3]+'<\/script>'+s.slice(i);
+    try{ var c = await caches.open('tnh-v1'); var r = await fetch('/index.html', {cache: 'no-cache'}); if(r.ok) await c.put('/index.html', r); }catch(e){}
+    document.open(); document.write(s); document.close();
+  }catch(e){ m.innerHTML = '<b>Ачаалж чадсангүй</b><small>'+String(e && e.message || e)+'</small>'; }
+})();
+</script>
+</body>
+</html>

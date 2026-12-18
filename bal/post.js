@@ -1,0 +1,7 @@
+/* bal/post.js — ЗӨВХӨН тест холбоост: худалдан авалт хаалттай, ТЕСТ тэмдэг */
+(function(){
+  try{ buyReal = function(){ try{ say('Тест хувилбарт худалдан авалт хаалттай'); }catch(e){} }; }catch(e){}
+  try{ var b = document.createElement('div'); b.textContent = 'ТЕСТ · тэнцвэр v2';
+    b.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);z-index:2147483647;background:#b3261e;color:#fff;font:700 11px system-ui;padding:2px 8px;border-radius:8px;pointer-events:none;opacity:.85';
+    document.body.appendChild(b); }catch(e){}
+})();
