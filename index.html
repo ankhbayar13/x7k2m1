@@ -592,7 +592,7 @@ const PIG={id:'pig',mnt:4999};
 const PASSV={id:'passvip',mnt:14900};
 function fmtMnt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')+'₮'; }
 function vipActive(){ return !!(S.vip&&S.vip.end>Date.now()); }
-function payInit(){ S.paid=S.paid||{}; S.shopT=S.shopT||0; S.pig=S.pig||0; }
+function payInit(){ S.paid=S.paid||{}; S.shopT=S.shopT||0; S.pig=S.pig||0; if(S.testPay&&!/^(localhost|127\.)/.test(location.hostname)) S.testPay=false; }
 function grantPack(id){
   payInit(); const p=PACKS.find(x=>x.id===id);
   if(p){ let a=p.alt*(S.paid[id]?1:2); S.res.alt+=a; S.paid[id]=1; say('+'+a+' Алт'+(S.paid[id]&&a>p.alt?' (эхний худалдан авалтын 2 дахин)':'')); }
@@ -605,14 +605,14 @@ function grantPack(id){
 }
 function buyReal(id){
   payInit();
-  if(S.testPay){ grantPack(id); return; }
+  if(S.testPay&&/^(localhost|127\.)/.test(location.hostname)){ grantPack(id); return; } S.testPay=false;
   if(PAY.ready){ return; }
   openPayInfo(id);
 }
 function openPayInfo(id){ const e=$('payinfo')||(()=>{ const x=document.createElement('div'); x.id='payinfo'; x.onclick=()=>x.style.display='none'; document.body.appendChild(x); return x; })();
   e.innerHTML='<div class="pib"><h3>Төлбөр удахгүй</h3><div class="sm">QPay / картаар төлөх систем одоогоор холбогдоогүй байна. Тун удахгүй нээгдэнэ.</div><div class="sm" style="margin-top:8px">Дарж хаа</div></div>'; e.style.display='flex'; }
 let _tcl=0;
-function shopTitleTap(){ _tcl++; clearTimeout(shopTitleTap.t); shopTitleTap.t=setTimeout(()=>_tcl=0,2500); if(_tcl>=7){ _tcl=0; if(!/^(localhost|127\.)/.test(location.hostname)&&location.search.indexOf('dxxtest')<0){ acFlag('test'); return; } S.testPay=!S.testPay; say(S.testPay?'ТЕСТ горим АСАВ (төлбөргүй)':'ТЕСТ горим УНТРАВ'); fillM(); } }
+function shopTitleTap(){ _tcl++; clearTimeout(shopTitleTap.t); shopTitleTap.t=setTimeout(()=>_tcl=0,2500); if(_tcl>=7){ _tcl=0; if(!/^(localhost|127\.)/.test(location.hostname)){ acFlag('test'); return; } S.testPay=!S.testPay; say(S.testPay?'ТЕСТ горим АСАВ (төлбөргүй)':'ТЕСТ горим УНТРАВ'); fillM(); } }
 function shopFree(){ payInit(); if(S.shopT>Date.now()){ say('Үнэгүй сав дараа нээгдэнэ'); return; } S.shopT=Date.now()+Math.max(2,4-0.2*rkLv())*3600e3; const g=150+Math.floor(Math.random()*250); S.res.gold+=g; say('Үнэгүй сав: +'+g+' 🪙'); qh('shop',1); refresh(); }
 function vipClaim(){ if(!vipActive()) return; const d=nowD().toDateString(); if(S.vip.last===d) return; S.vip.last=d; S.res.alt+=50; say('+50 Алт (Хааны тэтгэмж)'); refresh(); }
 function exch(alt,gold){ if(S.res.alt<alt) return; S.res.alt-=alt; S.res.gold+=gold; refresh(); }
@@ -696,7 +696,7 @@ function campStart(ci,s){
 }
 function campWin(ci,s){
   cpInit(); if(S.camp.done[ci+':'+s]) return; S.camp.done[ci+':'+s]=1; addXP(15+s*5);
-  if(s===CSN(ci)-1){ const t=CAMP[ci], first=!S.camp.join[ci]; S.camp.join[ci]=1; const g=Math.round(1000*(ci+1)*(first?1:0.5)), a=Math.round((3+ci)*(first?1:0.5)); S.res.gold+=g; S.res.alt+=a; if(t.hero&&first) giveHero(t.hero); addXP(first?80:40); const rlx=first?campRelic(ci):null;
+  if(s===CSN(ci)-1){ const t=CAMP[ci], first=!S.camp.join[ci]; S.camp.join[ci]=1; const g=Math.round(1000*(ci+1)*(first?1:0.5)), a=Math.round((3+ci)*(first?1:0.5)); S.res.gold+=g; S.res.alt+=(window.balGA?balGA('camp',a):a); if(t.hero&&first) giveHero(t.hero); addXP(first?80:40); const rlx=first?campRelic(ci):null;
     const hn=(HEROES.find(x=>x.id===t.hero)||{}).n||'';
     let ex=''; if(first&&joinedN()===8) ex='<div style="margin-top:8px;color:#ffd770"><b>8 аймаг нэгдлээ! Их Монгол Улс байгуулагдлаа.</b><br>Одоо том аймгууд гарч ирлээ.</div>'; if(first&&joinedN()===13) ex='<div style="margin-top:8px;color:#ffd770"><b>Бүх аймаг нэгдлээ!</b><br>Дэлхийн ертөнцийн рейтинг нээгдлээ.</div>';
     if(window.rwShow){ const it=[{k:'gold',n:g,l:'Зоос'},{k:'alt',n:a,l:'Алт'}]; if(rlx){ let im=''; try{ im=(SPRDATA[rlx.ic]||[])[0]||''; }catch(e){} it.push({k:'relic',n:1,l:rlx.n+' '+'★'.repeat(rlx.s||1),img:im}); }
@@ -2144,7 +2144,7 @@ const PFR=["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOYAAAERCAMAAABYVCucAA
 function MEDS(){ const L=S.pl||1, hn=Object.keys(S.heroes).length, tr=TR.reduce((a,T)=>a+(S.res[T.k]||0),0), zn=Object.keys(S.zones||{}).length, nAn=ents.filter(e=>e.kind==='animal').length;
   return [['Тулаанч',()=>totalPower()>=500,'Хүч 500 болго'],['Морьт',()=>hn>=3,'3 баатартай бол'],['Тариачин',()=>(S.bld.tarialan||0)>=1,'Тариалангийн талбай бариарай'],['Малчин',()=>nAn>=20,'20 мал тэжээ'],['Хаан',()=>L>=10,'Lv 10 хүр'],['Харваач',()=>tr>=50,'50 цэрэгтэй бол'],['Гэр 3',()=>S.bld.ger>=3,'Гэрээ 3-р түвшинд хүргэ'],['Анчин',()=>zn>=5,'5 газар нээ']]; }
 function lvEm(L){ return L<3?0:L<6?1:L<10?2:L<15?3:L<25?4:5; }
-function medalClaim(i){ S.medal=S.medal||{}; const m=MEDS()[i]; if(!m[1]()) { say(m[2]); return; } if(S.medal[i]){ say('Шагнал авсан'); return; } S.medal[i]=1; S.res.alt+=10; say('Медаль: +10 Алт'); refresh(); }
+function medalClaim(i){ S.medal=S.medal||{}; const m=MEDS()[i]; if(!m[1]()) { say(m[2]); return; } if(S.medal[i]){ say('Шагнал авсан'); return; } S.medal[i]=1; S.res.alt+=(window.balGA?balGA('once',10):10); say('Медаль: +10 Алт'); refresh(); }
 function profHTML(){
   const src=S.prof.img||(SPRDATA[S.prof.sp]||SPRDATA.npc1)[0];
   const ths=[1,2,3,4,5,6,7,8,9,10,11,12].map(i=>'<img src="'+SPRDATA['npc'+i][0]+'" onclick="setSp(\'npc'+i+'\')" style="width:44px;height:52px;object-fit:cover;object-position:top;border-radius:8px;background:#4a6a2a;border:2px solid '+((!S.prof.img&&S.prof.sp==='npc'+i)?'#ffd35a':'#0000')+'">').join('');
@@ -3143,7 +3143,7 @@ function wmProcess(){
   { const D=wmGen(); st.tr=st.tr||{}; st.m.forEach(m=>{ const e=wmEnt(m.tid); if(!e) return; const el=(now-m.t0)/1000; let p; if(m.ty==='gather'&&el>m.d+20) p=1-Math.min(1,(el-m.d-20)/m.d); else p=Math.min(1,el/m.d); const mx=D.C.x+(e.x-D.C.x)*p, my=D.C.y+(e.y-D.C.y)*p; D.chests.forEach(ch=>{ if(!st.tr[ch.id]&&Math.hypot(ch.x-mx,ch.y-my)<260){ st.tr[ch.id]=1; say('💎 Нуугдсан эрдэнэс олдлоо! Газрын зургаас хар.'); } }); }); }
   st.m=st.m.filter(m=>{ const e=wmEnt(m.tid)||m.tg; if(!e) return false; const el=(now-m.t0)/1000;
     if(m.ty==='visit'){ if(el>=m.d){ S.wm.yam=S.wm.yam||{}; if(!S.wm.yam[e.id]){ S.wm.yam[e.id]=1; const gg=150+Math.round(Math.min(2000,totalPower()*0.05)); S.res.gold+=gg; addXP(10); say('🐎 Ям цэг нээгдлээ! Ойролцоох зам -12% · +'+gg+' 🪙'); refresh(); } return false; } return true; }
-    if(m.ty==='gather'&&e.t==='chest'){ if(el>=2*m.d+10){ const g=Math.round(250*e.v*(1+Math.min(2,totalPower()/1500))), al=1+Math.floor(Math.random()*2*e.v); S.res.gold+=g; S.res.alt+=al; let rt2=''; if(Math.random()<0.35){ const pool=RELICS.filter(r=>r.s<=1); const r=pool[Math.floor(Math.random()*pool.length)]||RELICS[RELICS.length-1]; S.relics[r.id]=(S.relics[r.id]||0)+1; rt2=' + '+r.n; } (st.tk=st.tk||{})[e.id]=1; say('💎 Эрдэнэс: +'+g+' 🪙, +'+al+' Алт'+rt2); addXP(20); refresh(); return false; } return true; }
+    if(m.ty==='gather'&&e.t==='chest'){ if(el>=2*m.d+10){ const g=Math.round(250*e.v*(1+Math.min(2,totalPower()/1500))), al=1+Math.floor(Math.random()*2*e.v); S.res.gold+=g; S.res.alt+=(window.balGA?balGA('chest',al):al); let rt2=''; if(Math.random()<0.35){ const pool=RELICS.filter(r=>r.s<=1); const r=pool[Math.floor(Math.random()*pool.length)]||RELICS[RELICS.length-1]; S.relics[r.id]=(S.relics[r.id]||0)+1; rt2=' + '+r.n; } (st.tk=st.tk||{})[e.id]=1; say('💎 Эрдэнэс: +'+g+' 🪙, +'+al+' Алт'+rt2); addXP(20); refresh(); return false; } return true; }
     if(m.ty==='gather'){ if(el>=2*m.d+20){ const rt=WM_RT[e.rt], pw=totalPower(), g=Math.round(rt.g*e.lv*(1+Math.min(2,pw/1500))*wmTerrMul(e)); S.res[rt.k]=Math.min(rt.k==='gold'?1e12:cap(),(S.res[rt.k]||0)+g); st.st[m.tid]=now+240000; say(rt.n+': +'+g+' '+(rt.k==='gold'?'🪙':{wood:'мод',meat:'мах',grain:'тариа'}[rt.k])); addXP(8); refresh(); return false; } return true; }
     if(el>=m.d){ if(BT||RT) return true; wmBattle(e,m.tc,m); return false; } return true; });
   wmRefreshBar(); }
@@ -3396,11 +3396,11 @@ function resHTML(){ rsInit(); const a=ageIdx(), A=AGES[a]; let h='<h2>'+qa('🔬
 function wonderHTML(){ const w=S.hk||0; const ok=S.bld.ger>=9; let h='<div class="card" style="text-align:center">'+(SPRDATA['kk'+Math.min(5,w)]?'<img src="'+SPRDATA['kk'+Math.min(5,w)][0]+'" style="width:100%;max-width:300px;image-rendering:pixelated">':qa(w>=5?'🏯':'🏗',64))+'<h3>Хархорум · '+w+'/5</h3><div class="sm">Монголын эзэнт гүрний нийслэл. Шат бүрт байнгын бонус.'+(ok?'':' Гол гэр 9-р түвшинд нээгдэнэ.')+'</div></div>';
   WSTG.forEach((x,i)=>{ const done=i<w, nxt=i===w; h+='<div class="card" style="opacity:'+(done?0.6:1)+'"><div class="row"><div style="flex:1"><b>'+(i+1)+'. '+x.n+(done?' ✓':'')+'</b><div class="sm">'+x.d+'</div>'+(done?'':'<div class="sm">'+costTxt(x.c)+'</div>')+'</div>'+(nxt&&ok?'<button class="btn" onclick="wdBuild()">Барих</button>':'')+'</div></div>'; });
   return h; }
-function wdBuild(){ rsInit(); const i=S.hk||0, x=WSTG[i]; if(!x||S.bld.ger<9) return; if(!canPay(x.c)){ say('Нөөц хүрэхгүй байна'); sfx('err'); return; } for(const k in x.c) S.res[k]-=x.c[k]; S.hk=i+1; sfx('win'); vib([60,40,60,40,120]); say('Хархорум: '+x.n+' барилаа!'); passAdd(25); if(S.hk>=5){ S.res.alt+=500; S.title='Их Хаан'; say('Хархорум дууслаа! «Их Хаан» цол +500 Алт'); } fillM(); refresh(); }
+function wdBuild(){ rsInit(); const i=S.hk||0, x=WSTG[i]; if(!x||S.bld.ger<9) return; if(!canPay(x.c)){ say('Нөөц хүрэхгүй байна'); sfx('err'); return; } for(const k in x.c) S.res[k]-=x.c[k]; S.hk=i+1; sfx('win'); vib([60,40,60,40,120]); say('Хархорум: '+x.n+' барилаа!'); passAdd(25); if(S.hk>=5){ S.res.alt+=(window.balGA?balGA('once',500):500); S.title='Их Хаан'; say('Хархорум дууслаа! «Их Хаан» цол +500 Алт'); } fillM(); refresh(); }
 function vicProg(){ rsInit(); const T=k=>TECH.filter(t=>t.b===k&&S.rs.done[t.id]).length; let cd=0; try{ cpInit(); cd=Object.keys(S.camp.done).length; }catch(e){}
   return [{k:'m',n:'Дэлхийн байлдан дагуулагч',d:'Аян дайны '+CAMP.reduce((a,_,i)=>a+CSN(i),0)+' тулалдаан',v:cd,t:CAMP.reduce((a,_,i)=>a+CSN(i),0),r:300},{k:'e',n:'Их эдийн засагч',d:'Хархорумын 5 шат + эдийн засгийн 5 судалгаа',v:(S.hk||0)+T('e'),t:10,r:300},{k:'c',n:'Мэргэн хаан',d:'Бүх 15 судалгаа',v:T('e')+T('m')+T('c'),t:15,r:300}]; }
 function victoryHTML(){ let h='<div class="card sm">Гурван замаар дэлхийг эзэл. Бүрийг дуусгахад цол болон 300 Алт.</div>'; vicProg().forEach(x=>{ const ok=x.v>=x.t, got=S.vic[x.k]; h+='<div class="card"><div class="row"><div style="flex:1">'+qa('🏆',24)+' <b>'+x.n+'</b><div class="sm">'+x.d+'</div><div class="bar" style="height:8px;margin-top:5px"><i style="width:'+Math.min(100,x.v/x.t*100)+'%;background:#ffd24a"></i></div><div class="sm">'+Math.min(x.v,x.t)+' / '+x.t+'</div></div>'+(got?'<span style="color:#9fe08a">✓</span>':'<button class="btn" '+(ok?'':'disabled')+' onclick="vicClaim(\''+x.k+'\')">+'+x.r+' Алт</button>')+'</div></div>'; }); return h; }
-function vicClaim(k){ const x=vicProg().find(y=>y.k===k); if(!x||x.v<x.t||S.vic[k]) return; S.vic[k]=1; S.res.alt+=x.r; sfx('win'); vib([60,40,60]); say('Цол: '+x.n+' · +'+x.r+' Алт'); fillM(); refresh(); }
+function vicClaim(k){ const x=vicProg().find(y=>y.k===k); if(!x||x.v<x.t||S.vic[k]) return; S.vic[k]=1; S.res.alt+=(window.balGA?balGA('once',x.r):x.r); sfx('win'); vib([60,40,60]); say('Цол: '+x.n+' · +'+x.r+' Алт'); fillM(); refresh(); }
 setInterval(()=>{ try{ rsInit(); if(S.rs.cur){ const left=S.rs.cur.left; if(left<=0) rsDone(); else if(cur==='res'){ const r=document.getElementById('rsrem'); if(r) r.textContent=fmtT(left); const b=document.getElementById('rsbar'); if(b) b.style.width=Math.min(100,100-left/S.rs.cur.tot*100)+'%'; } } ageCheck(); }catch(e){} },1000);
 // ---- ТЭМЦЭЭН ----
 const ARN=['Мэргид','Татар','Тайчууд','Найман','Хэрэйд','Жалайр','Хонгирад','Уйгур','Тангуд','Хиргис'], ARR=[['Шинэ дайчин',0],['Мянгат',150],['Зуут',400],['Түмэн',800],['Жанжин',1400],['Их хаан',2200]];
@@ -3848,11 +3848,11 @@ function rkProd(){ return 0.02*rkLv(); }
 function rkOffS(){ return (12+rkLv())*3600; }
 function rkFreeH(){ return String(Math.round(Math.max(2,4-0.2*rkLv())*10)/10); }
 function rkGiftOf(l){ return {alt:[0,5,8,10,12,15,18,22,26,30,40][l]||0, gold:400*l}; }
-function rkAdd(n,why){ if(!(n>0)) return; const r=rkS(), l0=rkLv(); r.p+=n; if(why) say('👑 +'+n+' оноо · '+why); const l1=rkLv(); if(l1>l0){ for(let l=l0+1;l<=l1;l++){ S.res.alt+=5*l; S.res.gold+=500*l; } rkUp(l0,l1); refresh(); } }
+function rkAdd(n,why){ if(!(n>0)) return; const r=rkS(), l0=rkLv(); r.p+=n; if(why) say('👑 +'+n+' оноо · '+why); const l1=rkLv(); if(l1>l0){ for(let l=l0+1;l<=l1;l++){ S.res.alt+=(window.balGA?balGA('rankup',5*l):5*l); S.res.gold+=500*l; } rkUp(l0,l1); refresh(); } }
 function rkUp(l0,l1){ sfx('lvl'); vib([40,30,40]); const o=document.createElement('div'); o.id='rkov'; o.onclick=()=>o.remove(); const l=l1, nm=rkNames()[l];
   o.innerHTML='<div class="askb" style="text-align:center"><div>'+icRank(l,130,'<span style="font-size:46px">👑</span>')+'</div><h2 style="margin:4px 0">Хааны зэрэг Lv '+l+'</h2><div style="font-size:18px;color:#ffd770;font-weight:bold">'+nm+'</div><div class="sm" style="margin:8px 0">Үйлдвэрлэл <b>+'+(2*l)+'%</b> · Тоглоогүй үеийн орлого <b>'+(12+l)+' цаг</b><br>Өдрийн бэлэг: <b>'+rkGiftOf(l).alt+' Алт</b> + '+f(rkGiftOf(l).gold)+' 🪙'+(l===5?'<br>🏗 Барилгын дараалал +1':'')+'</div><div style="color:#9fe08a">Шагнал: +'+(5*l)+' Алт · +'+f(500*l)+' 🪙</div><div class="sm" style="margin-top:8px">Дарж хаа</div></div>'; document.body.appendChild(o); }
 function rkDaily(){ if(!S.tutDone||!S.prof) return; const sp=document.getElementById('splash'); if(sp&&getComputedStyle(sp).display!=='none') return; const r=rkS(), d=nowD().toDateString(); if(r.d!==d){ r.d=d; rkAdd(10,'Өдрийн нэвтрэлт'); try{ if(vipActive()) rkAdd(5,'VIP өдөр тутмын'); }catch(e){} } }
-function rkGift(){ const r=rkS(), l=rkLv(), d=nowD().toDateString(); if(l<1){ say('Эхлээд Lv 1 болно'); return; } if(r.g===d){ say('Өнөөдрийн бэлгийг авсан'); return; } r.g=d; const g=rkGiftOf(l); S.res.alt+=g.alt; S.res.gold+=g.gold; sfx('coin'); say('👑 +'+g.alt+' Алт · +'+f(g.gold)+' 🪙'); refresh(); }
+function rkGift(){ const r=rkS(), l=rkLv(), d=nowD().toDateString(); if(l<1){ say('Эхлээд Lv 1 болно'); return; } if(r.g===d){ say('Өнөөдрийн бэлгийг авсан'); return; } r.g=d; const g=rkGiftOf(l); S.res.alt+=(window.balGA?balGA('rank',g.alt):g.alt); S.res.gold+=g.gold; sfx('coin'); say('👑 +'+g.alt+' Алт · +'+f(g.gold)+' 🪙'); refresh(); }
 function rkBadge(){ const r=rkS(); return (rkLv()>=1&&r.g!==nowD().toDateString())?1:0; }
 function rkHTML(){ const r=rkS(), lv=rkLv(), t=rkTH(), N=rkNames(), nx=lv<10?t[lv+1]:null, cu=t[lv], pct=nx?Math.max(2,Math.min(100,(r.p-cu)/(nx-cu)*100)):100, today=nowD().toDateString();
   let h='<h2>👑 Хааны зэрэг</h2>';
@@ -4067,7 +4067,7 @@ function archDrawOld(t){ const A=ARC, c=A.c, dp=A.dp, w=A.w, h=A.h; c.setTransfo
   if(A.st==='aim'&&A.i===0){ c.font='bold 16px sans-serif'; const m='Сур голд ирэхээс ӨМНӨ товш!'; c.strokeText(m,w/2,h*0.62); c.fillText(m,w/2,h*0.62); }
   if(A.st==='pop'){ c.font='bold 34px sans-serif'; const y=ty-R-20-A.pt*18; c.fillStyle=A.sc[A.sc.length-1]>=8?'#ffd35a':A.sc[A.sc.length-1]>0?'#fff':'#ff9a7a'; c.strokeText(A.pop,w/2,y); c.fillText(A.pop,w/2,y); } }
 function archFinish(){ const A=ARC, a=archInfo(), tot=A.sc.reduce((x,y)=>x+y,0), nr=S.bld.naadamring||0;
-  const gold=Math.round(tot*10*(1+0.2*nr)*(1+0.05*A.lv)); S.res.gold+=gold; let alt=0; if(tot>=45&&!a.alt){ a.alt=1; alt=1; S.res.alt+=1; }
+  const gold=Math.round(tot*10*(1+0.2*nr)*(1+0.05*A.lv)); S.res.gold+=gold; let alt=0; if(tot>=45&&!a.alt){ a.alt=1; alt=1; S.res.alt+=(window.balGA?balGA('mini',1):1); }
   const nb=tot>(a.best||0); if(nb) a.best=tot; qh('nd',1); try{ rkAdd(2,'Сур харваа'); }catch(e){} save(); try{ clPushL(true); }catch(e){} sfx(tot>=30?'win':'lvl');
   const grade=tot>=45?'Мэргэн!':tot>=35?'Гайхалтай!':tot>=25?'Сайн!':tot>=12?'Дунд':'Дахин оролд';
   const r=document.createElement('div'); r.id='archres'; const left=Math.max(0,3-a.n);
@@ -4179,7 +4179,7 @@ function raceDrawOld(t){ const R=RCE, c=R.c, dp=R.dp, w=R.w, h=R.h; c.setTransfo
   if(R.mt>0&&R.msg){ c.font='bold 54px sans-serif'; c.fillStyle='#ffd35a'; c.lineWidth=5; c.strokeText(R.msg,w/2,h*0.5); c.fillText(R.msg,w/2,h*0.5); }
   if(R.st==='fin'&&!R.done){ c.font='bold 40px sans-serif'; c.fillStyle=R.place<=3?'#ffd35a':'#fff'; const tx=R.place+'-р байр'; c.lineWidth=5; c.strokeText(tx,w/2,h*0.5); c.fillText(tx,w/2,h*0.5); } }
 function raceFinish(){ const R=RCE, a=raceInfo(), pl=R.place, tm=R.hs[R.me].fin, nr=S.bld.naadamring||0;
-  const gold=Math.round([180,110,70,40,20][pl-1]*(1+0.2*nr)*(1+0.05*R.lvS)); S.res.gold+=gold; let alt=0; if(pl===1&&!a.alt){ a.alt=1; alt=1; S.res.alt+=1; }
+  const gold=Math.round([180,110,70,40,20][pl-1]*(1+0.2*nr)*(1+0.05*R.lvS)); S.res.gold+=gold; let alt=0; if(pl===1&&!a.alt){ a.alt=1; alt=1; S.res.alt+=(window.balGA?balGA('mini',1):1); }
   const nb=(!a.best||tm<a.best); if(nb) a.best=tm; qh('nd',1); try{ rkAdd(2,'Морин уралдаа'); }catch(e){} save(); try{ clPushL(true); }catch(e){}
   const title=pl===1?'Түрүү!':pl===2?'Шүүс!':pl===3?'Гуравдугаар':pl+'-р байр';
   const r=document.createElement('div'); r.id='archres'; const left=Math.max(0,3-a.n);
@@ -4384,7 +4384,7 @@ function wrestDrawN(t){ const R=WRS, c=R.c, dp=R.dp, w=R.w, h=R.h, G=wrestGeo(),
   if(R.st==='count'){ c.font='bold 90px sans-serif'; c.fillStyle='#ffd35a'; const n=Math.ceil(R.cd-0.2); const tx=n>0?String(n):'БАРИЛД'; c.lineWidth=6; c.strokeStyle='#000a'; c.strokeText(tx,w/2,h*0.45); c.fillText(tx,w/2,h*0.45); }
   if(R.mt>0&&R.msg&&R.st!=='count'){ c.font='bold '+(R.st==='fall'?46:30)+'px sans-serif'; c.fillStyle=R.fcol||'#fff'; c.lineWidth=5; c.strokeStyle='#000a'; const my=R.st==='fall'?acy0+12:ay-ar*0.45; c.strokeText(R.msg,w/2,my); c.fillText(R.msg,w/2,my); } }
 function wrestFinish(){ const R=WRS, a=wrestInfo(), W=R.sc[0], L=R.sc[1], nr=S.bld.naadamring||0, win=W>=2;
-  const base=win?(L===0?300:200):(W===1?100:40), gold=Math.round(base*(1+0.2*nr)*(1+0.05*R.lv)); S.res.gold+=gold; let alt=0; if(win&&L===0&&!a.alt){ a.alt=1; alt=1; S.res.alt+=1; } if(win) a.tw=(a.tw||0)+1;
+  const base=win?(L===0?300:200):(W===1?100:40), gold=Math.round(base*(1+0.2*nr)*(1+0.05*R.lv)); S.res.gold+=gold; let alt=0; if(win&&L===0&&!a.alt){ a.alt=1; alt=1; S.res.alt+=(window.balGA?balGA('mini',1):1); } if(win) a.tw=(a.tw||0)+1;
   qh('nd',1); try{ rkAdd(2,'Бөхийн барилдаан'); }catch(e){} save(); try{ clPushL(true); }catch(e){}
   const title=win?(L===0?'Аварга!':'Ялав!'):'Ялагдлаа';
   const r=document.createElement('div'); r.id='archres'; const left=Math.max(0,3-a.n);
@@ -5704,7 +5704,7 @@ async function payCheck(){ const T=PAY.t; if(!T||PAY.chk) return; if(Date.now()-
   PAY.chk=1; try{ const d=await payPost('/check',{invoice_id:T.inv,item:T.id}); PAY.chk=0;
     if(d.ok&&d.paid){ clearInterval(PAY.iv); PAY.t=null; payInit(); S.paidInv=S.paidInv||[]; if(S.paidInv.indexOf(T.inv)<0){ S.paidInv.push(T.inv); grantPack(T.id); try{ clPushL(true); }catch(e){} try{ payPost('/check',{invoice_id:T.inv,item:T.id,ack:1}); }catch(e){} sfx('coin'); } payClose(); say('Төлбөр амжилттай! Баярлалаа'); } else if(d.used){ clearInterval(PAY.iv); payClose(); say('Энэ нэхэмжлэх ашиглагдсан'); } }
   catch(e){ PAY.chk=0; } }
-(function(){ const _b=buyReal; buyReal=function(id){ payInit(); if(S.testPay){ grantPack(id); return; } if(!PAY.ready){ openPayInfo(id); return; } payStart(id); }; })();
+(function(){ const _b=buyReal; buyReal=function(id){ payInit(); if(S.testPay&&!/^(localhost|127\.)/.test(location.hostname)) S.testPay=false; if(S.testPay){ grantPack(id); return; } if(!PAY.ready){ openPayInfo(id); return; } payStart(id); }; })();
 (function(){ const st=document.createElement('style'); st.textContent='#payq{position:fixed;inset:0;z-index:400;background:#000d;display:flex;align-items:center;justify-content:center;padding:12px}.pqb{background:linear-gradient(#3b2815,#241709);border:3px solid #c9972b;border-radius:14px;padding:14px;max-width:360px;width:100%;max-height:92vh;overflow:auto;color:#f3e4bd;text-align:center}.pqb h3{margin:0 0 4px}.pqp{font-size:22px;font-weight:900;color:#ffd24a;margin-bottom:8px}.pqw{background:#5a2a10;border:1px solid #e8a24a;border-radius:8px;padding:6px 8px;margin:6px 0;font-size:12px;color:#ffe2b0}.pqr{width:170px;height:170px;background:#fff;padding:6px;border-radius:8px;margin:4px auto}.pqk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.pql{display:flex;align-items:center;gap:6px;background:#2b1d12;border:1px solid #6b4a24;border-radius:8px;padding:5px;color:#f3e4bd;text-decoration:none;font-size:11px;text-align:left}.pql img{width:24px;height:24px;border-radius:5px}#pqs{margin:6px 0}'; document.head.appendChild(st); })();
 
 
@@ -5870,7 +5870,7 @@ function cwGoOp(){ const k=wmClanId(); if(k<0) return; const q=CLN[wmOpp(k,wmWee
 async function cwPrev(){ const k=wmClanId(); if(k<0||typeof CL==='undefined'||!CL.ok||CWD.pv) return; const w=wmWeek()-1; if(S.cwClaim===w) return; CWD.pv=1;
   try{ const {F,db}=FBM, op=wmOpp(k,w), get=async c=>{ const s=await F.getDocs(F.query(F.collection(db,'lb'),F.where('cl','==',c),F.limit(101))); return s.docs.map(d=>Object.assign({id:d.id},d.data())); };
     const [a,b]=await Promise.all([get(k),get(op)]), K=wmCsGet(); CWD.prev={w:w,a:cwScore(a,w),b:cwScore(b,w),op:op,own:(K.pw===w?K.ps:0)||0}; const p=$('cwp'); if(p&&p.style.display==='block') cwRender(); }catch(e){ CWD.pv=0; } }
-function cwClaim(){ const pv=CWD.prev; if(!pv||S.cwClaim===pv.w||!(pv.a>pv.b&&pv.own>0)) return; S.cwClaim=pv.w; const P=Math.max(500,totalPower()), KH=(typeof cwRole==='function'&&cwRole()===2)?1.5:1, g=Math.round(P*0.8*KH), al=Math.round(8*KH); S.res.gold+=g; S.res.alt+=al; let rt=''; if(Math.random()<0.5) rt=' + '+wmRelicGrant(); passAdd(30); sfx('coin'); vib([40,30,40]); say('🏆 Клан дайны шагнал'+(KH>1?' (Хаан ×1.5)':'')+': +'+f(g)+' 🪙, +'+al+' Алт'+rt); refresh(); cwRender(); try{ save(); }catch(e){} }
+function cwClaim(){ const pv=CWD.prev; if(!pv||S.cwClaim===pv.w||!(pv.a>pv.b&&pv.own>0)) return; S.cwClaim=pv.w; const P=Math.max(500,totalPower()), KH=(typeof cwRole==='function'&&cwRole()===2)?1.5:1, g=Math.round(P*0.8*KH), al=Math.round(8*KH); S.res.gold+=g; S.res.alt+=(window.balGA?balGA('cw',al):al); let rt=''; if(Math.random()<0.5) rt=' + '+wmRelicGrant(); passAdd(30); sfx('coin'); vib([40,30,40]); say('🏆 Клан дайны шагнал'+(KH>1?' (Хаан ×1.5)':'')+': +'+f(g)+' 🪙, +'+al+' Алт'+rt); refresh(); cwRender(); try{ save(); }catch(e){} }
 (function(){ const st=document.createElement('style'); st.textContent='#wmcl{position:absolute;left:10px;top:60px;width:42px;height:42px;border-radius:21px;background:#3b2815ee;border:2px solid #c9972b;color:#ffd770;font-size:20px;font-weight:bold}#cwp{display:none;position:absolute;left:8px;right:8px;top:62px;max-height:70vh;overflow:auto;background:#3b2815f7;border:2px solid #c9972b;border-radius:12px;padding:10px;color:#ffe9b0;z-index:3}.cwh{display:flex;justify-content:space-between;align-items:center;font-size:16px;margin-bottom:6px}.cwh button{background:#5b3d1e;border:1px solid #c9972b;color:#ffd770;border-radius:8px;width:30px;height:30px}.cwt{font-size:18px;font-weight:900;margin-bottom:4px}.cwr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #5b3d1e;font-size:13px}.cwb{display:flex;height:22px;border-radius:7px;overflow:hidden;margin:6px 0;font-size:12px;font-weight:bold;color:#fff;text-shadow:0 0 3px #000}.cwb div{display:flex;align-items:center;justify-content:center;min-width:28px}'; document.head.appendChild(st); })();
 
 // ---- 150: Ям, тагнуул, нэрэн агнуур ----
@@ -5894,7 +5894,7 @@ function cwHunt(){ const H=wmHuntGet(), left=H.cd-Date.now(); if(left>0){ say('�
   const P=Math.max(150,totalPower()), bonus=Math.min(12,P/4000); let sum=0; const W=HUNT_ANI.map((a,i)=>{ const w=a[3]+(i>=2?bonus:-bonus*0.6); sum+=Math.max(1,w); return Math.max(1,w); }); let r=Math.random()*sum, a=HUNT_ANI[0]; for(let i=0;i<W.length;i++){ r-=W[i]; if(r<=0){ a=HUNT_ANI[i]; break; } }
   H.s+=a[2]; H.cd=Date.now()+20*60000; const meat=Math.round((20+P*0.02)*a[2]); S.res.meat=Math.min(cap(),(S.res.meat||0)+meat); passAdd(2); sfx('coin'); say(a[0]+' '+a[1]+' агналаа! +'+meat+' мах · клан агнуур +'+a[2]); try{ clPushL(true); }catch(e){} refresh(); cwRender(); }
 function cwHuntClaim(){ const H=wmHuntGet(), T=cwHuntTot(); S.hClaim=S.hClaim||{w:0,t:0}; if(S.hClaim.w!==H.w){ S.hClaim.w=H.w; S.hClaim.t=0; } let t=0; T.T.forEach((v,i)=>{ if(T.s>=v) t=i+1; }); if(H.s<5){ say('Шагнал авахад 5+ агнуурын оноо хэрэгтэй'); return; } if(t<=S.hClaim.t){ say('Шагнал авах зүйл алга'); return; }
-  const P=Math.max(500,totalPower()); let g=0, al=0, rt=''; for(let i=S.hClaim.t+1;i<=t;i++){ g+=Math.round(P*[0.3,0.5,0.8][i-1]); al+=[2,4,6][i-1]; if(i===3&&Math.random()<0.5) rt=' + '+wmRelicGrant(); } S.hClaim.t=t; S.res.gold+=g; S.res.alt+=al; passAdd(10*t); sfx('coin'); vib([40,30,40]); say('🏹 Нэрэн агнуурын шагнал: +'+f(g)+' 🪙, +'+al+' Алт'+rt); refresh(); cwRender(); try{ save(); }catch(e){} }
+  const P=Math.max(500,totalPower()); let g=0, al=0, rt=''; for(let i=S.hClaim.t+1;i<=t;i++){ g+=Math.round(P*[0.3,0.5,0.8][i-1]); al+=[2,4,6][i-1]; if(i===3&&Math.random()<0.5) rt=' + '+wmRelicGrant(); } S.hClaim.t=t; S.res.gold+=g; S.res.alt+=(window.balGA?balGA('hunt',al):al); passAdd(10*t); sfx('coin'); vib([40,30,40]); say('🏹 Нэрэн агнуурын шагнал: +'+f(g)+' 🪙, +'+al+' Алт'+rt); refresh(); cwRender(); try{ save(); }catch(e){} }
 function cwHuntHTML(){ const H=wmHuntGet(), T=cwHuntTot(); S.hClaim=S.hClaim||{w:0,t:0}; const ct=S.hClaim.w===H.w?S.hClaim.t:0, left=Math.max(0,H.cd-Date.now()); let t=0; T.T.forEach((v,i)=>{ if(T.s>=v) t=i+1; }); const pct=Math.min(100,Math.round(T.s/T.T[2]*100));
   let h='<div class="cwr" style="margin-top:6px"><span>🏹 <b>Нэрэн агнуур</b> (клан хамтдаа)</span><b>'+T.s+' / '+T.T[2]+'</b></div><div class="cwb" style="background:#2a1a0c;position:relative"><div style="flex:none;width:'+pct+'%;background:#c9972b;min-width:0"></div>'
     +[0,1,2].map(i=>'<span style="position:absolute;left:'+Math.round(T.T[i]/T.T[2]*100)+'%;top:0;bottom:0;border-left:2px solid #fff8;font-size:10px;padding-left:2px;line-height:22px">'+(i+1)+(T.s>=T.T[i]?'✓':'')+'</span>').join('')+'</div>'
@@ -8762,7 +8762,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; s
   function branchBonus(b){
     const L=TECH.filter(x=>x.b===b); if(!L.every(x=>S.rs.done[x.id])) return;
     S.rs.bd=S.rs.bd||{}; if(S.rs.bd[b]) return; S.rs.bd[b]=1;
-    S.res.alt=(S.res.alt||0)+100; try{ mailAdd('Салбар дууслаа',BR[b].n+' салбарын бүх судалгааг дуусгалаа! +100 Алт'); }catch(e){}
+    S.res.alt=(S.res.alt||0)+(window.balGA?balGA('once',100):100); try{ mailAdd('Салбар дууслаа',BR[b].n+' салбарын бүх судалгааг дуусгалаа! +100 Алт'); }catch(e){}
     say(BR[b].e+' '+BR[b].n+' салбар дууслаа! +100 Алт');
     if(['e','m','c'].every(k=>S.rs.bd[k])&&!S.rs.sage){ S.rs.sage=1; S.title2='Мэргэн Хаан'; try{ mailAdd('Мэргэн Хаан','Гурван салбарыг бүгдийг дуусгалаа. Та «Мэргэн Хаан» цол хүртлээ!'); }catch(e){} say('🎓 «Мэргэн Хаан» цол!'); }
   }
@@ -9873,7 +9873,7 @@ function wevBout(){ const s=wsSt(); if(!s.run) return; window.WEVB=1; try{ wrest
   const _s=socView; socView=function(){ let h=_s.apply(this,arguments); try{ const i=wsOther(CL.sv); if(i>=0) h=h.replace(/(⚔ Хүч <b>[^<]*<\/b><\/div>)/,'$1<div style="margin-top:3px;color:'+wtCol(i)+'">'+wtImg(i,34)+' '+WRT[i][0]+'</div>'); }catch(e){} return h; };
   const _n=ndLbHTML; ndLbHTML=function(){ try{ if(NDTAB==='w'&&NDLB&&NDLB.w) NDLB.w.sort((x,y)=>(wsOther(y)-wsOther(x))||((y.nw||0)-(x.nw||0))); }catch(e){}
     let h=_n.apply(this,arguments); try{ if(NDTAB==='w'){ let k=0; h=h.replace(/(<span class="sm">Lv [^<]*<\/span>)(<\/div>)<b style="color:#ffd770">\d+ ялалт<\/b>/g,(m,a,b)=>{ const i=wsOther((NDLB.w||[])[k++]); return a+b+(i>=0?'<b style="color:'+wtCol(i)+';display:flex;align-items:center;gap:4px;font-size:13px">'+wtImg(i,30)+' '+WRT[i][0]+'</b>':'<span class="sm" style="opacity:.6">Цолгүй</span>'); }); } }catch(e){} return h; };
-  function pay(list){ S.wtr=S.wtr||{}; let gold=0, alt=0; const got=[]; list.forEach(i=>{ if(S.wtr[i]) return; S.wtr[i]=1; gold+=wtGold(i); alt+=WRT_ALT[i]; got.push(i); }); if(got.length){ S.res.gold=(S.res.gold||0)+gold; S.res.alt=(S.res.alt||0)+alt; } return {got:got,gold:gold,alt:alt}; }
+  function pay(list){ S.wtr=S.wtr||{}; let gold=0, alt=0; const got=[]; list.forEach(i=>{ if(S.wtr[i]) return; S.wtr[i]=1; gold+=wtGold(i); alt+=WRT_ALT[i]; got.push(i); }); if(got.length){ S.res.gold=(S.res.gold||0)+gold; S.res.alt=(S.res.alt||0)+(window.balGA?balGA('once',alt):alt); } return {got:got,gold:gold,alt:alt}; }
   const _w=wrestOpen; wrestOpen=function(){ const ev=!!window.WEVB, a=wrestInfo(), n0=a.n; if(ev&&a.n>=3) a.n=2;
     _w.apply(this,arguments);
     try{ if(ev) a.n=n0; if(WRS&&WRS.ev===undefined){ const s=wsSt(), nm=WRNM[Math.floor(Math.random()*WRNM.length)];
@@ -10995,7 +10995,7 @@ function duFinish(w,note){
   if(DU.bot){ html='<div>'+ico(win?'fx16':'fx17',72)+'</div><h2>'+(win?'Ялалт!':'Ялагдлаа')+'</h2><div class="sm">Дасгалын тулаан · зэрэг өөрчлөгдөхгүй</div>'; }
   else {
     dr=elo(A.dr,DU.opR,win?1:0); A.dr=Math.max(0,A.dr+dr); if(win) A.dw++; else A.dl++;
-    let rw=''; if(win){ if(A.dd!==dayKey()){ A.dd=dayKey(); A.dc=0; } if(A.dc<10){ A.dc++; const g=Math.round(Math.min(DU.opP||P,P*1.5)*0.1); S.res.gold+=g; S.res.alt+=1; passAdd(5); rw='<div>+'+g+' 🪙 · +1 Алт</div>'; } else rw='<div class="sm">Өнөөдрийн шагнал дууссан (10/10)</div>'; }
+    let rw=''; if(win){ if(A.dd!==dayKey()){ A.dd=dayKey(); A.dc=0; } if(A.dc<10){ A.dc++; const g=Math.round(Math.min(DU.opP||P,P*1.5)*0.1); S.res.gold+=g; S.res.alt+=(window.balGA?balGA('duel',1):1); passAdd(5); rw='<div>+'+g+' 🪙 · +1 Алт</div>'; } else rw='<div class="sm">Өнөөдрийн шагнал дууссан (10/10)</div>'; }
     html='<div>'+ico(win?'fx16':'fx17',72)+'</div><h2>'+(win?'Ялалт!':'Ялагдлаа')+'</h2>'+(note?'<div class="sm">'+note+'</div>':'')+'<div>Зэрэг: <b>'+A.dr+'</b> ('+(dr>=0?'+':'')+dr+')</div>'+rw;
     if(DU.ref&&CL.ok){ try{ FBM.F.updateDoc(DU.ref,{['w'+DU.role]:w}).catch(()=>{}); }catch(e){} }
   }
@@ -12799,7 +12799,7 @@ bcard=function(k){
       let t=ICONS[sev]+' '+NAMES[sev]+'! '+lost+' мал хорогдлоо.'+(saved>0?' Бэлтгэлээр '+saved+' мал аврагдлаа.':'');
       const dieP=(sev>=2?(S.bld.ger>=3?0.15:0.35):0.0)*(1-ratio);
       if(Math.random()<dieP){ const pp=ents.filter(x=>x.kind==='person'); if(pp.length>1){ const e=pp[pp.length-1], nm=NPCS[e.idx].n; if(killNpc(e)) t+=' '+nm+' даарч нас барлаа.'; } }
-      if(ratio>=1){ try{ addXP(60); S.res.alt=(S.res.alt||0)+1; t+=' 🏆 Алдарт өвөлжилт! +60 туршлага, +1 Алт'; }catch(e){} }
+      if(ratio>=1){ try{ addXP(60); S.res.alt=(S.res.alt||0)+(window.balGA?balGA('winter',1):1); t+=' 🏆 Алдарт өвөлжилт! +60 туршлага, +1 Алт'; }catch(e){} }
       S.zudLog={yr:yr,sev:sev,lost:lost,saved:saved,ratio:Math.round(ratio*100)};
       syncEnts(false); say(t); refresh();
     }catch(e){ console.log('zud',e); }
@@ -13097,7 +13097,7 @@ bcard=function(k){
   function wInit(){ const k=wKey(); if(!S.wk||S.wk.w!==k) S.wk={w:k,c:{},cl:{},box:0}; }
   const dQ=()=>{ dInit(); return S.dx.pk.map(k=>POOL.find(q=>q.k===k)).filter(Boolean); };
   const dRew=q=>({gold:Math.round(60*pl()+200*(q.g>=100?1:1))});
-  const wRew=q=>({gold:Math.round(500*pl()+1000),alt:2});
+  const wRew=q=>(window.balRw?balRw({gold:Math.round(500*pl()+1000),alt:2},'wkq'):{gold:Math.round(500*pl()+1000),alt:2});
   const val=(t,k)=>{ if(t==='d'){ dInit(); return (S.dq.c[k]||0); } wInit(); return (S.wk.c[k]||0); };
 
   /* 7 хоногийн тоологч: хуучин qh-г ороож нэмнэ */
@@ -13118,8 +13118,8 @@ bcard=function(k){
     try{
       const L=t==='d'?dQ():WK, st=t==='d'?(dInit(),S.dx):(wInit(),S.wk);
       if(st.box||!L.every(q=>st.cl[q.k])) return; st.box=1;
-      if(t==='d'){ S.res.alt=(S.res.alt||0)+2; S.res.gold=(S.res.gold||0)+Math.round(250*pl()); addXP(40); try{ stnGain(10); }catch(e){} say('🎁 Өдрийн нэмэлт сав: +2 Алт +'+f(250*pl())+' 🪙 +10 🔮'); }
-      else { const g=Math.round(3000*pl()), a=20; S.res.alt=(S.res.alt||0)+a; S.res.gold=(S.res.gold||0)+g; addXP(150); try{ stnGain(40); }catch(e){} try{ rkAdd(10,'7 хоногийн даалгавар'); }catch(e){} say('🏆 7 хоногийн сав: +'+a+' Алт +'+f(g)+' 🪙 +40 🔮'); }
+      if(t==='d'){ S.res.alt=(S.res.alt||0)+(window.balGA?balGA('dqx',2):2); S.res.gold=(S.res.gold||0)+Math.round(250*pl()); addXP(40); try{ stnGain(10); }catch(e){} say('🎁 Өдрийн нэмэлт сав: +2 Алт +'+f(250*pl())+' 🪙 +10 🔮'); }
+      else { const g=Math.round(3000*pl()), a=20; S.res.alt=(S.res.alt||0)+(window.balGA?balGA('wk',a):a); S.res.gold=(S.res.gold||0)+g; addXP(150); try{ stnGain(40); }catch(e){} try{ rkAdd(10,'7 хоногийн даалгавар'); }catch(e){} say('🏆 7 хоногийн сав: +'+a+' Алт +'+f(g)+' 🪙 +40 🔮'); }
       try{ sfx('win'); }catch(e){}
       try{ save(); }catch(e){} refresh(); fillM();
     }catch(e){ console.log('x2Box',e); }
@@ -13401,7 +13401,7 @@ SPRDATA['em30']=['data:image/webp;base64,UklGRiI3AABXRUJQVlA4WAoAAAAQAAAAvwAAvwA
     try{
       const P=S.hpick; if(!P||document.getElementById('hpk')) return;
       const opts=(P.o||[]).map(id=>HEROES.find(h=>h.id===id)).filter(Boolean).filter(h=>!S.heroes[h.id]);
-      if(!opts.length){ S.hpick=null; S.res.alt=(S.res.alt||0)+30; say('Бүх баатар танд байна. +30 Алт'); return; }
+      if(!opts.length){ S.hpick=null; S.res.alt=(S.res.alt||0)+(window.balGA?balGA('once',30):30); say('Бүх баатар танд байна. +30 Алт'); return; }
       const o=document.createElement('div'); o.id='hpk';
       o.style.cssText='position:fixed;inset:0;z-index:60;background:#000d;display:flex;align-items:center;justify-content:center;padding:12px';
       o.innerHTML='<div style="background:#2b1d12;border:3px solid #c9972b;border-radius:14px;padding:12px;max-width:420px;width:100%;color:#fff;text-align:center"><h3 style="margin:0 0 6px;color:#ffd770">🎖 Шинэ баатар сонго</h3><div class="sm" style="margin-bottom:8px">'+(P.ci+1)+'-р бүлгийн шагнал. Нэг баатрыг сонго, үлдсэн нь танд ирэхгүй.</div><div style="display:flex;gap:8px;justify-content:center">'+
@@ -13514,13 +13514,13 @@ heroListHTML=function(){
   const big=(k,n)=>{ const b=S.res[k]||0, a=Math.max(b,Math.min(cap(),b+1500)); S.res[k]=a; return '+'+Math.round(a-b)+' '+n+(a-b<1500?' (агуулах дүүрсэн)':''); };
   const SG=[
     {w:14,e:'🌾',a:'1500',n:'🌾 1500 тариа',f:()=>big('grain','тариа')},
-    {w:12,e:'💎',a:'30',n:'💎 30 Алт',f:()=>{ S.res.alt+=30; }},
+    {w:12,e:'💎',a:'30',n:'💎 30 Алт',f:()=>{ S.res.alt+=(window.balGA?balGA('wheel',30):30); }},
     {w:14,e:'🪵',a:'1500',n:'🪵 1500 мод',f:()=>big('wood','мод')},
     {w:14,e:'🥛',a:'1500',n:'🥛 1500 сүү',f:()=>big('milk','сүү')},
     {w:8,e:'🎴',a:'1',n:'🎴 Үнэгүй баатар дуудах',f:()=>{ S.fsum=(S.fsum||0)+1; }},
     {w:12,e:'🪙',a:'1500',n:'🪙 1500 мөнгө',f:()=>{ S.res.gold+=1500; }},
     {w:21,e:'🪙',a:'700',n:'🪙 700 мөнгө',f:()=>{ S.res.gold+=700; }},
-    {w:5,e:'💎',a:'100',n:'💎 100 Алт',f:()=>{ S.res.alt+=100; }}
+    {w:5,e:'💎',a:'100',n:'💎 100 Алт',f:()=>{ S.res.alt+=(window.balGA?balGA('wheel',100):100); }}
   ];
   const NO=[[0,50],[50,36],[86,48],[134,48],[182,54],[236,49],[285,49],[334,45],[379,50],[429,49]];
   window.numHTML=function(str,h){ const k=h/72; return '<span style="display:inline-flex;vertical-align:middle;filter:drop-shadow(0 1px 1px #000a)">'+String(str).split('').map(c=>{ const d=NO[+c]; if(!d) return ''; return '<i style="display:inline-block;width:'+(d[1]*k)+'px;height:'+h+'px;background:url(rts/num_gold.webp) -'+(d[0]*k)+'px 0/'+(478*k)+'px '+h+'px no-repeat"></i>'; }).join('')+'</span>'; };
@@ -15687,7 +15687,7 @@ rkGiftOf=function(l){ return {alt:[0,0,50,60,70,80,90,100,200,300,400][l]||0, go
     if(Q.war&&window.swarEnd){ try{ swarEnd(Q); }catch(e){} }
     if(Q.war){ try{ const wr=S.war=S.war||{k:0,b:0,best:0}; wr.k+=Q.kills; wr.b++; wr.best=Math.max(wr.best,Q.kills); }catch(e){} }
     let g=Q.loot.gold, w=Q.loot.wood, a=Q.loot.alt; const dd=!!dead; if(dd){ g=Math.floor(g*.5); w=Math.floor(w*.5); a=0; }
-    try{ S.res.gold+=g; S.res.wood+=w; if(a) S.res.alt=(S.res.alt||0)+a; save(); updateHUD(); }catch(e){}
+    try{ S.res.gold+=g; S.res.wood+=w; if(a) S.res.alt=(S.res.alt||0)+(window.balGA?balGA('sea',a):a); save(); updateHUD(); }catch(e){}
     const o=document.createElement('div'); o.style.cssText='position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6)';
     o.innerHTML='<div class="sci" style="max-width:320px;width:86%"><div class="sch"><div style="font-size:28px">'+(dd?'⚓':'⛵')+'</div><div><b>'+(dd?'Флот живсэн':timeUp?'Аян дууслаа':'Аян төгслөө')+'</b><div class="sm">'+(Q.war?'Түвшин '+Q.lv+' · ':'')+'Живүүлсэн: '+Q.kills+(Q.war&&Q.pvp?' (тоглогч '+Q.pvp+')':'')+' · '+Math.floor(Q.t)+' сек'+(Q.war&&S.war?' · Нийт: '+S.war.k:'')+'</div></div></div>'+
       '<div class="sct">Олз:<br><b>🪙 '+g.toLocaleString()+' · 🪵 '+w.toLocaleString()+(a?' · 💎 '+a:'')+'</b>'+(dd?'<br><span class="sm">Флот живсэн тул олзын тал хувийг алдлаа</span>':'')+'</div><button class="btn red" id="sqok">Гэр рүү буцах</button></div>';
@@ -16035,7 +16035,7 @@ function sdFinish(w,note){
   let pay=''; if(SD.paid>0){ if(draw){ S.res.gold+=SD.paid; pay='<div>Мөр буцаалаа: +'+SD.paid+' 🪙</div>'; } else if(win){ const g=Math.floor(SD.paid*2*(1-FEE)); S.res.gold+=g; pay='<div>Мөрийн хожил: <b>+'+g+' 🪙</b> <span class="sm">(шимтгэл '+Math.round(FEE*100)+'%)</span></div>'; } else pay='<div>Мөр алдлаа: −'+SD.paid+' 🪙</div>'; SD.paid=0; try{ save(); updateHUD(); }catch(e){} }
   if(SD.bot||draw){ html=hd2+pay+'<div class="sm">'+(SD.bot?'Дасгалын тулаан · зэрэг өөрчлөгдөхгүй':'Зэрэг өөрчлөгдөхгүй')+'</div>'; }
   else { dr=elo(A.r,SD.opR,win?1:0); A.r=Math.max(0,A.r+dr); if(win) A.w++; else A.l++; let rw='';
-    if(win){ let dk=''; try{ dk=dayKey(); }catch(e){ dk=String(new Date().toDateString()); } if(A.dd!==dk){ A.dd=dk; A.dc=0; } if(SD.stake>0){ rw=pay; } else if(A.dc<10){ A.dc++; const g=300+Math.max(0,Math.min(400,Math.round((SD.opR-900)*0.5))); S.res.gold+=g; S.res.alt=(S.res.alt||0)+1; try{ passAdd(5); }catch(e){} rw='<div>+'+g+' 🪙 · +1 Алт</div>'; } else rw='<div class="sm">Өнөөдрийн шагнал дууссан (10/10)</div>'; }
+    if(win){ let dk=''; try{ dk=dayKey(); }catch(e){ dk=String(new Date().toDateString()); } if(A.dd!==dk){ A.dd=dk; A.dc=0; } if(SD.stake>0){ rw=pay; } else if(A.dc<10){ A.dc++; const g=300+Math.max(0,Math.min(400,Math.round((SD.opR-900)*0.5))); S.res.gold+=g; S.res.alt=(S.res.alt||0)+(window.balGA?balGA('duel',1):1); try{ passAdd(5); }catch(e){} rw='<div>+'+g+' 🪙 · +1 Алт</div>'; } else rw='<div class="sm">Өнөөдрийн шагнал дууссан (10/10)</div>'; }
     html=hd2+(SD.stake>0&&!win?pay:'')+'<div>'+rkImg(A.r,46)+' <b>'+RANKS[rkIdx(A.r)][1]+'</b></div><div>Зэрэг: <b>'+A.r+'</b> ('+(dr>=0?'+':'')+dr+')</div>'+rw; try{ save(); }catch(e){}
     if(SD.ref&&CL.ok){ try{ FBM.F.updateDoc(SD.ref,{['w'+me]:w}).catch(()=>{}); }catch(e){} } }
   try{ updateHUD(); }catch(e){}
@@ -16090,7 +16090,7 @@ window.sdDbg={build,step,startRound,endRound,aiOrders,cleanOrd,cleanPack,myPack,
     const soft=v=>Math.round(1000+((v==null?1000:v)-1000)*0.5);
     a.r=soft(a.r); a.w=0; a.l=0; if(d){ d.dr=soft(d.dr); d.dw=0; d.dl=0; }
     Z.id=n; try{ save(); }catch(e){} return Z; }
-  window.ssnClaim=function(){ const Z=check(); const p=Z.pend; if(!p) return; Z.pend=null; S.res.gold+=p.g; S.res.alt=(S.res.alt||0)+p.a;
+  window.ssnClaim=function(){ const Z=check(); const p=Z.pend; if(!p) return; Z.pend=null; S.res.gold+=p.g; S.res.alt=(S.res.alt||0)+(window.balGA?balGA('ssn',p.a):p.a);
     try{ save(); updateHUD(); }catch(e){} try{ openM('arena'); }catch(e){} let fr=null, nt=''; if(p.t===RK.length-1){ if((p.n||0)>=60&&window.chfGrant) fr=chfGrant('cn',31); else nt='🏅 Аваргын хүрээ: '+(p.n||0)+'/60 тоглолт — шалгуур хүрээгүй'; }
     if(window.rwShow) rwShow({t:'🏆 Улирал дууслаа',s:'Тэмцээн'+(p.s>10000?' · '+mName(p.s):''),img:'hf/sq/rk'+p.t+'.webp?v=2',r1:RK[p.t][1],r2:'Дээд зэрэг: '+p.b,note:nt,it:[{k:'gold',n:p.g,l:'мөнгө'},p.a?{k:'alt',n:p.a,l:'Алт'}:null,fr]}); else try{ say('🏆 Улирлын шагнал: +'+p.g+' 🪙'+(p.a?' +'+p.a+' Алт':'')); }catch(e){} };
   const _a=arenaHTML; arenaHTML=function(){
@@ -17892,8 +17892,8 @@ function aliGiftRare(){ const a=aliMe(); return Math.max(0,Math.floor(aliCt().da
 function aliGiftN(){ try{ aliGiftInit(); return aliGiftCom()+aliGiftRare(); }catch(e){ return 0; } }
 function aliGiftOpen1(rare){
   const out=[]; const R=n=>Math.floor(n[0]+Math.random()*(n[1]-n[0]+1));
-  if(!rare){ const g=R([3000,8000]); S.res.gold=(S.res.gold||0)+g; out.push('🪙 '+f(g)); const st=R([2,5]); stnGain(st); out.push('🔮 '+st); if(Math.random()<0.5){ const w=R([200,500]); S.res.wood=(S.res.wood||0)+w; out.push('🪵 '+w); } if(Math.random()<0.2){ const al=R([2,5]); S.res.alt=(S.res.alt||0)+al; out.push('💎 '+al); } }
-  else{ const g=R([20000,40000]); S.res.gold=(S.res.gold||0)+g; out.push('🪙 '+f(g)); const st=R([10,20]); stnGain(st); out.push('🔮 '+st); const al=R([10,25]); S.res.alt=(S.res.alt||0)+al; out.push('💎 '+al);
+  if(!rare){ const g=R([3000,8000]); S.res.gold=(S.res.gold||0)+g; out.push('🪙 '+f(g)); const st=R([2,5]); stnGain(st); out.push('🔮 '+st); if(Math.random()<0.5){ const w=R([200,500]); S.res.wood=(S.res.wood||0)+w; out.push('🪵 '+w); } if(Math.random()<0.2){ const al=R([2,5]); S.res.alt=(S.res.alt||0)+(window.balGA?balGA('gift',al):al); out.push('💎 '+al); } }
+  else{ const g=R([20000,40000]); S.res.gold=(S.res.gold||0)+g; out.push('🪙 '+f(g)); const st=R([10,20]); stnGain(st); out.push('🔮 '+st); const al=R([10,25]); S.res.alt=(S.res.alt||0)+(window.balGA?balGA('gift',al):al); out.push('💎 '+al);
     const ids=Object.keys(S.heroes||{}); if(ids.length){ const id=ids[Math.floor(Math.random()*ids.length)], n=R([1,3]); S.sh=S.sh||{}; S.sh[id]=(S.sh[id]||0)+n; try{ out.push('🧩 '+HEROES.find(x=>x.id===id).n+' ×'+n); }catch(e){} } }
   return out.join(' · ');
 }
@@ -18005,7 +18005,7 @@ function aliDonate(id,r){
 function aliShopItems(){ return [
   {id:'s1',e:'🧩',n:'Баатрын хэлтэрхий',c:2000,lim:5,give:()=>{ const ids=Object.keys(S.heroes||{}); if(!ids.length){ say('Баатар алга'); return false; } const id=ids[Math.floor(Math.random()*ids.length)]; S.sh=S.sh||{}; S.sh[id]=(S.sh[id]||0)+1; say('🧩 '+HEROES.find(x=>x.id===id).n+' хэлтэрхий +1'); return true; }},
   {id:'s2',e:'🔮',n:'Ид шидийн чулуу ×10',c:1500,lim:5,give:()=>{ stnGain(10); return true; }},
-  {id:'s3',e:'💎',n:'Алт ×20',c:3000,lim:3,give:()=>{ S.res.alt=(S.res.alt||0)+20; return true; }},
+  {id:'s3',e:'🧩',n:'Баатрын хэлтэрхий ×3',c:3000,lim:3,give:()=>{ const ids=Object.keys(S.heroes||{}); if(!ids.length){ say('Баатар алга'); return false; } S.sh=S.sh||{}; for(let i=0;i<3;i++){ const id=ids[Math.floor(Math.random()*ids.length)]; S.sh[id]=(S.sh[id]||0)+1; } say('🧩 Баатрын хэлтэрхий +3'); return true; }},
   {id:'s4',e:'🪙',n:'Зоос ×20,000',c:1200,lim:10,give:()=>{ S.res.gold=(S.res.gold||0)+20000; return true; }},
   {id:'s5',e:'🪵',n:'Мод ×1,000',c:800,lim:10,give:()=>{ S.res.wood=(S.res.wood||0)+1000; return true; }},
   {id:'s6',e:'🌾',n:'Тариа ×1,000',c:800,lim:10,give:()=>{ S.res.grain=(S.res.grain||0)+1000; return true; }},
@@ -19416,7 +19416,7 @@ body.sh2fs #modal .box>.x{position:fixed!important;left:10px!important;right:aut
     let bx=null; BOX.forEach(b=>{ if(s>=b.pt) bx=b; });
     if(bx){ a+=bx.a; c+=bx.c; txt.push(bx.n); }
     S.ctClaim=w; if(a<1&&c<1){ say('Энэ долоо хоногт тэмцээнд оролцоогүй тул шагнал алга'); try{ save(); }catch(e){} return; }
-    S.res.alt+=a; try{ if(c>0) aliCoin(c); }catch(e){}
+    S.res.alt+=(window.balGA?balGA('ssn',a):a); try{ if(c>0) aliCoin(c); }catch(e){}
     /* Аваргын хүрээ «Түмэн ноён»: түрүүлсэн кланы хамгийн их оноотой гишүүн (7 хоног) */
     let fr=null; try{ if(rk===1&&cb&&cb.s>0&&att>=1){ const mk=(k>=0?k:((DT.rows[w]||[]).find(x=>CL&&x.id===w+'_'+CL.uid)||{}).c), my=w+'_'+((CL&&CL.uid)||'me'), ms=rowsOf(w).filter(r=>r.c===mk).sort((x,y)=>(y.s||0)-(x.s||0)); if(ms.length&&ms[0].id===my&&(ms[0].s||0)>0&&window.chfGrant) fr=chfGrant('ck',7); } }catch(e){}
     try{ refresh(); save(); }catch(e){}
@@ -20267,7 +20267,7 @@ img.flg{width:auto;vertical-align:middle;filter:drop-shadow(0 2px 2px #0008);poi
   const cgMw=()=>{ const g=CG(); return g.mm===cgMi()?(g.mw||0):0; };
   async function cgMonth(m){ const {F,db}=FBM; const sn=await F.getDocs(F.query(F.collection(db,'duel'),F.where('mkw','>=',m*CMB),F.orderBy('mkw','desc'),F.limit(15)));
     return sn.docs.map(d=>d.data()).filter(x=>x&&x.g==='k'&&x.mkw<(m+1)*CMB&&x.mkw>m*CMB).slice(0,10); }
-  window.cgTopClaim=function(){ const P=TOP.prev, g=CG(); if(!P||g.pz===P.mo) return; g.pz=P.mo; const n=CPZ[P.rank-1]||0; S.res.alt=(S.res.alt||0)+n;
+  window.cgTopClaim=function(){ const P=TOP.prev, g=CG(); if(!P||g.pz===P.mo) return; g.pz=P.mo; const n=CPZ[P.rank-1]||0; S.res.alt=(S.res.alt||0)+(window.balGA?balGA('top',n,P.rank):n);
     let fr=null, nt=''; if(P.rank===1){ if(P.w>=50&&window.chfGrant) fr=chfGrant('cc',31); else nt='🏅 Аваргын хүрээ: '+P.w+'/50 ялалт — шалгуур хүрээгүй'; }
     TOP.prev=null; try{ save(); updateHUD(); }catch(e){} try{ render(); }catch(e){}
     if(window.rwShow) rwShow({t:'🏆 Картын тулаан',s:'Өнгөрсөн сарын Топ 10',em:['🥇','🥈','🥉'][P.rank-1]||'🃏',r1:P.rank+'-р байр',r2:'Онлайн ялалтаар',note:nt,it:[{k:'alt',n:n,l:'Алт'},fr]}); else say('Шагнал: +'+n+' Алт'); };
@@ -20961,7 +20961,7 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
     try{ await pushMe(); R.rows=await fetchMonth(mi()); const w=W(); R.prev=null; R.pr=0;
       if(w.pz!==mi()-1){ const pr=await fetchMonth(mi()-1), i=pr.findIndex(x=>x.u===CL.uid); if(i>=0&&i<10) R.prev={rank:i+1,prize:PR[i],mo:mi()-1,k:pr[i].k||0}; }
       R.st='ok'; }catch(e){ R.st='err'; } view(); }
-  function claim(){ const w=W(); if(!R.prev||w.pz===R.prev.mo) return; w.pz=R.prev.mo; S.res.alt=(S.res.alt||0)+R.prev.prize;
+  function claim(){ const w=W(); if(!R.prev||w.pz===R.prev.mo) return; w.pz=R.prev.mo; S.res.alt=(S.res.alt||0)+(window.balGA?balGA('top',R.prev.prize,R.prev.rank):R.prev.prize);
     const pv=R.prev; try{ save(); updateHUD(); }catch(e){} R.prev=null; view(); let fr=null, nt=''; if(pv.rank===1){ if((pv.k||0)>=50&&window.chfGrant) fr=chfGrant('cd',31); else nt='🏅 Аваргын хүрээ: '+(pv.k||0)+'/50 ялалт — шалгуур хүрээгүй'; }
     if(window.rwShow) rwShow({t:'🏆 Онлайн тулаан',s:'Өнгөрсөн сарын Топ 10',em:['🥇','🥈','🥉'][pv.rank-1]||'⚓',r1:pv.rank+'-р байр',r2:'Ялалтын тоогоор',note:nt,it:[{k:'alt',n:pv.prize,l:'Алт'},fr]}); else say('Шагнал: '+pv.prize+' Алт'); }
   function close(){ const e=document.getElementById('swtop'); if(e) e.remove(); }
@@ -21327,7 +21327,7 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
       S.res.alt=(S.res.alt||0)+pz.alt; let gtxt='';
       try{ S.gear=S.gear||{}; const open=GEAR.filter(g=>(S.gear[g.id]||0)<pz.tier);
         if(open.length){ const g=open[Math.floor(Math.random()*open.length)]; S.gear[g.id]=pz.tier; gtxt=g.n+' ('+pz.tier+'-р түвшин)'; }
-        else { S.res.alt+=150; gtxt='зэр зэвсэг бүгд дээд түвшинд тул +150 Алт'; } }catch(e){}
+        else { S.res.alt+=(window.balGA?balGA('once',150):150); gtxt='зэр зэвсэг бүгд дээд түвшинд тул +150 Алт'; } }catch(e){}
       return gtxt; }
   };
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -22647,7 +22647,7 @@ const ox=W-52*U-6, oy=112*U, Ls=40*U, r0=10*U, lw=4*U, ro=r0+5*lw; c.fillStyle='
     try{ for(let i=0;i<n;i++){ if((S.animals[k]||0)>=penCap(k)){ ov++; S.res.meat=(S.res.meat||0)+Math.round(ANIMALS[k].cost/4+6); } else { S.animals[k]=(S.animals[k]||0)+1; got++; } } try{ syncEnts(false); }catch(e){} }catch(e){}
     return {got:got,ov:ov}; }
   function reward(m){
-    const r=m.rw; let tx=r.alt+' Алт'; S.res.alt=(S.res.alt||0)+r.alt;
+    const r=m.rw; let tx=r.alt+' Алт'; S.res.alt=(S.res.alt||0)+(window.balGA?balGA('once',r.alt):r.alt);
     ['grain','wood','meat'].forEach(k=>{ if(r[k]){ S.res[k]=(S.res[k]||0)+r[k]; tx+=', '+r[k]+' '+({grain:'тариа',wood:'мод',meat:'мах'}[k]); } });
     if(r.mal) Object.keys(r.mal).forEach(k=>{ const o=giveAnimals(k,r.mal[k]); tx+=', '+o.got+' '+(AN[k]||k)+(o.ov?' (+'+o.ov+' хашаа дүүрэн тул махаар)':''); });
     if(r.relic){ try{ tx+=' + '+wmRelicGrant(); }catch(e){} }
@@ -22770,7 +22770,7 @@ const ox=W-52*U-6, oy=112*U, Ls=40*U, r0=10*U, lw=4*U, ro=r0+5*lw; c.fillStyle='
   }
   window.wmTopClaim=function(){
     const p=ST.prev, s=wmSt(); if(!p||s.tpz===p.mo) return; s.tpz=p.mo;
-    let tx=PRIZE[p.rank-1]+' Алт'; S.res.alt=(S.res.alt||0)+PRIZE[p.rank-1];
+    let tx=PRIZE[p.rank-1]+' Алт'; S.res.alt=(S.res.alt||0)+(window.balGA?balGA('top',PRIZE[p.rank-1],p.rank):PRIZE[p.rank-1]);
     if(p.rank<=3){ try{ tx+=' + '+wmRelicGrant(); }catch(e){} }
     try{ save(); refresh(); }catch(e){} ST.prev=null; wmPanel(html()); if(window.rwShow){ const rel=tx.indexOf(' + ')>0?tx.split(' + ')[1]:''; let fr=null, nt=''; if(p.rank===1){ if((p.cn||0)>=30&&window.chfGrant) fr=chfGrant('cw',31); else nt='🏅 Аваргын хүрээ: '+(p.cn||0)+'/30 улс — шалгуур хүрээгүй'; } rwShow({t:'🏆 Дэлхийн Топ 10',s:'Өнгөрсөн сарын шагнал',em:['🥇','🥈','🥉'][p.rank-1]||'🏅',r1:p.rank+'-р байр',r2:'Ялсан улсын тоогоор',note:nt,it:[{k:'alt',n:PRIZE[p.rank-1],l:'Алт'},rel?{k:'relic',l:rel}:null,fr]}); } else say('Шагнал: '+tx);
   };
@@ -24576,7 +24576,7 @@ window.RINGAR=0.4557291666666667;
       if(el&&!G&&scr==='arena') render();
     }catch(e){}
   }
-  window.chessClaim=function(){ if(!rw) return; const a=ar(); S.res.alt=(S.res.alt||0)+rw.alt; a.cl[rw.mk]=1; const t=rw.alt, ri=rw.i; rw=null; try{ save(); updateHUD(); }catch(e){} render(); let fr=null, nt=''; if(ri===0){ const gg=a.g||0; if(gg>=25&&window.chfGrant) fr=chfGrant('cs',31); else nt='🏅 Аваргын хүрээ: '+gg+'/25 тоглолт — шалгуур хүрээгүй'; }
+  window.chessClaim=function(){ if(!rw) return; const a=ar(); S.res.alt=(S.res.alt||0)+(window.balGA?balGA('once',rw.alt):rw.alt); a.cl[rw.mk]=1; const t=rw.alt, ri=rw.i; rw=null; try{ save(); updateHUD(); }catch(e){} render(); let fr=null, nt=''; if(ri===0){ const gg=a.g||0; if(gg>=25&&window.chfGrant) fr=chfGrant('cs',31); else nt='🏅 Аваргын хүрээ: '+gg+'/25 тоглолт — шалгуур хүрээгүй'; }
     if(window.rwShow) rwShow({t:'🏆 Шатрын арена',s:'Өнгөрсөн сарын шагнал',em:['🥇','🥈','🥉'][ri]||'♞',r1:(ri+1)+'-р байр',r2:'Сарын Топ 10',note:nt,it:[{k:'alt',n:t,l:'Алт'},fr]}); else try{ say('Шатрын арена шагнал: +'+t+' Алт'); }catch(e){} };
 
   function arenaEnter(){ info=''; syncRating(); checkReward(); invInit(); }
@@ -25333,7 +25333,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   window.ntList=function(){ load(list); };
   window.ntRead=function(i){ load(function(){ read(i); }); };
   window.ntClose=function(){ clearInterval(V.tm); V.ch=-1; var o=document.getElementById('ntv'); if(o) o.remove(); };
-  window.ntDone=function(i){ var s=st(); if(s.r[i]) return; if(V.ch!==i||!V.t0||Date.now()-V.t0<59000) return; s.r[i]=1; S.res.alt=(S.res.alt||0)+3; try{ addXP(40); }catch(e){} try{ if(typeof rkAdd==='function') rkAdd(5,'Нууц товчоо уншсан'); }catch(e){}
+  window.ntDone=function(i){ var s=st(); if(s.r[i]) return; if(V.ch!==i||!V.t0||Date.now()-V.t0<59000) return; s.r[i]=1; S.res.alt=(S.res.alt||0)+(window.balGA?balGA('once',3):3); try{ addXP(40); }catch(e){} try{ if(typeof rkAdd==='function') rkAdd(5,'Нууц товчоо уншсан'); }catch(e){}
     try{ save(); updateHUD(); sfx('coin'); }catch(e){}
     try{ say(done()===12?'📖 Нууц товчоог бүрэн уншлаа! +3 Алт':'📖 '+(i+1)+'-р бүлэг уншлаа · +3 Алт'); }catch(e){}
     if(i<11) read(i+1); else list(); };
@@ -25610,7 +25610,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   window.wd2Build=function(id){ var W=WD[id]; S.wdx=S.wdx||{}; var i=lv(id), x=W.st[i]; if(!x||!W.need()||S.bld.ger<9) return;
     if(!canPay(x.c)){ say('Нөөц хүрэхгүй байна'); sfx('err'); return; }
     for(var k in x.c) S.res[k]-=x.c[k]; S.wdx[id]=i+1; sfx('win'); vib([60,40,60,40,120]); say(W.n+': '+x.n+' барилаа!'); try{ passAdd(25); }catch(e){}
-    if(S.wdx[id]>=5){ S.res.alt+=W.alt; say(W.n+' дууслаа! +'+W.alt+' Алт'); }
+    if(S.wdx[id]>=5){ S.res.alt+=(window.balGA?balGA('once',W.alt):W.alt); say(W.n+' дууслаа! +'+W.alt+' Алт'); }
     try{ save(); }catch(e){} fillM(); refresh(); };
   /* Хархорум дуусахад дараагийн таб руу шилжүүлнэ */
   var _wb=wdBuild; wdBuild=function(){ var r=_wb.apply(this,arguments); if((S.hk||0)>=5&&WDT==='hk'){ try{ say('Лалын сүм нээгдлээ! Хархорум → 🕌 Лалын сүм'); }catch(e){} } return r; };
@@ -25888,7 +25888,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     T.mx=Math.max(T.mx||0,A.cl||0); if((A.cl||0)>=5){ T.c5=(T.c5||0)+1; if(A.b10>=10) T.b10=1; }
     var ti=archTitle(), newT=[], altT=0; for(var i=0;i<=ti;i++){ if(!T.got[i]){ T.got[i]=1; newT.push(i); altT+=TALT[i]; } }
     var gold=Math.round(tot*2*(1+0.2*nr)*(1+0.05*(A.lv||0))*(1+0.1*(ti+1))); S.res.gold+=gold;
-    var alt=altT; if((A.cl||0)>=5&&!a.alt){ a.alt=1; alt+=3; } S.res.alt=(S.res.alt||0)+alt;
+    var alt=altT; if((A.cl||0)>=5&&!a.alt){ a.alt=1; alt+=3; } S.res.alt=(S.res.alt||0)+(window.balGA?balGA('once',alt):alt);
     var nb=tot>(a.best||0); if(nb) a.best=tot; try{ qh('nd',1); }catch(e){} try{ rkAdd(2,'Сур харваа'); }catch(e){} save(); try{ clPushL(true); }catch(e){} sfx((A.cl||0)>=3?'win':'lvl');
     var head=((A.cl||0)>=5?'🏅 Бүх шат давлаа!':(A.cl||0)>0?('🏹 '+A.cl+'-р шат хүртэл'):'🏹 1-р шатанд үлдлээ');
     var r=document.createElement('div'); r.id='archres'; var left=Math.max(0,3-a.n);
@@ -25940,7 +25940,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
       R.o.appendChild(r); r.querySelector('#archexit').onclick=raceClose; r.querySelector('#archagain').onclick=function(){ var o=R.o; cancelAnimationFrame(R.raf); RCE=null; o.remove(); raceOpen(); setTimeout(function(){ try{ ndPracRace(); }catch(e){} },300); }; return; }
     var pl=R.place||5, t=st(), ti0=raceTitle(); if(pl<=3) t.a=(t.a||0)+1; if(pl===1) t.w=(t.w||0)+1;
     var ti=raceTitle(), newT=[], alt=0; for(var i=0;i<=ti;i++){ if(!t.got[i]){ t.got[i]=1; newT.push(i); alt+=TALT[i]; } }
-    var extra=ti>=0?Math.round([180,110,70,40,20][pl-1]*0.1*(ti+1)):0, cons=pl===5?30:0; S.res.gold+=extra+cons; S.res.alt=(S.res.alt||0)+alt;
+    var extra=ti>=0?Math.round([180,110,70,40,20][pl-1]*0.1*(ti+1)):0, cons=pl===5?30:0; S.res.gold+=extra+cons; S.res.alt=(S.res.alt||0)+(window.balGA?balGA('once',alt):alt);
     var r0=_rf.apply(this,arguments);
     try{ var r=document.getElementById('archres'); if(r){ var nm=pl===1?'🥇 Түмний эх!':pl<=3?'🏅 Айрагдлаа!':pl===5?'🐴 Баян хоцроо':'';
         var d=document.createElement('div'); d.style.cssText='margin:4px 0;color:#ffe29a'; d.innerHTML=(nm?'<b>'+nm+'</b><br>':'')+(extra?'Цолын нэмэгдэл +'+extra+' 🪙 ':'')+(cons?'Тайтгарал +30 🪙 ':'')+(alt?'· +'+alt+' Алт':'')+(newT.length?'<div style="color:#ffd35a;margin-top:3px">🎉 Шинэ цол: '+newT.map(function(i){ return raceTitleHTML(i); }).join(', ')+'</div>':(ti>=0?'<div class="sm">Цол: '+raceTitleHTML(ti)+'</div>':''));
@@ -26566,7 +26566,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   const jc=()=>{ const A=S.ta=S.ta||{}; if(!A.jc||A.jc.m!==mi()) A.jc={m:mi(),c:[]}; return A.jc; };
   const jNext=n=>{ const c=jc().c; return JR.find(j=>c.indexOf(j.n)<0)||null; };
   const jCan=n=>JR.filter(j=>n>=j.n&&jc().c.indexOf(j.n)<0).length;
-  window.seaJ=function(k){ try{ const n=(S.ta&&S.ta.en)||0, j=JR.find(x=>x.n===k), c=jc().c; if(!j||n<j.n||c.indexOf(k)>=0) return; c.push(k); S.res.gold+=j.g; S.res.alt+=j.a; try{ sfx('ok'); }catch(e){} say('🧭 Улирлын аялал '+k+' тулаан: +'+j.t); try{ save(); }catch(e){} try{ refresh(); }catch(e){} try{ fillM(); }catch(e){} }catch(e){} };
+  window.seaJ=function(k){ try{ const n=(S.ta&&S.ta.en)||0, j=JR.find(x=>x.n===k), c=jc().c; if(!j||n<j.n||c.indexOf(k)>=0) return; c.push(k); S.res.gold+=j.g; S.res.alt+=(window.balGA?balGA('once',j.a):j.a); try{ sfx('ok'); }catch(e){} say('🧭 Улирлын аялал '+k+' тулаан: +'+j.t); try{ save(); }catch(e){} try{ refresh(); }catch(e){} try{ fillM(); }catch(e){} }catch(e){} };
   const RO=['','I','II','III','IV','V'];
   const nowL=()=>new Date(Date.now()+8*36e5), mi=()=>{ const d=nowL(), m=d.getUTCFullYear()*12+d.getUTCMonth(), z=2026*12+11; return m<z?m:z+2*Math.floor((m-z)/2); };
   const sno=m=>Math.max(1,Math.floor(((m==null?mi():m)-S0)/2)+1);
@@ -26599,7 +26599,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   window.seaEnd=function(A){ try{ if(A.es==null) return; S.sea=S.sea||{h:[]}; if(S.sea.h.some(x=>x.m===A.es)) return;
       const er=A.er||1000, pk=Math.max(A.pk||er,er), n=A.en||0, r=rk(er), rw=REW[r.i];
       let jg=0, ja=0; try{ const c=(A.jc&&A.jc.m===A.es)?A.jc.c:[]; JR.forEach(j=>{ if(n>=j.n&&c.indexOf(j.n)<0){ jg+=j.g; ja+=j.a; } }); }catch(e){} const jn=jg+ja>0;
-      S.sea.h.push({m:A.es,s:sno(A.es),er:er,pk:pk,n:n}); S.res.gold+=rw[0]+jg; S.res.alt+=rw[1]+ja;
+      S.sea.h.push({m:A.es,s:sno(A.es),er:er,pk:pk,n:n}); S.res.gold+=rw[0]+jg; S.res.alt+=(window.balGA?balGA('ssn',rw[1]+ja):rw[1]+ja);
       try{ mailAdd('🏆 '+sno(A.es)+'-р улирал дууслаа','Таны цол: '+r.t.ic+' '+r.lab+' ('+er+' Эло)<br>Шагнал: +'+rw[0]+' 🪙 · +'+rw[1]+' Алт'+(jn?'<br>Аваагүй үлдсэн аяллын шагнал: +'+jg+' 🪙 · +'+ja+' Алт':'')); }catch(e){}
       try{ say('🏆 '+sno(A.es)+'-р улирал дууслаа: '+r.lab+' · +'+rw[0]+' 🪙'); }catch(e){} }catch(e){} };
   setInterval(()=>{ try{ if(S&&S.ta) myEr(); }catch(e){} },60000);
@@ -27901,7 +27901,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   /* --- 30 бүлэг дуусгахад: төгсгөл + шагнал --- */
   const LAST=()=>CAMP.length-1;
   function endGrant(){ if(S.cpEnd) return null; S.cpEnd=Date.now();
-    S.res.alt=(S.res.alt||0)+500;
+    S.res.alt=(S.res.alt||0)+(window.balGA?balGA('once',500):500);
     let rl=null; try{ const P=RELICS.filter(x=>x.s===5); rl=P[Math.floor(Math.random()*P.length)]; S.relics=S.relics||{}; S.relics[rl.id]=(S.relics[rl.id]||0)+1; }catch(e){}
     try{ const c=S.chf||(S.chf={}); c.ya={n:3,u:Date.now()+3650*864e5,p:1}; S.pfx='ya'; }catch(e){}
     try{ save(); }catch(e){} try{ if(typeof clPushL==='function') clPushL(true); }catch(e){}
@@ -27922,7 +27922,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       '<button class="ce-ok" onclick="cpEndClose()">Үргэлжлүүлэх</button></div>';
     document.body.appendChild(o); try{ sfx('win'); musPlay&&0; }catch(e){} };
   window.cpEndClose=function(){ const o=document.getElementById('cpend'); if(o) o.remove();
-    try{ if(!S.cpEndH){ S.cpEndH=1; const pool=heroPool(); if(pool.length) S.hpick={ci:LAST(),o:pool}; else S.res.alt=(S.res.alt||0)+100; save(); } }catch(e){}
+    try{ if(!S.cpEndH){ S.cpEndH=1; const pool=heroPool(); if(pool.length) S.hpick={ci:LAST(),o:pool}; else S.res.alt=(S.res.alt||0)+(window.balGA?balGA('once',100):100); save(); } }catch(e){}
     try{ refresh(); }catch(e){} };
   const st2=document.createElement('style'); st2.textContent=
    '#cpend{position:fixed;inset:0;z-index:250;display:flex;align-items:center;justify-content:center;overflow:auto;color:#f6e7c4;animation:cef 1.2s ease}@keyframes cef{from{opacity:0}to{opacity:1}}'+
@@ -29628,7 +29628,7 @@ document.head.appendChild(st); })();
     var r=Math.random()*tot; for(var i=0;i<P.length;i++){ r-=w[P[i].s]/P.filter(function(q){ return q.s===P[i].s; }).length; if(r<=0) return P[i]; } return P[0]; }
   function give(hk){ var it=[], RN={5:'S+',4:'S',3:'A',2:'B',1:'C'}, H=CH.find(function(c){ return c.k===hk; })||CH[0];
     try{ giveHero(H.k); }catch(e){} it.push({k:'hero',n:1,l:H.n+' (S баатар)',img:'hf/'+H.k+'.webp'});
-    S.res.alt=(S.res.alt||0)+450; it.push({k:'alt',n:450,l:'Алт'});
+    S.res.alt=(S.res.alt||0)+(window.balGA?balGA('once',450):450); it.push({k:'alt',n:450,l:'Алт'});
     S.fsum=(S.fsum||0)+3; it.push({k:'item',n:3,l:'Үнэгүй дуудлага'});
     for(var i=0;i<3;i++){ try{ var r=relPick(); S.relics[r.id]=(S.relics[r.id]||0)+1; it.push({k:'item',n:1,l:'Сахиус: '+r.n+' ('+r.s+'★)'}); }catch(e){} }
     try{ if(typeof itAdd==='function') itAdd('b1',20); else { S.it=S.it||{}; S.it.b1=(S.it.b1||0)+20; } }catch(e){ S.it=S.it||{}; S.it.b1=(S.it.b1||0)+20; } it.push({k:'item',n:20,l:'Барилга 1ц хурдасгагч'});
@@ -30856,6 +30856,6 @@ html body #wmap #wmsheet:not(.wcard) .btn:not(.red):first-child,html body #wmap 
 html body #wmap #wmsheet:not(.wcard) .btn *{color:inherit!important}
 html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 </style>
-<script src="bal/bal.js?v=7"></script>
+<script src="bal/bal.js?v=8"></script>
 </body>
 </html>

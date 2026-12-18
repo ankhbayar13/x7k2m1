@@ -651,6 +651,46 @@ function secHTML(){ var inf = !(S && S.admInf === 0), hid = !(S && S.admHide ===
     + '<div id="secOut" style="margin-top:8px">' + (SEC.outH || '') + '</div></div>'; }
 ok(function(){ var _ah = adminHTML; adminHTML = function(){ var h = _ah.apply(this, arguments); try{ if(isA()) h = secHTML() + h; }catch(e){} return h; }; });
 
+/* ================= 10. АЛТ ХОВОР (2026-12-19) =================
+   Алт = мөнгөөр авдаг ховор зүйл. Үнэгүй Алт 7 хоногт ~100 орчим.
+   Тулаан, мини тоглоом, дуэль, дэлхийн дайн → Алтны оронд зоос. Нэг удаагийн шагнал хагас. Топ шагналын Алт зөвхөн 1–3-р байрт.
+   Унтраах: админы самбар (ann/bal.gaOff) эсвэл localStorage dxx_gaoff=1 → хуучин дүрэм. */
+BAL.ga = { cpa: 300 };
+var GA = { war:'c', order:'c', chest:'c', mini:'c', duel:'c', sea:'c', winter:'c', dq:'c', dqx:'c', wkq:'c', rank:'c', hunt:'c', cw:'c', gift:'c', pass:'c',
+  wk: 0.5, camp: 0.5, rankup: 0.5, once: 0.5, ssn: 0.5, wheel: 0.5, chap: 0.5, passF: 0.34, top: 't' };
+var gaCfg = { off: false };
+W.balGAoff = function(){ return !!(gaCfg.off || lsG('dxx_gaoff') === '1'); };
+function gaCPA(noMul){ var L = 1; if(!noMul) ok(function(){ L = Math.max(1, (S.bld && S.bld.ger) || 1); }); return BAL.ga.cpa * L; }
+function gaKeep(src, n, rank){ var m = GA[src]; if(m == null) return n; if(m === 'c') return 0; if(m === 't') return (rank >= 1 && rank <= 3) ? n : 0; return Math.max(1, Math.round(n * m)); }
+var gaT = { g: 0, h: 0 };
+function gaToast(g){ gaT.g += g; clearTimeout(gaT.h); gaT.h = setTimeout(function(){ var x = gaT.g; gaT.g = 0; if(x > 0) ok(function(){ sayQ('💎→🪙 Алтны оронд +' + f(x) + ' зоос'); }); }, 900); }
+// шууд олгох газар: Алтны үлдсэн хэсгийг зоос болгоно, үлдэх Алтыг буцаана
+W.balGA = function(src, n, rank){ n = Math.max(0, +n || 0); if(!n || W.balGAoff()) return n;
+  var keep = Math.min(n, gaKeep(src, n, rank)), rest = n - keep;
+  if(rest > 0){ var g = Math.round(rest * gaCPA()); ok(function(){ S.res.gold = (S.res.gold || 0) + g; }); gaToast(g); }
+  return keep; };
+// шагналын объект (харуулах, олгох хоёуланд): хажуугийн нөлөөгүй хувилбар
+W.balRw = function(r, src, noMul){ if(!r || !r.alt || W.balGAoff()) return r; var keep = Math.min(r.alt, gaKeep(src, r.alt)), rest = r.alt - keep; if(!rest) return r;
+  var o = {}; for(var k in r) o[k] = r[k]; if(keep) o.alt = keep; else delete o.alt; o.gold = (o.gold || 0) + Math.round(rest * gaCPA(noMul)); return o; };
+// өмнөх «өдөрт 25» хязгаар → бүх тулааны Алт зоос болно (унтраавал хуучин хязгаар)
+var _balAltCap = W.balAlt;
+W.balAlt = function(n){ if(W.balGAoff()) return _balAltCap ? _balAltCap(n) : n; return W.balGA('war', n); };
+// хүснэгтүүд: анхны утгыг хадгалж, асаах/унтраахад сэргээнэ
+function gaApply(){ ok(function(){
+  var on = !W.balGAoff();
+  if(typeof CHAP !== 'undefined') CHAP.forEach(function(c){ if(!c || !c.r) return; if(c.r.__a0 == null) Object.defineProperty(c.r, '__a0', {value: c.r.alt || 0, writable: true, enumerable: false});
+    if(c.r.__a0) c.r.alt = on ? gaKeep('chap', c.r.__a0) : c.r.__a0; });
+  if(typeof DQ !== 'undefined' && DQ.forEach) DQ.forEach(function(q){ if(!q || !q.r) return; if(!q.__r0) Object.defineProperty(q, '__r0', {value: q.r, writable: true, enumerable: false});
+    q.r = on ? W.balRw(q.__r0, 'dq', true) : q.__r0; });
+}); }
+ok(function(){ var _pr = passRew; passRew = function(i){ var r = _pr.apply(this, arguments); try{ return W.balRw(r, (i === PASSN - 1) ? 'passF' : 'pass'); }catch(e){ return r; } }; });
+// алсаас унтраах: ann/bal { gaOff: true }
+async function gaLoad(){ var f = fbx(); if(!f || W.__BT) return; try{ var sn = await f.F.getDoc(f.F.doc(f.db, 'ann', 'bal')); var d = sn.exists() ? (sn.data() || {}) : {}; var o = !!d.gaOff; if(o !== gaCfg.off){ gaCfg.off = o; gaApply(); } }catch(e){} }
+W.balGAset = async function(off){ var f = fbx(); if(!f || !isA()) return; try{ await f.F.setDoc(f.F.doc(f.db, 'ann', 'bal'), {gaOff: !!off, t: Date.now()}, {merge: true}); gaCfg.off = !!off; gaApply(); try{ sayQ('Алт ховор: ' + (off ? 'унтраалаа' : 'асаалаа')); }catch(e){} try{ fillM(); }catch(e){} }catch(e){ try{ sayQ('Алдаа: ' + ((e && e.code) || '')); }catch(x){} } };
+gaApply(); setTimeout(gaLoad, 6000); setInterval(gaLoad, 1800000);
+ok(function(){ var _ah = adminHTML; adminHTML = function(){ var h = _ah.apply(this, arguments); try{ if(isA()){ var off = W.balGAoff();
+  h = '<div class="card" style="border-color:#ffd770"><h3>💎 Алт ховор</h3><div class="sm">Тулааны Алт → зоос, нэг удаагийн шагнал хагас. Бүх тоглогчид нөлөөлнө.</div><button class="btn" style="margin-top:6px" onclick="balGAset(' + (off ? 'false' : 'true') + ')">' + (off ? 'Унтраалттай · Асаах' : 'Асаалттай · Унтраах') + '</button></div>' + h; } }catch(e){} return h; }; });
+
 /* ================= ШИЛЖИЛТ (нэг удаа, зөөлөн) ================= */
 function migrate(){ ok(function(){
   if(!S || !S.res) return; S.bal = S.bal || {};
@@ -662,6 +702,9 @@ function migrate(){ ok(function(){
     try{ mailAdd('⚖ Тоглоомын тэнцвэр шинэчлэгдлээ', 'Хүч, тулаан, эдийн засгийн дүрэм шинэчлэгдлээ. Таны барилга, цэрэг, баатар, нөөц бүгд хэвээр. Хүчний тоо шинэ томьёогоор тоологдоно.'); }catch(e){}
     try{ save(); }catch(e){}
   }
+  if(!S.bal.ga){ S.bal.ga = Date.now();
+    try{ mailAdd('💎 Алт одоо ховор', 'Алт бол тоглоомын хамгийн ховор зүйл боллоо. Тулаан, дуэль, мини тоглоом, дэлхийн дайнаас Алтны оронд зоос авна. Өдрийн сав, нэвтрэлтийн бэлгээр Алт авсаар байна. Таны одоо байгаа Алт хэвээр.'); }catch(e){}
+    try{ save(); }catch(e){} }
   arSeason();
 }); }
 var _mt = setInterval(function(){ if(typeof S !== 'undefined' && S && S.res){ clearInterval(_mt); migrate(); } }, 500);
