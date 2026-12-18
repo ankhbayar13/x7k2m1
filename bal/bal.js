@@ -24,7 +24,7 @@ var BAL = W.BAL = {
   upkeep: 0.5,                         // цэрэг бүр цагт 0.5·түвшин тариа
   hungerK: 0.8,                        // тариа дуусвал хүч ×0.8
   // эдийн засаг
-  sellMax: 1.5, sellTax: 0.9,          // захын үржвэр ≤ 1.5, 10% татвар
+  sellMax: 1.5, sellTax: 0.9, sellRs: 0.25,          // захын үржвэр ≤ 1.5, 10% татвар
   butcherK: 0.8,                       // нядалгааны мах ≤ малын үнийн 80%
   carPerDay: 12,                       // жингийн цуваа өдөрт (захын түвшнээр ойр ирнэ)
   skipSec: 300,                        // 5 минут = 1 Алт
@@ -240,7 +240,8 @@ setInterval(function(){ ok(function(){
 ok(function(){
   cap = function(){ var h = lv('horgo'), c = Math.round(3000*Math.pow(1 + h, 1.6) + (rsb('eco_cap')||0)); return Math.max(c, (S.bal && S.bal.capF) || 0); };
 });
-ok(function(){ var _sm = sellMult; sellMult = function(){ return Math.min(BAL.sellMax, _sm()) * BAL.sellTax; }; });
+// судалгааны «зарах үнэ» тусдаа: захын хязгаарт идэгдэхгүй, гэхдээ дээд тал нь +25% (аажмаар)
+ok(function(){ var _sm = sellMult; sellMult = function(){ var r = Math.max(0, +rsb('eco_sell') || 0), m = _sm()/(1 + r); return Math.min(BAL.sellMax, m) * (1 + BAL.sellRs*(1 - Math.exp(-r/0.6))) * BAL.sellTax; }; });
 function meatVal(id){ var y = 0; ok(function(){ y = BUT[id]*(1 + 0.15*(Math.max(1, lv('mahcex')) - 1)) * ITEMS.meat.p * sellMult(); }); return y; }
 ok(function(){ var _bq = bqCost1; bqCost1 = function(id, have){ var o = _bq(id, have), m = BUT[id] ? Math.ceil(meatVal(id)/BAL.butcherK) : 0; return Math.max(o, m); }; });
 // жингийн цуваа: хугацаа хадгална, өдөрт 4
