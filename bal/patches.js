@@ -47,4 +47,12 @@ window.BAL_PATCHES = [
   ["if(t.alt) S.res.alt+=t.alt;", "if(t.alt) S.res.alt+=(window.balAlt?balAlt(t.alt):t.alt);", 1],
   // 3v3 Эло
   ["d=win?pt[0]:-pt[1];", "d=window.balTaD?balTaD(o,P,win,pt):(win?pt[0]:-pt[1]);", 1]
+  ,
+  // 8а. Судалгааг зоосоор дуусгах: үнэ нь судалгааны өөрийн зоосны үнээс хамаарна (үлдсэн хугацааны 60%), хуучин доод хэмжээ хэвээр
+  ["const coinCost=s=>Math.max(100,Math.ceil(s/60)*100);", "const coinCost=(s,q)=>{ let c=Math.max(100,Math.ceil(s/60)*100); try{ const n=q&&byId(q.id); if(n&&!n.wd){ const c0=cost(n,lvOf(n)); c=Math.max(c,Math.round(0.6*(c0.gold||0)*s/Math.max(1,q.tot)/10)*10); } }catch(e){} return c; };", 1],
+  ["c=coinCost(left);", "c=coinCost(left,q);", 1],
+  ["'+coinCost(left)+'", "'+coinCost(left,q)+'", 1],
+  // 8б. Хурдасгагчийн үнэ: шууд алгасахаас (цагт 12 Алт) хэзээ ч үнэтэй биш
+  ["{k:'b1',t:'b',n:'Барилга 1ц',s:3600,p:15,e:'🔨'},{k:'b8',t:'b',n:'Барилга 8ц',s:28800,p:100,e:'🏗'},", "{k:'b1',t:'b',n:'Барилга 1ц',s:3600,p:10,e:'🔨'},{k:'b8',t:'b',n:'Барилга 8ц',s:28800,p:80,e:'🏗'},", 1],
+  ["{k:'t1',t:'t',n:'Цэрэг 1ц',s:3600,p:15,e:'⚔'},{k:'t8',t:'t',n:'Цэрэг 8ц',s:28800,p:100,e:'🛡'}", "{k:'t1',t:'t',n:'Цэрэг 1ц',s:3600,p:10,e:'⚔'},{k:'t8',t:'t',n:'Цэрэг 8ц',s:28800,p:80,e:'🛡'}", 1]
 ];
