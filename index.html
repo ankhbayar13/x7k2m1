@@ -592,7 +592,7 @@ const PIG={id:'pig',mnt:4999};
 const PASSV={id:'passvip',mnt:14900};
 function fmtMnt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')+'₮'; }
 function vipActive(){ return !!(S.vip&&S.vip.end>Date.now()); }
-function payInit(){ S.paid=S.paid||{}; S.shopT=S.shopT||0; S.pig=S.pig||0; }
+function payInit(){ S.paid=S.paid||{}; S.shopT=S.shopT||0; S.pig=S.pig||0; if(S.testPay&&!/^(localhost|127\.)/.test(location.hostname)) S.testPay=false; }
 function grantPack(id){
   payInit(); const p=PACKS.find(x=>x.id===id);
   if(p){ let a=p.alt*(S.paid[id]?1:2); S.res.alt+=a; S.paid[id]=1; say('+'+a+' Алт'+(S.paid[id]&&a>p.alt?' (эхний худалдан авалтын 2 дахин)':'')); }
@@ -605,14 +605,14 @@ function grantPack(id){
 }
 function buyReal(id){
   payInit();
-  if(S.testPay){ grantPack(id); return; }
+  if(S.testPay&&/^(localhost|127\.)/.test(location.hostname)){ grantPack(id); return; } S.testPay=false;
   if(PAY.ready){ return; }
   openPayInfo(id);
 }
 function openPayInfo(id){ const e=$('payinfo')||(()=>{ const x=document.createElement('div'); x.id='payinfo'; x.onclick=()=>x.style.display='none'; document.body.appendChild(x); return x; })();
   e.innerHTML='<div class="pib"><h3>Төлбөр удахгүй</h3><div class="sm">QPay / картаар төлөх систем одоогоор холбогдоогүй байна. Тун удахгүй нээгдэнэ.</div><div class="sm" style="margin-top:8px">Дарж хаа</div></div>'; e.style.display='flex'; }
 let _tcl=0;
-function shopTitleTap(){ _tcl++; clearTimeout(shopTitleTap.t); shopTitleTap.t=setTimeout(()=>_tcl=0,2500); if(_tcl>=7){ _tcl=0; if(!/^(localhost|127\.)/.test(location.hostname)&&location.search.indexOf('dxxtest')<0){ acFlag('test'); return; } S.testPay=!S.testPay; say(S.testPay?'ТЕСТ горим АСАВ (төлбөргүй)':'ТЕСТ горим УНТРАВ'); fillM(); } }
+function shopTitleTap(){ _tcl++; clearTimeout(shopTitleTap.t); shopTitleTap.t=setTimeout(()=>_tcl=0,2500); if(_tcl>=7){ _tcl=0; if(!/^(localhost|127\.)/.test(location.hostname)){ acFlag('test'); return; } S.testPay=!S.testPay; say(S.testPay?'ТЕСТ горим АСАВ (төлбөргүй)':'ТЕСТ горим УНТРАВ'); fillM(); } }
 function shopFree(){ payInit(); if(S.shopT>Date.now()){ say('Үнэгүй сав дараа нээгдэнэ'); return; } S.shopT=Date.now()+Math.max(2,4-0.2*rkLv())*3600e3; const g=150+Math.floor(Math.random()*250); S.res.gold+=g; say('Үнэгүй сав: +'+g+' 🪙'); qh('shop',1); refresh(); }
 function vipClaim(){ if(!vipActive()) return; const d=nowD().toDateString(); if(S.vip.last===d) return; S.vip.last=d; S.res.alt+=50; say('+50 Алт (Хааны тэтгэмж)'); refresh(); }
 function exch(alt,gold){ if(S.res.alt<alt) return; S.res.alt-=alt; S.res.gold+=gold; refresh(); }
@@ -5703,7 +5703,7 @@ async function payCheck(){ const T=PAY.t; if(!T||PAY.chk) return; if(Date.now()-
   PAY.chk=1; try{ const d=await payPost('/check',{invoice_id:T.inv,item:T.id}); PAY.chk=0;
     if(d.ok&&d.paid){ clearInterval(PAY.iv); PAY.t=null; payInit(); S.paidInv=S.paidInv||[]; if(S.paidInv.indexOf(T.inv)<0){ S.paidInv.push(T.inv); grantPack(T.id); try{ clPushL(true); }catch(e){} try{ payPost('/check',{invoice_id:T.inv,item:T.id,ack:1}); }catch(e){} sfx('coin'); } payClose(); say('Төлбөр амжилттай! Баярлалаа'); } else if(d.used){ clearInterval(PAY.iv); payClose(); say('Энэ нэхэмжлэх ашиглагдсан'); } }
   catch(e){ PAY.chk=0; } }
-(function(){ const _b=buyReal; buyReal=function(id){ payInit(); if(S.testPay){ grantPack(id); return; } if(!PAY.ready){ openPayInfo(id); return; } payStart(id); }; })();
+(function(){ const _b=buyReal; buyReal=function(id){ payInit(); if(S.testPay&&!/^(localhost|127\.)/.test(location.hostname)) S.testPay=false; if(S.testPay){ grantPack(id); return; } if(!PAY.ready){ openPayInfo(id); return; } payStart(id); }; })();
 (function(){ const st=document.createElement('style'); st.textContent='#payq{position:fixed;inset:0;z-index:400;background:#000d;display:flex;align-items:center;justify-content:center;padding:12px}.pqb{background:linear-gradient(#3b2815,#241709);border:3px solid #c9972b;border-radius:14px;padding:14px;max-width:360px;width:100%;max-height:92vh;overflow:auto;color:#f3e4bd;text-align:center}.pqb h3{margin:0 0 4px}.pqp{font-size:22px;font-weight:900;color:#ffd24a;margin-bottom:8px}.pqw{background:#5a2a10;border:1px solid #e8a24a;border-radius:8px;padding:6px 8px;margin:6px 0;font-size:12px;color:#ffe2b0}.pqr{width:170px;height:170px;background:#fff;padding:6px;border-radius:8px;margin:4px auto}.pqk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.pql{display:flex;align-items:center;gap:6px;background:#2b1d12;border:1px solid #6b4a24;border-radius:8px;padding:5px;color:#f3e4bd;text-decoration:none;font-size:11px;text-align:left}.pql img{width:24px;height:24px;border-radius:5px}#pqs{margin:6px 0}'; document.head.appendChild(st); })();
 
 
