@@ -685,7 +685,7 @@ function gaApply(){ ok(function(){
 }); }
 ok(function(){ var _pr = passRew; passRew = function(i){ var r = _pr.apply(this, arguments); try{ return W.balRw(r, (i === PASSN - 1) ? 'passF' : 'pass'); }catch(e){ return r; } }; });
 // алсаас унтраах: ann/bal { gaOff: true }
-async function gaLoad(){ var f = fbx(); if(!f || W.__BT) return; try{ var sn = await f.F.getDoc(f.F.doc(f.db, 'ann', 'bal')); var d = sn.exists() ? (sn.data() || {}) : {}; var o = !!d.gaOff, so = !!d.shopOff; gaCfg.chOff = !!d.chOff; gaCfg.itOff = !!d.itOff; gaCfg.mgOn = !!d.mgOn; gaCfg.tlOff = !!d.tlOff; gaCfg.frOff = !!d.frOff; gaCfg.dnOff = !!d.dnOff; gaCfg.fxOff = !!d.fxOff; if(o !== gaCfg.off){ gaCfg.off = o; gaApply(); } if(so !== !!gaCfg.shopOff){ gaCfg.shopOff = so; try{ shpApply(); }catch(e){} } }catch(e){} }
+async function gaLoad(){ var f = fbx(); if(!f || W.__BT) return; try{ var sn = await f.F.getDoc(f.F.doc(f.db, 'ann', 'bal')); var d = sn.exists() ? (sn.data() || {}) : {}; var o = !!d.gaOff, so = !!d.shopOff; gaCfg.chOff = !!d.chOff; gaCfg.itOff = !!d.itOff; gaCfg.mgOn = !!d.mgOn; gaCfg.tlOff = !!d.tlOff; gaCfg.frOff = !!d.frOff; gaCfg.dnOff = !!d.dnOff; gaCfg.fxOff = !!d.fxOff; gaCfg.mntOn = !!d.mntOn; if(o !== gaCfg.off){ gaCfg.off = o; gaApply(); } if(so !== !!gaCfg.shopOff){ gaCfg.shopOff = so; try{ shpApply(); }catch(e){} } }catch(e){} }
 W.balGAset = async function(off, shopOff, chOff, itOff, mgOn, tlOff){ var f = fbx(); if(!f || !isA()) return; var d = {t: Date.now()}; if(off != null) d.gaOff = !!off; if(shopOff != null) d.shopOff = !!shopOff; if(chOff != null) d.chOff = !!chOff; if(itOff != null) d.itOff = !!itOff; if(mgOn != null) d.mgOn = !!mgOn; if(tlOff != null) d.tlOff = !!tlOff; try{ await f.F.setDoc(f.F.doc(f.db, 'ann', 'bal'), d, {merge: true}); if(off != null){ gaCfg.off = !!off; gaApply(); } if(shopOff != null){ gaCfg.shopOff = !!shopOff; shpApply(); } if(chOff != null) gaCfg.chOff = !!chOff; if(itOff != null) gaCfg.itOff = !!itOff; if(mgOn != null) gaCfg.mgOn = !!mgOn; if(tlOff != null) gaCfg.tlOff = !!tlOff; try{ sayQ(tlOff != null ? 'Цол: ' + (tlOff ? 'унтраалаа' : 'асаалаа') : mgOn != null ? 'Карт, шатар: ' + (mgOn ? 'харууллаа' : 'нууллаа') : off != null ? 'Алт ховор: ' + (off ? 'унтраалаа' : 'асаалаа') : shopOff != null ? 'Шинэ дэлгүүр: ' + (shopOff ? 'унтраалаа' : 'асаалаа') : chOff != null ? 'Хайрцаг: ' + (chOff ? 'унтраалаа' : 'асаалаа') : 'Цэргийн хэрэгсэл: ' + (itOff ? 'унтраалаа' : 'асаалаа')); }catch(e){} try{ fillM(); }catch(e){} }catch(e){ try{ sayQ('Алдаа: ' + ((e && e.code) || '')); }catch(x){} } };
 gaApply(); setTimeout(gaLoad, 6000); setInterval(gaLoad, 1800000);
 ok(function(){ var _ah = adminHTML; adminHTML = function(){ var h = _ah.apply(this, arguments); try{ if(isA()){ var off = W.balGAoff();
@@ -1091,6 +1091,58 @@ ok(function(){ var _wb = wmBattle; wmBattle = function(e, tc, mm){ var self = th
   var nm = ''; try{ nm = String((e && e.n) || 'Дайсан').replace(/[<>&"]/g, ''); }catch(x){}
   try{ dxAsk('<b>Дайнаа үргэлжлүүлэх үү?</b><br><span class="sm">Таны цуваа ' + nm + ' дээр хүрч ирлээ.</span>', 'Үргэлжлүүлэх', function(){ if(fxInBattle()){ say('Одоо тулаан явж байна'); return; } _wb.apply(self, args); }, 'Дараа'); }
   catch(x){ return _wb.apply(self, args); } }; });
+
+/* ================= 20. ₮-ӨӨР ЗАРАХ: ТҮВШНИЙ БАГЦ, 7 ХОНОГИЙН ХЯМДРАЛ, ДОМОГТ БААТАР (2026-12-19) =================
+   Алтны оронд QPay (₮). Төлбөрийг Worker (tnh-qpay) шалгаж, нэхэмжлэхийг бараа+тоглогчтой холбоно,
+   нэг удаагийн хязгаарыг сервер барина. Үнэ Worker-ийн PRICES-тэй ижил байх ёстой.
+   Асаах: ann/bal.mntOn эсвэл dxx_mnton=1 (/bal/ тест дээр үргэлж асаалттай). Унтраах: dxx_mntoff=1 → Алтаар. */
+var MNTP = { lv10: 2900, lv20: 6900, lv30: 12900, wk_sh: 2900, wk_st: 1900, wk_b8: 3900, wk_r8: 3900, wk_t8: 3900, wk_sd: 2900, wk_g: 1900, wk_rl: 3900,
+  leg_chinggis: 49900, leg_subeedei: 49900, leg_khubilai: 49900 };
+W.balMnt = function(){ if(lsG('dxx_mntoff') === '1') return false; var tp = false; try{ tp = location.pathname.indexOf('/bal/') === 0; }catch(e){}
+  return !!(gaCfg.mntOn || lsG('dxx_mnton') === '1' || tp); };
+function mntOk(){ var ok2 = W.balMnt() && !W.balShopOff(); ok(function(){ if(!(typeof PAY !== 'undefined' && PAY.ready)) ok2 = false; }); return ok2; }
+function mntF(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '₮'; }
+function mntUid(){ var u = ''; ok(function(){ u = (typeof CL !== 'undefined' && CL.uid) || ''; }); return /^[A-Za-z0-9_-]{10,64}$/.test(u) ? u : ''; }
+function mntGrant(id){ S.bal = S.bal || {}; payInit();
+  if(/^lv\d+$/.test(id)){ var lv = +id.slice(2), x = LVP.find(function(y){ return y.lv === lv; }); if(!x || S.paid[id]) return; S.paid[id] = 1; S.bal.lp = S.bal.lp || {}; S.bal.lp[lv] = 1;
+    S.res.gold += x.g; shSh(x.sh); shIt(x.it); if(x.st) try{ stnGain(x.st); }catch(e){}
+    if(x.rl) try{ var P = RELICS.filter(function(r){ return r.s >= 4; }); var r = P[Math.floor(Math.random() * P.length)]; if(r) S.relics[r.id] = (S.relics[r.id] || 0) + 1; }catch(e){}
+    say('🎁 Lv ' + lv + ' багц авлаа'); }
+  else if(id.indexOf('wk_') === 0){ var k = id.slice(3), o = WKO.find(function(y){ return y.k === k; }); if(!o) return;
+    var b = S.bal.wk = (S.bal.wk && S.bal.wk.w === wkId()) ? S.bal.wk : {w: wkId(), b: {}}; b.b[k] = 1; try{ o.f(); }catch(e){} say('✔ ' + o.n); }
+  else if(id.indexOf('leg_') === 0){ var hid = id.slice(4), h = HEROES.find(function(y){ return y.id === hid && y.s === 5; }); if(!h) return; S.bal.leg = Date.now(); giveHero(hid); say('👑 ' + h.n + ' таных боллоо'); }
+  try{ sfx('win'); }catch(e){} try{ save(); }catch(e){} try{ refresh(); }catch(e){} try{ fillM(); }catch(e){} }
+var MNTE = { login: 'Эхлээд бүртгүүлж нэвтэрнэ үү', once: 'Та үүнийг аль хэдийн авсан байна', week: 'Энэ хямдрал дууссан', item: 'Төлбөрийн систем шинэчлэгдэж байна, түр хүлээнэ үү', kv: 'Төлбөрийн систем шинэчлэгдэж байна, түр хүлээнэ үү' };
+async function mntBuy(id){ if(!MNTP[id]) return; var uid = mntUid(); if(!uid){ sayQ(MNTE.login); return; }
+  if(PAY.busy) return; PAY.busy = 1; sayQ('Нэхэмжлэх үүсгэж байна...');
+  try{ var d = await payPost('/create', {item: id, uid: uid}); PAY.busy = 0; if(!d.ok){ sayQ(MNTE[d.e] || 'Төлбөрийн систем түр ажиллахгүй байна'); return; } payShow(id, d); }
+  catch(e){ PAY.busy = 0; sayQ('Интернет холболт шалгана уу'); } }
+W.balMntBuy = mntBuy;
+ok(function(){ var _gp = grantPack; grantPack = function(id){ if(typeof id === 'string' && MNTP[id]) return mntGrant(id); return _gp.apply(this, arguments); }; });
+ok(function(){ var _pn = payName, _pp = payPrice;
+  payName = function(id){ if(typeof id === 'string' && MNTP[id]){ if(/^lv/.test(id)) return 'Lv ' + id.slice(2) + ' багц'; if(/^wk_/.test(id)){ var o = WKO.find(function(y){ return y.k === id.slice(3); }); return '7 хоногийн хямдрал · ' + (o ? o.n : ''); }
+    var h = HEROES.find(function(y){ return y.id === id.slice(4); }); return 'Домогт баатар · ' + (h ? h.n : ''); } return _pn.apply(this, arguments); };
+  payPrice = function(id){ if(typeof id === 'string' && MNTP[id]) return MNTP[id]; return _pp.apply(this, arguments); }; });
+// /check-д тоглогчийн id нэмнэ (нэхэмжлэхийг өөр тоглогч ашиглахгүй)
+ok(function(){ var _pp2 = payPost; payPost = function(path, obj){ try{ if(path === '/check' && obj && !obj.uid){ var u = mntUid(); if(u) obj.uid = u; } }catch(e){} return _pp2.apply(this, arguments); }; });
+// Алтны товчийг ₮ болгоно
+var _lvp = W.balLvp, _wko = W.balWko, _leg = W.balLeg;
+W.balLvp = function(lv){ if(!mntOk()) return _lvp(lv); var x = LVP.find(function(y){ return y.lv === lv; }); if(!x) return;
+  if(!lvpOpen().find(function(y){ return y.x === x; })){ say('Энэ багцын хугацаа дууссан'); return; } var id = 'lv' + lv;
+  dxAsk('<b>Lv ' + lv + ' багц</b><br>' + lvpTxt(x) + '<br>Үнэ: ' + mntF(MNTP[id]) + ' (QPay)', 'Авах · ' + mntF(MNTP[id]), function(){ mntBuy(id); }); };
+W.balWko = function(k){ if(!mntOk()) return _wko(k); var o = wkPick().find(function(x){ return x.k === k; }); if(!o) return; var id = 'wk_' + k;
+  var b = (S.bal && S.bal.wk && S.bal.wk.w === wkId()) ? S.bal.wk.b : {}; if(b[k]){ say('Энэ 7 хоногт авсан'); return; }
+  dxAsk('<b>' + o.n + '</b><br>Үнэ: ' + mntF(MNTP[id]) + ' (QPay)', 'Авах · ' + mntF(MNTP[id]), function(){ mntBuy(id); }); };
+W.balLeg = function(hid){ if(!mntOk()) return _leg(hid); var h = HEROES.find(function(x){ return x.id === hid && x.s === 5; }); if(!h) return; S.bal = S.bal || {}; var id = 'leg_' + hid; if(!MNTP[id]) return;
+  if(S.bal.leg && Date.now() - S.bal.leg < 30 * 864e5){ say('Дараагийн сонголт ' + Math.ceil((30 * 864e5 - (Date.now() - S.bal.leg)) / 864e5) + ' хоногийн дараа'); return; }
+  dxAsk('<b>' + h.n + '</b> (домогт баатар)<br>' + (S.heroes[hid] ? 'Танд байгаа тул хэлтэрхий болж од ахиулна.' : 'Шууд таны баатар болно.') + '<br>Үнэ: ' + mntF(MNTP[id]) + ' (QPay)', 'Авах · ' + mntF(MNTP[id]), function(){ mntBuy(id); }); };
+// дэлгүүрийн картын үнийн бичиг
+var _spc = shpCards;
+shpCards = function(){ var h = _spc(); if(!mntOk()) return h;
+  LVP.forEach(function(x){ h = h.split('onclick="balLvp(' + x.lv + ')">' + x.p + ' Алт<').join('onclick="balLvp(' + x.lv + ')">' + mntF(MNTP['lv' + x.lv]) + '<'); });
+  WKO.forEach(function(o){ h = h.split('onclick="balWko(\'' + o.k + '\')">' + o.p + ' Алт<').join('onclick="balWko(\'' + o.k + '\')">' + mntF(MNTP['wk_' + o.k]) + '<'); });
+  h = h.split(SHP.leg + ' Алт · 30 хоногт 1 удаа').join(mntF(49900) + ' · 30 хоногт 1 удаа');
+  return h; };
 
 /* ================= ШИЛЖИЛТ (нэг удаа, зөөлөн) ================= */
 function migrate(){ ok(function(){
