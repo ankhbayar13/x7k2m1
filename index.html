@@ -3079,7 +3079,7 @@ function btDraw(t){
 const E_isCamp=e=>!!e.cb;
 function btFinish(win){
   BT.done=true; BT.win=win; sfx(win?'win':'lose'); vib(win?[60,40,60]:[120]); const e=BT.e; let h=''; let lossTxt=''; (BT.tr||[]).forEach(T=>{ const n=Math.floor(S.res[T.k]||0), keep=Math.floor(n*(1-btLossRate(win)*((e.pc&&e.pc[T.ty]!=null)?e.pc[T.ty]:1))); if(n>keep){ const _w=woundAdd(T,n-keep); lossTxt+=T.n+' -'+(n-keep)+(_w?' (шархтан '+_w+')':'')+'  '; } S.res[T.k]=keep; });
-  if(win){ qh('win',1); passAdd(10); const rp=!!e.rep, rf=e.rgf||0.2, G=Math.round((rp?Math.round(e.g*rf):e.g)*evBonus().g), M=rp?Math.round(e.m*rf):e.m; S.res.gold+=G; S.res.meat+=M; if(BT.i===S.won&&!E_isCamp(e)) S.won++; let extra=''; if(!rp&&Math.random()<0.45){ const pool=RELICS.filter(r=>r.s<=1); const r=pool[Math.floor(Math.random()*pool.length)]||RELICS[RELICS.length-1]; S.relics[r.id]=(S.relics[r.id]||0)+1; extra='<div class="brl">'+ico('vf_star',22)+' '+ico(r.ic,48)+'<br>'+r.n+' олдлоо!</div>'; }
+  if(win){ qh('win',1); passAdd(10); try{ window.balCh&&!e.rep&&!e.kt&&balCh('war'); }catch(_){} const rp=!!e.rep, rf=e.rgf||0.2, G=Math.round((rp?Math.round(e.g*rf):e.g)*evBonus().g), M=rp?Math.round(e.m*rf):e.m; S.res.gold+=G; S.res.meat+=M; if(BT.i===S.won&&!E_isCamp(e)) S.won++; let extra=''; if(!rp&&Math.random()<0.45){ const pool=RELICS.filter(r=>r.s<=1); const r=pool[Math.floor(Math.random()*pool.length)]||RELICS[RELICS.length-1]; S.relics[r.id]=(S.relics[r.id]||0)+1; extra='<div class="brl">'+ico('vf_star',22)+' '+ico(r.ic,48)+'<br>'+r.n+' олдлоо!</div>'; }
     h='<div>'+ico('fx16',72)+'</div><h2>Ялалт!</h2><div>+'+G+' 🪙 · +'+M+' мах</div>'+(rp?'<div class="sm">Дахин тоглосон тул шагнал '+Math.round(rf*100)+'%</div>':lootAnimals(Math.min(3,1+Math.floor((e.bi||0)/2)),rp))+extra; }
   else { const loss=Math.floor(S.res.meat*0.1); S.res.meat-=loss; h='<div>'+ico('fx17',72)+'</div><h2>Ялагдлаа</h2><div>'+loss+' мах алдлаа. Баатраа хүчжүүлээд дахин оролд.</div>'; }
   $('bres').innerHTML=h+(lossTxt?'<div class="sm" style="margin-top:6px">Цэрэг алдсан: '+lossTxt+'</div>':'')+'<button class="btn" onclick="btEnd()">Үргэлжлүүлэх</button>'; $('bres').style.display='block'; refresh();
@@ -5790,11 +5790,11 @@ function wmBattle(e,tc,mm){
   const k=e.t==='kingdom', cn=e.t==='clan', st=wmSt(), kid=e.id, tm=wmTacMul(e,tc), p0=k?wmPw(e):e.t==='camp'?campPw(e):Math.round(e.p*((cn&&e.real)?(1+0.05*((e.v&&e.v.b&&e.v.b.tower)||e.tw||0)):1)), p=Math.max(30,Math.round(p0*tm.p)), first=k&&!(st.st['w'+kid]); let dn=0;
   (typeof rtsStart==='function'&&!window.RTS_OFF?rtsStart:startBattle)(0,{kt:e.t,dh:e.dh,ty:wmEty(e),rs:e.rs,n:e.n||('Дээрэмчид Lv'+e.lv),fc:k?(wmRI(e)%5):cn?(hsh(String(e.id))%5):'b',p:p,g:Math.round(p*(k?0.6:cn?0.3:0.5)*tm.r),m:Math.round(p*0.12),bi:Math.min(6,k?Math.floor(wmRI(e)/2):cn?3:e.lv),back:'wmap',hs:mm&&mm.hs,pc:mm&&mm.pc,
     cb:()=>{ if(dn) return; dn=1; const tt=tm.ok?' · Тактик таарлаа ×1.4':'';
-      if(k){ st.st['w'+kid]=(st.st['w'+kid]||0)+1; st.st[kid]=Date.now()+6*3600*1000; S.rp=(S.rp||0)+10; S.res.alt+=(window.balAlt?balAlt(1+(wmRI(e)>6?1:0)):1+(wmRI(e)>6?1:0)); addXP(40+wmRI(e)*6);
+      if(k){ st.st['w'+kid]=(st.st['w'+kid]||0)+1; st.st[kid]=Date.now()+6*3600*1000; S.rp=(S.rp||0)+10; S.res.alt+=(window.balAlt?balAlt(1+(wmRI(e)>6?1:0)):1+(wmRI(e)>6?1:0)); addXP(40+wmRI(e)*6); try{ window.balCh&&balCh(first?'conq':'war'); }catch(_){}
         if(first){ const al=5, gg=Math.round(p0*1.0); S.res.alt+=al; S.res.gold+=gg; let rt=''; if(Math.random()<0.5) rt=' + '+wmRelicGrant(); passAdd(15); say('🏆 Анхны эзлэлт! +'+al+' Алт, +'+f(gg)+' 🪙'+rt); }
         else say('Улс ялагдлаа! +'+Math.round(p*0.6*tm.r)+' 🪙'+tt); }
-      else if(cn){ st.st[kid]=Date.now()+30*60000; const pts=wmCwPts(e,tm); wmCsAdd(pts); S.cwn=(S.cwn||0)+1; if(e.real){ const lp=wmLootPct(e); if(lp>0) cwRaidDo(e,lp); } S.res.alt+=(window.balAlt?balAlt(1):1); addXP(30); passAdd(8); say('⚔ Клан дайн: +'+pts+' оноо'+tt); }
-      else { st.st[kid]=Date.now()+8*60000; if(e.lv>=4&&campAltOk()) S.res.alt+=(window.balAlt?balAlt(1):1); addXP(15*e.lv); say('Бааз устгагдлаа!'+tt); }
+      else if(cn){ st.st[kid]=Date.now()+30*60000; const pts=wmCwPts(e,tm); wmCsAdd(pts); S.cwn=(S.cwn||0)+1; if(e.real){ const lp=wmLootPct(e); if(lp>0) cwRaidDo(e,lp); } S.res.alt+=(window.balAlt?balAlt(1):1); addXP(30); passAdd(8); try{ window.balCh&&balCh('clan'); }catch(_){} say('⚔ Клан дайн: +'+pts+' оноо'+tt); }
+      else { st.st[kid]=Date.now()+8*60000; if(e.lv>=4&&campAltOk()) S.res.alt+=(window.balAlt?balAlt(1):1); addXP(15*e.lv); try{ window.balCh&&e.lv>=3&&balCh('base'); }catch(_){} say('Бааз устгагдлаа!'+tt); }
       refresh(); }}); }
 function wmDecorDraw(c,d){ if(d.k==='mt') wmMt(c,d.x,d.y,d.s); else wmDrawS(c,d.k||'tree',d.x,d.y,(d.w||26)*d.s); }
 function wmMt(c,x,y,s){ const w=62*s, h=88*s;
@@ -30856,6 +30856,6 @@ html body #wmap #wmsheet:not(.wcard) .btn:not(.red):first-child,html body #wmap 
 html body #wmap #wmsheet:not(.wcard) .btn *{color:inherit!important}
 html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 </style>
-<script src="bal/bal.js?v=9"></script>
+<script src="bal/bal.js?v=10"></script>
 </body>
 </html>
