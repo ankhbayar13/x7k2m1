@@ -373,8 +373,26 @@ W.balAlt = function(n){ n = Math.max(0, +n || 0); if(!n) return 0; var d = null;
 // 7з. 3v3: жинхэнэ Эло, ботоос оноо хязгаартай
 W.balTaD = function(o, P, win, pt){ var d = win ? pt[0] : -pt[1];
   ok(function(){ var X = W.TA_ELO; if(!X) return; var Rm = X.get(), Ro = X.opp(o, P), K = ((S.ta && S.ta.en) || 0) < 10 ? 40 : 32, r = X.delta(Rm, Ro, K); d = win ? r[0] : -r[1];
-    if(o && o.bot && win){ var b = day(S, 'balTB'); if(b.n >= 5 || Rm >= 1300) d = 0; else { b.n++; d = Math.max(1, Math.round(d/2)); } } });
+    if(o && o.bot && win){ var b = day(S, 'balTB'); if(b.n >= 5 || Rm >= 1300) d = 0; else { b.n++; d = Math.max(1, Math.round(d/2)); } }
+    if(o && !o.bot && o.u){ var dr = X.delta(Ro, Rm, 32); balTaHit(o.u, win ? -dr[1] : dr[0]); } });
   return d; };
+
+// 7з2. Хамгаалагчийн Эло: дайрагч хамгаалагчид «оноо»-ны бичлэг үлдээнэ (taHit/{хамгаалагч}/h/{дайрагч}_{өдөр}),
+// хамгаалагч орж ирэхдээ нийлбэрийг өөрийн Элод нэмээд бичлэгийг устгана. Firebase дүрэм зөвшөөрөөгүй бол чимээгүй алгасна.
+function fbOn(){ try{ return typeof CL !== 'undefined' && CL.ok && CL.uid && typeof FBM !== 'undefined' && FBM && FBM.F; }catch(e){ return false; } }
+W.balTaHit = function(def, dd){ ok(function(){ if(!fbOn() || !def || def === CL.uid) return; dd = Math.max(-40, Math.min(40, Math.round(+dd || 0))); if(!dd) return;
+  var F = FBM.F, db = FBM.db, dn = Math.floor(Date.now()/864e5);
+  F.setDoc(F.doc(db, 'taHit', def, 'h', CL.uid + '_' + dn), {from: CL.uid, d: dd}).catch(function(){}); }); };
+function balTaHit(def, dd){ W.balTaHit(def, dd); }
+var taPullT = 0;
+W.balTaPull = function(){ ok(function(){ if(!fbOn() || !S || !S.ta || Date.now() - taPullT < 5*60*1000) return; taPullT = Date.now();
+  var F = FBM.F, db = FBM.db, uid = CL.uid;
+  F.getDocs(F.collection(db, 'taHit', uid, 'h')).then(function(sn){ var docs = sn.docs || []; if(!docs.length) return;
+    return Promise.all(docs.map(function(x){ return F.deleteDoc(x.ref).then(function(){ var v = x.data() || {}; return Math.max(-40, Math.min(40, Math.round(+v.d || 0))); }, function(){ return 0; }); }))
+      .then(function(a){ var sum = 0, n = 0; a.forEach(function(v){ if(v){ sum += v; n++; } }); if(!n) return;
+        var X = W.TA_ELO; if(X) X.get(); S.ta.er = Math.max(0, (S.ta.er || 1000) + sum);
+        sayQ('Хамгаалалт: '+n+' дайралт, Эло '+(sum >= 0 ? '+' : '−')+Math.abs(sum)+' → '+S.ta.er); ok(function(){ save(); }); }); }).catch(function(){}); }); };
+setInterval(function(){ W.balTaPull(); }, 60*1000);
 
 // 7и. Аян дайн: 13 ба 14-р бүлгийн хооронд үсрэлтгүй
 ok(function(){ var _sp = stepP; stepP = function(ci, s){ if(ci < 13) return _sp.apply(this, arguments); var n = CSN(ci), b = Math.round(stepP0(12,3)*Math.pow(1.0285, CPOFF(ci) + s + 1)); return s === n - 1 ? Math.round(b*1.5) : b; }; });
