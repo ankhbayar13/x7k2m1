@@ -685,7 +685,7 @@ function gaApply(){ ok(function(){
 }); }
 ok(function(){ var _pr = passRew; passRew = function(i){ var r = _pr.apply(this, arguments); try{ return W.balRw(r, (i === PASSN - 1) ? 'passF' : 'pass'); }catch(e){ return r; } }; });
 // алсаас унтраах: ann/bal { gaOff: true }
-async function gaLoad(){ var f = fbx(); if(!f || W.__BT) return; try{ var sn = await f.F.getDoc(f.F.doc(f.db, 'ann', 'bal')); var d = sn.exists() ? (sn.data() || {}) : {}; var o = !!d.gaOff, so = !!d.shopOff; gaCfg.chOff = !!d.chOff; gaCfg.itOff = !!d.itOff; gaCfg.mgOn = !!d.mgOn; gaCfg.tlOff = !!d.tlOff; if(o !== gaCfg.off){ gaCfg.off = o; gaApply(); } if(so !== !!gaCfg.shopOff){ gaCfg.shopOff = so; try{ shpApply(); }catch(e){} } }catch(e){} }
+async function gaLoad(){ var f = fbx(); if(!f || W.__BT) return; try{ var sn = await f.F.getDoc(f.F.doc(f.db, 'ann', 'bal')); var d = sn.exists() ? (sn.data() || {}) : {}; var o = !!d.gaOff, so = !!d.shopOff; gaCfg.chOff = !!d.chOff; gaCfg.itOff = !!d.itOff; gaCfg.mgOn = !!d.mgOn; gaCfg.tlOff = !!d.tlOff; gaCfg.frOff = !!d.frOff; if(o !== gaCfg.off){ gaCfg.off = o; gaApply(); } if(so !== !!gaCfg.shopOff){ gaCfg.shopOff = so; try{ shpApply(); }catch(e){} } }catch(e){} }
 W.balGAset = async function(off, shopOff, chOff, itOff, mgOn, tlOff){ var f = fbx(); if(!f || !isA()) return; var d = {t: Date.now()}; if(off != null) d.gaOff = !!off; if(shopOff != null) d.shopOff = !!shopOff; if(chOff != null) d.chOff = !!chOff; if(itOff != null) d.itOff = !!itOff; if(mgOn != null) d.mgOn = !!mgOn; if(tlOff != null) d.tlOff = !!tlOff; try{ await f.F.setDoc(f.F.doc(f.db, 'ann', 'bal'), d, {merge: true}); if(off != null){ gaCfg.off = !!off; gaApply(); } if(shopOff != null){ gaCfg.shopOff = !!shopOff; shpApply(); } if(chOff != null) gaCfg.chOff = !!chOff; if(itOff != null) gaCfg.itOff = !!itOff; if(mgOn != null) gaCfg.mgOn = !!mgOn; if(tlOff != null) gaCfg.tlOff = !!tlOff; try{ sayQ(tlOff != null ? 'Цол: ' + (tlOff ? 'унтраалаа' : 'асаалаа') : mgOn != null ? 'Карт, шатар: ' + (mgOn ? 'харууллаа' : 'нууллаа') : off != null ? 'Алт ховор: ' + (off ? 'унтраалаа' : 'асаалаа') : shopOff != null ? 'Шинэ дэлгүүр: ' + (shopOff ? 'унтраалаа' : 'асаалаа') : chOff != null ? 'Хайрцаг: ' + (chOff ? 'унтраалаа' : 'асаалаа') : 'Цэргийн хэрэгсэл: ' + (itOff ? 'унтраалаа' : 'асаалаа')); }catch(e){} try{ fillM(); }catch(e){} }catch(e){ try{ sayQ('Алдаа: ' + ((e && e.code) || '')); }catch(x){} } };
 gaApply(); setTimeout(gaLoad, 6000); setInterval(gaLoad, 1800000);
 ok(function(){ var _ah = adminHTML; adminHTML = function(){ var h = _ah.apply(this, arguments); try{ if(isA()){ var off = W.balGAoff();
@@ -992,6 +992,22 @@ function tlOther(r){ var v = (r && r.v) || {}, er = 0; ok(function(){ er = W.rkE
 ok(function(){ var _sv = socView; socView = function(){ var h = _sv.apply(this, arguments); try{ if(W.balTlOff() || !CL || !CL.sv || CL.sv.id === CL.uid) return h; h += tlOther(CL.sv); }catch(e){} return h; }; });
 ok(function(){ var _ah = adminHTML; adminHTML = function(){ var h = _ah.apply(this, arguments); try{ if(isA()){ var off = W.balTlOff();
   h = '<div class="card" style="border-color:#ffd770"><h3>🏷 Шинэ цолны систем</h3><div class="sm">3v3 гол цол, нэмэлт цол, VIP цол, профайл дээрх жагсаалт.</div><button class="btn" style="margin-top:6px" onclick="balGAset(null,null,null,null,null,' + (off ? 'false' : 'true') + ')">' + (off ? 'Унтраалттай · Асаах' : 'Асаалттай · Унтраах') + '</button></div>' + h; } }catch(e){} return h; }; });
+
+/* ================= 17. НАЙЗТАЙ 3v3 — ШАГНАЛГҮЙ =================
+   Найзын профайлаас эхэлсэн тулаан (e.frd эсвэл e.fr+back='soc'): зоос, мах, Алт, олдвор, мал,
+   даалгавар, Pass, XP, хайрцагны ахиц өгөхгүй. Эло, аренагийн тоо аль хэдийн тоологддоггүй.
+   Унтраах: ann/bal.frOff эсвэл dxx_froff=1. */
+W.balFrOff = function(){ return !!(gaCfg.frOff || lsG('dxx_froff') === '1'); };
+function frIs(e){ return !!(e && (e.frd || (e.fr && e.back === 'soc'))); }
+var FRK = ['res', 'relics', 'animals', 'st', 'dq', 'pass', 'xp', 'pl', 'stn'];
+ok(function(){ var _bf = btFinish; btFinish = function(win){
+  var e = (typeof BT !== 'undefined' && BT) ? BT.e : null, fr = !W.balFrOff() && frIs(e) && !BT.done, snap = null, ch = null;
+  if(fr){ snap = {}; FRK.forEach(function(k){ if(S[k] !== undefined) snap[k] = JSON.stringify(S[k]); }); ch = S.bal && S.bal.ch ? JSON.stringify(S.bal.ch) : null; }
+  var r = _bf.apply(this, arguments);
+  if(fr && snap){ ok(function(){ FRK.forEach(function(k){ if(snap[k] !== undefined) S[k] = JSON.parse(snap[k]); }); if(ch && S.bal) S.bal.ch = JSON.parse(ch);
+    try{ syncEnts(false); }catch(x){} var b = document.getElementById('bres'); if(b){ b.innerHTML = '<h2>' + (win ? 'Ялалт!' : 'Ялагдлаа') + '</h2><div class="sm">🤝 Нөхөрсөг тулаан — шагналгүй</div><button class="btn" onclick="btEnd()">Үргэлжлүүлэх</button>'; }
+    try{ save(); refresh(); }catch(x){} }); }
+  return r; }; });
 
 /* ================= ШИЛЖИЛТ (нэг удаа, зөөлөн) ================= */
 function migrate(){ ok(function(){
