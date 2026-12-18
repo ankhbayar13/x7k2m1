@@ -318,6 +318,10 @@ ok(function(){
 // 7д. Катапульт: хүч нь таны армиас хамаарна (дайсны хүчнээс биш), түвшин бүр +3%
 W.balCatDmg = function(e0, myHP, cl){ if(myHP == null) ok(function(){ myHP = totalPower()*14; }); var b = Math.min(+e0 || 1000, +myHP || 0)*0.005*(1 + 0.03*(+cl || 0)); return Math.max(5, b); };
 
+// 7д2. 3D бүслэлт: хуцын цохилт = катапультын хүч × 0.55 (Godot доторх томьёо), хаалганы амь дайсны хүчнээс хамаарна.
+// Тиймээс 3D-д дайсны хүчинд харьцангуй хэвээр үлдээж, өөрийн арми сул бол удааширна. Түвшин бүр +3%.
+W.balCatDmg3 = function(e0, myHP, cl){ e0 = +e0 || 1000; var r = Math.max(0.4, Math.min(1, (+myHP || 0)/e0)); return Math.max(5, e0*0.012*(1 + 0.03*(+cl || 0))*r); };
+
 // 7е. Дэлхийн зураг: харуулах тоо = тулаанд гарах тоо
 function eMix(ty){ return ty === 'cav' ? {cav: 0.5, foot: 0.25, archer: 0.25} : ty === 'archer' ? {archer: 0.5, foot: 0.25, cav: 0.25} : {heavy: 0.4, foot: 0.35, archer: 0.25}; }
 W.balEMix = eMix;

@@ -26,7 +26,7 @@ window.BAL_PATCHES = [
   // катапульт 2D
   ["R.catDmg=Math.max(5,(R.e0||1000)*0.012*(1+lv*0.05));", "R.catDmg=(window.balCatDmg?balCatDmg(R.e0||1000,null,lv):Math.max(5,(R.e0||1000)*0.012*(1+lv*0.05)));", 1],
   // катапульт 3D
-  ["dmg:Math.max(5,e0*0.012*(1+cl*0.05))", "dmg:(window.balCatDmg?balCatDmg(e0,(PT+ph*0.9)*14,cl):Math.max(5,e0*0.012*(1+cl*0.05)))", 1],
+  ["dmg:Math.max(5,e0*0.012*(1+cl*0.05))", "dmg:(window.balCatDmg3?balCatDmg3(e0,(PT+ph*0.9)*14,cl):Math.max(5,e0*0.012*(1+cl*0.05)))", 1],
   // Алт: улс
   ["S.res.alt+=1+(wmRI(e)>6?1:0); addXP(40+wmRI(e)*6);", "S.res.alt+=(window.balAlt?balAlt(1+(wmRI(e)>6?1:0)):1+(wmRI(e)>6?1:0)); addXP(40+wmRI(e)*6);", 1],
   // Алт: клан дайн

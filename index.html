@@ -29866,7 +29866,7 @@ document.head.appendChild(st); })();
     let rl={a:1}; try{ rl=relicMul(hid); }catch(e){}
     let sk=[]; try{ sk=rtsHeroSkills(hid).map(s=>({k:s.k,n:String(s.n||''),cd:+s.cd||10,m:+s.m||1,c:+s.c||0})); }catch(e){}
     const lv=S.heroes[hid]||1; let skb=0; try{ skb=SKB[Math.min(6,Math.max(1,lv)-1)]||0; }catch(e){}
-    let cat={n:0}; try{ const cn=window.catCount?catCount():0, cl=window.catLv?catLv():0; if(cn>0) cat={n:cn,hp:Math.max(50,e0*0.05),dmg:(window.balCatDmg?balCatDmg(e0,(PT+ph*0.9)*14,cl):Math.max(5,e0*0.012*(1+cl*0.05)))}; }catch(e){}
+    let cat={n:0}; try{ const cn=window.catCount?catCount():0, cl=window.catLv?catLv():0; if(cn>0) cat={n:cn,hp:Math.max(50,e0*0.05),dmg:(window.balCatDmg3?balCatDmg3(e0,(PT+ph*0.9)*14,cl):Math.max(5,e0*0.012*(1+cl*0.05)))}; }catch(e){}
     return {hid:hid,hero:hd?hd.n:'Баатар',lv:lv,tp:tp,my:my,en:en,mypow:Math.max(1,PT+ph*0.9),enpow:Math.max(1,rest*EB),
       st:st,e0:e0,hq:Math.round(e0*0.3),hatk:ph*0.5*rl.a,sk:sk,skb:skb,cat:cat,dm:(typeof RTDM==='number'?RTDM:0.26),tmax:(typeof RTT==='number'?RTT:300)}; }
 
@@ -30855,6 +30855,6 @@ html body #wmap #wmsheet:not(.wcard) .btn:not(.red):first-child,html body #wmap 
 html body #wmap #wmsheet:not(.wcard) .btn *{color:inherit!important}
 html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 </style>
-<script src="bal/bal.js?v=2"></script>
+<script src="bal/bal.js?v=3"></script>
 </body>
 </html>
