@@ -24,7 +24,7 @@ var BAL = W.BAL = {
   upkeep: 0.5,                         // цэрэг бүр цагт 0.5·түвшин тариа
   hungerK: 0.8,                        // тариа дуусвал хүч ×0.8
   // эдийн засаг
-  sellMax: 1.5, sellTax: 0.9, sellRs: 0.25,          // захын үржвэр ≤ 1.5, 10% татвар
+  sellMax: 1.5, sellTax: 0.9, sellRs: 0.25, relCap: 0.9, upT0: 0.2, upTg: 1.12, upFrom: 4,          // захын үржвэр ≤ 1.5, 10% татвар
   butcherK: 0.8,                       // нядалгааны мах ≤ малын үнийн 80%
   carPerDay: 12,                       // жингийн цуваа өдөрт (захын түвшнээр ойр ирнэ)
   skipSec: 300,                        // 5 минут = 1 Алт
@@ -265,7 +265,7 @@ W.balUnitPow = function(T, i){ var p = 0; ok(function(){ p = tierP(i)*(1 + balB(
 
 // 7б. Барилга: материал логиктой (мод Lv2-оос, чулуу Lv9-өөс), тайлбар зөв
 ok(function(){
-  W.upNeedRes = function(k){ var c = upCost(k), n = lv(k) + 1; if(!c || !BUILD[k] || !BUILD[k].up || k === 'ger') return {wood: 0, stone: 0};
+  W.upNeedRes = function(k){ var c = (W.balUpCost0 || upCost)(k), n = lv(k) + 1; if(!c || !BUILD[k] || !BUILD[k].up || k === 'ger') return {wood: 0, stone: 0};
     var w = n >= 13 ? 0.12 : n >= 5 ? 0.15 : n >= 2 ? 0.1 : 0, st = n >= 13 ? 0.08 : n >= 9 ? 0.04 : 0;
     return {wood: Math.round(c*w), stone: Math.round(c*st)}; };
 });
@@ -397,6 +397,21 @@ setInterval(function(){ W.balTaPull(); }, 60*1000);
 
 // 7и. Аян дайн: 13 ба 14-р бүлгийн хооронд үсрэлтгүй
 ok(function(){ var _sp = stepP; stepP = function(ci, s){ if(ci < 13) return _sp.apply(this, arguments); var n = CSN(ci), b = Math.round(stepP0(12,3)*Math.pow(1.0285, CPOFF(ci) + s + 1)); return s === n - 1 ? Math.round(b*1.5) : b; }; });
+
+// 8в. Сахиус: нэг баатарт олон сахиус зүүхэд нэмэгдэл аажмаар өснө (дээд тал нь +90%, 3 хүчтэй сахиус ≈ +60%).
+//     Сахиус бүр ашигтай хэвээр, зөвхөн овоолохын хэт хүч багасна. Авсан сахиус хэвээр.
+W.balRelSoft = function(x){ x = Math.max(0, +x || 0); return BAL.relCap*(1 - Math.exp(-x/BAL.relCap)); };
+ok(function(){ var _rm = relicMul; relicMul = function(hid){ var o = _rm.apply(this, arguments); if(!hid || !BAL.on) return o;
+  var a = 0, h = 0; try{ (S.heq && S.heq[hid] || []).forEach(function(id){ var r = RELICS.find(function(x){ return x.id === id; }); if(r){ if(r.st === 'atk') a += r.v/100; else h += r.v/100; } }); }catch(e){}
+  return Object.assign({}, o, {a: o.a - a + balRelSoft(a), h: o.h - h + balRelSoft(h)}); }; });
+
+// 8д. Барилгын зоосны үнэ: тухайн түвшний бүтэн сүргийн орлогын T(L) цагтай тэнцүү (Lv4-өөс: ~20 мин → 3 цаг; эхний 3 түвшин хуучнаараа).
+//     Өмнө нь хамгийн үнэтэй гол гэр ч 1–25 минутын орлого байсан тул зоос ямар ч утгагүй байв.
+//     I(L) = бүтэн сүрэг, бүх бараа зарсан үеийн цагийн орлого (sim, 2026-12-19). Хуучнаас хямдрахгүй.
+W.BAL_INC = [3586,16108,30049,65039,117978,144703,218713,259552,303869,351666,402941,457695,515927,577639,642830,711499,783647,859274,938380,1020965,1107028,1196570,1289592,1386092,1486071];
+W.balUpGold = function(k, L){ try{ var b = BUILD[k], g = BUILD.ger; if(!b || !b.up || !g || !g.up) return 0; L = Math.max(1, Math.min(25, Math.round(+L || 1))); if(L < BAL.upFrom) return 0;
+  return Math.round(b.up/g.up*BAL_INC[L-1]*BAL.upT0*Math.pow(BAL.upTg, L-1)/10)*10; }catch(e){ return 0; } };
+ok(function(){ var _uc = upCost; W.balUpCost0 = _uc; upCost = function(k){ var o = _uc.apply(this, arguments); if(!BAL.on || !o) return o; return Math.max(o, balUpGold(k, S.bld[k] || 1)); }; });
 
 /* ================= ШИЛЖИЛТ (нэг удаа, зөөлөн) ================= */
 function migrate(){ ok(function(){
