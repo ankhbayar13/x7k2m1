@@ -116,5 +116,12 @@ window.BAL_PATCHES = [
   ["addXP(40+wmRI(e)*6);\n        if(first){", "addXP(40+wmRI(e)*6); try{ window.balCh&&balCh(first?'conq':'war'); }catch(_){}\n        if(first){", 1],
   ["addXP(30); passAdd(8); say('⚔ Клан дайн:", "addXP(30); passAdd(8); try{ window.balCh&&balCh('clan'); }catch(_){} say('⚔ Клан дайн:", 1],
   ["addXP(15*e.lv); say('Бааз устгагдлаа!'+tt);", "addXP(15*e.lv); try{ window.balCh&&e.lv>=3&&balCh('base'); }catch(_){} say('Бааз устгагдлаа!'+tt);", 1],
-  ["if(win){ qh('win',1); passAdd(10); const rp=!!e.rep,", "if(win){ qh('win',1); passAdd(10); try{ window.balCh&&!e.rep&&!e.kt&&balCh('war'); }catch(_){} const rp=!!e.rep,", 1]
+  ["if(win){ qh('win',1); passAdd(10); const rp=!!e.rep,", "if(win){ qh('win',1); passAdd(10); try{ window.balCh&&!e.rep&&!e.kt&&balCh('war'); }catch(_){} const rp=!!e.rep,", 1],
+  // Тоглогчийн түвшин: цуглуулга (мах, сүү, ноос, зоос) туршлага өгөхөө болино; баатар авах, од нэмэх, сайжруулахад туршлага өгнө
+  ["const XPG={col:0.2,", "const XPG={col:0,", 1],
+  ["if(!S.heroes[id]){ S.heroes[id]=1; return true; }", "if(!S.heroes[id]){ S.heroes[id]=1; try{ const _h=HEROES.find(x=>x.id===id); addXP(({5:80,4:40,3:20})[_h&&_h.s]||20); }catch(e){} return true; }", 1],
+  ["S.heroes[id]=s+2; LASTUP++;", "S.heroes[id]=s+2; LASTUP++; try{ addXP(20*(s+1)); }catch(e){}", 1],
+  ["S.sh[id]-=c; S.heroes[id]=s+2; sfx('lvl');", "S.sh[id]-=c; S.heroes[id]=s+2; try{ addXP(20*(s+1)); }catch(e){} sfx('lvl');", 1],
+  ["S.stn-=c.s; S.hl[id]=l+1; sfx('lvl');", "S.stn-=c.s; S.hl[id]=l+1; try{ addXP(3); }catch(e){} sfx('lvl');", 1],
+  ["S.hl=S.hl||{}; S.hl[id]=l; S.hx[id]=x; S.it[k]--;", "S.hl=S.hl||{}; S.hl[id]=l; S.hx[id]=x; S.it[k]--; try{ if(l>l0) addXP(3*(l-l0)); }catch(e){}", 1],
 ];
