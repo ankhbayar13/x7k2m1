@@ -122,6 +122,11 @@
 #hs.hv2 .hv-slv{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:8px;margin:12px 0 4px}#hs.hv2 .hv-slv b{font:800 20px system-ui,sans-serif;color:#ffd770}#hs.hv2 .hv-slv span{color:#e3cfa3;font-weight:700}
 #hs.hv2 .hv-need{margin-top:12px;padding:10px;border-radius:10px;background:#0007;border:1px solid #c9973a66;text-align:center;font-weight:700;color:#ffcf8a}
 #hs.hv2 .hv-stl{margin-top:8px;text-align:center;font-size:15px;color:#e3cfa3}
+#hs.hv2 .hv-lk{margin-top:10px;padding:10px 12px 12px;border-radius:10px;background:#0008;border:1px solid #ff9a4a88}
+#hs.hv2 .hv-lkt{text-align:center;font:800 15px system-ui,sans-serif;color:#ffb07a}#hs.hv2 .hv-lkt b{color:#ff8a5a}
+#hs.hv2 .hv-lk .hv-btn{min-height:42px;margin-top:8px;font-size:15px}
+#hs.hv2 .hv-lks{margin-top:10px;text-align:center;font:700 14px system-ui,sans-serif;color:#ffe3a0}
+#hs.hv2 .hv-lkb{display:grid;grid-template-columns:1fr 1fr;gap:8px}#hs.hv2 .hv-lkb .hv-btn{margin-top:6px}
 #hs.hv2 .hv-bx.wide{width:840px;max-height:520px}
 #hs.hv2 .hv-gw{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px}
 #hs.hv2 .hv-gl{text-align:center}#hs.hv2 .hv-gl>img{width:150px;height:150px;border-radius:14px;object-fit:cover;border:2px solid #c9973a}#hs.hv2 .hv-gl>b{display:block;margin:4px 0;font:700 20px Georgia,serif;color:#ff9a3a}
@@ -177,6 +182,13 @@
     hero:'<svg viewBox="0 0 24 24" fill="#ffd24a"><path d="M12 2 9 7H4l3 5-2 6 7-3 7 3-2-6 3-5h-5z"/></svg>',
     pz:'<svg viewBox="0 0 24 24"><path d="M10 3a2 2 0 0 1 4 0v2h4v4h-1a2 2 0 0 0 0 4h1v4h-4v-1a2 2 0 0 0-4 0v1H6v-4h1a2 2 0 0 0 0-4H6V5h4z" fill="#ffb02a" stroke="#6a3a08" stroke-width="1.2"/></svg>'};
   const stoneImg=()=>window.STONEI?'<img class="hv-stn" src="'+window.STONEI+'" alt="">':'🔮';
+  const stPk=()=>{ try{ return STNPK; }catch(e){ return [{n:10,a:5},{n:50,a:20}]; } };
+  /* Ид шидийн чулуу хүрэхгүй бол: дайн хийж цуглуулах эсвэл Алтаар худалдаж авах */
+  function stnLack(need){ let n=0; try{ n=stnN(); }catch(e){} if(!(need>n)) return ''; const alt=S.res.alt||0;
+    return '<div class="hv-lk"><div class="hv-lkt">'+stoneImg()+' Ид шидийн чулуу <b>'+(need-n)+'</b> дутуу байна</div>'+
+      '<button class="hv-btn dk" data-hv="war">⚔ Дайн хийж цуглуулах</button>'+
+      '<div class="hv-lks">Алтаар худалдаж авах · Алт: <b>'+f2(alt)+'</b></div><div class="hv-lkb">'+
+      stPk().map((p,k)=>'<button class="hv-btn" data-hv="sbuy" data-k="'+k+'"'+(alt>=p.a?'':' disabled')+'>'+p.n+' '+stoneImg()+' · '+p.a+' Алт</button>').join('')+'</div></div>'; }
 
   function card(x){ const id=x.id, o=own(id), r=RAR[x.s]||RAR[1];
     return '<button class="hs-c hv-hx'+(o?'':' hn')+(HV.sel===id?' sel':'')+'" style="--g:'+r.g+'" data-hv-id="'+id+'">'+
@@ -203,7 +215,7 @@
     h+='<div class="hv-kv"><span>Түвшин</span><b>Lv '+l+(nx?' → <u class="hv-nx">Lv '+(l+1)+'</u>':'')+' / '+HLMAX+'</b></div>'+
       '<div class="hv-kv"><span>Түвшний хүч</span><b>+'+Math.round(0.03*(l-1)*100)+'%'+(nx?' → <u class="hv-nx">+'+Math.round(0.03*l*100)+'%</u>':'')+'</b></div>'+
       (nx?'<div class="hv-kv"><span>Хүч</span><b>'+f2(s.p)+' → <u class="hv-nx">'+f2(nextPw(id))+'</u></b></div>':'')+
-      (nx?'<button class="hv-btn" data-hv="lv"'+(canLv(id)?'':' disabled')+'>Түвшин ахиулах · '+f2(c.g)+' зоос + '+c.s+' '+stoneImg()+'</button><div class="hv-stl">'+stoneImg()+' Ид шидийн чулуу: <b>'+stnN()+'</b> · Зоос: <b>'+f2(S.res.gold)+'</b></div>':'<div class="hv-need">Дээд түвшин</div>');
+      (nx?'<button class="hv-btn" data-hv="lv"'+(canLv(id)?'':' disabled')+'>Түвшин ахиулах · '+f2(c.g)+' зоос + '+c.s+' '+stoneImg()+'</button><div class="hv-stl">'+stoneImg()+' Ид шидийн чулуу: <b>'+stnN()+'</b> · Зоос: <b>'+f2(S.res.gold)+'</b></div>'+stnLack(c.s):'<div class="hv-need">Дээд түвшин</div>');
     return h; }
   function skillBox(id,i){ const x=skL(id)[i]; if(!x) return ''; const o=own(id), op=skOk(id,x), cap=(()=>{ try{ return Math.min(SKMX,skCap(id)); }catch(e){ return SKMX; } })(), mx=x.L>=SKMX, atCap=!mx&&x.L>=cap, c=(()=>{ try{ return skUpCost(id,i); }catch(e){ return 0; } })(), pct=l=>Math.round(SKLM*(l-1)*100);
     let ac='';
@@ -215,7 +227,7 @@
     return '<h3>'+x.n+'</h3><div class="m">'+(i===3?'Сэрэлтийн ур чадвар · ':'')+'Хүлээлт '+x.cd+'с</div><p>'+x.d+'.</p>'+
       (o&&op?'<div class="hv-slv"><b>Lv '+x.L+(mx?'':' → <u class="hv-nx">'+(x.L+1)+'</u>')+'</b><span>/ '+cap+'</span><div class="hv-bar"><i style="width:'+(x.L/SKMX*100)+'%"></i></div></div>'+
         '<div class="hv-kv"><span>Одоогийн хүч</span><b>+'+pct(x.L)+'%</b></div>'+(mx?'':'<div class="hv-kv"><span>Дараагийн түвшинд</span><b class="hv-nx">+'+pct(x.L+1)+'%</b></div>'):'')+
-      ac+(o?'<div class="hv-stl">'+stoneImg()+' Ид шидийн чулуу: <b>'+stnN()+'</b></div>':''); }
+      ac+(o?'<div class="hv-stl">'+stoneImg()+' Ид шидийн чулуу: <b>'+stnN()+'</b></div>'+(o&&op&&!mx&&!atCap?stnLack(c):''):''); }
 
   function fit(root){ const W=innerWidth, Hh=innerHeight, rot=Hh>W, w=rot?Hh:W, h=rot?W:Hh, sc=h/540, wr=root.querySelector('.hv-wrap'), cv=root.querySelector('.hv-cv');
     wr.style.width=w+'px'; wr.style.height=h+'px'; wr.style.transformOrigin='0 0'; wr.style.transform=rot?'translateX('+W+'px) rotate(90deg)':'none';
@@ -232,7 +244,7 @@
     const nOwn=HEROES.filter(q=>own(q.id)).length, full=(typeof HFULL!=='undefined'&&HFULL.indexOf(id)>=0), sp=SPRDATA['hp_'+id];
     const art=full?'<img class="hv-art'+(o?'':' no')+'" src="hf/'+id+'.webp?v=2" alt="">':(sp?'<img class="hv-art pt'+(o?'':' no')+'" src="'+sp[0]+'" alt="">':'');
     cv.innerHTML=
-      '<button class="hs-bk hv-bk" onclick="hsClose()" aria-label="Буцах">'+IC.back+'</button><div class="hv-ttl"><b>Баатар</b><span>'+nOwn+'/'+HEROES.length+' · тулалдаанд '+(typeof heroSlots==='function'?heroSlots():5)+'</span></div>'+
+      '<button class="hs-bk hv-bk" onclick="hsClose()" aria-label="Буцах">'+IC.back+'</button><div class="hv-ttl"><b>Баатар</b></div>'+
       '<div class="hv-lst"><div class="hv-lh"><span class="hv-cnt">'+IC.hero+nOwn+'</span><div class="hv-flt"><button data-hv="dd">'+(HV.rf?RAR[HV.rf].n+' зэрэг':'Зэрэглэл')+'</button>'+
         (HV.dd?'<div class="hv-dd">'+[0,5,4,3,2,1].map(k=>'<button data-hv-rf="'+k+'"'+(HV.rf===k?' class="on"':'')+'>'+(k?RAR[k].n+' зэрэг':'Бүгд')+'</button>').join('')+'</div>':'')+'</div></div>'+
         '<div class="hv-sc">'+listHTML()+'</div><label class="hv-rd"><input type="checkbox" class="hv-red"'+(HV.red?' checked':'')+'>Улаан цэгтэйг л</label></div>'+
@@ -280,7 +292,7 @@
       const w=WPN.find(x=>x.k===pk.i), lv=hwl(id,w.k), mx=lv>=WMAX, g=(lv+1)*200, st=(lv+1)*2, ok=!mx&&S.res.gold>=g&&stnN()>=st;
       right+='<div class="hv-gh">'+w.n+'</div><div class="hv-it">'+wIco(w,lv,48)+'<div><b>'+w.n+' · Lv '+lv+(mx?'':' → <u class="hv-nx">'+(lv+1)+'</u>')+' / '+WMAX+'</b><small>'+(w.st==='a'?'Цохилт':'Бие')+' +'+(w.v*lv)+'%'+(mx?'':' → <u class="hv-nx">+'+(w.v*(lv+1))+'%</u>')+'</small></div><span></span></div>'+
         (mx?'<div class="hv-need">Дээд түвшин</div>':'<button class="hv-btn" data-hv="wup" data-r="'+w.k+'"'+(ok?'':' disabled')+'>⬆ Ахиулах · '+f2(g)+' зоос + '+st+' '+stoneImg()+'</button>')+
-        '<div class="hv-stl">'+stoneImg()+' Ид шидийн чулуу: <b>'+stnN()+'</b> · Зоос: <b>'+f2(S.res.gold)+'</b></div><div class="hv-gb"><span></span><button class="hv-btn dk" data-hv="pkx">‹ Буцах</button></div>';
+        '<div class="hv-stl">'+stoneImg()+' Ид шидийн чулуу: <b>'+stnN()+'</b> · Зоос: <b>'+f2(S.res.gold)+'</b></div>'+(mx?'':stnLack(st))+'<div class="hv-gb"><span></span><button class="hv-btn dk" data-hv="pkx">‹ Буцах</button></div>';
     } else if(pk.t==='r'){
       const cur=L[pk.i]&&RELICS.find(z=>z.id===L[pk.i]);
       right+='<div class="hv-gh">Сахиус сонгох</div><div class="hv-gli">';
@@ -295,7 +307,7 @@
       right+='<div class="hv-gh">'+sl[1]+' сонгох</div><div class="hv-gli">';
       if(cur) right+='<div class="hv-it">'+gIco(cur,40)+'<div><b style="color:'+g.G2.col[cur.r]+'">'+g.G2.rn[cur.r]+' '+g.Name(cur)+'</b><small>'+gStars(cur.st)+' +'+Math.round(gVal(cur,id)*100)+'% · өмссөн</small></div><button data-hv="goff" data-i="'+s+'" class="off">Тайлах</button></div>'+
         (cur.st<5?'<div class="hv-it up"><div class="hv-upt">'+gStars(cur.st)+' → '+gStars(cur.st+1)+'<small>+'+Math.round(gVal(cur,id)*100)+'% → <u class="hv-nx">+'+Math.round(gVal({r:cur.r,st:cur.st+1,h:cur.h},id)*100)+'%</u></small></div><span></span><button data-hv="gup" data-r="'+cur.id+'"'+(stnN()>=gCost(cur)?'':' disabled')+'>★ '+gCost(cur)+' '+stoneImg()+'</button></div>':'<div class="hv-stl">Дээд од (5★)</div>')+
-        '<div class="hv-stl">'+stoneImg()+' Ид шидийн чулуу: <b>'+stnN()+'</b></div>';
+        '<div class="hv-stl">'+stoneImg()+' Ид шидийн чулуу: <b>'+stnN()+'</b></div>'+(cur&&cur.st<5?stnLack(gCost(cur)):'');
       right+=av.length?av.map(it=>'<div class="hv-it">'+gIco(it,40)+'<div><b style="color:'+g.G2.col[it.r]+'">'+g.G2.rn[it.r]+' '+g.Name(it)+'</b><small>'+gStars(it.st)+' +'+Math.round(gVal(it,id)*100)+'%'+(who(it.id)?' · '+who(it.id)+' өмссөн':'')+'</small></div><button data-hv="geq" data-r="'+it.id+'">Өмсгөх</button></div>').join(''):'<div class="hv-need">Энэ төрлийн хуяг алга. Тулаан, хайрцагнаас унана.</div>';
       right+='</div><div class="hv-gb"><button class="hv-btn" data-hv="bag">Хуягны агуулах</button><button class="hv-btn dk" data-hv="pkx">‹ Буцах</button></div>';
     }
@@ -338,6 +350,9 @@
     if(a==='lv') return quiet(()=>hlUp(id));
     if(a==='star') return quiet(()=>starUp(id));
     if(a==='skup') return quiet(()=>skUp(id,+d.i));
+    if(a==='war'){ try{ hsGo('dain'); }catch(x){} return; }
+    if(a==='sbuy'){ const p=stPk()[+d.k]; if(!p) return; if((S.res.alt||0)<p.a){ try{ say('Алт хүрэхгүй байна'); sfx('err'); }catch(x){} return; }
+      S.res.alt-=p.a; stnGain(p.n); try{ sfx('ok'); }catch(x){} try{ say('+'+p.n+' Ид шидийн чулуу авлаа'); }catch(x){} try{ save(); }catch(x){} try{ refresh(); }catch(x){} return render(); }
   });
   document.addEventListener('change',e=>{ if(e.target&&e.target.classList&&e.target.classList.contains('hv-red')){ HV.red=e.target.checked; const l=ord(); if(l.length&&!l.some(q=>q.id===HV.sel)) HV.sel=l[0].id; render(true); } });
   let rz=0; addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>render(),150); });
