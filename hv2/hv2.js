@@ -57,13 +57,13 @@
 #hs.hv2 .hv-rd{flex:none;display:flex;align-items:center;gap:8px;height:38px;padding:0 8px;border-top:1px solid #c9973a55;font:700 14px system-ui,sans-serif;color:#ffb0a0;background:#0007;border-radius:0 0 8px 8px}
 #hs.hv2 .hv-rd input{flex:none;width:20px;height:20px;margin:0;accent-color:#e0402e}
 #hs.hv2 .hv-hero{position:absolute;top:0;bottom:0;z-index:2}
-#hs.hv2 .hv-art{position:absolute;left:50%;bottom:36px;height:470px;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 10px 10px #000c);transform-origin:50% 100%;animation:hvbr 4s ease-in-out infinite}
-#hs.hv2 .hv-art.pt{height:300px;width:300px;object-fit:cover;bottom:70px;border:3px solid #e3b24a;border-radius:18px;image-rendering:pixelated}
+#hs.hv2 .hv-art{position:absolute;left:0;right:0;bottom:40px;width:100%;height:430px;max-width:none;max-height:none;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 10px 10px #000c);transform-origin:50% 100%;animation:hvbr 4s ease-in-out infinite}
+#hs.hv2 .hv-art.pt{left:50%;right:auto;height:280px;width:280px;margin-left:-140px;object-fit:cover;bottom:70px;border:3px solid #e3b24a;border-radius:18px;image-rendering:pixelated}
 #hs.hv2 .hv-art.no{filter:grayscale(1) brightness(.35) drop-shadow(0 10px 10px #000c)}
-@keyframes hvbr{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.01,1.016)}}
+@keyframes hvbr{0%,100%{transform:scale(1)}50%{transform:scale(1.01,1.016)}}
 #hs.hv2 .hv-lvb{position:absolute;left:50%;bottom:4px;z-index:3;transform:translateX(-50%);white-space:nowrap;font:800 16px system-ui,sans-serif;color:#fff;padding:3px 12px;border-radius:12px;background:#000c;border:1.5px solid #f0c45a}
 #hs.hv2 .hv-st{color:#ffffff40;letter-spacing:1px;margin-left:4px}#hs.hv2 .hv-st i.on{color:#ffd35a}
-#hs.hv2 .hv-pw{position:absolute;left:50%;top:62px;z-index:3;transform:translateX(-50%);white-space:nowrap;font:800 16px system-ui,sans-serif;color:#fff2c8;padding:4px 12px;border-radius:12px;background:linear-gradient(#e0402ecc,#8c180ecc);border:1.5px solid #f0c45a}
+#hs.hv2 .hv-pw{position:absolute;right:18px;top:6px;z-index:5;white-space:nowrap;font:800 22px/28px system-ui,sans-serif;color:#ffe27a;text-shadow:0 2px 2px #000,0 0 8px #000}
 #hs.hv2 .hv-rb{position:absolute;z-index:3;width:88px;border:0;background:none;padding:0;text-align:center}
 #hs.hv2 .hv-rb .c{display:flex;align-items:center;justify-content:center;width:56px;height:56px;margin:0 auto;border-radius:50%;background:radial-gradient(#4a3a2a,#1a1008);border:3px solid #c9973a;box-shadow:0 0 0 2px #2a1a0a,0 3px 8px #000b}
 #hs.hv2 .hv-rb .c svg{width:30px;height:30px}
@@ -236,7 +236,7 @@
       '<div class="hv-lst"><div class="hv-lh"><span class="hv-cnt">'+IC.hero+nOwn+'</span><div class="hv-flt"><button data-hv="dd">'+(HV.rf?RAR[HV.rf].n+' зэрэг':'Зэрэглэл')+'</button>'+
         (HV.dd?'<div class="hv-dd">'+[0,5,4,3,2,1].map(k=>'<button data-hv-rf="'+k+'"'+(HV.rf===k?' class="on"':'')+'>'+(k?RAR[k].n+' зэрэг':'Бүгд')+'</button>').join('')+'</div>':'')+'</div></div>'+
         '<div class="hv-sc">'+listHTML()+'</div><label class="hv-rd"><input type="checkbox" class="hv-red"'+(HV.red?' checked':'')+'>Улаан цэгтэйг л</label></div>'+
-      '<div class="hv-hero" style="left:'+heroL+'px;width:'+(heroR-heroL)+'px">'+art+(o?'<div class="hv-pw">⚔ '+f2(pw(id))+'</div><div class="hv-lvb">Lv '+lv+'<span class="hv-st">'+stR(s)+'</span></div>':'')+'</div>'+
+      '<div class="hv-hero" style="left:'+heroL+'px;width:'+Math.max(200,heroR-heroL-100)+'px">'+art+(o?'<div class="hv-lvb">Lv '+lv+'<span class="hv-st">'+stR(s)+'</span></div>':'')+'</div>'+(o?'<div class="hv-pw">⚔ '+f2(pw(id))+'</div>':'')+
       '<button class="hv-rb" data-hv="stats" style="left:'+(heroR-90)+'px;top:70px"><span class="c">'+IC.stat+'</span><small>Үзүүлэлт</small></button>'+
       (o?'<button class="hv-rb" data-hv="stats" style="left:'+(heroR-90)+'px;top:162px">'+(canLv(id)?'<i class="hv-dot"></i>':'')+'<span class="c">'+IC.up+'</span><small>Lv '+lv+(lv<HLMAX?' → '+(lv+1):'')+'</small></button>'+
         '<button class="hv-rb" data-hv="gear" style="left:'+(heroR-90)+'px;top:254px"><span class="c">'+IC.det+'</span><small>Хэрэгсэл</small></button>':'')+
