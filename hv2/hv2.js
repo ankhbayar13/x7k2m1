@@ -263,7 +263,8 @@
     const g=G2(), gs=g?g.S():null, eq=gs?(gs.eq[id]||{}):{}, pk=HV.pk;
     let left='<div class="hv-gl"><img src="'+thumb(id)+'" alt=""><b>'+H(id).n+'</b>';
     try{ const rm=relicMul(id); left+='<div class="hv-kv"><span>Цохилт</span><b>+'+Math.round((rm.a-1)*100)+'%</b></div><div class="hv-kv"><span>Бие</span><b>+'+Math.round((rm.h-1)*100)+'%</b></div>'; }catch(e){}
-    left+='<button class="hv-btn sm2" data-hv="det">Зэвсэг, скин, түүх</button></div>';
+    let hasBio=false; try{ hasBio=!!(typeof HBIO!=='undefined'&&HBIO[id]); }catch(e){}
+    left+=(hasBio?'<button class="hv-btn sm2" data-hv="bio">📜 Түүх</button>':'')+'</div>';
     let right='';
     if(!pk){
       right+='<div class="hv-gh">Сахиус</div><div class="hv-gs">';
@@ -314,6 +315,7 @@
     if(a==='close'){ if(t.classList.contains('hv-md')&&e.target.closest('.hv-bx')) return; HV.md=null; HV.pk=null; return render(); }
     if(a==='dd'){ HV.dd=!HV.dd; return render(); }
     if(a==='stats'){ HV.md='stats'; return render(); }
+    if(a==='bio'){ try{ heroBio(id); }catch(x){} return; }
     if(a==='gear'){ HV.md='gear'; HV.pk=null; return render(); }
     if(a==='pk'){ HV.pk={t:d.t,i:d.t==='r'?+d.i:d.i}; return render(); }
     if(a==='pkx'){ HV.pk=null; return render(); }
