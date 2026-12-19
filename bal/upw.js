@@ -40,6 +40,7 @@ function row(ic, name, have, need, okk, go){
   return '<div class="upw5-r"><span class="upw5-ic">' + ic + '</span><div><b>' + name + '</b>' + (need != null ? '<div class="sm"><span style="color:' + (okk ? '#2f7a1f' : '#b3261e') + '">' + have + '</span> / ' + need + '</div>' : '') + '</div>'
     + (go ? '<button class="sh2-ub" onclick="upw5Go(\'' + go + '\')">Очих</button>' : '<span class="upw5-ck">' + (okk ? '✔' : '✖') + '</span>') + '</div>'; }
 function html(k){ var d = BUILD[k], L = S.bld[k] || 0, mx = L >= MAXB;
+  if(S.upg && S.upg[k] && S.upg[k].need > S.upg[k].p && typeof W.spd5Panel === 'function'){ var sp = W.spd5Panel(k); if(sp) return '<div class="upw5-p"><button class="upw5-x" onclick="upw5Close()">✕</button><div class="upw5-hd"><b>' + d.n + '</b><span>Түв. ' + L + ' → ' + (L + 1) + ' · сайжирч байна</span></div><div class="upw5-sc upw5-sp">' + sp + '</div></div>'; }
   var h = '<div class="upw5-p"><button class="upw5-x" onclick="upw5Close()">✕</button><div class="upw5-hd"><b>' + d.n + '</b><span>Түв. ' + L + (mx ? ' (дээд)' : ' → ' + (L + 1)) + '</span></div><div class="upw5-sc">';
   if(mx) return h + '<div class="upw5-bx"><div class="upw5-in">Дээд түвшинд хүрсэн.</div></div></div></div>';
   var eff = ''; ok(function(){ eff = upEff(k); });
@@ -74,19 +75,21 @@ function html(k){ var d = BUILD[k], L = S.bld[k] || 0, mx = L >= MAXB;
   return h; }
 function draw(){ var o = document.getElementById('upw5'); if(!UK || !BUILD[UK]){ if(o) o.remove(); return; }
   if(!o){ o = document.createElement('div'); o.id = 'upw5'; o.onclick = function(e){ if(e.target === o) W.upw5Close(); }; document.body.appendChild(o); }
-  var h = ''; ok(function(){ h = html(UK); }); if(!h){ W.upw5Close(); return; } o.innerHTML = h; }
-W.upw5Open = function(k){ if(S.upg && S.upg[k]){ try{ radClose(); }catch(e){} try{ openM('bld:' + k); }catch(e){} return; } UK = k; draw(); };
+  var h = ''; ok(function(){ h = html(UK); }); if(!h){ W.upw5Close(); return; } o.innerHTML = h; W.__upw5s = h.replace(/[0-9,.:]/g, ''); }
+W.upw5Open = function(k){ if(S.upg && S.upg[k] && typeof W.spd5Panel !== 'function'){ try{ radClose(); }catch(e){} try{ openM('bld:' + k); }catch(e){} return; } UK = k; draw(); };
 W.upw5Close = function(){ UK = null; var o = document.getElementById('upw5'); if(o) o.remove(); };
 W.upw5Go = function(x){ W.upw5Close(); try{ radClose(); }catch(e){} try{ openM('bld:' + x); }catch(e){} };
 function started(k){ return !!(S.upg && S.upg[k]); }
-W.upw5Up = function(k){ try{ upgrade(k); }catch(e){} if(started(k)){ W.upw5Close(); try{ radClose(); }catch(e){} try{ openM('bld:' + k); }catch(e){} } else draw(); };
+W.upw5Up = function(k){ try{ upgrade(k); }catch(e){} if(started(k) && typeof W.spd5Panel !== 'function'){ W.upw5Close(); try{ radClose(); }catch(e){} try{ openM('bld:' + k); }catch(e){} } else draw(); };
+/* хурдасгагч ашигласны дараа цонхыг шинэчилнэ */
+['spd5Use', 'spd5All', 'spd5Help'].forEach(function(fn){ var o = W[fn]; if(typeof o !== 'function') return; W[fn] = function(){ var r = o.apply(this, arguments); try{ if(UK) draw(); }catch(e){} try{ if(r && r.then) r.then(function(){ if(UK) draw(); }); }catch(e){} return r; }; });
 W.upw5Alt = function(k){ var need = 0, rc = 0; ok(function(){ need = upNeed(k); rc = rushC({p: 0, need: need}); });
   var go = function(){ if(rc && (S.res.alt || 0) < rc){ try{ say('Алт хүрэхгүй байна'); sfx('err'); }catch(e){} return; }
     try{ upgrade(k); }catch(e){} if(!started(k)){ draw(); return; } try{ upRush(k); }catch(e){} W.upw5Close(); try{ radClose(); }catch(e){} };
   if(!rc) return go();
   try{ dxAsk('<b>' + BUILD[k].n + ' Түв. ' + ((S.bld[k] || 0) + 1) + '</b><br>' + rc + ' Алт зарцуулж шууд дуусгах уу?<br><span class="sm">Зоос, материал мөн зарцуулагдана. Таны Алт: ' + fm(S.res.alt) + '</span>', 'Дуусгах · ' + rc + ' Алт', go, 'Болих'); }catch(e){} };
 /* нөөц өөрчлөгдөхөд цонхыг шинэчилнэ */
-setInterval(function(){ if(UK && document.getElementById('upw5')) ok(function(){ var sig = [S.res.gold, S.res.wood, S.res.stone, S.res.grain, S.res.alt, S.bld[UK], Object.keys(S.upg || {}).length, n('b1'), n('b8')].map(function(v){ return Math.floor(v || 0); }).join(','); if(sig !== W.__upw5s){ W.__upw5s = sig; draw(); } }); }, 1000);
+setInterval(function(){ if(UK && document.getElementById('upw5')) ok(function(){ var sig = html(UK).replace(/[0-9,.:]/g, ''); if(sig !== W.__upw5s){ W.__upw5s = sig; draw(); } }); }, 1000);
 
 ok(function(){ var st = document.createElement('style'); st.id = 'upw5css';
   st.textContent = '#upw5{position:fixed;inset:0;z-index:99950;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}'
@@ -97,7 +100,7 @@ ok(function(){ var st = document.createElement('style'); st.id = 'upw5css';
     + '.upw5-in{padding:8px 12px}.upw5-in .sm{color:#4a3418}.upw5-tm{margin-top:6px;font-size:14px}'
     + '.upw5-r{display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #d9c7a0}.upw5-r>div{flex:1;min-width:0}.upw5-r b{font-size:14px}.upw5-r .sm{color:#6a5030}.upw5-r .sh2-ub{flex:none;width:auto;min-width:80px}'
     + '.upw5-ic{flex:none;width:34px;text-align:center;font-size:24px}.upw5-ck{flex:none;font-size:18px;font-weight:bold}'
-    + '.upw5-ft{display:flex;gap:8px;padding:10px}.upw5-ft .sh2-ub{flex:1}.upw5-go{filter:hue-rotate(-60deg) saturate(1.2)}.upw5-ft .sh2-ub[disabled]{filter:grayscale(.8);opacity:.6}';
+    + '.upw5-sp{padding-bottom:10px}.upw5-sp .spd5-hd{display:none}.upw5-sp .spd5{margin:0}.upw5-ft{display:flex;gap:8px;padding:10px}.upw5-ft .sh2-ub{flex:1}.upw5-go{filter:hue-rotate(-60deg) saturate(1.2)}.upw5-ft .sh2-ub[disabled]{filter:grayscale(.8);opacity:.6}';
   document.head.appendChild(st); });
 try{ if(RADK) radDraw(); }catch(e){}
 })();

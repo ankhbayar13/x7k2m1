@@ -46,6 +46,7 @@ function panel(k){ var u = job(k); if(!u) return '';
   h += '<button class="sh2-ub spd5-go" onclick="upRush(\'' + k + '\')">' + (c ? im('ui_gem', 18) + ' ' + c + ' Алт · дуусгах' : 'Үнэгүй дуусгах') + '</button></div></div>';
   return h; }
 
+W.spd5Panel = function(k){ var p = ''; ok(function(){ p = panel(k); }); return p; };
 W.spd5Use = function(k, it){ var x = IT.find(function(y){ return y.k === it; }); if(!x || n(it) < 1 || !job(k)) return;
   S.it[it]--; if(!aliJobCut('b:' + k, x.s)){ S.it[it]++; return; }
   try{ sfx('lvl'); }catch(e){} try{ say(x.n + ' ашиглалаа'); }catch(e){} try{ save(); }catch(e){} try{ refresh(); }catch(e){} };
