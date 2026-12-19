@@ -122,7 +122,7 @@
 #hs.hv2 .hv-slv{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:8px;margin:12px 0 4px}#hs.hv2 .hv-slv b{font:800 20px system-ui,sans-serif;color:#ffd770}#hs.hv2 .hv-slv span{color:#e3cfa3;font-weight:700}
 #hs.hv2 .hv-need{margin-top:12px;padding:10px;border-radius:10px;background:#0007;border:1px solid #c9973a66;text-align:center;font-weight:700;color:#ffcf8a}
 #hs.hv2 .hv-stl{margin-top:8px;text-align:center;font-size:15px;color:#e3cfa3}
-#hs.hv2 .hv-bx.wide{width:820px;max-height:500px}
+#hs.hv2 .hv-bx.wide{width:840px;max-height:520px}
 #hs.hv2 .hv-gw{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px}
 #hs.hv2 .hv-gl{text-align:center}#hs.hv2 .hv-gl>img{width:150px;height:150px;border-radius:14px;object-fit:cover;border:2px solid #c9973a}#hs.hv2 .hv-gl>b{display:block;margin:4px 0;font:700 20px Georgia,serif;color:#ff9a3a}
 #hs.hv2 .hv-btn.sm2{min-height:42px;font-size:14px;background:linear-gradient(#6a4420,#2c1a0a);color:#ffe9a8;border-color:#c9973a}
@@ -257,6 +257,7 @@
   const gVal=(it,hid)=>{ const g=G2(); if(!g||!it) return 0; let v=g.G2.v[it.r]*(1+g.G2.stM*((it.st||1)-1)); if(it.h&&it.h===hid) v+=g.G2.hb; return v; };
   const gStars=n=>{ let h=''; for(let i=1;i<=5;i++) h+='<i style="font-style:normal;color:'+(i<=n?'#ffd23f':'#5a4630')+'">★</i>'; return h; };
   const gCost=it=>{ const g=G2(); if(!g||it.st>=5) return 0; try{ return g.G2.up[it.st]*g.G2.upM[it.r]; }catch(e){ return 0; } };
+  const wIco=(w,lv,sz)=>{ let d=null; try{ d=SPRDATA['wp_'+w.k+Math.max(1,Math.min(5,Math.ceil(lv/2)))]; }catch(e){} return d?'<img src="'+d[0]+'" style="width:'+sz+'px;height:'+sz+'px" alt="">':'<b>'+w.e+'</b>'; };
   const relAv=r=>{ try{ return (S.relics[r.id]||0)-relWorn(r.id); }catch(e){ return 0; } };
   function gearBox(id){
     let L=[]; try{ relMig(); L=S.heq[id]||[]; }catch(e){}
@@ -267,6 +268,7 @@
     left+=(hasBio?'<button class="hv-btn sm2" data-hv="bio">📜 Түүх</button>':'')+'</div>';
     let right='';
     if(!pk){
+      try{ right+='<div class="hv-gh">Зэвсэг</div><div class="hv-gs">'+WPN.map(w=>{ const lv=hwl(id,w.k); return '<button class="hv-rs'+(lv?' on':'')+'" data-hv="pk" data-t="w" data-i="'+w.k+'">'+wIco(w,lv,44)+'<small>'+w.n+' · Lv '+lv+'</small></button>'; }).join('')+'</div>'; }catch(e){}
       right+='<div class="hv-gh">Сахиус</div><div class="hv-gs">';
       for(let q=0;q<3;q++){ const r=L[q]&&RELICS.find(z=>z.id===L[q]); right+='<button class="hv-rs'+(r?' on':'')+'" data-hv="pk" data-t="r" data-i="'+q+'">'+(r?ico(r.ic,46):'<b>+</b>')+'<small>'+(r?r.n:'Хоосон')+'</small></button>'; }
       right+='</div>';
@@ -274,6 +276,11 @@
         g.G2.sl.forEach(x=>{ const it=eq[x[0]]&&gs.it.find(y=>y.id===eq[x[0]]); right+='<button class="hv-rs'+(it?' on':'')+'" data-hv="pk" data-t="g" data-i="'+x[0]+'" style="'+(it?'border-color:'+g.G2.col[it.r]:'')+'">'+(it?gIco(it,44):'<b style="opacity:.45">'+x[2]+'</b>')+'<small>'+x[1]+'</small></button>'; });
         right+='</div>'; }
       right+='<div class="hv-stl">Нүд дээр дарж сонгоно</div>';
+    } else if(pk.t==='w'){
+      const w=WPN.find(x=>x.k===pk.i), lv=hwl(id,w.k), mx=lv>=WMAX, g=(lv+1)*200, st=(lv+1)*2, ok=!mx&&S.res.gold>=g&&stnN()>=st;
+      right+='<div class="hv-gh">'+w.n+'</div><div class="hv-it">'+wIco(w,lv,48)+'<div><b>'+w.n+' · Lv '+lv+(mx?'':' → <u class="hv-nx">'+(lv+1)+'</u>')+' / '+WMAX+'</b><small>'+(w.st==='a'?'Цохилт':'Бие')+' +'+(w.v*lv)+'%'+(mx?'':' → <u class="hv-nx">+'+(w.v*(lv+1))+'%</u>')+'</small></div><span></span></div>'+
+        (mx?'<div class="hv-need">Дээд түвшин</div>':'<button class="hv-btn" data-hv="wup" data-r="'+w.k+'"'+(ok?'':' disabled')+'>⬆ Ахиулах · '+f2(g)+' зоос + '+st+' '+stoneImg()+'</button>')+
+        '<div class="hv-stl">'+stoneImg()+' Ид шидийн чулуу: <b>'+stnN()+'</b> · Зоос: <b>'+f2(S.res.gold)+'</b></div><div class="hv-gb"><span></span><button class="hv-btn dk" data-hv="pkx">‹ Буцах</button></div>';
     } else if(pk.t==='r'){
       const cur=L[pk.i]&&RELICS.find(z=>z.id===L[pk.i]);
       right+='<div class="hv-gh">Сахиус сонгох</div><div class="hv-gli">';
@@ -290,7 +297,7 @@
         (cur.st<5?'<div class="hv-it up"><div class="hv-upt">'+gStars(cur.st)+' → '+gStars(cur.st+1)+'<small>+'+Math.round(gVal(cur,id)*100)+'% → <u class="hv-nx">+'+Math.round(gVal({r:cur.r,st:cur.st+1,h:cur.h},id)*100)+'%</u></small></div><span></span><button data-hv="gup" data-r="'+cur.id+'"'+(stnN()>=gCost(cur)?'':' disabled')+'>★ '+gCost(cur)+' '+stoneImg()+'</button></div>':'<div class="hv-stl">Дээд од (5★)</div>')+
         '<div class="hv-stl">'+stoneImg()+' Ид шидийн чулуу: <b>'+stnN()+'</b></div>';
       right+=av.length?av.map(it=>'<div class="hv-it">'+gIco(it,40)+'<div><b style="color:'+g.G2.col[it.r]+'">'+g.G2.rn[it.r]+' '+g.Name(it)+'</b><small>'+gStars(it.st)+' +'+Math.round(gVal(it,id)*100)+'%'+(who(it.id)?' · '+who(it.id)+' өмссөн':'')+'</small></div><button data-hv="geq" data-r="'+it.id+'">Өмсгөх</button></div>').join(''):'<div class="hv-need">Энэ төрлийн хуяг алга. Тулаан, хайрцагнаас унана.</div>';
-      right+='</div><div class="hv-gb"><button class="hv-btn" onclick="hsGo(\'shop\')">Хуягны агуулах</button><button class="hv-btn dk" data-hv="pkx">‹ Буцах</button></div>';
+      right+='</div><div class="hv-gb"><button class="hv-btn" data-hv="bag">Хуягны агуулах</button><button class="hv-btn dk" data-hv="pkx">‹ Буцах</button></div>';
     }
     return '<h3>Хэрэгсэл</h3><div class="hv-gw">'+left+'<div class="hv-gr">'+right+'</div></div>'; }
   /* баатрын хажууд 3 сахиусны нүд: хоосон бол сонгох цонх, зүүсэн бол тайлах цонх (хуучин дэлгэрэнгүйн функцээр) */
@@ -308,7 +315,7 @@
     if(!t){ if(HV.dd){ HV.dd=false; render(); } return; }
     if(t.hasAttribute('onclick')) return;
     const d=t.dataset;
-    if(d.hvId){ if(lessonOn()){ HV.sel=d.hvId; try{ HSEL=d.hvId; }catch(x){} try{ heroInfo(d.hvId,0,own(d.hvId)?'stats':'skill'); }catch(x){} return; } return pick(d.hvId); }
+    if(d.hvId) return pick(d.hvId);
     if(d.hvSk!=null){ HV.md=d.hvSk; return render(); }
     if(d.hvRf!=null){ HV.rf=+d.hvRf; HV.dd=false; const l=ord(); if(l.length&&!l.some(q=>q.id===HV.sel)) HV.sel=l[0].id; return render(true); }
     const a=d.hv, id=HV.sel;
@@ -318,6 +325,8 @@
     if(a==='bio'){ try{ heroBio(id); }catch(x){} return; }
     if(a==='gear'){ HV.md='gear'; HV.pk=null; return render(); }
     if(a==='pk'){ HV.pk={t:d.t,i:d.t==='r'?+d.i:d.i}; return render(); }
+    if(a==='bag'){ try{ if(!(localStorage.getItem('dxx_bagoff')==='1')){ S.bagTab='eq'; hsGo('bag'); } else hsGo('shop'); }catch(x){ hsGo('shop'); } return; }
+    if(a==='wup'){ return quiet(()=>hwUp(id,d.r)); }
     if(a==='pkx'){ HV.pk=null; return render(); }
     if(a==='req'){ const q=HV.pk&&HV.pk.i, r=d.r; return quiet(()=>{ const L=S.heq[id]||(S.heq[id]=[]); if(q!=null&&L[q]) relUn(id,q); relEq(id,r); HV.pk=null; }); }
     if(a==='run'){ return quiet(()=>{ relUn(id,+d.i); HV.pk=null; }); }
@@ -342,12 +351,24 @@
     try{ HSOP=0; }catch(e){}
     if(!HV.sel||!HEROES.find(x=>x.id===HV.sel)){ try{ const ids=heroOrder(); HV.sel=(typeof HSEL!=='undefined'&&HSEL&&S.heroes[HSEL])?HSEL:(ids[0]||null); }catch(e){} }
     HV.md=null; HV.dd=false;
+    try{ S.nt=S.nt||{}; S.nt.f=S.nt.f||{}; if(!S.nt.f.h_end){ S.nt.f.h_end=1; save(); } }catch(e){}
     if(!LAND.on){ LAND.on=1; LAND.bl=window.BT_LAND; window.BT_LAND=1; }
     render(true);
   };
-  window.hsPick=function(id){ const o=document.getElementById('hs'); if(o&&o.classList.contains('hv2')&&!lessonOn()) return pick(id); return _pick.apply(this,arguments); };
+  window.hsPick=function(id){ const o=document.getElementById('hs'); if(o&&o.classList.contains('hv2')) return pick(id); return _pick.apply(this,arguments); };
   const _hc=hdClose;
   hdClose=function(){ const r=_hc.apply(this,arguments); try{ const o=document.getElementById('hs'); if(o&&o.classList.contains('hv2')){ if(HDS&&HDS.id) {} render(); } }catch(e){} return r; };
+  /* хуучин дэлгэрэнгүй цонх (#hd) хэрэглэхгүй: баатрын цонх нээх бүх дуудлага шинэ дэлгэц рүү */
+  const _hi=heroInfo;
+  heroInfo=function(id,pk,tab){
+    if(off()) return _hi.apply(this,arguments);
+    const isOn=()=>{ const o=document.getElementById('hs'); return !!(o&&o.classList.contains('hv2')); };
+    const was=isOn();
+    if(!was){ try{ openM('baatar'); }catch(e){} if(!isOn()) return _hi.apply(this,arguments); HV.md=null; HV.pk=null; }
+    if(id&&HEROES.find(x=>x.id===id)) HV.sel=id;
+    if(pk&&own(HV.sel)){ HV.md='gear'; let n=0; try{ n=(S.heq[HV.sel]||[]).length; }catch(e){} HV.pk={t:'r',i:Math.min(2,n)}; }
+    render(!was);
+  };
   /* хэвтээ дэлгэц нээлттэй байхад «утсаа босоо барь» сануулга гаргахгүй; хаагдахад буцаана */
   const LAND={on:0,bl:0};
   setInterval(()=>{ try{ if(LAND.on&&!(document.getElementById('hs')&&document.getElementById('hs').classList.contains('hv2'))){ LAND.on=0; window.BT_LAND=LAND.bl||0; } }catch(e){} },500);
