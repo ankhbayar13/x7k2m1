@@ -69,7 +69,9 @@
 #hs.hv2 .hv-rb .c svg{width:30px;height:30px}
 #hs.hv2 .hv-rb small{display:block;margin-top:2px;font:800 13px/1.1 system-ui,sans-serif;color:#ffe3a0;text-shadow:0 1px 2px #000,0 0 4px #000}
 #hs.hv2 .hv-rb .hv-dot{right:14px;top:0}
-#hs.hv2 .hv-rp{position:absolute;right:0;top:60px;bottom:0;z-index:3;padding:12px 22px 0 26px;background:linear-gradient(90deg,#4a1e0600,#5a2808b8 14%,#4a2008d8 50%,#3a1806e6)}
+#hs.hv2 .hv-rp{position:absolute;right:0;top:40px;bottom:0;z-index:3;padding:16px 22px 0 26px;background:linear-gradient(90deg,#4a1e0600,#5a2808b8 14%,#4a2008d8 50%,#3a1806e6);border-top:2px solid #e8a84a99}
+#hs.hv2 .hv-rp:before{content:"";position:absolute;left:14px;top:-2px;width:70%;height:2px;background:linear-gradient(90deg,#0000,#ffe0a0,#0000)}
+#hs.hv2 .hv-rp:after{content:"";position:absolute;left:46%;top:-9px;width:16px;height:16px;transform:rotate(45deg);background:#3a1806;border:2px solid #ffd27a}
 #hs.hv2 .hv-nm{display:flex;align-items:center;gap:8px}
 #hs.hv2 .hv-nm .r{flex:none;font:900 15px/1 system-ui,sans-serif;font-style:normal;padding:4px 7px;border-radius:6px;background:linear-gradient(var(--g));color:#fff;border:1.5px solid #fff8}
 #hs.hv2 .hv-nm b{font:700 30px/1.1 Georgia,serif;color:#ff9a3a;text-shadow:0 2px 0 #3a1200,0 0 10px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
