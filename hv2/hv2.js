@@ -69,7 +69,7 @@
 #hs.hv2 .hv-rb .c svg{width:30px;height:30px}
 #hs.hv2 .hv-rb small{display:block;margin-top:2px;font:800 13px/1.1 system-ui,sans-serif;color:#ffe3a0;text-shadow:0 1px 2px #000,0 0 4px #000}
 #hs.hv2 .hv-rb .hv-dot{right:14px;top:0}
-#hs.hv2 .hv-rp{position:absolute;right:0;top:60px;bottom:0;z-index:3;padding:12px 22px 0 26px;background:linear-gradient(90deg,#4a1e0600,#5a2808b8 14%,#4a2008d8 50%,#3a1806e6);border-top:2px solid #e8a84a99}
+#hs.hv2 .hv-rp{position:absolute;right:0;top:60px;bottom:0;z-index:3;padding:12px 22px 0 26px;background:linear-gradient(90deg,#4a1e0600,#5a2808b8 14%,#4a2008d8 50%,#3a1806e6)}
 #hs.hv2 .hv-nm{display:flex;align-items:center;gap:8px}
 #hs.hv2 .hv-nm .r{flex:none;font:900 15px/1 system-ui,sans-serif;font-style:normal;padding:4px 7px;border-radius:6px;background:linear-gradient(var(--g));color:#fff;border:1.5px solid #fff8}
 #hs.hv2 .hv-nm b{font:700 30px/1.1 Georgia,serif;color:#ff9a3a;text-shadow:0 2px 0 #3a1200,0 0 10px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -231,7 +231,6 @@
     const art=full?'<img class="hv-art'+(o?'':' no')+'" src="hf/'+id+'.webp?v=2" alt="">':(sp?'<img class="hv-art pt'+(o?'':' no')+'" src="'+sp[0]+'" alt="">':'');
     cv.innerHTML=
       '<button class="hs-bk hv-bk" onclick="hsClose()" aria-label="Буцах">'+IC.back+'</button><div class="hv-ttl"><b>Баатар</b><span>'+nOwn+'/'+HEROES.length+' · тулалдаанд '+(typeof heroSlots==='function'?heroSlots():5)+'</span></div>'+
-      '<div class="hv-tr"><button class="hv-tb" onclick="hsGo(\'relics\')">Сахиус</button><button class="hv-tb r" onclick="hsGo(\'summon\')">Дуудах</button></div>'+
       '<div class="hv-lst"><div class="hv-lh"><span class="hv-cnt">'+IC.hero+nOwn+'</span><div class="hv-flt"><button data-hv="dd">'+(HV.rf?RAR[HV.rf].n+' зэрэг':'Зэрэглэл')+'</button>'+
         (HV.dd?'<div class="hv-dd">'+[0,5,4,3,2,1].map(k=>'<button data-hv-rf="'+k+'"'+(HV.rf===k?' class="on"':'')+'>'+(k?RAR[k].n+' зэрэг':'Бүгд')+'</button>').join('')+'</div>':'')+'</div></div>'+
         '<div class="hv-sc">'+listHTML()+'</div><label class="hv-rd"><input type="checkbox" class="hv-red"'+(HV.red?' checked':'')+'>Улаан цэгтэйг л</label></div>'+
