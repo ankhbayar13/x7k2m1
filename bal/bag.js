@@ -126,5 +126,34 @@ ok(function(){ var st = document.createElement('style'); st.id = 'bag5css';
   st.textContent = '.bg5-tb{display:flex;gap:4px;margin:4px 0 10px;overflow-x:auto}.bg5-tb button{flex:1 0 auto;min-width:62px;border:2px solid #8a6420;border-radius:10px;background:linear-gradient(#5a3a1c,#3a2410);color:#ffe9b0;font:bold 13px sans-serif;padding:8px 6px}'
     + '.bg5-tb button.on{background:linear-gradient(#f3dca0,#d8b866);color:#3a2208;border-color:#ffd770}.sh2-ub.bg5-on{filter:brightness(1.15) drop-shadow(0 0 4px #ffd770)}';
   document.head.appendChild(st); });
-try{ if(typeof cur !== 'undefined' && (cur === 'bag' || cur === 'shop')) fillM(); }catch(e){}
+
+/* ================= Агуулах: жижиг хавтан, дарахад зарах цонх (2026-12-20) =================
+   Хуучин зарах логик (aghSet, aghFr, sellItem) хэвээр: хуучин картыг цонх дотор харуулна.
+   Унтраах: localStorage dxx_aghoff=1. */
+function aghOff(){ try{ return localStorage.getItem('dxx_aghoff') === '1'; }catch(e){ return false; } }
+var oldAgh = W.aghHTML;
+function aghKeys(){ try{ return AGHK; }catch(e){ return []; } }
+function newAgh(){ var src = oldAgh.apply(W, []), t = document.createElement('template'); t.innerHTML = src;
+  var cs = Array.prototype.slice.call(t.content.querySelectorAll('.card')); if(!cs.length) return src;
+  var top = cs[0].outerHTML, items = {}, all = '';
+  cs.slice(1).forEach(function(c){ var b = c.querySelector('[id^="agB_"]'); if(b) items[b.id.slice(4)] = c.outerHTML; else all += c.outerHTML; });
+  var ks = aghKeys().filter(function(k){ return items[k]; });
+  if(!ks.length) return src;
+  if(S.aghSel && !items[S.aghSel]) S.aghSel = null;
+  var h0 = src.slice(0, src.indexOf('<div class="card"')), h = h0 + top;
+  h += '<div class="sh2-g agh5-g">' + ks.map(function(k){ var n = Math.floor(S.res[k] || 0), ic = ''; ok(function(){ ic = iconHTML(k, 40); });
+    return '<button class="sh2-t' + (S.aghSel === k ? ' sel' : '') + '" onclick="agh5Sel(\'' + k + '\')"><span class="sh2-te">' + ic + '</span><b>' + esc(ITEMS[k].n) + '</b><em>' + fm(n) + '</em></button>'; }).join('') + '</div>';
+  h += all;
+  if(S.aghSel){ var k = S.aghSel;
+    h += '<div class="agh5-ov" onclick="if(event.target===this)agh5Sel(null)"><div class="agh5-p"><button class="agh5-x" onclick="agh5Sel(null)">✕</button>' + items[k] + '</div></div>'; }
+  return h; }
+W.aghHTML = function(){ if(aghOff()) return oldAgh.apply(this, arguments); var h = ''; ok(function(){ h = newAgh(); }); return h || oldAgh.apply(this, arguments); };
+W.agh5Sel = function(k){ S.aghSel = k || null; try{ fillM(); }catch(e){} };
+ok(function(){ var st = document.createElement('style'); st.id = 'agh5css';
+  st.textContent = '.agh5-g{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;margin:8px 0}.agh5-g .sh2-t b{font-size:12px}.agh5-g .sh2-t em{font-size:12px;font-style:normal;color:#ffd770}'
+    + '.agh5-ov{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px}'
+    + '.agh5-p{position:relative;width:100%;max-width:400px;background:#2b1d12;border:2px solid #c9a24a;border-radius:14px;padding:30px 8px 8px}.agh5-p .card{margin:0}'
+    + '.agh5-x{position:absolute;right:6px;top:4px;border:0;background:none;color:#ffe9b0;font:bold 20px sans-serif;padding:2px 8px}';
+  document.head.appendChild(st); });
+try{ if(typeof cur !== 'undefined' && (cur === 'bag' || cur === 'shop' || cur === 'agh')) fillM(); }catch(e){}
 })();

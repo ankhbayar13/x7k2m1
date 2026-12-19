@@ -5,5 +5,5 @@
     b.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);z-index:2147483647;background:#b3261e;color:#fff;font:700 11px system-ui;padding:2px 8px;border-radius:8px;pointer-events:none;opacity:.85';
     document.body.appendChild(b); }catch(e){}
   /* шинэ Цүнх (5 таб) — зөвхөн тест хуудсанд */
-  try{ var sc = document.createElement('script'); sc.src = 'bal/bag.js?v=1'; document.body.appendChild(sc); }catch(e){}
+  try{ var sc = document.createElement('script'); sc.src = 'bal/bag.js?v=2'; document.body.appendChild(sc); }catch(e){}
 })();
