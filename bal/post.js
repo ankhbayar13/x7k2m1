@@ -6,4 +6,6 @@
     document.body.appendChild(b); }catch(e){}
   /* шинэ Цүнх (5 таб) — зөвхөн тест хуудсанд */
   try{ var sc = document.createElement('script'); sc.src = 'bal/bag.js?v=2'; document.body.appendChild(sc); }catch(e){}
+  /* барилгын шинэ хурдасгах цонх — зөвхөн тест хуудсанд */
+  try{ var sp = document.createElement('script'); sp.src = 'bal/spd.js?v=1'; document.body.appendChild(sp); }catch(e){}
 })();
