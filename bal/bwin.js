@@ -47,6 +47,8 @@ css.textContent =
 'body.bw2on #modal #mbody [style*="color:#8f"],body.bw2on #modal #mbody [style*="color:#9b"],body.bw2on #modal #mbody [style*="color:#7d"],body.bw2on #modal #mbody [style*="color:#6d"],body.bw2on #modal #mbody [style*="color:#9a"],body.bw2on #modal #mbody .wq-full,body.bw2on #modal #mbody .wq-lv.on{color:#1f7a1f!important}' +
 'body.bw2on #modal #mbody [style*="color:#ff9"],body.bw2on #modal #mbody [style*="color:#ffb"],body.bw2on #modal #mbody [style*="color:#ff6"],body.bw2on #modal #mbody .wq-in.no b{color:#b3261e!important}' +
 'body.bw2on #modal #mbody [style*="color:#ffd"],body.bw2on #modal #mbody .wq-ar{color:#9a6a10!important}' +
+/* хуучин бараан дэвсгэртэй мөрүүдийг цайвар болгоно */
+'body.bw2on #modal #mbody [style*="background:rgba(0,0,0"],body.bw2on #modal #mbody [style*="background: rgba(0, 0, 0"],body.bw2on #modal #mbody [style*="background:#1"],body.bw2on #modal #mbody [style*="background:#2"],body.bw2on #modal #mbody [style*="background:#3"],body.bw2on #modal #mbody [style*="background:#4"]{background:#efe4cc!important;border-color:#b08a4a!important}' +
 /* самбар */
 'body.bw2on #modal #mbody .card,body.bw2on #modal #mbody .wq{border:2px solid #b08a4a!important;border-image:none!important;background:#f6efe0!important;background-image:none!important;filter:none!important;opacity:1!important;border-radius:10px!important;box-shadow:none!important;padding:10px!important;margin:0 0 8px!important;outline:0!important}' +
 'body.bw2on #modal #mbody .card::before,body.bw2on #modal #mbody .card::after{display:none!important;content:none!important}' +
