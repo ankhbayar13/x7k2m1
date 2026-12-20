@@ -59,7 +59,7 @@ css.textContent =
 '.bw2-nx{display:flex;align-items:stretch;gap:8px;margin-bottom:10px}.bw2-nx>div{flex:1;min-width:0;background:#160c05;border:1px solid #6b4a22;border-radius:10px;padding:7px 6px;text-align:center}' +
 '.bw2-nx small{display:block;font:700 12px system-ui,sans-serif;color:#c9b58a}.bw2-nx b{display:block;font:900 17px/1.2 system-ui,sans-serif;color:#fff;overflow-wrap:anywhere}.bw2-nx b.g{color:#9be07a}.bw2-nx>i{flex:none;align-self:center;font:900 22px sans-serif;color:#ffd770;font-style:normal}' +
 '.bw2-rq{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}.bw2-rq span{display:inline-flex;align-items:center;gap:5px;background:#160c05;border:1px solid #6b4a22;border-radius:16px;padding:5px 11px;font:800 14px system-ui,sans-serif;color:#fff1c8}.bw2-rq .y{color:#7dff5a}.bw2-rq .n{color:#ff6a5a}' +
-'.bw2-go{display:block;width:100%;border:0;border-radius:12px;padding:13px 8px;font:900 18px system-ui,sans-serif;color:#3a2208;background:linear-gradient(#ffe08a,#e0a82a);border-bottom:4px solid #9a6a10;cursor:pointer}.bw2-go.lk{background:linear-gradient(#6fa8ff,#2f5fb3);color:#fff;border-bottom-color:#1f3d7a}.bw2-go[disabled]{filter:grayscale(.8);opacity:.7}' +
+'#mbody .bw2-go{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;transform:none!important;margin:0!important;z-index:auto!important}.bw2-go{display:block;width:100%;border:0;border-radius:12px;padding:13px 8px;font:900 18px system-ui,sans-serif;color:#3a2208;background:linear-gradient(#ffe08a,#e0a82a);border-bottom:4px solid #9a6a10;cursor:pointer}.bw2-go.bw2-lk{background:linear-gradient(#6fa8ff,#2f5fb3);color:#fff;border-bottom-color:#1f3d7a}.bw2-go[disabled]{filter:grayscale(.8);opacity:.7}' +
 '.bw2-mx{text-align:center;font:900 17px system-ui,sans-serif;color:#ffd770}' +
 /* сургах дэлгэц дээрх хуарангийн жижиг түвшний товч */
 '#trn .bw2-tu{margin-left:auto;flex:none;border:2px solid #c9a24a;border-radius:16px;background:#2f6b2a;color:#fff;font:800 13px system-ui,sans-serif;padding:5px 10px;cursor:pointer;white-space:nowrap}';
@@ -82,7 +82,7 @@ function upCardNew(k){
     rq += '<span class="n">' + (m ? '🏠 Гэр Lv ' + m[1] : '🔒 ' + esc(bt.replace(/^Эхлээд\s*/, ''))) + ' ✖</span>'; }
   rq += '<span class="' + (gold ? 'y' : 'n') + '">🪙 ' + esc(fmN(c)) + ' ' + (gold ? '✔' : '✖') + '</span>';
   h += '<div class="bw2-rq">' + rq + '</div>';
-  if(blk) h += '<button class="bw2-go lk" onclick="openM(\'bld:ger\')">🏠 Гэр рүү ›</button>';
+  if(blk) h += '<button class="bw2-go bw2-lk" onclick="openM(\'bld:ger\')">🏠 Гэр рүү ›</button>';
   else h += '<button class="bw2-go" onclick="bw2Up(\'' + k + '\')">⬆ Сайжруулах</button>';
   return h + '</div>';
 }
@@ -119,6 +119,13 @@ function tidy(){
   /* урт тайлбар ⓘ дотор */
   mb.querySelectorAll('.sm,p').forEach(function(e){ if(e.closest('.bw2-up')) return; if(e.querySelector('button,input,select,.wq-bar')) return;
     var t = (e.textContent || '').trim(); if(t.length > 70) e.classList.add('bw2-long'); });
+  /* хоосон болсон картыг нууна */
+  mb.querySelectorAll('.card').forEach(function(c){ if(c.querySelector('img,canvas,input,select,.wq-bar')) return;
+    var vis = [].slice.call(c.querySelectorAll('button')).filter(function(x){ return !x.classList.contains('bw2-hide'); });
+    if(vis.length) return;
+    var t = c.textContent || '';
+    [].slice.call(c.querySelectorAll('.bw2-long,.bw2-hide')).forEach(function(x){ t = t.replace(x.textContent || '', ''); });
+    if(!t.trim()) c.classList.add(c.querySelector('.bw2-long') ? 'bw2-long' : 'bw2-hide'); });
 }
 function topVar(){ ok(function(){ var r = document.getElementById('res'); if(!r) return; var b = r.getBoundingClientRect(); if(b.height > 0) document.documentElement.style.setProperty('--bw2t', Math.round(b.bottom + 4) + 'px');
   var m = document.getElementById('modal'), z = m ? parseInt(getComputedStyle(m).zIndex, 10) || 8 : 8; r.style.setProperty('z-index', String(z + 1), 'important'); }); }
