@@ -40,33 +40,33 @@ css.textContent =
 'body.bw2on #modal .box{position:fixed!important;left:0!important;right:0!important;top:var(--bw2t,54px)!important;bottom:0!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;border:0!important;border-image:none!important;border-radius:0!important;background:linear-gradient(#e9dcc2,#d9c7a2)!important;box-shadow:none!important;padding:0 0 env(safe-area-inset-bottom,0px)!important;display:flex!important;flex-direction:column!important;transform:none!important;overflow:hidden!important;animation:none!important;color:#2a1c10!important;font-family:system-ui,-apple-system,sans-serif!important}' +
 'body.bw2on #modal .box:before,body.bw2on #modal .box:after{display:none!important;content:none!important}' +
 'body.bw2on #modal .box>.x,body.bw2on #mback{display:none!important}' +
-'body.bw2on #mbody{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;padding:8px 10px 18px!important;background:none!important;-webkit-overflow-scrolling:touch}' +
-'body.bw2on #mbody>h2{display:none!important}' +
+'body.bw2on #modal #mbody{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;padding:8px 10px 18px!important;background:none!important;-webkit-overflow-scrolling:touch}' +
+'body.bw2on #modal #mbody>h2{display:none!important}' +
 /* бичгийн өнгө: бараан; ногоон/улаан/шар тэмдэглэгээг цайвар дэвсгэрт тохируулна */
-'body.bw2on #mbody,body.bw2on #mbody *{color:#2a1c10!important;text-shadow:none!important}' +
-'body.bw2on #mbody [style*="color:#8f"],body.bw2on #mbody [style*="color:#9b"],body.bw2on #mbody [style*="color:#7d"],body.bw2on #mbody [style*="color:#6d"],body.bw2on #mbody [style*="color:#9a"],body.bw2on #mbody .wq-full,body.bw2on #mbody .wq-lv.on{color:#1f7a1f!important}' +
-'body.bw2on #mbody [style*="color:#ff9"],body.bw2on #mbody [style*="color:#ffb"],body.bw2on #mbody [style*="color:#ff6"],body.bw2on #mbody .wq-in.no b{color:#b3261e!important}' +
-'body.bw2on #mbody [style*="color:#ffd"],body.bw2on #mbody .wq-ar{color:#9a6a10!important}' +
+'body.bw2on #modal #mbody,body.bw2on #modal #mbody *{color:#2a1c10!important;text-shadow:none!important}' +
+'body.bw2on #modal #mbody [style*="color:#8f"],body.bw2on #modal #mbody [style*="color:#9b"],body.bw2on #modal #mbody [style*="color:#7d"],body.bw2on #modal #mbody [style*="color:#6d"],body.bw2on #modal #mbody [style*="color:#9a"],body.bw2on #modal #mbody .wq-full,body.bw2on #modal #mbody .wq-lv.on{color:#1f7a1f!important}' +
+'body.bw2on #modal #mbody [style*="color:#ff9"],body.bw2on #modal #mbody [style*="color:#ffb"],body.bw2on #modal #mbody [style*="color:#ff6"],body.bw2on #modal #mbody .wq-in.no b{color:#b3261e!important}' +
+'body.bw2on #modal #mbody [style*="color:#ffd"],body.bw2on #modal #mbody .wq-ar{color:#9a6a10!important}' +
 /* самбар */
-'body.bw2on #mbody .card,body.bw2on #mbody .wq{border:2px solid #b08a4a!important;border-image:none!important;background:#f6efe0!important;border-radius:10px!important;box-shadow:none!important;padding:10px!important;margin:0 0 8px!important;outline:0!important}' +
-'body.bw2on #mbody .card::before,body.bw2on #mbody .card::after{display:none!important;content:none!important}' +
-'body.bw2on #mbody h3{background:none!important;border:0!important;border-image:none!important;font:900 17px system-ui,sans-serif!important;text-align:left!important;padding:0!important;margin:0 0 6px!important;height:auto!important;min-height:0!important;box-shadow:none!important;width:auto!important}' +
-'body.bw2on #mbody h3::before,body.bw2on #mbody h3::after{display:none!important;content:none!important}' +
-'body.bw2on #mbody .sm{font-weight:600}' +
+'body.bw2on #modal #mbody .card,body.bw2on #modal #mbody .wq{border:2px solid #b08a4a!important;border-image:none!important;background:#f6efe0!important;background-image:none!important;filter:none!important;opacity:1!important;border-radius:10px!important;box-shadow:none!important;padding:10px!important;margin:0 0 8px!important;outline:0!important}' +
+'body.bw2on #modal #mbody .card::before,body.bw2on #modal #mbody .card::after{display:none!important;content:none!important}' +
+'body.bw2on #modal #mbody h3{background:none!important;border:0!important;border-image:none!important;font:900 17px system-ui,sans-serif!important;text-align:left!important;padding:0!important;margin:0 0 6px!important;height:auto!important;min-height:0!important;box-shadow:none!important;width:auto!important}' +
+'body.bw2on #modal #mbody h3::before,body.bw2on #modal #mbody h3::after{display:none!important;content:none!important}' +
+'body.bw2on #modal #mbody .sm{font-weight:600}' +
 /* товч: хөх, Алт/шууд — нил ягаан */
-'body.bw2on #mbody button,body.bw2on #mbody .btn{background:linear-gradient(#4f7fd0,#24519a)!important;border:2px solid #1b3a70!important;border-image:none!important;border-radius:10px!important;box-shadow:0 2px 0 #12284f!important;font-weight:800!important}' +
-'body.bw2on #mbody button,body.bw2on #mbody button *,body.bw2on #mbody .btn,body.bw2on #mbody .btn *{color:#fff!important}' +
-'body.bw2on #mbody button[onclick*="Gold("],body.bw2on #mbody button[onclick*="upRush"],body.bw2on #mbody button[onclick*="Alt"],body.bw2on #mbody .wq-sp.alt{background:linear-gradient(#8a5ad8,#5a2f9e)!important;border-color:#3e1f70!important}' +
-'body.bw2on #mbody button:disabled,body.bw2on #mbody .btn:disabled{background:#b9ad98!important;border-color:#9a8f7a!important;box-shadow:none!important;opacity:.85}' +
+'body.bw2on #modal #mbody button,body.bw2on #modal #mbody .btn{background:linear-gradient(#4f7fd0,#24519a)!important;border:2px solid #1b3a70!important;border-image:none!important;border-radius:10px!important;box-shadow:0 2px 0 #12284f!important;font-weight:800!important}' +
+'body.bw2on #modal #mbody button,body.bw2on #modal #mbody button *,body.bw2on #modal #mbody .btn,body.bw2on #modal #mbody .btn *{color:#fff!important}' +
+'body.bw2on #modal #mbody button[onclick*="Gold("],body.bw2on #modal #mbody button[onclick*="upRush"],body.bw2on #modal #mbody button[onclick*="Alt"],body.bw2on #modal #mbody .wq-sp.alt{background:linear-gradient(#8a5ad8,#5a2f9e)!important;border-color:#3e1f70!important}' +
+'body.bw2on #modal #mbody button:disabled,body.bw2on #modal #mbody .btn:disabled{background:#b9ad98!important;border-color:#9a8f7a!important;box-shadow:none!important;opacity:.85}' +
 /* цехийн жижиг сонголтууд цайвар */
-'body.bw2on #mbody .wq-c,body.bw2on #mbody .wq-sp,body.bw2on #mbody .wq-i{background:#efe4cc!important;border:2px solid #b08a4a!important;box-shadow:none!important}' +
-'body.bw2on #mbody .wq-c *,body.bw2on #mbody .wq-sp *,body.bw2on #mbody .wq-c,body.bw2on #mbody .wq-sp,body.bw2on #mbody .wq-i{color:#2a1c10!important}' +
-'body.bw2on #mbody .wq-c.on{background:#fff6dc!important;border-color:#2fa89a!important;box-shadow:0 0 0 2px rgba(47,168,154,.35)!important}' +
-'body.bw2on #mbody .wq-pic{background:#efe4cc!important;border-color:#b08a4a!important}' +
-'body.bw2on #mbody .wq-bar{background:#5a4a3a!important;border-color:#3a2a1c!important}body.bw2on #mbody .wq-bar span{color:#fff!important;text-shadow:0 1px 2px #000!important}' +
-'body.bw2on #mbody .wq-info{border-top-color:#b08a4a!important}' +
-'body.bw2on:not(.bw2info) #mbody .bw2-long{display:none!important}' +
-'body.bw2on #mbody .bw2-hide{display:none!important}' +
+'body.bw2on #modal #mbody .wq-c,body.bw2on #modal #mbody .wq-sp,body.bw2on #modal #mbody .wq-i{background:#efe4cc!important;border:2px solid #b08a4a!important;box-shadow:none!important}' +
+'body.bw2on #modal #mbody .wq-c *,body.bw2on #modal #mbody .wq-sp *,body.bw2on #modal #mbody .wq-c,body.bw2on #modal #mbody .wq-sp,body.bw2on #modal #mbody .wq-i{color:#2a1c10!important}' +
+'body.bw2on #modal #mbody .wq-c.on{background:#fff6dc!important;border-color:#2fa89a!important;box-shadow:0 0 0 2px rgba(47,168,154,.35)!important}' +
+'body.bw2on #modal #mbody .wq-pic{background:#efe4cc!important;border-color:#b08a4a!important}' +
+'body.bw2on #modal #mbody .wq-bar{background:#5a4a3a!important;border-color:#3a2a1c!important}body.bw2on #modal #mbody .wq-bar span{color:#fff!important;text-shadow:0 1px 2px #000!important}' +
+'body.bw2on #modal #mbody .wq-info{border-top-color:#b08a4a!important}' +
+'body.bw2on:not(.bw2info) #modal #mbody .bw2-long{display:none!important}' +
+'body.bw2on #modal #mbody .bw2-hide{display:none!important}' +
 /* толгой */
 '.bw2-hd{flex:none;display:flex;align-items:center;gap:10px;padding:8px 10px 6px;background:#4a3826;color:#fff;position:relative;z-index:2}' +
 '.bw2-bk{width:42px;height:42px;border-radius:50%;border:3px solid #c9a24a;background:radial-gradient(circle at 40% 35%,#4f74c4,#24407e);color:#ffd770;font:900 22px/1 sans-serif;flex:none;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}' +
@@ -77,8 +77,8 @@ css.textContent =
 '.bw2-up{border:2px solid #b08a4a;border-radius:10px;background:#f6efe0;padding:10px;margin:0 0 8px;color:#2a1c10}' +
 '.bw2-uh{display:flex;align-items:center;justify-content:center;gap:10px;font:900 19px system-ui,sans-serif;color:#2a1c10;margin-bottom:8px}.bw2-uh i{font-style:normal;color:#9a6a10}' +
 '.bw2-nx{display:flex;align-items:stretch;gap:8px;margin-bottom:8px}.bw2-nx>div{flex:1;min-width:0;background:#efe4cc;border:2px solid #b08a4a;border-radius:8px;padding:6px;text-align:center}' +
-'body.bw2on #mbody .bw2-nx small{display:block;font:700 12px system-ui,sans-serif;color:#6a5236!important}.bw2-nx b{display:block;font:900 17px/1.2 system-ui,sans-serif;overflow-wrap:anywhere}body.bw2on #mbody .bw2-nx b.g{color:#1f7a1f!important}.bw2-nx>i{flex:none;align-self:center;font:900 22px sans-serif;font-style:normal}' +
-'.bw2-rq{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}.bw2-rq img{height:18px;width:auto}.bw2-rq span{display:inline-flex;align-items:center;gap:5px;background:#efe4cc;border:2px solid #b08a4a;border-radius:8px;padding:5px 10px;font:800 14px system-ui,sans-serif}body.bw2on #mbody .bw2-rq .y{color:#1f7a1f!important}body.bw2on #mbody .bw2-rq .n{color:#b3261e!important}' +
+'body.bw2on #modal #mbody .bw2-nx small{display:block;font:700 12px system-ui,sans-serif;color:#6a5236!important}.bw2-nx b{display:block;font:900 17px/1.2 system-ui,sans-serif;overflow-wrap:anywhere}body.bw2on #modal #mbody .bw2-nx b.g{color:#1f7a1f!important}.bw2-nx>i{flex:none;align-self:center;font:900 22px sans-serif;font-style:normal}' +
+'.bw2-rq{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}.bw2-rq img{height:18px;width:auto}.bw2-rq span{display:inline-flex;align-items:center;gap:5px;background:#efe4cc;border:2px solid #b08a4a;border-radius:8px;padding:5px 10px;font:800 14px system-ui,sans-serif}body.bw2on #modal #mbody .bw2-rq .y{color:#1f7a1f!important}body.bw2on #modal #mbody .bw2-rq .n{color:#b3261e!important}' +
 '#mbody .bw2-go{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;transform:none!important;margin:0!important;z-index:auto!important;display:block;width:100%;padding:12px 8px!important;font:900 19px system-ui,sans-serif!important;border-radius:12px!important}' +
 '.bw2-mx{text-align:center;font:900 17px system-ui,sans-serif}' +
 /* сургах дэлгэц дээрх хуарангийн жижиг түвшний товч */
