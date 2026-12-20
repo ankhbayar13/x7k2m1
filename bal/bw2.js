@@ -1,5 +1,5 @@
 /* bal/bw2.js — Барилгын цонхны шинэ загвар (2026-12-20).
-   1) Дээд талын нөөцийн самбар: цэгцтэй, бүх нөөц ижил нүдэнд (дүрс дээр, тоо доор).
+   1) Дээд талын нөөцийн самбар хуучнаараа (өөрчлөхгүй).
    2) Барилгын цонх (bld:*) бүтэн дэлгэцээр, хуучин хүрээгүй: нөөцийн самбар үргэлж дээр харагдана,
       хавтгай толгой (← буцах, нэр, түвшин, ⓘ), урт бичиг ⓘ дотор, «Байрлал зөөх» товч хасагдана
       (газрын зураг дээр барилгыг дарахад зөөх товч бий).
@@ -64,7 +64,7 @@ css.textContent =
 /* сургах дэлгэц дээрх хуарангийн жижиг түвшний товч */
 '#trn .bw2-tu{margin-left:auto;flex:none;border:2px solid #c9a24a;border-radius:16px;background:#2f6b2a;color:#fff;font:800 13px system-ui,sans-serif;padding:5px 10px;cursor:pointer;white-space:nowrap}';
 document.head.appendChild(css);
-ok(function(){ document.body.classList.add('bw2bar'); });
+/* нөөцийн самбарыг хуучнаар нь үлдээнэ (эзэн 2026-12-20): bw2bar класс нэмэхгүй */
 
 /* ---------- сайжруулах карт ---------- */
 function upGo(k){ ok(function(){ if(typeof W.upw5Open === 'function'){ try{ radClose(); }catch(e){} W.upw5Open(k); } else upgrade(k); }); }
