@@ -78,7 +78,8 @@ function upCardNew(k){
   if(eff) h += '<div class="bw2-nx"><div><small>Одоо</small><b>' + esc(eff[0]) + '</b></div><i>›</i><div><small>Дараа</small><b class="g">' + esc(eff[1]) + '</b></div></div>';
   var rq = '<span>⏱ ' + esc(tt(upNeedS(k))) + '</span>';
   var gold = (S.res.gold || 0) >= c;
-  if(blk) rq += '<span class="n">🔒 ' + esc(String(blk).replace(/^Эхлээд\s*/, '')) + ' ✖</span>';
+  if(blk){ var bt = String(blk), m = bt.match(/Гэр\S*\s*Lv\s*(\d+)/);
+    rq += '<span class="n">' + (m ? '🏠 Гэр Lv ' + m[1] : '🔒 ' + esc(bt.replace(/^Эхлээд\s*/, ''))) + ' ✖</span>'; }
   rq += '<span class="' + (gold ? 'y' : 'n') + '">🪙 ' + esc(fmN(c)) + ' ' + (gold ? '✔' : '✖') + '</span>';
   h += '<div class="bw2-rq">' + rq + '</div>';
   if(blk) h += '<button class="bw2-go lk" onclick="openM(\'bld:ger\')">🏠 Гэр рүү ›</button>';
@@ -189,11 +190,14 @@ ok(function(){
     var p = document.createElement('div'); p.id = 'bw2dbg';
     p.style.cssText = 'position:fixed;left:4px;right:4px;bottom:4px;z-index:2147483000;display:flex;flex-wrap:wrap;gap:3px;background:rgba(0,0,0,.75);padding:4px;border-radius:8px;max-height:30vh;overflow:auto';
     var ks = Object.keys(BUILD);
-    var h = '<button onclick="bw2Lv()">Lv20</button><button onclick="bw2Hide()">✕</button>';
+    var h = '<button onclick="bw2Hide()">T</button><button onclick="bw2Lv()">Lv20</button><button onclick="bw2Ov()">Ov✕</button>';
     ks.forEach(function(k){ h += '<button onclick="openM(\'bld:' + k + '\')">' + esc(k) + '</button>'; });
     p.innerHTML = h; document.body.appendChild(p);
   }); }, 4000);
   W.bw2Lv = function(){ ok(function(){ Object.keys(BUILD).forEach(function(k){ if(!/^ger\d$/.test(k) && (S.bld[k] || 0) < 20) S.bld[k] = 20; }); S.res.gold = Math.max(S.res.gold || 0, 5e6); refresh(); }); };
-  W.bw2Hide = function(){ var p = document.getElementById('bw2dbg'); if(p) p.style.display = 'none'; };
+  W.bw2Hide = function(){ var p = document.getElementById('bw2dbg'); if(!p) return; var c = p.dataset.c === '1'; p.dataset.c = c ? '' : '1';
+    [].slice.call(p.children).forEach(function(b, i){ if(i) b.style.display = c ? '' : 'none'; }); p.style.right = c ? '4px' : 'auto'; };
+  W.bw2Ov = function(){ [].slice.call(document.querySelectorAll('body *')).forEach(function(e){ if(e.children.length > 40) return; var t = e.textContent || '';
+    if(t.indexOf('цагийн ашиг цугларна') >= 0 && getComputedStyle(e).position === 'fixed') e.style.display = 'none'; }); };
 });
 })();

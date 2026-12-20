@@ -15,5 +15,5 @@
   /* баатар худалдаж авах цонх утсанд багтах — зөвхөн тест хуудсанд */
   try{ var sf = document.createElement('script'); sf.src = 'bal/sumfit.js?v=1'; document.body.appendChild(sf); }catch(e){}
   /* барилгын цонхны шинэ загвар — тест */
-  try{ var bw = document.createElement('script'); bw.async = false; bw.src = 'bal/bw2.js?v=1'; document.body.appendChild(bw); }catch(e){}
+  try{ var bw = document.createElement('script'); bw.async = false; bw.src = 'bal/bw2.js?v=2'; document.body.appendChild(bw); }catch(e){}
 })();
