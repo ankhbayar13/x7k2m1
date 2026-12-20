@@ -11236,7 +11236,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='22c9fec7f6';
+var UPDB='524723fc0f';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -30687,8 +30687,9 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
 })();
 </script>
 <script id="wnton">
-/* Шинэ тоглогчийн заавар (Шиги Хутуг + алтан гар) асаав. Зөвхөн шинэ тоглогчид (Lv1–2) эхэлнэ; түүнээс дээш хүмүүст гарахгүй. */
-window.NT_OFF=false;
+/* Шинэ тоглогчийн заавар БҮГД УНТАРСАН (2026-12-20, эзний хүсэлтээр). Шиги Хутуг + алтан гар гарахгүй; NTON=true нь хуучин 👇 сум, Шигийн зөвлөгөө, гэрэлтүүлгийг мөн нууна.
+   Буцааж асаах: доорх мөрийг window.NT_OFF=false; болго (NTON-г хас). Код хэвээр. */
+window.NT_OFF=true; window.NTON=true;
 /* Дэлхийн газрын зураг нээгдэхэд ард үлдсэн цэсийг хаана (эргүүлсэн зураг дээр ✕ товч дарагдахгүй болгодог байсан) */
 (function(){ let was=false; setInterval(()=>{ try{ const w=document.getElementById('wmap'), on=!!(w&&getComputedStyle(w).display!=='none'&&w.offsetWidth>0);
   if(on&&!was){ const m=document.getElementById('modal'); if(m&&/flex/.test(m.style.display)&&typeof closeM==='function') closeM(); const d=document.getElementById('ntd'); if(d) d.style.display='none'; }
