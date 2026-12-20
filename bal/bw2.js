@@ -16,8 +16,8 @@ function off(){ try{ return localStorage.getItem('dxx_bw2off') === '1'; }catch(e
 if(off()) return;
 function ok(fn){ try{ return fn(); }catch(e){ try{ console.warn('[bw2]', e); }catch(x){} } }
 function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
-function isB(){ return typeof cur !== 'undefined' && cur && String(cur).indexOf('bld:') === 0; }
-function bk(){ return String(cur).slice(4); }
+function isB(){ return typeof cur !== 'undefined' && cur && (String(cur).indexOf('bld:') === 0 || cur === 'orders'); }
+function bk(){ return cur === 'orders' ? 'orders' : String(cur).slice(4); }
 function lv(k){ return (S && S.bld && S.bld[k]) || 0; }
 function tt(s){ var r = ''; ok(function(){ r = fmtT(s); }); return r || (Math.round(s/60) + ' мин'); }
 var RENDER = 0; /* bldHTML зурж байх үед 1 */
@@ -35,32 +35,52 @@ css.textContent =
 'body.bw2bar #res .rv span{font:800 11px/1.15 system-ui,-apple-system,sans-serif!important;color:#fff3d0!important;letter-spacing:0!important;white-space:nowrap!important}' +
 'body.bw2bar #res .rv small{display:none!important}' +
 'body.bw2bar #res .rc:nth-last-child(-n+2){border-color:#d9a43a!important;background:#3a2408!important}' +
-/* барилгын цонх: бүтэн дэлгэц */
-'body.bw2on #modal{background:#1c1209!important;align-items:stretch!important;justify-content:stretch!important}' +
-'body.bw2on #modal .box{position:fixed!important;left:0!important;right:0!important;top:var(--bw2t,54px)!important;bottom:0!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;border:0!important;border-image:none!important;border-radius:0!important;background:#2a1b0e!important;box-shadow:none!important;padding:0 0 env(safe-area-inset-bottom,0px)!important;display:flex!important;flex-direction:column!important;transform:none!important;overflow:hidden!important;animation:none!important}' +
+/* барилгын цонх: бүтэн дэлгэц, Явган цэргийн талбайн өнгө (цайвар шаргал, хүрэн толгой, хөх/нил товч) */
+'body.bw2on #modal{background:rgba(0,0,0,.35)!important;align-items:stretch!important;justify-content:stretch!important}' +
+'body.bw2on #modal .box{position:fixed!important;left:0!important;right:0!important;top:var(--bw2t,54px)!important;bottom:0!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;border:0!important;border-image:none!important;border-radius:0!important;background:linear-gradient(#e9dcc2,#d9c7a2)!important;box-shadow:none!important;padding:0 0 env(safe-area-inset-bottom,0px)!important;display:flex!important;flex-direction:column!important;transform:none!important;overflow:hidden!important;animation:none!important;color:#2a1c10!important;font-family:system-ui,-apple-system,sans-serif!important}' +
 'body.bw2on #modal .box:before,body.bw2on #modal .box:after{display:none!important;content:none!important}' +
 'body.bw2on #modal .box>.x,body.bw2on #mback{display:none!important}' +
-'body.bw2on #mbody{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;padding:10px 10px 18px!important;background:none!important;-webkit-overflow-scrolling:touch}' +
+'body.bw2on #mbody{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;padding:8px 10px 18px!important;background:none!important;-webkit-overflow-scrolling:touch}' +
 'body.bw2on #mbody>h2{display:none!important}' +
-'body.bw2on #mbody .card{border:1px solid #6b4a22!important;border-image:none!important;background:rgba(0,0,0,.28)!important;border-radius:12px!important;box-shadow:none!important;padding:10px!important;margin:0 0 10px!important;outline:0!important}' +
+/* бичгийн өнгө: бараан; ногоон/улаан/шар тэмдэглэгээг цайвар дэвсгэрт тохируулна */
+'body.bw2on #mbody,body.bw2on #mbody *{color:#2a1c10!important;text-shadow:none!important}' +
+'body.bw2on #mbody [style*="color:#8f"],body.bw2on #mbody [style*="color:#9b"],body.bw2on #mbody [style*="color:#7d"],body.bw2on #mbody [style*="color:#6d"],body.bw2on #mbody [style*="color:#9a"],body.bw2on #mbody .wq-full,body.bw2on #mbody .wq-lv.on{color:#1f7a1f!important}' +
+'body.bw2on #mbody [style*="color:#ff9"],body.bw2on #mbody [style*="color:#ffb"],body.bw2on #mbody [style*="color:#ff6"],body.bw2on #mbody .wq-in.no b{color:#b3261e!important}' +
+'body.bw2on #mbody [style*="color:#ffd"],body.bw2on #mbody .wq-ar{color:#9a6a10!important}' +
+/* самбар */
+'body.bw2on #mbody .card,body.bw2on #mbody .wq{border:2px solid #b08a4a!important;border-image:none!important;background:#f6efe0!important;border-radius:10px!important;box-shadow:none!important;padding:10px!important;margin:0 0 8px!important;outline:0!important}' +
 'body.bw2on #mbody .card::before,body.bw2on #mbody .card::after{display:none!important;content:none!important}' +
-'body.bw2on #mbody h3.rb{background:none!important;border:0!important;border-image:none!important;color:#ffd770!important;font:800 15px system-ui,sans-serif!important;text-align:left!important;padding:0!important;margin:0 0 6px!important;height:auto!important;min-height:0!important;box-shadow:none!important;text-shadow:none!important}' +
-'body.bw2on #mbody h3.rb::before,body.bw2on #mbody h3.rb::after{display:none!important;content:none!important}' +
+'body.bw2on #mbody h3{background:none!important;border:0!important;border-image:none!important;font:900 17px system-ui,sans-serif!important;text-align:left!important;padding:0!important;margin:0 0 6px!important;height:auto!important;min-height:0!important;box-shadow:none!important;width:auto!important}' +
+'body.bw2on #mbody h3::before,body.bw2on #mbody h3::after{display:none!important;content:none!important}' +
+'body.bw2on #mbody .sm{font-weight:600}' +
+/* товч: хөх, Алт/шууд — нил ягаан */
+'body.bw2on #mbody button,body.bw2on #mbody .btn{background:linear-gradient(#4f7fd0,#24519a)!important;border:2px solid #1b3a70!important;border-image:none!important;border-radius:10px!important;box-shadow:0 2px 0 #12284f!important;font-weight:800!important}' +
+'body.bw2on #mbody button,body.bw2on #mbody button *,body.bw2on #mbody .btn,body.bw2on #mbody .btn *{color:#fff!important}' +
+'body.bw2on #mbody button[onclick*="Gold("],body.bw2on #mbody button[onclick*="upRush"],body.bw2on #mbody button[onclick*="Alt"],body.bw2on #mbody .wq-sp.alt{background:linear-gradient(#8a5ad8,#5a2f9e)!important;border-color:#3e1f70!important}' +
+'body.bw2on #mbody button:disabled,body.bw2on #mbody .btn:disabled{background:#b9ad98!important;border-color:#9a8f7a!important;box-shadow:none!important;opacity:.85}' +
+/* цехийн жижиг сонголтууд цайвар */
+'body.bw2on #mbody .wq-c,body.bw2on #mbody .wq-sp,body.bw2on #mbody .wq-i{background:#efe4cc!important;border:2px solid #b08a4a!important;box-shadow:none!important}' +
+'body.bw2on #mbody .wq-c *,body.bw2on #mbody .wq-sp *,body.bw2on #mbody .wq-c,body.bw2on #mbody .wq-sp,body.bw2on #mbody .wq-i{color:#2a1c10!important}' +
+'body.bw2on #mbody .wq-c.on{background:#fff6dc!important;border-color:#2fa89a!important;box-shadow:0 0 0 2px rgba(47,168,154,.35)!important}' +
+'body.bw2on #mbody .wq-pic{background:#efe4cc!important;border-color:#b08a4a!important}' +
+'body.bw2on #mbody .wq-bar{background:#5a4a3a!important;border-color:#3a2a1c!important}body.bw2on #mbody .wq-bar span{color:#fff!important;text-shadow:0 1px 2px #000!important}' +
+'body.bw2on #mbody .wq-info{border-top-color:#b08a4a!important}' +
 'body.bw2on:not(.bw2info) #mbody .bw2-long{display:none!important}' +
 'body.bw2on #mbody .bw2-hide{display:none!important}' +
-'.bw2-hd{flex:none;display:flex;align-items:center;gap:10px;padding:7px 10px;background:linear-gradient(#5e3b1a,#3f2810);border-bottom:2px solid #d9a43a;box-shadow:0 3px 8px rgba(0,0,0,.6);position:relative;z-index:2}' +
+/* толгой */
+'.bw2-hd{flex:none;display:flex;align-items:center;gap:10px;padding:8px 10px 6px;background:#4a3826;color:#fff;position:relative;z-index:2}' +
 '.bw2-bk{width:42px;height:42px;border-radius:50%;border:3px solid #c9a24a;background:radial-gradient(circle at 40% 35%,#4f74c4,#24407e);color:#ffd770;font:900 22px/1 sans-serif;flex:none;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}' +
-'.bw2-tt{flex:1;min-width:0;font:900 20px/1.15 Georgia,"Times New Roman",serif;color:#fff1c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 3px #000}' +
-'.bw2-lv{flex:none;font:700 14px system-ui,sans-serif;color:#ffd770;background:rgba(0,0,0,.35);border:1px solid #8a6420;border-radius:10px;padding:3px 9px}' +
-'.bw2-ib{width:38px;height:38px;border-radius:50%;border:2px solid #c9a24a;background:#3a2410;color:#ffd770;font:900 19px/1 Georgia,serif;flex:none;padding:0;cursor:pointer}.bw2-ib.on{background:#ffd770;color:#3a2410}' +
+'.bw2-tt{flex:1;min-width:0;font:900 20px/1.15 Georgia,"Times New Roman",serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+'.bw2-lv{flex:none;font:400 14px system-ui,sans-serif;color:#fff;opacity:.75}' +
+'.bw2-ib{width:38px;height:38px;border-radius:50%;border:2px solid #c9a24a;background:#5a4a3a;color:#fff;font:900 19px/1 Georgia,serif;flex:none;padding:0;cursor:pointer}.bw2-ib.on{background:#c9a24a;color:#2a1c10}' +
 /* сайжруулах карт */
-'.bw2-up{border:1px solid #8a6420;border-radius:14px;background:rgba(0,0,0,.32);padding:12px;margin:0 0 10px;color:#fff1c8}' +
-'.bw2-uh{display:flex;align-items:center;justify-content:center;gap:10px;font:900 18px system-ui,sans-serif;color:#ffd770;margin-bottom:10px}.bw2-uh i{font-style:normal;color:#9be07a}' +
-'.bw2-nx{display:flex;align-items:stretch;gap:8px;margin-bottom:10px}.bw2-nx>div{flex:1;min-width:0;background:#160c05;border:1px solid #6b4a22;border-radius:10px;padding:7px 6px;text-align:center}' +
-'.bw2-nx small{display:block;font:700 12px system-ui,sans-serif;color:#c9b58a}.bw2-nx b{display:block;font:900 17px/1.2 system-ui,sans-serif;color:#fff;overflow-wrap:anywhere}.bw2-nx b.g{color:#9be07a}.bw2-nx>i{flex:none;align-self:center;font:900 22px sans-serif;color:#ffd770;font-style:normal}' +
-'.bw2-rq{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}.bw2-rq img{height:18px;width:auto}.bw2-rq span{display:inline-flex;align-items:center;gap:5px;background:#160c05;border:1px solid #6b4a22;border-radius:16px;padding:5px 11px;font:800 14px system-ui,sans-serif;color:#fff1c8}.bw2-rq .y{color:#7dff5a}.bw2-rq .n{color:#ff6a5a}' +
-'#mbody .bw2-go{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;transform:none!important;margin:0!important;z-index:auto!important}.bw2-go{display:block;width:100%;border:0;border-radius:12px;padding:13px 8px;font:900 18px system-ui,sans-serif;color:#3a2208;background:linear-gradient(#ffe08a,#e0a82a);border-bottom:4px solid #9a6a10;cursor:pointer}.bw2-go.bw2-lk{background:linear-gradient(#6fa8ff,#2f5fb3);color:#fff;border-bottom-color:#1f3d7a}.bw2-go[disabled]{filter:grayscale(.8);opacity:.7}' +
-'.bw2-mx{text-align:center;font:900 17px system-ui,sans-serif;color:#ffd770}' +
+'.bw2-up{border:2px solid #b08a4a;border-radius:10px;background:#f6efe0;padding:10px;margin:0 0 8px;color:#2a1c10}' +
+'.bw2-uh{display:flex;align-items:center;justify-content:center;gap:10px;font:900 19px system-ui,sans-serif;color:#2a1c10;margin-bottom:8px}.bw2-uh i{font-style:normal;color:#9a6a10}' +
+'.bw2-nx{display:flex;align-items:stretch;gap:8px;margin-bottom:8px}.bw2-nx>div{flex:1;min-width:0;background:#efe4cc;border:2px solid #b08a4a;border-radius:8px;padding:6px;text-align:center}' +
+'body.bw2on #mbody .bw2-nx small{display:block;font:700 12px system-ui,sans-serif;color:#6a5236!important}.bw2-nx b{display:block;font:900 17px/1.2 system-ui,sans-serif;overflow-wrap:anywhere}body.bw2on #mbody .bw2-nx b.g{color:#1f7a1f!important}.bw2-nx>i{flex:none;align-self:center;font:900 22px sans-serif;font-style:normal}' +
+'.bw2-rq{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}.bw2-rq img{height:18px;width:auto}.bw2-rq span{display:inline-flex;align-items:center;gap:5px;background:#efe4cc;border:2px solid #b08a4a;border-radius:8px;padding:5px 10px;font:800 14px system-ui,sans-serif}body.bw2on #mbody .bw2-rq .y{color:#1f7a1f!important}body.bw2on #mbody .bw2-rq .n{color:#b3261e!important}' +
+'#mbody .bw2-go{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;transform:none!important;margin:0!important;z-index:auto!important;display:block;width:100%;padding:12px 8px!important;font:900 19px system-ui,sans-serif!important;border-radius:12px!important}' +
+'.bw2-mx{text-align:center;font:900 17px system-ui,sans-serif}' +
 /* сургах дэлгэц дээрх хуарангийн жижиг түвшний товч */
 '#trn .bw2-tu{margin-left:auto;flex:none;border:2px solid #c9a24a;border-radius:16px;background:#2f6b2a;color:#fff;font:800 13px system-ui,sans-serif;padding:5px 10px;cursor:pointer;white-space:nowrap}';
 document.head.appendChild(css);
@@ -116,6 +136,7 @@ W.bw2Info = function(){ document.body.classList.toggle('bw2info'); ok(function()
 function tidy(){
   var mb = document.getElementById('mbody'); if(!mb) return;
   /* сайжруулах карт хамгийн доор (барилгын үндсэн ажил эхэнд) */
+  if(cur === 'orders' && !mb.querySelector('.bw2-up') && lv('orders') > 0){ var uh = ''; ok(function(){ uh = upCardNew('orders'); }); if(uh) mb.insertAdjacentHTML('beforeend', uh); }
   var up = mb.querySelector('.bw2-up'); if(up && up.parentNode === mb && mb.lastElementChild !== up) mb.appendChild(up);
   /* Байрлал зөөх товч хасна */
   mb.querySelectorAll('button[onclick*="startMove("]').forEach(function(b){ b.classList.add('bw2-hide');
@@ -164,13 +185,14 @@ function hureoOK(){ return lv('hureo') > 0 && !(S.sites && S.sites.hureo) && typ
 ok(function(){
   var _om = openM;
   openM = function(k){
+    if(k === 'bld:orders' && lv('orders') > 0 && !(S.sites && S.sites.orders) && !(S.upg && S.upg.orders)) k = 'orders';
     if(k === 'bld:hureo' && !UPHU && hureoOK()){
       ok(function(){ radClose(); });
       ok(function(){ if(typeof cur !== 'undefined' && cur) closeM(); });
       var done = false; ok(function(){ campOpen('t_spr'); done = true; });
       if(done) return;
     }
-    return _om.apply(this, arguments);
+    return _om.call(this, k);
   };
 });
 /* сайжруулах цонхны «Очих» хуаран руу бол түвшний цонхыг нээнэ */
@@ -178,7 +200,7 @@ ok(function(){
   if(typeof W.upw5Go !== 'function'){ if(n < 40) setTimeout(function(){ wrapGo(n + 1); }, 500); return; }
   if(W.upw5Go.__bw2) return;
   var _g = W.upw5Go;
-  W.upw5Go = function(x){ if(x === 'hureo' && hureoOK()){ ok(function(){ W.upw5Close(); }); upGo('hureo'); return; } return _g.apply(this, arguments); };
+  W.upw5Go = function(x){ if((x === 'hureo' && hureoOK()) || (x === 'orders' && lv('orders') > 0)){ ok(function(){ W.upw5Close(); }); upGo(x); return; } return _g.apply(this, arguments); };
   W.upw5Go.__bw2 = 1;
 })(0);
 W.bw2HuUp = function(){
