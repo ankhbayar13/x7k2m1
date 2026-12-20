@@ -11,5 +11,5 @@
   /* барилгын товч нэг мөрөнд + шинэ сайжруулах цонх — зөвхөн тест хуудсанд */
   try{ var uw = document.createElement('script'); uw.src = 'bal/upw.js?v=2'; document.body.appendChild(uw); }catch(e){}
   /* кланы тусламж: туслах товч, хүсэлтийн явц — зөвхөн тест хуудсанд */
-  try{ var ch = document.createElement('script'); ch.async = false; ch.src = 'bal/clh.js?v=1'; document.body.appendChild(ch); }catch(e){}
+  try{ var ch = document.createElement('script'); ch.async = false; ch.src = 'bal/clh.js?v=2'; document.body.appendChild(ch); }catch(e){}
 })();
