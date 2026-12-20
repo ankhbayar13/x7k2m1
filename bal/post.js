@@ -9,9 +9,11 @@
   /* барилгын шинэ хурдасгах цонх — зөвхөн тест хуудсанд */
   try{ var sp = document.createElement('script'); sp.src = 'bal/spd.js?v=2'; document.body.appendChild(sp); }catch(e){}
   /* барилгын товч нэг мөрөнд + шинэ сайжруулах цонх — зөвхөн тест хуудсанд */
-  try{ var uw = document.createElement('script'); uw.src = 'bal/upw.js?v=2'; document.body.appendChild(uw); }catch(e){}
+  try{ var uw = document.createElement('script'); uw.src = 'bal/upw.js?v=3'; document.body.appendChild(uw); }catch(e){}
   /* кланы тусламж: туслах товч, хүсэлтийн явц — зөвхөн тест хуудсанд */
   try{ var ch = document.createElement('script'); ch.async = false; ch.src = 'bal/clh.js?v=2'; document.body.appendChild(ch); }catch(e){}
+  /* материал, зоосны тэнцвэр (eco) — зөвхөн тест хуудсанд */
+  try{ var ec = document.createElement('script'); ec.async = false; ec.src = 'bal/eco.js?v=1'; document.body.appendChild(ec); }catch(e){}
   /* баатар худалдаж авах цонх утсанд багтах — зөвхөн тест хуудсанд */
   try{ var sf = document.createElement('script'); sf.src = 'bal/sumfit.js?v=1'; document.body.appendChild(sf); }catch(e){}
 })();

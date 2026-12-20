@@ -62,6 +62,7 @@ function html(k){ var d = BUILD[k], L = S.bld[k] || 0, mx = L >= MAXB;
     if(rr.stone){ var s = S.res.stone || 0; mt += row('<img src="hf/sq/st_ic.webp" style="height:30px" alt="">', 'Чулуу', fm(s), fm(rr.stone), s >= rr.stone, null); all = all && s >= rr.stone; } });
   if(k === 'ger') ok(function(){ var gn = gerNeed(), w = S.res.wood || 0, gr = S.res.grain || 0;
     mt += row(im('rs_wood', 30), 'Мод', fm(w), fm(gn.wood), w >= gn.wood, null) + row(im('rs2_grain', 30), 'Тариа', fm(gr), fm(gn.grain), gr >= gn.grain, null); all = all && w >= gn.wood && gr >= gn.grain; });
+  ok(function(){ if(!W.ecoNeed) return; var en = W.ecoNeed(k) || {}; if(en.esgii){ var es = S.res.esgii || 0; mt += row(iconHTML('esgii', 30), 'Эсгий', fm(es), fm(en.esgii), es >= en.esgii, null); all = all && es >= en.esgii; } });
   h += '<div class="upw5-bx"><div class="upw5-t">Материал</div>' + mt + '</div>';
   /* хурдасгагч */
   var a = n('b1'), b = n('b8'), sec = a * 3600 + b * 28800;
