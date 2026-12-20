@@ -6,7 +6,7 @@
    2  Цех (айраг, ааруул, тос, эсгий, бууз): хүчин чадал 1+0.15(L−1), тавиур 12 цагийн бүтээгдэхүүн, оффлайн ажиллана.
       Айраг+бууз → Найр, ааруул → тэжээл, тос → эм, эсгий → гэр.
    3  Гэр ахиулахад эсгий (гол гэр Lv3-аас 20·(L−2)², жижиг гэр 5·L²). Цэрэг ахиулахад ноос 1·шат/цэрэг.
-   4  Тариалан оффлайн ч ургаж хураана (онлайны 50%, өвлийг тооцож ×0.75).
+   4  Тариалан оффлайн ч ургаж хураана (онлайны 50%, өвлийг тооцож ×0.75). Талбайн ургац түвшин бүрт +25%.
    5  Модны цех бүр (5+5·L)/мин мод олборлоно (оффлайн 12 цаг хүртэл). Онлайн модчин хэвээр.
    6  Карьер (6+6·L)/мин, Lv12-оос 2 дахь уурхайн ам нээгдэж ×2.
    7  Зарах: өдөрт 12 цагийн сүргийн үйлдвэрлэлтэй тэнцэх зоос бүтэн үнээр, түүнээс дээш 50%. Караван хэвээр.
@@ -92,6 +92,11 @@ function ecoTick(secs){
 }
 ok(function(){ var _t = tick; tick = function(secs){ var r = _t.apply(this, arguments); ok(function(){ ecoTick(+secs || 0); }); return r; }; });
 
+/* ---------- 4б. тариалангийн ургац түвшинтэй өснө: талбай бүр ×(1+0.25(L−1)) (2026-12-20) ---------- */
+E.farmK = 0.25;
+ok(function(){ farmTot = function(){ var n = farmPlots()*(1 + E.farmK*Math.max(0, lv('tarialan') - 1));
+  MG.tarialan.forEach(function(k){ if(S.bld[k] > 0 && S.pos[k] && !(S.sites && S.sites[k])) n += farmPlK(k)*(1 + E.farmK*Math.max(0, lv(k) - 1)); }); return n; }; });
+
 /* ---------- 6. чулуу ---------- */
 function stRate(L){ return L > 0 ? (E.stA + E.stB*L)*(L >= E.st2 ? 2 : 1) : 0; }
 ok(function(){ W.stoneRate = function(){ return stRate(lv('quarry')); }; });
@@ -105,8 +110,11 @@ ok(function(){ var _pm = prodMax; prodMax = function(k){ var o = _pm.apply(this,
 function wsBusy(){ var b = false; Object.keys(WSK).forEach(function(k){ var st = S.proc && S.proc[k]; if(!st || !lv(k) || (S.sites && S.sites[k])) return; ok(function(){ if(st.t >= wsPer(k) && st.ready < prodMax(k) && canPay(BUILD[k].proc.in)) b = true; }); }); return b; }
 ok(function(){ var _pt = prodTick; prodTick = function(secs){
   ok(function(){ Object.keys(WSK).forEach(function(k){ if(!lv(k) || (S.sites && S.sites[k])) return; var st = S.proc[k] || (S.proc[k] = {t: 0, ready: 0}); st.t += (+secs || 0)*(wsMul(k) - 1); }); });
-  var r = _pt.apply(this, arguments);
-  if(secs > 30) ok(function(){ for(var i = 0; i < 12 && wsBusy(); i++) _pt.call(this, 0); });
+  // бууз армийн 12 цагийн тарианы нөөцөд хүрэхгүй үед тариа идэхгүй (арми өлсөхөөс хамгаална)
+  var bz = lv('buuz') > 0 && !(S.sites && S.sites.buuz) && (S.res.grain || 0) < upkeepH()*12; if(bz) S.sites.buuz = true;
+  try{ var r = _pt.apply(this, arguments);
+    if(secs > 30) ok(function(){ for(var i = 0; i < 12 && wsBusy(); i++) _pt.call(this, 0); });
+  } finally{ if(bz) delete S.sites.buuz; }
   return r; }; });
 
 /* ---------- 3. эсгий гэрт, ноос цэрэгт ---------- */
@@ -144,7 +152,10 @@ function track(fn){ return function(){
 function wrapCtx(fn){ return function(){ SELLC++; try{ return fn.apply(this, arguments); } finally{ SELLC--; } }; }
 // «Бүгдийг зарах» хэрэгтэй нөөцийг үлдээнэ
 var KEEP = ['grain', 'wood', 'esgii', 'aaruul', 'tos'], HID = null, HD = 0;
-function hide(){ if(HD++ > 0) return; HID = {}; KEEP.forEach(function(k){ var v = S.res[k] || 0; if(v > 0){ HID[k] = v; S.res[k] = 0; } });
+function keepAmt(k){ var v = S.res[k] || 0; if(k === 'grain' || k === 'wood') return v;
+  if(k === 'aaruul') return Math.min(v, Math.ceil(meatH()*12/E.aaruulMeat)); if(k === 'tos') return Math.min(v, E.tosMd*20);
+  if(k === 'esgii'){ var e = 0; ['ger', 'ger2', 'ger3', 'ger4', 'ger5'].forEach(function(g){ e += (W.ecoNeed(g) || {}).esgii || 0; }); return Math.min(v, e); } return v; }
+function hide(){ if(HD++ > 0) return; HID = {}; KEEP.forEach(function(k){ var v = keepAmt(k); if(v > 0){ HID[k] = v; S.res[k] = (S.res[k] || 0) - v; } });
   var km = Math.min(S.res.meat || 0, Math.ceil(meatH()*12)); if(km > 0){ HID.meat = km; S.res.meat -= km; } }
 function unhide(){ if(--HD > 0) return; var h = HID || {}; HID = null; Object.keys(h).forEach(function(k){ S.res[k] = (S.res[k] || 0) + h[k]; }); }
 function keepWrap(fn){ return function(){ hide(); try{ return fn.apply(this, arguments); } finally{ unhide(); } }; }
@@ -155,7 +166,7 @@ ok(function(){ var _ah = aghHTML; aghHTML = wrapCtx(function(){ var h = _ah.appl
   var o = W.ecoSellInfo(), full = o.sold >= o.quota;
   var c = '<div class="card"><div class="sm" style="text-align:center">Өнөөдөр бүтэн үнээр: <b style="color:' + (full ? '#ff8a7a' : '#ffd770') + '">' + fm(Math.min(o.sold, o.quota)) + ' / ' + fm(o.quota) + ' 🪙</b>'
     + (full ? '<br>Хязгаар хүрсэн: одоо ' + Math.round(E.sellLow*100) + '% үнээр. Караван бүтэн үнээр авна' : '<br>Түүнээс дээш ' + Math.round(E.sellLow*100) + '% үнээр')
-    + '<br>«Бүгдийг зарах» тариа, мод, эсгий, ааруул, тос, 12 цагийн тэжээлийн махыг үлдээнэ</div></div>';
+    + '<br>«Бүгдийг зарах» тариа, мод, 12 цагийн тэжээлийн мах, ааруул, гэрт хэрэгтэй эсгий, 20 эмийн тосыг үлдээнэ</div></div>';
   var i = h.indexOf('</h2>'); return i < 0 ? c + h : h.slice(0, i + 5) + c + h.slice(i + 5); }) || h; }); });
 
 /* ---------- 8. солилцоо ---------- */
@@ -168,7 +179,8 @@ ok(function(){ DEALS.forEach(function(B){ var k = Object.keys(B.give)[0], base =
   Object.defineProperty(B, 'give', {configurable: true, enumerable: true, get: function(){ var o = {}; o[k] = Math.max(base, Math.round(prodMin(k)*E.dealMin/100)*100); return o; }}); }); });
 
 /* ---------- З4. барилгын зоосны үнэ бонусыг дагана ---------- */
-function bonusF(){ var b = 1; ok(function(){ var G = Math.max(1, lv('ger')); b = prodMul()/(1 + 0.2*(G - 1)); }); return Math.max(1, Math.min(E.bonMax, b || 1)); }
+// BAL_INC аль хэдийн гэр, обоо, худгийн өсөлтийг тооцсон тул зөвхөн судалгаа, цол, VIP-ийн нэмэлтийг тооцно (2026-12-20 засвар)
+function bonusF(){ var b = 1; ok(function(){ var m = prodMul(), x = (rsb('eco_prod') || 0); ok(function(){ x += rkProd(); }); ok(function(){ if(vipActive()) x += 0.1; }); b = m/Math.max(1, m - x); }); return Math.max(1, Math.min(E.bonMax, b || 1)); }
 ok(function(){ var _bg = W.balUpGold; if(typeof _bg !== 'function') return; W.balUpGold = function(k, L){ var g = _bg.apply(this, arguments); return g ? Math.round(g*bonusF()/10)*10 : g; }; });
 
 /* ---------- З1. зоосоор нөөц авах ---------- */

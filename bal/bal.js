@@ -21,7 +21,7 @@ var BAL = W.BAL = {
   hospK: 0.3,                          // эмнэлэг = армийн хязгаарын 30%
   // цэрэг
   armyK: 100, armyP: 1.5,              // армийн хязгаар 100·L^1.5 (L = цэргийн хүрээ)
-  upkeep: 0.5,                         // цэрэг бүр цагт 0.5·түвшин тариа
+  upkeep: 0.5,                         // цэрэг бүр цагт 0.5·√шат тариа (2026-12-20: шатаар шугаман биш)
   hungerK: 0.8,                        // тариа дуусвал хүч ×0.8
   // эдийн засаг
   sellMax: 1.5, sellTax: 0.9, sellRs: 0.25, relCap: 0.9, upT0: 0.2, upTg: 1.12, upFrom: 4,          // захын үржвэр ≤ 1.5, 10% татвар
@@ -225,7 +225,7 @@ ok(function(){
   if(typeof W.trnTrain !== 'function') return; var _tt = W.trnTrain;
   W.trnTrain = function(){ if(troopsTotal() >= armyCap()){ sayQ('Армийн хязгаар дүүрсэн ('+f(armyCap())+'). Цэргийн хүрээгээ ахиул'); return; } if(hungry()){ sayQ('Тариа дууссан тул цэрэг сургахгүй'); return; } return _tt.apply(this, arguments); };
 });
-function upkeepPerH(){ var g = 0; ok(function(){ TR.forEach(function(T){ var a = ttArr(T.k); for(var i=0;i<10;i++) g += (a[i]||0)*BAL.upkeep*(i+1); }); }); return g; }
+function upkeepPerH(){ var g = 0; ok(function(){ TR.forEach(function(T){ var a = ttArr(T.k); for(var i=0;i<10;i++) g += (a[i]||0)*BAL.upkeep*Math.sqrt(i+1); }); }); return g; }
 W.upkeepPerH = upkeepPerH;
 var _ut = Date.now();
 setInterval(function(){ ok(function(){
