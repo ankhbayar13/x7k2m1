@@ -12,4 +12,6 @@
   try{ var uw = document.createElement('script'); uw.src = 'bal/upw.js?v=2'; document.body.appendChild(uw); }catch(e){}
   /* кланы тусламж: туслах товч, хүсэлтийн явц — зөвхөн тест хуудсанд */
   try{ var ch = document.createElement('script'); ch.async = false; ch.src = 'bal/clh.js?v=2'; document.body.appendChild(ch); }catch(e){}
+  /* баатар худалдаж авах цонх утсанд багтах — зөвхөн тест хуудсанд */
+  try{ var sf = document.createElement('script'); sf.src = 'bal/sumfit.js?v=1'; document.body.appendChild(sf); }catch(e){}
 })();
