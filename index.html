@@ -5472,10 +5472,13 @@ async function chatDel(id){ try{ const {F,db}=FBM; await F.deleteDoc(chDoc(F,db,
 async function chatSend(){ const i=document.getElementById('chin'); if(!i) return; const now=Date.now();
   if(!CL.ok||!FBM){ try{ say('Интернет холбогдоогүй'); }catch(e){} return; }
   if(now-CHT.last<3000){ try{ say('3 секунд хүлээнэ үү'); }catch(e){} return; }
-  const parts=chSplit(i.value); if(!parts.length) return; CHT.last=now; i.value='';
+  const raw=i.value, parts=chSplit(raw); if(!parts.length) return; CHT.last=now; i.value='';
   let im=''; try{ im=await chThumb(); }catch(e){}
-  try{ const {F,db}=FBM; for(const t of parts){ await F.addDoc(chColl(F,db),{uid:CL.uid,n:String(S.prof.name||'Хаан').replace(/[<>&"]/g,'').slice(0,14),lv:(S.pl||1),sp:chSp(),ti:(window.ttlSend?ttlSend():''),tc:(window.ttlCol?ttlCol():''),im:im,m:t,t:F.serverTimestamp()}); } setTimeout(()=>chatDraw(2),300); }
-  catch(e){ try{ say((e&&e.code==='permission-denied')?'Чат хараахан идэвхжээгүй байна':'Илгээж чадсангүй'); }catch(_){} } }
+  try{ const {F,db}=FBM; const _er=document.getElementById('cherr'); if(_er) _er.remove(); for(const t of parts){ await F.addDoc(chColl(F,db),{uid:CL.uid,n:String(S.prof.name||'Хаан').replace(/[<>&"]/g,'').slice(0,14),lv:(S.pl||1),sp:chSp(),ti:(window.ttlSend?ttlSend():''),tc:(window.ttlCol?ttlCol():''),im:im,m:t,t:F.serverTimestamp()}); } setTimeout(()=>chatDraw(2),300); }
+  catch(e){ try{ if(!i.value) i.value=raw; say((e&&e.code==='permission-denied')?'Чат хараахан идэвхжээгүй байна':'Илгээж чадсангүй'); }catch(_){} chSendErr(e); } }
+/* Илгээж чадаагүй шалтгааныг зөвхөн админд, чатын бичих мөрийн дээр харуулна (дарахад хаагдана) */
+function chSendErr(e){ try{ if(!isAdm()) return; const f=document.querySelector('#chat .kF'); if(!f) return; let d=document.getElementById('cherr'); if(!d){ d=document.createElement('div'); d.id='cherr'; d.onclick=()=>d.remove(); d.style.cssText='margin:4px 8px;padding:7px 9px;border-radius:9px;background:#5a1410;border:1px solid #ff8a7a;color:#ffe3dc;font-size:12px;overflow-wrap:anywhere;user-select:text'; f.parentNode.insertBefore(d,f); }
+  d.textContent='Алдаа (зөвхөн админд): '+(CHT.room==null?'нийтийн':String(CHT.room))+' · '+(SBX.chat&&!SBX.dead?'Supabase':'Firebase')+' · '+String((e&&(e.sb||e.code))||'?')+' · '+String((e&&e.message)||e).slice(0,220); }catch(_){} }
 
 
 /* p32/terr.js — 128: улирлын газар, цөөрөм, уул, уулсын цуваа (terr.bin) */
@@ -11236,7 +11239,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='a27c676b01';
+var UPDB='4505d8dd42';
 (function(){
   const K='updTry';
   const _go=updGo;
