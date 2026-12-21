@@ -11253,7 +11253,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='a8a1ee7a93';
+var UPDB='6c691158b8';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -30514,47 +30514,39 @@ window.NOGUIDE=true; window.NT_OFF=false; /* зөвхөн Шигийн заав�
 .ckm .ckact{border-top-color:#d9c9ad!important}
 </style>
 <script id="wtax">
-/* Кланы татвар: гишүүн бүр 7 хоногт нэг удаа Хаанд алт өгнө. Хэмжээ нь кланы Lv-ээс: 1-9:3, 10-19:5, 20-29:10, 30-39:15, 40+:20 */
+/* Хааны цалин: гишүүдээс алт хасахгүй, систем Хаанд 7 хоногт нэг удаа өгнө.
+   Дүн = идэвхтэй гишүүн (сүүлийн 7 хоногт орсон, Lv10+) x кланы Lv-ийн үнэ (1-9:3, 10-19:5, 20-29:10, 30-39:15, 40+:20), дээд тал 200.
+   Сервер: cx/c{k}.tc = {wk, a, u} - нэг клан 7 хоногт нэг л удаа (Хаан солигдсон ч). */
 (function(){
+  const CAP=200, MINL=10, WK=7*864e5;
   window.ckTaxOf=function(lv){ return lv>=40?20:lv>=30?15:lv>=20?10:lv>=10?5:3; };
   const wkNow=()=>Math.floor((wmNow()+8*36e5-4*864e5)/6048e5);
-  let busy=0, warned=0;
-  async function cxGet(k){ try{ return (await ALD.get('cx','c'+k))||{pt:0}; }catch(e){ return null; } }
-  async function pay(){
-    const k=S.clan; if(k==null||k<0||!CL.uid||!CL.email) return;
-    const d=CKD.docs[k]; if(!d||!d.ow||d.ow===CL.uid) return;
-    try{ if(ckKicked(d,CL.uid)) return; }catch(e){}
-    const w=wkNow(); S.ckTxm=S.ckTxm||{}; if(S.ckTxm[k]===w) return;
-    const cx=await cxGet(k); if(!cx) return;
-    const mine=cx.tx&&cx.tx[CL.uid]; if(mine&&mine.w===w){ S.ckTxm[k]=w; try{ save(); }catch(e){} return; }
-    const tax=ckTaxOf(aliLv(cx.pt||0).l);
-    if((S.res.alt||0)<tax){ if(!warned){ warned=1; say('Кланы татвар '+tax+' алт төлөх алт хүрэхгүй байна'); } return; }
-    await ALD.set(['cx','c'+k],{tx:{[CL.uid]:{w:w,a:tax}}},true);
-    S.res.alt=Math.max(0,(S.res.alt||0)-tax); S.ckTxm[k]=w; try{ save(); }catch(e){}
-    say('Кланы татвар '+tax+' алт төллөө'); try{ refresh(); }catch(e){}
-  }
-  async function claim(){
-    let k=-1; try{ k=ckOwnerK(); }catch(e){} if(k==null||k<0||!CL.uid) return;
-    const d=CKD.docs[k]; if(!d||d.ow!==CL.uid) return;
-    const cx=await cxGet(k); if(!cx||!cx.tx) return;
-    const tc=cx.tc||{}; let sum=0; const upd={};
-    Object.keys(cx.tx).forEach(u=>{ if(u===CL.uid) return; const t=cx.tx[u]; if(t&&t.w>(tc[u]||0)){ sum+=Math.max(0,Math.min(20,t.a|0)); upd[u]=t.w; } });
-    if(!sum) return;
-    await ALD.set(['cx','c'+k],{tc:upd},true);
-    S.res.alt=(S.res.alt||0)+sum; try{ save(); }catch(e){}
-    say('👑 Кланы татвараас +'+sum+' алт ирлээ'); try{ refresh(); }catch(e){}
-  }
+  const actN=k=>{ const d=CKD.docs[k], n=wmNow(); return (CKD.mem[k]||[]).filter(x=>x&&(+x.l||0)>=MINL&&x.t&&n-x.t<WK&&!ckKicked(d,x.id)).length; };
+  const calc=(k,pt)=>{ const L=aliLv(pt||0).l, r=ckTaxOf(L), n=actN(k); return {L:L,r:r,n:n,sum:Math.min(CAP,n*r)}; };
+  window.ckSalCalc=calc;
+  let busy=0, hold=0;
   async function run(){
     if(busy) return; busy=1;
-    try{ if(!ckOn()||!CL.email) return; try{ await ckFetch(false); }catch(e){} await claim(); await pay(); }
-    catch(e){} finally{ busy=0; }
+    try{
+      if(!ckOn()||!CL.email) return; try{ await ckFetch(false); }catch(e){}
+      const k=ckOwnerK(); if(k==null||k<0) return; const d=CKD.docs[k]; if(!d||d.ow!==CL.uid) return;
+      const w=wkNow(), key=k+':'+w; if(S.ckSal&&S.ckSal.k===key) return; if(Date.now()<hold) return;
+      hold=Date.now()+30*60000;                                   /* амжилтгүй бол 30 минутын дараа дахин */
+      const cx=await ALD.get('cx','c'+k);
+      if(cx&&cx.tc&&cx.tc.wk===w){ S.ckSal={k:key,a:cx.tc.u===CL.uid?(+cx.tc.a||0):0}; try{ save(); }catch(e){} return; }
+      await ckMem(k,false); const c=calc(k,cx&&cx.pt); if(!(c.sum>0)) return;
+      if(!cx) await ALD.set(['cx','c'+k],{pt:0},true);
+      await ALD.set(['cx','c'+k],{tc:{wk:w,a:c.sum,u:CL.uid}},true);   /* эхлээд серверт тэмдэглэнэ, дараа нь алт */
+      S.ckSal={k:key,a:c.sum}; S.res.alt=(S.res.alt||0)+c.sum; try{ save(); }catch(e){}
+      say('👑 Хааны цалин +'+c.sum+' алт'); try{ sfx('coin'); }catch(e){} try{ refresh(); }catch(e){}
+    }catch(e){} finally{ busy=0; }
   }
-  window.ckTaxRun=run;
+  window.ckTaxRun=run; window.ckSalReset=()=>{ hold=0; };
   setTimeout(run,9000); setInterval(run,120000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(run,2000); });
-  /* Тайлбар: Гишүүд хуудас */
-  function note(){ try{ if(ckNoKing(ALI.k)) return ''; const L=aliLv((ALI.cx&&ALI.cx.pt)||0).l, t=ckTaxOf(L);
-    return '<div class="cm-nt">Татвар: гишүүн бүр 7 хоногт <b>'+t+' алт</b> Хаанд өгнө (кланы Lv '+L+'). Lv 1-9: 3 · 10-19: 5 · 20-29: 10 · 30-39: 15 · 40+: 20</div>'; }catch(e){ return ''; } }
+  /* Гишүүд хуудасны доор: зөвхөн тухайн кланы Хаан харна */
+  function note(){ try{ const k=ALI.k; if(ckOwnerK()!==k) return ''; const c=calc(k,ALI.cx&&ALI.cx.pt), got=S.ckSal&&S.ckSal.k===k+':'+wkNow();
+    return '<div class="cm-nt">👑 <b>Хааны цалин</b> (зөвхөн танд харагдана)<br>'+(got?'Энэ 7 хоногт '+(S.ckSal.a>0?'<b>'+S.ckSal.a+' алт</b> авсан.':'өмнөх Хаан авсан.'):'Энэ 7 хоногт: идэвхтэй '+c.n+' гишүүн × '+c.r+' = <b>'+c.sum+' алт</b>.')+'<br>Идэвхтэй = 7 хоногт орсон, Lv '+MINL+'-аас дээш. Дээд тал нь '+CAP+'.</div>'; }catch(e){ return ''; } }
   if(typeof ALP!=='undefined'&&ALP.members){ const _m=ALP.members; ALP.members=function(){ const r=_m.apply(this,arguments); try{ r.h+=note(); }catch(e){} return r; }; }
 })();
 </script>
