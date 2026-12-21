@@ -5,7 +5,7 @@
    1  Тэжээл: цэрэг цагт 0.5·шат мах иднэ (эхлээд ааруул, дараа нь мах, дутвал тариа), оффлайн ч. Тарианы тэжээл оффлайн ч.
    2  Цех (айраг, ааруул, тос, эсгий, бууз): хүчин чадал 1+0.15(L−1), тавиур 12 цагийн бүтээгдэхүүн, оффлайн ажиллана.
       Айраг+бууз → Найр, ааруул → тэжээл, тос → эм, эсгий → гэр.
-   3  Гэр ахиулахад эсгий (гол гэр Lv3-аас 20·(L−2)², жижиг гэр 5·L²). Цэрэг ахиулахад ноос 1·шат/цэрэг.
+   3  Гэр ахиулахад эсгий (2026-12-21-ээс гол гэр Lv6-аас 20·(L−5)², жижиг гэр 5·L² гол гэр ≥6 үед). Жижиг гэр гол гэрийг ахиулахад саад болохгүй. Цэрэг ахиулахад ноос 1·шат/цэрэг.
    4  Тариалан оффлайн ч ургаж хураана (онлайны 50%, өвлийг тооцож ×0.75). Талбайн ургац түвшин бүрт +25%.
    5  Модны цех бүр (5+5·L)/мин мод олборлоно (оффлайн 12 цаг хүртэл). Онлайн модчин хэвээр.
    6  Карьер (6+6·L)/мин, Lv12-оос 2 дахь уурхайн ам нээгдэж ×2.
@@ -119,12 +119,18 @@ ok(function(){ var _pt = prodTick; prodTick = function(secs){
 
 /* ---------- 3. эсгий гэрт, ноос цэрэгт ---------- */
 var GERS = {ger: 1, ger2: 1, ger3: 1, ger4: 1, ger5: 1};
-W.ecoNeed = function(k){ var L = lv(k); if(!GERS[k]) return {};
-  if(k === 'ger') return L >= E.esgFrom ? {esgii: E.esgGer*(L - 2)*(L - 2)} : {};
+/* 2026-12-21: эсгий зөвхөн гол гэр Lv6-аас (Эсгийн талбай Lv5-д нээгдэнэ): гол гэр 20·(L−5)², жижиг гэр 5·L² (гол гэр ≥6 үед) */
+E.esgFrom = 6;
+W.ecoNeed = function(k){ var L = lv(k), G = lv('ger'); if(!GERS[k] || G < E.esgFrom) return {};
+  if(k === 'ger') return {esgii: E.esgGer*(L - E.esgFrom + 1)*(L - E.esgFrom + 1)};
   return L >= 1 ? {esgii: E.esgSmall*L*L} : {}; };
+function esgHint(){ var b = (typeof BREQ !== 'undefined' && BREQ.esgii) || 5; return lv('esgii') > 0 ? 'Эсгийн талбайд ноосоор хийнэ' : 'Эсгийн талбай барьж ноосоор хийнэ (Гол гэр Lv' + b + '-д нээгдэнэ)'; }
+/* жижиг гэр гол гэрийг ахиулахад саад болохгүй (гэрт зай дутвал зөвлөгөө гарна) */
+var GKS = {ger2: 1, ger3: 1, ger4: 1, ger5: 1};
+ok(function(){ var _gl = gerLow; gerLow = function(){ return _gl.apply(this, arguments).filter(function(x){ return !GKS[x]; }); }; });
 ok(function(){ var _up = upgrade; upgrade = function(k){
   var e = (W.ecoNeed(k) || {}).esgii || 0, had = !!(S.upg && S.upg[k]);
-  if(e && !had && (S.res.esgii || 0) < e){ sayQ('Эсгий ' + fm(e) + ' хэрэгтэй (одоо ' + fm(S.res.esgii || 0) + '). Эсгийн талбайд ноосоор хийнэ'); ok(function(){ sfx('err'); }); return; }
+  if(e && !had && (S.res.esgii || 0) < e){ sayQ('Эсгий ' + fm(e) + ' хэрэгтэй (одоо ' + fm(S.res.esgii || 0) + '). ' + esgHint()); ok(function(){ sfx('err'); }); return; }
   var r = _up.apply(this, arguments);
   if(e && !had && S.upg && S.upg[k]){ S.res.esgii = (S.res.esgii || 0) - e; ok(function(){ refresh(); }); }
   return r; }; });

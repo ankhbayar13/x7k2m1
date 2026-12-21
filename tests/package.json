@@ -1,0 +1,6 @@
+{
+  "name": "tnh-tests",
+  "private": true,
+  "scripts": {"walk": "node newplayer-walk.js"},
+  "dependencies": {"jsdom": "^24.0.0"}
+}
