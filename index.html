@@ -26845,7 +26845,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     try{ if(ok&&CL.uid&&typeof chSp==='function'){ const {F,db}=FBM; await F.setDoc(F.doc(db,'lb',CL.uid),{sp:chSp()},{merge:true}); } }catch(e){}
     return ok; }; } }catch(e){}
   function lvFill(){ try{ if(typeof FBM==='undefined'||!FBM||!FBM.db) return; const {F,db}=FBM, now=Date.now(); let c={}; try{ c=JSON.parse(localStorage.getItem('jfl')||'{}')||{}; }catch(e){}
-      const need=[]; ALLF.forEach(x=>{ if(!x.u) return; const e=c[x.u]; if(e&&now-e[1]<600000&&e.length>3){ if(e[0]) x.lv=e[0]; if(e[2]&&/^(npc\d+|hp_[A-Za-z0-9_]+)$/.test(e[2])) x.sp=e[2]; if(e[3]) x.nn=e[3]; } else if(need.indexOf(x.u)<0&&need.length<30) need.push(x.u); });
+      const need=[]; ALLF.forEach(x=>{ if(!x.u) return; const e=c[x.u]; if(e&&now-e[1]<300000&&e.length>3){ if(e[0]) x.lv=e[0]; if(e[2]&&/^(npc\d+|hp_[A-Za-z0-9_]+)$/.test(e[2])) x.sp=e[2]; if(e[3]) x.nn=e[3]; } else if(need.indexOf(x.u)<0&&need.length<30) need.push(x.u); });
       if(!need.length) return;
       Promise.all(need.map(u=>F.getDoc(F.doc(db,'lb',u)).then(d=>{ c[u]=[d.exists()?((+d.data().l|0)||1):0,now,d.exists()?String(d.data().sp||''):'',d.exists()?String(d.data().n||'').slice(0,14):'']; }).catch(()=>{}))).then(()=>{ try{ localStorage.setItem('jfl',JSON.stringify(c)); }catch(e){} ALLF.forEach(x=>{ const e=x.u&&c[x.u]; if(!e) return; if(e[0]) x.lv=e[0]; if(e[2]&&/^(npc\d+|hp_[A-Za-z0-9_]+)$/.test(e[2])) x.sp=e[2]; if(e[3]) x.nn=e[3]; }); try{ if(CHT.tab==='ay') ayDraw(); }catch(e){} }); }catch(e){} }
   function listen(){ try{ if(started||typeof FBM==='undefined'||!FBM||!FBM.db) return; started=1; const {F,db}=FBM;
@@ -30867,6 +30867,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="bal/wsq.js?v=1"></script>
 <script src="bal/gd.js?v=2"></script>
 <script src="bal/pw.js?v=2"></script>
+<script src="bal/card.js?v=1"></script>
 <script src="bal/bwin16.js?v=16"></script>
 <script src="hv2/hv2.js?v=7"></script>
 </body>
