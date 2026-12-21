@@ -7100,22 +7100,29 @@ function ckGiveAsk(k,uid){
   CKX.gc=null; ckGive(k,uid);
 }
 async function ckGive(k,uid){
-  if(!ckOn()||CKD.busy) return;
-  const d=CKD.docs[k]; if(!d||d.ow!==CL.uid||uid===d.ow) return;
-  const m=(CKD.mem[k]||[]).find(x=>x.id===uid); if(!m||ckKicked(d,uid)){ say('Энэ тоглогч кланы гишүүн биш байна'); return; }
-  CKD.busy=1; const nm=String(m.n||'Хаан').slice(0,14);
+  const bad=(t,c)=>{ try{ sfx('err'); }catch(x){} try{ dxAsk('Хаан шилжүүлж чадсангүй.<br>'+esc2(t)+(c?'<br><span class="sm">Код: '+esc2(c)+'</span>':''),'Ойлголоо',()=>{},'Хаах'); }catch(x){ say('Хаан шилжүүлж чадсангүй. '+t); } };
+  if(!ckOn()){ bad('Интернэт холбогдоогүй байна.','offline'); return false; }
+  if(CKD.busy){ bad('Өөр үйлдэл хийгдэж байна. Хэдэн секунд хүлээгээд дахин оролд.','busy'); return false; }
+  try{ await ckFetch(true); await ckMem(k,false); }catch(e){}
+  const d=CKD.docs[k]; if(!d){ bad('Кланы мэдээлэл ачаалагдсангүй.','nodoc '+(CKD.err||'')); return false; }
+  if(d.ow!==CL.uid){ bad('Та энэ кланы Хаан биш байна.','notowner'); return false; }
+  if(uid===d.ow) return false;
+  const m=(CKD.mem[k]||[]).find(x=>x.id===uid); if(!m||ckKicked(d,uid)){ bad('Энэ тоглогч кланы гишүүн биш байна.','notmember'); return false; }
+  CKD.busy=1; const nm=String(m.n||'Хаан').slice(0,14); let okk=false;
   try{
     const {F,db}=FBM, ref=F.doc(db,'clans','c'+k); let tt={};
-    await F.runTransaction(db,async tx=>{
+    const run=full=>F.runTransaction(db,async tx=>{
       const s=await tx.get(ref); if(!s.exists()||s.data().ow!==CL.uid) throw new Error('notowner');
-      tt=Object.assign({},s.data().tt||{}); delete tt[uid];
-      tx.update(ref,{ow:uid,on:nm,tt:tt});
+      tt=Object.assign({},s.data().tt||{}); if(full) delete tt[uid];
+      tx.update(ref,full?{ow:uid,on:nm,tt:tt}:{ow:uid,on:nm});
     });
-    d.ow=uid; d.on=nm; d.tt=tt; S.ckOwn=null; try{ save(); }catch(e){}
+    try{ await run(true); }catch(e){ if(e&&e.code==='permission-denied') await run(false); else throw e; }
+    d.ow=uid; d.on=nm; d.tt=tt; S.ckOwn=null; okk=true; try{ save(); }catch(e){}
     say('👑 '+nm+' одоо '+CLN[k].n+' кланы Хаан боллоо'); try{ sfx('ok'); }catch(e){} try{ ckLog(k,'give',nm); }catch(e){}
     try{ clPushL(true); }catch(e){} try{ refresh(); }catch(e){}
-  }catch(e){ say('Хаан шилжүүлж чадсангүй ('+String((e&&(e.code||e.message))||'?').slice(0,40)+')'); try{ sfx('err'); }catch(x){} }
+  }catch(e){ const c=String((e&&(e.code||e.message))||'?').slice(0,60); bad(/permission/.test(c)?'Серверийн дүрэм (Firebase Rules) Хаан солихыг зөвшөөрөхгүй байна.':'Дахин оролдоно уу.',c); }
   finally{ CKD.busy=0; ckRender(); }
+  return okk;
 }
 function ckKickAsk(k,uid){
   if(CKX.kc!==uid){ CKX.kc=uid; ckRender(); setTimeout(()=>{ if(CKX.kc===uid){ CKX.kc=null; ckRender(); } },4500); return; }
@@ -7145,7 +7152,7 @@ async function ckKickPoll(){
     const now=Date.now(); if(S.ckPoll&&now-S.ckPoll<600e3) return; S.ckPoll=now;
     const {F,db}=FBM, s=await F.getDoc(F.doc(db,'clans','c'+S.clan)); if(!s.exists()) return;
     const d=s.data(); CKD.docs[S.clan]=d;
-    if(ckKicked(d,CL.uid)&&ckOwnerK()!==S.clan){ const nm=CLN[S.clan]&&CLN[S.clan].n; S.clan=-1; S.clanT=0; try{ save(); }catch(e){} say('Таныг '+(nm||'')+' кланаас хаслаа'); try{ clPushL(true); }catch(e){} try{ refresh(); }catch(e){} }
+    if(ckKicked(d,CL.uid)&&ckOwnerK()!==S.clan){ const nm=CLN[S.clan]&&CLN[S.clan].n; S.clan=-1; S.clanT=0; try{ save(); }catch(e){} say('Таныг '+(nm||'')+' кланаас хаслаа'); try{ mailAdd('🚪 Кланаас хасагдлаа','Таныг '+(nm||'')+' кланаас хаслаа.'); }catch(e){} try{ clPushL(true); }catch(e){} try{ refresh(); }catch(e){} }
   }catch(e){}
 }
 setTimeout(ckKickPoll,12000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(ckKickPoll,1500); });
@@ -8043,7 +8050,7 @@ async function ckReqPoll(){
     if(s.data().st===1){
       if(typeof wmSt==='function'&&wmSt().m.length){ return; }
       S.ckRq=null; try{ save(); }catch(e){} try{ await F.deleteDoc(ref); }catch(e){}
-      say('✅ '+CLN[k].n+' кланд хүсэлт зөвшөөрөгдлөө'); try{ sfx('ok'); }catch(e){}
+      say('✅ '+CLN[k].n+' кланд хүсэлт зөвшөөрөгдлөө'); try{ mailAdd('✅ Кланд элслээ','Таны '+CLN[k].n+' кланд элсэх хүсэлтийг зөвшөөрлөө.'); }catch(e){} try{ sfx('ok'); }catch(e){}
       ck6Join(k);
     }
   }catch(e){}
@@ -11246,7 +11253,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='47321bc518';
+var UPDB='a8a1ee7a93';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -30922,5 +30929,34 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
   if(typeof window.pfOpenUid==='function'){ const _p=window.pfOpenUid; window.pfOpenUid=function(u){ if(hid(u)) return; return _p.apply(this,arguments); }; }
 })();
 </script>
+<script id="wmailf">
+/* Шуудан: зөвхөн хэрэгтэй мэдэгдэл. Доорх гарчигтай захидал ирэхгүй, хуучныг нь нэг удаа цэвэрлэнэ. Нэмж: Хаан болсон, цол авсан */
+(function(){
+  const OFF={'Нүүдлийн шагнал':1,'Судалгаа дууслаа':1,'Нүүдэл дууслаа':1,'💰 Дээрэм':1};
+  if(typeof mailAdd==='function'){ const _m=mailAdd; mailAdd=window.mailAdd=function(t){ if(OFF[t]) return; return _m.apply(this,arguments); }; }
+  function clean(){ if(S.mailCl===1) return; S.mailCl=1; if(Array.isArray(S.mail)) S.mail=S.mail.filter(m=>!(m&&OFF[m.t])); try{ save(); }catch(e){} try{ mailBadge(); }catch(e){} }
+  /* CKD.docs-ыг тоглоом аль хэдийн уншдаг тул нэмэлт уншилт хийхгүй */
+  let pre, seen=0;
+  function tick(){ try{
+    if(typeof S==='undefined'||!S||!S.res||!CL) return; if(document.getElementById('goBtn')&&!S.last) return;
+    clean(); if(pre===undefined) pre=(S.ckOwn!=null)?S.ckOwn:-1;
+    if(!ckOn()||!CKD.t||CKD.busy||CKD.t===seen) return; seen=CKD.t;
+    const me=CL.uid; let own=-1; for(const k in CKD.docs){ if(CKD.docs[k]&&CKD.docs[k].ow===me) own=+k; }
+    const cl=(S.clan!=null&&S.clan>=0)?S.clan:-1, dc=CKD.docs[cl], ti=(dc&&dc.tt&&dc.tt[me])|0;
+    let E=S.ckEv, ch=0; if(!E||E.u!==me){ E=S.ckEv={u:me,own:pre,cl:cl,ti:ti}; ch=1; }
+    if(own!==E.own){ if(own>=0&&!(window._ckBuyAt&&Date.now()-window._ckBuyAt<120000)) mailAdd('👑 Кланы Хаан','Таныг '+CLN[own].n+' кланы Хаан болголоо.'); E.own=own; ch=1; }
+    if(cl!==E.cl||ti!==E.ti){ if(cl===E.cl&&ti>0&&own!==cl) mailAdd('🎖 Кланы цол','Танд '+CLN[cl].n+' кланд «'+(CK_TT[ti]||'')+'» цол олголоо.'); E.cl=cl; E.ti=ti; ch=1; }
+    if(ch){ try{ save(); }catch(e){} }
+  }catch(e){} }
+  if(typeof ckBuy==='function'){ const _b=ckBuy; ckBuy=function(){ window._ckBuyAt=Date.now(); return _b.apply(this,arguments); }; }
+  window.ckEvTick=tick; setInterval(tick,3000);
+})();
+</script>
+<style id="wkafit">
+/* Чатын зурвасын товчнууд: үг таслахгүй, жижиг, багтахгүй бол дараагийн мөрөнд */
+#chat .kM.kx .kA{flex-wrap:wrap!important;gap:4px!important}
+#chat .kM.kx .kA button{font:bold 10.5px/1 sans-serif!important;padding:7px 6px!important;white-space:nowrap!important;flex:none!important;gap:3px!important}
+#chat .kM.kx .kA button img{height:13px!important;width:auto!important;margin:0!important}
+</style>
 </body>
 </html>
