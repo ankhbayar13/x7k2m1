@@ -5927,7 +5927,7 @@ function wmSelTr(ty,v,id){ wmSelGet().pc[ty]=v; wmSelSheet(id); }
 // ---- хамгаалалт, дээрэм ----
 function wmShieldTxt(e){ if(!e.real) return ''; const now=wmNow(), imm=(CWD.rd&&CWD.rd[e.uid])||0; if(imm&&now-imm<6*3600e3) return '⏳ '+Math.ceil((6*3600e3-(now-imm))/3600e3)+'ц дахин дээрэмдэхгүй'; if(e.act<12) return '🛡 Хамгаалалттай'; return e.act>=24?'⚠ Дээрэмдвэл 50%':'⚠ Дээрэмдвэл 25%'; }
 function wmLootPct(e){ if(!e||!e.real||!e.uid) return 0; const now=wmNow(), imm=(CWD.rd&&CWD.rd[e.uid])||0; if(imm&&now-imm<6*3600e3) return 0; return e.act>=24?50:e.act>=12?25:0; }
-async function cwRaidDo(e,pct){ try{ const {F,db}=FBM; if(!F.arrayUnion) throw 0; const ent={t:wmNow(),an:esc2(String((S.prof&&S.prof.name)||'Хаан').slice(0,14)),acl:wmClanId(),pct:pct};
+async function cwRaidDo(e,pct){ try{ const {F,db}=FBM; if(!F.arrayUnion) throw 0; const ent={t:wmNow(),an:esc2(String((S.prof&&S.prof.name)||'Хаан').slice(0,14)),au:CL.uid,acl:wmClanId(),pct:pct};
     await F.setDoc(F.doc(db,'raid',e.uid),{vcl:e.cl,vn:e.n,lt:wmNow(),log:F.arrayUnion(ent)},{merge:true});
     CWD.rd=CWD.rd||{}; CWD.rd[e.uid]=wmNow(); const rs=e.rs||[0,0,0,0], got=[]; RS_KEYS.forEach((k,i)=>{ let g=Math.floor((rs[i]||0)*pct/100*0.5); if(k!=='gold') g=Math.min(g,Math.max(0,cap()-(S.res[k]||0))); if(g>0){ S.res[k]=(S.res[k]||0)+g; got.push(RS_ICO[k]+f(g)); } });
     const tx=got.length?got.join(' '):'нөөц цөөн байлаа'; say('💰 Дээрэмдлээ ('+e.n+', '+pct+'%): '+tx); mailAdd('💰 Дээрэм','Та '+(e.cl>=0?CLN[e.cl].n+' клангийн ':'клангүй ')+e.n+'-ыг дээрэмдлээ ('+pct+'%): '+tx); refresh(); try{ save(); }catch(x){}
@@ -30865,9 +30865,9 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="bal/clh.js?v=2"></script>
 <script src="bal/eco.js?v=4"></script>
 <script src="bal/wsq.js?v=1"></script>
-<script src="bal/gd.js?v=2"></script>
+<script src="bal/gd.js?v=3"></script>
 <script src="bal/pw.js?v=2"></script>
-<script src="bal/card.js?v=1"></script>
+<script src="bal/card.js?v=2"></script>
 <script src="bal/bwin16.js?v=16"></script>
 <script src="hv2/hv2.js?v=7"></script>
 </body>

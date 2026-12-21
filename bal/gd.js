@@ -2,6 +2,8 @@
    1 Гол гэрийн цонхонд: аль түвшинд ямар барилга нээгдэхийн жагсаалт.
    2 Шинэ хүн ирээд гэрт зай алга бол нэг удаа зөвлөгөө: «Жижиг гэрээ ахиул».
    3 Цэс → Заавар: хуруу, гэрлээр заахгүй. Сэдэв бүрийг Шиги Хутуг өгүүлбэрээр тайлбарлаад «Ойлголоо».
+   5 (v3) Утас хэвтээ → босоо эргэхэд доод 5 товч томорч үлддэг алдаа: утасны хэвтээ дэлгэц (өргөн ≥900, өндөр <600) компьютерийн
+      «цэс 520px» загварт орж байсан. Утсанд энэ загварыг хэрэглэхгүй, эргэх бүрт доод цэсийг дахин зуруулна.
    4 (v2) Хэрэм тосгоны 15 хэсэг бүгд нээгдсэний дараа л барих боломжтой. Нээгдэх үед Шиги Хутуг нэг удаа хэлнэ. Өмнө барьсан хэрэм хэвээр.
    Унтраах: localStorage dxx_gdoff=1. */
 (function(){
@@ -92,6 +94,12 @@ W.gdOk = function(i){ var o = T[i]; if(o){ seen()[o.id] = 1; ok(function(){ save
 ok(function(){ var _mc = modalContent; modalContent = function(k){ if(k === 'gd'){ var h = ''; ok(function(){ h = listHTML(); }); return h; } return _mc.apply(this, arguments); }; });
 /* Цэсний «Заавар» = энэ цонх (хуруу, гэрлээр заадаг хуучин зааврын оронд) */
 W.tutReplay = function(){ ok(function(){ openM('gd'); }); };
+
+/* ---------- 5. эргэх үед доод цэс ---------- */
+ok(function(){ var st = document.createElement('style'); st.textContent = '@media (min-width:900px) and (max-height:599px){#menu{left:0!important;right:0!important;width:auto!important;margin-left:0!important}}'; document.head.appendChild(st); });
+function menuFix(){ ok(function(){ var m = document.getElementById('menu'); if(!m) return; m.style.display = 'none'; void m.offsetHeight; m.style.display = ''; }); }
+addEventListener('orientationchange', function(){ [150, 500, 1000].forEach(function(t){ setTimeout(menuFix, t); }); });
+var lastO = innerWidth > innerHeight; addEventListener('resize', function(){ var o = innerWidth > innerHeight; if(o !== lastO){ lastO = o; [150, 500].forEach(function(t){ setTimeout(menuFix, t); }); } });
 
 ok(function(){ var css = document.createElement('style'); css.textContent =
   '.gd-ur{display:flex;gap:8px;align-items:center;padding:6px 4px;border-top:1px solid rgba(201,151,43,.25)}.gd-ur>b{flex:none;width:44px;text-align:center;color:#c9b58a;font-size:16px}.gd-ur.nx>b{color:#ffd770}.gd-ur.nx{background:rgba(255,215,112,.08);border-radius:8px}'

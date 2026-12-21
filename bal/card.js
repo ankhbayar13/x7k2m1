@@ -4,7 +4,8 @@
    2 Нэр, түвшин, зураг, хүрээ, цол, VIP, клан солигдмогц картыг тэр дор нь шинэчилнэ (минутад 1-ээс олонгүй), нэвтрэх бүрт 1 удаа.
    3 Бусад тоглогчийн картыг дэлгэцэнд байгаа ID-аар нь нэг дор уншиж 5 минут утсандаа хадгална (PXC кэш, чаттай нэг).
    4 Хуучин баримтад хадгалагдсан нэр, түвшин, зураг, цолыг картаар солино: чат, кланы чат, найзын хүсэлт, кланы түүх,
-     кланы туслалцаа, кланы тэмцээн, 3v3/тулаан, тосгоны доод мэдээний мөр (feed). Карт олдохгүй бол хадгалсан нэрээ харуулна.
+     кланы туслалцаа, кланы тэмцээн, 3v3/тулаан, тосгоны доод мэдээний мөр (feed), кланд элсэх хүсэлт, дээрэм (v2).
+     Карт олдохгүй бол хадгалсан нэрээ харуулна. v2: зөвшөөрөгдсөн гишүүн кланы жагсаалтад шууд гарна.
    Серверийн ачаалал: шинэ уншилт нь зөвхөн 5 минутад нэг удаа, дэлгэцэн дээрх тоглогч бүрт 1 (нэг дор ≤20).
    Унтраах: localStorage dxx_cardoff=1. */
 (function(){
@@ -61,7 +62,9 @@ var RULES = {
   rshelp: {id: '@id', f: {n: 'n'}},
   ctm: {id: '@id_', f: {n: 'n'}},
   duel: {id: 'u|k', f: {kn: 'n'}},
-  feed: {id: 'u', f: {n: 'n'}}
+  feed: {id: 'u', f: {n: 'n'}},
+  clanreq: {id: 'u', f: {n: 'n', l: 'l'}},
+  raid: {id: '@id', f: {vn: 'n'}, sub: {k: 'log', id: 'au', f: {an: 'n'}}}
 };
 function uidOf(rule, id, d){ if(!d) return ''; if(rule.id === '@id') return id; if(rule.id === '@id_'){ var i = String(id || '').indexOf('_'); return i >= 0 ? String(id).slice(i + 1) : ''; }
   var ks = rule.id.split('|'); for(var j = 0; j < ks.length; j++){ if(typeof d[ks[j]] === 'string' && d[ks[j]]) return d[ks[j]]; } return ''; }
@@ -70,6 +73,10 @@ function patch(root, id, d, need){ var r = RULES[root]; if(!r || !d || typeof d 
   var c = u === me() ? myCard() : PX()[u]; if(!c || !c._c && u !== me()){ if(need) need.push(u); return d; } if(c.none || !c.n) return d;
   var o = Object.assign({}, d); Object.keys(r.f).forEach(function(k){ var v = c[r.f[k]]; if(v === undefined || v === null) return; if((k === 'sp' || k === 'im') && !v && !c.sp && !c.im) return; o[k] = v; });
   if(r.f.im && c.sp && !c.im) o.im = ''; return o; }
+function patchSub(r, o, need){ if(!r.sub || !o || !Array.isArray(o[r.sub.k])) return o; var sb = r.sub; o = Object.assign({}, o);
+  o[sb.k] = o[sb.k].map(function(e){ var u = e && e[sb.id]; if(!u || typeof u !== 'string') return e; var c = u === me() ? myCard() : PX()[u]; if(!c || (!c._c && u !== me())){ if(need) need.push(u); return e; } if(c.none || !c.n) return e;
+    var x = Object.assign({}, e); Object.keys(sb.f).forEach(function(k){ var v = c[sb.f[k]]; if(v !== undefined && v !== null) x[k] = v; }); return x; }); return o; }
+var patch0 = patch; patch = function(root, id, d, need){ var o = patch0(root, id, d, need); var r = RULES[root]; return r && r.sub ? patchSub(r, o, need) : o; };
 W.cardPatch = patch;
 function rootOf(x){ try{ if(!x) return ''; var p = ''; if(typeof x.path === 'string') p = x.path; else if(x._query && x._query.path && x._query.path.canonicalString) p = x._query.path.canonicalString();
   else if(x._query && x._query.collectionGroup) p = x._query.collectionGroup; return String(p || '').split('/')[0]; }catch(e){ return ''; } }
@@ -80,7 +87,8 @@ function wrapDoc(d, root, need){ if(!d) return d; var cache;
 function wrapQS(s, root, need){ if(!s || !s.docs) return s; var docs = s.docs.map(function(d){ return wrapDoc(d, root, need); });
   return {docs: docs, size: s.size, empty: s.empty, metadata: s.metadata, query: s.query, forEach: function(fn, t){ docs.forEach(fn, t); },
     docChanges: function(o){ var ch = []; try{ ch = s.docChanges(o) || []; }catch(e){} return ch.map(function(c){ return {type: c.type, oldIndex: c.oldIndex, newIndex: c.newIndex, doc: wrapDoc(c.doc, root, need)}; }); }}; }
-function preUids(s, root){ var r = RULES[root], out = []; if(!r || !s) return out; ok(function(){ (s.docs || [s]).forEach(function(d){ var x = d.data && d.data(); var u = uidOf(r, d.id, x); if(u && u !== me() && !fresh(u)) out.push(u); }); }); return out; }
+function preUids(s, root){ var r = RULES[root], out = []; if(!r || !s) return out; ok(function(){ (s.docs || [s]).forEach(function(d){ var x = d.data && d.data(); var u = uidOf(r, d.id, x); if(u && u !== me() && !fresh(u)) out.push(u);
+    if(r.sub && x && Array.isArray(x[r.sub.k])) x[r.sub.k].forEach(function(e){ var v = e && e[r.sub.id]; if(v && v !== me() && !fresh(v)) out.push(v); }); }); }); return out; }
 function hook(){ if(typeof FBM === 'undefined' || !FBM || !FBM.F || FBM.F.__card) return false; var F = FBM.F;
   raw = {getDoc: F.getDoc, getDocs: F.getDocs, onSnapshot: F.onSnapshot};
   F.getDocs = function(q){ var root = rootOf(q); var p = raw.getDocs.apply(this, arguments); if(!RULES[root]) return p;
@@ -124,6 +132,20 @@ W.chMerge = mergeParts;
 ok(function(){ var _cd2 = chatDraw; chatDraw = function(){
   ok(function(){ if(!CHT || !CHT.msgs || CHT.tab === 'ay') return; CHT.msgs = mergeParts(CHT.msgs); });
   return _cd2.apply(this, arguments); }; });
+
+/* ---------- кланы гишүүд: зөвшөөрөгдсөн хүсэлт шууд гишүүнээр харагдана ----------
+   Гишүүнчлэл нь тоглогч бүрийн картын «клан»-аар тодорхойлогддог тул шинэ гишүүн өөрөө тоглоомоо нээтэл жагсаалтад гардаггүй байсан.
+   Одоо удирдагч зөвшөөрмөгц (st=1) тэр хүн гишүүдийн жагсаалт, тоонд шууд орно. Хүсэлтээ 1 минут тутам шалгана (өмнө 4 мин). */
+var ACC = {}, ACCT = {};
+function accFetch(k){ if(ACCT[k] && Date.now() - ACCT[k] < 45000) return Promise.resolve(ACC[k] || []); ACCT[k] = Date.now();
+  if(typeof FBM === 'undefined' || !FBM || !FBM.F) return Promise.resolve([]); var F = FBM.F, db = FBM.db;
+  return F.getDocs(F.query(F.collection(db, 'clanreq', 'c' + k, 'r'), F.where('st', '==', 1), F.limit(30))).then(function(s){ ACC[k] = s.docs.map(function(d){ return Object.assign({id: d.id}, d.data()); }); return ACC[k]; }).catch(function(){ return ACC[k] || []; }); }
+ok(function(){ if(typeof ckMem !== 'function') return; var _cm = ckMem; ckMem = async function(k, force){ var L = await _cm.apply(this, arguments);
+  try{ if(force) ACCT[k] = 0; var A = await accFetch(k), have = {}; (L || []).forEach(function(x){ have[x.id] = 1; });
+    A.forEach(function(r){ var u = r.u || r.id; if(!u || have[u]) return; var c = PX()[u] || {}; L.push({id: u, n: c.n || r.n, l: c.l || r.l || 1, p: r.p || 0, cl: k, t: r.t || 0, v: {sp: c.sp || '', px: c.px || ''}, _pend: 1}); have[u] = 1; });
+    if(typeof CKD !== 'undefined' && CKD.mem) CKD.mem[k] = L; }catch(e){}
+  return L; }; });
+setInterval(function(){ ok(function(){ if(!document.hidden && S && S.ckRq && typeof ckReqPoll === 'function') ckReqPoll(); }); }, 60000);
 
 /* ---------- найзын хүсэлт (одоо байгаа жагсаалт) ---------- */
 ok(function(){ var _sh = socHTML; socHTML = function(){
