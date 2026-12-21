@@ -11246,7 +11246,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='242643a8a9';
+var UPDB='08485a16bb';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -30345,7 +30345,7 @@ document.head.appendChild(st); })();
 (function(){
   function msgs(){ return CHT.msgs.filter(function(m){ return !CHT.hid[m.uid]; }); }
   async function openP(m){
-    try{ var id=m.uid; if(!id) return; var r;
+    try{ var id=m.uid; if(!id||chAdm(m)) return; var r;
       if(id===CL.uid){ r={id:id,n:String((S.prof&&S.prof.name)||'Хаан').slice(0,14),l:S.pl||1,p:Math.floor(totalPower()),v:socSnap(),pid:pidOf(id)}; }
       else{ r={id:id,n:String(m.n||'Хаан').slice(0,14),l:m.lv||1,p:0,v:{b:{},h:{},z:0,w:0},pid:pidOf(id)};
         try{ if(CL.ok&&FBM){ var s=await FBM.F.getDoc(FBM.F.doc(FBM.db,'lb',id)); if(s.exists()) r=Object.assign({},r,s.data(),{id:id}); } }catch(e){} }
@@ -30355,7 +30355,7 @@ document.head.appendChild(st); })();
   /* iOS: товшилтгүй элемент дээр click ирдэггүй тул cursor:pointer + хоосон onclick тавина */
   var st=document.createElement('style'); st.textContent='#chl2 .kM>img,#chl2 .kM .kN{cursor:pointer;-webkit-tap-highlight-color:transparent}'; document.head.appendChild(st);
   function mark(){ try{ [].forEach.call(document.querySelectorAll('#chl2 .kM>img'),function(i){ if(!i.onclick) i.onclick=function(){}; });
-      var ka=document.querySelector('#chl2 .kA'); if(ka&&!ka.querySelector('.kPv')){ var m=CHT.msgs.filter(function(x){ return x.id===CHT.sel; })[0]; if(m){ var b=document.createElement('button'); b.className='kPv'; b.textContent='Профайл'; b.onclick=function(ev){ ev.stopPropagation(); openP(m); }; ka.insertBefore(b,ka.firstChild); } } }catch(e){} }
+      var ka=document.querySelector('#chl2 .kA'); if(ka&&!ka.querySelector('.kPv')){ var m=CHT.msgs.filter(function(x){ return x.id===CHT.sel; })[0]; if(m&&!chAdm(m)){ var b=document.createElement('button'); b.className='kPv'; b.textContent='Профайл'; b.onclick=function(ev){ ev.stopPropagation(); openP(m); }; ka.insertBefore(b,ka.firstChild); } } }catch(e){} }
   try{ var _cd=chatDraw; chatDraw=function(){ var r=_cd.apply(this,arguments); mark(); setTimeout(mark,450); return r; }; }catch(e){}
   document.addEventListener('click',function(ev){
     var t=ev.target; if(!t||!t.closest) return; var row=t.closest('#chl2 .kM'); if(!row) return;
@@ -30899,5 +30899,12 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="bal/qst.js?v=4"></script>
 <script src="bal/wiki.js?v=1"></script>
 <script src="hv2/hv2.js?v=7"></script>
+<script id="wadmpf">
+/* Админы профайлыг бусад тоглогч хаанаас ч нээхгүй (Топ, найз, арена, клан). Админ өөрөө харна. */
+(function(){ const hid=u=>{ try{ return !!u&&!isAdm()&&pidOf(u)===436364; }catch(e){ return false; } };
+  if(typeof socOpen==='function'){ const _o=socOpen; socOpen=window.socOpen=function(id){ if(hid(id)) return; return _o.apply(this,arguments); }; }
+  if(typeof window.pfOpenUid==='function'){ const _p=window.pfOpenUid; window.pfOpenUid=function(u){ if(hid(u)) return; return _p.apply(this,arguments); }; }
+})();
+</script>
 </body>
 </html>
