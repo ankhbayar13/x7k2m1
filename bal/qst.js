@@ -258,6 +258,7 @@ W.q3GoId = function(id){ var q = MAIN.find(function(x){ return x.id === id; }); 
 W.q3Side = function(){ return SIDE.map(function(s){ return {id:s.id, i:Q().sc[s.id] || 0, n:s.T.length}; }); };
 W.q3SideGo = W.q3SGo;
 W.q3Mig = mig;
+W.q3GoB = function(k, lv){ goB(k, lv || 1); };
 
 /* ---------- тоологч ---------- */
 ok(function(){ var _bf = btFinish; btFinish = function(win){ var e = null, done = false; ok(function(){ e = BT && BT.e; done = !!(BT && BT.done); });
