@@ -11236,7 +11236,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='7190e33517';
+var UPDB='a27c676b01';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -20673,7 +20673,7 @@ function sbSnapOf(tg,segs,rows){ const docs=rows.map(r=>sbDocOf(tg,tg.tb==='freq
   return {docs:docs,size:docs.length,empty:!docs.length,metadata:{hasPendingWrites:false,fromCache:false},forEach:f=>docs.forEach(f),docChanges:()=>docs.map(d=>({type:'added',doc:d}))}; }
 async function sbRows(q){ const c=await sbLoad(), tg=sbTarget(q.segs); let b=c.from(tg.tb).select('*');
   if(tg.room) b=b.eq('room',tg.room);
-  if(tg.tb==='msgs') b=b.not('m','like','\u2063RX|%'); /* emoji мөр 50 зурвасын хязгаарыг эзлэхгүй */
+  if(tg.tb==='msgs'&&!(q.cs||[]).some(x=>x[0]==='where')) b=b.not('m','like','\u2063RX|%'); /* emoji мөр 50 зурвасын хязгаарыг эзлэхгүй */
   (q.cs||[]).forEach(x=>{ if(x[0]==='where'&&x[2]==='==') b=b.eq(sbFld(tg.tb,x[1]),x[3]); });
   const ob=(q.cs||[]).find(x=>x[0]==='orderBy'), lm=(q.cs||[]).find(x=>x[0]==='limit');
   if(ob) b=b.order(sbFld(tg.tb,ob[1]),{ascending:ob[2]!=='desc'}); if(lm) b=b.limit(lm[1]);
@@ -20681,12 +20681,16 @@ async function sbRows(q){ const c=await sbLoad(), tg=sbTarget(q.segs); let b=c.f
 // ---- шууд сувагтай унших (onSnapshot-ийн оронд) ----
 function sbSnap(q,a){ const fns=a.filter(x=>typeof x==='function'), next=fns[0], onErr=fns[1]; const tg=sbTarget(q.segs);
   const ob=(q.cs||[]).find(x=>x[0]==='orderBy'), lm=(q.cs||[]).find(x=>x[0]==='limit'), lim=lm?lm[1]:50, desc=!ob||ob[2]==='desc';
-  let alive=1, rows=[], ch=null, poll=0, cli=null, first=1;
+  let alive=1, rows=[], ch=null, poll=0, cli=null, first=1, rxs=[];
+  const isRx=r=>String((r&&r.m)||'').indexOf('\u2063RX|')===0;
+  /* emoji мөрийг тусад нь, зөвхөн харагдаж буй зурвасуудын хугацаанаас хойшхыг уншина */
+  const loadRx=async()=>{ if(tg.tb!=='msgs'||!rows.length) return; try{ const c=await sbLoad(); let o=rows[0].t; rows.forEach(x=>{ if(new Date(x.t)<new Date(o)) o=x.t; });
+    const r=await c.from('msgs').select('id,room,uid,m,t').eq('room',tg.room).like('m','\u2063RX|%').gte('t',o).order('t',{ascending:false}).limit(300); if(r.error||!alive) return; const h={}; (r.data||[]).forEach(x=>{ h[x.id]=1; }); const now=Date.now(); rxs=(r.data||[]).concat(rxs.filter(x=>!h[x.id]&&now-new Date(x.t)<10000)); emit(); }catch(e){} };
   const sort=()=>{ rows.sort((x,y)=>{ const d=new Date(x.t)-new Date(y.t); return desc?-d:d; }); rows=rows.slice(0,lim); };
-  const emit=()=>{ if(alive) try{ next&&next(sbSnapOf(tg,q.segs,rows)); }catch(e){} };
-  const load=async()=>{ try{ const r=await sbRows(q); if(!alive) return; rows=r; first=0; emit(); }catch(e){ if(alive&&first&&onErr){ first=0; onErr(sbErr(e)); } } };
+  const emit=()=>{ if(alive) try{ next&&next(sbSnapOf(tg,q.segs,rxs.length?rows.concat(rxs):rows)); }catch(e){} };
+  const load=async()=>{ try{ const r=await sbRows(q); if(!alive) return; rows=r; first=0; emit(); loadRx(); }catch(e){ if(alive&&first&&onErr){ first=0; onErr(sbErr(e)); } } };
   const startPoll=()=>{ if(!poll&&alive) poll=setInterval(()=>{ if(!document.hidden) load(); },15000); };
-  const me={room:tg.room,inject:r=>{ if(!alive||r.room!==tg.room||String(r.m||'').indexOf('\u2063RX|')===0||rows.some(x=>x.id===r.id)) return; rows.push(r); sort(); emit(); }};
+  const me={room:tg.room,inject:r=>{ if(alive&&r.room===tg.room&&isRx(r)){ if(!rxs.some(x=>x.id===r.id)){ rxs.push(r); emit(); } return; } if(!alive||r.room!==tg.room||rows.some(x=>x.id===r.id)) return; rows.push(r); sort(); emit(); }};
   const vis=()=>{ if(!document.hidden) load(); }; document.addEventListener('visibilitychange',vis);
   SBX.subs.push(me);
   (async()=>{ try{ cli=await sbLoad(); }catch(e){ if(alive&&onErr) onErr(sbErr(e)); return; }
@@ -30259,8 +30263,9 @@ document.head.appendChild(st); })();
     '#chat .kM.kx .rxr i{display:inline-flex;align-items:center}'
   ].join(''); document.head.appendChild(st);
   function msgs(){ return CHT.msgs.filter(function(m){ return !CHT.hid[m.uid]; }); }
-  function rxOf(m){ var o={}, r=Object.assign({},m.rx||{},(CHT.rxm&&CHT.rxm[m.id])||{}); Object.keys(r).forEach(function(u){ if(r[u]) o[u]=r[u]; }); if(LOC[m.id]!==undefined){ if(LOC[m.id]) o[CL.uid]=LOC[m.id]; else delete o[CL.uid]; } return o; }
-  /* emoji реакц түр нуусан (2026-12-22). Буцааж асаах: window.RX_ON=1 */
+  function rxOf(m){ var o={}, r=Object.assign({},m.rx||{}); (m._ids||[m.id]).forEach(function(q){ Object.assign(r,(CHT.rxm&&CHT.rxm[q])||{}); }); Object.keys(r).forEach(function(u){ if(r[u]) o[u]=r[u]; }); if(LOC[m.id]!==undefined){ if(LOC[m.id]) o[CL.uid]=LOC[m.id]; else delete o[CL.uid]; } return o; }
+  /* emoji реакц. Түр нуух: window.RX_ON=0 */
+  if(window.RX_ON===undefined) window.RX_ON=1;
   function paint(){ if(!window.RX_ON) return; try{ var l=document.getElementById('chl2'); if(!l) return; var ms=msgs(); l.querySelectorAll('.kM').forEach(function(row,i){ var m=ms[i]; if(!m) return; var old=row.querySelector('.rxr'); if(old) old.remove(); var r=rxOf(m), c={}; Object.keys(r).forEach(function(u){ c[r[u]]=(c[r[u]]||0)+1; }); var ks=Object.keys(c); if(!ks.length) return; var mine=r[CL.uid], d=document.createElement('div'); d.className='rxr'; d.innerHTML=ks.map(function(e){ return '<i class="'+(mine===e?'me':'')+'">'+e+' '+c[e]+'</i>'; }).join(''); var kb=row.querySelector('.kB'); if(kb) kb.appendChild(d); }); }catch(e){} }
   async function setRx(m,e){ if(!window.RX_ON) return; var cur=rxOf(m)[CL.uid], nv=(cur===e)?'':e; LOC[m.id]=nv; locSave(); paint();
     try{ var FB=FBM, F=FB.F, db=FB.db; await F.addDoc(chColl(F,db),{uid:CL.uid,n:String((S.prof&&S.prof.name)||'Хаан').replace(/[<>&"]/g,'').slice(0,14),lv:(S.pl||1),sp:'',ti:'',tc:'',im:'',m:'\u2063RX|'+m.id+'|'+nv,t:F.serverTimestamp()}); paint(); }
@@ -30869,7 +30874,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="bal/wsq.js?v=1"></script>
 <script src="bal/gd.js?v=3"></script>
 <script src="bal/pw.js?v=2"></script>
-<script src="bal/card.js?v=2"></script>
+<script src="bal/card.js?v=2r"></script>
 <script src="bal/bwin16.js?v=16"></script>
 <script src="bal/qst.js?v=4"></script>
 <script src="bal/wiki.js?v=1"></script>

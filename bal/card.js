@@ -130,7 +130,7 @@ function mergeParts(L){ var out = [];
   return out; }
 W.chMerge = mergeParts;
 ok(function(){ var _cd2 = chatDraw; chatDraw = function(){
-  ok(function(){ if(!CHT || !CHT.msgs || CHT.tab === 'ay') return; CHT.msgs = mergeParts(CHT.msgs); });
+  ok(function(){ if(!CHT || !CHT.msgs || CHT.tab === 'ay') return; var R = CHT.rxm; CHT.msgs = mergeParts(CHT.msgs); if(R) CHT.rxm = R; /* emoji-г арилгахгүй */ });
   return _cd2.apply(this, arguments); }; });
 
 /* ---------- кланы гишүүд: зөвшөөрөгдсөн хүсэлт шууд гишүүнээр харагдана ----------
