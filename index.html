@@ -11236,7 +11236,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='51cd89be7a';
+var UPDB='7190e33517';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -20673,6 +20673,7 @@ function sbSnapOf(tg,segs,rows){ const docs=rows.map(r=>sbDocOf(tg,tg.tb==='freq
   return {docs:docs,size:docs.length,empty:!docs.length,metadata:{hasPendingWrites:false,fromCache:false},forEach:f=>docs.forEach(f),docChanges:()=>docs.map(d=>({type:'added',doc:d}))}; }
 async function sbRows(q){ const c=await sbLoad(), tg=sbTarget(q.segs); let b=c.from(tg.tb).select('*');
   if(tg.room) b=b.eq('room',tg.room);
+  if(tg.tb==='msgs') b=b.not('m','like','\u2063RX|%'); /* emoji мөр 50 зурвасын хязгаарыг эзлэхгүй */
   (q.cs||[]).forEach(x=>{ if(x[0]==='where'&&x[2]==='==') b=b.eq(sbFld(tg.tb,x[1]),x[3]); });
   const ob=(q.cs||[]).find(x=>x[0]==='orderBy'), lm=(q.cs||[]).find(x=>x[0]==='limit');
   if(ob) b=b.order(sbFld(tg.tb,ob[1]),{ascending:ob[2]!=='desc'}); if(lm) b=b.limit(lm[1]);
@@ -20685,7 +20686,7 @@ function sbSnap(q,a){ const fns=a.filter(x=>typeof x==='function'), next=fns[0],
   const emit=()=>{ if(alive) try{ next&&next(sbSnapOf(tg,q.segs,rows)); }catch(e){} };
   const load=async()=>{ try{ const r=await sbRows(q); if(!alive) return; rows=r; first=0; emit(); }catch(e){ if(alive&&first&&onErr){ first=0; onErr(sbErr(e)); } } };
   const startPoll=()=>{ if(!poll&&alive) poll=setInterval(()=>{ if(!document.hidden) load(); },15000); };
-  const me={room:tg.room,inject:r=>{ if(!alive||r.room!==tg.room||rows.some(x=>x.id===r.id)) return; rows.push(r); sort(); emit(); }};
+  const me={room:tg.room,inject:r=>{ if(!alive||r.room!==tg.room||String(r.m||'').indexOf('\u2063RX|')===0||rows.some(x=>x.id===r.id)) return; rows.push(r); sort(); emit(); }};
   const vis=()=>{ if(!document.hidden) load(); }; document.addEventListener('visibilitychange',vis);
   SBX.subs.push(me);
   (async()=>{ try{ cli=await sbLoad(); }catch(e){ if(alive&&onErr) onErr(sbErr(e)); return; }
@@ -30259,17 +30260,18 @@ document.head.appendChild(st); })();
   ].join(''); document.head.appendChild(st);
   function msgs(){ return CHT.msgs.filter(function(m){ return !CHT.hid[m.uid]; }); }
   function rxOf(m){ var o={}, r=Object.assign({},m.rx||{},(CHT.rxm&&CHT.rxm[m.id])||{}); Object.keys(r).forEach(function(u){ if(r[u]) o[u]=r[u]; }); if(LOC[m.id]!==undefined){ if(LOC[m.id]) o[CL.uid]=LOC[m.id]; else delete o[CL.uid]; } return o; }
-  function paint(){ try{ var l=document.getElementById('chl2'); if(!l) return; var ms=msgs(); l.querySelectorAll('.kM').forEach(function(row,i){ var m=ms[i]; if(!m) return; var old=row.querySelector('.rxr'); if(old) old.remove(); var r=rxOf(m), c={}; Object.keys(r).forEach(function(u){ c[r[u]]=(c[r[u]]||0)+1; }); var ks=Object.keys(c); if(!ks.length) return; var mine=r[CL.uid], d=document.createElement('div'); d.className='rxr'; d.innerHTML=ks.map(function(e){ return '<i class="'+(mine===e?'me':'')+'">'+e+' '+c[e]+'</i>'; }).join(''); var kb=row.querySelector('.kB'); if(kb) kb.appendChild(d); }); }catch(e){} }
-  async function setRx(m,e){ var cur=rxOf(m)[CL.uid], nv=(cur===e)?'':e; LOC[m.id]=nv; locSave(); paint();
+  /* emoji реакц түр нуусан (2026-12-22). Буцааж асаах: window.RX_ON=1 */
+  function paint(){ if(!window.RX_ON) return; try{ var l=document.getElementById('chl2'); if(!l) return; var ms=msgs(); l.querySelectorAll('.kM').forEach(function(row,i){ var m=ms[i]; if(!m) return; var old=row.querySelector('.rxr'); if(old) old.remove(); var r=rxOf(m), c={}; Object.keys(r).forEach(function(u){ c[r[u]]=(c[r[u]]||0)+1; }); var ks=Object.keys(c); if(!ks.length) return; var mine=r[CL.uid], d=document.createElement('div'); d.className='rxr'; d.innerHTML=ks.map(function(e){ return '<i class="'+(mine===e?'me':'')+'">'+e+' '+c[e]+'</i>'; }).join(''); var kb=row.querySelector('.kB'); if(kb) kb.appendChild(d); }); }catch(e){} }
+  async function setRx(m,e){ if(!window.RX_ON) return; var cur=rxOf(m)[CL.uid], nv=(cur===e)?'':e; LOC[m.id]=nv; locSave(); paint();
     try{ var FB=FBM, F=FB.F, db=FB.db; await F.addDoc(chColl(F,db),{uid:CL.uid,n:String((S.prof&&S.prof.name)||'Хаан').replace(/[<>&"]/g,'').slice(0,14),lv:(S.pl||1),sp:'',ti:'',tc:'',im:'',m:'\u2063RX|'+m.id+'|'+nv,t:F.serverTimestamp()}); paint(); }
     catch(err){ try{ say('Реакци зөвхөн танд харагдаж байна (чатын дүрэм зөвшөөрөхгүй байна)'); }catch(x){} } }
   function closeBar(){ var b=document.getElementById('rxbar'); if(b) b.remove(); }
-  function showBar(row,m){ closeBar(); var cur=rxOf(m)[CL.uid], b=document.createElement('div'); b.id='rxbar'; b.innerHTML=EM.map(function(e){ return '<b class="'+(cur===e?'on':'')+'" data-e="'+e+'">'+e+'</b>'; }).join('');
+  function showBar(row,m){ if(!window.RX_ON) return; closeBar(); var cur=rxOf(m)[CL.uid], b=document.createElement('div'); b.id='rxbar'; b.innerHTML=EM.map(function(e){ return '<b class="'+(cur===e?'on':'')+'" data-e="'+e+'">'+e+'</b>'; }).join('');
     b._m=m; document.body.appendChild(b); var r=row.getBoundingClientRect(), w=b.offsetWidth, x=Math.max(6,Math.min(innerWidth-w-6,r.left+50)), y=Math.max(8,r.top-50); b.style.left=x+'px'; b.style.top=y+'px';
     var pick=function(ev){ var t=ev.target.closest&&ev.target.closest('b'); if(!t) return; ev.stopPropagation(); ev.preventDefault(); if(b._done) return; b._done=1; var e=t.dataset.e; closeBar(); setRx(m,e); };
     b.addEventListener('touchend',pick); b.addEventListener('click',pick); window._rxT=Date.now(); }
   var tm=0, sx=0, sy=0, fired=0;
-  function start(ev){ var row=ev.target.closest&&ev.target.closest('#chl2 .kM'); if(!row) return; var p=(ev.touches&&ev.touches[0])||ev; sx=p.clientX; sy=p.clientY; fired=0; clearTimeout(tm);
+  function start(ev){ var row=ev.target.closest&&ev.target.closest('#chl2 .kM'); if(!row||!window.RX_ON) return; var p=(ev.touches&&ev.touches[0])||ev; sx=p.clientX; sy=p.clientY; fired=0; clearTimeout(tm);
     tm=setTimeout(function(){ var rows=[].slice.call(document.querySelectorAll('#chl2 .kM')), i=rows.indexOf(row), m=msgs()[i]; if(m&&m.id){ fired=1; setTimeout(function(){ fired=0; },700); try{ navigator.vibrate&&navigator.vibrate(15); }catch(e){} showBar(row,m); } },450); }
   function move(ev){ var p=(ev.touches&&ev.touches[0])||ev; if(Math.abs(p.clientX-sx)>8||Math.abs(p.clientY-sy)>8) clearTimeout(tm); }
   function end(){ clearTimeout(tm); }
