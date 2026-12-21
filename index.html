@@ -5453,7 +5453,9 @@ function chatOpen(room){ CHT.room=(typeof room==='number')?room:null; CHT.msgs=[
 function chatClose(){ const d=document.getElementById('chat'); if(d) d.style.display='none'; CHT.on=0; if(CHT.unsub){ try{ CHT.unsub(); }catch(e){} CHT.unsub=null; } }
 function chatInfo(t){ const l=document.getElementById('chl2'); if(l) l.innerHTML='<div class="kE">'+t+'</div>'; }
 function chTime(t){ try{ const d=t&&t.toDate?t.toDate():(t?new Date(t):null); if(!d) return ''; return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }catch(e){ return ''; } }
-function chatDraw(scroll){ const l=document.getElementById('chl2'); if(!l) return; const me=CL.uid, ms=CHT.msgs.filter(m=>!CHT.hid[m.uid]);
+/* Өөрийн зурвас хэзээ ч нуугдахгүй («Нуух» жагсаалтад өөрөө орсон бол гаргана) */
+function chSelfFix(){ try{ if(CL.uid&&CHT.hid[CL.uid]){ delete CHT.hid[CL.uid]; localStorage.setItem('chhid',JSON.stringify(CHT.hid)); } }catch(e){} }
+function chatDraw(scroll){ chSelfFix(); const l=document.getElementById('chl2'); if(!l) return; const me=CL.uid, ms=CHT.msgs.filter(m=>!CHT.hid[m.uid]);
   if(!ms.length){ l.innerHTML='<div class="kE">Одоогоор зурвас алга. Эхний зурвасыг та бичээрэй!</div>'; return; }
   const near=l.scrollHeight-l.scrollTop-l.clientHeight<80;
   l.innerHTML=ms.map(m=>{ const av=chAv(m);
@@ -5467,14 +5469,15 @@ const CHTH={src:'',v:''};
 function chThumb(){ return new Promise(res=>{ const u=S.prof&&S.prof.img; if(!u){ res(''); return; } if(CHTH.src===u){ res(CHTH.v); return; }
   const im=new Image(); im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=c.height=48; const x=c.getContext('2d'), w=im.naturalWidth||48, h=im.naturalHeight||48, q=Math.min(w,h); x.drawImage(im,(w-q)/2,(h-q)/2,q,q,0,0,48,48); let v=c.toDataURL('image/jpeg',0.7); if(v.length>8500) v=c.toDataURL('image/jpeg',0.4); if(v.length>8500) v=''; CHTH.src=u; CHTH.v=v; res(v); }catch(e){ res(''); } }; im.onerror=()=>res(''); im.src=u; setTimeout(()=>res(''),2500); }); }
 function chatSel(id){ CHT.sel=CHT.sel===id?null:id; chatDraw(); }
-function chatHide(u){ CHT.hid[u]=1; try{ localStorage.setItem('chhid',JSON.stringify(CHT.hid)); }catch(e){} CHT.sel=null; chatDraw(); try{ say('Энэ хүний зурвасыг нуулаа'); }catch(e){} }
+function chatHide(u){ if(!CL.uid||u===CL.uid) return; CHT.hid[u]=1; try{ localStorage.setItem('chhid',JSON.stringify(CHT.hid)); }catch(e){} CHT.sel=null; chatDraw(); try{ say('Энэ хүний зурвасыг нуулаа'); }catch(e){} }
 async function chatDel(id){ try{ const {F,db}=FBM; await F.deleteDoc(chDoc(F,db,id)); CHT.sel=null; }catch(e){ try{ say('Устгаж чадсангүй'); }catch(_){} } }
 async function chatSend(){ const i=document.getElementById('chin'); if(!i) return; const now=Date.now();
   if(!CL.ok||!FBM){ try{ say('Интернет холбогдоогүй'); }catch(e){} return; }
   if(now-CHT.last<3000){ try{ say('3 секунд хүлээнэ үү'); }catch(e){} return; }
   const raw=i.value, parts=chSplit(raw); if(!parts.length) return; CHT.last=now; i.value='';
   let im=''; try{ im=await chThumb(); }catch(e){}
-  try{ const {F,db}=FBM; const _er=document.getElementById('cherr'); if(_er) _er.remove(); for(const t of parts){ await F.addDoc(chColl(F,db),{uid:CL.uid,n:String(S.prof.name||'Хаан').replace(/[<>&"]/g,'').slice(0,14),lv:(S.pl||1),sp:chSp(),ti:(window.ttlSend?ttlSend():''),tc:(window.ttlCol?ttlCol():''),im:im,m:t,t:F.serverTimestamp()}); } setTimeout(()=>chatDraw(2),300); }
+  try{ const {F,db}=FBM; const _er=document.getElementById('cherr'); if(_er) _er.remove(); let _ad=null; const _rm=CHT.room; for(const t of parts){ _ad=await F.addDoc(chColl(F,db),{uid:CL.uid,n:String(S.prof.name||'Хаан').replace(/[<>&"]/g,'').slice(0,14),lv:(S.pl||1),sp:chSp(),ti:(window.ttlSend?ttlSend():''),tc:(window.ttlCol?ttlCol():''),im:im,m:t,t:F.serverTimestamp()}); } setTimeout(()=>chatDraw(2),300);
+    setTimeout(()=>{ try{ if(!CHT.on||CHT.room!==_rm||!_ad||!_ad.id) return; const q=CHT.msgs.find(x=>x.id===_ad.id||(x._ids||[]).includes(_ad.id)); if(q&&!CHT.hid[q.uid]) return; chSendErr({code:'not-shown',message:'сервер авсан, id '+_ad.id+', жагсаалтад '+(q?'байна (нуусан)':'алга')+', нийт '+CHT.msgs.length}); }catch(e){} },5000); }
   catch(e){ try{ if(!i.value) i.value=raw; say((e&&e.code==='permission-denied')?'Чат хараахан идэвхжээгүй байна':'Илгээж чадсангүй'); }catch(_){} chSendErr(e); } }
 /* Илгээж чадаагүй шалтгааныг зөвхөн админд, чатын бичих мөрийн дээр харуулна (дарахад хаагдана) */
 function chSendErr(e){ try{ if(!isAdm()) return; const f=document.querySelector('#chat .kF'); if(!f) return; let d=document.getElementById('cherr'); if(!d){ d=document.createElement('div'); d.id='cherr'; d.onclick=()=>d.remove(); d.style.cssText='margin:4px 8px;padding:7px 9px;border-radius:9px;background:#5a1410;border:1px solid #ff8a7a;color:#ffe3dc;font-size:12px;overflow-wrap:anywhere;user-select:text'; f.parentNode.insertBefore(d,f); }
@@ -11239,7 +11242,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='4505d8dd42';
+var UPDB='eb3f57bb4d';
 (function(){
   const K='updTry';
   const _go=updGo;
