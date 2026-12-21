@@ -11253,7 +11253,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='6c691158b8';
+var UPDB='3f01eb0a9d';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28386,6 +28386,12 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       return '<div class="cklc'+(my?' me':'')+'" onclick="ckShow('+i+')">'+ban(q,i)+'<div class="md"><div class="nm">['+q.n.slice(0,3).toUpperCase()+'] '+nmOf(i)+'</div>'
         +'<div class="sb">'+(own?n+'/'+sl:'0/'+CK.SL0)+' · ⚔ '+cn(pw(i))+'</div><div class="ch">'+ch.join('')+'</div>'
         +(own?'<div class="ow">👑 '+esc2(String(d.on||'Хаан'))+'</div>':'<div class="ow">'+CK.BUY+' Алтаар Хаан болох</div>')+'</div>'+b+'</div>'; }
+    /* «Бүх клан» мөр бүрийн товч: эзэнгүй болон нээлттэй клан - шууд, хүсэлтээр кланд - хүсэлт */
+    function jbtn(i){ const d=CKD.docs[i], own=!!(d&&d.ow); if(S.clan===i) return '<button class="ckljb me" onclick="event.stopPropagation();ckShow('+i+')">Нээх</button>';
+      if(S.ckRq&&S.ckRq.k===i) return '<button class="ckljb no" onclick="event.stopPropagation();ckReqCancel()">Цуцлах</button>';
+      if(cnt(i)>=(own?(d.sl||CK.SL0):CK.SL0)) return '<button class="ckljb off" disabled>Дүүрсэн</button>';
+      if(own&&d.mp&&tp<d.mp) return '<button class="ckljb off" disabled>⚔ '+cn(d.mp)+'+</button>';
+      return '<button class="ckljb'+(own&&d.jm===1?' rq':'')+'" onclick="event.stopPropagation();cklJoin('+i+')">'+(own&&d.jm===1?'Хүсэлт':'Нэгдэх')+'</button>'; }
     const rec=list.filter(i=>{ const d=CKD.docs[i]; return S.clan===i||(d&&d.ow); }).sort((a,b)=>(S.clan===b)-(S.clan===a)||pw(b)-pw(a)).slice(0,6);
     const all=list.slice().sort((a,b)=>pw(b)-pw(a));
     let h='<div class="cklw"><div class="cklh"><div class="bk" onclick="ckClose()">←</div><b>Клан</b></div><div class="cklb">'
@@ -28394,11 +28400,16 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       +'<div class="cklsr"><input id="cklq" placeholder="Клан хайх" value="'+esc2(CKLQ)+'" onkeydown="if(event.key===\'Enter\')cklFind()"><button class="cklbt b" onclick="cklFind()">Хайх</button></div>'
       +'<div class="ckl2"><button class="cklbt g" onclick="cklQuick()">Одоо нэгдэх</button><button class="cklbt b" onclick="ckRank()">🏆 Зэрэглэл</button></div>'
       +'<div class="cklsec">Чамд санал болгох</div>'+(rec.length?rec.map(card).join(''):'<div class="cklt"><span>Санал болгох клан алга</span></div>')
-      +'<div class="cklsec">Бүх клан</div><div class="cklt"><span>Клан</span><span>Хүч</span><span>Гишүүд</span></div>'
-      +all.map(i=>{ const d=CKD.docs[i], own=!!(d&&d.ow); return '<div class="cklr" onclick="ckShow('+i+')"><img src="'+ckFlag(i)+'" style="width:20px;height:30px;object-fit:contain"><span class="n">'+nmOf(i)+(S.clan===i?' · <small style="color:#3f7a34">чиний</small>':'')+(own?'':' <small style="color:#a8761a">· эзэнгүй</small>')+'</span><span>'+cn(pw(i))+'</span><span>'+cnt(i)+'/'+(own?(d.sl||CK.SL0):CK.SL0)+'</span></div>'; }).join('')
+      +'<div class="cklsec">Бүх клан</div><div class="cklt"><span>Клан</span><span>Хүч</span><span>Гишүүд</span><span class="jb0"></span></div>'
+      +all.map(i=>{ const d=CKD.docs[i], own=!!(d&&d.ow); return '<div class="cklr" onclick="ckShow('+i+')"><img src="'+ckFlag(i)+'" style="width:20px;height:30px;object-fit:contain"><span class="n">'+nmOf(i)+(S.clan===i?' · <small style="color:#3f7a34">чиний</small>':'')+(own?'':' <small style="color:#a8761a">· эзэнгүй</small>')+'</span><span>'+cn(pw(i))+'</span><span>'+cnt(i)+'/'+(own?(d.sl||CK.SL0):CK.SL0)+'</span>'+jbtn(i)+'</div>'; }).join('')
       +'</div></div>';
     o.innerHTML=h;
   };
+  window.cklJoin=function(i){ const c=S.clan, nm=k=>{ const d=CKD.docs[k]; return esc2(String((d&&d.nm)||CLN[k].n)); }, d=CKD.docs[i];
+    const go=()=>{ CK_JOINASK(i); setTimeout(()=>{ try{ ckRender(); }catch(e){} },1200); };
+    if(c!=null&&c>=0&&CLN[c]&&c!==i&&ckOwnerK()<0&&!(d&&d.ow&&d.jm===1)) dxAsk('«'+nm(c)+'» кланаас гарч «'+nm(i)+'» кланд нэгдэх үү?<br><span class="sm">7 хоногт 1 удаа үнэгүй. Дахин солиход 100 Алт.</span>','Нэгдэх',go,'Болих'); else go(); };
+  { const js=document.createElement('style'); js.textContent='.cklr>span:not(.n){min-width:46px!important}.cklt>span:not(:first-child){min-width:46px!important}.cklt .jb0{min-width:70px!important}'+
+    '.ckljb{flex:none;width:70px;min-height:32px;padding:6px 4px;border:0;border-radius:9px;font:800 12px/1.1 sans-serif;color:#fff;background:#3f7a34;box-shadow:0 2px 0 #28521f}.ckljb.rq{background:#a8661a;box-shadow:0 2px 0 #744410}.ckljb.no{background:#a8322a;box-shadow:0 2px 0 #741f19}.ckljb.me{background:#6a5a48;box-shadow:0 2px 0 #463a2c}.ckljb.off{background:#bfb199;color:#6b5d48;box-shadow:none}'; document.head.appendChild(js); }
   const _l=ckList; ckList=function(){ _l.apply(this,arguments); try{ ckRankFetch(false).then(()=>ckRender()); }catch(e){} };
 })();
 </script>
