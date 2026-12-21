@@ -2,6 +2,7 @@
    1 Гол гэрийн цонхонд: аль түвшинд ямар барилга нээгдэхийн жагсаалт.
    2 Шинэ хүн ирээд гэрт зай алга бол нэг удаа зөвлөгөө: «Жижиг гэрээ ахиул».
    3 Цэс → Заавар: хуруу, гэрлээр заахгүй. Сэдэв бүрийг Шиги Хутуг өгүүлбэрээр тайлбарлаад «Ойлголоо».
+   4 (v2) Хэрэм тосгоны 15 хэсэг бүгд нээгдсэний дараа л барих боломжтой. Нээгдэх үед Шиги Хутуг нэг удаа хэлнэ. Өмнө барьсан хэрэм хэвээр.
    Унтраах: localStorage dxx_gdoff=1. */
 (function(){
 'use strict';
@@ -18,18 +19,40 @@ function nm(k){ return (BUILD[k] && BUILD[k].n) || k; }
 function unlockCard(){
   var G = lv('ger') || 1, by = {};
   Object.keys(BREQ).forEach(function(k){ if(!BUILD[k] || k === 'ger') return; var r = rq(k); if(r < 2) return; (by[r] = by[r] || []).push(k); });
+  var zl = 5; ok(function(){ zl = Math.max.apply(null, ZREQ); }); if(!wallOk() && !hasWall()){ (by[zl] = by[zl] || []).push('__herem'); }
   var lvls = Object.keys(by).map(Number).sort(function(a, b){ return a - b; }).filter(function(r){ return r > G; });
   if(!lvls.length) return '';
   var h = '<div class="card gd-ul"><h3 class="rb">🔓 Нээгдэх барилга</h3>';
   lvls.forEach(function(r, i){
-    h += '<div class="gd-ur' + (i === 0 ? ' nx' : '') + '"><b>Lv' + r + '</b><div class="gd-ub">' + by[r].map(function(k){ var s = sp(k);
-      return '<span>' + (s ? '<img src="' + s + '">' : '') + '<i>' + nm(k) + '</i></span>'; }).join('') + '</div></div>'; });
+    h += '<div class="gd-ur' + (i === 0 ? ' nx' : '') + '"><b>Lv' + r + '</b><div class="gd-ub">' + by[r].map(function(k){ var s = k === '__herem' ? wallImg() : sp(k);
+      return '<span>' + (s ? '<img src="' + s + '">' : '') + '<i>' + (k === '__herem' ? 'Хэрэм (бүх газар)' : nm(k)) + '</i></span>'; }).join('') + '</div></div>'; });
   return h + '</div>'; }
 W.gdUnlockCard = unlockCard;
 ok(function(){ var _bh = bldHTML; bldHTML = function(k){ var h = _bh.apply(this, arguments);
   if(k === 'ger') ok(function(){ var c = unlockCard(); if(!c) return; var m = h.lastIndexOf('<div class="card"><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" onclick="startMove');
     h = m > 0 ? h.slice(0, m) + c + h.slice(m) : h + c; });
   return h; }; });
+
+/* ---------- 4. Хэрэм: бүх газар нээгдсэний дараа ---------- */
+function wallOk(){ var o = true; ok(function(){ for(var c = 0; c < ZC; c++) for(var r = 0; r < ZR; r++) if(!zoneOpen(c, r)) o = false; }); return o; }
+function hasWall(){ return !!(S && S.hrm && S.hrm.lv > 0); }
+function wallImg(){ var s = ''; ok(function(){ s = W.hrmThumb ? W.hrmThumb(1) : ''; }); return s; }
+W.gdWallOk = wallOk;
+var WTXT = 'Тосгоны бүх газар нээгдсэний дараа хэрэм барина';
+ok(function(){ if(typeof bCanNew !== 'function') return; var _bn = bCanNew; W.bCanNew = bCanNew = function(k){ if(k === 'herem' && !hasWall() && !wallOk()) return false; return _bn.apply(this, arguments); }; });
+ok(function(){ var _bc = bcard; bcard = function(k){ var h = _bc.apply(this, arguments);
+  if(k === 'herem' && !hasWall() && !wallOk()) ok(function(){ h = h.replace('class="bcard"', 'class="bcard lock"').replace(/<div class="bs (ds|lk)">[\s\S]*?<\/div>/, '<div class="bs lk">🔒 Бүх газар нээгдэхэд</div>'); });
+  return h; }; });
+ok(function(){ if(!W.hrmUp) return; var _hu = W.hrmUp; W.hrmUp = function(){ if(!hasWall() && !wallOk()){ ok(function(){ say(WTXT); }); ok(function(){ sfx('err'); }); return; } return _hu.apply(this, arguments); }; });
+ok(function(){ if(!W.heremHTML) return; var _hh = W.heremHTML; W.heremHTML = function(){ var h = _hh.apply(this, arguments);
+  if(!hasWall() && !wallOk()) ok(function(){ var n = 0; for(var c = 0; c < ZC; c++) for(var r = 0; r < ZR; r++) if(zoneOpen(c, r)) n++;
+    var i = h.indexOf('</h2>'); var note = '<div class="card" style="text-align:center;color:#ffd770">🔒 ' + WTXT + ' (' + n + '/' + (ZC*ZR) + ')</div>'; h = i > 0 ? h.slice(0, i + 5) + note + h.slice(i + 5) : note + h; });
+  return h; }; });
+function shigiSay(t, x){ var el = document.getElementById('gdpop'); if(el) el.remove(); el = document.createElement('div'); el.id = 'gdpop';
+  el.innerHTML = '<div class="gd-box"><div class="gd-who"><img src="hf/shigi.webp?v=2"><b>Шиги Хутуг</b></div><h3>' + t + '</h3><p>' + x + '</p><button class="btn gd-ok" onclick="document.getElementById(\'gdpop\').remove()">Ойлголоо</button></div>';
+  document.body.appendChild(el); }
+setInterval(function(){ ok(function(){ if(!S || !S.bld || S.gdHw || hasWall() || !wallOk()) return; if(document.getElementById('gdpop') || (typeof cur !== 'undefined' && cur)) return;
+  S.gdHw = 1; ok(function(){ save(); }); shigiSay('Нутаг бүхэлдээ нээгдлээ!', 'Хаан минь, тосгоны бүх газар нээгдлээ. Одоо тосгоноо тойруулан хэрэм барьж болно. Хэрэм дайралтаас хамгаалж, дээрэмд алдах нөөцийг багасгана. Барилга цэснээс хэрмээ бариарай.'); }); }, 5000);
 
 /* ---------- 2. гэрт зай алга үед зөвлөгөө ---------- */
 var hl = -1;
@@ -51,6 +74,7 @@ var T = [
   {id: 'baatar', img: function(){ return 'hf/b_jelme.webp'; }, t: 'Баатар', x: function(){ return 'Баатрууд таны төлөө тулалдана. Түвшин, зэр зэвсэг, сахиус, од нь баатрыг хүчтэй болгоно.'; }},
   {id: 'dain', img: function(){ return 'hf/stbg/1.webp'; }, t: 'Аян, дайн', x: function(){ return 'Түүхэн аянаар аймгуудыг нэг нэгээр нь ялж шагнал авна. Дэлхийн газрын зураг дээр бусад тоглогчидтой тулалдаж газар эзэлнэ.'; }},
   {id: 'klan', img: function(){ return 'hf/rs/rs_c9.webp'; }, t: 'Клан', x: function(){ return 'Бусад тоглогчидтой нэгдэж хамтдаа тулалдана. Кланы нөхөд барилгыг чинь хурдан дуусгахад тусална.'; }},
+  {id: 'herem', img: function(){ return wallImg(); }, e: '🧱', t: 'Хэрэм', x: function(){ return 'Тосгоны бүх газар нээгдсэний дараа тосгоноо тойруулан хэрэм барина. Хэрэм 15 түвшинтэй: эхлээд модон хашлага, дараа нь чулуун хана, эцэст нь их хэрэм болно. Дайралтаас хамгаалж, дээрэмд алдах нөөцийг багасгана. Дайралтад эвдэрвэл засуулаарай.'; }},
   {id: 'hurd', img: function(){ return ''; }, e: '⏩', t: 'Хурдасгах', x: function(){ return 'Барилга, судалгаа, цехийг хурдасгагч, зоос эсвэл Алтаар хурдасгана. Зоосоор хурдасгах нь өдөрт хязгаартай.'; }}
 ];
 function seen(){ S.gds = S.gds || {}; return S.gds; }
