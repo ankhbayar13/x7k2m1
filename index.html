@@ -5265,7 +5265,7 @@ function emjText(n){
   const p=n.parentNode; if(!p||EMSKIP[p.nodeName]||p.isContentEditable) return; if(p.closest&&(p.closest('button[onclick="chatOpen()"]')||p.closest('#rxbar,.rxr'))) return;
   const s=n.nodeValue; if(!s||!EMTEST.test(s)) return;
   EMRE.lastIndex=0; let m, last=0, fr=null;
-  while((m=EMRE.exec(s))){ const xu=window.EMXU[m[1]]; const u=xu||((EMJ[m[1]]==='stone'&&window.STONEI)?window.STONEI:IC['gi_'+EMJ[m[1]]]); if(!u) continue; fr=fr||document.createDocumentFragment(); if(m.index>last) fr.appendChild(document.createTextNode(s.slice(last,m.index))); const im=document.createElement('img'); im.className=xu?'emj emx':'emj'; im.src=u; im.alt=m[1]; fr.appendChild(im); last=m.index+m[0].length; }
+  while((m=EMRE.exec(s))){ if(m[1]==='📢'&&p.closest&&p.closest('#chl2')) continue; const xu=window.EMXU[m[1]]; const u=xu||((EMJ[m[1]]==='stone'&&window.STONEI)?window.STONEI:IC['gi_'+EMJ[m[1]]]); if(!u) continue; fr=fr||document.createDocumentFragment(); if(m.index>last) fr.appendChild(document.createTextNode(s.slice(last,m.index))); const im=document.createElement('img'); im.className=xu?'emj emx':'emj'; im.src=u; im.alt=m[1]; fr.appendChild(im); last=m.index+m[0].length; }
   if(!fr) return; if(last<s.length) fr.appendChild(document.createTextNode(s.slice(last))); p.replaceChild(fr,n);
 }
 function emjScan(root){
@@ -5439,7 +5439,11 @@ function chSplit(t){ let s=String(t||'').replace(/[<>&"]/g,'').replace(/\s+/g,' 
 function chLv(m){ try{ if(m.uid===CL.uid&&S.pl) return S.pl; const p=window.PXC&&PXC[m.uid]; if(p&&p.l) return p.l; }catch(e){} return m.lv||1; }
 function chNm(m){ try{ if(m.uid===CL.uid&&S.prof&&S.prof.name) return S.prof.name; const p=window.PXC&&PXC[m.uid]; if(p&&p.n) return p.n; }catch(e){} return m.n||'Хаан'; }
 /* Зөвхөн админ (ID #436364 эсвэл админ имэйл) тавьсан линк товшигдоно; зөвхөн зөвшөөрсөн сайтууд */
-function chLk(m){ const t=esc2(m.m); try{ const adm=(m.uid&&pidOf(m.uid)===436364)||(m.uid===CL.uid&&isAdm()); if(!adm) return t;
+/* Админы зурвас: цол, Lv харуулахгүй */
+function chAdm(m){ try{ return !!m&&((m.uid&&pidOf(m.uid)===436364)||(m.uid===CL.uid&&isAdm())); }catch(e){ return false; } }
+/* 📢 бүрээг чатад харуулахгүй */
+function chNoHorn(x){ const a=String(x||''), b=a.replace(/[\u{1F4E2}\u{1F4E3}\u{1F4EF}]\uFE0F?\s*/gu,'').trim(); return b||a; }
+function chLk(m){ const t=esc2(chNoHorn(m.m)); try{ const adm=(m.uid&&pidOf(m.uid)===436364)||(m.uid===CL.uid&&isAdm()); if(!adm) return t;
   return t.replace(/https:\/\/[^\s<>"']+/g,u=>{ let h=''; try{ h=new URL(u.replace(/&amp;/g,'&')).hostname.toLowerCase(); }catch(e){ return u; }
     if(!/(^|\.)(facebook\.com|fb\.com|fb\.me|m\.me|instagram\.com|tiktok\.com|youtube\.com|youtu\.be)$/.test(h)) return u;
     return '<a class="kLnk" href="'+u+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">'+u.replace(/^https:\/\/(www\.)?/,'')+'</a>'; }); }catch(e){ return t; } }
@@ -5459,7 +5463,7 @@ function chatDraw(scroll){ chSelfFix(); const l=document.getElementById('chl2');
   if(!ms.length){ l.innerHTML='<div class="kE">Одоогоор зурвас алга. Эхний зурвасыг та бичээрэй!</div>'; return; }
   const near=l.scrollHeight-l.scrollTop-l.clientHeight<80;
   l.innerHTML=ms.map(m=>{ const av=chAv(m);
-    return '<div class="kM kx'+(m.uid===me?' me':'')+'"><img src="'+av+'"><div class="kB" onclick="chatSel(\''+m.id+'\')"><div class="kN">'+(window.rkTag?rkTag({id:m.uid}):'')+esc2(chNm(m))+'<i>Lv '+chLv(m)+'</i>'+(m.ti?'<u class="kT" style="color:'+(/^#[0-9a-fA-F]{3,8}$/.test(m.tc||'')?m.tc:'#ffd770')+'">'+esc2(String(m.ti).slice(0,24))+'</u>':'')+'<s>'+chTime(m.t)+'</s></div><div class="kT2">'+chLk(m)+'</div>'+(CHT.sel===m.id?'<div class="kA">'+(m.uid!==me?'<button onclick="event.stopPropagation();chatHide(\''+m.uid+'\')">🚫 Нуух</button>':'')+(isAdm()?'<button onclick="event.stopPropagation();chatDel(\''+m.id+'\')">🗑 Устгах</button>':'')+'</div>':'')+'</div></div>'; }).join('');
+    return '<div class="kM kx'+(m.uid===me?' me':'')+'"><img src="'+av+'"><div class="kB" onclick="chatSel(\''+m.id+'\')"><div class="kN">'+(window.rkTag&&!chAdm(m)?rkTag({id:m.uid}):'')+esc2(chNm(m))+(chAdm(m)?'':'<i>Lv '+chLv(m)+'</i>')+(m.ti&&!chAdm(m)?'<u class="kT" style="color:'+(/^#[0-9a-fA-F]{3,8}$/.test(m.tc||'')?m.tc:'#ffd770')+'">'+esc2(String(m.ti).slice(0,24))+'</u>':'')+'<s>'+chTime(m.t)+'</s></div><div class="kT2">'+chLk(m)+'</div>'+(CHT.sel===m.id?'<div class="kA">'+(m.uid!==me?'<button onclick="event.stopPropagation();chatHide(\''+m.uid+'\')">🚫 Нуух</button>':'')+(isAdm()?'<button onclick="event.stopPropagation();chatDel(\''+m.id+'\')">🗑 Устгах</button>':'')+'</div>':'')+'</div></div>'; }).join('');
   if(scroll===true&&near||scroll===2) l.scrollTop=l.scrollHeight; }
 
 /* профайл зураг чатад: зургаа 48px жижиг болгож хавсаргана */
@@ -11242,7 +11246,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='677feb5adb';
+var UPDB='242643a8a9';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -30302,11 +30306,11 @@ document.head.appendChild(st); })();
   window.rxWhoX=function(){ var o=document.getElementById('rxwho'); if(o) o.remove(); };
   function who(m){ rxWhoX(); var r=rxOf(m), g={}; Object.keys(r).forEach(function(u){ (g[r[u]]=g[r[u]]||[]).push(u); }); var ks=Object.keys(g).sort(function(a,b){ return g[b].length-g[a].length; }); if(!ks.length) return;
     var nm=function(u){ return chNm({uid:u,n:(CHT.rxn&&CHT.rxn[u])||'Тоглогч'}); };
-    var o=document.createElement('div'); o.id='rxwho'; o.innerHTML='<div class="rw"><div class="rh"><b>Хэн дарсан</b><button onclick="rxWhoX()">✕</button></div><div class="rb">'+ks.map(function(e){ return '<div class="rg"><span class="re">'+esc2(e)+' '+g[e].length+'</span><div class="rn">'+g[e].map(function(u){ return '<button data-u="'+esc2(u)+'">'+esc2(String(nm(u)).slice(0,14))+'</button>'; }).join('')+'</div></div>'; }).join('')+'</div></div>';
+    var o=document.createElement('div'); o.id='rxwho'; o.innerHTML='<div class="rxw-rw"><div class="rxw-rh"><b>Хэн дарсан</b><button onclick="rxWhoX()">✕</button></div><div class="rxw-rb">'+ks.map(function(e){ return '<div class="rxw-rg"><span class="rxw-re">'+esc2(e)+' '+g[e].length+'</span><div class="rxw-rn">'+g[e].map(function(u){ return '<button data-u="'+esc2(u)+'">'+esc2(String(nm(u)).slice(0,14))+'</button>'; }).join('')+'</div></div>'; }).join('')+'</div></div>';
     o.onclick=function(ev){ if(ev.target===o){ rxWhoX(); return; } var b=ev.target.closest&&ev.target.closest('button[data-u]'); if(!b) return; var u=b.dataset.u; rxWhoX(); if(window.chOpenP) chOpenP({uid:u,n:nm(u)}); };
     document.body.appendChild(o); }
   document.addEventListener('click',function(ev){ var d=ev.target.closest&&ev.target.closest('#chl2 .rxr'); if(!d) return; try{ if(!isAdm()) return; }catch(e){ return; } var row=d.closest('.kM'), i=[].slice.call(document.querySelectorAll('#chl2 .kM')).indexOf(row), m=msgs()[i]; if(!m) return; ev.stopPropagation(); ev.preventDefault(); who(m); },true);
-  (function(){ var c=document.createElement('style'); c.textContent='#chat .rxr{cursor:pointer}#rxwho{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}#rxwho .rw{width:100%;max-width:330px;max-height:70vh;display:flex;flex-direction:column;background:#e9dfc8;border:1px solid #b9a57e;border-radius:14px;overflow:hidden;color:#3a2a18;box-shadow:0 8px 26px rgba(0,0,0,.55)}#rxwho .rh{display:flex;align-items:center;justify-content:space-between;background:#6a5642;color:#fff;padding:8px 8px 8px 14px;font-size:16px}#rxwho .rh button{width:36px;height:36px;border:0;border-radius:18px;background:#4a3a2a;color:#fff;font-size:16px}#rxwho .rb{padding:10px 12px;overflow-y:auto}#rxwho .rg{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #cdbd98}#rxwho .rg:last-child{border-bottom:0}#rxwho .re{flex:none;min-width:48px;font-size:16px;font-weight:bold;line-height:30px;color:#3a2a18}#rxwho .rn{display:flex;flex-wrap:wrap;gap:6px}#rxwho .rn button{min-height:30px;padding:4px 10px;border:1px solid #cdbd98;border-radius:9px;background:#f7f0df;color:#2a1c0e;font-size:14px}'; document.head.appendChild(c); })();
+  (function(){ var c=document.createElement('style'); c.textContent='#chat .rxr{cursor:pointer}#rxwho{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}#rxwho .rxw-rw{width:100%;max-width:330px;max-height:70vh;display:flex;flex-direction:column;background:#e9dfc8;border:1px solid #b9a57e;border-radius:14px;overflow:hidden;color:#3a2a18;box-shadow:0 8px 26px rgba(0,0,0,.55)}#rxwho .rxw-rh{display:flex;align-items:center;justify-content:space-between;background:#6a5642;color:#fff;padding:8px 8px 8px 14px;font-size:16px}#rxwho .rxw-rh button{width:36px;height:36px;border:0;border-radius:18px;background:#4a3a2a;color:#fff;font-size:16px}#rxwho .rxw-rb{padding:10px 12px;overflow-y:auto}#rxwho .rxw-rg{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #cdbd98}#rxwho .rxw-rg:last-child{border-bottom:0}#rxwho .rxw-re{flex:none;min-width:48px;font-size:16px;font-weight:bold;line-height:30px;color:#3a2a18}#rxwho .rxw-rn{display:flex;flex-wrap:wrap;gap:6px}#rxwho .rxw-rn button{min-height:30px;padding:4px 10px;border:1px solid #cdbd98;border-radius:9px;background:#f7f0df;color:#2a1c0e;font-size:14px}'; document.head.appendChild(c); })();
   window.chRxTest=function(i,e){ var m=msgs()[i]; if(m) return setRx(m,e); };
 })();
 </script>
