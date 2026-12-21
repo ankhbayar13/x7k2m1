@@ -7015,13 +7015,13 @@ async function ckMem(k,force){
 function ckRows(k){
   const d=CKD.docs[k]||null, a=(CKD.mem[k]||[]).filter(x=>!ckKicked(CKD.docs[k],x.id));
   if(typeof CL!=='undefined'&&CL.uid&&S.clan===k&&!ckKicked(d,CL.uid)&&!a.some(x=>x.id===CL.uid)) a.push({id:CL.uid,n:S.prof.name||'Хаан',p:totalPower(),l:S.pl||1,t:wmNow()});
-  if(d&&d.ow&&!a.some(x=>x.id===d.ow)) a.push({id:d.ow,n:d.on||'Хаан',p:0,l:0,t:0});
+  if(d&&d.ow&&!admHid(d.ow)&&!a.some(x=>x.id===d.ow)) a.push({id:d.ow,n:d.on||'Хаан',p:0,l:0,t:0});
   a.sort((x,y)=>((d&&y.id===d.ow)-(d&&x.id===d.ow))||((y.p||0)-(x.p||0)));
   return a;
 }
 const CK_BAN=7*864e5;
 const ckKicked=(d,uid)=>{ const t=d&&d.kk&&d.kk[uid]; return !!t&&wmNow()-t<CK_BAN; };
-function ckCnt(i){ const d=CKD.docs[i], a=(CKD.mem[i]||[]).filter(x=>!ckKicked(d,x.id)); if(d&&d.ow&&!a.some(x=>x.id===d.ow)) a.push({id:d.ow}); return a.length; }
+function ckCnt(i){ const d=CKD.docs[i], a=(CKD.mem[i]||[]).filter(x=>!ckKicked(d,x.id)); if(d&&d.ow&&!admHid(d.ow)&&!a.some(x=>x.id===d.ow)) a.push({id:d.ow}); return a.length; }
 function ckAgo(t){ if(!t) return ''; const m=Math.max(0,Math.floor((wmNow()-t)/60000)); if(m<15) return 'онлайн'; if(m<60) return m+'мин'; const h=Math.floor(m/60); return h<48?h+'ц':Math.floor(h/24)+'ө'; }
 function ckGem(px){ try{ return ico('ui_gem',px||16); }catch(e){ return '💎'; } }
 
@@ -7114,7 +7114,7 @@ async function ckGive(k,uid){
     d.ow=uid; d.on=nm; d.tt=tt; S.ckOwn=null; try{ save(); }catch(e){}
     say('👑 '+nm+' одоо '+CLN[k].n+' кланы Хаан боллоо'); try{ sfx('ok'); }catch(e){} try{ ckLog(k,'give',nm); }catch(e){}
     try{ clPushL(true); }catch(e){} try{ refresh(); }catch(e){}
-  }catch(e){ say('Хаан шилжүүлж чадсангүй'); try{ sfx('err'); }catch(x){} }
+  }catch(e){ say('Хаан шилжүүлж чадсангүй ('+String((e&&(e.code||e.message))||'?').slice(0,40)+')'); try{ sfx('err'); }catch(x){} }
   finally{ CKD.busy=0; ckRender(); }
 }
 function ckKickAsk(k,uid){
@@ -9533,7 +9533,7 @@ setTimeout(()=>{ try{ bgmLoad('battle'); }catch(e){} },25000);
     try{
       const my=wmClanId(), ok=WMT.ok&&wmS('wm_hq0');
       CLN.forEach((q,i)=>{
-        const d=(typeof CKD!=='undefined')&&CKD.docs&&CKD.docs[i]; if(!d||!d.ow) return; if(window.KG&&KG.ents.some(e=>e.cl===i&&e.kg)) return;
+        const d=(typeof CKD!=='undefined')&&CKD.docs&&CKD.docs[i]; if(!d||!d.ow||admHid(d.ow)) return; if(window.KG&&KG.ents.some(e=>e.cl===i&&e.kg)) return;
         const isMy=i===my, s=ok?wmS('wm_hq'+i):null, ww=s?0.85*s.iw:0, hh=s?ww*s.ih/s.iw:0, qx=isMy&&s?q.x-190:q.x, qy=isMy&&s?q.y-175:q.y;
         if(!vis(qx,qy,320)) return;
         const row=((CKD.mem&&CKD.mem[i])||[]).find(x=>x.id===d.ow);
@@ -9652,7 +9652,7 @@ function mhImg(id){
     let my=-1, op=-1, me='';
     try{ my=wmClanId(); op=my>=0?wmOpp(my,wmWeek()):-1; me=(typeof CL!=='undefined'&&CL.uid)||''; }catch(e){ return; }
     const docs=(typeof CKD!=='undefined'&&CKD.docs)||{}; const L=[];
-    for(let i=0;i<10;i++){ if(i===my) continue; const d=docs[i]; if(!d||!d.ow||d.ow===me) continue; const r=KG.rows[d.ow]; if(!r||!(r.p>0)) continue; L.push({i:i,uid:d.ow,r:r,d:d}); }
+    for(let i=0;i<10;i++){ if(i===my) continue; const d=docs[i]; if(!d||!d.ow||d.ow===me||admHid(d.ow)) continue; const r=KG.rows[d.ow]; if(!r||!(r.p>0)) continue; L.push({i:i,uid:d.ow,r:r,d:d}); }
     const key=L.map(x=>x.i+':'+x.uid+':'+Math.round(x.r.p)+':'+(x.r.t||0)).join(',')+'|'+op+'|'+(WMT.ok?1:0);
     if(key===KG.key) return; KG.key=key;
     KG.ents=L.map(x=>{ const q=CLN[x.i], s=WMT.ok?wmS('wm_hq'+x.i):null, ww=s?0.85*s.iw:150, hh=s?ww*s.ih/s.iw:150;
@@ -11246,7 +11246,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='08485a16bb';
+var UPDB='47321bc518';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -17732,9 +17732,14 @@ function aliMemOpen(uid){
   let h='<div class="ali-mh">'+aliAv(x.n,own?'#c9972b':'',54)+'<div><b>'+(own?'👑 ':'')+esc2(String(x.n||'Тоглогч').slice(0,16))+'</b><div class="ali-sm">R'+aliRankOf(d,x)+(t&&!own?' · '+CK_TT[t]:'')+' · ⚔ '+cn(x.p||0)+' · Lv '+(x.l||1)+'</div></div></div>';
   h+='<div class="ali-bw">'+aliBtn('ℹ Дэлгэрэнгүй','aliSubClose();ckInfo('+k+',\''+uid+'\')')+(uid!==me?aliBtn('✉ Зурвас','aliSubClose();try{dmOpen(\''+uid+'\')}catch(e){say(\'Зурвас нээгдсэнгүй\')}'):'')+'</div>';
   if(isOwner&&!own){ h+='<div class="ali-sm" style="margin:6px 0 3px">Цол өгөх</div><div class="ali-bw">'+[0,1,2,3,4,5].map(i=>aliBtn(i?CK_TT[i]:'Цолгүй','aliSubClose();ckTitle('+k+',\''+uid+'\','+i+')',t===i?'on':'')).join('')+'</div>';
+    h+=aliBtn('👑 Хаан болгох','aliGiveAsk(\''+uid+'\')','blue');
     h+=aliBtn('🚫 Кланаас хасах','aliKickAsk(\''+uid+'\')','red'); }
   aliSub(h+aliBtn('Хаах','aliSubClose()'));
 }
+/* Хаан (клан эзэмшил) шилжүүлэх */
+function aliGiveAsk(uid){ const k=ALI.k, x=ckRows(k).find(y=>y.id===uid); if(!x) return; aliSubClose();
+  const go=()=>{ ckGive(k,uid).then(()=>ckFetch(true)).then(()=>ckMem(k,true)).then(()=>aliRender()).catch(()=>{}); };
+  try{ dxAsk('«'+esc2(String(x.n||'Тоглогч').slice(0,16))+'» тоглогчийг кланы Хаан болгох уу? Та энгийн гишүүн болно. Буцаах бол шинэ Хаан өөрөө шилжүүлнэ.','Хаан болгох',go,'Болих'); }catch(e){ go(); } }
 function aliKickAsk(uid){ const k=ALI.k; aliSubClose(); try{ dxAsk('Энэ гишүүнийг кланаас хасах уу? (7 хоног эргэж орж болохгүй)','Хасах',()=>{ ckKick(k,uid).then(()=>{ ckMem(k,true).then(()=>aliRender()); }); },'Болих'); }catch(e){ ckKick(k,uid); } }
 
 /* ---------- УДИРДАХ ---------- */
@@ -20492,6 +20497,17 @@ const RC_KEY='dxxrc1';
 function rcLoad(){ try{ const o=JSON.parse(localStorage.getItem(RC_KEY)||'null'); if(o&&o.r&&o.w) return o; }catch(e){} return {t0:Date.now(),r:{},w:{},rt:0,wt:0,h:{}}; }
 function rcSave(){ try{ const R=window.DXXRC; if(!R) return; const k=Math.floor(Date.now()/3600000)-48; Object.keys(R.h||{}).forEach(x=>{ if(+x<k) delete R.h[x]; }); localStorage.setItem(RC_KEY,JSON.stringify(R)); }catch(e){} }
 function rcReset(){ window.DXXRC={t0:Date.now(),r:{},w:{},rt:0,wt:0,h:{}}; rcSave(); try{ if(cur==='cloud') fillMA(); }catch(e){} }
+/* Админыг (ID #436364) бусад тоглогчид бүх жагсаалтаас нууна. Админ өөрөө бүгдийг харна. */
+function admHid(u){ try{ return !!u&&pidOf(u)===436364&&!(CL.uid&&pidOf(CL.uid)===436364)&&!isAdm(); }catch(e){ return false; } }
+function admSnap(c,s){ try{ if(!s||!s.docs||['lb','feed','raid','clanlog','clans','ctm','cxm','cxh'].indexOf(c)<0) return s; let hit=0; const out=[];
+    const mask=(d,o)=>({id:d.id,ref:d.ref,metadata:d.metadata,exists:()=>true,data:()=>Object.assign({},d.data(),o)});
+    s.docs.forEach(d=>{ const x=d.data()||{};
+      if(c==='clans'){ if(admHid(x.ow)){ hit=1; out.push(mask(d,{on:'Хаан'})); } else out.push(d); return; }
+      const h=admHid(d.id)||admHid(x.u); if(!h){ out.push(d); return; }
+      if(c==='ctm'||c==='cxm'||c==='cxh'){ hit=1; out.push(mask(d,{n:'Гишүүн'})); return; }
+      if(c==='clanlog'&&['join','leave','buy','ann'].indexOf(x.e)<0){ out.push(d); return; }
+      hit=1; });
+    if(!hit) return s; return {docs:out,size:out.length,empty:!out.length,metadata:s.metadata||{},query:s.query,forEach:f=>out.forEach(f),docChanges:()=>(typeof s.docChanges==='function'?s.docChanges():[])}; }catch(e){ return s; } }
 function dxxWrapF(F){ try{
   const R=window.DXXRC=window.DXXRC||rcLoad();
   const pathOf=x=>{ try{ if(!x) return '?'; if(typeof x.path==='string'&&x.path) return x.path; const q=x._query; if(q&&q.path&&typeof q.path.canonicalString==='function'){ const p=q.path.canonicalString(); if(p) return p; } if(q&&q.collectionGroup) return 'cg:'+q.collectionGroup; }catch(e){} return '?'; };
@@ -20507,9 +20523,9 @@ function dxxWrapF(F){ try{
   const ffErr=()=>Object.assign(new Error('ff-off'),{code:'unavailable'});
   const ffTx=r=>{ const k=ffKind(raw(r)); if(k){ ffHit(k); throw ffErr(); } };
   G.getDoc=async function(ref){ { const k=ffKind(raw(ref)); if(k){ ffHit(k); return {exists:()=>false,data:()=>undefined,id:ref&&ref.id,ref:ref}; } } const s=await F.getDoc(ref); add(cat(pathOf(ref)),'d',1); return s; };
-  G.getDocs=async function(q){ { const k=ffKind(raw(q),q); if(k){ ffHit(k); return {size:0,empty:true,docs:[],forEach(){},docChanges:()=>[],metadata:{}}; } } const s=await F.getDocs(q); add(cat(pathOf(q)),'q',Math.max(1,s.size||0)); return s; };
+  G.getDocs=async function(q){ { const k=ffKind(raw(q),q); if(k){ ffHit(k); return {size:0,empty:true,docs:[],forEach(){},docChanges:()=>[],metadata:{}}; } } const s=await F.getDocs(q); add(cat(pathOf(q)),'q',Math.max(1,s.size||0)); return admSnap(raw(q),s); };
   G.onSnapshot=function(ref,...a){ { const k=ffKind(raw(ref),ref); if(k){ ffHit(k); const fns=a.filter(x=>typeof x==='function'); if(fns[1]) setTimeout(()=>{ try{ fns[1](ffErr()); }catch(e){} },0); return ()=>{}; } } const c=cat(pathOf(ref)); const i=a.findIndex(x=>typeof x==='function');
-    if(i>=0){ const fn=a[i]; let first=1; a[i]=function(s){ try{ if(!(s.metadata&&s.metadata.hasPendingWrites)){ let n=1; if(typeof s.docChanges==='function'){ n=s.docChanges().length; if(first&&n===0) n=1; } if(n>0) add(c,'l',n); } first=0; }catch(e){} return fn.apply(this,arguments); }; }
+    if(i>=0){ const fn=a[i]; let first=1; a[i]=function(s){ try{ if(!(s.metadata&&s.metadata.hasPendingWrites)){ let n=1; if(typeof s.docChanges==='function'){ n=s.docChanges().length; if(first&&n===0) n=1; } if(n>0) add(c,'l',n); } first=0; }catch(e){} return fn.call(this,(s&&s.docs)?admSnap(raw(ref),s):s); }; }
     return F.onSnapshot(ref,...a); };
   ['setDoc','addDoc','updateDoc','deleteDoc'].forEach(k=>{ if(typeof F[k]!=='function') return; G[k]=async function(ref,...a){ { const kk=ffKind(raw(ref)); if(kk){ ffHit(kk); throw ffErr(); } } const r=await F[k](ref,...a); addW(cat(pathOf(ref)),1); return r; }; });
   if(typeof F.runTransaction==='function') G.runTransaction=function(db,fn,o){ return F.runTransaction(db,function(tx){
@@ -30901,7 +30917,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="hv2/hv2.js?v=7"></script>
 <script id="wadmpf">
 /* Админы профайлыг бусад тоглогч хаанаас ч нээхгүй (Топ, найз, арена, клан). Админ өөрөө харна. */
-(function(){ const hid=u=>{ try{ return !!u&&!isAdm()&&pidOf(u)===436364; }catch(e){ return false; } };
+(function(){ const hid=admHid;
   if(typeof socOpen==='function'){ const _o=socOpen; socOpen=window.socOpen=function(id){ if(hid(id)) return; return _o.apply(this,arguments); }; }
   if(typeof window.pfOpenUid==='function'){ const _p=window.pfOpenUid; window.pfOpenUid=function(u){ if(hid(u)) return; return _p.apply(this,arguments); }; }
 })();
