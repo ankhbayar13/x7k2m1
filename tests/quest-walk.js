@@ -5,7 +5,7 @@
    - барилга/гол гэрийг тоглоомын жинхэнэ upgrade()-ээр ахиулж, бусдыг төлөвөөр биелүүлээд шагналыг авна.
    Гацвал «ГАЦАА» гэж хэвлээд exit 1. Ажиллуулах: cd tests && node quest-walk.js */
 const {JSDOM, ResourceLoader, VirtualConsole} = require('jsdom'); const fs = require('fs'), path = require('path');
-const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..')), ORIGIN = 'https://talnutgiinhaan.com/';
+const ROOT = path.resolve((process.argv[2] && process.argv[2] !== 'full' && process.argv[2]) || path.join(__dirname, '..')), ORIGIN = 'https://talnutgiinhaan.com/';
 class L extends ResourceLoader { fetch(url, opt){ if(url.startsWith(ORIGIN)){ const p = path.join(ROOT, decodeURIComponent(url.slice(ORIGIN.length).split('?')[0].split('#')[0])); if(fs.existsSync(p) && /\.js$/.test(p)) return Promise.resolve(fs.readFileSync(p)); } return null; } }
 function stub(w){
   const noop = function(){ return P; }; const P = new Proxy(function(){}, {get(t, k){ if(k === 'canvas') return {width: 300, height: 300}; if(k === 'getTransform') return () => ({a:1,b:0,c:0,d:1,e:0,f:0}); if(k === 'measureText') return () => ({width: 10}); if(k === 'getImageData' || k === 'createImageData') return () => ({data: new Uint8ClampedArray(4)}); if(k==='createLinearGradient'||k==='createRadialGradient'||k==='createPattern') return () => ({addColorStop(){}}); if(k===Symbol.toPrimitive) return () => 0; return noop; }, set(){ return true; }, apply(){ return P; }});
@@ -25,7 +25,8 @@ function stub(w){
   await new Promise(r => dom.window.addEventListener('load', r)); await new Promise(r => setTimeout(r, 4000));
   const g = s => dom.window.eval(s);
   if(!g('!!window.__qst')){ console.log('qst.js ачаалагдаагүй'); process.exit(1); }
-  const out = JSON.parse(g(`(function(){
+  const FULL = process.argv.includes('full');
+  const out = JSON.parse(g(`(function(){ var FULL = ${FULL ? 1 : 0};
     var says = []; say = function(t){ says.push(String(t)); };
     refresh = function(){}; save = function(){}; try{ updateHUD = function(){}; }catch(e){} try{ sfx = function(){}; }catch(e){}
     var SRC = {gold: null, wood: null, meat: 'hashaa', milk: 'hashaa', wool: 'hashaa', grain: 'tarialan', stone: 'quarry', esgii: 'esgii', airag: 'airag', aaruul: 'aaruul', tos: 'tos', buuz: 'buuz'};
@@ -34,6 +35,7 @@ function stub(w){
     function req(k){ return (typeof BREQ !== 'undefined' && BREQ[k]) || 1; }
     S.bld = {ger: 1}; S.sites = {}; S.upg = {}; S.heroes = {}; S.won = 0; S.met = 0; S.st = {}; S.qc = {}; S.rs = {cur: null, done: {}}; S.gear2 = {mig: 1}; S.q3 = null; S.animals = {honi: 3};
     ['t_cav','t_arc','t_spr'].forEach(function(k){ S.res[k] = 0; });
+    if(FULL){ S.zones = S.zones || {}; for(var zc = 0; zc < ZC; zc++) for(var zr = 0; zr < ZR; zr++) S.zones[zk(zc, zr)] = 1; }
     q3Mig();
     function up(k){ says.length = 0; giveRes(); S.upg = {}; try{ upgrade(k); }catch(e){ return 'err ' + e; } if(S.upg && S.upg[k]){ delete S.upg[k]; S.bld[k] = (S.bld[k] || 0) + 1; return ''; } return says.slice(-1)[0] || 'ахисангүй'; }
     var log = [], dead = [], n = 0, last = '';
@@ -47,18 +49,21 @@ function stub(w){
         while(!why && S.bld[k] < M.g){ why = up(k); } }
       else if(M.ty === 'g'){ if(S.bld.ger !== M.g - 1) why = 'Гол гэр ' + S.bld.ger + ' (хүлээсэн ' + (M.g - 1) + ')';
         else { gerLow().forEach(function(k){ var t = 0; while(!why && S.bld[k] < S.bld.ger && t++ < 30) why = up(k); }); if(!why) why = up('ger'); } }
-      else { var P = {honi5: 'hashaa', hero1: 'hureo', tat1: 'hureo', trp20: 'hureo', ord1: 'orders', gear1: 'smith'};
+      else { var P = {honi5: 'hashaa', hero1: 'hureo', tat1: 'hureo', trp20: 'hureo', ord1: 'orders', gear1: 'smith', ta1: 'hureo', herem1: 'hureo'};
         if(P[c.id] && !(S.bld[P[c.id]] > 0)) why = P[c.id] + ' баригдаагүй';
         if(c.id === 'tat1' && !Object.keys(S.heroes).length) why = 'баатаргүй';
         if(c.id === 'wsq1' && !['airag','aaruul','tos','esgii','buuz'].some(function(x){ return S.bld[x] > 0; })) why = 'цех алга';
-        if(!why){ var A = {met: function(){ S.met = 1; }, honi5: function(){ S.animals.honi = 5; }, hero1: function(){ S.heroes = {chinggis: 1}; }, tat1: function(){ S.won = 1; },
+        if(!why){ var A = {met: function(){ S.met = 1; }, honi5: function(){ S.animals.honi = 5; }, hero1: function(){ S.heroes = FULL ? {chinggis: 1, khasar: 1, jelme: 1} : {chinggis: 1}; }, tat1: function(){ S.won = 1; },
           sell1: function(){ S.st.sell = 1; }, ord1: function(){ S.st.ord = 1; }, trp20: function(){ S.res.t_spr = 20; }, gear1: function(){ S.gear2.cav = {helm: 1}; },
-          wsq1: function(){ S.qc.wsq = 1; }, res1: function(){ S.rs.done.e1 = 1; }, nd1: function(){ S.st.nd = 1; }}; if(A[c.id]) A[c.id](); else why = 'тест мэдэхгүй даалгавар'; } }
+          wsq1: function(){ S.qc.wsq = 1; }, res1: function(){ S.rs.done.e1 = 1; }, nd1: function(){ S.st.nd = 1; },
+          clan1: function(){ S.clan = 0; }, ta1: function(){ S.ta = S.ta || {}; S.ta.w = 1; }, wm1: function(){ S.qc.wms = 1; }, herem1: function(){ S.hrm = {lv: 1, hp: 1}; }}; if(A[c.id]) A[c.id](); else why = 'тест мэдэхгүй даалгавар'; } }
       if(why){ dead.push((c.n + 1) + '. ' + c.t + ' → ' + why); break; }
       q3Claim(); log.push(c.id);
     }
-    return JSON.stringify({log: log, dead: dead, ger: S.bld.ger, chap: S.chap, need: CHAP.length, all: q3Main().length}); })()`));
+    var skip = q3Main().filter(function(x){ return !S.q3.mc[x.id]; }).map(function(x){ return x.id; });
+    return JSON.stringify({log: log, dead: dead, ger: S.bld.ger, chap: S.chap, need: CHAP.length, all: q3Main().length, skip: skip}); })()`));
   console.log('Гол даалгавар:', out.log.length + '/' + out.all, '· Гол гэр Lv' + out.ger, '· Шинэ нутгийн нөхцөл (бүлэг):', out.chap + '/' + out.need);
-  if(out.dead.length || out.log.length !== out.all){ console.log('ГАЦАА:', out.dead.join(' | ') || 'дуусаагүй'); process.exit(1); }
+  if(out.skip.length) console.log('Боломжгүй тул алгассан (гацаа биш):', out.skip.join(', '));
+  if(out.dead.length || out.ger !== 25 || out.skip.some(id => !/^(ta1|wm1|herem1)$/.test(id)) || (FULL && out.skip.length)){ console.log('ГАЦАА:', out.dead.join(' | ') || 'дуусаагүй'); process.exit(1); }
   console.log('OK: гол даалгавар гацаагүй'); process.exit(0);
 })();
