@@ -3,7 +3,8 @@
      Хязгаар өсөх эсвэл тулаанд цэрэг хорогдоход нөөцөөс (хамгийн дээд шатнаас нь) армид буцаж орно.
      Ингэснээр хүч, тулаан, бүх тооцоо зөвхөн хязгаар хүртэлх цэргийг тоолно. Сургалт, эмнэлэг, багц хязгаарыг давж чадахгүй.
    2 Топ жагсаалтын хүч = тулааны хүч (баатар + хязгаар хүртэлх цэрэг) + барилга + түүхэн аян + эзэлсэн улс.
-     Барилга: түвшин L бүрт 30·L², Түүхэн аян: аяны оноо ×2, Эзэлсэн улс: улсын хүч ×20.
+     Барилга: түвшин L бүрт 30·L², Түүхэн аян: аяны оноо ×2, Эзэлсэн улс: улсын хүч ×20,
+     Судалгаа (2026-12-21): дууссан судалгаа бүр 1000·шат² (шат 1–6, 1-р шат 1,000 … 6-р шат 36,000).
    Тулааны тооцоо (totalPower) өөрчлөгдөхгүй. Унтраах: localStorage dxx_pwoff=1. */
 (function(){
 'use strict';
@@ -11,7 +12,7 @@ var W = window;
 if(W.__pw) return; W.__pw = 1;
 try{ if(localStorage.getItem('dxx_pwoff') === '1') return; }catch(e){}
 function ok(f){ try{ return f(); }catch(e){ try{ console.warn('[pw]', e); }catch(x){} } }
-var P = W.PWR = {bld: 30, camp: 2, conq: 20};
+var P = W.PWR = {bld: 30, camp: 2, conq: 20, res: 1000};
 
 /* ---------- 1. нөөц ---------- */
 function rsv(k){ S.rsv = S.rsv || {}; if(!S.rsv[k] || S.rsv[k].length !== 10) S.rsv[k] = [0,0,0,0,0,0,0,0,0,0]; return S.rsv[k]; }
@@ -45,9 +46,10 @@ ok(function(){ var _bh = bldHTML; bldHTML = function(k){ var h = _bh.apply(this,
 function bldPts(){ var s = 0; ok(function(){ Object.keys(S.bld || {}).forEach(function(k){ var L = +S.bld[k] || 0; if(L > 0 && BUILD[k]) s += P.bld*L*L; }); }); return s; }
 function campP(){ var s = 0; ok(function(){ s = (typeof campPts === 'function' ? campPts() : 0)*P.camp; }); return s; }
 function conqP(){ var s = 0; ok(function(){ var st = wmSt().st || {}; Object.keys(st).forEach(function(x){ var m = /^wk(\d+)$/.exec(x); if(!m || !(st[x] >= 1)) return; var i = +m[1], p = (typeof WM_P !== 'undefined' && WM_P[i]) || (i === 11 ? 9500 : 0); s += P.conq*p; }); }); return s; }
+function resP(){ var s = 0; ok(function(){ var d = (S.rs && S.rs.done) || {}; TECH.forEach(function(t){ if(d[t.id]){ var T = (+t.age || 0) + 1; s += P.res*T*T; } }); }); return s; }
 function battleP(){ var s = 0; ok(function(){ s = totalPower(); }); return s; }
-W.rankPower = function(){ ok(balance); return Math.floor(battleP() + bldPts() + campP() + conqP()); };
-W.rankParts = function(){ return {battle: battleP(), bld: bldPts(), camp: campP(), conq: conqP()}; };
+W.rankPower = function(){ ok(balance); return Math.floor(battleP() + bldPts() + campP() + conqP() + resP()); };
+W.rankParts = function(){ return {battle: battleP(), bld: bldPts(), camp: campP(), conq: conqP(), res: resP()}; };
 var hooked = 0;
 setInterval(function(){ ok(function(){ if(hooked || typeof FBM === 'undefined' || !FBM || !FBM.F || !FBM.F.setDoc) return;
   var F = FBM.F, _sd = F.setDoc;
