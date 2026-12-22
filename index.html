@@ -29340,6 +29340,8 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       if(!have) note=RN()[SEL-1]+' шатны цэрэг алга. Эхлээд '+RN()[SEL-1]+' шатаа сурга.'; }
     const CN=(!T&&window.catCount)?catCount():0; if(!T) a=[CN,0,0,0,0,0,0,0,0,0];
     const pw=T?Math.round(unitPow(T,SEL)):0;
+    if(window.trnView){ try{ const nn=Math.max(1,N); let cs=[]; if(T&&lvl){ if(up){ const c=upCalc(T,SEL-1,nn); cs=[['gold',c.gold],[c.mk==='wood'?'wood':'meat',c.main]]; } else { const c=trainCost(nn); cs=[['grain',c.grain],['wood',c.wood]]; } }
+      o.className='kmt'; o.innerHTML=trnView({T:!!T,lvl:lvl,types:TY,tab:TAB,sel:SEL,img:img(t,SEL),lock:(!T&&!CN)||(T&&SEL>=mT),pw:pw,tot:T?ttSum(a):0,name:tierName(t.ty,SEL),tiers:RN().map((r,i)=>({hd:hd(t,i),n:a[i]||0,lk:T?i>=mT:(i>0||!CN)})),note:note,up:up,have:have,n:N,max:up?have:maxAff(),cs:cs,can:can,sec:sec,inst:!!(T&&lvl&&N>0&&canAff(N))}); trnAfter(o); tick(); return; }catch(e){ console.error('[trnView]',e); o.className=''; } }
     o.innerHTML='<div class="zh"><div class="zbk" onclick="trnClose()">←</div><b>'+bn+'</b><i>'+(T?'Тув. '+lvl+'/9':'')+'</i></div>'+
       '<div class="ztip">📜 <span>'+(up?'Доод шатны цэргээ сайжруулж хүчээ өсгө.':'Илүү олон цэрэг, илүү аюулгүй нутаг.')+'</span></div>'+
       '<div class="znc"><h3>'+tierName(t.ty,SEL)+'<em>'+RN()[SEL]+'</em></h3><p>'+t.d+'</p>'+(T?'<div class="zst">Тус бүр <b>'+fm(pw)+' хүч</b> · хүч ×'+m[SEL]+' · Нийт '+fm(ttSum(a))+' цэрэг</div>':'')+'</div>'+
@@ -31024,7 +31026,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="bal/card.js?v=4s"></script>
 <script src="bal/bwin16.js?v=16"></script>
 <script src="bal/qst.js?v=9"></script>
-<script src="bal/wiki.js?v=3"></script>
+<script src="bal/wiki.js?v=4"></script>
 <script src="hv2/hv2.js?v=12"></script>
 <script src="bal/hg5.js?v=1"></script>
 <script src="bal/ob.js?v=9"></script>
@@ -31334,6 +31336,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="bal/admh.js?v=1"></script>
 <script src="bal/pop3.js?v=3"></script>
 <script src="bal/hudp.js?v=1"></script>
+<script src="bal/kemh.js?v=1"></script>
 <style id="grkcss">
 /* Баатрын зэргийн тэмдэг (S+, S, A, B, C): AI зураг hf/gr1..5.webp */
 .grb.g1,.grk.g1{--gi:url(hf/gr1.webp?v=1)}.grb.g2,.grk.g2{--gi:url(hf/gr2.webp?v=1)}.grb.g3,.grk.g3{--gi:url(hf/gr3.webp?v=1)}.grb.g4,.grk.g4{--gi:url(hf/gr4.webp?v=1)}.grb.g5,.grk.g5{--gi:url(hf/gr5.webp?v=1)}

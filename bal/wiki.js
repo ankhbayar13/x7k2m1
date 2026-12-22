@@ -44,7 +44,8 @@ document.head.appendChild(css);
 
 /* ---------- ангилал ---------- */
 var GV = {c:null, i:null};
-W.wkGo = function(c, i){ GV.c = c; GV.i = (i == null ? null : i); ok(function(){ sfx('tap'); }); ok(function(){ fillM(); }); ok(function(){ var b = document.getElementById('mbody'); if(b) b.scrollTop = 0; }); };
+var _wkP = W.wkGo;   /* Ажилчид цонхны «хүн рүү очих» (p, g) хуучнаараа ажиллана */
+W.wkGo = function(c, i){ if((c === 'p' || c === 'g') && typeof _wkP === 'function') return _wkP.apply(this, arguments); GV.c = c; GV.i = (i == null ? null : i); ok(function(){ sfx('tap'); }); ok(function(){ fillM(); }); ok(function(){ var b = document.getElementById('mbody'); if(b) b.scrollTop = 0; }); };
 W.wkBack = function(){ if(GV.i != null) GV.i = null; else GV.c = null; ok(function(){ fillM(); }); };
 W.wkOchih = function(fn){ ok(function(){ closeM(); }); setTimeout(function(){ ok(fn); }, 60); };
 function back(){ return '<button class="btn wk-bk" onclick="wkBack()">‹ Буцах</button>'; }
