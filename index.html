@@ -4721,7 +4721,7 @@ function socFr(id){ S.friends=S.friends||[]; const i=S.friends.findIndex(x=>x.id
 const frKey=(a,b)=>a+'_'+b;
 async function socReq(id){ if(id===CL.uid){ say('Энэ чи өөрөө шүү 🙂'); return; } if((S.friends||[]).length>=30){ say('Найз 30 хүртэл байна'); return; }
   if((CL.rin||[]).some(x=>x.from===id)){ socAcc(id); return; }
-  try{ const {F,db}=FBM; const r=CL.sv||{}; await F.setDoc(F.doc(db,'freq',frKey(CL.uid,id)),{from:CL.uid,to:id,fn:String(S.prof.name||'Хаан').slice(0,14),fl:S.pl||1,fp:Math.floor(totalPower()),st:'p',t:Date.now()});
+  try{ const {F,db}=FBM; const r=CL.sv||{}; await F.setDoc(F.doc(db,'freq',frKey(CL.uid,id)),{from:CL.uid,to:id,fn:String(S.prof.name||'Хаан').slice(0,14),fl:S.pl||1,fp:(window.rankPower?rankPower():Math.floor(totalPower())),st:'p',t:Date.now()});
     CL.rout=(CL.rout||[]).filter(x=>x.to!==id).concat([{from:CL.uid,to:id,st:'p'}]); say('📩 Найзын хүсэлт илгээгдлээ'); fillM(); }
   catch(e){ const c=String((e&&e.code)||''); say(/permission/.test(c)?'Firebase-д "freq" дүрэм нэмэгдээгүй байна (админд хэл)':'Илгээж чадсангүй. Интернетээ шалгаад дахин оролд'); } }
 async function socCancel(id){ try{ const {F,db}=FBM; await F.deleteDoc(F.doc(db,'freq',frKey(CL.uid,id))); CL.rout=(CL.rout||[]).filter(x=>x.to!==id); say('Хүсэлт цуцлагдлаа'); fillM(); }catch(e){ say('Алдаа гарлаа'); } }
@@ -31378,7 +31378,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 </style>
 <script src="bal/vh.js?v=5"></script>
 <script src="bal/shp2.js?v=3"></script>
-<script src="bal/frh.js?v=2"></script>
+<script src="bal/frh.js?v=3"></script>
 <script src="bal/bagh.js?v=1"></script>
 <script src="bal/warh.js?v=1"></script>
 <script src="bal/malh.js?v=1"></script>
