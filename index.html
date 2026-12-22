@@ -29787,7 +29787,7 @@ document.head.appendChild(st); })();
 </script>
 <script id="ogdoffer">
 /* «Анхны бэлэг» санал: S баатар + авдар, ₮14,900, тус бүр нэг удаа, 3 хоногийн хугацаатай.
-   Баатрууд дараалан: Хасар → Зэлмэ → Мухулай → Бөртэ → Сорхагтани (limit баатар Жамуха орохгүй). Тоглогчид байгаа баатрыг алгасна; бүгд байвал санал гарахгүй.
+   Баатрууд: Хасар, Зэлмэ, Мухулай, Бөртэ, Сорхагтани (limit баатар орохгүй), тоглогч сумаар сонгоно. Тоглогчид байгаа баатрыг алгасна; бүгд байвал санал гарахгүй.
    Төлбөрийн ID: 'ofh_'+баатар (Worker дээр тус бүр 14900). */
 (function(){
   var DUR=3*864e5, PRICE=14900;
@@ -29795,11 +29795,13 @@ document.head.appendChild(st); })();
     {k:'borte',n:'Бөртэ хатан',d:'Их хатан, ухаант зөвлөгч'},{k:'sorkh',n:'Сорхагтани бэхи',d:'Ухаант хатан, хаадын эх'}];
   function own(k){ try{ return !!(S.heroes&&S.heroes[k]); }catch(e){ return false; } }
   /* одоогийн санал: S.ofh={k,t0,b}. Авсан/дууссан/баатар нь байгаа бол дараагийн байхгүй баатар руу шилжинэ */
-  function cur(){ try{ if(typeof S==='undefined'||!S||!S.heroes) return null; var o=S.ofh;
-      if(o&&!o.b&&!own(o.k)&&!(o.t0&&o.t0+DUR<=Date.now())) return CH.find(function(c){ return c.k===o.k; })||null;
-      var from=o?CH.findIndex(function(c){ return c.k===o.k; })+1:0;
-      for(var i=from;i<CH.length;i++) if(!own(CH[i].k)){ S.ofh={k:CH[i].k,t0:0,b:0}; return CH[i]; }
-      return null; }catch(e){ return null; } }
+  /* Тоглогч сумаар аль S баатраа авахаа сонгоно (2026-12-23). S.ofh={k:сонгосон,t0,b,n:хэд дэх санал 0..4}. Дууссан/авсан бол дараагийн санал; нийт 5 удаа, хуучин дараалалтай ижил */
+  function list(){ return CH.filter(function(c){ return !own(c.k)&&!(S.paid&&S.paid['ofh_'+c.k]); }); }
+  function cur(){ try{ if(typeof S==='undefined'||!S||!S.heroes) return null; var o=S.ofh, L=list(); if(!L.length) return null;
+      if(o&&o.n==null) o.n=Math.max(0,CH.findIndex(function(c){ return c.k===o.k; }));
+      if(!o||o.b||(o.t0&&o.t0+DUR<=Date.now())){ var n=o?o.n+1:0; if(n>=CH.length) return null; S.ofh={k:L[0].k,t0:0,b:0,n:n}; return L[0]; }
+      var c=L.find(function(q){ return q.k===o.k; }); if(!c){ c=L[0]; o.k=c.k; } return c; }catch(e){ return null; } }
+  window.ogdPick=function(d){ var c=cur(), L=list(); if(!c||L.length<2) return; var x=L[(L.indexOf(c)+d+L.length)%L.length]; S.ofh.k=x.k; try{ sfx('tap'); }catch(e){} try{ save(); }catch(e){} };
   function ID(){ var c=cur(); return c?'ofh_'+c.k:''; }
   var im=function(k,px){ try{ return ico(k,px)||''; }catch(e){ return ''; } };
   var fmt=function(n){ return Math.round(n).toLocaleString('en-US'); };
@@ -29828,7 +29830,7 @@ document.head.appendChild(st); })();
     try{ if(typeof itAdd==='function') itAdd('b1',20); else { S.it=S.it||{}; S.it.b1=(S.it.b1||0)+20; } }catch(e){ S.it=S.it||{}; S.it.b1=(S.it.b1||0)+20; } it.push({k:'item',n:20,l:'Барилга 1ц хурдасгагч'});
     S.res.meat=(S.res.meat||0)+100000; it.push({k:'meat',n:100000,l:'Мах'});
     S.res.wood=(S.res.wood||0)+100000; it.push({k:'wood',n:100000,l:'Мод'});
-    if(S.ofh&&S.ofh.k===H.k) S.ofh.b=1; try{ rkAdd(35,'Худалдан авалт'); }catch(e){}
+    if(S.ofh) S.ofh.b=1; try{ rkAdd(35,'Худалдан авалт'); }catch(e){}
     try{ save(); }catch(e){} try{ refresh(); }catch(e){}
     close(); try{ rwShow({t:'🎁 Анхны бэлэг',s:H.n+' баатар болон авдрын бүх зүйл',it:it}); }catch(e){ say('🎁 Анхны бэлэг авлаа!'); } }
   var _gp=grantPack;
@@ -29838,7 +29840,7 @@ document.head.appendChild(st); })();
   payName=function(id){ if(typeof id==='string'&&id.indexOf('ofh_')===0){ var H=CH.find(function(c){ return c.k===id.slice(4); }); return 'Анхны бэлэг · '+(H?H.n:''); } return _pn.apply(this,arguments); };
   payPrice=function(id){ if(typeof id==='string'&&id.indexOf('ofh_')===0) return PRICE; return _pp.apply(this,arguments); };
   function close(){ var e=document.getElementById('ofov'); if(e) e.remove(); }
-  window.ogdApi={live:live,cur:cur,left:left,price:PRICE,start:O};
+  window.ogdApi={live:live,list:list,cur:cur,left:left,price:PRICE,start:O};
   window.ogdClose=close;
   window.ogdBuy=function(){ if(!live()) { close(); return; } buyReal(ID()); };
   window.ogdOpen=function(){ if(!live()) return; O(); close(); var H=cur();
