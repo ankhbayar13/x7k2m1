@@ -64,10 +64,11 @@ css.textContent =
 '.q3r .ic{font-size:20px;flex:none;width:26px;text-align:center}.q3r .bd{flex:1;min-width:0}.q3r .tt{font-size:13px;font-weight:700;color:#fff}.q3r .sm2{font-size:11.5px;color:#cdb98e}' +
 '.q3r .q3bar{height:6px;margin:4px 0 0}.q3r .btn{flex:none;padding:6px 9px!important;font-size:12.5px!important}.q3r.dn .tt{color:#9fe08a}' +
 '.q3lk{font-size:12px;color:#b8a27a;margin-top:6px}' +
-'#q3line{position:fixed;left:6px;z-index:4;max-width:230px;display:none;align-items:center;gap:6px;background:#2b1d12ee;border:2px solid #c9972b;border-radius:10px;padding:6px 10px 6px 7px;color:#ffe9b0;font:700 12.5px/1.25 sans-serif;box-shadow:0 2px 6px #0008;cursor:pointer;pointer-events:auto}' +
-'#q3line .ic{font-size:18px;flex:none}#q3line .tx{min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#q3line .pg{color:#ffd770;font-size:11.5px}' +
-'#q3line i{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;border-radius:9px;background:#d33;color:#fff;font:bold 11px/18px sans-serif;text-align:center;font-style:normal;padding:0 4px}' +
-'#q3line.rdy{border-color:#ffe066;animation:q3l 1.2s ease-in-out infinite}@keyframes q3l{0%,100%{box-shadow:0 0 0 #ffd770}50%{box-shadow:0 0 14px #ffd770}}';
+/* одоогийн даалгаврын самбар: hf/qline.webp хүрээ (хуйлмал бичиг зурагтаа бий тул .ic нуугдана) */
+'#q3line{position:fixed;left:2px;z-index:4;width:232px;height:73px;box-sizing:border-box;display:none;align-items:center;background:url(hf/qline.webp?v=1) center/100% 100% no-repeat;border:0;padding:17px 24px 11px 68px;color:#ffe9b0;font:700 12.5px/1.2 sans-serif;text-shadow:0 1px 2px #000;filter:drop-shadow(0 2px 3px #0009);cursor:pointer;pointer-events:auto}' +
+'#q3line .ic{display:none}#q3line .tx{min-width:0;width:100%;max-height:45px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}#q3line .pg{color:#ffd24a;font-size:11.5px}#q3line.lg{font-size:11px;line-height:1.15}#q3line.lg .pg{font-size:10.5px}' +
+'#q3line i{position:absolute;top:4px;right:6px;min-width:17px;height:17px;border-radius:9px;background:#d33;color:#fff;font:bold 10.5px/17px sans-serif;text-align:center;font-style:normal;text-shadow:none;padding:0 3px;box-sizing:border-box}' +
+'#q3line.rdy{animation:q3l 1.2s ease-in-out infinite}@keyframes q3l{0%,100%{filter:drop-shadow(0 2px 3px #0009)}50%{filter:drop-shadow(0 0 7px #ffd770) drop-shadow(0 2px 3px #0009)}}';
 document.head.appendChild(css);
 
 function vis(e){ if(!e || !e.isConnected) return false; if(!e.getClientRects) return true; var r = e.getClientRects(); return r.length > 0 || !(document.body && document.body.getClientRects().length); }
@@ -456,11 +457,11 @@ function upLine(force){ ok(function(){
   if(c){ var v = val(c.q); tx = c.q.t; pg = fm(Math.min(v, c.q.g)) + '/' + fm(c.q.g); if(v >= c.q.g){ ic = '🎁'; rdy = true; pg = 'Шагнал авах!'; } }
   var html = '<span class="ic">' + ic + '</span><span class="tx">' + esc(tx) + (pg ? '<br><span class="pg">' + pg + '</span>' : '') + '</span>' + (n ? '<i>' + n + '</i>' : '');
   if(force || LH !== html){ LH = html; el.innerHTML = html; }
-  el.classList.toggle('rdy', rdy);
+  el.classList.toggle('rdy', rdy); el.classList.toggle('lg', String(tx).length > 21);
   var lim = W.innerHeight; ok(function(){ var jf = document.getElementById('jfeed'), mn = document.getElementById('menu');
     if(jf && jf.style.display !== 'none' && jf.getClientRects().length) lim = Math.min(lim, jf.getBoundingClientRect().top);
     if(mn && mn.getClientRects().length) lim = Math.min(lim, mn.getBoundingClientRect().top); });
-  el.style.top = Math.round(lim - (el.offsetHeight || 44) - 8) + 'px'; }); }
+  el.style.top = Math.round(lim - (el.offsetHeight || 73) - 2) + 'px'; }); }
 setInterval(function(){ upLine(0); }, 1500);
 setInterval(function(){ ok(mig); }, 2000);
 })();
