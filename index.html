@@ -3777,13 +3777,14 @@ document.head.appendChild(st); })();
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 function dxAsk(msg,yes,cb,no){ const o=document.createElement('div'); o.id='askov'; o.innerHTML='<div class="askb"><div class="askt">'+msg+'</div><div class="askr"><button class="btn" id="askn">'+(no||'Болих')+'</button><button class="btn red" id="asky">'+yes+'</button></div></div>'; document.body.appendChild(o); o.querySelector('#askn').onclick=()=>o.remove(); o.querySelector('#asky').onclick=()=>{ o.remove(); cb(); }; }
+function lbObj(nm){ return {n:nm,p:Math.floor(totalPower()),l:S.pl||1,t:wmNow(),r:CL.email?1:0,pid:pidOf(CL.uid),v:socSnap(),na:ndMine().na,cp:(typeof campPts==='function'?campPts():0),nr:ndMine().nr,nw:ndMine().nw,wt:wsPush().wt,wp:wsPush().wp,wk:wsPush().wk,cl:wmClanId(),df:(typeof dfn==='function'?[dfn().t||0,dfn().w||0,dfn().f||0]:[0,0,0]),cs:wmCsGet().s,cw:wmCsGet().w,ps:wmCsGet().ps,pw:wmCsGet().pw,hs:wmHuntGet().s,hw:wmHuntGet().w,rs:[Math.floor(S.res.gold||0),Math.floor(S.res.meat||0),Math.floor(S.res.wood||0),Math.floor(S.res.grain||0)]}; }
 async function clPush(quiet){ if(!CL.ok||CL.busy||window._clR||window.DXX_LOADERR||window.DXX_BAN) return false;
   const own=lsGet('dxx_own'); if(own&&own!==CL.uid&&CL.email){ CL.err='Өөр бүртгэлийн өгөгдөл'; if(!quiet) say('Энэ утсан дээрх тоглоом өөр бүртгэлийнх тул cloud руу хадгалсангүй'); return false; }
   CL.busy=1; let ok=false; try{
     const {F,db}=FBM; const d=acPack(JSON.stringify(S));
     try{ await F.setDoc(F.doc(db,'saves',CL.uid),{d:d,t:Date.now(),v:1,s:S.src||''}); }catch(e1){ if(!S.src) throw e1; await F.setDoc(F.doc(db,'saves',CL.uid),{d:d,t:Date.now(),v:1}); } lsSet('dxx_own',CL.uid);
     let nm=(S.prof&&S.prof.name)||'Хаан'; nm=String(nm).slice(0,14);
-    { const _lk=nm+'|'+(S.pl||1)+'|'+(typeof wmClanId==='function'?wmClanId():'')+'|'+(typeof campPts==='function'?campPts():0)+'|'+(typeof dfn==='function'?(dfn().t||0)+'.'+(dfn().w||0)+'.'+(dfn().f||0):''); if(!(quiet&&CL.lbT&&CL.lbK===_lk&&Date.now()-CL.lbT<1800000)){ CL.lbT=Date.now(); CL.lbK=_lk; await lbPut({n:nm,p:Math.floor(totalPower()),l:S.pl||1,t:wmNow(),r:CL.email?1:0,pid:pidOf(CL.uid),v:socSnap(),na:ndMine().na,cp:(typeof campPts==='function'?campPts():0),nr:ndMine().nr,nw:ndMine().nw,wt:wsPush().wt,wp:wsPush().wp,wk:wsPush().wk,cl:wmClanId(),df:(typeof dfn==='function'?[dfn().t||0,dfn().w||0,dfn().f||0]:[0,0,0]),cs:wmCsGet().s,cw:wmCsGet().w,ps:wmCsGet().ps,pw:wmCsGet().pw,hs:wmHuntGet().s,hw:wmHuntGet().w,rs:[Math.floor(S.res.gold||0),Math.floor(S.res.meat||0),Math.floor(S.res.wood||0),Math.floor(S.res.grain||0)]}); } }
+    { const _lk=nm+'|'+(S.pl||1)+'|'+(typeof wmClanId==='function'?wmClanId():'')+'|'+(typeof campPts==='function'?campPts():0)+'|'+(typeof dfn==='function'?(dfn().t||0)+'.'+(dfn().w||0)+'.'+(dfn().f||0):''); if(!(quiet&&CL.lbT&&CL.lbK===_lk&&Date.now()-CL.lbT<(Math.abs(totalPower()-(CL.lbP||0))>0.05*Math.max(100,CL.lbP||0)?600000:1800000))){ CL.lbT=Date.now(); CL.lbK=_lk; CL.lbP=Math.floor(totalPower()); await lbPut(lbObj(nm)); } }
     CL.lbErr=''; CL.last=Date.now(); if(!quiet) say('☁ Хадгалагдлаа'); ok=true;
   }catch(e){ if(!quiet) say('Хадгалж чадсангүй'); CL.err=(e&&(e.code||e.message))||''; }
   CL.busy=0; if(cur==='cloud') fillMA(); try{ nameSync(); }catch(e){} return ok; }
@@ -11277,7 +11278,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='2edb4f0d67';
+var UPDB='3407e86354';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -22618,23 +22619,35 @@ const ox=W-52*U-6, oy=112*U, Ls=40*U, r0=10*U, lw=4*U, ro=r0+5*lw; c.fillStyle='
     set:function(k,v){ try{ localStorage.setItem('dxxlb_'+k,JSON.stringify({d:dk(),v:v})); }catch(e){} },
     note:function(){ return '<div class="sm dlbn" style="margin:6px 0;text-align:center;color:#d9c38e;font-size:11px">Жагсаалт өдөр бүр Улаанбаатарын цагаар 00:00 цагт шинэчлэгдэнэ.<br>Сүүлд шинэчлэгдсэн: '+dk()+' 00:00</div>'; }
   };
-  /* Нийгмийн «Топ» (хүчээр) */
-  const _lb=clLB;
-  clLB=async function(){
-    try{
-      const adm=(typeof isAdm==='function')&&isAdm();
-      if(!adm&&CL.ok){ const c=DLB.get('lb'); if(c&&c.lbAll){ CL.lbAll=c.lbAll; CL.lb=c.lb; try{ fillM(); }catch(e){} return; } }
-      const r=await _lb.apply(this,arguments);
-      if(!adm&&CL.lbAll&&CL.lb) DLB.set('lb',{lbAll:CL.lbAll,lb:CL.lb});
-      return r;
-    }catch(e){ return _lb.apply(this,arguments); }
-  };
-  const _sh=socHTML;
-  socHTML=function(){
-    let h=_sh.apply(this,arguments);
-    try{ if(typeof h==='string'&&h.indexOf('onclick="clLB()">🔄 Шинэчлэх</button>')>=0) h=h.replace('<button class="btn" onclick="clLB()">🔄 Шинэчлэх</button>',DLB.note()); }catch(e){}
-    return h;
-  };
+  /* Нийгмийн «Топ» (хүчээр): суурь = Firebase (өдөрт 1), дээр нь Supabase-ийн шинэ хүчийг 2 минут тутам давхарлана */
+  const _lb=clLB; let at=0, busy=0, live=0;
+  const bad=x=>!x.r||!(+x.p>0)||((typeof admHid==='function')&&admHid(x.id)&&!isAdm())||(typeof gstOld==='function'&&gstOld(x,7));
+  function build(base,rows){ const M={}; (base||[]).forEach(x=>{ M[x.id]=x; }); const seen={};
+    (rows||[]).slice().sort((a,b)=>String(b.upd).localeCompare(String(a.upd))).forEach(x=>{ if(!x||!x.uid||!x.n||seen[x.uid]) return; seen[x.uid]=1; const o=M[x.uid]; if(o&&(+o.t||0)>(+x.t||0)) return;
+      M[x.uid]=Object.assign({},o||{},{id:x.uid,n:String(x.n).slice(0,14),l:+x.l||1,p:+x.p||0,t:+x.t||0,r:x.r?1:0},x.pid?{pid:+x.pid}:{}); });
+    if(CL.uid&&M[CL.uid]) M[CL.uid]=Object.assign({},M[CL.uid],{p:Math.floor(totalPower()),l:S.pl||1,t:Date.now()});
+    CL.lbAll=Object.keys(M).map(k=>M[k]).sort((a,b)=>(+b.p||0)-(+a.p||0)); const nm={};
+    CL.lb=CL.lbAll.filter(x=>{ if(bad(x)) return false; const k=String(x.n||'').trim().toLowerCase(); if(nm[k]) return false; nm[k]=1; return true; }).slice(0,20); }
+  async function fresh(base){ if(typeof SBX==='undefined'||!SBX.chat) throw 0; const c=await Promise.race([sbLoad(),new Promise((r,j)=>setTimeout(()=>j(0),8000))]), sel='uid,n,l,p,pid,r,t,upd';
+    const Q=[c.from('profiles').select(sel).order('p',{ascending:false}).limit(150)], ids=(base||[]).map(x=>x.id).slice(0,80); if(ids.length) Q.push(c.from('profiles').select(sel).in('uid',ids).limit(200));
+    const r=await Promise.all(Q); let a=[]; r.forEach(x=>{ if(x.error) throw x.error; a=a.concat(x.data||[]); }); return a; }
+  clLB=async function(){ if(busy) return; if(CL.lb&&Date.now()-at<20000){ try{ say('Жагсаалт шинэ байна'); }catch(e){} return; } busy=1;
+    try{ const adm=(typeof isAdm==='function')&&isAdm(); let c=DLB.get('lb'), base=c&&c.lbAll;
+      if(!base||!CL.ok){ if(!CL.ok&&base){ CL.lbAll=base; CL.lb=c.lb; } else await _lb.apply(this,arguments); if(CL.lbAll&&CL.lb&&!base){ base=CL.lbAll; if(!adm) DLB.set('lb',{lbAll:CL.lbAll,lb:CL.lb,t:Date.now()}); } }
+      if(CL.ok){ try{ const rows=await fresh(base); build(base,rows); live=1; }
+        catch(e){ live=0; if(c&&Date.now()-(c.t||0)>3600000){ await _lb.apply(this,arguments); if(!adm&&CL.lb) DLB.set('lb',{lbAll:CL.lbAll,lb:CL.lb,t:Date.now()}); } else if(base) build(base,[]); } }
+      at=Date.now(); try{ if(cur==='soc') fillM(); }catch(e){} }catch(e){} busy=0; };
+  /* Топ таб нээх бүрт 2 минутаас хуучин бол өөрөө шинэчилнэ */
+  const _sh=socHTML; socHTML=function(){ let h=_sh.apply(this,arguments);
+    try{ if(typeof h==='string'&&h.indexOf('onclick="clLB()">🔄 Шинэчлэх</button>')>=0){ if(CL.lb&&CL.ok&&!busy&&Date.now()-at>120000) setTimeout(()=>clLB(),0);
+      h=h.replace('onclick="clLB()">🔄 Шинэчлэх</button>','onclick="clLB()">🔄 Шинэчлэх</button><div class="sm dlbn" style="margin:6px 0 0;text-align:center;color:#d9c38e;font-size:11px">'+(at?'Шинэчлэгдсэн: '+new Date(at+8*36e5).toISOString().slice(11,16)+(live?' · тоглогчийн хүч хэдэн минут тутам ирнэ':''):'Ачаалж байна…')+'</div>'); } }catch(e){}
+    return h; };
+  /* шинээр Топ-д орсон хүний дэлгэрэнгүй (барилга, баатар) байхгүй бол дарахад нь 1 удаа уншина */
+  const _so=socOpen; socOpen=async function(id){ try{ const x=(CL.lbAll||[]).find(q=>q.id===id); if(x&&!x.v&&CL.ok&&FBM){ const sn=await FBM.F.getDoc(FBM.F.doc(FBM.db,'lb',id)); if(sn.exists()) Object.keys(sn.data()).forEach(k=>{ if(x[k]===undefined) x[k]=sn.data()[k]; }); } }catch(e){} return _so.apply(this,arguments); };
+  /* өөрийн хүч өөрчлөгдвөл Supabase руу 3 минут тутам (тоглоомоос гарахад шууд) илгээнэ. Firebase бичилт нэмэхгүй */
+  let lp=null, lt=0; async function pw(now){ try{ if(!CL.ok||!CL.uid||!CL.email||window._clR||!S||!S.res||isAdm()||(typeof SBX==='undefined')||!SBX.chat||CL.sync===0) return; const p=Math.floor(totalPower()), k=p+'|'+(S.pl||1); if(k===lp||Date.now()-lt<(now?20000:180000)) return;
+      lt=Date.now(); const nm=String((S.prof&&S.prof.name)||'Хаан').slice(0,14); await sbProfile(lbClean(lbObj(nm),false)); lp=k; }catch(e){} }
+  setInterval(()=>{ if(!document.hidden) pw(0); },30000); document.addEventListener('visibilitychange',()=>{ if(document.hidden) pw(1); }); window.__pwPush=pw;
 })();
 
 
