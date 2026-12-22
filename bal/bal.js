@@ -974,6 +974,7 @@ var TLD = [
   {id: 've', t: '💰 Их эдийн засагч', c: '#ffd24a', how: 'Ялалтын зам: эдийн засаг', f: function(){ return !!(S.vic && S.vic.e); }},
   {id: 'vc', t: '📚 Мэргэн хаан', c: '#c9a0ff', how: 'Ялалтын зам: бүх 15 судалгаа', f: function(){ return !!(S.vic && S.vic.c); }},
   {id: 'kh', t: '🏯 Их Хаан', c: '#ffd770', how: 'Хархорумыг босго', f: function(){ return !!S.title; }},
+  {id: 'wk27', t: '❄ Өвлийн хаан', c: '#9fdcff', how: 'Өвлийн баяр 2026-д 1,500 оноо цуглуул', f: function(){ return !!(S.ob26 && S.ob26.m && S.ob26.m.indexOf(4) >= 0); }},
   {id: 'vip', t: '💎 VIP', c: '#ff7bf0', how: 'VIP идэвхтэй үед (гоёл, хүч өгөхгүй)', vip: 1, f: function(){ return vipActive(); }}];
 function tlSea(){ var L = []; ok(function(){ var h = (S.sea && S.sea.h) || []; h.forEach(function(x){ if(!x || x.s == null || !W.RK) return; var r = RK.of(x.pk || x.er); L.push({id: 's' + x.s, t: 'S' + x.s + ' · ' + r.t.n, c: r.t.c, sea: 1}); }); }); return L; }
 var _ttlOw = null;
@@ -1303,7 +1304,7 @@ function g2Fuse(ids, s){ if(!W.balHg2() || !g2Sl(s)) return null; var o = g2S(),
   if(!L.length) return null; var r = L[0].r, n = G2.fu[r]; if(!n || L.length !== n || L.some(function(x){ return x.r !== r; })) return null;
   L.forEach(function(x){ for(var j = 1; j < x.st; j++) back += Math.floor(G2.up[j] * G2.upM[x.r] / 2); }); o.it = o.it.filter(function(x){ return L.indexOf(x) < 0; });
   var ni = g2New(s, r + 1, 1); if(back) stnGain(back); return {it: ni, back: back}; }
-W.__g2 = {S: g2S, Who: g2Who, Name: g2Name, Nh: g2Nh, G2: G2, cfg: gaCfg, Fuse: g2Fuse, Val: g2Val, Cost: g2Cost};
+W.__g2 = {S: g2S, Who: g2Who, Name: g2Name, Nh: g2Nh, G2: G2, cfg: gaCfg, Fuse: g2Fuse, Val: g2Val, Cost: g2Cost, New: g2New};
 // шагналын дэлгэцэнд шинэ тоноглолыг харуулах
 ok(function(){ var _sn = rvSnap, _df = rvDiff; rvSnap = function(){ var o = _sn(); ok(function(){ o.g2 = ((S.bal && S.bal.hg2 && S.bal.hg2.it) || []).map(function(x){ return x.id; }); }); return o; };
   rvDiff = function(a, b){ var out = _df(a, b); ok(function(){ var was = {}; (a.g2 || []).forEach(function(i){ was[i] = 1; }); (S.bal && S.bal.hg2 && S.bal.hg2.it || []).forEach(function(it){ if(!was[it.id]) out.push(g2Item(it)); }); }); return out; }; });
