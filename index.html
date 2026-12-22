@@ -30333,6 +30333,7 @@ document.head.appendChild(st); })();
   ];
   var VPK={c:100,l:1,gold:4000,meat:2000,milk:2000,wool:2000,alt:40};
   function P(){ return Math.max(1,S.pl||1); }
+  window.vsApi={it:VSI,pk:VPK,P:P};
   window.vsS=function(){ var r=rkS(), d=nowD().toDateString(); if(!r.vs) r.vs={d:d,b:{},pk:0}; if(r.vs.d!==d){ r.vs.d=d; r.vs.b={}; } return r.vs; };
   window.vsBuy=function(id){
     var v=vsS(), lv=rkLv(), it=VSI.filter(function(x){return x.id===id;})[0]; if(!it) return;
@@ -31314,7 +31315,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 #chat .kM.kx .kN .kzt img{width:17px!important;height:17px!important}
 </style>
 <script src="bal/vh.js?v=5"></script>
-<script src="bal/shp2.js?v=2"></script>
+<script src="bal/shp2.js?v=3"></script>
 <script src="bal/frh.js?v=2"></script>
 <style id="grkcss">
 /* Баатрын зэргийн тэмдэг (S+, S, A, B, C): AI зураг hf/gr1..5.webp */

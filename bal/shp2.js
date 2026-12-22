@@ -7,6 +7,9 @@
   var MODE = 0, TAB = 0, SUB = 0, sig = '', u = function(n){ return 'url(hf/vh/' + n + '.webp?v=2)'; };
   var st = document.createElement('style'); st.id = 'shp2css'; st.textContent = [
   '.vh .sv{position:absolute;left:12px;top:13px;font:900 24px/1 Inter,Arial;color:#ffd770;text-shadow:0 2px 0 #4a2a05,0 0 8px #000}.vh .al{position:absolute;left:10px;top:50px;height:36px;padding:0 15px 0 8px;display:flex;align-items:center;gap:6px;border-radius:18px;background:#050b18cc;border:1.5px solid #c9a24a;font-weight:900;font-size:16px;color:#fff}',
+  '.vh .vrk{display:flex;align-items:center;gap:10px;margin:0 6px 8px}.vh .vrk img{width:56px;height:56px}.vh .vrk b{display:block;font-size:17px;color:#ffd770}.vh .vrk small{font-size:12.5px;color:#b9c6e2}.vh .tb.t0{display:none}',
+  '.vh .vsp{padding:22px 24px 18px;margin-bottom:12px;display:flex;align-items:center;gap:10px}.vh .vsp::before{border-image-source:' + u('p_vio') + '}.vh .vsp .bx{flex:none;width:64px;margin-left:-4px}.vh .vsp .t{flex:1;min-width:0}.vh .vsp .t b{font-size:17px;color:#fff}.vh .vsp .r{display:flex;flex-wrap:wrap;gap:3px 7px;margin-top:4px;font-weight:700;font-size:12px;color:#eadcff}.vh .vsp .r span{white-space:nowrap}.vh .vsp .tg{top:-7px;right:26px;border-radius:10px;border-right:1px solid #ffd770;font-size:11px;padding:3px 10px}',
+  '.vh .gp.vs{height:178px;padding-top:15px}.vh .gp.vs .z{height:64px}.vh .gp.vs .z img{height:60px!important;max-width:96px;object-fit:contain}.vh .gp.vs small{color:#b9c6e2}.vh .gp.vs.vlk::before{filter:grayscale(.75) brightness(.7)}.vh .gp.vs.vlk .z,.vh .gp.vs.vlk b,.vh .gp.vs.vlk small{opacity:.55}.vh .gp.vs .p img,.vh .vsp .p img{height:17px!important;vertical-align:-3px}',
   '.vh .tb.t2{grid-template-columns:1fr 1fr;padding:0 30px}.vh .tb.t1{grid-template-columns:1fr;padding:0 90px}',
   '.vh .bnr{position:relative;height:166px;border-radius:6px;box-shadow:0 0 0 1.5px #e6b422;overflow:hidden;margin-bottom:9px;cursor:pointer}.vh .bnr .t{position:absolute;left:18px;top:16px;max-width:200px}.vh .bnr h3{margin:0;padding:0;border:0;background:none;text-align:left;font:900 21px/1.1 Inter,Arial;color:#ffd770;text-shadow:0 2px 0 #4a2a05,0 0 8px #000}.vh .bnr h3::before,.vh .bnr h3::after,.vh .hx h2::before,.vh .hx h2::after{display:none}.vh .bnr p{margin:5px 0 0;font-size:13px;line-height:1.35;color:#eef3ff;text-shadow:0 1px 3px #000}.vh .bnr .p{position:absolute;left:12px;bottom:10px;font-size:15px;height:44px;min-width:118px}.vh .bnr .hh{position:absolute;right:14px;top:4px;height:262px;filter:drop-shadow(0 0 8px #ffb84a99)}',
   '.vh .tg{position:absolute;right:0;top:10px;padding:4px 12px 4px 14px;background:linear-gradient(#c8281e,#8d1511);color:#fff;font-weight:900;font-size:12px;border-radius:12px 0 0 12px;border:1px solid #ffd770;border-right:0;z-index:2;white-space:nowrap}.vh .tg.tgd{top:auto;bottom:12px}',
@@ -77,25 +80,39 @@
       g3([[I('nd_alt'), '450', 'Алт'], ['<img src="hf/herobox.webp?v=4">', '3', 'Үнэгүй дуудлага'], [I(RELICS[0].ic), '3', 'Сахиус'], [I('m_barilga'), '20', 'Барилга 1 цаг'], [I('rs_meat'), '100K', 'Мах'], [I('rs_wood'), '100K', 'Мод']]) + '<div class="nt">Ганцхан удаа авна · +35 зэргийн оноо</div>', B0('Авах · ' + mn(o.price), 'ogdBuy()')]; }
   function B0(t, js){ return '<button class="buy" onclick="' + js + '">' + t + '</button>'; }
 
+  /* ---- VIP дэлгүүр (Алтаар, Хааны зэргээр нээгдэнэ): үнэ, хязгаар, олголтыг хуучин vsBuy, vsPack хийнэ ---- */
+  function tVip(){ var A = vsApi, v = vsS(), l = rkLv(), p = A.P(), g = A.pk, N = rkNames(), al = S.res.alt || 0, c = function(n){ return n + ' ' + I('ui_gem', 17); }, ic = {gold: 'nd_alt', meat: 'rs_meat', milk: 'rs_milk', wool: 'rs_wool'};
+    var im = function(x, h){ return x.k === 'gold' ? '<span class="em" style="font-size:' + h + 'px">🪙</span>' : I(ic[x.k], h) || '<span class="em" style="font-size:' + h + 'px">' + x.ic + '</span>'; };
+    var h = '<div class="vrk"><img src="hf/kz' + l + '.webp?v=1"><div><b>Lv ' + l + ' · ' + N[l] + '</b><small>Зэрэг ахих тусам илүү бараа нээгдэнэ</small></div></div>' +
+      '<div class="cd vsp"><span class="tg">Нэг удаа</span><img class="bx" src="hf/gh/chest.webp"><div class="t"><b>Тусгай багц</b><div class="r"><span>🪙 ' + K(g.gold * p) + '</span><span>' + I('ui_gem', 18) + ' ' + g.alt + '</span><span>🥩 ' + K(g.meat * p) + '</span><span>🥛 ' + K(g.milk * p) + '</span><span>🧶 ' + K(g.wool * p) + '</span></div></div>' +
+      (v.pk ? '<button class="p" disabled>Авсан ✓</button>' : l < g.l ? '<button class="p" disabled>🔒 Lv ' + g.l + '</button>' : B(c(g.c), 'vsDo()', al < g.c)) + '</div>' +
+      '<div class="shd"><span>Өдрийн хямдрал</span><small>Өдөр бүр шинэчлэгдэнэ</small></div><div class="gr">';
+    A.it.forEach(function(x){ var u1 = v.b[x.id] || 0, lk = l < x.l, dn = u1 >= x.m;
+      h += '<div class="gp vs' + (lk ? ' vlk' : '') + '"><span class="z">' + im(x, x.id === 'g1' ? 50 : 60) + '</span><b>+' + f(x.a * p) + '</b><small>' + x.n + ' · ' + (lk ? N[x.l] : 'үлдсэн ' + (x.m - u1)) + '</small>' + (lk ? '<button class="p" disabled>🔒 Lv ' + x.l + '</button>' : dn ? '<button class="p" disabled>Маргааш</button>' : B(c(x.c), "vsDo('" + x.id + "')", al < x.c)) + '</div>'; });
+    return h + '</div>'; }
+  window.vsDo = function(id){ if(id) vsBuy(id); else vsPack(); draw(1); };
+
   function open(){ return !!document.querySelector('#hbio.vh.sp2'); }
-  function mk(){ var o = S.res || {}; try{ return [Math.floor(o.alt || 0), JSON.stringify(S.it || 0), JSON.stringify(S.paid || 0), JSON.stringify(S.shl || 0), JSON.stringify(S.bal && [S.bal.wk, S.bal.lp, S.bal.leg]), S.shopT > Date.now() ? Math.ceil((S.shopT - Date.now()) / 6e4) : 0, S.fsum, S.vipLux, S.vip && S.vip.end + S.vip.last, S.qx, S.ofh && S.ofh.k + S.ofh.b, S.stn, Object.keys(S.heroes || {}).length].join('|'); }catch(e){ return ''; } }
+  function mk(){ var o = S.res || {}; try{ return [Math.floor(o.alt || 0), JSON.stringify(S.it || 0), JSON.stringify(S.paid || 0), JSON.stringify(S.shl || 0), JSON.stringify(S.bal && [S.bal.wk, S.bal.lp, S.bal.leg]), S.shopT > Date.now() ? Math.ceil((S.shopT - Date.now()) / 6e4) : 0, S.fsum, JSON.stringify((S.rk && S.rk.vs) || 0), S.vipLux, S.vip && S.vip.end + S.vip.last, S.qx, S.ofh && S.ofh.k + S.ofh.b, S.stn, Object.keys(S.heroes || {}).length].join('|'); }catch(e){ return ''; } }
   function draw(keep){ payInit(); var o = document.getElementById('hbio'), sc = keep && o && o.classList.contains('sp2') ? o.querySelector('.bd').scrollTop : 0;
     var T, on, b, N = [];
-    if(MODE){ if(star()) N.push(['Эхлэлийн багц', nStart, 0]); if(ogd()) N.push(['Анхны бэлэг', nOgd, 1]); if(!N.length){ vhClose(); return; } on = N.findIndex(function(x){ return x[2] === TAB; }); if(on < 0){ on = 0; TAB = N[0][2]; } T = N.map(function(x){ return x[0]; }); b = N[on][1](); }
+    if(MODE === 2){ T = []; b = [tVip(), '']; }
+    else if(MODE){ if(star()) N.push(['Эхлэлийн багц', nStart, 0]); if(ogd()) N.push(['Анхны бэлэг', nOgd, 1]); if(!N.length){ vhClose(); return; } on = N.findIndex(function(x){ return x[2] === TAB; }); if(on < 0){ on = 0; TAB = N[0][2]; } T = N.map(function(x){ return x[0]; }); b = N[on][1](); }
     else { T = ['Багц', 'Алт', 'Бараа', 'Баатар']; on = TAB; b = [[tPack, tAlt, tGoods, tHero][TAB](), '']; }
     if(o && !o.classList.contains('sp2')){ o.remove(); o = null; }
     if(!o){ o = document.createElement('div'); o.id = 'hbio'; o.className = 'vh sp2'; document.body.appendChild(o); }
     var fr = shopBadge(), dot = [fr, 0, 0, (S.fsum || 0) > 0];
-    o.innerHTML = '<div class="wr"><div class="top"><span class="sv"' + (MODE ? '' : ' onclick="shopTitleTap()"') + '>' + (MODE ? 'Шинэ тоглогч' : 'Дэлгүүр') + '</span><span class="al">' + I('ui_gem', 22) + ' ' + f(S.res.alt || 0) + '</span><button class="x" onclick="vhClose()">✕</button></div><div class="tb' + (MODE ? ' t' + N.length : '') + '">' +
+    o.innerHTML = '<div class="wr"><div class="top"><span class="sv"' + (MODE ? '' : ' onclick="shopTitleTap()"') + '>' + (MODE === 2 ? 'VIP дэлгүүр' : MODE ? 'Шинэ тоглогч' : 'Дэлгүүр') + '</span><span class="al">' + I('ui_gem', 22) + ' ' + f(S.res.alt || 0) + '</span><button class="x" onclick="' + (MODE === 2 ? 'vipHub(3)' : 'vhClose()') + '">✕</button></div><div class="tb' + (MODE ? ' t' + N.length : '') + '">' +
       T.map(function(t, i){ return '<div class="' + (i === on ? 'on' : '') + '" onclick="shopTab(' + (MODE ? N[i][2] : i) + ')">' + t + (!MODE && dot[i] ? '<em></em>' : '') + '</div>'; }).join('') + '</div><div class="bd">' + (S.testPay ? '<div class="nt" style="color:#ff9a7a">ТЕСТ горим: худалдан авалт үнэгүй өгнө</div>' : '') + b[0] + '</div>' + (b[1] ? '<div class="ft">' + b[1] + '</div>' : '') + '</div>';
     o.querySelector('.bd').scrollTop = sc; var c = o.querySelector('.sbt .on'); if(c) c.parentNode.scrollLeft = Math.max(0, c.offsetLeft - 60); sig = mk(); }
+  window.vsHub = function(){ MODE = 2; TAB = 0; draw(); };
   window.shopHub = function(t){ MODE = 0; TAB = t || 0; draw(); };
   window.shopNew = function(t){ var e = window.event; try{ if(e && e.stopPropagation) e.stopPropagation(); }catch(x){} var o = ogd(); if(o) o.start(); MODE = 1; TAB = t || 0; draw(); };
   window.shopTab = function(t){ TAB = t; draw(); };
   window.shopSub = function(i){ SUB = i; draw(); };
   window.shopSum = function(n, fr){ vhClose(); summon(n, fr); };
 
-  var _om = openM; openM = function(k){ if(k === 'shop'){ var t = {sp: 2, pr: 3, pk: 1, dl: 0}[S.shTab]; if(t != null && S.shTab !== 'main'){ SUB = t; S.shTab = 'main'; shopHub(2); } else shopHub(0); return; } if(open()) vhClose(); return _om.apply(this, arguments); };
+  var _om = openM; openM = function(k){ if(k === 'vshop' && window.vsApi){ vsHub(); return; } if(k === 'shop'){ var t = {sp: 2, pr: 3, pk: 1, dl: 0}[S.shTab]; if(t != null && S.shTab !== 'main'){ SUB = t; S.shTab = 'main'; shopHub(2); } else shopHub(0); return; } if(open()) vhClose(); return _om.apply(this, arguments); };
   if(window.ogdOpen) ogdOpen = function(){ shopNew(ogd() ? 1 : 0); };
   setInterval(function(){ try{ if(!open() || document.hidden) return; if(mk() !== sig){ draw(1); return; } var o = ogd(); document.querySelectorAll('.sp2 .ogt').forEach(function(x){ x.textContent = o ? dhm(o.left()) : ''; }); }catch(e){} }, 1000);
 })();
