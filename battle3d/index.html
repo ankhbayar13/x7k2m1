@@ -26,9 +26,9 @@ html.rot .cover{inset:auto;left:0;top:0;width:var(--rh);height:var(--rw);transfo
 /* Тоглоомын Дэлхийн дайн энэ хуудсыг iframe-ээр нээнэ (index.html → b3d хэсэг).
    Тулааны тохиргоо: parent.B3_CFG. Үр дүн: parent.b3Done(r). Ачаалж чадаагүй бол parent.b3Fail(msg).
    Хөдөлгүүр (engine.bin = index.wasm gzip) ба тоглоом (game.bin = index.pck gzip)-ийг энд задална (iOS 16.4+). */
-var B3V = '8';
+var B3V = '9';
 /* Файл бүр өөрийн хувилбартай: зөвхөн өөрчлөгдсөн файл дахин татагдана (хөдөлгүүр 9 MB хэвээр бол утас дахин татахгүй). */
-var B3FV = { 'engine.bin': '7', 'game.bin': '8' };
+var B3FV = { 'engine.bin': '7', 'game.bin': '9' };
 var host = (function(){ try { return (window.parent && window.parent !== window) ? window.parent : null; } catch (e) { return null; } })();
 {
   const realFetch = window.fetch.bind(window);
@@ -77,7 +77,7 @@ var host = (function(){ try { return (window.parent && window.parent !== window)
     try { if (host && host.b3Fail) host.b3Fail(msg); } catch (e) {}
   };
   const cfg = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,
-    "executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1886020,"index.wasm":38034280},
+    "executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1886356,"index.wasm":38034280},
     "focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"persistentPaths":[]};
   const missing = Engine.getMissingFeatures({ threads: false });
   if (missing.length) {
