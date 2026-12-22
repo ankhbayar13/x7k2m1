@@ -11262,7 +11262,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='2acc967ac1';
+var UPDB='fc0b9c14b6';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27881,9 +27881,16 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
 
   /* --- Топ 10 --- */
   let LB=null, LBT=0;
-  async function cpLoad(){ try{ if(!CL.ok) return; const {F,db}=FBM; const s=await F.getDocs(F.query(F.collection(db,'lb'),F.orderBy('cp','desc'),F.limit(40))), seen={};
-      LB=s.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>{ if(!x.r||!(x.cp>0)) return false; const k=String(x.n||'').trim().toLowerCase(); if(seen[k]) return false; seen[k]=1; return true; }).slice(0,10); LBT=Date.now(); }catch(e){ LB=[]; LBT=-1; console.log('cpLb',e); }
-    cpRender(); }
+  /* cp-гээр эрэмбэлсэн уншилт унах эсвэл хоосон бол хүчээр эхний 100-аас cp-г нь шүүж эрэмбэлнэ. Алдааг «хэн ч байхгүй» гэж нуухгүй. */
+  let ERR='', DG='';
+  async function cpLoad(){ if(!CL.ok) return; const {F,db}=FBM; ERR=''; DG='';
+    const get=async(f,n)=>{ const s=await F.getDocs(F.query(F.collection(db,'lb'),F.orderBy(f,'desc'),F.limit(n))); return s.docs.map(d=>Object.assign({id:d.id},d.data())); };
+    const pick=a=>{ const seen={}; return a.filter(x=>x.r&&+x.cp>0).sort((x,y)=>(+y.cp)-(+x.cp)).filter(x=>{ const k=String(x.n||'').trim().toLowerCase(); if(seen[k]) return false; seen[k]=1; return true; }).slice(0,10); };
+    const dg=(t,a)=>{ DG+=(DG?' · ':'')+t+': '+a.length+' карт, бүртгэлтэй '+a.filter(x=>x.r).length+', оноотой '+a.filter(x=>+x.cp>0).length; };
+    let L=[]; try{ const a=await get('cp',40); dg('cp',a); L=pick(a); }catch(e){ ERR=String((e&&(e.code||e.message))||'?').slice(0,80); }
+    if(L.length<10){ try{ const a=await get('p',100); dg('хүч',a); const M=pick(a.concat(L.filter(x=>!a.some(y=>y.id===x.id)))); if(M.length>=L.length) L=M; if(L.length) ERR=''; }catch(e){ if(!L.length) ERR=ERR||String((e&&(e.code||e.message))||'?').slice(0,80); } }
+    LB=L; LBT=ERR?-1:Date.now(); cpRender(); }
+  window.cpReload=function(){ LB=null; cpRender(); cpLoad(); };
   let TAB='top';
   window.cpTab=function(t){ TAB=t; cpRender(); };
   function rwHTML(){ const J=(S.camp&&S.camp.join)||{}, HR={2:'Хөхчү',6:'Жочи',9:'Бэлгүтэй',12:'Мухулай'}, HP=[15,19,24], RL=[13,17,21,25];
@@ -27901,10 +27908,10 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       '<div class="cpl-r"><i>👑</i><span style="white-space:normal">Босс (сүүлийн тулаан): <b style="color:#ffd770">×3</b><small>30-р бүлгийн босс 900 оноо</small></span></div>'+
       '<div class="cpl-r"><i>🔁</i><span style="white-space:normal">Дахин тоглох: 🟢 Сул ×0.5 · 🟡 Дунд ×1 · 🔴 Хүчтэй ×2<small>Алхам бүрийн түвшин бүрээс 1 удаа</small></span></div>'+
       '<div class="cpl-n">Хамгийн их оноотой 10 тоглогч Топ 10-д гарна.</div>'; return; }
-    h+='<div class="cpl-me"><span>Таны оноо</span><b>'+fN(me)+'</b><span>Таны байр</span><b>'+(LB?(ri>=0?(ri+1)+'-р':'Топ 10-д ороогүй'):'…')+'</b></div>';
+    h+='<div class="cpl-me"><span>Таны оноо</span><b>'+fN(me)+'</b><span>Таны байр</span><b>'+(LB?(ri>=0?(ri+1)+'-р':(isAdm()?'Админ нуугдсан':'Топ 10-д ороогүй')):'…')+'</b></div>';
     if(!CL.ok) h+='<div class="cpl-n">Интернэт холбогдоогүй байна.</div>';
     else if(!LB) h+='<div class="cpl-n">Ачаалж байна…</div>';
-    else if(!LB.length) h+='<div class="cpl-n">Одоогоор хэн ч байхгүй. Та түрүүлж ороорой!</div>';
+    else if(!LB.length) h+='<div class="cpl-n">'+(ERR?'Жагсаалт ачаалагдсангүй.<br><button class="btn" style="margin-top:6px" onclick="cpReload()">Дахин ачаалах</button>':'Одоогоор оноо бүртгэгдсэн тоглогч алга.')+(isAdm()?'<br><small>Админд: '+esc(ERR?'алдаа '+ERR+(DG?' · ':''):'')+esc(DG)+'</small>':'')+'</div>';
     else h+=LB.map((x,i)=>'<div class="cpl-r'+(x.id===CL.uid?' me':'')+'"><i class="p'+(i<3?i+1:0)+'">'+(i<3?['🥇','🥈','🥉'][i]:(i+1))+'</i><span>'+esc(String(x.n||'Тоглогч').slice(0,16))+'</span><b>'+fN(x.cp)+'</b></div>').join('');
     if(CL.ok&&!CL.email) h+='<div class="cpl-n" style="color:#ffd770">Жагсаалтад орохын тулд ☁ Cloud-д бүртгүүлнэ үү.</div>';
     h+='<div class="cpl-n sm">Алхам бүр: бүлгийн дугаар ×10 оноо, босс ×3. Дахин тоглолт: 🟢 ×0.5 · 🟡 ×1 · 🔴 ×2 (түвшин бүр 1 удаа).</div>';
