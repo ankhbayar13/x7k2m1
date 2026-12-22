@@ -125,7 +125,7 @@ var GO = {
     hl(function(){ return byOn('q3Tat(') || byOn('tatRaid(') || byOn('dnDaily(') || byOn('startBattle('); }); },
   troops: function(){ if(needHureo()) return; cls(); om('bld:hureo'); hl(function(){ return byTxt('Сургах') || byTxt('сургах'); }); },
   tup: function(){ if(needHureo()) return; cls(); ok(function(){ campOpen('t_spr'); }); hl(function(){ return document.getElementById('hzcbtn') || byTxt('Сайжруул') || byOn('trnSel(1)'); }); sayQ('👉 Цэргийн зэргийг сонгоод тоог нь нэмж «Сайжруул»'); },
-  heal: function(){ if(lb('healer') < 1){ goB('healer'); return; } cls(); ok(function(){ hospOpen(); }); hl(function(){ return document.getElementById('hbtn') || byTxt('Эдгээх'); }); },
+  heal: function(){ if(lb('healer') < 1){ goB('healer'); return; } cls(); ok(function(){ hospOpen(); }); hl(function(){ return document.getElementById('emhb') || document.getElementById('hbtn') || byTxt('Эдгээх'); }); },
   school: function(){ if(lb('school') < 1){ goB('school'); return; } cls(); om('bld:school'); hl(function(){ return byOn('hscPick(') || byOn('kmPick(') || byTxt('Суулгах'); }); },
   sell: function(){ cls(); om('agh'); hl(function(){ return byOn('aghSellAll') || byOn('agh5Sell'); }); },
   ord: function(){ if(lb('orders') < 1){ goB('orders'); return; } cls(); om('orders'); hl(function(){ return byOn('oqGo(') || byTxt('Хүргэх'); }); },

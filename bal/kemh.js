@@ -162,7 +162,7 @@
   var bk = function(c){ if(c === 'gear') return built('smith') ? 'smith' : ''; if(c === 'orders') return built('orders') ? 'orders' : ''; if(typeof c !== 'string' || c.indexOf('bld:') !== 0) return ''; var k = c.slice(4); return BUILD[k] && built(k) && GERS.indexOf(k) < 0 && k !== 'hureo' && WKS.slice(1).indexOf(k) < 0 ? k : ''; };
 
   var isG = function(c){ return typeof c === 'string' && c.indexOf('bld:') === 0 && GERS.indexOf(c.slice(4)) >= 0 && built(c.slice(4)); }, mine = function(c){ return (W.KMX && !!KMX[c]) || c === 'wk' || isG(c) || !!bk(c); };
-  function fill(o){ [].forEach.call(o.querySelectorAll('[data-tt]'), function(e){ e.textContent = T((e.dataset.tt - Date.now()) / 1000); }); [].forEach.call(o.querySelectorAll('[data-tb]'), function(e){ var a = +e.dataset.tb, b = +e.dataset.te; e.style.width = Math.max(0, Math.min(100, 100 * (Date.now() - a) / Math.max(1, b - a))) + '%'; });
+  function fill(o){ if(W.KMF && KMF[cur]) try{ KMF[cur](o); }catch(e){} [].forEach.call(o.querySelectorAll('[data-tt]'), function(e){ e.textContent = T((e.dataset.tt - Date.now()) / 1000); }); [].forEach.call(o.querySelectorAll('[data-tb]'), function(e){ var a = +e.dataset.tb, b = +e.dataset.te; e.style.width = Math.max(0, Math.min(100, 100 * (Date.now() - a) / Math.max(1, b - a))) + '%'; });
     [].forEach.call(o.querySelectorAll('[data-s],[data-st]'), function(e){ var x = S.hsc && S.hsc.sl[e.dataset.s || e.dataset.st]; if(!x) return; var p = (Date.now() - x.t) % 864e5; if(e.dataset.s) e.style.width = p / 8640 / 100 + '%'; else e.textContent = T((864e5 - p) / 1000) + ' үлдсэн'; });
     var k = isG(cur) ? cur.slice(4) : bk(cur), g = k && S.upg && S.upg[k]; if(!g) return; var t = o.querySelector('[data-u=t]'), b = o.querySelector('[data-u=b]'); if(t) t.textContent = 'Үлдсэн: ' + T(g.need - g.p); if(b) b.style.width = Math.min(100, 100 * g.p / Math.max(1, g.need)) + '%'; }
   function draw(){ var o = document.getElementById('hbio'); if(o && !o.classList.contains('kmh')){ o.remove(); o = null; }
@@ -182,7 +182,8 @@
   setInterval(function(){ try{ if(cur in UPB || document.getElementById('kmup')) chip(); }catch(e){} }, 700);
 
   /* бусад файл (ndh.js) цонхоо энд бүртгэнэ: KMX[cur] = html буцаах функц */
-  W.KMX = W.KMX || {}; W.KM = {wrap: wrap, head: head, bt: bt, ic: ic, N: N, T: T, esc: esc, ok: ok, all: all, redraw: function(){ last = ''; if(mine(cur)) fillM(); }};
+  W.KMX = W.KMX || {}; W.KMF = W.KMF || {};   /* KMF[cur](o): тоог нь дахин зурахгүйгээр шинэчилнэ */
+  W.KM = {wrap: wrap, head: head, bt: bt, ic: ic, N: N, T: T, esc: esc, ok: ok, all: all, redraw: function(){ last = ''; if(mine(cur)) fillM(); }};
 
   /* ---------- Цэрэг сургах (index.html trnDraw-аас дуудна) ---------- */
   var LOCK = '<svg viewBox="0 0 24 30"><path d="M6 14V9a6 6 0 0 1 12 0v5" fill="none" stroke="#e6e9ee" stroke-width="3.4"/><rect x="2" y="13" width="20" height="16" rx="3.5" fill="#e2a436" stroke="#2a1505" stroke-width="1.5"/></svg>', TN = {t_spr: 'Явган цэрэг', t_arc: 'Харваач', t_cav: 'Морьтон'};
