@@ -90,7 +90,11 @@ W.wqCancel = function(k){ var s = st(k), q = s.q; if(!q) return; var rest = q.n 
 function cut(k, sec){ var s = st(k); if(!s.q) return; s.t = (s.t || 0) + Math.min(sec, left(k) + 1); wqTick(0); }
 /* хурдасгагч (Цэрэг 1ц, 8ц) */
 var ITS = {t1: 3600, t8: 28800};
-W.wqUseIt = function(k, it){ var n = (S.it && S.it[it]) || 0; if(n < 1 || !st(k).q){ say2('Хурдасгагч алга'); sfx2('err'); return; } S.it[it] = n - 1; cut(k, ITS[it]); say2('⏩ ' + tm(ITS[it]) + ' хурдаслаа'); upd(); };
+W.wqUseIt = function(k, it){ var n = (S.it && S.it[it]) || 0; if(n < 1 || !st(k).q){ say2('Хурдасгагч алга'); sfx2('err'); return; } var L = left(k), rest = Math.floor(ITS[it] - L); S.it[it] = n - 1; cut(k, ITS[it]);
+  if(rest >= 60){ S.wqBk = (+S.wqBk || 0) + rest; say2('⏩ ' + tm(L) + ' хэрэглэлээ, ' + tm(rest) + ' үлдлээ'); } else say2('⏩ ' + tm(ITS[it]) + ' хурдаслаа'); upd(); };
+/* хурдасгагчийн үлдэгдэл цаг (2026-12-23): 8 цагийнхаас 4 цаг хэрэглэвэл 4 цаг нь S.wqBk-д үлдэж, дараа аль ч цехэд яг хэрэгтэй хэмжээгээрээ ашиглагдана */
+W.wqBank = function(){ return Math.max(0, Math.floor(+S.wqBk || 0)); };
+W.wqUseBk = function(k){ var b = W.wqBank(), L = Math.ceil(left(k)); if(b < 1 || !st(k).q){ say2('Үлдэгдэл цаг алга'); sfx2('err'); return; } var u = Math.min(b, L); S.wqBk = b - u; if(S.wqBk < 60) S.wqBk = 0; cut(k, u >= L ? u + 1 : u); say2('⏩ ' + tm(u) + ' хурдаслаа' + (S.wqBk ? ', ' + tm(S.wqBk) + ' үлдлээ' : '')); upd(); };
 /* зоос: барилгын зоосон хурдасгалтай нэг өдрийн хязгаар */
 function dayK(){ return new Date(Date.now() + 8*36e5).toISOString().slice(0, 10); }
 function spdDay(){ S.eco = S.eco || {}; var d = dayK(); if(!S.eco.sp || S.eco.sp.d !== d) S.eco.sp = {d: d, n: 0}; return S.eco.sp; }
