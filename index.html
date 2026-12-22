@@ -3868,7 +3868,7 @@ function rkAdd(n,why){ if(!(n>0)) return; const r=rkS(), l0=rkLv(); r.p+=n; if(w
 function rkUp(l0,l1){ sfx('lvl'); vib([40,30,40]); const o=document.createElement('div'); o.id='rkov'; o.onclick=()=>o.remove(); const l=l1, nm=rkNames()[l];
   o.innerHTML='<div class="askb" style="text-align:center"><div>'+icRank(l,130,'<span style="font-size:46px">👑</span>')+'</div><h2 style="margin:4px 0">Хааны зэрэг Lv '+l+'</h2><div style="font-size:18px;color:#ffd770;font-weight:bold">'+nm+'</div><div class="sm" style="margin:8px 0">Үйлдвэрлэл <b>+'+(2*l)+'%</b> · Тоглоогүй үеийн орлого <b>'+(12+l)+' цаг</b><br>Өдрийн авдар: <b>'+(window.vhGift?vhGift(l):rkGiftOf(l).alt+' Алт · '+f(rkGiftOf(l).gold)+' 🪙')+'</b>'+(l===5?'<br>🏗 Барилгын дараалал +1':'')+'</div><div style="color:#9fe08a">Шагнал: '+(window.vhGift?vhGift(l,1):(5*l)+' Алт · '+f(500*l)+' 🪙')+'</div><div class="sm" style="margin-top:8px">Дарж хаа</div></div>'; document.body.appendChild(o); }
 function rkDaily(){ if(!S.tutDone||!S.prof) return; const sp=document.getElementById('splash'); if(sp&&getComputedStyle(sp).display!=='none') return; const r=rkS(), d=nowD().toDateString(); if(r.d!==d){ r.d=d; rkAdd(10,'Өдрийн нэвтрэлт'); try{ if(vipActive()) rkAdd(5,'VIP өдөр тутмын'); }catch(e){} } }
-function rkGift(){ const r=rkS(), l=rkLv(), d=nowD().toDateString(); if(l<1){ say('Эхлээд Lv 1 болно'); return; } if(r.g===d){ say('Өнөөдрийн бэлгийг авсан'); return; } r.g=d; const g=rkGiftOf(l); S.res.alt+=(window.balGA?balGA('rank',g.alt):g.alt); S.res.gold+=g.gold; sfx('coin'); say('👑 +'+g.alt+' Алт · +'+f(g.gold)+' 🪙'); refresh(); }
+function rkGift(){ const r=rkS(), l=rkLv(), d=nowD().toDateString(); if(l<1){ say('Эхлээд Lv 1 болно'); return; } if(r.g===d){ say('Өнөөдрийн бэлгийг авсан'); return; } r.g=d; const g=rkGiftOf(l); S.res.alt+=(window.balGA?balGA('rank',g.alt):g.alt); S.res.gold+=g.gold; sfx('coin'); say('👑 '+(g.alt?'+'+g.alt+' Алт · ':'')+'+'+f(g.gold)+' 🪙'); refresh(); }
 function rkBadge(){ const r=rkS(); return (rkLv()>=1&&r.g!==nowD().toDateString())?1:0; }
 function rkHTML(){ const r=rkS(), lv=rkLv(), t=rkTH(), N=rkNames(), nx=lv<10?t[lv+1]:null, cu=t[lv], pct=nx?Math.max(2,Math.min(100,(r.p-cu)/(nx-cu)*100)):100, today=nowD().toDateString();
   let h='<h2>👑 Хааны зэрэг</h2>';
@@ -14417,7 +14417,8 @@ body:has(#wmap) #dayph{display:none!important}
 
 
 /* p32/rkgift.js — Хааны зэрэг: өдөр бүрийн бэлгийн Алт. Lv1=0, Lv2..Lv10 = 50,60,70,80,90,100,200,300,400. Мөнгө (400×Lv) хуучин хэвээр. */
-rkGiftOf=function(l){ return {alt:[0,0,50,60,70,80,90,100,200,300,400][l]||0, gold:400*l}; };
+/* 2026-12-23: Алтыг ×300×гол гэрээр зоос болгодог байсан нь хэт их байв. Одоо зөвхөн зоос = 800 × зэрэг × гол гэрийн түвшин (Алтны хуучин дүрэм асаалттай үед хуучнаараа). */
+rkGiftOf=function(l){ if(window.balGAoff&&!balGAoff()) return {alt:0, gold:800*l*Math.max(1,(S.bld&&S.bld.ger)||1)}; return {alt:[0,0,50,60,70,80,90,100,200,300,400][l]||0, gold:400*l}; };
 
 
 /* p32/pfx.js — Хааны зэргийн профайл хүрээнүүд: Lv3 улаан, Lv6 цагаан, Lv9 галт хар. Цуглуулдаг, «Миний хөрөг» дээр хүрээг дарж сонгоно.
