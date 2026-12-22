@@ -11278,7 +11278,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='ce9d148e1f';
+var UPDB='f225c90f39';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -14461,6 +14461,9 @@ rkGiftOf=function(l){ return {alt:[0,0,50,60,70,80,90,100,200,300,400][l]||0, go
   const lvF=(av,L,S,D,ex)=>{ L=Math.max(1,+L||1); const ft=L<5?0:L<10?1:L<20?2:L<30?3:4; return '<div style="position:relative;flex:none;width:'+S+'px;height:'+S+'px;'+(ex||'')+'">'+comp(av,D,PFR[ft],PFH[ft],'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)','')+'</div>'; };
   const compF=(av,D,fid,extra)=>{ const f=byId(fid); return f?comp(av,D,f.src,gOf(f),extra,fid):''; };
 
+  /* тоглогчийн зураг + хүрээ (найзуудын шинэ цонх bal/frh.js) */
+  window.socAva=(x,D,ex)=>{ const me=x.id===CL.uid, c=PXC[x.id]||{}, w=Math.round(D*1.32); let v=me?{px:pxMe(),vl:9e15}:(x.v||((CL.fd&&CL.fd[x.id])||{}).v||c); if(!me&&!v.px&&!v.sp&&!v.im) v=c; const a=(me?myAv():avOfV(v,x.id))||spAv('npc1');
+    return byId(vpx(v))?slot(a,v.px,w,D,ex):lvF(a,(me?S.pl:x.l)||1,w,D,ex); };
   /* 1) Найзуудад харагдах: socSnap-д хүрээ, профайл зураг */
   const _ss=socSnap;
   socSnap=function(){ const o=_ss.apply(this,arguments); try{ const f=mine(); o.px=pxOut(f); o.sp=chSp(); }catch(e){} return o; };
@@ -31311,6 +31314,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 </style>
 <script src="bal/vh.js?v=5"></script>
 <script src="bal/shp2.js?v=2"></script>
+<script src="bal/frh.js?v=1"></script>
 <style id="grkcss">
 /* Баатрын зэргийн тэмдэг (S+, S, A, B, C): AI зураг hf/gr1..5.webp */
 .grb.g1,.grk.g1{--gi:url(hf/gr1.webp?v=1)}.grb.g2,.grk.g2{--gi:url(hf/gr2.webp?v=1)}.grb.g3,.grk.g3{--gi:url(hf/gr3.webp?v=1)}.grb.g4,.grk.g4{--gi:url(hf/gr4.webp?v=1)}.grb.g5,.grk.g5{--gi:url(hf/gr5.webp?v=1)}
