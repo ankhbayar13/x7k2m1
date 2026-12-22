@@ -11278,7 +11278,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='d7fea2feba';
+var UPDB='89b4d73aed';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -29981,11 +29981,16 @@ document.head.appendChild(st); })();
     el.innerHTML='<iframe id="b3f" title="3D тулаан" allow="fullscreen" src="battle3d/index.html?v='+VER+'"></iframe><div id="b3b"><button id="b3x" onclick="b3Exit()">✕ Гарах</button></div><div id="rres"></div>';
     document.body.appendChild(el);
     B={i:i,E:E,A:A,ready:false};
+    b3Fit();
     try{ window.dispatchEvent(new Event('resize')); }catch(e){}
     try{ musPlay('battle'); sfx('horn'); vib(40); }catch(e){}
   }
   /* iframe-ийг хаахад график санах ойг шууд чөлөөлнө (iPhone өөрөө удаан чөлөөлдөг) */
   window.glFree=function(fr){ try{ const w=fr.contentWindow; w.B3BYE=1; fr.contentDocument.querySelectorAll('canvas').forEach(c=>{ try{ const g=c.getContext('webgl2'), x=g&&g.getExtension('WEBGL_lose_context'); if(x) x.loseContext(); }catch(e){} }); }catch(e){} };
+  /* «Гарах» товчийг 3D тулааны доод эгнээнд («Дуудах»-ын хажууд) тавина; утас босоо үед тулаантай хамт эргэнэ */
+  function b3Fit(){ const el=document.getElementById('rts'), b=document.getElementById('b3b'); if(!el||!b) return; const w=el.clientWidth, h=el.clientHeight; let r=false; try{ r=matchMedia('(pointer:coarse)').matches&&h>w; }catch(e){}
+    const L=r?h:w, H=r?w:h, k=L+'/'+H+'/'+r; if(b._k===k) return; b._k=k; b.style.width=L+'px'; b.style.height=H+'px'; b.style.setProperty('--L',L+'px'); b.style.transform=r?'translateX('+w+'px) rotate(90deg)':'none'; }
+  setInterval(b3Fit,500); window.addEventListener('resize',b3Fit);
   function b3Close(){ const el=document.getElementById('rts'); if(el&&el.classList.contains('b3')){ const f0=document.getElementById('b3f'); if(f0) glFree(f0); el.remove(); } B=null; try{ window.B3_CFG=null; }catch(e){} }
 
   window.b3Ready=function(){ if(B) B.ready=true; };
@@ -30013,8 +30018,9 @@ document.head.appendChild(st); })();
 
   const st=document.createElement('style');
   st.textContent='#rts.b3{background:#1a1208}#rts.b3 #b3f{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}'+
-    '#b3b{position:absolute;left:calc(68px + env(safe-area-inset-left));top:112px;display:flex;flex-direction:column;gap:6px;z-index:4}'+
-    '#b3b button{min-width:64px;height:32px;padding:0 10px;border-radius:9px;background:#3b2815ee;border:2px solid #c9972b;color:#ffd770;font-size:13px;font-weight:bold}';
+    '#b3b{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;z-index:4}'+
+    '#rts.b3 #b3b #b3x{pointer-events:auto;position:absolute;left:calc(var(--L)*.349);bottom:calc(var(--L)*.0057);width:calc(var(--L)*.066);height:calc(var(--L)*.0275);min-width:0;min-height:0;margin:0;padding:0;box-sizing:border-box;white-space:nowrap;line-height:1;border-radius:calc(var(--L)*.006);background:#3b2815f2;border:max(1px,calc(var(--L)*.0016)) solid #c9972b;color:#ffd770;font-size:calc(var(--L)*.0128);font-weight:bold}'+
+    '#rts.b3 #b3b #b3x:before{content:"";position:absolute;left:-2px;right:-10px;top:-14px;bottom:-6px}';
   document.head.appendChild(st);
 })();
 </script>
@@ -30065,7 +30071,7 @@ document.head.appendChild(st); })();
       return '<span class="rkm" title="'+r.lab+'" style="display:inline-flex;align-items:center;gap:3px;vertical-align:middle;margin-right:4px;white-space:nowrap">'+RK.badge(er,16)+'<span class="rkn" style="font-size:10px;font-weight:800;line-height:1.35;padding:0 6px;border-radius:9px;background:#0007;border:1px solid '+r.t.c+'99;color:'+r.t.c+';text-shadow:0 1px 1px #000">'+r.lab+'</span></span>'; }catch(e){ return ''; } };
 })();
 </script>
-<script src="world3d/bridge.js?v=19"></script>
+<script src="world3d/bridge.js?v=20"></script>
 <script id="wshc">
 /* Газрын зургийн доод цонх (Дайрах/Тагнуул/цэргийн тоо) — жижиг, нягт. Газрын зургийг бага халхална. Зөвхөн дүр төрх. */
 (function(){

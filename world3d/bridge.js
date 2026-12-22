@@ -5,20 +5,21 @@
    Бүх тоглогч 3D харна. Унтраах: ?w3d=0 эсвэл 2D товч. */
 (function(){
   if(typeof wmOpen!=='function'||typeof wmGen!=='function'||typeof wmTap!=='function'||typeof wmAll!=='function') return;
-  const VER='27';
+  const VER='28';
   const $i=id=>document.getElementById(id);
   const W=window.W3D={on:false,ready:false,fr:null,fails:0};
   // ?w3d=1 нь 3D-г дахин асаана.
   try{ if(/[?&]w3d=1\b/.test(location.search)){ localStorage.setItem('dxx_w3dt','1'); localStorage.setItem('dxx_w3d','1'); } }catch(e){}
   const tester=()=>true; // Бүх тоглогчид нээлттэй (2D товч, автомат 2D нөөц хэвээр).
-  const pref=()=>{ try{ if(!tester()) return false; if(/[?&]w3d=0\b/.test(location.search)) return false; if(/[?&]w3d=1\b/.test(location.search)) return true; return true; }catch(e){ return false; } };
+  const pref=()=>{ try{ if(!tester()) return false; if(/[?&]w3d=0\b/.test(location.search)) return false; if(/[?&]w3d=1\b/.test(location.search)) return true; return localStorage.getItem('dxx_w3d2')!=='0'; }catch(e){ return false; } };
   let CAN=null;
   const can=()=>{ if(CAN===null){ try{ CAN=!!document.createElement('canvas').getContext('webgl2'); }catch(e){ CAN=false; } } return CAN; };
 
   const st=document.createElement('style'); st.textContent=
     '#wmap.w3d #wmmini,#wmap.w3d #wmmf{display:none!important}'+
     '#w3df{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;background:#101820}'+
-    '#w3dt{position:absolute;right:16px;bottom:12px;min-width:50px;height:40px;border-radius:12px;background:#3b2815ee;border:2px solid #c9972b;color:#ffd770;font:bold 15px system-ui,sans-serif;padding:0 8px;box-shadow:0 2px 6px #0008}';
+    '#wmap #w3dt{display:none;position:absolute;right:auto!important;bottom:auto!important;width:38px!important;min-width:0!important;height:26px!important;min-height:0!important;box-sizing:border-box;border-radius:8px;background:#3b2815ee;border:2px solid #c9972b;color:#ffd770;font:bold 13px system-ui,sans-serif!important;padding:0!important;z-index:2}'+
+    '#wmap #w3dt:before{content:"";position:absolute;inset:-8px}';
   document.head.appendChild(st);
 
   /* 3D горимд интерфэйсийг цэгцэлнэ: ирмэг дагуу, жижиг; газрын зургийг халхлахгүй. (Зөвхөн #wmap.w3d) */
@@ -34,12 +35,17 @@
     '#wmap.w3d .wmz{display:none!important;left:auto!important;right:8px!important;bottom:auto!important;width:40px!important;height:43px!important}',
     '#wmap.w3d .wmz.k-pl{top:98px!important}#wmap.w3d .wmz.k-mn{top:148px!important}#wmap.w3d .wmz.k-bl{top:198px!important}', /* баруун дээд буланд 3D жижиг зураг */
     '#wmap.w3d #wmhome{left:6px!important;right:auto!important;top:236px!important;bottom:auto!important;width:44px!important;height:49px!important}',
-    '#wmap.w3d #wmmr{top:auto!important;bottom:8px!important;left:64px!important;right:auto!important}',
-    '#wmap.w3d #w3dt{right:8px!important;bottom:8px!important;min-width:40px!important;height:34px!important;font-size:13px!important}'
+    '#wmap.w3d #wmmr{top:auto!important;bottom:8px!important;left:64px!important;right:auto!important}'
   ].join('');
   document.head.appendChild(ui);
 
-  function btn(){ const b=$i('w3dt'); if(b){ b.textContent=W.on?'2D':'3D'; b.style.display='none'; } }
+  /* 2D/3D товч: жижиг зургийн баруун доод буланд */
+  function btn(){ const b=$i('w3dt'); if(!b) return; b.textContent=W.on?'2D':'3D'; let m=null;
+    try{ if(W.on){ m=W.fr&&W.fr.contentDocument&&W.fr.contentDocument.getElementById('mini'); } else m=$i('wmmf')||$i('wmmini'); }catch(e){}
+    if(!m||!m.offsetWidth){ const w=$i('wmap'); if(!w){ b.style.display='none'; return; } m={offsetLeft:w.clientWidth-52,offsetTop:80,offsetWidth:44,offsetHeight:40}; } /* ачаалж байх үед */
+    const p=W.on?3:12, bw=38, bh=26; b.style.display='block';
+    [['left',(m.offsetLeft+m.offsetWidth-bw-p)+'px'],['top',(m.offsetTop+m.offsetHeight-bh-p)+'px']].forEach(q=>{ if(b.style.getPropertyValue(q[0])!==q[1]) b.style.setProperty(q[0],q[1],'important'); }); }
+  setInterval(()=>{ if($i('w3dt')) btn(); },500);
   function addBtn(el){ let b=$i('w3dt'); if(!b){ b=document.createElement('button'); b.id='w3dt'; b.onclick=toggle; const sh=$i('wmsheet'); el.insertBefore(b,(sh&&sh.parentNode===el)?sh:null); } btn(); }
   function unmount(){ clearTimeout(W.to); if(W.fr){ try{ if(window.glFree) glFree(W.fr); }catch(e){} try{ W.fr.remove(); }catch(e){} } W.fr=null; W.on=false; W.ready=false; const el=$i('wmap'); if(el) el.classList.remove('w3d'); btn(); }
   function mount(force){
@@ -52,7 +58,7 @@
     clearTimeout(W.to); W.to=setTimeout(()=>{ if(W.fr===f&&!W.ready) W.fail('timeout'); },60000);
   }
   function toggle(){
-    const on=!W.on; try{ localStorage.setItem('dxx_w3d',on?'1':'0'); }catch(e){}
+    const on=!W.on; try{ localStorage.setItem('dxx_w3d2',on?'1':'0'); }catch(e){}
     if(on) mount(true);
     else { unmount(); try{ WMV.z=Math.max(wmZmin(),Math.min(window.WMZMAX||1.8,WMV.z)); wmClamp(); }catch(e){} }
   }
