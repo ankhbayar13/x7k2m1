@@ -57,14 +57,15 @@
   var price = function(){ return fmtMnt(PASSV.mnt); };
   var btn = function(t, js, off, c){ return '<button class="buy' + (c ? ' ' + c : '') + '"' + (off ? ' disabled' : '') + ' onclick="' + js + '">' + t + '</button>'; };
 
-  function pack(){ var L = lux(), a = 0, m = vipActive(), i;
+  function pack(){ var sl = ''; try{ var q = passSeason().left; sl = q >= 864e5 ? Math.floor(q / 864e5) + ' өдөр үлдсэн' : Math.max(1, Math.floor(q / 36e5)) + ' цаг үлдсэн'; }catch(e){}
+    var L = lux(), a = 0, m = vipActive(), i;
     for(i = 0; i < PASSN; i++) a += passPrem(i).alt || 0;
     var B = function(im, t, d){ return '<div><span class="i">' + im + '</span><span><b>' + t + '</b><small>' + d + '</small></span></div>'; };
     var left = m ? Math.ceil((S.vip.end - Date.now()) / 864e5) : 0, got = m && S.vip.last === today();
-    return ['<div class="hero"><div class="in"><h2>Хааны<br>шагнал</h2><p>20 хоногийн бүх тансаг эрх нэг дор</p>' + (L ? '<span class="pr g">✓ ' + L + ' хоног үлдсэн</span>' : '<span class="pr">' + price() + '</span>') + '</div></div>' +
-      '<div class="cd bn">' + B('<img src="hf/pfc_kh.webp?v=3">', 'Хааны хүрээ, VIP нэр', 'Чат, профайлд нэр чинь гялалзана') +
-      B('<img src="hf/gh/chest.webp">', 'Шагналын 20 шат · ' + a + ' Алт', 'Шат бүрийн Хааны шагнал нээгдэнэ') +
-      B('🏺', '★★★★ сахиус', 'Авмагц 1 ширхэг шууд өгнө') + B('⚔', 'Тулаан ×3 хурд', 'Тулааныг хурдан үзнэ') + '</div>' +
+    return ['<div class="hero"><div class="in"><h2>Хааны<br>шагнал</h2><p>Хүрээ, шагнал, сахиус нэг дор</p>' + (L ? '<span class="pr g">✓ ' + L + ' хоног үлдсэн</span>' : '<span class="pr">' + price() + '</span>') + '</div></div>' +
+      '<div class="cd bn">' + B('<img src="hf/pfc_kh.webp?v=3">', 'Хааны хүрээ, VIP нэр', 'Авснаас хойш яг 20 хоног') +
+      B('<img src="hf/gh/chest.webp">', 'Шагналын 20 шат · ' + a + ' Алт', 'Хүрсэн шатныхаа шагналыг шууд авна') +
+      B('🏺', '★★★★ сахиус', 'Авмагц 1 ширхэг шууд өгнө') + B('⚔', 'Тулаан ×3 хурд', 'Улирал дуустал · ' + sl) + '</div>' +
       '<div class="cd m2 v"><div class="e">👑</div><div class="t"><b>Хааны тэтгэмж</b><small>' + (m ? left + ' хоног үлдсэн · өдөр бүр ' + amt() + ' Алт' : '30 хоног: өдөр бүр ' + amt() + ' Алт, үйлдвэрлэл +10%') + '</small></div>' +
       (m && !got ? '<button class="p g" onclick="vhDo(\'vip\')">Авах</button>' : '<button class="p" onclick="buyReal(\'month\')">' + (m ? 'Сунгах' : fmtMnt(MONTH.mnt)) + '</button>') + '</div>',
       btn((L ? 'VIP сунгах' : 'VIP авах') + ' · ' + price(), "buyReal('passvip')")]; }

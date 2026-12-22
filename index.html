@@ -11278,7 +11278,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='114db51243';
+var UPDB='94ae5498bd';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27444,8 +27444,22 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   /* Хааны хүрээ: 1-р шатны шагналаар өгөхдөө улирлын төгсгөл биш VIP-ийн хугацаагаар */
   setInterval(()=>{ try{ const x=S.chf&&S.chf.kh; if(x&&!x.p&&vipLux()&&(x.u||0)<S.vipLux){ x.u=S.vipLux; } }catch(e){} },5000);
   /* buyReal('passvip'): улирал дуусахад 5 хоногоос бага үлдсэн бол анхааруулга */
-  const _b=buyReal; buyReal=function(id){ try{ if(id==='passvip'&&!window._vipOk){ const l=passSeason().left; if(l<5*864e5){ const d=Math.max(1,Math.ceil(l/864e5)); const a=arguments, t=this;
-          dxAsk('⚠ Хааны шагналын улирал <b>'+d+' хоногийн</b> дараа дуусна.<br><span class="sm">Шатны шагнал тэр хүртэл хүчинтэй. 👑 Хааны хүрээ, VIP нэрийн хавтан худалдаж авснаас хойш <b>20 хоног</b> хүчинтэй.</span>','Худалдаж авах',()=>{ window._vipOk=1; try{ _b.apply(t,a); }finally{ window._vipOk=0; } },'Болих'); return; } } }catch(e){} return _b.apply(this,arguments); };
+  /* Худалдаж авахын өмнөх тайлбар: яг юу авах, юу хэзээ дуусах (тоглогчийн өөрийн шатаар) */
+  const mnD=t=>{ const d=new Date(t+288e5); return (d.getUTCMonth()+1)+'-р сарын '+d.getUTCDate()+', '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0'); };
+  window.vipTerms=function(){ const P=S.pass||{p:0,c:0}, se=passSeason(), rc=Math.min(PASSN,Math.floor((P.p||0)/PASSP)), had=!!P.vip, d=se.left>=864e5?Math.floor(se.left/864e5)+' өдөр':Math.max(1,Math.floor(se.left/36e5))+' цаг';
+    let a=0,r=0; for(let i=0;i<rc;i++){ const q=passPrem(i); a+=q.alt||0; if(q.relic) r++; }
+    const R=(e,t,x)=>'<div class="vtr"><span class="e">'+e+'</span><div><b>'+t+'</b><br>'+x+'</div></div>';
+    let h='<div class="vtt">👑 '+(had?'VIP сунгах':'VIP авах')+' · '+fmtMnt(PASSV.mnt)+'</div>';
+    h+=R('🏺','Шууд авах','4 одтой сахиус 1 ширхэг.');
+    if(had) h+=R('🎁','Шагналын 20 шат','Энэ улиралд аль хэдийн нээлттэй. Дахин авахад шатны шагнал <u>нэмэгдэхгүй</u>.');
+    else{ h+=R('🎁','Шатны Хааны шагнал',rc?'Та '+rc+' шатанд хүрсэн тул '+a+' Алт'+(r?', '+r+' сахиус':'')+' болон тэдгээр шатны нөөцийг «Шагнал» хэсгээс шууд авна.':'Та одоогоор 1-р шатанд хүрээгүй. Шатанд хүрэх бүрдээ шагналаа авна.');
+      if(rc<PASSN) h+=R('⏳','Үлдсэн '+(PASSN-rc)+' шат','<u>'+mnD(se.end)+'</u> хүртэл ('+d+') оноо цуглуулж авна. Түүнээс хойш хүрээгүй шатны шагнал олгохгүй.'); }
+    h+=R('⚔','Тулаан ×3 хурд','Улирал дуустал: <u>'+mnD(se.end)+'</u>.');
+    h+=R('✨','Хүрээ, нэрний гэрэл','Яг 20 хоног: <u>'+mnD(Math.max(now(),S.vipLux||0)+D20)+'</u> хүртэл. Дараа нь өөрөө арилна.');
+    return h+'<div class="vtn">Улирал 20 хоног тутам шинэчлэгдэж, шат 1-ээс эхэлнэ. Дараагийн улирлын Хааны шагналыг тусад нь худалдаж авна.</div>'; };
+  (function(){ const c=document.createElement('style'); c.textContent='.vtt{font-weight:900;font-size:18px;text-align:center;color:#ffd770;margin-bottom:6px}.vtr{display:flex;gap:10px;text-align:left;padding:7px 0;border-top:1px solid #ffffff22;font-size:13.5px;line-height:1.4;font-weight:400}.vtr .e{flex:none;width:26px;font-size:21px;text-align:center}.vtr b{color:#ffe9b0;font-size:14.5px}.vtr u{text-decoration:none;color:#9fe08a;font-weight:700}.vtn{margin-top:6px;padding-top:7px;border-top:1px solid #ffffff22;font-size:12.5px;line-height:1.4;opacity:.85;text-align:left;font-weight:400}#askov:has(.vtr) .askb{max-height:92vh;overflow-y:auto;width:min(400px,94vw);max-width:94vw;box-sizing:border-box}#askov:has(.vtr) .askr{position:sticky;bottom:-4px;background:#2a1a0e;padding:6px 0}'; document.head.appendChild(c); })();
+  const _b=buyReal; buyReal=function(id){ try{ if(id==='passvip'&&!window._vipOk){ const a=arguments, t=this;
+          dxAsk(vipTerms(),'Ойлголоо, авах',()=>{ window._vipOk=1; try{ _b.apply(t,a); }finally{ window._vipOk=0; } },'Болих'); return; } }catch(e){} return _b.apply(this,arguments); };
 })();
 </script>
 <script id="vipshow">
@@ -31280,6 +31294,6 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 #chat .kM.kx .kN u.kT{order:8;max-width:100%;overflow:hidden}
 #chat .kM.kx .kN .rkm .rkn{border:0!important;background:none!important;padding:0!important;line-height:1!important}
 </style>
-<script src="bal/vh.js?v=2"></script>
+<script src="bal/vh.js?v=3"></script>
 </body>
 </html>
