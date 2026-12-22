@@ -976,8 +976,8 @@ function seasonTick(){
   if(si===3) zud();
   if(si===0&&S.animals.honi<penCap('honi')){ S.animals.honi++; syncEnts(false); say('Хавар ирлээ! Хурга төллөлөө 🐑'); }
 }
-/* Байхгүй үеийн үйлдвэрлэл (2026-12-23): мал, зоос 30%, мод 20%. Эхний 5 минут бүтэн. Цэргийн хоол, цалин мөн 30% (bal/eco.js) */
-var AWAY_M=0.3, AWAY_W=0.2;
+/* Байхгүй үеийн үйлдвэрлэл (2026-12-23): мал, зоос 30%, мод 10%. Эхний 5 минут бүтэн. Цэргийн хоол, цалин мөн 30% (bal/eco.js) */
+var AWAY_M=0.3, AWAY_W=0.1;
 function awayK(secs,m){ return secs>300?(300+(secs-300)*m)/secs:1; }
 function tick(secs){
   if(S.dead&&S.dead.length){ S.rev=(S.rev||0)+secs; if(S.rev>600){ S.rev=0; const i=S.dead.shift(); say(NPCS[i].n+' гэр бүлд эргэн нэгдлээ'); syncEnts(false); } }
