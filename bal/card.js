@@ -14,7 +14,8 @@ var W = window;
 if(W.__card) return; W.__card = 1;
 try{ if(localStorage.getItem('dxx_cardoff') === '1') return; }catch(e){}
 function ok(f){ try{ return f(); }catch(e){ try{ console.warn('[card]', e); }catch(x){} } }
-var TTL = 300000, MAXB = 20;
+var TTL = 300000, TTLF = 1800000, MAXB = 20;   /* Supabase карт 5 минут, Firebase карт 30 минут */
+var SBSINCE = '2026-12-22T01:00:00Z';   /* үүнээс хойш бүх тоглогчийн карт Supabase profiles руу давхар бичигддэг */
 var UIDRE = /^[A-Za-z0-9]{20,40}$/;
 function PX(){ return W.PXC || (W.PXC = {}); }
 function me(){ return (typeof CL !== 'undefined' && CL && CL.uid) || ''; }
@@ -38,19 +39,29 @@ setInterval(function(){ ok(function(){
 
 /* ---------- 3. картын кэш, нэг дор унших ---------- */
 var raw = null;   /* жинхэнэ getDoc (өөрийн давхаргаас өмнөх) */
-function fresh(u){ var c = PX()[u]; return c && c._t && Date.now() - c._t < TTL && c._c; }
+function fresh(u){ var c = PX()[u]; return c && c._t && Date.now() - c._t < (c._fb ? TTLF : TTL) && c._c; }
 var inflight = {};
 function cardGet(uids){
   uids = (uids || []).filter(function(u, i, a){ return u && UIDRE.test(u) && u !== me() && a.indexOf(u) === i && !fresh(u) && !inflight[u]; }).slice(0, MAXB);
   if(!uids.length || !raw || typeof FBM === 'undefined' || !FBM) return Promise.resolve(0);
   var db = FBM.db, F = FBM.F, got = 0;
   uids.forEach(function(u){ inflight[u] = 1; var o = PX()[u] || {}; o._t = Date.now(); PX()[u] = o; });   /* pxFetch давхар уншихгүй */
-  return Promise.all(uids.map(function(u){ return raw.getDoc(F.doc(db, 'lb', u)).then(function(s){
-    var o = PX()[u] || {}; if(s && s.exists && s.exists()){ var d = s.data() || {}, v = d.v || {};
-      PX()[u] = {_t: Date.now(), _c: 1, n: String(d.n || '').slice(0, 14), l: (+d.l | 0) || 0, px: (typeof v.px === 'string' && v.px.length < 30) ? v.px : '',
-        vl: +v.vl || 0, vt: +v.vt || 0, sp: (typeof v.sp === 'string' && v.sp.length < 40) ? v.sp : '', im: (typeof v.im === 'string' && v.im.length < 9000) ? v.im : '',
-        ti: typeof v.ti === 'string' ? v.ti.slice(0, 24) : undefined, tc: typeof v.tc === 'string' ? v.tc : '', cl: d.cl}; got++; }
-    else { o._t = Date.now(); o._c = 1; o.none = 1; PX()[u] = o; } }).catch(function(){}).then(function(){ delete inflight[u]; }); })).then(function(){ return got; }); }
+  function put(u, n, l, v, cl, fb){ PX()[u] = {_t: Date.now(), _c: 1, _fb: fb, n: String(n || '').slice(0, 14), l: (+l | 0) || 0, px: (typeof v.px === 'string' && v.px.length < 30) ? v.px : '',
+    vl: +v.vl || 0, vt: +v.vt || 0, sp: (typeof v.sp === 'string' && v.sp.length < 40) ? v.sp : '', im: (typeof v.im === 'string' && v.im.length < 9000) ? v.im : '',
+    ti: typeof v.ti === 'string' ? v.ti.slice(0, 24) : undefined, tc: typeof v.tc === 'string' ? v.tc : '', cl: cl}; got++; delete inflight[u]; }
+  return sbCards(uids).then(function(R){ R.forEach(function(x){ if(inflight[x.uid]) put(x.uid, x.n, x.l, x, undefined, 0); });
+    return Promise.all(uids.filter(function(u){ return inflight[u]; }).map(function(u){ return raw.getDoc(F.doc(db, 'lb', u)).then(function(s){
+      if(s && s.exists && s.exists()){ var d = s.data() || {}; put(u, d.n, d.l, d.v || {}, d.cl, 1); }
+      else { var o = PX()[u] || {}; o._t = Date.now(); o._c = 1; o._fb = 1; o.none = 1; PX()[u] = o; } }).catch(function(){}).then(function(){ delete inflight[u]; }); })); }).then(function(){ if(got) keep(); return got; }); }
+/* бүх картыг Supabase-ээс НЭГ асуулгаар; олдоогүйг л Firebase-ээс */
+var sbBad = 0;
+function sbCards(uids){ try{ if(typeof SBX === 'undefined' || !SBX.chat || !SBX.cli || Date.now() - sbBad < 600000) return Promise.resolve([]);
+  var p = Promise.resolve(SBX.cli.from('profiles').select('uid,n,l,upd,px:v->>px,sp:v->>sp,im:v->>im,vl:v->>vl,vt:v->>vt,ti:v->>ti,tc:v->>tc').in('uid', uids).gte('upd', SBSINCE).order('upd', {ascending: false}).limit(80)).then(function(r){
+    if(r.error){ sbBad = Date.now(); return []; } var h = {}; return (r.data || []).filter(function(x){ if(!x || !x.uid || !x.n || h[x.uid]) return false; h[x.uid] = 1; return true; }); }).catch(function(){ sbBad = Date.now(); return []; });
+  return Promise.race([p, new Promise(function(r){ setTimeout(function(){ r([]); }, 4000); })]); }catch(e){ return Promise.resolve([]); } }
+/* картыг утсанд хадгална: дахин ороход дахин уншихгүй */
+var kt = 0; function keep(){ clearTimeout(kt); kt = setTimeout(function(){ ok(function(){ var P = PX(), o = {}, n = 0, k = Object.keys(P).filter(function(u){ return P[u] && P[u]._c && !P[u].none; }).sort(function(a, b){ return P[b]._t - P[a]._t; });
+  for(var i = 0; i < k.length && i < 120 && n < 150000; i++){ o[k[i]] = P[k[i]]; n += 200 + String(P[k[i]].im || '').length; } localStorage.setItem('dxx_pxc', JSON.stringify(o)); }); }, 2000); }
 W.cardGet = cardGet; W.cardOf = function(u){ return u === me() ? null : PX()[u]; };
 
 /* ---------- 4. хуучин баримтыг картаар засах ---------- */
@@ -99,7 +110,7 @@ function hook(){ if(typeof FBM === 'undefined' || !FBM || !FBM.F || FBM.F.__card
       return w.then(function(){ return wrapDoc(s, root, null); }); }); };
   F.onSnapshot = function(q){ var root = rootOf(q), a = [].slice.call(arguments); if(!RULES[root]) return raw.onSnapshot.apply(this, a);
     for(var i = 1; i < a.length; i++){ if(typeof a[i] === 'function'){ (function(cb, idx){ a[idx] = function(s){ var need = []; var w = wrapQS(s, root, need); if(!s.docs) w = wrapDoc(s, root, need);
-      var r = cb.call(this, w); try{ var u = preUids(s, root); if(u.length) cardGet(u).then(function(n){ if(n) ok(function(){ if(CHT && CHT.on) chatDraw(); }); }); }catch(e){} return r; }; })(a[i], i); break; } }
+      var r = cb.call(this, w); try{ var u = preUids(s, root); if(u.length) cardGet(u).then(function(n){ if(n) ok(function(){ if(CHT && CHT.on) chSoon(); }); }); }catch(e){} return r; }; })(a[i], i); break; } }
     return raw.onSnapshot.apply(this, a); };
   F.__card = 1; return true; }
 var ht = setInterval(function(){ ok(function(){ if(hook()) clearInterval(ht); }); }, 700);
@@ -110,7 +121,7 @@ ok(function(){ var _cd = chatDraw; chatDraw = function(){
     CHT.msgs.forEach(function(m){ if(!m || !m.uid) return; var c = m.uid === me() ? myCard() : PX()[m.uid];
       if(m.uid === me()){ m.ti = c.ti; m.tc = c.tc; return; }
       if(c && c._c && !c.none && c.n){ if(c.ti !== undefined){ m.ti = c.ti; m.tc = c.tc; } } else if(!fresh(m.uid)) need.push(m.uid); });
-    if(need.length) cardGet(need).then(function(n){ if(n) ok(function(){ chatDraw(); }); }); });
+    if(need.length) cardGet(need).then(function(n){ if(n) ok(function(){ chSoon(); }); }); });
   return _cd.apply(this, arguments); }; });
 
 /* ---------- урт зурвас: нэг зурвас = нэг бөмбөлөг ----------

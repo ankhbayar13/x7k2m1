@@ -163,9 +163,9 @@ function techDetail(id){ var t = techs().find(function(x){ return x.id === id; }
 function warDetail(){ var h = '<div class="wk-p"><b>Дайн</b> цонхонд 7 дайсан дарааллаар. Өдөрт ' + (function(){ var n = 3; ok(function(){ n = DNMAX; }); return n; })() + ' удаа дайрна, шөнө 00:00-д шинэчлэгдэнэ. Дахин дайрахад шагнал багасна.</div>';
   ok(function(){ var rows = ENEMIES.map(function(e, i){ return [(i + 1) + '. ' + esc(e.n), fm(e.p), '🪙' + fm(e.g) + ' 🥩' + fm(e.m)]; }); h += table(['Дайсан', 'Хүч', 'Шагнал'], rows, (S.won || 0)); });
   ok(function(){ var n = CAMP.length; h += '<div class="wk-p" style="margin-top:10px"><b>Түүхэн аян</b>: ' + n + ' бүлэг, бүлэг бүр ' + CSN(0) + ' тулаан (сүүлчийнх нь БОСС). Бүлэг дуусахад тухайн аймаг нэгдэж, баатар нэгдэнэ. Нэгдсэн: ' + joinedN() + '/' + n + '.</div>'; });
-  ok(function(){ var D = wmGen(); var rows = D.ks.slice().sort(function(a, b){ return wmPw(a) - wmPw(b); }).map(function(k){ var w = (wmSt().st['w' + k.id] || 0); return [esc(k.n), fm(wmPw(k)), w ? '✓ ' + w : '—']; });
-    h += '<div class="wk-p" style="margin-top:10px"><b>Дэлхийн газрын зураг</b> (Хааны зэрэг 5-аас): улс, дээрэмчдийн бааз, нөөцийн цэг. Улсыг ялах бүрт хүч нь 8% өснө. Анхны эзлэлтэд Алт, зоос.</div>' + table(['Улс', 'Хүч', 'Ялсан'], rows, -1); });
-  ok(function(){ var rows = []; for(var lv = 1; lv <= 5; lv++) rows.push(['Lv' + lv, fm(Math.round(60 * Math.pow(lv, 2.1)))]); h += '<div class="wk-p" style="margin-top:6px"><b>Дээрэмчдийн бааз</b> (суурь хүч, 8 минутын дараа дахин гарна)</div>' + table(['Бааз', 'Хүч'], rows, -1); });
+  ok(function(){ var D = wmGen(); var rows = D.ks.slice().sort(function(a, b){ return String(a.n).localeCompare(String(b.n)); }).map(function(k){ var w = (wmSt().st['w' + k.id] || 0); return [esc(k.n), wmScouted(k) ? fm(wmPw(k)) : '🔒 Тагна', w ? '✓ ' + w : '—']; });
+    h += '<div class="wk-p" style="margin-top:10px"><b>Дэлхийн газрын зураг</b> (Хааны зэрэг 5-аас): улс, дээрэмчдийн бааз, нөөцийн цэг. Улсыг ялах бүрт хүч нь 8% өснө. Анхны эзлэлтэд Алт, зоос. Хүчийг нь мэдэхийн тулд газрын зураг дээр тагнана.</div>' + table(['Улс', 'Хүч', 'Ялсан'], rows, -1); });
+  h += '<div class="wk-p" style="margin-top:6px"><b>Дээрэмчдийн бааз</b> : Lv1–Lv5. Түвшин өсөх тусам хүчтэй, 8 минутын дараа дахин гарна. Хүчийг нь тагнаж мэднэ.</div>';
   return h + '<div style="display:flex;gap:6px">' + goBtn("openM('dain')", '⚔ Дайн') + goBtn("openM('camp')", '📜 Аян') + goBtn("openM('wmap')", '🌍 Дэлхий') + '</div>'; }
 
 /* ===== 9. Худалдаа ===== */

@@ -297,10 +297,10 @@ wsqWrap(0);
 ok(function(){ var _cg = campGo; campGo = function(k){ var a = !!S.uj; var r = _cg.apply(this, arguments); ok(function(){ if(!a && S.uj) qcAdd('tup'); }); return r; }; });
 ok(function(){ var _hg = hospGo; hospGo = function(){ var a = !!S.hj; var r = _hg.apply(this, arguments); ok(function(){ if(!a && S.hj) qcAdd('heal'); }); return r; }; });
 /* хүч сул бол дайрахын өмнө анхааруулна (дэлхийн улс, дээрэмчдийн бааз, эхний Татар) */
-function weakAsk(pw, p, go){ ok(function(){ dxAsk('⚠ <b>Хүч хүрэлцэхгүй байна</b><br>Таны хүч ' + fm(pw) + ' · Дайсны хүч ' + fm(p) + '<br><span class="sm">Эхлээд цэргээ сургаж, зэргийг нь ахиул (Цэргийн хуаран).</span>', 'Тэгсэн ч дайрах', go, 'Болих'); }); }
+function weakAsk(pw, p, go){ ok(function(){ dxAsk('⚠ <b>Хүч хүрэлцэхгүй байна</b><br>Таны хүч ' + fm(pw) + ' · ' + (p == null ? 'Дайсан чамаас хүчтэй байж магадгүй. Эхлээд тагна.' : 'Дайсны хүч ' + fm(p)) + '<br><span class="sm">Эхлээд цэргээ сургаж, зэргийг нь ахиул (Цэргийн хуаран).</span>', 'Тэгсэн ч дайрах', go, 'Болих'); }); }
 ok(function(){ var _w2 = wmSend; wmSend = function(id){ var me = this, a = arguments, e = null; ok(function(){ e = wmEnt(id); });
   if(!W.__q3ok && e && (e.t === 'kingdom' || e.t === 'camp')){ var p = 0, pw = 0; ok(function(){ p = e.t === 'kingdom' ? wmPw(e) : (typeof campPw === 'function' ? campPw(e) : e.p); pw = totalPower(); });
-    if(p > 0 && pw < p * 0.8){ weakAsk(pw, p, function(){ W.__q3ok = 1; try{ _w2.apply(me, a); } finally { W.__q3ok = 0; } }); return; } }
+    if(p > 0 && pw < p * 0.8){ weakAsk(pw, tgSc(e) ? p : null, function(){ W.__q3ok = 1; try{ _w2.apply(me, a); } finally { W.__q3ok = 0; } }); return; } }
   return _w2.apply(this, arguments); }; });
 W.q3Tat = function(){ var p = 120, pw = 0; ok(function(){ p = ENEMIES[0].p; pw = totalPower(); }); var go = function(){ ok(function(){ if(dnUse()){ closeM(); startBattle(0); } }); };
   if(pw < p * 0.8) weakAsk(pw, p, go); else go(); };
@@ -341,13 +341,14 @@ W.q3TClaim = function(){ ok(function(){ var x = tgEnt(); if(!x || !tgDone(x)) re
   var q = Q(); q.tgn = (q.tgn || 0) + 1; q.tg = tgPick(x.e.id, x.t.p || entPw(x.e)); sayQ('✅ ' + tgName(x.e) + ' ялагдлаа · ' + rwTxt(r)); ok(function(){ sfx('win'); }); ok(function(){ save(); }); ok(function(){ refresh(); }); ok(function(){ fillM(); }); }); };
 W.q3TNew = function(){ ok(function(){ var q = Q(), x = tgEnt(); q.tg = tgPick(x ? x.e.id : null); fillM(); }); };
 function tgRdy(){ if(!tgOn()) return 0; var x = tgEnt(); return x && tgDone(x) ? 1 : 0; }
+function tgSc(e){ var r = false; ok(function(){ r = wmScouted(e); }); return r; }   /* тагнаагүй дайсны хүчийг харуулахгүй */
 function tgHTML(){ if(!tgOn()) return ''; var x = tgEnt(); if(!x) return ''; var dn = tgDone(x), p = entPw(x.e), pw = myPw(), r = balR(tgRew());
   if(!dn && (troops() < 100 || pw < p * 0.8)) return '<div class="card" style="border:1px solid #ff9a7a"><div class="row" style="align-items:center;gap:8px"><div style="font-size:26px">🛡</div><div style="flex:1;min-width:0">' +
-    '<div class="sm" style="color:#ffb59a;font-weight:800">ТОХИРОХ ДАЙСАН</div><b>Эхлээд цэргээ бэлд</b><div class="sm">Таны хүч ' + fm(pw) + (troops() < 100 ? ' · цэрэг ' + fm(troops()) + '/100' : ' · хамгийн тохирох дайсан ' + fm(p)) + '. Цэрэг сургаж, зэргийг нь ахиулаарай.</div></div></div>' +
+    '<div class="sm" style="color:#ffb59a;font-weight:800">ТОХИРОХ ДАЙСАН</div><b>Эхлээд цэргээ бэлд</b><div class="sm">Таны хүч ' + fm(pw) + (troops() < 100 ? ' · цэрэг ' + fm(troops()) + '/100' : ' · тохирох дайсан чамаас хүчтэй байна') + '. Цэрэг сургаж, зэргийг нь ахиулаарай.</div></div></div>' +
     '<button class="btn red" style="width:100%;margin-top:6px" onclick="q3SGo(\'trp\')">Очих ›</button></div>';
   return '<div class="card" style="border:1px solid #c9972b"><div class="row" style="align-items:center;gap:8px"><div style="font-size:26px">🎯</div><div style="flex:1;min-width:0">' +
     '<div class="sm" style="color:#ffd770;font-weight:800">ТОХИРОХ ДАЙСАН' + (Q().tgn ? ' · ' + Q().tgn + ' ялсан' : '') + '</div><b>' + esc(tgName(x.e)) + '</b>' +
-    '<div class="sm">Хүч ' + fm(p) + ' · Таны хүч <b style="color:' + (pw >= p ? '#8fe07a' : '#ff9a8a') + '">' + fm(pw) + '</b></div><div class="sm">🎁 ' + rwTxt(r) + '</div></div></div>' +
+    '<div class="sm">' + (tgSc(x.e) ? 'Хүч ' + fm(p) + ' · Таны хүч <b style="color:' + (pw >= p ? '#8fe07a' : '#ff9a8a') + '">' + fm(pw) + '</b>' : '🔒 Хүч: тагнаж мэднэ · Таны хүч <b>' + fm(pw) + '</b>') + '</div><div class="sm">🎁 ' + rwTxt(r) + '</div></div></div>' +
     (dn ? '<button class="btn" style="width:100%;margin-top:6px" onclick="q3TClaim()">🎁 Шагнал авах</button>' :
       '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn red" style="flex:2" onclick="q3TGo()">Очих ›</button><button class="btn" style="flex:1;background:#5b3d1e" onclick="q3TNew()">↻ Өөр</button></div>') + '</div>'; }
 
