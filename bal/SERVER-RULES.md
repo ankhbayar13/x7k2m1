@@ -151,3 +151,57 @@ Firebase Console → Firestore Database → Rules дээр:
 - Кланы чат, Supabase чат дээрх «чат хаах» нь одоогоор зөвхөн утсан дээр ажиллана (сервер шалгахгүй).
 - Дүрэм нэмэхээс өмнө: гомдол, алдааны бүртгэл, хаах товч «permission» алдаа өгнө. Тоглоом эвдрэхгүй.
 - Буцаах: хуучин дүрмээ хуулж хадгалаад, асуудал гарвал буцааж тавиад Publish.
+
+
+## 3v3 Багийн арена: Эло, Топ хуурахаас хамгаалах (ta3) — эзэн өөрөө нэмнэ
+
+Одоо 3v3-ийн бичлэг `duel/ta_<uid>` дээр байдаг, дүрэм нь зөвхөн «өөрийн uid» эсэхийг шалгадаг тул өөрчилсөн апп ямар ч Эло бичиж Топ 1 болно.
+Шинэ клиент `ta3/{uid}` цуглуулгыг ашиглана. Энэ дүрэм нэмэгдээгүй бол ta3-ийг уншиж чадахгүй тул автоматаар хуучин `duel` руу буцна (тоглоом эвдрэхгүй).
+Дүрэм нэмсний дараа: нэг бичилтэд Эло ≤ 45 × (шинэ тулаан) + хамгаалалтын өсөлт (өдөрт ≤ 40), өдөрт ≤ 10 тулаан, устгаж дахин эхлэхийг хориглоно. Анхны бичлэг Эло ≤ 2500.
+Бүрэн хамгаалалт биш (тулааны дүнг сервер тооцдоггүй), гэхдээ хуурагч өдөрт ~450 Элогоос илүү өсгөж чадахгүй, Топ шагналын өмнө шалгахад хялбар болно.
+
+1. `match /databases/{database}/documents {` мөрийн шууд доор энэ 3 функцийг нэмнэ:
+
+```
+    function ta3Day() { return math.floor((request.time.toMillis() + 28800000) / 86400000); }
+    function ta3Base(d, uid) {
+      return d.u == uid && d.g == 't'
+        && d.er is int && d.er >= 0
+        && d.mn is int && d.mn >= 0
+        && d.mi is int && d.mp is int
+        && d.mp == (d.mn > 0 ? d.er : 0)
+        && d.sc == d.mi * 1000000 + d.mp
+        && d.dd is int && d.dd >= ta3Day() - 1 && d.dd <= ta3Day() + 1
+        && d.dc is int && d.dc >= 0 && d.dc <= 10
+        && d.hg is int && d.hg >= 0 && d.hg <= 40
+        && d.t is int && d.t <= request.time.toMillis() + 120000;
+    }
+    function ta3Step(d, o) {
+      return (d.mi == o.mi
+          && d.mn >= o.mn && d.mn <= o.mn + 10
+          && (d.dd == o.dd ? (d.dc == o.dc + (d.mn - o.mn) && d.hg >= o.hg) : (d.dd > o.dd && d.dc <= d.mn - o.mn))
+          && d.er - o.er <= 45 * (d.mn - o.mn) + (d.dd == o.dd ? d.hg - o.hg : d.hg))
+        || (d.mi > o.mi
+          && d.mn <= 10
+          && d.er <= 1000 + (o.er - 1000) / 2 + 1 + 45 * d.mn);
+    }
+```
+
+2. Бусад `match`-уудын хажууд энэ блокийг нэмнэ (одоо байгаа мөрийг өөрчлөхгүй):
+
+```
+    match /ta3/{uid} {
+      allow read: if request.auth != null;
+      allow delete: if false;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && ta3Base(request.resource.data, uid)
+        && request.resource.data.er <= 2500;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && ta3Base(request.resource.data, uid)
+        && ta3Step(request.resource.data, resource.data);
+    }
+```
+
+3. Publish. Буцаах: блок ба функцийг устгаад Publish (клиент өөрөө duel руу буцна).
+- Одоогийн тоглогчдын Эло, Топ байр хэвээр шилжинэ (2500 хүртэл).
+- Топ 50 шинэ цуглуулгаас уншина: тоглогч бүр аренад орох үед жагсаалтад нэмэгдэнэ.

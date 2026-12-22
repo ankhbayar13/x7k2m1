@@ -374,7 +374,9 @@ W.balAlt = function(n){ n = Math.max(0, +n || 0); if(!n) return 0; var d = null;
 // 7з. 3v3: жинхэнэ Эло, ботоос оноо хязгаартай
 W.balTaD = function(o, P, win, pt){ var d = win ? pt[0] : -pt[1];
   ok(function(){ var X = W.TA_ELO; if(!X) return; var Rm = X.get(), Ro = X.opp(o, P), K = ((S.ta && S.ta.en) || 0) < 10 ? 40 : 32, r = X.delta(Rm, Ro, K); d = win ? r[0] : -r[1];
-    if(o && o.bot && win){ var b = day(S, 'balTB'); if(b.n >= 5 || Rm >= 1300) d = 0; else { b.n++; d = Math.max(1, Math.round(d/2)); } }
+    /* Бот: ялах, ялагдах хоёулаа хагас (өмнө нь ялалт хагас, ялагдал бүтэн тул ботуудтай тоглох тусам Эло буурдаг байсан).
+       Өдөрт ботыг 5 ялсны дараа эсвэл 1300+ Элод боттой тулаан Эло өөрчлөхгүй (дасгал) */
+    if(o && o.bot){ var b = day(S, 'balTB'); if(b.n >= 5 || Rm >= 1300) d = 0; else { if(win) b.n++; d = (d < 0 ? -1 : 1) * Math.max(1, Math.round(Math.abs(d)/2)); } }
     if(o && !o.bot && o.u){ var dr = X.delta(Ro, Rm, 32); balTaHit(o.u, win ? -dr[1] : dr[0]); } });
   return d; };
 
@@ -386,11 +388,17 @@ W.balTaHit = function(def, dd){ ok(function(){ if(!fbOn() || !def || def === CL.
   F.setDoc(F.doc(db, 'taHit', def, 'h', CL.uid + '_' + dn), {from: CL.uid, d: dd}).catch(function(){}); }); };
 function balTaHit(def, dd){ W.balTaHit(def, dd); }
 var taPullT = 0;
-W.balTaPull = function(){ ok(function(){ if(!fbOn() || !S || !S.ta || Date.now() - taPullT < 5*60*1000) return; taPullT = Date.now();
+W.balTaPull = function(){ ok(function(){ if(!fbOn() || !S || !S.ta || Date.now() - taPullT < 15*60*1000) return; try{ if(document.visibilityState === 'hidden') return; }catch(e){} taPullT = Date.now();
   var F = FBM.F, db = FBM.db, uid = CL.uid;
   F.getDocs(F.collection(db, 'taHit', uid, 'h')).then(function(sn){ var docs = sn.docs || []; if(!docs.length) return;
-    return Promise.all(docs.map(function(x){ return F.deleteDoc(x.ref).then(function(){ var v = x.data() || {}; return Math.max(-40, Math.min(40, Math.round(+v.d || 0))); }, function(){ return 0; }); }))
-      .then(function(a){ var sum = 0, n = 0; a.forEach(function(v){ if(v){ sum += v; n++; } }); if(!n) return;
+    return Promise.all(docs.map(function(x){ return F.deleteDoc(x.ref).then(function(){ var v = x.data() || {}; return {u: String(v.from || ''), d: Math.max(-40, Math.min(40, Math.round(+v.d || 0)))}; }, function(){ return {d: 0}; }); }))
+      .then(function(a){ var sum = 0, n = 0, dd = Math.floor((Date.now() + 8*36e5)/864e5), A = S.ta;
+        /* Хамгаалалтын ялалтаас өдөрт +40 Эло хүртэл (хасалт хязгааргүй). Тайланд хадгална (харьцуулан дайрахад) */
+        if(A.hgd !== dd){ A.hgd = dd; A.hg = 0; }
+        A.dl = A.dl || [];
+        a.forEach(function(v){ if(!v || !v.d) return; var d = v.d; if(d > 0){ d = Math.max(0, Math.min(d, 40 - (A.hg || 0))); A.hg = (A.hg || 0) + d; } sum += d; n++;
+          if(v.u) A.dl.push({u: v.u, d: v.d, t: Date.now()}); });
+        A.dl = A.dl.slice(-10); if(!n) return;
         var X = W.TA_ELO; if(X) X.get(); S.ta.er = Math.max(0, (S.ta.er || 1000) + sum);
         sayQ('Хамгаалалт: '+n+' дайралт, Эло '+(sum >= 0 ? '+' : '−')+Math.abs(sum)+' → '+S.ta.er); ok(function(){ save(); }); }); }).catch(function(){}); }); };
 setInterval(function(){ W.balTaPull(); }, 60*1000);
