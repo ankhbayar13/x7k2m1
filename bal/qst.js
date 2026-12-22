@@ -120,9 +120,9 @@ var GO = {
   herd: function(){ if(lb('hashaa') < 1){ goB('hashaa'); return; } cls(); om('mal'); hl(function(){ return byOn("buy("); }); },
   hero: function(){ if(needHureo()) return; cls(); om('summon'); hl(function(){ return byOn('summon(1,1)') || byOn('summon(1)'); }); },
   star: function(){ if(needHureo()) return; cls(); om('baatar'); },
-  dain: function(i){ if(needHureo()) return; if(!heroN()){ GO.hero(); return; } cls(); om('dain');
+  dain: function(i, tr){ if(needHureo()) return; if(!heroN()){ GO.hero(); return; } cls(); om('dain'); if(tr && (S.won || 0) >= 1 && W.warhList) ok(function(){ W.warhList(1); });
     var n = 0; ok(function(){ n = dnLeft(); }); if(n < 1) sayQ('⚔ Өнөөдрийн дайралт дууссан, маргааш дахин');
-    hl(function(){ return byOn('q3Tat(') || byOn('dnDaily(') || byOn('startBattle('); }); },
+    hl(function(){ return byOn('q3Tat(') || byOn('tatRaid(') || byOn('dnDaily(') || byOn('startBattle('); }); },
   troops: function(){ if(needHureo()) return; cls(); om('bld:hureo'); hl(function(){ return byTxt('Сургах') || byTxt('сургах'); }); },
   tup: function(){ if(needHureo()) return; cls(); ok(function(){ campOpen('t_spr'); }); hl(function(){ return document.getElementById('hzcbtn') || byTxt('Сайжруул'); }); sayQ('👉 Цэргийн зэргийг сонгоод тоог нь нэмж «Сайжруул»'); },
   heal: function(){ if(lb('healer') < 1){ goB('healer'); return; } cls(); ok(function(){ hospOpen(); }); hl(function(){ return document.getElementById('hbtn') || byTxt('Эдгээх'); }); },
@@ -213,8 +213,8 @@ function mainList(){ return MAIN.slice().sort(function(a, b){ return (a.key() - 
 
 /* ---------- НЭМЭЛТ ДААЛГАВАР (шат шаттай) ---------- */
 var SIDE = [
-  {id:'tat', c:'⚔ Дайн', ic:'⚔', t:function(g){ return 'Татар отгийг ' + g + ' удаа ялах'; }, T:[3,10,30,100], v:function(){ return qc('tat'); }, u:2, go:function(){ GO.dain(0); }, it:{t1:1}},
-  {id:'won', c:'⚔ Дайн', ic:'🏹', t:function(g){ return '«Дайн» цонхонд ' + g + ' удаа ялах'; }, T:[2,3,4,5,6,7], v:function(){ return S.won || 0; }, u:3, go:function(){ GO.dain(Math.min(6, S.won || 0)); }, it:{t1:1}},
+  {id:'tat', c:'⚔ Дайн', ic:'⚔', t:function(g){ return 'Татар отгийг ' + g + ' удаа ялах'; }, T:[3,10,30,100], v:function(){ return qc('tat'); }, u:2, go:function(){ GO.dain(0, 1); }, it:{t1:1}},
+  {id:'won', c:'⚔ Дайн', ic:'🏹', t:function(g){ return '«Дайн» цонхонд ' + g + ' удаа ялах'; }, T:[2,3,4,5,6,7], v:function(){ return S.won || 0; }, u:3, go:function(){ GO.dain(Math.min(6, S.won || 0), 1); }, it:{t1:1}},
   {id:'win', c:'⚔ Дайн', ic:'🏆', t:function(g){ return 'Тулалдаанд нийт ' + fm(g) + ' удаа ялах'; }, T:[10,50,200,1000], v:function(){ return stt('win'); }, u:2, go:function(){ GO.dain(Math.min(6, S.won || 0)); }, it:{t1:2}},
   {id:'trp', c:'🛡 Цэрэг, баатар', ic:'🛡', t:function(g){ return 'Армиа ' + fm(g) + ' цэрэгтэй болгох'; }, T:[100,500,2000,8000,30000], v:troops, u:3, go:GO.troops, it:{t1:1}},
   {id:'hro', c:'🛡 Цэрэг, баатар', ic:'🦸', t:function(g){ return 'Баатар ' + g + ' болгох'; }, T:[2,4,6,10,15], v:heroN, u:2, go:GO.hero, it:{}},
@@ -283,7 +283,7 @@ W.q3GoB = function(k, lv){ goB(k, lv || 1); };
 /* ---------- тоологч ---------- */
 ok(function(){ var _bf = btFinish; btFinish = function(win){ var e = null, done = false; ok(function(){ e = BT && BT.e; done = !!(BT && BT.done); });
   var r = _bf.apply(this, arguments);
-  ok(function(){ if(win && !done && e && !e.cb && !(BT && BT.duel) && /Татар/.test(String(e.n || '')) && !(typeof e.back === 'string')) qcAdd('tat'); });
+  ok(function(){ if(win && !done && e && !(BT && BT.duel) && /Татар/.test(String(e.n || ''))) qcAdd('tat'); });
   return r; }; });
 ok(function(){ var _ws = wmSend; wmSend = function(){ var n0 = 0; ok(function(){ n0 = (wmSt().m || []).length; }); var r = _ws.apply(this, arguments);
   ok(function(){ if((wmSt().m || []).length > n0) qcAdd('wms'); }); return r; }; });
