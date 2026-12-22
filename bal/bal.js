@@ -1003,6 +1003,7 @@ function tlCard(){
   if(gr.length) h += '<div class="sm" style="margin:8px 0 2px">Авах боломжтой цол</div>' + gr.map(tlGrey).join('');
   return h + '<div class="sm" style="margin-top:6px;opacity:.8">Чатад гол цол, Хааны зэрэг хоёр өөрөө харагдана. Тусгай цол (❄, 🏹, 🛡 гэх мэт) сонговол нэмж гарна. Медаль зөвхөн профайлд харагдана.</div></div>'; }
 ok(function(){
+  W.tlAll = function(){ return TLD; };
   _ttlOw = W.ttlOwned;
   var _ts = W.ttlSend, _tc = W.ttlCol, _st = W.setTitle;
   W.ttlOwned = function(){ return W.balTlOff() ? _ttlOw() : tlOwned(); };
