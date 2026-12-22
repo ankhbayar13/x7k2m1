@@ -83,12 +83,12 @@ function payWage(g){
 }
 function ecoTick(secs){
   if(!S || !S.res || !(secs > 0)) return;
-  var off = secs > 30; secs = Math.min(secs, E.offK); var mins = secs/60, hrs = secs/3600;
-  var w = woodRate()*mins; if(w > 0) addCap('wood', w);
+  var off = secs > 30; ok(function(){ secs = Math.min(secs, Math.max(E.offK, rkOffS())); }); var mins = secs/60, hrs = secs/3600, kM = 1, kW = 1; ok(function(){ kM = awayK(secs, AWAY_M); kW = awayK(secs, AWAY_W); });   /* байхгүй үе: AWAY_M/AWAY_W (index.html) */
+  var w = woodRate()*mins*kW; if(w > 0) addCap('wood', w);
   if(off){ var gr = farmRateOff()*mins; if(gr > 0) addCap('grain', gr);
     var ug = upkeepH()*hrs; if(ug > 0) S.res.grain = Math.max(0, (S.res.grain || 0) - ug); }
-  eatMeat(meatH()*hrs);
-  payWage(wageH()*hrs);
+  eatMeat(meatH()*hrs*kM);
+  payWage(wageH()*hrs*kM);
 }
 ok(function(){ var _t = tick; tick = function(secs){ var r = _t.apply(this, arguments); ok(function(){ ecoTick(+secs || 0); }); return r; }; });
 
