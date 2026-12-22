@@ -21485,8 +21485,10 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
   /* Ботын тохиргоо: mul = [Сул, Адил, Хүчтэй] баг тус бүрийн хүч (миний хүчийг үржүүлэгч); comp=1 → хамгаалагч+довтлогч+нумтан баг */
   const BOTCFG=window.TA_BOTCFG=window.TA_BOTCFG||{mul:[0.85,1.00,1.20],comp:1,ms:[0,3,4],dl:[-2,0,2],tg:[0.75,0.5,0.25],k:0.16,lo:0.5,hi:2.5,fix:0};
   /* Тоглогч бүрийн ботын хүч (S.ta.bd): ялбал арай хүчтэй, ялагдвал арай сул болж, зорилтот ялах хувь (tg) руу өөрөө тохирно */
-  function bdGet(){ const A=S.ta; if(!A) return BOTCFG.mul.slice(); if(!Array.isArray(A.bd)||A.bd.length<3) A.bd=BOTCFG.mul.slice(); return A.bd; }
-  function bdLearn(i,win){ try{ if(BOTCFG.fix) return; const bd=bdGet(), t=BOTCFG.tg[i]; if(t==null) return; bd[i]=Math.max(BOTCFG.lo,Math.min(BOTCFG.hi,bd[i]*(1+BOTCFG.k*((win?1:0)-t)))); bd[i]=Math.round(bd[i]*1000)/1000; }catch(e){} }
+  /* Ботын хүч бүсээсээ гарахгүй: Сул 0.80–0.96, Адил 0.96–1.06, Хүчтэй 1.06–1.32 (өмнө нь 0.5–2.5 хүртэл өсч, «Адил» бот 2 дахин хүчтэй болдог байсан) */
+  const BDL=[[0.80,0.96],[0.96,1.06],[1.06,1.32]], bdC=(i,v)=>{ const r=BDL[i]||[BOTCFG.lo,BOTCFG.hi]; return Math.round(Math.max(r[0],Math.min(r[1],+v||((r[0]+r[1])/2)))*1000)/1000; };
+  function bdGet(){ const A=S.ta; if(!A) return BOTCFG.mul.slice(); if(!Array.isArray(A.bd)||A.bd.length<3) A.bd=BOTCFG.mul.slice(); for(let i=0;i<3;i++) A.bd[i]=bdC(i,A.bd[i]); return A.bd; }
+  function bdLearn(i,win){ try{ if(BOTCFG.fix) return; const bd=bdGet(), t=BOTCFG.tg[i]; if(t==null) return; bd[i]=bdC(i,bd[i]*(1+BOTCFG.k*((win?1:0)-t))); }catch(e){} }
   window.TA_BD={get:bdGet,learn:bdLearn};
   const BN=['Залуу баг','Мэргэн баг','Жанжин баг'], BAND=[[0.80,0.96,0.90],[0.96,1.06,1.00],[1.06,1.32,1.15]];
   /* Арена дахь баатрын хүч: аренад сахиус багасгасан нөлөөтэй (ARREL) — тулаанд яг ийм нөлөөлдөг. Зөвхөн дэлгэцэнд; тулааны тооцоо өөрчлөгдөөгүй */
@@ -21530,6 +21532,8 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
           /* Бүс бүрээс тусад нь (Сул / Адил / Хүчтэй, тус бүр ≤5). Өмнө нь нэг том асуулга хүчний доод талаас эхэлж уншдаг тул тоглогч олон үед Адил, Хүчтэй хэзээ ч олдохгүй, бот гардаг байсан */
           for(const b of BAND) take(await F.getDocs(F.query(F.collection(db,col),F.where('tp','>=',Math.round(P*b[0])),F.where('tp','<',Math.round(P*b[1])),F.limit(5))));
           if(raw.size<3) take(await F.getDocs(F.query(F.collection(db,col),F.where('tp','>=',Math.round(P*0.6)),F.where('tp','<=',Math.round(P*1.5)),F.limit(10))));
+          /* ta3 шинэ тул эхэндээ хоосон: хуучин duel бичлэгээс ч эсрэгч авна (21 хоногоос хуучин нь өөрөө алга болно) */
+          if(col==='ta3'&&raw.size<3) for(const b of BAND) take(await F.getDocs(F.query(F.collection(db,'duel'),F.where('tp','>=',Math.round(P*b[0])),F.where('tp','<',Math.round(P*b[1])),F.limit(5))));
           DG.r='ok'+(col==='ta3'?'·ta3':''); TS.pool=[...raw.values()]; TS.poolT=Date.now(); TS.poolP=P; }catch(e){ DG.r='АЛДАА: '+ec(e); } }
       /* Эло ойролцоог түрүүлж (±200), дараа нь бусдыг */
       const myE=erGet(); (TS.pool||[]).slice().sort((a,b)=>Math.abs((a.er==null?myE:a.er)-myE)-Math.abs((b.er==null?myE:b.er)-myE)).forEach(v=>{ if(!(rm[v.u]&&Date.now()-rm[v.u]<RMT)&&!pick.has(v.u)) pick.set(v.u,v); });
@@ -21542,7 +21546,7 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
       let c=all.filter(x=>!used.has(x.u)&&x.tp/P>=b[0]&&x.tp/P<b[1]);
       if(!c.length) c=all.filter(x=>!used.has(x.u)&&Math.abs(x.tp/P-b[2])<0.2).sort((x,y)=>Math.abs(x.tp/P-b[2])-Math.abs(y.tp/P-b[2]));
       if(c.length){ const me=erGet(); c=c.slice().sort((x,y)=>Math.abs((x.er==null?me:x.er)-me)-Math.abs((y.er==null?me:y.er)-me)); const o=c[Math.floor(Math.random()*Math.min(3,c.length))]; used.add(o.u); out.push(o); }
-      else { const tpb=Math.round(P*((BOTCFG.fix?BOTCFG.mul:bdGet())[i]||b[2])); out.push({bot:1,i:i,u:'bot'+i,n:'Бот · '+BN[i],tp:tpb,h:botHeroes(tpb,Math.max(1,Math.min(30,tl+(BOTCFG.dl||[-2,0,2])[i])),(BOTCFG.ms||[0,0,0])[i])}); } });
+      else { const Pd=Math.max(P,teamD()), tpb=Math.round(Pd*((BOTCFG.fix?BOTCFG.mul:bdGet())[i]||b[2])); out.push({bot:1,i:i,u:'bot'+i,n:'Бот · '+BN[i],tp:tpb,h:botHeroes(tpb,Math.max(1,Math.min(30,tl+(BOTCFG.dl||[-2,0,2])[i])),(BOTCFG.ms||[0,0,0])[i])}); } });
     TS.opp=out; if(TS.sel==null||TS.sel>2) TS.sel=1; TS.t=Date.now(); TS.tpk=Math.round(P); TS.busy=false; rr(); }
 
   /* ---------- Сарын Топ 10 + шагнал ---------- */
@@ -21625,7 +21629,7 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
     return h+'<div style="opacity:.8;margin-top:3px">Харьцуулан ялбал алдсан Элогийнхоо хагасыг хүртэл буцааж авна. 24 цагийн дотор, нэг удаа.</div></div>'; }
   window.taRev=async function(k){ X.tInit(); const A=S.ta, x=(A.dl||[])[k]; if(!x||x.used||x.d>=0) return; if(!on()){ say('Интернет холбогдоогүй'); return; }
     if(A.n>=MAXD){ say('Өнөөдөр '+MAXD+' тулаан хийлээ. Маргааш дахин'); return; }
-    try{ const {F,db}=FBM, md=await colMode(); const sn=await F.getDoc(md==='ta3'?F.doc(db,'ta3',x.u):F.doc(db,'duel','ta_'+x.u)); const v=sn.exists()?sn.data():null;
+    try{ const {F,db}=FBM, md=await colMode(); let sn=await F.getDoc(md==='ta3'?F.doc(db,'ta3',x.u):F.doc(db,'duel','ta_'+x.u)); if(md==='ta3'&&!sn.exists()) sn=await F.getDoc(F.doc(db,'duel','ta_'+x.u)); const v=sn.exists()?sn.data():null;
       if(!v||!Array.isArray(v.h)||!v.h.length){ say('Энэ тоглогчийн баг олдсонгүй'); return; }
       x.n=String(v.n||'Тоглогч').slice(0,14); const o={u:x.u,n:x.n,tp:v.tp,h:v.h.slice(0,3),er:(typeof v.er==='number'?v.er:null),rv:-x.d};
       TS.opp[3]=o; TS.sel=3; if(A.rm) delete A.rm[x.u]; taFight(3); }catch(e){ say('Алдаа: '+ec(e)); } };
