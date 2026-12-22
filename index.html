@@ -11278,7 +11278,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='83eb3f3d24';
+var UPDB='d0f58cd2cf';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -29753,7 +29753,7 @@ document.head.appendChild(st); })();
     var r=Math.random()*tot; for(var i=0;i<P.length;i++){ r-=w[P[i].s]/P.filter(function(q){ return q.s===P[i].s; }).length; if(r<=0) return P[i]; } return P[0]; }
   function give(hk){ var it=[], RN={5:'S+',4:'S',3:'A',2:'B',1:'C'}, H=CH.find(function(c){ return c.k===hk; })||CH[0];
     try{ giveHero(H.k); }catch(e){} it.push({k:'hero',n:1,l:H.n+' (S баатар)',img:'hf/'+H.k+'.webp'});
-    S.res.alt=(S.res.alt||0)+(window.balGA?balGA('once',450):450); it.push({k:'alt',n:450,l:'Алт'});
+    S.res.alt=(S.res.alt||0)+450; /* мөнгөөр авсан: бүтэн өгнө */ it.push({k:'alt',n:450,l:'Алт'});
     S.fsum=(S.fsum||0)+3; it.push({k:'item',n:3,l:'Үнэгүй дуудлага'});
     for(var i=0;i<3;i++){ try{ var r=relPick(); S.relics[r.id]=(S.relics[r.id]||0)+1; it.push({k:'item',n:1,l:'Сахиус: '+r.n+' ('+r.s+'★)'}); }catch(e){} }
     try{ if(typeof itAdd==='function') itAdd('b1',20); else { S.it=S.it||{}; S.it.b1=(S.it.b1||0)+20; } }catch(e){ S.it=S.it||{}; S.it.b1=(S.it.b1||0)+20; } it.push({k:'item',n:20,l:'Барилга 1ц хурдасгагч'});
@@ -29769,6 +29769,7 @@ document.head.appendChild(st); })();
   payName=function(id){ if(typeof id==='string'&&id.indexOf('ofh_')===0){ var H=CH.find(function(c){ return c.k===id.slice(4); }); return 'Анхны бэлэг · '+(H?H.n:''); } return _pn.apply(this,arguments); };
   payPrice=function(id){ if(typeof id==='string'&&id.indexOf('ofh_')===0) return PRICE; return _pp.apply(this,arguments); };
   function close(){ var e=document.getElementById('ofov'); if(e) e.remove(); }
+  window.ogdApi={live:live,cur:cur,left:left,price:PRICE,start:O};
   window.ogdClose=close;
   window.ogdBuy=function(){ if(!live()) { close(); return; } buyReal(ID()); };
   window.ogdOpen=function(){ if(!live()) return; O(); close(); var H=cur();
@@ -29791,12 +29792,13 @@ document.head.appendChild(st); })();
   setInterval(function(){ try{ var e=document.getElementById('oftm'); if(e){ if(!live()){ close(); return; } e.textContent=tstr(left()); } }catch(x){} },1000);
   /* баруун баганын товч */
   function btn(){ try{ var rc=document.getElementById('rcol'); if(!rc) return; var b=document.getElementById('ofbtn');
-      if(!live()){ if(b) b.remove(); return; }
+      var lv0=live(), so=!lv0&&window.shopNew&&S.paid&&!S.paid.starter&&(S.pl||1)<20;   /* баатрын санал байхгүй ч Эхлэлийн багц аваагүй шинэ тоглогчид товч үлдэнэ */
+      if(!lv0&&!so){ if(b) b.remove(); return; }
       if(!b){ b=document.createElement('button'); b.id='ofbtn'; b.setAttribute('onclick','ogdOpen()');
         b.innerHTML='<span><img alt=""></span>Анхны<br>бэлэг<i class="of-bt"></i>'; }
       var c=cur(), bi=b.querySelector('span img'); if(c&&bi&&bi.getAttribute('src')!=='hf/'+c.k+'.webp') bi.setAttribute('src','hf/'+c.k+'.webp');
       var hb=document.getElementById('hboxb'); if(hb&&hb.parentNode===rc){ if(b.nextSibling!==hb) rc.insertBefore(b,hb); } else if(b.parentNode!==rc) rc.appendChild(b);
-      var t=b.querySelector('.of-bt'); var o=S.ofh; if(t) t.textContent=(o&&o.t0)?tstr(left()).replace(/:\d\d$/,''):'Шинэ'; }catch(e){} }
+      var t=b.querySelector('.of-bt'); var o=S.ofh; if(t) t.textContent=!lv0?'':(o&&o.t0)?tstr(left()).replace(/:\d\d$/,''):'Шинэ'; }catch(e){} }
   btn(); setInterval(btn,1000);
   var st=document.createElement('style'); st.textContent=
    '#rcol #ofbtn{display:flex!important;order:7!important}#ofbtn{line-height:1.05}#ofbtn span img{height:42px!important;width:auto!important;display:block;margin:0 auto}'+
@@ -30997,7 +30999,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:not(.red):first-child,html body #wmap 
 html body #wmap #wmsheet:not(.wcard) .btn *{color:inherit!important}
 html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 </style>
-<script src="bal/bal.js?v=27"></script>
+<script src="bal/bal.js?v=28"></script>
 <script src="bal/bag.js?v=3"></script>
 <script src="bal/spd.js?v=2"></script>
 <script src="bal/upw.js?v=3"></script>
@@ -31308,5 +31310,6 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 #chat .kM.kx .kN .kzt img{width:17px!important;height:17px!important}
 </style>
 <script src="bal/vh.js?v=5"></script>
+<script src="bal/shp2.js?v=1"></script>
 </body>
 </html>

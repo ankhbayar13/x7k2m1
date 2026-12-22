@@ -1148,6 +1148,10 @@ ok(function(){ var _pn = payName, _pp = payPrice;
   payPrice = function(id){ if(typeof id === 'string' && MNTP[id]) return MNTP[id]; return _pp.apply(this, arguments); }; });
 // /check-д тоглогчийн id нэмнэ (нэхэмжлэхийг өөр тоглогч ашиглахгүй)
 ok(function(){ var _pp2 = payPost; payPost = function(path, obj){ try{ if(path === '/check' && obj && !obj.uid){ var u = mntUid(); if(u) obj.uid = u; } }catch(e){} return _pp2.apply(this, arguments); }; });
+// шинэ дэлгүүрт (bal/shp2.js) өгөх мэдээлэл
+W.shpApi = { lvp: function(){ return lvpOpen(); }, lvpTxt: lvpTxt, wk: wkPick, wkB: function(){ return (S.bal && S.bal.wk && S.bal.wk.w === wkId()) ? S.bal.wk.b : {}; },
+  wkLeft: function(){ return Math.ceil((7 * 864e5 - ((Date.now() + 8 * 36e5 - 4 * 864e5) % (7 * 864e5))) / 864e5); }, legCd: function(){ return (S.bal && S.bal.leg) ? Math.max(0, Math.ceil((30 * 864e5 - (Date.now() - S.bal.leg)) / 864e5)) : 0; },
+  get leg(){ return SHP.leg; }, mnt: mntOk, P: MNTP, pr: function(id, alt){ return mntOk() && MNTP[id] ? mntF(MNTP[id]) : f(alt) + ' Алт'; }, stIt: function(){ return W.balShopOff() ? {} : SHP.stIt; }, stSh: function(){ return W.balShopOff() ? 0 : SHP.stSh; } };
 // Алтны товчийг ₮ болгоно
 var _lvp = W.balLvp, _wko = W.balWko, _leg = W.balLeg;
 W.balLvp = function(lv){ if(!mntOk()) return _lvp(lv); var x = LVP.find(function(y){ return y.lv === lv; }); if(!x) return;
