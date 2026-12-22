@@ -980,7 +980,7 @@ function tick(secs){
   if(S.dead&&S.dead.length){ S.rev=(S.rev||0)+secs; if(S.rev>600){ S.rev=0; const i=S.dead.shift(); say(NPCS[i].n+' гэр бүлд эргэн нэгдлээ'); syncEnts(false); } }
   const r = rate();
   for(const x in r){
-    S.pend[x] = Math.min(150+r[x]*720, S.pend[x] + r[x]*secs/60);
+    S.pend[x] = Math.min(150+r[x]*(typeof rkOffS==='function'?rkOffS()/60:720), S.pend[x] + r[x]*secs/60);
   }
   if(S.farm.stage===1){ const sk=gSeasonK(); if(sk!=='winter'){ S.farm.t += secs*(sk==='spring'?1.2:1)*(1+rsb('eco_farm')); if(S.farm.t>=GROW){ S.farm.stage=2; } } }
   if(S.upg) for(const k in S.upg) S.upg[k].p+=secs*(1+rsb('bld_spd'));
@@ -992,7 +992,7 @@ function offline(){
   if(window._acTamper){ window._acTamper=0; acFlag('save'); }
   if(Date.now()<S.last-120000){ acFlag('time'); S.last=Date.now(); return; }
   const secs = Math.min((Date.now()-S.last)/1000, rkOffS());
-  if(secs>30){ const b0={},p0={}; for(const k in S.res) b0[k]=S.res[k]; for(const k in S.pend) p0[k]=S.pend[k]; tick(secs); if(secs>=300 && typeof offPop==='function'){ const P=S.offp||(S.offp={g:{},secs:0,st:0,xp:0}); for(const k in S.res){ const d=S.res[k]-(b0[k]||0); if(d>=1&&k!=='alt'&&k.indexOf('t_')!==0){ P.g[k]=(P.g[k]||0)+d; S.res[k]=b0[k]; } } for(const k in S.pend){ const d=S.pend[k]-(p0[k]||0); if(d>=1){ P.g[k]=(P.g[k]||0)+d; S.pend[k]=p0[k]||0; } } P.secs=Math.min(rkOffS(),P.secs+secs); const hh=secs/3600; if(S.bld.tarialan) P.g.grain=(P.g.grain||0)+Math.floor(hh*40*S.bld.tarialan); P.g.wood=(P.g.wood||0)+Math.floor(hh*(25+8*(S.bld.ger||1))); P.st=0; P.xp=0; offPop(); if(typeof mailAdd==='function') mailAdd('Нүүдлийн шагнал',Math.floor(secs/3600)+' цагийн нөөц цугларсан.'); } else say('Чамайг байхгүй байхад '+Math.floor(secs/60)+' минутын нөөц цугларлаа'); }
+  if(secs>30){ const b0={},p0={}; for(const k in S.res) b0[k]=S.res[k]; for(const k in S.pend) p0[k]=S.pend[k]; tick(secs); if(secs>=21600 && typeof offPop==='function'){ const P=S.offp||(S.offp={g:{},secs:0,st:0,xp:0}); for(const k in S.res){ const d=S.res[k]-(b0[k]||0); if(d>=1&&k!=='alt'&&k.indexOf('t_')!==0){ P.g[k]=(P.g[k]||0)+d; S.res[k]=b0[k]; } } for(const k in S.pend){ const d=S.pend[k]-(p0[k]||0); if(d>=1){ P.g[k]=(P.g[k]||0)+d; S.pend[k]=p0[k]||0; } } P.secs=Math.min(rkOffS(),P.secs+secs); const hh=secs/3600; if(S.bld.tarialan) P.g.grain=(P.g.grain||0)+Math.floor(hh*40*S.bld.tarialan); P.g.wood=(P.g.wood||0)+Math.floor(hh*(25+8*(S.bld.ger||1))); P.st=0; P.xp=0; offPop(); if(typeof mailAdd==='function') mailAdd('Нүүдлийн шагнал',Math.floor(secs/3600)+' цагийн нөөц цугларсан.'); } else say('Чамайг байхгүй байхад '+(secs>=3600?Math.floor(secs/3600)+' цаг '+Math.floor(secs%3600/60):Math.floor(secs/60))+' минутын нөөц цугларлаа'); }
   S.last = Date.now();
 }
 
@@ -7392,12 +7392,12 @@ setInterval(()=>{
   }catch(e){}
 },1000);
 function offApply(ok,L){
-  let secs;
+  let secs; const CAP=(typeof rkOffS==="function"&&rkOffS())||43200;   // хааны зэргийн нэмэлт цаг орно
   const dev=Math.max(0,(Date.now()-L)/1000);
-  if(S.lsv==null){ secs=Math.min(dev,43200); }                         // хуучин хадгалалт: нэг удаа төхөөрөмжийн цагаар
+  if(S.lsv==null){ secs=Math.min(dev,CAP); }                         // хуучин хадгалалт: нэг удаа төхөөрөмжийн цагаар
   else if(ok){
     const sv=Math.max(0,(srvNow()-S.lsv-OFS.played)/1000);
-    secs=Math.min(43200,sv);
+    secs=Math.min(CAP,sv);
     if(dev>sv+600){ try{ say('⚠ Төхөөрөмжийн цаг буруу байна — шагналыг серверийн цагаар бодлоо'); }catch(e){} }
   } else {                                                              // сервертэй холбогдож чадсангүй → дараа дахин оролдоно
     OFS.pend=1; setTimeout(()=>offline(),20000); return;
@@ -7405,7 +7405,7 @@ function offApply(ok,L){
   OFS.pend=0; OFS.played=0;
   // цуглуулсан дээд хэмжээнээс хэтрүүлэхгүй (авалгүй орхисон шагнал дээр нэмэгдэж болохгүй)
   const have=(S.offp&&S.offp.secs)||0;
-  secs=Math.max(0,Math.min(secs,43200-have));
+  secs=Math.max(0,Math.min(secs,CAP-have));
   S.last=Date.now()-secs*1000;
   OFS.orig();
   S.lsv=srvNow();
@@ -7583,7 +7583,6 @@ offClaim=function(k){
   try{ sfx('ok'); vib([30,20,30]); }catch(e){}
   say('Нүүдлийн шагнал авлаа!'); refresh();
 };
-setTimeout(()=>{ try{ const im=new Image(); im.src=IMG; }catch(e){} },300);
 })();
 
 
@@ -31324,6 +31323,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="bal/warh.js?v=1"></script>
 <script src="bal/malh.js?v=1"></script>
 <script src="bal/brh.js?v=1"></script>
+<script src="bal/offh.js?v=1"></script>
 <style id="grkcss">
 /* Баатрын зэргийн тэмдэг (S+, S, A, B, C): AI зураг hf/gr1..5.webp */
 .grb.g1,.grk.g1{--gi:url(hf/gr1.webp?v=1)}.grb.g2,.grk.g2{--gi:url(hf/gr2.webp?v=1)}.grb.g3,.grk.g3{--gi:url(hf/gr3.webp?v=1)}.grb.g4,.grk.g4{--gi:url(hf/gr4.webp?v=1)}.grb.g5,.grk.g5{--gi:url(hf/gr5.webp?v=1)}
