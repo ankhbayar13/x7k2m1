@@ -10055,10 +10055,11 @@ window.WRB=["data:image/webp;base64,UklGRiRQAABXRUJQVlA4WAoAAAAQAAAA4AAADgEAQUxQ
       let G=have(); const g0=S.pos.ger;
       // давхардсан, хэрэггүй харуулыг хасна
       const seen=new Set(); G.forEach(e=>{ if(e.gb!==undefined&&(!keys.has(e.gb)||seen.has(e.gb))) e.gb=undefined; else if(e.gb!==undefined) seen.add(e.gb); });
-      while(G.length>B.length){ const i=G.findIndex(e=>e.gb===undefined); const e=i>=0?G[i]:G[G.length-1]; ents.splice(ents.indexOf(e),1); G=have(); }
-      while(G.length<B.length){ const i=G.length, hx=(g0?g0.x:B[0].x)+20, hy=(g0?g0.y:B[0].y)+30; ents.push({kind:'wild',friend:1,name:GN[i%GN.length],role:'Харуул-анчин',type:'guard',x:hx,y:hy,tx:hx,ty:hy,hx:hx,hy:hy,r:16,dir:1,wait:Math.random()*3,moving:false,speed:5}); G=have(); }
+      window.gPostList=blds; const GL=window.popGuardLim?popGuardLim(B.length):B.length;
+      while(G.length>GL){ let i=G.findIndex(e=>e.gb===undefined); if(i<0) i=G.map(e=>/^mal\d/.test(e.gb||'')).lastIndexOf(true); const e=i>=0?G[i]:G[G.length-1]; ents.splice(ents.indexOf(e),1); G=have(); }
+      while(G.length<GL){ const i=G.length, hx=(g0?g0.x:B[0].x)+20, hy=(g0?g0.y:B[0].y)+30; ents.push({kind:'wild',friend:1,name:GN[i%GN.length],role:'Харуул-анчин',type:'guard',x:hx,y:hy,tx:hx,ty:hy,hx:hx,hy:hy,r:16,dir:1,wait:Math.random()*3,moving:false,speed:5}); G=have(); }
       const sig=B.map(b=>b.k+Math.round(b.x)+','+Math.round(b.y)).join(';')+'|'+G.length; if(sig===SIG) return; SIG=sig;
-      const free=B.filter(b=>!seen.has(b.k));
+      const free=B.filter(b=>!seen.has(b.k)).sort((a,b)=>(a.herd?1:0)-(b.herd?1:0));
       G.forEach(e=>{ if(e.gb===undefined){ const b=free.shift(); if(!b) return; e.gb=b.k; e._gnew=1; } });
       G.forEach(e=>{ const b=B.find(q=>q.k===e.gb); if(!b) return; const first=!!e._gnew; e._gnew=0; e.hx=b.x; e.hy=b.y; e.r=b.herd?26:16; e.tx=b.x; e.ty=b.y; e.wait=0; e.speed=Math.max(e.speed||5,10); if(first){ e.x=b.x; e.y=b.y; }
         e.role=b.herd?'Мал хамгаалагч':'Модчин-анчин'; });
@@ -11278,7 +11279,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='54e41f4cce';
+var UPDB='9b899d5196';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -12045,7 +12046,7 @@ bcard=function(k){
   let tm=0;
   const _up=update;
   update=function(dt){
-    try{ tm+=dt; if(row&&tm>1){ tm=0; const g=ents.filter(e=>e.kind==='wild'&&e.friend&&e.type==='guard'&&e.gb).length, n=(window.wrkPeople?wrkPeople():ents.filter(e=>e.kind==='person').length)+g, s='<b id="pwk">'+n+'/'+(Math.min(popCap(),window.wrkPeople?24:NPCS.length)+Math.max(g,Object.keys(window.GPOST||{}).length))+'</b>';
+    try{ tm+=dt; if(row&&tm>1){ tm=0; const g=ents.filter(e=>e.kind==='wild'&&e.friend&&e.type==='guard'&&e.gb).length, n=(window.wrkPeople?wrkPeople():ents.filter(e=>e.kind==='person').length)+g, s=window.popHud?popHud():('<b id="pwk">'+n+'/'+(Math.min(popCap(),window.wrkPeople?24:NPCS.length)+Math.max(g,Object.keys(window.GPOST||{}).length))+'</b>');
       if(s!==last){ last=s; row.innerHTML='👥 '+s; } } }catch(x){}
     return _up.apply(this,arguments);
   };
@@ -18595,7 +18596,7 @@ body.sh2fs #modal .box>.x{position:fixed!important;left:10px!important;right:aut
   const bs=k=>1+(lvl(k)>=6?1:0)+(lvl(k)>=12?1:0);   /* хуучин үндсэн тоо: 100% хурд */
   const effN=(k,n)=>Math.max(0.3,Math.min(1,n/bs(k)))+0.12*Math.max(0,n-bs(k));   /* үндсэн тооноос илүү хүн бүр +12% */
   const MAXP=24, VIS=5;   /* нийт 24 хүн: 5 нь газар дээр харагдана, бусад нь цехэд ажиллана */
-  const people=()=>{ try{ return Math.max(1,Math.min(popCap(),MAXP)-((S.dead||[]).length)); }catch(e){ return 6; } };
+  const people=()=>{ try{ if(window.popWorkers) return popWorkers(); return Math.max(1,Math.min(popCap(),MAXP)-((S.dead||[]).length)); }catch(e){ return 6; } };
   window.wrkPeople=people; window.wrkVis=VIS;
   const list=()=>WK.filter(built);
   function fill(keys,out,left){ while(left>0){ const c=keys.filter(k=>out[k]<slotsOf(k)); if(!c.length) break; c.sort((a,b)=>out[a]/slotsOf(a)-out[b]/slotsOf(b)); out[c[0]]++; left--; } }
@@ -18607,6 +18608,7 @@ body.sh2fs #modal .box>.x{position:fixed!important;left:10px!important;right:aut
       fill(L.filter(k=>W.a[k]==null),out,P-tot);
     } else fill(L,out,P);
     return out; }
+  window.wrkAlloc=alloc; window.wrkSlots=slotsOf;
   const eff=k=>{ if(WK.indexOf(k)<0||!built(k)) return 1; const n=alloc()[k]||0; return effN(k,n); };
   window.wrkEff=eff;
 
@@ -31324,6 +31326,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="bal/warh.js?v=1"></script>
 <script src="bal/malh.js?v=1"></script>
 <script src="bal/brh.js?v=1"></script>
+<script src="bal/pop.js?v=1"></script>
 <style id="grkcss">
 /* Баатрын зэргийн тэмдэг (S+, S, A, B, C): AI зураг hf/gr1..5.webp */
 .grb.g1,.grk.g1{--gi:url(hf/gr1.webp?v=1)}.grb.g2,.grk.g2{--gi:url(hf/gr2.webp?v=1)}.grb.g3,.grk.g3{--gi:url(hf/gr3.webp?v=1)}.grb.g4,.grk.g4{--gi:url(hf/gr4.webp?v=1)}.grb.g5,.grk.g5{--gi:url(hf/gr5.webp?v=1)}

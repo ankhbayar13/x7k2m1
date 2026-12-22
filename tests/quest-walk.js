@@ -30,7 +30,7 @@ function stub(w){
     var says = []; say = function(t){ says.push(String(t)); };
     refresh = function(){}; save = function(){}; try{ updateHUD = function(){}; }catch(e){} try{ sfx = function(){}; }catch(e){}
     var SRC = {gold: null, wood: null, meat: 'hashaa', milk: 'hashaa', wool: 'hashaa', grain: 'tarialan', stone: 'quarry', esgii: 'esgii', airag: 'airag', aaruul: 'aaruul', tos: 'tos', buuz: 'buuz'};
-    function canGet(x){ var b = SRC[x]; return !b || (S.bld[b] || 0) >= 1; }
+    function canGet(x){ if(x === 'stone' && (S.bld.modcex || 0) >= 6) return true; var b = SRC[x]; return !b || (S.bld[b] || 0) >= 1; }
     function giveRes(){ Object.keys(SRC).forEach(function(x){ S.res[x] = canGet(x) ? 1e12 : 0; }); }
     function req(k){ return (typeof BREQ !== 'undefined' && BREQ[k]) || 1; }
     S.bld = {ger: 1}; S.sites = {}; S.upg = {}; S.heroes = {}; S.won = 0; S.met = 0; S.st = {}; S.qc = {}; S.rs = {cur: null, done: {}}; S.gear2 = {mig: 1}; S.q3 = null; S.animals = {honi: 3};

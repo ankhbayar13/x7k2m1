@@ -32,7 +32,7 @@ function stub(w){
     /* материал → гаргадаг барилга (null = үргэлж олдоно) */
     var SRC = {gold: null, wood: null, meat: 'hashaa', milk: 'hashaa', wool: 'hashaa', grain: 'tarialan', stone: 'quarry', esgii: 'esgii',
       airag: 'airag', aaruul: 'aaruul', tos: 'tos', buuz: 'buuz'};
-    function canGet(x){ if(!(x in SRC)) return false; var b = SRC[x]; return !b || (S.bld[b] || 0) >= 1; }
+    function canGet(x){ if(!(x in SRC)) return false; if(x === 'stone' && (S.bld.modcex || 0) >= 6) return true; /* карьер модны цехэд нэгдсэн (Lv6+) */ var b = SRC[x]; return !b || (S.bld[b] || 0) >= 1; }
     function giveRes(){ Object.keys(S.res).concat(Object.keys(SRC)).forEach(function(x){ if(/^t_/.test(x) || x === 'alt') return; S.res[x] = canGet(x) ? 1e12 : 0; }); }
     function req(k){ return (typeof BREQ !== 'undefined' && BREQ[k]) || 1; }
     S.bld = {ger: 1}; S.sites = {}; S.upg = {};
