@@ -18,6 +18,7 @@
       var X = W.TA_ELO, o = p.o || {}, P = Math.max(120, +p.P || 120);
       var Rm = X ? X.get() : (A.er || 1000), pt = X ? X.pt(o, P) : [20, 20];
       var d = W.balTaD ? W.balTaD(o, P, win, pt) : (win ? pt[0] : -pt[1]);
+      if(o.rv){ if(win) d = Math.min(d, Math.max(1, Math.round(o.rv*0.5))); (A.dl || []).forEach(function(x){ if(x.u === o.u && x.d < 0) x.used = 1; }); }
       A.er = Math.max(0, Rm + d); A.pk = Math.max(A.pk || A.er, A.er); A.en = (A.en || 0) + 1;
       if(!A.m || A.m.mi !== mi()) A.m = {mi: mi(), p: 0, n: 0};
       A.m.n = (A.m.n || 0) + 1; A.m.p = Math.max(0, (A.m.p || 0) + d);
@@ -47,7 +48,7 @@
         if(!o) return r;
         var P = 120; try{ P = Math.max(120, W.TAX.teamPow()); }catch(e){}
         var t = Date.now(); E._taq = t;
-        S.ta.pend = {t: t, P: P, o: {u: o.u, n: String(o.n || '').slice(0, 20), tp: o.tp, er: (typeof o.er === 'number' ? o.er : null), bot: o.bot ? 1 : 0, i: o.i}};
+        S.ta.pend = {t: t, P: P, o: {u: o.u, n: String(o.n || '').slice(0, 20), tp: o.tp, er: (typeof o.er === 'number' ? o.er : null), bot: o.bot ? 1 : 0, i: o.i, rv: o.rv || 0}};
         var cb = E.cb, cbl = E.cbl;
         E.cb = function(){ try{ if(S.ta.pend && S.ta.pend.t === t) delete S.ta.pend; }catch(e){} return cb && cb.apply(this, arguments); };
         E.cbl = function(){ try{ if(S.ta.pend && S.ta.pend.t === t) delete S.ta.pend; }catch(e){} return cbl && cbl.apply(this, arguments); };
