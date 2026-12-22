@@ -3793,7 +3793,7 @@ async function clPush(quiet){ if(!CL.ok||CL.busy||window._clR||window.DXX_LOADER
 function lbClean(x,inA){ if(x===undefined||typeof x==='function'||(typeof x==='number'&&!isFinite(x))) return null; if(x===null||typeof x!=='object') return x;
   if(Array.isArray(x)) return inA?x.map(y=>(y===null||y===undefined)?'':String(y).replace(/\|/g,'/')).join('|'):x.map(y=>lbClean(y,true));
   const o={}; Object.keys(x).forEach(k=>{ if(x[k]!==undefined&&typeof x[k]!=='function') o[k]=lbClean(x[k],false); }); return o; }
-async function lbPut(o){ const {F,db}=FBM, d=lbClean(o,false), ref=F.doc(db,'lb',CL.uid);
+async function lbPut(o){ const {F,db}=FBM; try{ if(window.auSum) o=Object.assign({},auSum(),o); }catch(e){} const d=lbClean(o,false), ref=F.doc(db,'lb',CL.uid);
   try{ await F.setDoc(ref,d); }
   catch(e){ if(e&&e.code==='permission-denied'&&d.p>5000000){ d.p=5000000; try{ await F.setDoc(ref,d); return; }catch(e2){ e=e2; } }
     CL.lbErr=String((e&&(e.code||e.message))||'').slice(0,80); CL.lbT=Date.now()-1500000; throw e; } }
@@ -11278,7 +11278,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='b9609a3506';
+var UPDB='f0f30fb0ba';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -29816,7 +29816,7 @@ document.head.appendChild(st); })();
   }catch(e){}
 
   /* --- эх үүсвэрийн нэр (дуудсан функцээс) --- */
-  const NM={payCheck:'💳 QPay төлбөр',grantPack:'🎁 Багц',claimDQ:'📅 Өдрийн даалгавар',dqClaim:'📅 Өдрийн даалгавар',claimQ:'📜 Даалгавар',chClaim:'📖 Бүлгийн шагнал',rwShow:'🎁 Шагнал',
+  const NM={payCheck:'💳 QPay төлбөр',grantPack:'💳 QPay төлбөр',giftAuto:'🎁 Админы бэлэг',claimDQ:'📅 Өдрийн даалгавар',dqClaim:'📅 Өдрийн даалгавар',claimQ:'📜 Даалгавар',chClaim:'📖 Бүлгийн шагнал',rwShow:'🎁 Шагнал',
     gfClaim:'🎁 Админы бэлэг',giftClaim:'🎁 Админы бэлэг',mailClaim:'✉ Шуудан',vipDaily:'👑 Тэтгэмж',summon:'🎲 Дуудлага',doSummon:'🎲 Дуудлага',buyItem:'🛒 Дэлгүүр',shopBuy:'🛒 Дэлгүүр',
     upgrade:'🏗 Барилга',rushUp:'⚡ Хурдасгах',hsSkip:'⚡ Хурдасгах',talQ2:'🔬 Судалгаа',rkAdd:'🏆 Зэрэг',arenaWin:'⚔ Тэмцээн',passClaim:'🎟 Пасс',evClaim:'🎉 Үйл явдал'};
   const SKIP=/^(src|stk|log|set|get|Object|Array|Error|eval|anonymous|apply|call|global code|module code|setter|getter)$/;
@@ -29846,7 +29846,8 @@ document.head.appendChild(st); })();
     let pd=0; for(const k in L.i) if(/QPay/.test(k)) pd+=L.i[k];
     const SS={}; let u=0; try{ HEROES.forEach(x=>{ if(S.heroes[x.id]&&x.s>=3){ const r=H[x.id]||[0,'?']; SS[x.id]=[r[0],r[1]]; } }); }catch(e){}
     for(const k in H) if(/бүртгэлгүй/.test(H[k][1])) u++;
-    return {ag:{c:Math.round((S.res&&S.res.alt)||0),e:exp(),b:L.b,t0:L.t0,p:pd,i:top(L.i),o:top(L.o),L:L.L.slice(-20)},hg:{u:u,s:SS}}; }
+    return {ag:{c:Math.round((S.res&&S.res.alt)||0),e:exp(),b:L.b,t0:L.t0},hg:{u:u,s:SS}}; } /* дэлгэрэнгүйг админ saves-ээс уншина (bal/adm.js); массив доторх массив Firestore-д бичигддэггүй */
+  window.auSum=summ;
   let lastK='', lastT=0;
   async function push(){ try{ if(!CL||!CL.ok||!CL.uid||typeof FBM==='undefined') return; const s=summ(), k=JSON.stringify(s);
       if(k===lastK||Date.now()-lastT<10*60000) return; lastK=k; lastT=Date.now(); const {F,db}=FBM; await F.setDoc(F.doc(db,'lb',CL.uid),s,{merge:true}); }catch(e){} }
@@ -31227,6 +31228,6 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
   const _c=cwChange; cwChange=function(){ const r=_c.apply(this,arguments); try{ if(CWD.pick&&!tp()){ CWD.pick=0; const p=document.getElementById('cwp'); if(vis(p)) cwClose(); else if(p) cwRender(); cwList(); } }catch(e){} return r; };
 })();
 </script>
-<script src="bal/adm.js?v=1"></script>
+<script src="bal/adm.js?v=2"></script>
 </body>
 </html>
