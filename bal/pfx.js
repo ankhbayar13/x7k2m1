@@ -8,7 +8,7 @@
   if(W.COS && COS.bn) COS.bn.img = A + 'bn_s1.webp' + Z;
 
   /* ---------- дэвсгэр ---------- */
-  var BG = {s0: {n: 'Тал нутаг', i: 'rts/bg_steppe.webp?v=1', t: A + 'bg_0_t.webp' + Z, how: ''}, s1: {n: 'Ноосон тэрэгний шөнө', i: A + 'bg_s1.webp' + Z, t: A + 'bg_s1_t.webp' + Z, how: '1-р улиралд «Баатар» цол'}, ny: {n: 'Шинэ жил', i: A + 'bg_ny.webp' + Z, t: A + 'bg_ny_t.webp' + Z, how: 'Өвлийн баяр, 12 дахь өдөр'}};
+  var BG = {s0: {n: 'Тал нутаг', i: 'rts/bg_steppe.webp?v=1', t: A + 'bg_0_t.webp' + Z, how: ''}, s1: {n: 'Ноосон тэрэгний шөнө', i: A + 'bg_s1.webp' + Z, t: A + 'bg_s1_t.webp' + Z, how: '1-р улиралд «Баатар» цол'}, ny: {n: 'Шинэ жил', i: A + 'bg_ny.webp' + Z, t: A + 'bg_ny_t.webp' + Z, how: 'Өвлийн баяр, 5 дахь өдөр'}};
   function own(k){ return k === 's0' || ok(isAdm, false) || (k === 's1' ? !!(S.cos || {}).bg : !!((S.pfb && S.pfb.o) || {})[k]); }
   function bgMe(){ var k = S.pfb && S.pfb.on; if(k && BG[k] && own(k)) return k; return (S.cos || {}).bg && !(S.cosOn && S.cosOn.bg === false) ? 's1' : 's0'; }
   function bnMe(){ return !!(ok(isAdm, false) || (S.cos || {}).bn) && (S.cosOn && S.cosOn.bn !== undefined ? !!S.cosOn.bn : !!(S.cos || {}).bn); }
