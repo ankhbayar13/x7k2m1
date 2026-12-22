@@ -27376,7 +27376,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
         hdr='<div class="pml">'+bn+'<div class="in"><div style="flex:none;width:132px;display:flex;justify-content:center">'+avH+'</div><div style="min-width:0"><div class="nm">'+esc2(r.n||'')+'</div><div class="sb">ID #'+(r.pid||pidOf(r.id))+' · Түвшин '+(r.l||1)+'</div><div class="sb">⚔ '+f(r.p||0)+'</div></div>'+rk+'</div></div>';
       }catch(e){ hdr=''; }
       const out=pre.map(e=>e.outerHTML).join('')+hdr+(top.children.length?top.outerHTML:'');
-      const lock=!me&&v.pv&&!isFr(r.id)&&!isAdm();
+      const lock=!me&&!v.po&&!isFr(r.id)&&!isAdm();
       if(lock) return out+'<div class="card" style="text-align:center"><div style="font-size:30px">🔒</div><b>Энэ тоглогч профайлаа нууцалсан</b><div class="sm" style="margin-top:4px">Найз болсны дараа дэлгэрэнгүй мэдээлэл харагдана.</div></div>';
       const pf=v.pf;
       /* Гэр: товч */
@@ -27406,7 +27406,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
       const tabs=['Ерөнхий','Баатрууд','Улирал'].concat(oth?['Бусад']:[]);
       let res=out+'<div class="ftab">'+tabs.map((t,i)=>'<span class="'+(i===FT?'on':'')+'" onclick="fpTab('+i+')">'+t+'</span>').join('')+'</div>'+pane(0,g)+pane(1,hh)+pane(2,ss)+(oth?pane(3,oth):'');
       if(FT>=tabs.length) FT=0;
-      if(!me&&v.pv) res=res.replace('<div class="ftab">','<div class="sm" style="text-align:center;margin-top:6px">🔒 Нууцалсан профайл · '+(isAdm()&&!isFr(r.id)?'админ тул харагдаж байна':'найз тул харагдаж байна')+'</div><div class="ftab">');
+      if(!me&&!v.po) res=res.replace('<div class="ftab">','<div class="sm" style="text-align:center;margin-top:6px">🔒 Нууцалсан профайл · '+(isAdm()&&!isFr(r.id)?'админ тул харагдаж байна':'найз тул харагдаж байна')+'</div><div class="ftab">');
       return res; }catch(e){ return h; } };
   /* Миний хөрөг: нууцлах тохиргоо */
   window.pvtTog=function(){ S.pvt=!S.pvt; try{ save(); }catch(e){} try{ clPushL(true); }catch(e){} say(S.pvt?'🔒 Профайл нууцлагдлаа: зөвхөн найзууд харна':'🔓 Профайл нээлттэй боллоо'); try{ fillM(); }catch(e){} };
