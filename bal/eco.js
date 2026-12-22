@@ -60,7 +60,7 @@ function ic(k, px){ var h = ''; ok(function(){ h = iconHTML(k, px || 22); }); re
 
 /* ---------- хурд ---------- */
 var WCX = ['modcex', 'modcex2', 'modcex3', 'modcex4', 'modcex5'];
-function woodRate(){ var r = 0; WCX.forEach(function(k){ var L = lv(k); if(L > 0 && !(S.sites && S.sites[k])) r += E.woodA + E.woodB*L; }); return r; }
+function woodRate(){ var r = 0; if(W.idleF && W.idleF() === 0) return 0; WCX.forEach(function(k){ var L = lv(k); if(L > 0 && !(S.sites && S.sites[k])) r += E.woodA + E.woodB*L; }); return r; }
 function farmRateOff(){ if(lv('tarialan') < 1) return 0; var n = 0, fb = 0; ok(function(){ n = farmTot(); }); ok(function(){ fb = rsb('eco_farm') || 0; }); return 10*n*E.farmOff*E.farmWin*(1 + fb); }
 function upkeepH(){ var g = 0; ok(function(){ g = W.upkeepPerH ? W.upkeepPerH() : 0; }); return g || 0; }
 function meatH(){ var b = (W.BAL && W.BAL.upkeep) || 0.5; return upkeepH()*E.meatUp/b; }
@@ -99,8 +99,8 @@ ok(function(){ farmTot = function(){ var n = farmPlots()*(1 + E.farmK*Math.max(0
 
 /* ---------- 6. чулуу ---------- */
 function stRate(L){ return L > 0 ? (E.stA + E.stB*L)*(L >= E.st2 ? 2 : 1) : 0; }
-ok(function(){ W.stoneRate = function(){ return stRate(lv('quarry')); }; });
-ok(function(){ if(typeof UPEFF !== 'undefined') UPEFF.quarry = function(L){ return 'Чулуу +' + stRate(L) + '/мин' + (L >= E.st2 ? ' (2 уурхай)' : ''); }; });
+ok(function(){ W.stoneRate = function(){ var L = lv('modcex'); return L >= 6 ? stRate(L) : 0; }; W.stRateAt = stRate; });
+ok(function(){ if(typeof UPEFF !== 'undefined') UPEFF.horgo = function(L){ var c = 0, h = S.bld.horgo; try{ S.bld.horgo = L; c = cap(); } finally { S.bld.horgo = h; } return 'Багтаамж ' + f(c) + ' (цехийн бүтээгдэхүүн ' + f(Math.round(c/10)) + ')'; }; if(typeof UPEFF !== 'undefined') UPEFF.quarry = function(L){ return 'Чулуу +' + stRate(L) + '/мин' + (L >= E.st2 ? ' (2 уурхай)' : ''); }; });
 
 /* ---------- 2. цех ---------- */
 var WSK = {airag: 1, aaruul: 1, tos: 1, esgii: 1, buuz: 1};

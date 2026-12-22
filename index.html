@@ -853,6 +853,12 @@ function load(){
 function save(){ if(window.DXX_LOADERR) return; acHook(); acWrite(); }
 
 // ---------- тооцоо ----------
+/* зүйл бүрийн багтаамж: түүхий эд = агуулахын багтаамж, цехийн бүтээгдэхүүн = 1/10; бусад нь хязгааргүй */
+const CAPR=['meat','milk','wool','grain','wood','stone'], CAPG=['airag','aaruul','tos','esgii','buuz'];
+function capItem(k){ return CAPR.indexOf(k)>=0?cap():CAPG.indexOf(k)>=0?Math.round(cap()/10):Infinity; }
+function capRoom(k){ return Math.max(0,capItem(k)-(S.res[k]||0)); }
+/* үйлдвэрлэлийн орлого: дүүрсэн бол нэмэгдэхгүй, байгаа нөөцийг хэзээ ч хасахгүй */
+function resAdd(k,v){ v=Math.max(0,Math.min(v,capRoom(k))); S.res[k]=(S.res[k]||0)+v; return v; }
 let capL = () => 300 + 300 * S.bld.horgo + rsb('eco_cap'); let cap = () => 1e12;
 const herdMax = () => Object.keys(PEN).reduce((a,t)=>a+Math.max(penCap(t),S.animals[t]||0),0) + rsb('eco_herd');
 const POPCAP=[2,2,3,4,5];
@@ -1490,7 +1496,7 @@ function treeAt(x,y){ const th=sprH('tree'); let b=null; for(const tr of L.trees
 function nearestTree(e){ let b=null,bd=1e9; const th=sprH('tree'); for(const tr of L.trees){ if(!zoneOpenAt(tr.x+SZ.tree/2,tr.y+th)) continue; const d=Math.hypot(tr.x-e.x,tr.y-e.y); if(d<bd){bd=d;b=tr;} } return b; }
 function huntAt(x,y){ return ents.find(e=>e.kind==='wild'&&HUNT[e.type]&&!e.friend&&x>=e.x-2&&x<=e.x+entW(e)+2&&y>=e.y-2&&y<=e.y+entH(e)+2&&zoneOpenAt(e.x,e.y)); }
 function nearestPrey(p){ let b=null,bd=1e9; ents.forEach(e=>{ if(e.kind!=='wild'||!HUNT[e.type]||e.friend||e.rare||!zoneOpenAt(e.x,e.y)) return; const d=Math.hypot(e.x-p.x,e.y-p.y); if(d<bd){bd=d;b=e;} }); return b; }
-function giveTask(e,task){ if(e.friend) e.speed=e.type==='dog'?14:11; e.task=task; e.wait=0; e.amb=null; e.icon=(task.type==='haul'?({wood:'🪵',meat:'🥩',grain:'🌾'}[task.res]||'🪵'):TICON[task.type]); e.say={t:e.type==='dog'?'Гав!':TSAY[task.type],ttl:2.4,delay:0}; }
+function giveTask(e,task){ if(e.friend) e.speed=e.type==='dog'?14:11; e.task=task; e.wait=0; e.amb=null; e.icon=(task.type==='haul'?({wood:'🪵',meat:'🥩',grain:'🌾',stone:'🪨'}[task.res]||'🪵'):TICON[task.type]); e.say={t:e.type==='dog'?'Гав!':TSAY[task.type],ttl:2.4,delay:0}; }
 function woodTask(e,tr){ const ew=entW(e), eh=entH(e), th=sprH('tree'); return {type:'wood',tr,x:tr.x-ew*0.6,y:tr.y+th-eh,phase:'go',t:0}; }
 function quickTask(kind){
   const e=sel; if(!e) return;
@@ -1614,9 +1620,9 @@ function workStep(e,dt){
     t.prog=t.t/6; e.dir=t.tr.x+SZ.tree/2>e.x?1:-1;
     if(t.t>=6){ const i=L.trees.indexOf(t.tr); if(i>=0){ L.trees.splice(i,1); { const ck=t.tr.x+'_'+t.tr.y; S.chopped.push(ck); (S.chopAt=S.chopAt||{})[ck]=Date.now(); } } const g=5+Math.floor(Math.random()*4); if(depotOk('modcex')){ haulTo(e,'modcex','wood',Math.round(g*(1+0.2*((S.bld[depotKey('modcex',e)]||1)-1)))); } else { S.res.wood=(S.res.wood||0)+g; addFloat(t.tr.x+4,t.tr.y,'+'+g+' мод','#d9a35a'); endTask(e); } }
   } else if(t.type==='haul'){
-    t.prog=Math.min(1,t.t/0.7); if(t.t>=0.7){ const a=t.amt; S.res[t.res]=(t.res==='wood'?(S.res.wood||0)+a:Math.min(cap(),(S.res[t.res]||0)+a)); addFloat(e.x,e.y-6,'+'+a+' '+({wood:'мод',meat:'мах',grain:'тариа'}[t.res]||''),{wood:'#d9a35a',meat:'#ff8a7a',grain:'#f6dc70'}[t.res]); sfx&&sfx('ok'); endTask(e); }
+    t.prog=Math.min(1,t.t/0.7); if(t.t>=0.7){ const a=Math.floor(resAdd(t.res,t.amt)); addFloat(e.x,e.y-6,a>0?'+'+a+' '+({wood:'мод',meat:'мах',grain:'тариа',stone:'чулуу'}[t.res]||''):'Агуулах дүүрэн',{wood:'#d9a35a',meat:'#ff8a7a',grain:'#f6dc70',stone:'#d8d4cc'}[t.res]); sfx&&sfx('ok'); endTask(e); }
   } else if(t.type==='butchgo'){
-    t.prog=Math.min(1,t.t/1.4); if(t.t>=1.4){ const an=t.an; if((S.animals[an]||0)<1){ endTask(e); return; } S.animals[an]--; syncEnts(false); const y=Math.round(BUT[an]*(1+0.15*((S.bld.mahcex||1)-1))); if(!haulTo(e,'mahcex','meat',y)){ S.res.meat=Math.min(cap(),(S.res.meat||0)+y); endTask(e); } refresh(); }
+    t.prog=Math.min(1,t.t/1.4); if(t.t>=1.4){ const an=t.an; if((S.animals[an]||0)<1){ endTask(e); return; } S.animals[an]--; syncEnts(false); const y=Math.round(BUT[an]*(1+0.15*((S.bld.mahcex||1)-1))); if(!haulTo(e,'mahcex','meat',y)){ resAdd('meat',y); endTask(e); } refresh(); }
   } else if(t.type==='hunt'){
     if(!ents.includes(t.tg)){ endTask(e); return; }
     t.prog=t.t/1.6; e.dir=t.tg.x>e.x?1:-1;
@@ -1624,7 +1630,7 @@ function workStep(e,dt){
     if(t.t>=1.6){
       const g=Math.round(HUNT[t.tg.type]*(1+rsb('mil_hunt'))); spawnBlood(t.tg.x+entW(t.tg)/2,t.tg.y+entH(t.tg)/2,12);
       if(t.tg.rare){ try{ window.rareFine&&rareFine(t.tg); }catch(_){} }
-      S.res.meat=Math.min(cap(),S.res.meat+g); addFloat(t.tg.x+2,t.tg.y-2,'+'+g+' мах','#ff8a7a');
+      resAdd('meat',g); addFloat(t.tg.x+2,t.tg.y-2,'+'+g+' мах','#ff8a7a');
       if(!t.tg.rare) huntQ.push({type:t.tg.type,hx:t.tg.hx,hy:t.tg.hy,t:70+Math.random()*40}); addDeath(t.tg); spawnBlood(t.tg.x+4,t.tg.y+3,6); ents.splice(ents.indexOf(t.tg),1); say('Ан олзлоо!'); endTask(e);
     }
   } else if(t.type==='farm'){
@@ -1634,8 +1640,8 @@ function workStep(e,dt){
     else if(fm.stage===2){
       t.prog=t.t/2.5;
       if(t.t>=2.5){
-        const gain=Math.round(10*farmTot()*(gSeasonK()==='autumn'?1.5:1)); fm.stage=0; fm.t=0;
-        if(depotOk('horgo')){ haulTo(e,'horgo','grain',gain); } else { S.res.grain=Math.min(cap(),S.res.grain+gain); const r=brect('tarialan'); addFloat(r.x+14,r.y,'+'+gain+' тариа','#f6dc70'); endTask(e); }
+        const gain=Math.round(10*farmTot()*(gSeasonK()==='autumn'?1.5:1)*(window.idleF?idleF():1)); fm.stage=0; fm.t=0;
+        if(depotOk('horgo')){ haulTo(e,'horgo','grain',gain); } else { resAdd('grain',gain); const r=brect('tarialan'); addFloat(r.x+14,r.y,'+'+gain+' тариа','#f6dc70'); endTask(e); }
       }
     } else { say('Тариа ургаж байна...'); endTask(e); }
   }
@@ -1845,10 +1851,10 @@ function bubbleBase(){
   const bh=bw*1.1, y0=r.y-bh-(k==='hashaa'?7:6);
   return act.map((x,i)=>({k:x,x:r.x+r.w/2-act.length*sp/2+i*sp+0.75,y:y0,w:bw,h:bh}));
 }
-function collectProd(k){ const st=S.proc[k]; if(!st||st.ready<1) return; const o=BUILD[k].proc.out, n=st.ready; st.ready=0; S.res[o]+=n; const r=brect(k); addFloat(r.x+r.w/2,r.y-8,'+'+n+' '+ITEMS[o].n,'#ffe9a0'); refresh(); }
+function collectProd(k){ const st=S.proc[k]; if(!st||st.ready<1) return; const o=BUILD[k].proc.out, n=Math.floor(Math.min(st.ready,capRoom(o))); if(n<1){ say('Агуулах дүүрэн. Зар эсвэл агуулахаа ахиул'); return; } st.ready-=n; S.res[o]=(S.res[o]||0)+n; const r=brect(k); addFloat(r.x+r.w/2,r.y-8,'+'+n+' '+ITEMS[o].n,'#ffe9a0'); refresh(); }
 function collect(k,x,y){
   let v=Math.floor(S.pend[k]); if(v<1) return;
-  if(k!=='gold'){ const room=Math.floor(cap()-S.res[k]); if(room<1){ say('Агуулах дүүрэн! Хорго барь.'); return; } v=Math.min(v,room); }
+  if(k!=='gold'){ const room=Math.floor(cap()-S.res[k]); if(room<1){ say('Агуулах дүүрэн. Зар эсвэл агуулахаа ахиул'); return; } v=Math.min(v,room); }
   S.pend[k]-=v; S.res[k]+=v; qh('col',v); addFloat(x,y,'+'+v,BCOL[k]); refresh();
 }
 function arrowList(){
@@ -4089,7 +4095,7 @@ const AGHK=['meat','milk','wool','grain','wood','airag','aaruul','tos','esgii','
 let AGHC=0;
 function aghTotal(){ let t=0; AGHK.forEach(k=>{ const n=Math.floor(S.res[k]||0); if(n>=1) t+=Math.floor(n*ITEMS[k].p*sellMult()); }); return t; }
 function aghHTML(){
-  let h='<h2>'+ico('or_depot',36)+' Агуулах</h2><div class="card"><div class="sm" style="text-align:center">Багтаамж: <b>Хязгааргүй</b>'+(S.bld.horgo>0?' · Агуулах Lv '+S.bld.horgo:'')+'</div>'+(S.bld.market>0?'<div style="text-align:center;margin-top:6px"><button class="btn" onclick="openM(\'bld:market\')">🔄 Солилцоо ›</button></div>':'<div class="sm" style="text-align:center;margin-top:4px">Зах барьбал материал солилцож болно</div>')+'</div>', any=false, tot=aghTotal();
+  let h='<h2>'+ico('or_depot',36)+' Агуулах</h2><div class="card"><div class="sm" style="text-align:center">Багтаамж: <b>'+f(cap())+'</b> · цехийн бүтээгдэхүүн <b>'+f(capItem('esgii'))+'</b>'+(S.bld.horgo>0?' · Агуулах Lv '+S.bld.horgo:'')+'</div>'+(S.bld.market>0?'<div style="text-align:center;margin-top:6px"><button class="btn" onclick="openM(\'bld:market\')">🔄 Солилцоо ›</button></div>':'<div class="sm" style="text-align:center;margin-top:4px">Зах барьбал материал солилцож болно</div>')+'</div>', any=false, tot=aghTotal();
   AGHK.forEach(k=>{ const n=Math.floor(S.res[k]||0); if(n<1) return; any=true;
     h+='<div class="card"><div class="row"><div>'+iconHTML(k,26)+' <b>'+ITEMS[k].n+'</b>: '+f(n)+'</div><button class="btn" onclick="sellItem(\''+k+'\')">Зарах '+f(Math.floor(n*ITEMS[k].p*sellMult()))+' 🪙</button></div></div>'; });
   if(!any) return h+'<div class="card"><div class="sm" style="text-align:center;padding:10px 4px">Агуулах хоосон байна.<br>Хашаан дээрх бөмбөлгийг дарж мах, сүү, ноос цуглуулаад дараа нь энд зарна.</div></div>';
@@ -5319,7 +5325,7 @@ var UPEFF={
   ovoo:L=>'Бүх нөөц +'+(4*L)+'%', hushuu:L=>'Баатрын хүч +'+(5*L)+'%', well:L=>'Үйлдвэрлэл +'+(3*L)+'%',
   smith:L=>'Зэвсгийн үнэ -'+Math.min(50,6*L)+'%', school:L=>'Туршлага +'+(8*L)+'%', healer:L=>'Баатрын бие +'+(4*L)+'%',
   temple:L=>'Баатрын цохилт +'+(3*L)+'%', tower:L=>'Чонын дайралт '+(12*L)+'% ховор', suvarga:L=>'Чонын дайралт '+(15*L)+'% ховор',
-  modcex:L=>'Мод +'+(20*L)+'%', naadamring:L=>'Шагнал +'+(20*L)+'%, хүлээлт -'+(10*L)+'%', hashaa:L=>'+'+(2*L)+' мал/хэсэг'
+  modcex:L=>'Мод +'+(20*L)+'%'+(L>=6&&window.stRateAt?' · чулуу '+stRateAt(L)+'/мин':''), naadamring:L=>'Шагнал +'+(20*L)+'%, хүлээлт -'+(10*L)+'%', hashaa:L=>'+'+(2*L)+' мал/хэсэг'
 };
 function upEff(k){
   var L=S.bld[k]||0, o='', f=UPEFF[k];
@@ -5374,7 +5380,7 @@ function brDo(n){
   var lf=brLeft(); if(lf<1){ say('Өнөөдрийн солилцооны хязгаар дүүрсэн. Маргааш дахин солилцоно.'); return; }
   var have=Math.floor(S.res[f]||0); if(n==='all') n=have; n=Math.min(n,have,lf); if(n<1){ say('Материал дутуу'); return; }
   var get=brGet(n), room=Math.floor(cap()-(S.res[t]||0));
-  if(room<1){ say('Агуулах дүүрэн! Хорго барь.'); return; }
+  if(room<1){ say('Агуулах дүүрэн. Зар эсвэл агуулахаа ахиул'); return; }
   if(get>room){ get=room; n=Math.min(have,Math.ceil(get*ITEMS[t].p/(ITEMS[f].p*(1-brLoss())))); }
   if(get<1){ say('Хэт бага'); return; }
   S.res[f]-=n; S.res[t]=(S.res[t]||0)+get; S.brd={d:brDay(),n:brUsed()+n}; say(n+' '+ITEMS[f].n+' → '+get+' '+ITEMS[t].n); try{ sfx('coin'); }catch(e){} refresh();
@@ -10178,7 +10184,7 @@ window.STONEI="data:image/webp;base64,UklGRuQoAABXRUJQVlA4WAoAAAAQAAAAXwAAXgAAQU
   };
   const chip=(k,x,t,n)=>{ const u=cnt(k), on=(x>=1?u===n:u===Math.floor(n*x)); return '<span class="agch_'+k+'" data-x="'+x+'" onclick="aghFr(\''+k+'\','+x+')" style="display:inline-block;min-width:40px;text-align:center;padding:5px 8px;margin:0 2px;border-radius:10px;border:2px solid '+(on?'#ffd770':'#6b4a1f')+';background:'+(on?'#7a5214':'#2c1d0f')+';color:#ffe9b0;font-size:13px;font-weight:bold">'+t+'</span>'; };
   aghHTML=function(){
-    let h='<h2>'+ico('or_depot',36)+' Агуулах</h2><div class="card"><div class="sm" style="text-align:center">Багтаамж: <b>Хязгааргүй</b>'+(S.bld.horgo>0?' · Агуулах Lv '+S.bld.horgo:'')+'</div>'+(S.bld.market>0?'<div style="text-align:center;margin-top:6px"><button class="btn" onclick="openM(\'bld:market\')">🔄 Солилцоо ›</button></div>':'<div class="sm" style="text-align:center;margin-top:4px">Зах барьбал материал солилцож болно</div>')+'</div>', any=false, tot=aghTotal();
+    let h='<h2>'+ico('or_depot',36)+' Агуулах</h2><div class="card"><div class="sm" style="text-align:center">Багтаамж: <b>'+f(cap())+'</b> · цехийн бүтээгдэхүүн <b>'+f(capItem('esgii'))+'</b>'+(S.bld.horgo>0?' · Агуулах Lv '+S.bld.horgo:'')+'</div>'+(S.bld.market>0?'<div style="text-align:center;margin-top:6px"><button class="btn" onclick="openM(\'bld:market\')">🔄 Солилцоо ›</button></div>':'<div class="sm" style="text-align:center;margin-top:4px">Зах барьбал материал солилцож болно</div>')+'</div>', any=false, tot=aghTotal();
     AGHK.forEach(k=>{ const n=Math.floor(S.res[k]||0); if(n<1) return; any=true;
       const u=cnt(k), v=val(k,u);
       h+='<div class="card"><div class="row"><div>'+iconHTML(k,26)+' <b>'+ITEMS[k].n+'</b>: '+f(n)+'</div><button class="btn" id="agB_'+k+'" '+(u<1||v<1?'disabled':'')+' onclick="sellItem(\''+k+'\')">Зарах '+f(v)+' 🪙</button></div>'+
@@ -11271,7 +11277,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='5cd1084cfe';
+var UPDB='8e0e50e85d';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -11720,7 +11726,7 @@ bcard=function(k){
     if(e.task||e.sel){ // ажиллаж байна
       if(e.task&&w.mode) w[w.mode==='wood'?'tw':'th']+=dt;
       return; }
-    w.mode=null;
+    w.mode=null; if(window.idleF&&idleF()<1) return;   /* тоглогч хүрэхгүй бол нэмэлт мод, ан зогсоно */
     if(e.def||e.raid||e.hp!=null||(typeof raid!=='undefined'&&raid)) return;
     if(!e.task){ e.hx=p.x; e.hy=p.y; }        // гэрийн цэг = цехийн хажуу (endTask зөөчихдөг)
     w.rest-=dt; if(w.rest>0||(e.wait||0)>0) return;
@@ -26845,12 +26851,16 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   function chH(){ if(window.dxxChatOff) return '<i>Чат түр хаалттай байна</i>'; const a=CH.filter(chOk); if(!a.length) return '<i>💬 Энд дарж бүх тоглогчтой чатлаарай</i>';
     return a.map(m=>'<i><b>'+esc2(String(chNm(m)).slice(0,16))+':</b> '+esc2(chNoHorn(String(m.m)).slice(0,120))+'</i>').join(''); }
   function nwH(){ const a=pool(); if(!a.length) return ''; const n=Math.min(8,a.length), o=[]; if(locs().length) idx=0; for(let k=0;k<n;k++) o.push(a[(idx+k)%a.length]); idx=(idx+n)%a.length; return o.map(x=>'<i>'+jtx(x)+'</i>').join(''); }
-  /* мөрийг нэг удаа урсгаад, дуусмагц шинэ агуулгаар дахин эхлүүлнэ */
-  function flow(i,force){ try{ if(!el) return; const row=el.querySelectorAll('.jfr')[i], sp=row&&row.firstChild; if(!sp||!row.offsetWidth) return; if(AN[i]&&!force) return;
-      const h=i?nwH():chH(); if(AN[i]){ const p=AN[i]; AN[i]=null; try{ p.onfinish=null; p.cancel&&p.cancel(); }catch(e){} } if(!h){ sp.innerHTML=''; return; }
-      sp.innerHTML=h; const tk=AN[i]={}; const x0=FST[i]?0:row.offsetWidth; sp.style.transform='translateX('+x0+'px)';
-      setTimeout(()=>{ if(AN[i]!==tk) return; const w=sp.offsetWidth; if(!w){ AN[i]=null; return; } FST[i]=0;
-        const a=sp.animate([{transform:'translateX('+x0+'px)'},{transform:'translateX('+(-w)+'px)'}],{duration:(x0+w)/38*1000,delay:x0?0:1800,fill:'both'}); AN[i]=a; a.onfinish=()=>{ if(AN[i]===a){ AN[i]=null; a.cancel(); sp.style.transform='translateX('+row.offsetWidth+'px)'; flow(i); } }; },120); }catch(e){ AN[i]=null; } }
+  /* мөр бүрийг өөрсдөө кадр тутам шилжүүлнэ; дуусмагц шинэ агуулга. Нуугдаад гарч ирэхэд зогссон газраасаа үргэлжилнэ */
+  let rfOn=0, lastF=0;
+  function flow(i,force){ try{ if(!el) return; const row=el.querySelectorAll('.jfr')[i], sp=row&&row.firstChild; if(!sp||!row.offsetWidth) return; if(AN[i]&&AN[i].h&&!force){ loop(); return; }
+      const h=i?nwH():chH(); if(!h){ sp.innerHTML=''; AN[i]=null; return; }
+      sp.innerHTML=h; const W0=row.offsetWidth; AN[i]={h:1,sp:sp,x:FST[i]?0:W0,hold:FST[i]?1.6:0,w:0,mt:0}; FST[i]=0; sp.style.transform='translateX('+AN[i].x+'px)'; loop(); }catch(e){ AN[i]=null; } }
+  function loop(){ if(rfOn) return; rfOn=1; lastF=0; requestAnimationFrame(step); }
+  function step(t){ rfOn=0; if(!el||el.style.display==='none'||document.hidden) return; const dt=lastF?Math.min(.1,(t-lastF)/1000):0; lastF=t;
+    for(let i=0;i<2;i++){ const a=AN[i]; if(!a) continue; if(t-a.mt>1000||!a.w){ a.w=a.sp.offsetWidth; a.mt=t; } if(!a.w) continue; if(a.hold>0){ a.hold-=dt; continue; }
+      a.x-=38*dt; if(a.x<-a.w){ AN[i]=null; flow(i); continue; } a.sp.style.transform='translate3d('+a.x.toFixed(1)+'px,0,0)'; }
+    if(!rfOn){ rfOn=1; requestAnimationFrame(step); } }
   function place(){ if(!el) return; const m=document.getElementById('menu'); el.style.bottom=(m?m.offsetHeight:0)+'px'; }
   function render(){ try{ ensure(); if(!el.querySelector('.jfr')) el.querySelector('.jl').innerHTML='<div class="jfr"><span></span></div><div class="jfr"><span></span></div>'; sig='1'; place(); }catch(e){} }
   function vis(){ try{ if(!el) return; const btl=!!document.getElementById('btl'), modal=(document.getElementById('modal')||{}).style, bar=document.getElementById('bar');
@@ -26938,22 +26948,23 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   window.STI='<img src="hf/sq/st_ic.webp" style="height:1.15em;vertical-align:-.25em">';
   [['qry1',440,319],['qry2',440,373],['qry3',440,356]].forEach(([id,w,h])=>{ try{ const SRC='hf/sq/'+id+'.webp?v=2', im=new Image(); im.src=SRC; SPRDATA[id]=[SRC,w,h]; SPR[id]={img:im,iw:w,ih:h}; }catch(e){} });
   function reg(){ try{
-    if(!BUILD.quarry){ BUILD.quarry={n:'Чулууны карьер',spr:'qry1',w:30,cost:2000,up:400,desc:'Уулнаас чулуу олборлоно. Чулуун хана, их хэрэм, Lv 9-өөс дээш барилгад чулуу хэрэгтэй.'};
-      if(BKEYS.indexOf('quarry')<0) BKEYS.push('quarry');
+    if(!BUILD.quarry){ /* 2026-12-22: карьер модны цехэд нэгдсэн. BUILD-д зөвхөн хуучин өгөгдөл уншихад үлдээв */ try{ BUILD.modcex.n='Мод, чулууны цех'; BUILD.modcex.desc='Мод бэлтгэнэ. Lv 6-аас чулуу ч олборлоно'; }catch(e){} BUILD.quarry={n:'Чулууны карьер',spr:'qry1',w:30,cost:2000,up:400,desc:'Уулнаас чулуу олборлоно. Чулуун хана, их хэрэм, Lv 9-өөс дээш барилгад чулуу хэрэгтэй.'};
       try{ TSET.quarry=['qry1','qry2','qry3']; TW2.quarry=[30,34,38]; }catch(e){}
-      try{ BREQ.quarry=6; BRAR.quarry='blue'; }catch(e){}
-      try{ const t=BTABS[0][2]; if(t.indexOf('quarry')<0){ const i=t.indexOf('modcex'); t.splice(i>=0?i+1:t.length,0,'quarry'); } }catch(e){}
       try{ UPEFF.quarry=L=>'Чулуу +'+qRate(L)+'/мин'; }catch(e){} }
     if(S&&S.bld&&S.bld.quarry==null) S.bld.quarry=0;
+    if(S&&S.bld&&((S.bld.quarry||0)>0||(S.pos&&S.pos.quarry)||(S.sites&&S.sites.quarry)||(S.upg&&S.upg.quarry))){ const q=S.bld.quarry||0;
+      if(S.sites&&S.sites.quarry){ S.res.gold+=2000; delete S.sites.quarry; } if(S.upg&&S.upg.quarry){ try{ S.res.gold+=upCost('quarry'); }catch(e){} delete S.upg.quarry; }
+      if(q>0){ if((S.bld.modcex||0)>0) S.bld.modcex=Math.max(S.bld.modcex,q); else if(S.pos.quarry&&!(S.sites&&S.sites.modcex)){ S.bld.modcex=q; S.pos.modcex=S.pos.quarry; } }
+      S.bld.quarry=0; delete S.pos.quarry; delete S.stSite; try{ buildBg(); syncEnts(true); refresh(); save(); if(q>0) setTimeout(()=>say('🪨 Карьер модны цехтэй нэгдлээ: чулуу одоо модны цехээс гарна'),1500); }catch(e){} }
     if(S&&S.res&&S.res.stone==null) S.res.stone=0;
   }catch(e){} }
   reg(); setInterval(reg,1500);
   const qRate=L=>L>0?3+3*L:0;
-  window.stoneRate=()=>qRate((S.bld&&S.bld.quarry)||0);
+  window.stoneRate=()=>qRate((S.bld&&S.bld.modcex>=6&&S.bld.modcex)||0);
   /* олборлолт: секунд тутам, оффлайн үед ч (хамгийн ихдээ 12 цаг) */
   let last=Date.now();
-  try{ if(S.stT){ const off=Math.min(12*36e5,Math.max(0,Date.now()-S.stT)); S.res.stone+=stoneRate()*off/60000; } }catch(e){}
-  setInterval(()=>{ try{ const now=Date.now(), dt=Math.min(60000,now-last); last=now; S.res.stone=(S.res.stone||0)+stoneRate()*dt/60000; S.stT=now; }catch(e){} },1000);
+  try{ if(S.stT){ const off=Math.min(12*36e5,Math.max(0,Date.now()-S.stT)); resAdd('stone',stoneRate()*off/60000); } }catch(e){}
+  setInterval(()=>{ try{ const now=Date.now(), dt=Math.min(60000,now-last); last=now; if(!(window.idleF&&idleF()===0)) resAdd('stone',stoneRate()*dt/60000); S.stT=now; }catch(e){} },1000);
   /* ---- барилгын үнэ ---- */
   window.upNeedRes=function(k){ const L=(S.bld[k]||0), n=L+1, c=upCost(k); if(!c||!BUILD[k]||!BUILD[k].up) return {wood:0,stone:0};
     const w=n>=13?0.08:n>=9?0.06:n>=5?0.05:0, st=n>=13?0.06:n>=9?0.03:0; return {wood:Math.round(c*w),stone:Math.round(c*st)}; };
@@ -26965,7 +26976,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   /* ахиулах товч, цонхонд мод/чулуу харуулах */
   const _uh=upCard; if(typeof upCard==="function") upCard=function(k){ let h=_uh.apply(this,arguments); try{ const add=tx(k); if(add){ h=h.replace(/(Сайжруулах<br>[^<]*🪙)/,'$1<br><small>'+add.slice(3)+'</small>'); const m=lack(k); if(m.length) h=h.replace('</h3>','</h3><div class="sm" style="color:#ff9a7a">'+STI+' '+m.join(', ')+' дутуу</div>'); } }catch(e){} return h; };
   /* нөөцийн мөрөнд чулуу */
-  const _hud=updateHUD; updateHUD=function(){ const r=_hud.apply(this,arguments); try{ const el=document.getElementById('res'); if(!el) return r; if(!((S.bld&&S.bld.quarry)>0)&&!(S.res.stone>0)) return r;
+  const _hud=updateHUD; updateHUD=function(){ const r=_hud.apply(this,arguments); try{ const el=document.getElementById('res'); if(!el) return r; if(!((S.bld&&S.bld.modcex)>=6)&&!(S.res.stone>0)) return r;
       let c=document.getElementById('rstone'); const ws=[...el.children].find(x=>x.innerHTML.indexOf('🪵')>=0||x===el.children[4]);
       const html='<div class="ri"><img src="hf/sq/st_ic.webp"></div><div class="rv"><span>'+cn(S.res.stone||0)+'</span>'+(stoneRate()?'<small>+'+stoneRate()+'/м</small>':'')+'</div>';
       if(!c){ c=document.createElement('div'); c.className='rc'; c.id='rstone'; if(ws&&ws.nextSibling) el.insertBefore(c,ws.nextSibling); else el.appendChild(c); } c.innerHTML=html; try{ if(window.resFit) resFit(); }catch(e){} }catch(e){} return r; };
@@ -26977,7 +26988,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
 /* Шинэ барилга барих: нээгдэх түвшин (BREQ) 5–8 → +20% мод, 9+ → +20% мод +20% чулуу (карьер өөрөө чулуугүй) */
 (function(){
   window.bNeedRes=function(k){ const d=BUILD[k]; if(!d||!d.cost) return {wood:0,stone:0}; const q=(typeof BREQ!=='undefined'&&BREQ[k])||1, c=d.cost;
-    return {wood:q>=5?Math.round(c*0.2):0, stone:(q>=9&&k!=='quarry')?Math.round(c*0.2):0}; };
+    return {wood:q>=5?Math.round(c*0.2):0, stone:(q>=9)?Math.round(c*0.2):0}; };
   const lack=k=>{ const r=bNeedRes(k), m=[]; if((S.res.wood||0)<r.wood) m.push('мод '+f(Math.ceil(r.wood-(S.res.wood||0)))); if((S.res.stone||0)<r.stone) m.push('чулуу '+f(Math.ceil(r.stone-(S.res.stone||0)))); return m; };
   const _sp=startPlace; startPlace=function(k){ try{ if(!(S.sites[k]||(S.bld[k]||0)>0)&&S.bld.ger>=((BREQ[k])||1)){ const m=lack(k); if(m.length){ say('🪨 Барихад '+m.join(', ')+' дутуу'); try{ sfx('err'); }catch(e){} return; } } }catch(e){} return _sp.apply(this,arguments); };
   const _cp=confirmPlace; confirmPlace=function(){ let k=null, mv=true, g0=S.res.gold; try{ if(placing){ k=placing.k; mv=!!(placing.move||placing.pen); } }catch(e){}
@@ -27005,30 +27016,12 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   function pickR(old){ const C=[]; for(let y=110;y<WH-110;y+=24){ C.push({x:60+WWk*0.7,y}); C.push({x:WW-64-DW-WWk*0.7,y}); } for(let x=60;x<WW-90;x+=28){ C.push({x,y:104}); C.push({x,y:WH-62-DH-WHk*0.35}); }
     const ok=C.filter(c=>!bad(zone(c.x,c.y))&&(!old||Math.hypot(c.x-old.x,c.y-old.y)>90)), op=ok.filter(c=>open(zone(c.x,c.y))), A=op.length?op:ok; return A.length?A[Math.floor(Math.random()*A.length)]:null; }
   window.stZoneR=()=>S.stSite?zone(S.stSite.x,S.stSite.y):null;
-  function pick(){ const r=brect('quarry'); if(!r) return null; const cx=r.x+r.w/2, cy=r.y+r.sh/2, C=[];
-    for(let y=110;y<WH-110;y+=24){ C.push({x:60+WWk*0.7,y}); C.push({x:WW-64-DW-WWk*0.7,y}); }
-    for(let x=60;x<WW-90;x+=28){ C.push({x,y:104}); C.push({x,y:WH-62-DH-WHk*0.35}); }
-    let best=null, bd=1e18, best2=null, bd2=1e18;
-    C.forEach(c=>{ const z=zone(c.x,c.y); if(bad(z)) return; const d=(c.x-cx)**2+(c.y-cy)**2; if(open(z)){ if(d<bd){ bd=d; best=c; } } else if(d<bd2){ bd2=d; best2=c; } });
-    return best||best2; }
-  window.stSite=function(){ if(!S.pos.quarry||!((S.bld.quarry||0)>0||S.sites.quarry)) return null; let p=S.stSite;
-    const cid=Math.floor(Date.now()/CYC); if(p&&S.stCyc!==cid){ if(S.stCyc!=null){ const n=pickR(p); if(n){ S.stSite=p=n; } } S.stCyc=cid; } else if(!p) S.stCyc=cid;
-    if(!p||bad(zone(p.x,p.y))||(!open(zone(p.x,p.y))&&!(stSite.t&&Date.now()-stSite.t<3e4))){ stSite.t=Date.now(); const n=pick(); if(n){ S.stSite=p=n; } }
-    return p||null; };
+  window.stSite=()=>null; window.stZoneR=()=>null;   /* уурхайн уул хасагдсан: байгалийн хаднууд (#rocks) байна */
   /* барилга чулууны газар дээр тавигдахгүй */
-  const _fs=freeSpot; freeSpot=function(k,x,y){ if(!_fs.apply(this,arguments)) return false; try{ const p=S.stSite; if(p&&S.pos.quarry){ const d=bdims(k,(placing&&placing.move&&placing.k===k)?undefined:1), rc={x,y,w:d.w,h:d.h+(BUILD[k].extra||0)}; if(ovl(rc,zone(p.x,p.y),4)) return false; } }catch(e){} return true; };
   const clr={k:''};
   const _fl=fenceList; fenceList=function(list,vis){ _fl.apply(this,arguments); try{
-    const L0=(S.bld&&S.bld.quarry)||0; if(!L0||!S.pos.quarry||(S.sites&&S.sites.quarry)) return;
-    const p=stSite(); const t=performance.now()/1000;
-    if(p){ const kk=p.x+','+p.y+','+L.trees.length; if(clr.k!==kk){ const z=zone(p.x,p.y), th=sprH('tree'), m=4; const n0=L.trees.length; L.trees=L.trees.filter(tr=>!(tr.x+SZ.tree>z.x-m&&tr.x<z.x+z.w+m&&tr.y+th>z.y-m&&tr.y+th*0.6<z.y+z.h+m)); if(L.trees.length!==n0){ try{ if(typeof propsBuild==='function') propsBuild(); }catch(e){} try{ for(const k in gCache) delete gCache[k]; }catch(e){} } clr.k=p.x+','+p.y+','+L.trees.length; } }
-    if(p){ const dk='st_d'+stDep(), ds=SPR[dk], dh=DW*ds.ih/ds.iw, base=p.y+DH;
-      if(vis(p.x,base-dh,DW,dh)) list.push({y:base-2,f:()=>{ spr(dk,p.x,base-dh,DW); }});
-      const n=L0>=15?3:L0>=8?2:1;
-      const P=[[p.x-WWk*0.55,base+WHk*0.10,0],[p.x+DW-WWk*0.45,base+WHk*0.12,1],[p.x+DW*0.5-WWk*0.5,base+WHk*0.35,0]];
-      for(let i=0;i<n;i++){ const [x,yb,fl]=P[i], fr=1+Math.floor(t*6+i*1.7)%4, y=yb-WHk;
-        if(vis(x,y,WWk,WHk)) list.push({y:yb,f:()=>spr('st_w'+fr,x,y,WWk,!!fl)}); } }
-    if(!(placing&&placing.move&&placing.k==='quarry')){ const r=brect('quarry'), st=S.res.stone||0; if(r&&st>=50){ const pk=st>=5000?'st_p3':st>=1000?'st_p2':'st_p1', pw=r.w*(st>=5000?0.28:0.22), ps=SPR[pk], ph=pw*ps.ih/ps.iw, px=r.x+r.w*0.72, pb=r.y+r.sh;
+    if(!((S.bld&&S.bld.modcex)>=6)||!S.pos.modcex||(S.sites&&S.sites.modcex)) return;
+    if(!(placing&&placing.move&&placing.k==='modcex')){ const r=brect('modcex'), st=S.res.stone||0; if(r&&st>=50){ const pk=st>=5000?'st_p3':st>=1000?'st_p2':'st_p1', pw=r.w*(st>=5000?0.28:0.22), ps=SPR[pk], ph=pw*ps.ih/ps.iw, px=r.x+r.w*0.72, pb=r.y+r.sh;
       if(vis(px,pb-ph,pw,ph)) list.push({y:pb,f:()=>spr(pk,px,pb-ph,pw)}); } }
   }catch(e){} };
 })();
@@ -27050,7 +27043,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     for(const k of BKEYS){ if(S.pos[k]){ const b=brect(k); if(b&&ovl(base,b,8)) return false; } }
     for(const q of L.ponds) if(ovl(rc,q,3)) return false; for(const q of L.peaks) if(ovl(rc,q,2)) return false;
     try{ if(typeof fenceHit==='function'&&fenceHit(rc)) return false; }catch(e){}
-    try{ const z=window.stZoneR&&stZoneR(); if(z&&ovl(rc,z,6)) return false; }catch(e){}
+    try{ if(window.rkHit&&rkHit(rc)) return false; }catch(e){}
     try{ if(typeof hrmBox==='function'&&S.hrm&&S.hrm.lv){ const bx=hrmBox(); if(bx.hz.some(l=>Math.abs(l.y-(y+th))<22&&x+SZ.tree>l.a&&x<l.b)) return false; if(bx.vt.some(l=>Math.abs(l.x-(x+SZ.tree/2))<20&&y+th>l.a-10&&y<l.b)) return false; const G=hrmGates&&hrmGates(); if(G&&['W','E'].some(k=>G[k]&&y+th>G[k].yA-60&&y<G[k].yB+40&&Math.abs((x+SZ.tree/2)-G[k].cx)<90)) return false; } }catch(e){}
     try{ for(let i=0;i<2;i++) if(Math.abs(x+SZ.tree/2-riverX(i,y+th))<12) return false; }catch(e){}
     try{ if(typeof rgDec==='function'&&rgDec(x+'_'+y)) return false; }catch(e){}
@@ -27067,7 +27060,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
         x=Math.round(x); y=Math.round(y); if(!okSpot(x,y)) continue;
         L.trees.push({x,y,born:Date.now()}); (S.newTr=S.newTr||[]).push([x,y]); break; } }
     try{ propsBuild(); }catch(e){} }catch(e){} }
-  setInterval(grow,90000); setTimeout(grow,8000); window.trGrow=grow;
+  setInterval(grow,90000); setTimeout(grow,8000); window.trGrow=grow; window.trOkSpot=okSpot;
   /* ---- сонгох ---- */
   function css(){ if(document.getElementById('trpopcss')) return; const st=document.createElement('style'); st.id='trpopcss'; st.textContent=`
 #trpop{position:fixed;z-index:60;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:auto;
@@ -30952,19 +30945,19 @@ html body #wmap #wmsheet:not(.wcard) .btn *{color:inherit!important}
 html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 </style>
 <script src="bal/bal.js?v=23c"></script>
-<script src="bal/bag.js?v=2"></script>
+<script src="bal/bag.js?v=3"></script>
 <script src="bal/spd.js?v=2"></script>
 <script src="bal/upw.js?v=3"></script>
 <script src="bal/sumfit.js?v=1"></script>
 <script src="bal/clh.js?v=2"></script>
-<script src="bal/eco.js?v=4"></script>
-<script src="bal/wsq.js?v=1"></script>
-<script src="bal/gd.js?v=3"></script>
+<script src="bal/eco.js?v=5"></script>
+<script src="bal/wsq.js?v=2"></script>
+<script src="bal/gd.js?v=4"></script>
 <script src="bal/pw.js?v=2"></script>
 <script src="bal/card.js?v=2s"></script>
 <script src="bal/bwin16.js?v=16"></script>
-<script src="bal/qst.js?v=7"></script>
-<script src="bal/wiki.js?v=2"></script>
+<script src="bal/qst.js?v=8"></script>
+<script src="bal/wiki.js?v=3"></script>
 <script src="hv2/hv2.js?v=7"></script>
 <script id="wadmpf">
 /* Админы профайлыг бусад тоглогч хаанаас ч нээхгүй (Топ, найз, арена, клан). Админ өөрөө харна. */
@@ -31022,6 +31015,57 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
   var _ub=upBlock; upBlock=function(k){ var o=mates(k).find(function(x){ return x!==k&&S.upg&&S.upg[x]; }); if(o) return 'Бусадтайгаа хамт сайжирч байна'; return _ub.apply(this,arguments); };
   if(typeof upEff==='function'){ var _ue=upEff; upEff=function(k){ var h=_ue.apply(this,arguments), n=mates(k).length; return n>1?(h||'')+'<div class="sm" style="font-weight:800">⬆ Баригдсан '+n+' барилга бүгд хамт ахина</div>':h; }; }
   setInterval(apply,2000);
+  /* бүгд хамт ахидаг тул үнэ баригдсан тоогоор өснө: 1 → ×1, 5 → ×3 (хугацаа нэгийнх) */
+  function gMul(k){ var n=mates(k).length; return n>1?1+0.5*(n-1):1; } window.grpMul=gMul;
+  var _uc=upCost; upCost=function(k){ var c=_uc.apply(this,arguments), m=c?gMul(k):1; return m>1?Math.round(c*m):c; };
+  var _nr=window.upNeedRes; if(_nr) window.upNeedRes=function(k){ var r=_nr.apply(this,arguments), m=gMul(k); return m>1&&r?{wood:Math.round((r.wood||0)*m),stone:Math.round((r.stone||0)*m)}:r; };
+  var _en=window.ecoNeed; if(_en) window.ecoNeed=function(k){ var r=_en.apply(this,arguments), m=gMul(k); return m>1&&r&&r.esgii?{esgii:Math.round(r.esgii*m)}:r; };
+  /* гол гэр: тариа ургацын хэдэн цагтай тэнцэнэ (Lv10 ≈ 32 мянга, Lv20 ≈ 146 мянга); эхний 3 түвшин хуучнаар */
+  var _gn=gerNeed; gerNeed=function(){ var r=_gn.apply(this,arguments), L=S.bld.ger||1; if(L>3) r.grain=Math.round(200*Math.pow(L,2.2)*Math.min(1,(L-2)/5)/100)*100; return r; };
+  /* 5 минут хүрэхгүй бол хаалттай үеийнхтэй адил (тариа 50%, нэмэлт мод зогсоно); оффлайн хязгаараас цааш үйлдвэрлэл зогсоно */
+  var LT=Date.now(); ['pointerdown','touchstart','keydown','wheel'].forEach(function(e){ document.addEventListener(e,function(){ LT=Date.now(); },{passive:true,capture:true}); });
+  window.idleF=function(){ var d=(Date.now()-LT)/1000, mx=43200; try{ mx=rkOffS()||mx; }catch(e){} return d<300?1:d<mx?0.5:0; }; window.__idleSet=function(s){ LT=Date.now()-s*1000; };
+  var _rt=rate; rate=function(){ var r=_rt.apply(this,arguments); if(idleF()===0) for(var x in r) r[x]=0; return r; };
+})();
+</script>
+<script id="rocks">
+/* Байгалийн хад чулуу: тосгонд 6–8 хад. Ажилчин цохиж, чулууг цех рүү зөөнө (2 удаа цохиход дуусна). Дууссан хад 4 цагийн дараа өөр газар гарна.
+   Нэг хад = 40 + 10×гол гэр. Дээр нь барилга тавибал чулуу нь агуулахад орно. */
+(function(){
+  var RE=4*36e5, W0=13, S2=['pr_boulder','pr_rocks'];
+  TICON.rock='⛏'; TSAY.rock='Чулуу цохиё!';
+  function G(){ return S.bld.ger||1; }
+  function want(){ return 6+(G()>=10?1:0)+(G()>=20?1:0); }
+  function tot(){ return 40+10*G(); }
+  function hh(r){ var w=r.n>1?W0:W0*.75, q=SPR[S2[r.n>1?0:1]]; return {w:w,h:q?w*q.ih/q.iw:w*.85,k:S2[r.n>1?0:1]}; }
+  function box(r){ return {x:r.x,y:r.y,w:W0,h:W0*.85}; }
+  window.rkHit=function(rc){ return (S.rocks||[]).some(function(r){ return ovl(rc,box(r),5); }); };
+  function bHit(r){ return BKEYS.some(function(k){ if(!S.pos[k]) return false; var b=brect(k); return b&&ovl(box(r),b,1); }); }
+  function spot(){ for(var i=0;i<160;i++){ var x=Math.round(50+Math.random()*(WW-110)), y=Math.round(100+Math.random()*(WH-170));
+      if(!zoneOpenAt(x+W0/2,y+W0)||!window.trOkSpot||!trOkSpot(x,y)) continue; var th=sprH('tree'); if(L.trees.some(function(t){ return ovl({x:x,y:y,w:W0,h:W0},{x:t.x,y:t.y,w:SZ.tree,h:th},3); })) continue; return {x:x,y:y}; } return null; }
+  function give(v){ var a=Math.floor(resAdd('stone',v)); return a; }
+  function tickR(){ try{ if(!S||!S.pos||!S.pos.ger||!L||!L.trees||!L.trees.length&&!L.allTrees) return; S.rocks=S.rocks||[]; S.rkq=S.rkq||[]; var now=Date.now();
+      S.rocks=S.rocks.filter(function(r){ if(!bHit(r)) return true; var a=give(tot()*r.n/2); if(a>0) say('🪨 Хаднаас '+a+' чулуу авлаа'); S.rkq.push(now+RE); return false; });
+      S.rkq=S.rkq.filter(function(t){ return t>now; }); var n=want()-S.rocks.length-S.rkq.length; for(;n>0;n--){ var p=spot(); if(!p) break; S.rocks.push({x:p.x,y:p.y,n:2}); }
+    }catch(e){} }
+  setTimeout(tickR,3500); setInterval(tickR,4000);
+  function task(e,r){ var o=hh(r); return {type:'rock',rk:r,x:r.x-entW(e)*.75,y:r.y+o.h-entH(e)+1,phase:'go',t:0}; }
+  function busy(r){ return ents.some(function(e){ return e.task&&e.task.type==='rock'&&e.task.rk===r; }); }
+  /* сул ажилчин өөрөө очно (нэг дор 1 хүн) */
+  setInterval(function(){ try{ if(!S.rocks||!S.rocks.length||(window.idleF&&idleF()<1)||capRoom('stone')<1) return; if(ents.some(function(e){ return e.task&&e.task.type==='rock'; })) return;
+      var P=ents.filter(function(e){ return e.kind==='person'&&!e.task&&!e.sel&&!e._in&&!e.friend&&e.hp==null; }); if(!P.length) return; var e=P[Math.floor(Math.random()*P.length)], b=null, bd=1e9;
+      S.rocks.forEach(function(r){ if(!zoneOpenAt(r.x+W0/2,r.y+W0)) return; var d=Math.hypot(r.x-e.x,r.y-e.y); if(d<bd){ bd=d; b=r; } }); if(b) giveTask(e,task(e,b)); }catch(x){} },20000);
+  var _ws=workStep; workStep=function(e,dt){ var t=e.task; if(!t||t.type!=='rock') return _ws.apply(this,arguments); t.t+=dt; var r=t.rk;
+    if(S.rocks.indexOf(r)<0){ endTask(e); return; } t.prog=Math.min(1,t.t/7); e.dir=r.x+W0/2>e.x?1:-1;
+    if(t.t>=7){ r.n--; var a=Math.round(tot()/2); if(r.n<=0){ S.rocks.splice(S.rocks.indexOf(r),1); (S.rkq=S.rkq||[]).push(Date.now()+RE); }
+      if(!haulTo(e,'modcex','stone',a)){ a=give(a); addFloat(r.x+W0/2,r.y-2,'+'+a+' чулуу','#d8d4cc'); endTask(e); } } };
+  var _fl=fenceList; fenceList=function(list,vis){ _fl.apply(this,arguments); try{ (S.rocks||[]).forEach(function(r){ var o=hh(r); if(!SPR[o.k]||!vis(r.x,r.y,o.w,o.h)) return; list.push({y:r.y+o.h,f:function(){ spr(propKey(o.k),r.x,r.y,o.w); if(!busy(r)) iconTag(r.x+o.w/2,r.y-3,'⛏',9); }}); }); }catch(e){} };
+  function at(x,y){ return (S.rocks||[]).find(function(r){ return x>=r.x-2&&x<=r.x+W0+2&&y>=r.y-2&&y<=r.y+W0+2&&zoneOpenAt(r.x+W0/2,r.y+W0); }); }
+  var _tp=tap; tap=function(x,y){ try{ if(!placing&&!group&&cur===null&&!(typeof DEC!=='undefined'&&DEC.on)){ var r=at(x,y); if(r&&!ents.some(function(e){ return !e._in&&x>=e.x-2&&x<=e.x+entW(e)+2&&y>=e.y-2&&y<=e.y+entH(e)+2; })){
+        var e=sel&&sel.kind==='person'?sel:null; if(busy(r)){ say('⛏ Ажилчин энэ хадыг цохиж байна'); return; }
+        if(!e){ var bd=1e9; ents.forEach(function(p){ if(p.kind!=='person'||p._in||p.friend||(p.task&&(p.task.type==='build'||p.task.type==='haul'||p.task.type==='rock'))) return; var d=Math.hypot(p.x-r.x,p.y-r.y)+(p.task?500:0); if(d<bd){ bd=d; e=p; } }); }
+        if(!e){ say('Сул ажилчин алга байна'); return; } giveTask(e,task(e,r)); if(sel) deselect(); say('⛏ Ажилчин хад цохихоор явлаа (+'+Math.round(tot()/2)+' чулуу)'); try{ sfx('tap'); }catch(q){} return; } } }catch(q){} return _tp.apply(this,arguments); };
+  window.__rkTick=tickR;
 })();
 </script>
 </body>

@@ -24,7 +24,7 @@ function G(){ return lb('ger') || 1; }
 function stt(t){ return (S.st && S.st[t]) || 0; }
 function qc(k){ return (S.qc && S.qc[k]) || 0; }
 function qcAdd(k, n){ S.qc = S.qc || {}; S.qc[k] = (S.qc[k] || 0) + (n || 1); }
-function req(k){ var r = 1; ok(function(){ r = (BREQ && BREQ[k]) || 1; }); return r; }
+function req(k){ if(k === 'quarry') return 6; var r = 1; ok(function(){ r = (BREQ && BREQ[k]) || 1; }); return r; }
 function heroN(){ return Object.keys(S.heroes || {}).length; }
 function heroStar(){ var m = 0; ok(function(){ for(var k in S.heroes){ m = Math.max(m, +S.heroes[k] || 0); } }); return m; }
 function troops(){ var n = 0; ok(function(){ ['t_cav','t_arc','t_spr'].forEach(function(k){ n += Math.floor(S.res[k] || 0); }); }); return n; }
@@ -183,7 +183,7 @@ mB('tos'); mB('esgii'); mB('smith');
 mX('gear1', 'Зэр зэвсэг хийх (Дархан)', 1, gearN, 5.5, GO.gear, 2);
 mX('wsq1', 'Цехэд захиалга өгөх', 1, function(){ return qc('wsq'); }, 5.5, GO.wsq, 1.5);
 mX('res1', '1 судалгаа дуусгах', 1, resN, 5.6, GO.res, 1.5, {r1:1});
-mB('naadamring'); mB('buuz'); mB('quarry');
+mB('naadamring'); mB('buuz'); MAIN.push({id:'b_quarry', k:'modcex', ty:'b', t:'Модны цех Lv6 болгох (чулуу нээгдэнэ)', g:6, v:function(){ return lb('modcex'); }, key:function(){ return 6.1; }, go:function(){ goB('modcex', 6); }, m:2, it:{b1:1}});
 mX('nd1', 'Наадамд 1 удаа тоглох', 1, function(){ return stt('nd'); }, 6.5, GO.nd, 1.5);
 /* v3: дэлхий рүү гарахаас өмнө цэрэг бэлдэх, баатрын сургууль */
 mX('trp100', 'Армиа 100 цэрэгтэй болгох', 100, troops, 5.2, GO.troops, 1.5, {t1:1}, null, 3);
@@ -205,7 +205,7 @@ for(var gl = 2; gl <= 25; gl++) mG(gl);
 var ROT = ['hashaa','tarialan','hureo','market','horgo','modcex','smith','quarry','mahcex','well','airag','school','tower','healer'], RP = 0;
 for(var ul = 2; ul <= 25; ul++){ var got = 0, tries = 0;
   while(got < 2 && tries++ < ROT.length){ var bk = ROT[RP++ % ROT.length]; if(req(bk) >= ul) continue;
-    (function(k, lv){ MAIN.push({id:'u_' + k + '_' + lv, k:k, ty:'b', t:NM(k) + ' Lv' + lv + ' болгох', g:lv, v:function(){ return lb(k); },
+    (function(k0, lv){ var k = k0 === 'quarry' ? 'modcex' : k0; MAIN.push({id:'u_' + k0 + '_' + lv, k:k, ty:'b', t:NM(k) + ' Lv' + lv + ' болгох', g:lv, v:function(){ return lb(k); },
       key:function(){ return lv + 0.5; }, go:function(){ goB(k, lv); }, m:1.5, it:{}, lv:lv, nw:2}); })(bk, ul); got++; } }
 MAIN.forEach(function(q, i){ q.i = i; });
 function avl(q){ if(!q.av) return true; var r = false; ok(function(){ r = !!q.av(); }); return r; }

@@ -133,6 +133,10 @@ ok(function(){ var st = document.createElement('style'); st.id = 'bag5css';
 function aghOff(){ try{ return localStorage.getItem('dxx_aghoff') === '1'; }catch(e){ return false; } }
 var oldAgh = W.aghHTML;
 function aghKeys(){ try{ return AGHK; }catch(e){ return []; } }
+/* «байгаа / багтаамж» ба дүүргэлтийн зураас */
+function capS(n){ n = Math.floor(n); return n >= 1e6 ? (n/1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? Math.floor(n/1e3) + 'K' : f(n); }
+function capEm(k, n){ var c = Infinity; ok(function(){ c = capItem(k); }); if(!isFinite(c)) return '<em>' + fm(n) + '</em>'; var p = Math.min(1, n/Math.max(1, c)), cl = n >= c ? '#e0452e' : p >= .9 ? '#ffc93a' : '#7fc24a';
+  return '<em style="white-space:nowrap">' + capS(n) + ' / ' + capS(c) + '</em><span style="display:block;width:86%;height:5px;margin:3px auto 0;border-radius:3px;background:#0009;overflow:hidden"><i style="display:block;height:100%;width:' + Math.round(p*100) + '%;background:' + cl + '"></i></span>'; }
 function newAgh(){ var src = oldAgh.apply(W, []), t = document.createElement('template'); t.innerHTML = src;
   var cs = Array.prototype.slice.call(t.content.querySelectorAll('.card')); if(!cs.length) return src;
   var top = cs[0].outerHTML, items = {}, all = '';
@@ -142,7 +146,7 @@ function newAgh(){ var src = oldAgh.apply(W, []), t = document.createElement('te
   if(S.aghSel && !items[S.aghSel]) S.aghSel = null;
   var h0 = src.slice(0, src.indexOf('<div class="card"')), h = h0 + top;
   h += '<div class="sh2-g agh5-g">' + ks.map(function(k){ var n = Math.floor(S.res[k] || 0), ic = ''; ok(function(){ ic = iconHTML(k, 40); });
-    return '<button class="sh2-t' + (S.aghSel === k ? ' sel' : '') + '" onclick="agh5Sel(\'' + k + '\')"><span class="sh2-te">' + ic + '</span><b>' + esc(ITEMS[k].n) + '</b><em>' + fm(n) + '</em></button>'; }).join('') + '</div>';
+    return '<button class="sh2-t' + (S.aghSel === k ? ' sel' : '') + '" onclick="agh5Sel(\'' + k + '\')"><span class="sh2-te">' + ic + '</span><b>' + esc(ITEMS[k].n) + '</b>' + capEm(k, n) + '</button>'; }).join('') + (Math.floor(S.res.stone || 0) > 0 ? '<button class="sh2-t" onclick="say(\'Чулууг барилга, хэрэмд зарцуулна. Зарахгүй\')"><span class="sh2-te"><img src="hf/sq/st_ic.webp" style="height:40px" alt=""></span><b>Чулуу</b>' + capEm('stone', Math.floor(S.res.stone)) + '</button>' : '') + '</div>';
   h += all;
   if(S.aghSel){ var k = S.aghSel;
     h += '<div class="agh5-ov" onclick="if(event.target===this)agh5Sel(null)"><div class="agh5-p"><button class="agh5-x" onclick="agh5Sel(null)">✕</button>' + items[k] + '</div></div>'; }

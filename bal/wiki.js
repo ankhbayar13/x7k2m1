@@ -54,7 +54,7 @@ function table(head, rows, meRow){ return '<div class="wk-sc"><table class="wk-t
 function goBtn(js, t){ return '<button class="btn wk-go" onclick="wkOchih(function(){ ' + js + ' })">' + (t || 'Очих ›') + '</button>'; }
 
 /* ===== 1. Барилга ===== */
-var SKIP = /^(tarialan|modcex)\d$|^ger[2-5]$/;
+var SKIP = /^(tarialan|modcex)\d$|^ger[2-5]$|^quarry$/;
 function bKeys(){ var L = []; ok(function(){ L = Object.keys(BUILD).filter(function(k){ return !SKIP.test(k) && BUILD[k] && BUILD[k].n; }); });
   L = L.filter(function(k){ return ['stable','range','yard'].indexOf(k) < 0; });
   if(L.indexOf('ger2') < 0) L.push('ger2');
@@ -66,7 +66,7 @@ function bEff(k, L){ var t = '';
   ok(function(){ if(typeof UPEFF !== 'undefined' && UPEFF[k]) t = UPEFF[k](L); });
   if(!t && k === 'hureo') ok(function(){ t = 'Армийн хязгаар ' + fm(withBld({hureo:L}, function(){ return W.armyCap ? W.armyCap() : armyCap(); })); });
   if(!t && k === 'ger') ok(function(){ t = 'Барилгын дараалал ' + withBld({ger:L}, function(){ return UPQ(); }); });
-  if(!t && /^(airag|aaruul|tos|esgii|buuz)$/.test(k)) ok(function(){ if(W.WSQI && W.WSQI.per) t = 'Цагт ~' + fm(withBld((function(){ var o = {}; o[k] = L; return o; })(), function(){ return W.WSQI.per(k) * 60; })) + ' ширхэг'; });
+  if(!t && /^(airag|aaruul|tos|esgii|buuz)$/.test(k)) ok(function(){ if(W.WSQI && W.WSQI.per) t = 'Цагт ~' + fm(withBld((function(){ var o = {}; o[k] = L; return o; })(), function(){ return 3600 / W.WSQI.per(k); })) + ' ширхэг'; });
   return t || ''; }
 function bCost(k, L){ /* L → L+1 */
   return withBld((function(){ var o = {}; o[k] = L; if(k !== 'ger') o.ger = Math.max(G(), L + 1); return o; })(), function(){

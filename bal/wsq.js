@@ -16,7 +16,7 @@ try{ if(localStorage.getItem('dxx_wsqoff') === '1') return; }catch(e){}
 function ok(f){ try{ return f(); }catch(e){ try{ console.warn('[wsq]', e); }catch(x){} } }
 
 var WS = ['airag', 'aaruul', 'tos', 'esgii', 'buuz'];
-var Q = W.WSQ = { hrs: [[1, 8], [5, 10], [10, 12]], bonus10: 0.15, save15: 0.25, altSec: 360, spdItems: ['t1', 't8'], resH: 12 };
+var Q = W.WSQ = { hrs: [[1, 8], [5, 10], [10, 12]], bonus10: 0.15, save15: 0.25, altSec: 360, spd: 0.1, capL: 250, spdItems: ['t1', 't8'], resH: 12 };
 
 function lv(k){ return Math.max(0, +((S && S.bld && S.bld[k]) || 0) || 0); }
 function isWS(k){ return WS.indexOf(k) >= 0; }
@@ -32,7 +32,13 @@ function upd(){ ok(function(){ save(); }); ok(function(){ refresh(); }); ok(func
 /* хугацаа */
 function per(k){ var b = BUILD[k].proc, L = lv(k) || 1, pr = 0, wk = (W.ECO && W.ECO.wsK) || 0, e = 1;
   ok(function(){ pr = rsb('eco_proc') || 0; }); ok(function(){ if(W.wrkEff) e = W.wrkEff(k) || 1; });
-  return b.t/(1 + 0.25*(L - 1))/(1 + pr)/(1 + wk*Math.max(0, L - 1))/Math.max(0.3, e); }
+  var q = S.proc && S.proc[k] && S.proc[k].q, old = q && !q.v;   /* шинэчлэлээс өмнө эхэлсэн захиалга хуучин хурдаараа дуусна */
+  return b.t/(old ? (1 + 0.25*(L - 1))*(1 + wk*Math.max(0, L - 1)) : 1 + Q.spd*(L - 1))/(1 + pr)/Math.max(0.3, e); }
+/* багтаамж: нэг захиалга = түвшин × 250 (хураагаагүйг оруулна); агуулахын зайнаас хэтрэхгүй */
+function capN(k){ return Q.capL*Math.max(1, lv(k)); }
+function used(k){ var s = st(k), q = s.q; return Math.floor(s.ready || 0) + (q ? q.n - q.d : 0); }
+function whRoom(k){ var r = Infinity; ok(function(){ r = Math.floor(capRoom(BUILD[k].proc.out)) - used(k); }); return Math.max(0, r); }
+function roomN(k){ var s = st(k); if(s.q && !s.q.v) return 0; return Math.max(0, Math.min(capN(k) - used(k), whRoom(k))); }
 function maxH(k){ var L = lv(k), h = 8; Q.hrs.forEach(function(x){ if(L >= x[0]) h = x[1]; }); return h; }
 function left(k){ var s = st(k), q = s.q; if(!q) return 0; return Math.max(0, (q.n - q.d)*per(k) - (s.t || 0)); }
 function room(k){ return Math.max(0, maxH(k)*3600 - left(k)); }
@@ -42,14 +48,15 @@ function unitIn(k){ var b = BUILD[k].proc.in, o = {}, m = lv(k) >= 15 ? 1 - Q.sa
 function reserve(x){ var r = 0; ok(function(){ if(x === 'grain' && W.upkeepPerH) r = W.upkeepPerH()*Q.resH; if(x === 'meat' && W.ecoMeatH) r = W.ecoMeatH()*Q.resH; }); return r; }
 function afford(k){ var u = unitIn(k), n = Infinity; for(var x in u){ var have = Math.max(0, (S.res[x] || 0) - (k === 'buuz' ? reserve(x) : 0)); n = Math.min(n, Math.floor(have/u[x])); } return n === Infinity ? 0 : Math.max(0, n); }
 function costOf(k, n){ var u = unitIn(k), o = {}; for(var x in u) o[x] = Math.ceil(u[x]*n); return o; }
-function maxN(k){ return Math.max(0, Math.min(afford(k), Math.floor(room(k)/per(k)))); }
+function maxN(k){ return Math.max(0, Math.min(afford(k), roomN(k), Math.floor(room(k)/per(k)))); }
 
 /* захиалга, явц */
 function addOrder(k, n){
+  if(!st(k).q && (st(k).ready || 0) >= 1){ say2('Эхлээд бэлэн болсноо хураа'); sfx2('err'); return false; }
   n = Math.floor(n); var mx = maxN(k); if(n > mx) n = mx;
-  if(n < 1){ say2(room(k) < per(k) ? 'Дараалал дүүрсэн' : 'Түүхий эд хүрэхгүй'); sfx2('err'); return false; }
+  if(n < 1){ say2(whRoom(k) < 1 ? 'Агуулах дүүрэн' : (roomN(k) < 1 || room(k) < per(k)) ? 'Цехийн багтаамж дүүрсэн' : 'Түүхий эд хүрэхгүй'); sfx2('err'); return false; }
   var c = costOf(k, n); for(var x in c) S.res[x] = Math.max(0, (S.res[x] || 0) - c[x]);
-  var s = st(k); if(!s.q){ s.q = {n: 0, d: 0, b: 0}; s.t = 0; } s.q.n += n; s.last = n;
+  var s = st(k); if(!s.q){ s.q = {n: 0, d: 0, b: 0, v: 2}; s.t = 0; } s.q.n += n; s.last = n;
   sfx2('tap'); return true; }
 function wqTick(secs){
   WS.forEach(function(k){ var s = S.proc && S.proc[k], q = s && s.q; if(!q || !lv(k) || (S.sites && S.sites[k])) return;
@@ -99,7 +106,7 @@ W.wqAlt = function(k){ if(!st(k).q) return; var c = altCost(k); if((S.res.alt ||
   S.res.alt -= c; cut(k, left(k) + 1); upd(); };
 
 /* хэмжээний сонголт: 1ц, 4ц, 8ц, Макс */
-function opts(k){ var p = per(k), rm = room(k), af = afford(k), o = [];
+function opts(k){ var p = per(k), rm = room(k), af = Math.min(afford(k), roomN(k)), o = [];
   [1, 4, 8].forEach(function(h){ if(h < maxH(k)) o.push({l: h + 'ц', n: Math.min(af, Math.floor(Math.min(h*3600, rm)/p))}); });
   o.push({l: 'Макс', n: Math.min(af, Math.floor(rm/p))}); return o; }
 function bestOpt(o){ for(var i = o.length - 1; i >= 0; i--) if(o[i].n >= 1) return i; return -1; }
@@ -127,23 +134,31 @@ function spdHTML(k){ var h = '<div class="wq-spd">', d = spdDay(), sl = spdMax()
   var a = altCost(k);
   h += '<button class="wq-sp alt" ' + ((S.res.alt || 0) < a ? 'disabled' : '') + ' onclick="wqAlt(\'' + k + '\')">' + im('ui_gem', 24) + '<b>Дуусгах</b><span>' + a + '</span></button>';
   return h + '</div>'; }
+/* агуулахын дүүргэлт: орц, гарц тус бүр «байгаа / багтаамж» */
+function whHTML(k){ var b = BUILD[k].proc, L = Object.keys(b.in).concat([b.out]), h = '';
+  ok(function(){ h = '<div class="wq-wh"><span class="wq-wt">Агуулахад</span>' + L.map(function(x){ var n = Math.floor(S.res[x] || 0), c = capItem(x), p = c ? n/c : 0; return '<span class="wq-wi' + (p >= 1 ? ' fl' : p >= .9 ? ' hi' : '') + '">' + ic(x, 18) + ' <b>' + sh(n) + '</b>/' + sh(c) + '</span>'; }).join('') + '</div>'
+    + '<div class="wq-wh"><span class="wq-wt">Цехийн багтаамж</span><span class="wq-wi"><b>' + f(used(k)) + '</b>/' + f(capN(k)) + '</span></div>'; });
+  return h; }
+ok(function(){ if(typeof UPEFF === 'undefined') return; WS.forEach(function(k){ UPEFF[k] = function(L){ var o = S.bld[k], p = 0; try{ S.bld[k] = L; p = per(k); } finally { S.bld[k] = o; } return 'Багтаамж ' + f(Q.capL*L) + ' · 1 ширхэг ' + (p < 10 ? p.toFixed(1) : Math.round(p)) + 'с'; }; }); });
 function panel(k){
   var b = BUILD[k].proc, s = st(k), q = s.q, rd = Math.floor(s.ready || 0), o = opts(k), sel = (W.__wqS || {})[k];
   if(sel == null || !o[sel] || o[sel].n < 1) sel = bestOpt(o);
   var h = '<div class="card wq" id="wq-' + k + '"><button class="wq-i" onclick="wqInfo(\'' + k + '\')">ⓘ</button>';
   h += '<div class="wq-top"><div class="wq-pic">' + ic(b.out, 64) + '</div><div class="wq-rc">' + recipe(k, 1, 1) + '</div></div>';
+  h += whHTML(k);
   if(rd >= 1) h += '<div class="wq-row"><button class="btn wq-big wq-go" onclick="wqCollect(\'' + k + '\')">' + ic(b.out, 26) + ' Хураах ×' + sh(rd) + '</button></div>';
   if(q){ var pc = Math.min(100, Math.round(100*(q.d + (s.t || 0)/per(k))/Math.max(1, q.n)));
     h += '<div class="wq-bar"><i id="wqb-' + k + '" style="width:' + pc + '%"></i><span id="wqt-' + k + '">' + sh(q.d) + '/' + sh(q.n) + ' · ' + tm(left(k)) + '</span></div>';
     h += '<div class="wq-row"><button class="btn wq-big" onclick="wqSpdOpen(\'' + k + '\')">⚡ Хурдасгах</button></div>';
     if(W.__wqP === k) h += spdHTML(k); }
-  if(sel >= 0 && room(k) >= per(k)){
+  if(!q && rd >= 1) h += '<div class="wq-full">Хураасны дараа шинэ захиалга өгнө</div>';
+  else if(sel >= 0 && room(k) >= per(k)){
     h += '<div class="wq-ch">' + o.map(function(x, i){ return '<button class="wq-c' + (i === sel ? ' on' : '') + '" ' + (x.n < 1 ? 'disabled' : '') + ' onclick="wqSel(\'' + k + '\',' + i + ')"><b>' + x.l + '</b><span>×' + sh(x.n) + '</span></button>'; }).join('') + '</div>';
     h += '<div class="wq-cost">' + recipe(k, o[sel].n, 0) + '</div>';
     h += '<div class="wq-row"><button class="btn wq-big wq-go" onclick="wqOrder(\'' + k + '\')">' + (q ? '＋ Нэмж захиалах' : 'Захиалах') + '</button>'
-      + (!q && s.last && afford(k) >= s.last && room(k) >= s.last*per(k) ? '<button class="btn wq-big" onclick="wqRepeat(\'' + k + '\')">↻ Давтах ×' + sh(s.last) + '</button>' : '') + '</div>';
+      + (!q && s.last && maxN(k) >= s.last ? '<button class="btn wq-big" onclick="wqRepeat(\'' + k + '\')">↻ Давтах ×' + sh(s.last) + '</button>' : '') + '</div>';
   } else if(!q) h += '<div class="wq-row" style="opacity:.8">' + Object.keys(unitIn(k)).map(function(x){ return ic(x, 26); }).join(' ') + ' ✖</div>';
-  else h += '<div class="wq-full">⏳ ' + maxH(k) + 'ц ✔</div>';
+  else h += '<div class="wq-full">' + (whRoom(k) < 1 ? 'Агуулах дүүрэн' : roomN(k) < 1 ? 'Цехийн багтаамж дүүрсэн' : '⏳ ' + maxH(k) + 'ц ✔') + '</div>';
   if(W.__wqI === k) h += infoHTML(k);
   return h + '</div>'; }
 W.wqPanel = panel;
@@ -162,6 +177,7 @@ ok(function(){ var css = document.createElement('style'); css.textContent =
   + '.wq-top{display:flex;align-items:center;gap:10px;margin-right:34px}.wq-pic{flex:none;width:78px;height:78px;border-radius:14px;background:radial-gradient(#6b4a24,#2c1d0f);border:2px solid #c9972b;display:flex;align-items:center;justify-content:center}.wq-pic img{max-height:64px}'
   + '.wq-rc{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:18px}'
   + '.wq-in{display:inline-flex;align-items:center;gap:2px}.wq-in b{color:#ffe9b0}.wq-in.no b{color:#ff9a8a}.wq-pl{color:#c9b58a;margin:0 2px}.wq-ar{color:#ffd770;margin:0 4px;font-size:20px}'
+  + '.wq-wh{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;margin-top:8px;font-size:14px}.wq-wt{font-weight:800;opacity:.75}.wq-wi{display:inline-flex;align-items:center;gap:3px}.wq-wi.hi b{color:#c98a00}.wq-wi.fl b{color:#d0301e}'
   + '.wq-row{display:flex;gap:8px;margin-top:10px}.wq-big{flex:1;font-size:17px;padding:12px 8px;border-radius:12px}.wq-go{background:linear-gradient(#ffd770,#c9972b);box-shadow:0 2px 0 #6b4a1f}'
   + '.wq-bar{position:relative;height:30px;margin-top:12px;background:#1a0f06;border:2px solid #6b4a1e;border-radius:15px;overflow:hidden}.wq-bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ffd770,#d9a431);transition:width 1s linear}'
   + '.wq-bar span{position:relative;display:block;text-align:center;line-height:26px;font-weight:bold;color:#fff;text-shadow:0 1px 2px #000;font-size:15px}'
