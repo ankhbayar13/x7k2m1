@@ -11262,7 +11262,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='45ea9b1c46';
+var UPDB='fbc334dab8';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -29200,7 +29200,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
             siege:['Чулуу шидэгч','Хөнгөн катапульт','Олсон катапульт','Төмөр катапульт','Их катапульт','Галт катапульт','Хааны их катапульт']};
   const RN=()=>{ try{ return ttNames(); }catch(e){ return ['I','II','III','IV','V','VI','VII','VIII','IX','X']; } };
   const tierName=(ty,i)=>i<7?NM[ty][i]:NM[ty][6]+' '+RN()[i];
-  const img=(t,i)=>'hf/tr/tr_'+t.im+(Math.min(7,i+1))+'.webp';
+  const img=(t,i)=>'hf/tr/'+(t.im==='s'?'tr_':'n_')+t.im+(Math.min(7,i+1))+'.webp?v=2', hd=(t,i)=>'hf/tr/h_'+t.im+(Math.min(7,i+1))+'.webp?v=2'; /* n_ = ижил хэмжээт бүтэн зураг, h_ = дугуй нүүр */
   const fm=n=>{ try{ return hsFm(n); }catch(e){ return String(Math.floor(n)); } };
   const ft=s=>{ try{ return hsFmtT(s); }catch(e){ return fmtT(s); } };
   const TRo=t=>t.k?TR.find(x=>x.k===t.k):null;
@@ -29243,12 +29243,13 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   '#trn .ztl{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:8px;z-index:2}'+
   '#trn .ztl div{width:50px;height:50px;transform:rotate(45deg);border-radius:8px;background:#5a4a3a;border:2px solid #8a7a5a;display:flex;align-items:center;justify-content:center;cursor:pointer;margin:6px}'+
   '#trn .ztl div.zon{background:#f6efe0;border-color:#4fd0c0;box-shadow:0 0 8px #4fd0c0}#trn .ztl img{width:40px;height:40px;transform:rotate(-45deg);object-fit:contain}'+
-  '#trn .zpic{flex:1;display:flex;align-items:flex-end;justify-content:center;min-height:0;padding:4px 70px 0}#trn .zpic img{max-height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 6px 8px #0006)}'+
+  '#trn .zpic{flex:1;display:flex;align-items:flex-end;justify-content:center;min-height:0;min-width:0;padding:4px 62px 2px}#trn .zpic img{max-height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 6px 8px #0006)}'+
+  '@media (max-height:740px){#trn .ztl{gap:0;top:2px}#trn .ztl div{width:32px;height:32px;margin:5px}#trn .ztl img{width:27px;height:27px}#trn .zrb div{width:38px;height:38px;font-size:20px}}'+
   '#trn .zpic img.zlk{filter:grayscale(1) brightness(.55)}'+
   '#trn .zrb{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;align-items:center;gap:4px;z-index:2}#trn .zrb div{width:52px;height:52px;border-radius:50%;background:#5a4a3a;color:#fff;font:900 26px Georgia,serif;display:flex;align-items:center;justify-content:center;border:2px solid #c9a24a;cursor:pointer}#trn .zrb span{font:700 12px sans-serif;background:#f6efe0;border-radius:6px;padding:1px 8px}'+
   '#trn .ztr{margin:4px 10px 0;background:#f6efe0;border:2px solid #b08a4a;border-radius:8px;padding:6px 4px;display:flex;gap:4px;overflow-x:auto}'+
   '#trn .ztr div{flex:none;width:58px;display:flex;flex-direction:column;align-items:center;cursor:pointer}'+
-  '#trn .ztr .zc{width:50px;height:50px;border-radius:50%;background:#3a2a1c center 12%/170% auto no-repeat;border:3px solid #8a6a3a;position:relative}#trn .ztr div.zon .zc{border-color:#4fd0c0;box-shadow:0 0 8px #4fd0c0}'+
+  '#trn .ztr .zc{width:50px;height:50px;border-radius:50%;background:#3a2a1c center/cover no-repeat;border:3px solid #8a6a3a;position:relative}#trn .ztr div.zon .zc{border-color:#4fd0c0;box-shadow:0 0 8px #4fd0c0}'+
   '#trn .ztr .zc i{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);background:#3a2a1c;color:#fff;font:800 10px sans-serif;font-style:normal;padding:0 5px;border-radius:4px}'+
   '#trn .ztr .zc u{position:absolute;inset:0;border-radius:50%;background:#0008;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:18px}'+
   '#trn .ztr b{margin-top:9px;font:800 13px sans-serif}'+
@@ -29283,9 +29284,9 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     o.innerHTML='<div class="zh"><div class="zbk" onclick="trnClose()">←</div><b>'+bn+'</b><i>'+(T?'Тув. '+lvl+'/9':'')+'</i></div>'+
       '<div class="ztip">📜 <span>'+(up?'Доод шатны цэргээ сайжруулж хүчээ өсгө.':'Илүү олон цэрэг, илүү аюулгүй нутаг.')+'</span></div>'+
       '<div class="znc"><h3>'+tierName(t.ty,SEL)+'<em>'+RN()[SEL]+'</em></h3><p>'+t.d+'</p>'+(T?'<div class="zst">Тус бүр <b>'+fm(pw)+' хүч</b> · хүч ×'+m[SEL]+' · Нийт '+fm(ttSum(a))+' цэрэг</div>':'')+'</div>'+
-      '<div class="zmd"><div class="ztl">'+TY.map((x,i)=>'<div class="'+(i===TAB?'zon':'')+'" onclick="trnTab('+i+')"><img src="hf/rs/rs_'+x.ic+'.webp"></div>').join('')+'</div>'+
+      '<div class="zmd"><div class="ztl">'+TY.map((x,i)=>'<div class="'+(i===TAB?'zon':'')+'" onclick="trnTab('+i+')"><img src="hf/tr/i_'+x.ic+'.webp?v=2"></div>').join('')+'</div>'+
       '<div class="zpic"><img class="'+(((!T&&!(window.catCount&&catCount()))||(T&&SEL>=mT))?'zlk':'')+'" src="'+img(t,SEL)+'"></div><div class="zrb"><div onclick="trnInfo()">i</div><span>Мэдээлэл</span></div></div>'+
-      '<div class="ztr">'+RN().map((r,i)=>'<div class="'+(i===SEL?'zon':'')+'" onclick="trnSel('+i+')"><div class="zc" style="background-image:url('+img(t,i)+')"><i>'+r+'</i>'+((T?i>=mT:(i>0||!CN))?'<u>🔒</u>':'')+'</div><b>'+fm(a[i]||0)+'</b></div>').join('')+'</div>'+
+      '<div class="ztr">'+RN().map((r,i)=>'<div class="'+(i===SEL?'zon':'')+'" onclick="trnSel('+i+')"><div class="zc" style="background-image:url('+hd(t,i)+')"><i>'+r+'</i>'+((T?i>=mT:(i>0||!CN))?'<u>🔒</u>':'')+'</div><b>'+fm(a[i]||0)+'</b></div>').join('')+'</div>'+
       jobHTML()+
       '<div class="zbx">'+(rs?'<div class="zrs">'+rs+'</div>':'')+(T&&lvl?'<div class="zsl"><button onclick="trnN(-1)">−</button><input type="range" min="0" max="'+(up?have:maxAff())+'" value="'+N+'" oninput="trnSet(this.value)"><button onclick="trnN(1)">+</button><div class="znv" id="trnv">'+N+'</div><button class="zmx" onclick="trnMax()">Дээд</button></div>':'')+
       '<div class="znt"><span>'+(note||(up?RN()[SEL-1]+' → '+RN()[SEL]+' сайжруулна':'Шинэ цэрэг I шатнаас эхэлнэ'))+'</span><span>'+(sec?'⏱ '+ft(sec):'')+'</span></div></div>'+
