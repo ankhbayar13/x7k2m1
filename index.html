@@ -11271,7 +11271,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='4b3e5f8dbc';
+var UPDB='5cd1084cfe';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -31002,5 +31002,27 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 #chat .kM.kx .kA button{font:bold 10.5px/1 sans-serif!important;padding:7px 6px!important;white-space:nowrap!important;flex:none!important;gap:3px!important}
 #chat .kM.kx .kA button img{height:13px!important;width:auto!important;margin:0!important}
 </style>
+<script id="wgrp">
+/* Давхардсан барилга (5 тариалан, 5 модны цех, 4 жижиг гэр) НЭГ түвшинтэй: нэгийг нь ахиулахад баригдсан бүгд хамт ахина.
+   Шинээр барьсан нь бүлгийнхээ түвшингээр гарна. Зардал, хугацаа нь нэг барилгынх. */
+(function(){
+  var G=[['tarialan'].concat(MG.tarialan),['modcex'].concat(MG.modcex),GK.slice()];
+  function grp(k){ for(var i=0;i<G.length;i++) if(G[i].indexOf(k)>=0) return G[i]; return null; }
+  function built(g){ return g.filter(function(k){ return (S.bld[k]||0)>0&&!(S.sites&&S.sites[k]); }); }
+  function mates(k){ var g=grp(k); return g?built(g):[]; }
+  window.grpMates=mates;
+  function sync(){ var ch=0; try{ if(!S||!S.bld) return 0; G.forEach(function(g){ var a=built(g); if(a.length<2) return; var m=Math.max.apply(null,a.map(function(k){ return S.bld[k]; }));
+      a.forEach(function(k){ if(S.bld[k]<m){ S.bld[k]=m; ch++; } });
+      /* зэрэг явж байсан давхар сайжруулалтаас хамгийн ахисан нэгийг үлдээж, бусдын зоосыг буцаана */
+      var u=a.filter(function(k){ return S.upg&&S.upg[k]; }).sort(function(p,q){ return (S.upg[p].need-S.upg[p].p)-(S.upg[q].need-S.upg[q].p); });
+      u.slice(1).forEach(function(k){ delete S.upg[k]; try{ S.res.gold+=upCost(k); }catch(e){} ch++; }); }); }catch(e){} return ch; }
+  function apply(){ if(!sync()) return; try{ buildBg(); syncEnts(true); refresh(); save(); }catch(e){} }
+  var _ud=upDone; upDone=function(k){ var n=mates(k).length, r=_ud.apply(this,arguments); apply(); if(n>1) try{ say('⬆ '+n+' '+BUILD[grp(k)[0]].n.toLowerCase()+' бүгд '+S.bld[k]+'-р түвшинд хүрлээ!'); }catch(e){} return r; };
+  var _cs=completeSite; completeSite=function(k){ var r=_cs.apply(this,arguments); if(grp(k)) apply(); return r; };
+  var _ub=upBlock; upBlock=function(k){ var o=mates(k).find(function(x){ return x!==k&&S.upg&&S.upg[x]; }); if(o) return 'Бусадтайгаа хамт сайжирч байна'; return _ub.apply(this,arguments); };
+  if(typeof upEff==='function'){ var _ue=upEff; upEff=function(k){ var h=_ue.apply(this,arguments), n=mates(k).length; return n>1?(h||'')+'<div class="sm" style="font-weight:800">⬆ Баригдсан '+n+' барилга бүгд хамт ахина</div>':h; }; }
+  setInterval(apply,2000);
+})();
+</script>
 </body>
 </html>
