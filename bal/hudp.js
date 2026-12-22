@@ -7,10 +7,9 @@
   st.textContent = [
   '#pcard #hudp{width:104px;box-sizing:border-box;border:8px solid transparent;border-left-width:10px;border-right-width:10px;border-image:url(hf/hb/pan.webp) 80 fill/14px stretch;padding:0;filter:drop-shadow(0 2px 3px #0009)}',
   P + '.pl,' + P + '.pl.pn{border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;box-sizing:border-box;overflow:visible!important;white-space:nowrap}',
-  N + '{display:block;width:104px!important;min-width:0!important;height:24px!important;margin:0 0 2px!important;padding:0 7px!important;box-sizing:border-box!important;border:1.5px solid #d9a441!important;border-image:none!important;border-radius:12px!important;background:linear-gradient(#4a2412,#241008)!important;box-shadow:0 2px 3px #0009,inset 0 1px 0 #ffdf8a55!important;font:800 13px/21px Inter,Arial,sans-serif!important;color:#ffe08a!important;text-align:center;text-shadow:0 1px 2px #000!important;white-space:nowrap;overflow:hidden!important;text-overflow:ellipsis;transform:none!important}',
-  N + '.vipn{background:linear-gradient(90deg,#0b2a6e,#1f62c8 50%,#0b2a6e)!important;color:#fff4c8!important}',
-  '#pcard #pname.vipn::before,#pcard #pname.vipn::after{display:none!important}',
-  N + '.hpnl{font-size:11px!important;letter-spacing:-.2px!important}',
+  N + ':not(.vipn){width:104px!important;min-width:0!important;height:28px!important;margin:0 0 1px!important;border-width:6px 17px!important;border-image-width:6px 17px!important;box-sizing:border-box!important;font:800 13px/16px Inter,Arial,sans-serif!important;color:#ffe08a!important;text-align:center;text-shadow:0 1px 2px #000!important}',
+  N + '.hpnl:not(.vipn){font-size:10px!important;letter-spacing:-.3px!important;text-overflow:clip;border-left-width:11px!important;border-right-width:11px!important}',
+  N + '.vipn{margin-bottom:7px!important}' + N + '.vipn.hpnl{font-size:9.5px!important;letter-spacing:-.3px!important}',
   P + '.hprow{position:relative;height:25px;font-size:0!important;line-height:25px!important;color:#fff3cf;cursor:pointer}',
   P + '.hprow b,' + P + '.hprow #pwk{position:absolute;right:0;left:25px;top:0;text-align:center;font:800 14px/25px Inter,Arial,sans-serif!important;text-shadow:0 1px 2px #000}',
   P + '.hprow.hplg b{font-size:11.5px!important}',
