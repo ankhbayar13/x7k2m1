@@ -3866,7 +3866,7 @@ function rkFreeH(){ return String(Math.round(Math.max(2,4-0.2*rkLv())*10)/10); }
 function rkGiftOf(l){ return {alt:[0,5,8,10,12,15,18,22,26,30,40][l]||0, gold:400*l}; }
 function rkAdd(n,why){ if(!(n>0)) return; const r=rkS(), l0=rkLv(); r.p+=n; if(why) say('👑 +'+n+' оноо · '+why); const l1=rkLv(); if(l1>l0){ for(let l=l0+1;l<=l1;l++){ S.res.alt+=(window.balGA?balGA('rankup',5*l):5*l); S.res.gold+=500*l; } rkUp(l0,l1); refresh(); } }
 function rkUp(l0,l1){ sfx('lvl'); vib([40,30,40]); const o=document.createElement('div'); o.id='rkov'; o.onclick=()=>o.remove(); const l=l1, nm=rkNames()[l];
-  o.innerHTML='<div class="askb" style="text-align:center"><div>'+icRank(l,130,'<span style="font-size:46px">👑</span>')+'</div><h2 style="margin:4px 0">Хааны зэрэг Lv '+l+'</h2><div style="font-size:18px;color:#ffd770;font-weight:bold">'+nm+'</div><div class="sm" style="margin:8px 0">Үйлдвэрлэл <b>+'+(2*l)+'%</b> · Тоглоогүй үеийн орлого <b>'+(12+l)+' цаг</b><br>Өдрийн бэлэг: <b>'+rkGiftOf(l).alt+' Алт</b> + '+f(rkGiftOf(l).gold)+' 🪙'+(l===5?'<br>🏗 Барилгын дараалал +1':'')+'</div><div style="color:#9fe08a">Шагнал: +'+(5*l)+' Алт · +'+f(500*l)+' 🪙</div><div class="sm" style="margin-top:8px">Дарж хаа</div></div>'; document.body.appendChild(o); }
+  o.innerHTML='<div class="askb" style="text-align:center"><div>'+icRank(l,130,'<span style="font-size:46px">👑</span>')+'</div><h2 style="margin:4px 0">Хааны зэрэг Lv '+l+'</h2><div style="font-size:18px;color:#ffd770;font-weight:bold">'+nm+'</div><div class="sm" style="margin:8px 0">Үйлдвэрлэл <b>+'+(2*l)+'%</b> · Тоглоогүй үеийн орлого <b>'+(12+l)+' цаг</b><br>Өдрийн авдар: <b>'+(window.vhGift?vhGift(l):rkGiftOf(l).alt+' Алт · '+f(rkGiftOf(l).gold)+' 🪙')+'</b>'+(l===5?'<br>🏗 Барилгын дараалал +1':'')+'</div><div style="color:#9fe08a">Шагнал: '+(window.vhGift?vhGift(l,1):(5*l)+' Алт · '+f(500*l)+' 🪙')+'</div><div class="sm" style="margin-top:8px">Дарж хаа</div></div>'; document.body.appendChild(o); }
 function rkDaily(){ if(!S.tutDone||!S.prof) return; const sp=document.getElementById('splash'); if(sp&&getComputedStyle(sp).display!=='none') return; const r=rkS(), d=nowD().toDateString(); if(r.d!==d){ r.d=d; rkAdd(10,'Өдрийн нэвтрэлт'); try{ if(vipActive()) rkAdd(5,'VIP өдөр тутмын'); }catch(e){} } }
 function rkGift(){ const r=rkS(), l=rkLv(), d=nowD().toDateString(); if(l<1){ say('Эхлээд Lv 1 болно'); return; } if(r.g===d){ say('Өнөөдрийн бэлгийг авсан'); return; } r.g=d; const g=rkGiftOf(l); S.res.alt+=(window.balGA?balGA('rank',g.alt):g.alt); S.res.gold+=g.gold; sfx('coin'); say('👑 +'+g.alt+' Алт · +'+f(g.gold)+' 🪙'); refresh(); }
 function rkBadge(){ const r=rkS(); return (rkLv()>=1&&r.g!==nowD().toDateString())?1:0; }
@@ -4987,7 +4987,7 @@ function icRes(g,tier){ if(!IC||tier<1) return ''; const k=tier>=3?'t'+ICTRO[g]:
   return '<div style="text-align:center;margin:-2px 0 4px"><img src="'+IC[k]+'" style="height:'+hh+'px;filter:drop-shadow(0 4px 6px #0009)"></div>'; }
 function icTr(n,fb){ return IC&&IC['t'+n]?'<img src="'+IC['t'+n]+'" style="height:36px;vertical-align:middle;margin-right:2px">':fb; }
 
-function icRank(lv,h,fb){ if(!IC) return fb||'👑'; const i=lv<=1?0:lv<=3?1:lv<=5?2:lv<=7?3:lv<=9?4:5; return IC['e'+i]?'<img src="'+IC['e'+i]+'" style="height:'+h+'px;filter:drop-shadow(0 3px 5px #000a)">':(fb||'👑'); }
+function icRank(lv,h,fb){ const l=Math.max(0,Math.min(10,Math.round(+lv||0))); return '<img src="hf/kz'+l+'.webp?v=1" style="height:'+h+'px;width:'+h+'px;object-fit:contain;filter:drop-shadow(0 3px 5px #000a)">'; }
 
 var EFI=[];
 function efBuild(){ for(let i=0;i<8;i++){ if(IC&&IC['f'+i]){ const im=new Image(); im.src=IC['f'+i]; EFI[i]=im; } } }
@@ -11278,7 +11278,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='713425c36c';
+var UPDB='30449f6d71';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -27455,7 +27455,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     else{ h+=R('🎁','Шатны Хааны шагнал',rc?'Та '+rc+' шатанд хүрсэн тул '+a+' Алт'+(r?', '+r+' сахиус':'')+' болон тэдгээр шатны нөөцийг «Шагнал» хэсгээс шууд авна.':'Та одоогоор 1-р шатанд хүрээгүй. Шатанд хүрэх бүрдээ шагналаа авна.');
       if(rc<PASSN) h+=R('⏳','Үлдсэн '+(PASSN-rc)+' шат','<u>'+mnD(se.end)+'</u> хүртэл ('+d+') оноо цуглуулж авна. Түүнээс хойш хүрээгүй шатны шагнал олгохгүй.'); }
     h+=R('⚔','Тулаан ×3 хурд','Улирал дуустал: <u>'+mnD(se.end)+'</u>.');
-    h+=R('✨','Хүрээ, нэрний гэрэл','Яг 20 хоног: <u>'+mnD(Math.max(now(),S.vipLux||0)+D20)+'</u> хүртэл. Дараа нь өөрөө арилна.');
+    h+=R('✨','Хүрээ, нэрний гэрэл, чатын хавтан','Яг 20 хоног: <u>'+mnD(Math.max(now(),S.vipLux||0)+D20)+'</u> хүртэл. Дараа нь өөрөө арилна.');
     return h+'<div class="vtn">Улирал 20 хоног тутам шинэчлэгдэж, шат 1-ээс эхэлнэ. Дараагийн улирлын Хааны шагналыг тусад нь худалдаж авна.</div>'; };
   (function(){ const c=document.createElement('style'); c.textContent='.vtt{font-weight:900;font-size:18px;text-align:center;color:#ffd770;margin-bottom:6px}.vtr{display:flex;gap:10px;text-align:left;padding:7px 0;border-top:1px solid #ffffff22;font-size:13.5px;line-height:1.4;font-weight:400}.vtr .e{flex:none;width:26px;font-size:21px;text-align:center}.vtr b{color:#ffe9b0;font-size:14.5px}.vtr u{text-decoration:none;color:#9fe08a;font-weight:700}.vtn{margin-top:6px;padding-top:7px;border-top:1px solid #ffffff22;font-size:12.5px;line-height:1.4;opacity:.85;text-align:left;font-weight:400}#askov:has(.vtr) .askb{max-height:92vh;overflow-y:auto;width:min(400px,94vw);max-width:94vw;box-sizing:border-box}#askov:has(.vtr) .askr{position:sticky;bottom:-4px;background:#2a1a0e;padding:6px 0}'; document.head.appendChild(c); })();
   const _b=buyReal; buyReal=function(id){ try{ if(id==='passvip'&&!window._vipOk){ const a=arguments, t=this;
@@ -27775,7 +27775,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
         (on?'<div class="gh-vst on">✦ VIP идэвхтэй · <b>'+left+'</b> хоног үлдсэн</div>':'<div class="gh-vst">Хааны тансаг эрх · <b>20 хоног</b></div>')+
         '<div class="gh-vh">VIP авбал юу авах вэ?</div>'+
         B('<img src="hf/pfc_kh.webp?v=3">','👑 Хааны хүрээ','Цэнхэр гэрэлтэй, гялалзсан одтой тусгай хүрээ · 20 хоног')+
-        B('<img src="hf/vip_plate.webp?v=1" style="width:56px">','✨ VIP нэрийн хавтан','Профайл, чат, найзын жагсаалтад нэр чинь гялалзана · 20 хоног')+
+        B('<img src="hf/vip_plate.webp?v=1" style="width:56px">','✨ VIP нэрийн хавтан','Нэр чинь гялалзаж, чатын мессеж чинь хөх алтан хавтан дээр гарна · 20 хоног')+
         B('<span style="font-size:26px">🏺</span>','★★★★ 4 одтой сахиус','VIP авахад 4 одтой сахиусаас 1-ийг шууд авна')+
         B('<span style="font-size:26px">💎</span>','Хааны шагналын шат · 630 Алт','Улирлын 20 шатны Хааны шагнал: нийт 630 Алт + 4 сахиус')+
         B('<span style="font-size:26px">🎁</span>','Шатны дээд шагнал','20-р шатанд 200 Алт + сахиус')+
@@ -30221,7 +30221,7 @@ document.head.appendChild(st); })();
     '#chat .kM.kx.kfp .kN{text-shadow:0 0 6px #ff6a3c,0 0 12px #ffd24a99,0 1px 2px #000!important;color:#ffe08a!important}',
     '#chat .kM.kx.kfv .kN::before,#chat .kM.kx.kfp .kN::before{content:"";display:inline-block;width:34px;height:14px;background:url(hf/gh/vip_tag.webp) center/contain no-repeat;margin-right:1px}'
   ].join(''); document.head.appendChild(fs);
-  function frTag(){ try{ var l=document.getElementById('chl2'); if(!l) return; var ms=CHT.msgs.filter(function(m){ return !CHT.hid[m.uid]; }), rows=l.querySelectorAll('.kM'), n=Date.now();
+  function frTag(){ try{ var l=document.getElementById('chl2'); if(!l) return; var ms=CHT.msgs.filter(function(m){ return !CHT.hid[m.uid]; }), rows=l.querySelectorAll('.kM'), n=(typeof srvNow==='function')?srvNow():Date.now();
     rows.forEach(function(row,i){ var m=ms[i]; if(!m) return; var me=(m.uid===CL.uid), p=me?(S.vipLux||0):((PXC[m.uid]||{}).vl||0), v=me?((S.vip&&S.vip.end)||0):((PXC[m.uid]||{}).vt||0);
       row.classList.remove('kfv','kfp'); if(p>n) row.classList.add('kfp'); else if(v>n) row.classList.add('kfv'); }); }catch(e){} }
   try{ var _ss2=socSnap; socSnap=function(){ var o=_ss2.apply(this,arguments); try{ if(vipActive()) o.vt=S.vip.end; }catch(e){} return o; }; }catch(e){}
@@ -31293,7 +31293,14 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 #chat .kM.kx .kN .rkm,#chat .kM.kx .kN u.kT{order:7;flex:none;display:inline-flex!important;align-items:center;gap:3px!important;height:18px;box-sizing:border-box;margin:2px 0 0!important;padding:0 7px!important;border-radius:9px;border:1px solid #c9a24a99;background:#0009;font-size:10px!important;font-weight:800;line-height:1!important;transform:none!important;text-shadow:0 1px 1px #000}
 #chat .kM.kx .kN u.kT{order:8;max-width:100%;overflow:hidden}
 #chat .kM.kx .kN .rkm .rkn{border:0!important;background:none!important;padding:0!important;line-height:1!important}
+/* 14,900₮-ийн VIP (kfp): мессеж бүхэлдээ хөх торгон хавтан дээр, бичиг шууд */
+#chat .kM.kx.kfp{position:relative;z-index:0;width:100%;box-sizing:border-box;padding:12px 20px 14px 12px!important;margin:4px 0 9px!important}
+#chat .kM.kx.kfp::before{content:"";position:absolute;inset:0;z-index:-1;border-style:solid;border-width:20px 28px;border-image:url(hf/vh/p_blue.webp?v=2) 104 142 fill/20px 28px stretch;pointer-events:none}
+#chat .kM.kx.kfp .kT2{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:3px 0 0!important;color:#fff6da!important;font-size:14px!important;font-weight:600;line-height:1.38!important;text-shadow:0 1px 2px #000,0 0 4px #00000088}
+#chat .kM.kx.kfp .kT2 a{color:#9fd0ff!important}
+#chat .kM.kx .kN .knm{white-space:nowrap!important;font-size:13px!important}
+@media (max-width:370px){#chat .kM.kx.kfp .kN .vipcr{display:none!important}#chat .kM.kx.kfp .kN .knm{max-width:calc(100% - 118px)}#chat .kM.kx.kfp{padding:11px 16px 13px 9px!important}}
 </style>
-<script src="bal/vh.js?v=4"></script>
+<script src="bal/vh.js?v=5"></script>
 </body>
 </html>
