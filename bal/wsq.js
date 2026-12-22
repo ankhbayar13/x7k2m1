@@ -139,7 +139,7 @@ function whHTML(k){ var b = BUILD[k].proc, L = Object.keys(b.in).concat([b.out])
   ok(function(){ h = '<div class="wq-wh"><span class="wq-wt">Агуулахад</span>' + L.map(function(x){ var n = Math.floor(S.res[x] || 0), c = capItem(x), p = c ? n/c : 0; return '<span class="wq-wi' + (p >= 1 ? ' fl' : p >= .9 ? ' hi' : '') + '">' + ic(x, 18) + ' <b>' + sh(n) + '</b>/' + sh(c) + '</span>'; }).join('') + '</div>'
     + '<div class="wq-wh"><span class="wq-wt">Цехийн багтаамж</span><span class="wq-wi"><b>' + f(used(k)) + '</b>/' + f(capN(k)) + '</span></div>'; });
   return h; }
-ok(function(){ if(typeof UPEFF === 'undefined') return; WS.forEach(function(k){ UPEFF[k] = function(L){ var o = S.bld[k], p = 0; try{ S.bld[k] = L; p = per(k); } finally { S.bld[k] = o; } return 'Багтаамж ' + f(Q.capL*L) + ' · 1 ширхэг ' + (p < 10 ? p.toFixed(1) : Math.round(p)) + 'с'; }; }); });
+ok(function(){ if(typeof UPEFF === 'undefined') return; WS.forEach(function(k){ UPEFF[k] = function(L){ var o = S.bld[k], p = 0; try{ S.bld[k] = L; p = per(k); } finally { S.bld[k] = o; } return 'Багтаамж ' + f(Q.capL*L) + ' · 1 ширхэг ' + (p < 10 ? p.toFixed(1) : Math.round(p)) + 'с · Үнэ ' + W.wsQual(k, L); }; }); });
 function panel(k){
   var b = BUILD[k].proc, s = st(k), q = s.q, rd = Math.floor(s.ready || 0), o = opts(k), sel = (W.__wqS || {})[k];
   if(sel == null || !o[sel] || o[sel].n < 1) sel = bestOpt(o);
@@ -162,7 +162,13 @@ function panel(k){
   if(W.__wqI === k) h += infoHTML(k);
   return h + '</div>'; }
 W.wqPanel = panel;
-W.WSQI = {per: per, maxH: maxH, costOf: costOf, afford: afford, left: left};
+W.WSQI = {per: per, maxH: maxH, costOf: costOf, afford: afford, left: left, WS: WS, st: st, opts: opts, best: bestOpt, maxN: maxN, whRoom: whRoom, roomN: roomN, add: addOrder, used: used, capN: capN, alt: altCost, spdCost: spdCost, spdLeft: function(){ return spdMax() - spdDay().n; }, spdItems: Q.spdItems};
+/* Чанар (2026-12-23): цехийн түвшин бүр бүтээгдэхүүнийхээ үнийг +3% өсгөнө (дээд тал нь Lv 25). ITEMS[x].p-г уншдаг бүх газарт (агуулах, караван, захиалга, солилцоо) үйлчилнэ */
+Q.qual = 0.03;
+function qmul(L){ return 1 + Q.qual*(Math.max(1, Math.min(25, L || 1)) - 1); }
+W.wsQual = function(k, L){ var o = BUILD[k].proc.out; return Math.round((BASEP[o] || 0)*qmul(L == null ? lv(k) : L)*10)/10; };
+var BASEP = {};
+ok(function(){ WS.forEach(function(k){ var o = BUILD[k].proc.out; BASEP[o] = ITEMS[o].p; Object.defineProperty(ITEMS[o], 'p', {configurable: true, enumerable: true, get: function(){ var v = BASEP[o]; ok(function(){ v = W.wsQual(k); }); return v; }, set: function(v){ BASEP[o] = v; }}); }); });
 ok(function(){ var _pp = prodPanel; prodPanel = function(k){ if(isWS(k) && lv(k) > 0){ var h = ''; ok(function(){ h = panel(k); }); if(h) return h; } return _pp.apply(this, arguments); }; });
 
 /* явцын мөрийг секунд бүр шинэчилнэ */
