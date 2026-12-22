@@ -5485,7 +5485,7 @@ function chatDraw(scroll){ chSelfFix(); const l=document.getElementById('chl2');
   if(!ms.length){ l.innerHTML='<div class="kE">Одоогоор зурвас алга. Эхний зурвасыг та бичээрэй!</div>'; return; }
   const near=l.scrollHeight-l.scrollTop-l.clientHeight<80;
   l.innerHTML=ms.map(m=>{ const av=chU(chAv(m));
-    return '<div class="kM kx'+(m.uid===me?' me':'')+'"><img src="'+av+'"><div class="kB" onclick="chatSel(\''+m.id+'\')"><div class="kN">'+(window.rkTag&&!chAdm(m)?rkTag({id:m.uid}):'')+esc2(chNm(m))+(chAdm(m)?'':'<i>Lv '+chLv(m)+'</i>')+(m.ti&&!chAdm(m)?'<u class="kT" style="color:'+(/^#[0-9a-fA-F]{3,8}$/.test(m.tc||'')?m.tc:'#ffd770')+'">'+esc2(String(m.ti).slice(0,24))+'</u>':'')+'<s>'+chTime(m.t)+'</s></div><div class="kT2">'+chLk(m)+'</div>'+(CHT.sel===m.id?'<div class="kA">'+(m.uid!==me?'<button onclick="event.stopPropagation();chatHide(\''+m.uid+'\')">🚫 Нуух</button>':'')+(isAdm()?'<button onclick="event.stopPropagation();chatDel(\''+m.id+'\')">🗑 Устгах</button>':'')+'</div>':'')+'</div></div>'; }).join('');
+    return '<div class="kM kx'+(m.uid===me?' me':'')+'"><img src="'+av+'"><div class="kB" onclick="chatSel(\''+m.id+'\')"><div class="kN">'+(window.rkTag&&!chAdm(m)?rkTag({id:m.uid}):'')+'<span class="knm">'+esc2(chNm(m))+'</span>'+(chAdm(m)?'':'<i>Lv '+chLv(m)+'</i>')+(m.ti&&!chAdm(m)?'<u class="kT" style="color:'+(/^#[0-9a-fA-F]{3,8}$/.test(m.tc||'')?m.tc:'#ffd770')+'">'+esc2(String(m.ti).slice(0,24))+'</u>':'')+'<s>'+chTime(m.t)+'</s></div><div class="kT2">'+chLk(m)+'</div>'+(CHT.sel===m.id?'<div class="kA">'+(m.uid!==me?'<button onclick="event.stopPropagation();chatHide(\''+m.uid+'\')">🚫 Нуух</button>':'')+(isAdm()?'<button onclick="event.stopPropagation();chatDel(\''+m.id+'\')">🗑 Устгах</button>':'')+'</div>':'')+'</div></div>'; }).join('');
   if(scroll===true&&near||scroll===2) l.scrollTop=l.scrollHeight; }
 
 /* профайл зураг чатад: зургаа 48px жижиг болгож хавсаргана */
@@ -11278,7 +11278,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='9070cbf96a';
+var UPDB='dee98591bb';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -31255,5 +31255,20 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
   };
 })();
 </script>
+<style id="knrow">
+/* Чатын нэрний мөр: 1-р мөр VIP, титэм, нэр, Lv, цаг (баруун захад); 2-р мөр цол */
+#chat .kM.kx .kN{flex-wrap:wrap!important;gap:0 5px!important;overflow:visible!important;align-items:center!important;white-space:nowrap;width:100%;box-sizing:border-box;margin:0 0 3px!important}
+#chat .kM.kx.kfv .kN::before,#chat .kM.kx.kfp .kN::before{order:1;flex:none;margin:0!important}
+#chat .kM.kx .kN .vipcr{order:2;flex:none;display:inline-flex;align-items:center;margin:0!important}
+#chat .kM.kx .kN .vipcr img{width:17px!important;height:17px!important}
+#chat .kM.kx .kN .knm{order:3;flex:0 1 auto;min-width:0;max-width:calc(100% - 86px);overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:1.3;font-weight:900}
+#chat .kM.kx.kfv .kN .knm,#chat .kM.kx.kfp .kN .knm{max-width:calc(100% - 146px);text-shadow:0 1px 2px #000!important}
+#chat .kM.kx .kN i{order:4;flex:none;font-size:11px!important}
+#chat .kM.kx .kN s{order:5;flex:none;margin:0 2px 0 auto!important;font-size:10.5px!important}
+#chat .kM.kx .kN::after{content:"";order:6;flex:0 0 100%;height:0}
+#chat .kM.kx .kN .rkm,#chat .kM.kx .kN u.kT{order:7;flex:none;display:inline-flex!important;align-items:center;gap:3px!important;height:18px;box-sizing:border-box;margin:2px 0 0!important;padding:0 7px!important;border-radius:9px;border:1px solid #c9a24a99;background:#0009;font-size:10px!important;font-weight:800;line-height:1!important;transform:none!important;text-shadow:0 1px 1px #000}
+#chat .kM.kx .kN u.kT{order:8;max-width:100%;overflow:hidden}
+#chat .kM.kx .kN .rkm .rkn{border:0!important;background:none!important;padding:0!important;line-height:1!important}
+</style>
 </body>
 </html>
