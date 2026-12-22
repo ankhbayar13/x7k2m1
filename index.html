@@ -1924,15 +1924,8 @@ function pondDraw(q){
   if(seasonK()==='winter'&&SPR.icelake){ const hh=q.w*SPR.icelake.ih/SPR.icelake.iw; spr('icelake',q.x,q.y+(q.h-hh)/2,q.w); return; }
   spr('pond',q.x,q.y,q.w);
 }
-/* өвлийн цас: AI зургийн 9 талст (hf/ob/flakes.webp), 3 давхар гүн, эргэлдэж салхитай бууна (өмнө нь дөрвөлжин цэг байсан) */
-let SNWI=null;
-function drawSnow(t){ if(!SNWI){ SNWI=new Image(); SNWI.src='hf/ob/flakes.webp?v=1'; } if(!SNWI.naturalWidth) return; const cw=W*SC, ch=H*SC, n=105, wd=t*8+Math.sin(t*0.22)*42; ctx.save();
-  for(let i=0;i<n;i++){ const l=i%22===0?2:i%3===0?1:0, a=(i*0.6180339)%1, b=(i*0.7548777)%1, c=(i*0.5698403)%1, r=[2.8+a*1.8,5+a*2.6,10+a*4][l], v=[24+b*14,36+b*16,56+b*20][l];
-    const x=(((c*cw*1.7+wd*(1+l*0.7)+Math.sin(t*(0.6+b*0.7)+i)*(7+l*7))%(cw+40))+cw+40)%(cw+40)-20, y=((a*ch*2.3+t*v)%(ch+40))-20, g=i+t*(b-0.5)*1.3, cs=Math.cos(g)*DPR, sn=Math.sin(g)*DPR;
-    ctx.setTransform(cs,sn,-sn,cs,x*DPR,y*DPR); ctx.globalAlpha=[0.85,0.95,0.65][l]; ctx.drawImage(SNWI,(i%9)*96,0,96,96,-r,-r,r*2,r*2); }
-  ctx.restore(); }
 function drawWeather(t){
-  const k=seasonK(); if(k==='summer') return; if(k==='winter') return drawSnow(t);
+  const k=seasonK(); if(k==='summer') return;
   ctx.save(); ctx.setTransform(DPR,0,0,DPR,0,0);
   const cw=W*SC, ch=H*SC, n=k==='winter'?70:k==='autumn'?26:18;
   for(let i=0;i<n;i++){
@@ -11285,7 +11278,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='185ef7223d';
+var UPDB='bded3aa7d3';
 (function(){
   const K='updTry';
   const _go=updGo;
