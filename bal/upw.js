@@ -65,10 +65,9 @@ function html(k){ var d = BUILD[k], L = S.bld[k] || 0, mx = L >= MAXB;
   ok(function(){ if(!W.ecoNeed) return; var en = W.ecoNeed(k) || {}; if(en.esgii){ var es = S.res.esgii || 0; mt += row(iconHTML('esgii', 30), 'Эсгий', fm(es), fm(en.esgii), es >= en.esgii, null); all = all && es >= en.esgii; } });
   h += '<div class="upw5-bx"><div class="upw5-t">Материал</div>' + mt + '</div>';
   /* хурдасгагч */
-  var a = n('b1'), b = n('b8'), sec = a * 3600 + b * 28800;
+  var hv = SPI.have('b').reverse(), sec = hv.reduce(function(a, x){ return a + n(x) * SPI.sec(x); }, 0);
   h += '<div class="upw5-bx"><div class="upw5-t">Хурдасгагч</div>'
-    + (a + b ? (b ? '<div class="upw5-r"><span class="upw5-ic">' + im('m_barilga', 30) + '</span><div><b>Барилгын хурдасгагч 8 ц</b><div class="sm">×' + b + ' · ' + fm(b * 480) + ' мин</div></div></div>' : '')
-      + (a ? '<div class="upw5-r"><span class="upw5-ic">' + im('m_barilga', 30) + '</span><div><b>Барилгын хурдасгагч 1 ц</b><div class="sm">×' + a + ' · ' + fm(a * 60) + ' мин</div></div></div>' : '')
+    + (hv.length ? '<div class="upw5-r" style="flex-wrap:wrap;gap:10px 16px">' + hv.map(function(x){ return '<span style="display:inline-flex;align-items:center;gap:10px">' + SPI.ico(x, 38) + '<b>×' + n(x) + '</b></span>'; }).join('') + '</div>'
       + '<div class="upw5-r"><div class="sm">' + (sec >= need ? 'Хурдасгагчаар бүрэн дуусгаж болно' : 'Хурдасгагч ашиглавал ' + tt(need - sec) + ' үлдэнэ') + '. Эхлүүлсний дараа ашиглана.</div></div>'
       : '<div class="upw5-r"><div class="sm">Барилгын хурдасгагч алга.</div></div>') + '</div>';
   var rc = 0; ok(function(){ rc = rushC({p: 0, need: need}); });

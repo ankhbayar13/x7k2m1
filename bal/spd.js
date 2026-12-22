@@ -13,7 +13,7 @@ function ok(fn){ try{ return fn(); }catch(e){ try{ console.warn('[spd5]', e); }c
 function n(k){ return (S.it && S.it[k]) || 0; }
 function im(k, px){ try{ return ico(k, px) || ''; }catch(e){ return ''; } }
 function T(s){ s = Math.max(0, Math.ceil(s)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), c = s % 60; return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (c < 10 ? '0' : '') + c; }
-var IT = [{k: 'b8', s: 28800, n: 'Барилгын хурдасгагч 8 ц', t: '8ц'}, {k: 'b1', s: 3600, n: 'Барилгын хурдасгагч 1 ц', t: '1ц'}];
+var IT = SPI.keys('b').reverse().map(function(k){ return {k: k, s: SPI.sec(k), n: 'Барилга ' + SPI.tag(k), t: SPI.tag(k)}; });
 var FREE = 180;   /* rushC: 3 минутаас бага бол үнэгүй */
 function job(k){ var u = S.upg && S.upg[k]; return (u && u.need > u.p) ? u : null; }
 function rem(k){ var u = job(k); return u ? u.need - u.p : 0; }
@@ -21,12 +21,8 @@ function cost(u){ try{ return rushC(u); }catch(e){ return (u.need - u.p) <= FREE
 function inClan(){ try{ return S.clan != null && S.clan >= 0 && ckOn(); }catch(e){ return false; } }
 function asked(k){ try{ var a = aliMe(); return !!(a.rq && a.rq.jk === 'b:' + k); }catch(e){ return false; } }
 
-/* хамгийн цөөн хурдасгагчаар дуусгах төлөвлөгөө (8ц-ийг дүүрэн, үлдэгдлийг 1ц-аар; үнэгүй хэсгийг үлдээнэ) */
-function plan(k){ var r = rem(k), have = {b8: n('b8'), b1: n('b1')}, use = {b8: 0, b1: 0};
-  while(r > FREE && have.b8 > 0 && r >= 28800){ have.b8--; use.b8++; r -= 28800; }
-  while(r > FREE && have.b1 > 0){ have.b1--; use.b1++; r -= 3600; }
-  if(r > FREE && have.b8 > 0){ have.b8--; use.b8++; r -= 28800; }
-  return {use: use, left: Math.max(0, r)}; }
+/* хамгийн цөөн хурдасгагчаар дуусгах төлөвлөгөө (үнэгүй хэсгийг үлдээнэ): SPI.plan */
+function plan(k){ return SPI.plan('b', rem(k), FREE); }
 
 function panel(k){ var u = job(k); if(!u) return '';
   var d = BUILD[k], L = S.bld[k] || 0, r = u.need - u.p, pc = Math.max(0, Math.min(100, Math.round(u.p / u.need * 100))), c = cost(u), eff = '';
@@ -35,11 +31,11 @@ function panel(k){ var u = job(k); if(!u) return '';
     + '<div class="spd5-hd"><b>' + d.n + '</b><span>Түв. ' + L + ' → ' + (L + 1) + '</span></div>'
     + '<div class="spd5-bx"><div class="spd5-t">Сайжруулалтын урамшуулал</div><div class="spd5-in">' + (eff || '<div class="sm">' + (d.desc || '') + '</div>')
     + '<div class="spd5-pr"><div class="spd5-bar" data-k="' + k + '" style="width:' + pc + '%"></div><span>Түв. ' + (L + 1) + ' хүртэл сайжруулж байна</span><b>⏳ <span class="spd5-tm" data-k="' + k + '">' + T(r) + '</span></b></div></div></div>';
-  var rows = IT.filter(function(x){ return n(x.k) > 0; }), p = plan(k), pn = p.use.b8 + p.use.b1;
+  var rows = IT.filter(function(x){ return n(x.k) > 0; }), p = plan(k), pn = p.n;
   h += '<div class="spd5-bx"><div class="spd5-t">Хурдасгагч</div>';
   if(rows.length){
-    h += '<div class="spd5-r"><span class="spd5-ic">' + im('m_barilga', 34) + '</span><div><b>Хурдасгагчаа хамгийн сайн хослолоор ашиглах</b><div class="sm">' + (pn ? (p.use.b8 ? '8ц ×' + p.use.b8 + ' ' : '') + (p.use.b1 ? '1ц ×' + p.use.b1 : '') + (p.left > 0 ? ' · ' + T(p.left) + ' үлдэнэ' : ' · дуусна') : 'Үлдсэн хугацаа хэт бага') + '</div></div><button class="sh2-ub" ' + (pn ? '' : 'disabled') + ' onclick="spd5All(\'' + k + '\')">Бүгдийг ашиглах</button></div>';
-    rows.forEach(function(x){ h += '<div class="spd5-r"><span class="spd5-ic">' + im('m_barilga', 34) + '<i>' + x.t + '</i></span><div><b>' + x.n + '</b><div class="sm">×' + n(x.k) + '</div></div><button class="sh2-ub" onclick="spd5Use(\'' + k + '\',\'' + x.k + '\')">Ашиглах</button></div>'; });
+    h += '<div class="spd5-r"><span class="spd5-ic">' + SPI.img('b', '', 40) + '</span><div><b>Нэг дор хурдасгах</b><div class="sm">' + (pn ? p.txt + (p.left > 0 ? ' · ' + T(p.left) + ' үлдэнэ' : ' · дуусна') : 'Үлдсэн хугацаа хэт бага') + '</div></div><button class="sh2-ub" ' + (pn ? '' : 'disabled') + ' onclick="spd5All(\'' + k + '\')">Ашиглах</button></div>';
+    rows.forEach(function(x){ h += '<div class="spd5-r"><span class="spd5-ic">' + SPI.ico(x.k, 40) + '</span><div><b>' + x.n + '</b><div class="sm">×' + n(x.k) + '</div></div><button class="sh2-ub" onclick="spd5Use(\'' + k + '\',\'' + x.k + '\')">Ашиглах</button></div>'; });
   } else h += '<div class="spd5-r"><div><b>Барилгын хурдасгагч алга</b><div class="sm">Дэлгүүрээс авч болно.</div></div><button class="sh2-ub" onclick="sh2Buy(\'b1\')">1ц авах</button></div>';
   h += '</div><div class="spd5-ft">';
   if(inClan()) h += '<button class="sh2-ub spd5-cl" ' + (asked(k) ? 'disabled' : '') + ' onclick="spd5Help(\'' + k + '\')">🤝 ' + (asked(k) ? 'Тусламж хүссэн' : 'Кланаас тусламж хүсэх') + '</button>';
@@ -51,7 +47,7 @@ W.spd5Use = function(k, it){ var x = IT.find(function(y){ return y.k === it; });
   S.it[it]--; if(!aliJobCut('b:' + k, x.s)){ S.it[it]++; return; }
   try{ sfx('lvl'); }catch(e){} try{ say(x.n + ' ашиглалаа'); }catch(e){} try{ save(); }catch(e){} try{ refresh(); }catch(e){} };
 W.spd5All = function(k){ if(!job(k)) return; var p = plan(k), used = 0;
-  ['b8', 'b1'].forEach(function(it){ var s = it === 'b8' ? 28800 : 3600; for(var i = 0; i < p.use[it] && n(it) > 0 && job(k); i++){ S.it[it]--; aliJobCut('b:' + k, s); used++; } });
+  IT.forEach(function(x){ var it = x.k, s = x.s; for(var i = 0; i < p.use[it] && n(it) > 0 && job(k); i++){ S.it[it]--; aliJobCut('b:' + k, s); used++; } });
   if(!used) return; try{ sfx('lvl'); }catch(e){} try{ say(used + ' хурдасгагч ашиглалаа' + (job(k) ? ' · ' + T(rem(k)) + ' үлдлээ' : '')); }catch(e){} try{ save(); }catch(e){} try{ refresh(); }catch(e){} };
 W.spd5Help = function(k){ if(!job(k) || asked(k)) return; try{ if(rem(k) <= 60){ say('Хугацаа бага үлдсэн'); return; } }catch(e){}
   ok(function(){ var r = aliHelpAsk('b:' + k); if(r && r.then) r.then(function(){ try{ fillM(); }catch(e){} }); }); };
@@ -76,8 +72,11 @@ ok(function(){ var st = document.createElement('style'); st.id = 'spd5css';
     + '.spd5-bx{background:#f3e6c8;border-radius:10px;margin-top:8px;overflow:hidden}.spd5-t{background:#7a6a55;color:#fff4dc;font:bold 14px sans-serif;padding:6px 12px}.spd5-in{padding:8px 12px}.spd5-in .sm{color:#4a3418}'
     + '.spd5-pr{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;background:#5a4a38;border-radius:14px;padding:7px 12px;color:#fff4dc;font-size:13px;overflow:hidden}.spd5-pr>*{position:relative}.spd5-bar{position:absolute!important;left:0;top:0;bottom:0;background:linear-gradient(#8a6a3a,#6a4e2a);transition:width .5s}'
     + '.spd5-r{display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid #d9c7a0}.spd5-r>div{flex:1;min-width:0}.spd5-r b{font-size:14px;color:#3a2208}.spd5-r .sm{color:#6a5030}.spd5-r .sh2-ub{flex:none;width:auto;min-width:96px}'
-    + '.spd5-ic{position:relative;flex:none;width:40px;text-align:center}.spd5-ic i{position:absolute;left:-4px;top:-6px;background:#fff4dc;color:#3a2208;border-radius:8px;font:bold 10px sans-serif;padding:1px 4px;font-style:normal}'
-    + '.spd5-ft{display:flex;gap:8px;margin-top:10px}.spd5-ft .sh2-ub{flex:1}.spd5-go{filter:hue-rotate(-60deg) saturate(1.2)}';
+    + '.spd5-ic{position:relative;flex:none;width:40px;text-align:center}'
+    + '.spd5-ft{display:flex;gap:8px;margin-top:10px}.spd5-ft .sh2-ub{flex:1}.spd5-go{}'
+    /* бараан, алтан загвар */
+    + '#upw5 .spd5,#mbody .spd5{color:#fff1cf}.spd5 .spd5-bx{background:#1c0f08;border:1px solid #8a6a3a}.spd5 .spd5-t{background:#3f2110;color:#ffdf9a;font:800 16px Inter,sans-serif;padding:8px 13px}.spd5 .spd5-in .sm,.spd5 .spd5-r .sm{color:#e6d3a6!important;opacity:1!important;font:700 14px/1.3 Inter,sans-serif}.spd5 .spd5-r{border-top:1px solid #c99a4a40;padding:9px 12px}.spd5 .spd5-r b{color:#fff1cf!important;font:800 15px/1.25 Inter,sans-serif}.spd5 .spd5-pr{background:#0a0502;box-shadow:inset 0 0 0 1.5px #c99a4a;color:#fff;font:800 14px Inter,sans-serif}.spd5 .spd5-bar{background:linear-gradient(#d99a24,#8a5510)!important}.spd5 .spd5-ic{width:46px}'
+    + '.spd5 .sh2-ub{height:46px!important;min-width:104px;padding:0 12px 1px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:url(hf/hb/btn.webp?v=1) center/100% 100% no-repeat!important;color:#2e1704!important;font:900 14.5px/1.1 Inter,sans-serif!important;text-shadow:0 1px 0 #ffe9a888!important}.spd5 .sh2-ub:disabled{filter:grayscale(.8);opacity:.7}.spd5 .spd5-ft .sh2-ub{height:56px!important}.spd5 .spd5-cl{background-image:url(hf/hb/btx.webp?v=1)!important;color:#fff1cf!important;text-shadow:0 1px 2px #000!important}';
   document.head.appendChild(st); });
 try{ if(typeof cur !== 'undefined' && cur && String(cur).indexOf('bld:') === 0) fillM(); }catch(e){}
 })();

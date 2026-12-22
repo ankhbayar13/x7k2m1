@@ -815,8 +815,9 @@ function chGive(k){ var x = CH[k], L = chLv(), c = chS(), roll = Math.random() *
   for(var i = 0; i < x.t.length; i++){ var r = x.t[i]; a += r[1]; if(roll < a || i === x.t.length - 1){
     if(r[0] === 'g'){ var g = r[2] * L; S.res.gold += g; out.push({k: 'g', e: '🪙', n: 'Зоос', c: CHC[1], q: g}); }
     else if(r[0] === 'r'){ var v = r[2] * L; ok(function(){ var cp = typeof cap === 'function' ? cap() : 1e12; S.res.meat = Math.min(cp, (S.res.meat || 0) + v); S.res.grain = Math.min(cp, (S.res.grain || 0) + v); }); out.push({k: 'm', e: '🍖', n: 'Мах', c: CHC[1], q: v}); out.push({k: 'gr', e: '🌾', n: 'Тариа', c: CHC[1], q: v}); }
-    else if(r[0] === 'it'){ var ks = r[2] === 8 ? ['b8', 't8', 'r8'] : ['b1', 't1', 'r1'], kk = ks[Math.floor(Math.random() * 3)], nn = r[2] === 8 ? 1 : 2; shIt((function(){ var o = {}; o[kk] = nn; return o; })());
-      out.push({k: kk, e: ({b: '🔨', t: '⚔', r: '🔬'})[kk[0]], n: ({b: 'Барилга', t: 'Цэрэг', r: 'Судалгаа'})[kk[0]] + ' хурдасгагч ' + kk.slice(1) + 'ц', c: r[2] === 8 ? CHC[2] : CHC[1], q: nn}); }
+    else if(r[0] === 'it'){ /* нийт хугацаа үргэлж ижил: 2 цаг эсвэл 8 цаг, зөвхөн хуваагдал нь өөр */
+      var ty = 'brt'[Math.floor(Math.random() * 3)], mx = r[2] === 8 ? [[['8', 1]], [['6', 1], ['1', 2]], [['3', 2], ['1', 2]]] : [[['1', 2]], [['m30', 4]], [['m15', 8]], [['1', 1], ['m30', 1], ['m15', 1], ['m5', 3]]], pk = mx[Math.floor(Math.random() * mx.length)];
+      pk.forEach(function(q){ var kk = ty + q[0], o = {}; o[kk] = q[1]; shIt(o); out.push({k: kk, e: SPI.ico(kk, 38), n: SPI.T[ty] + ' хурдасгагч ' + SPI.tag(kk), c: r[2] === 8 ? CHC[2] : CHC[1], q: q[1]}); }); }
     else if(r[0] === 'ls'){ c.ls += r[2]; out.push({k: 'ls', e: '🧿', n: 'Домогт хэлтэрхий', c: CHC[3], q: r[2]}); }
     else if(r[0] === 'rl'){ var t = chRel(r[2]); if(t){ out.push(chRelI(t)); if(r[2] >= 4) c.pc = -1; } }
     else if(r[0] === 'alt'){ S.res.alt += r[2]; out.push({k: 'alt', e: '💎', n: 'Алт', c: CHC[4], q: r[2]}); }
@@ -1184,6 +1185,7 @@ shpCards = function(){ var h = _spc(); if(!mntOk()) return h;
    Авахаас өмнөх, дараах өгөгдлийг харьцуулж нэмэгдсэнийг бүгдийг гаргана. Унтраах: dxx_rvoff=1. */
 var RVN = {gold: ['🪙', 'Зоос'], alt: ['💎', 'Алт', 4], meat: ['🍖', 'Мах'], milk: ['🥛', 'Сүү'], wool: ['🧶', 'Ноос'], wood: ['🪵', 'Мод'], grain: ['🌾', 'Тариа'], stone: ['🪨', 'Чулуу'], iron: ['⛓', 'Төмөр']};
 var RVI = {b1: ['🔨', 'Барилга хурдасгагч 1ц'], b8: ['🏗', 'Барилга хурдасгагч 8ц', 2], r1: ['🔬', 'Судалгаа хурдасгагч 1ц'], r8: ['📚', 'Судалгаа хурдасгагч 8ц', 2], t1: ['⚔', 'Цэрэг хурдасгагч 1ц'], t8: ['🛡', 'Цэрэг хурдасгагч 8ц', 2], tp: ['📍', 'Нүүлгэгч', 2]};
+ok(function(){ SPI.D.forEach(function(d){ ['b', 'r', 't'].forEach(function(t){ RVI[t + d[0]] = [SPI.ico(t + d[0], 38), SPI.T[t] + ' хурдасгагч ' + d[1], d[2] >= 10800 ? 2 : 1]; }); }); });
 function rvSnap(){ var o = {}; ok(function(){ var b = S.bal || {};
   o.res = JSON.parse(JSON.stringify(S.res || {})); o.stn = S.stn || 0; o.it = JSON.parse(JSON.stringify(S.it || {})); o.rl = JSON.parse(JSON.stringify(S.relics || {}));
   o.sh = JSON.parse(JSON.stringify(S.sh || {})); o.he = JSON.parse(JSON.stringify(S.heroes || {})); o.ls = (b.ch && b.ch.ls) || 0; o.chn = JSON.parse(JSON.stringify((b.ch && b.ch.n) || {}));

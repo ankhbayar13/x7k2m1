@@ -33,11 +33,12 @@ function jobPanel(k){ var keep = S.agSel, h = ''; S.agSel = k; ok(function(){ h 
 
 /* ---- өгөгдөл ---- */
 var SP = [
-  {id: 'b', n: 'Барилгын хурдасгагч', ic: 'm_barilga', k: ['b1', 'b8']},
-  {id: 'r', n: 'Судалгааны хурдасгагч', ic: 'ic_res', k: ['r1', 'r8']},
-  {id: 't', n: 'Цэрэг, эмчилгээний хурдасгагч', ic: 'm_dain', k: ['t1', 't8']}
+  {id: 'b', n: 'Барилгын хурдасгагч', k: SPI.keys('b')},
+  {id: 'r', n: 'Судалгааны хурдасгагч', k: SPI.keys('r')},
+  {id: 't', n: 'Цэрэг, эмчилгээний хурдасгагч', k: SPI.keys('t')}
 ];
 var SZ = {b1: '1ц', b8: '8ц', r1: '1ц', r8: '8ц', t1: '1ц', t8: '8ц', bkS: '+150', bkL: '+900', sd8: '8ц', sd24: '24ц', sd72: '72ц'};
+SP.forEach(function(x){ x.k.forEach(function(k){ SZ[k] = SPI.tag(k); }); });
 var TABS = [['sp', 'Хурдасгагч'], ['he', 'Баатар'], ['eq', 'Тоноглол'], ['ch', 'Хайрцаг'], ['ot', 'Бусад']];
 function shSum(){ var t = 0; for(var k in (S.sh || {})) t += S.sh[k] || 0; return t; }
 function rlSum(){ var t = 0; for(var k in (S.relics || {})) t += S.relics[k] || 0; return t; }
@@ -50,7 +51,7 @@ function RL(){ try{ return RELICS; }catch(e){ return []; } }
 function hName(id){ var h = HL().find(function(x){ return x.id === id; }); return h ? h.n : id; }
 
 function tiles(t){ var L = [];
-  if(t === 'sp') SP.forEach(function(x){ var a = n(x.k[0]), b = n(x.k[1]); if(a + b) L.push({s: 'sp_' + x.id, e: im(x.ic, 46), n: x.n, c: (a ? '1ц ×' + a : '') + (a && b ? ' · ' : '') + (b ? '8ц ×' + b : '')}); });
+  if(t === 'sp') SP.forEach(function(x){ var h = SPI.have(x.id); if(h.length) L.push({s: 'sp_' + x.id, e: SPI.img(x.id, '', 50), n: x.n, c: h.map(function(k){ return SZ[k] + ' ×' + n(k); }).join(' · ')}); });
   if(t === 'he'){
     if(stn() > 0) L.push({s: 'stn', e: stoneI(46), n: 'Ид шидийн чулуу', c: fm(stn())});
     var a = n('bkS'), b = n('bkL'); if(a + b) L.push({s: 'bk', e: im('or_scroll', 46), n: 'Туршлагын ном', c: (a ? 'жижиг ×' + a : '') + (a && b ? ' · ' : '') + (b ? 'том ×' + b : '')});

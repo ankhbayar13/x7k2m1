@@ -16,7 +16,7 @@ try{ if(localStorage.getItem('dxx_wsqoff') === '1') return; }catch(e){}
 function ok(f){ try{ return f(); }catch(e){ try{ console.warn('[wsq]', e); }catch(x){} } }
 
 var WS = ['airag', 'aaruul', 'tos', 'esgii', 'buuz'];
-var Q = W.WSQ = { hrs: [[1, 8], [5, 10], [10, 12]], bonus10: 0.15, save15: 0.25, altSec: 360, spd: 0.1, capL: 250, spdItems: ['t1', 't8'], resH: 12 };
+var Q = W.WSQ = { hrs: [[1, 8], [5, 10], [10, 12]], bonus10: 0.15, save15: 0.25, altSec: 360, spd: 0.1, capL: 250, spdItems: SPI.keys('t'), resH: 12 };
 
 function lv(k){ return Math.max(0, +((S && S.bld && S.bld[k]) || 0) || 0); }
 function isWS(k){ return WS.indexOf(k) >= 0; }
@@ -89,7 +89,7 @@ W.wqCancel = function(k){ var s = st(k), q = s.q; if(!q) return; var rest = q.n 
   s.q = null; s.t = 0; say2('Захиалга цуцлагдлаа: үлдсэн түүхий эд буцлаа'); sfx2('tap'); upd(); };
 function cut(k, sec){ var s = st(k); if(!s.q) return; s.t = (s.t || 0) + Math.min(sec, left(k) + 1); wqTick(0); }
 /* хурдасгагч (Цэрэг 1ц, 8ц) */
-var ITS = {t1: 3600, t8: 28800};
+var ITS = {}; SPI.keys('t').forEach(function(x){ ITS[x] = SPI.sec(x); });
 W.wqUseIt = function(k, it){ var n = (S.it && S.it[it]) || 0; if(n < 1 || !st(k).q){ say2('Хурдасгагч алга'); sfx2('err'); return; } var L = left(k), rest = Math.floor(ITS[it] - L); S.it[it] = n - 1; cut(k, ITS[it]);
   if(rest >= 60){ S.wqBk = (+S.wqBk || 0) + rest; say2('⏩ ' + tm(L) + ' хэрэглэлээ, ' + tm(rest) + ' үлдлээ'); } else say2('⏩ ' + tm(ITS[it]) + ' хурдаслаа'); upd(); };
 /* хурдасгагчийн үлдэгдэл цаг (2026-12-23): 8 цагийнхаас 4 цаг хэрэглэвэл 4 цаг нь S.wqBk-д үлдэж, дараа аль ч цехэд яг хэрэгтэй хэмжээгээрээ ашиглагдана */
@@ -132,7 +132,7 @@ function infoHTML(k){ var b = BUILD[k].proc, out = ITEMS[b.out] || {p: 0}, u = u
   return h + '</div>'; }
 function spdHTML(k){ var h = '<div class="wq-spd">', d = spdDay(), sl = spdMax() - d.n, g = S.res.gold || 0;
   Q.spdItems.forEach(function(it){ var n = (S.it && S.it[it]) || 0;
-    h += '<button class="wq-sp" ' + (n < 1 ? 'disabled' : '') + ' onclick="wqUseIt(\'' + k + '\',\'' + it + '\')">' + im('m_dain', 26) + '<b>' + (it === 't1' ? '1ц' : '8ц') + '</b><span>×' + n + '</span></button>'; });
+    h += '<button class="wq-sp" ' + (n < 1 ? 'disabled' : '') + ' onclick="wqUseIt(\'' + k + '\',\'' + it + '\')">' + SPI.img('t', '', 28) + '<b>' + SPI.tag(it) + '</b><span>×' + n + '</span></button>'; });
   [10, 60].forEach(function(m){ var c = spdCost(m);
     h += '<button class="wq-sp" ' + (sl < m || g < c ? 'disabled' : '') + ' onclick="wqGold(\'' + k + '\',' + m + ')"><span style="font-size:22px">🪙</span><b>' + m + 'м</b><span>' + sh(c) + '</span></button>'; });
   var a = altCost(k);
