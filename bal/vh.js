@@ -7,7 +7,7 @@
   var st = document.createElement('style'); st.id = 'vhcss';
   st.textContent = [
   '#rcol button[onclick="daily()"]{display:none!important}',
-  '#pcard #vipbtn{position:relative}#pcard #vipbtn.dot::after{content:"";position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:#ff3b30;border:2px solid #fff;pointer-events:none}',
+  '#pcard #vipbtn{position:relative;overflow:visible!important}#pcard #vipbtn.dot::after{content:"";position:absolute;right:-4px;top:-4px;width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:#ff3b30;border:2px solid #fff;pointer-events:none;z-index:2}',
   '#hbio.vh{padding:0!important;display:block!important;background:#030a26!important;color:#f6e7c0;font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.3;overflow:hidden}',
   '.vh *{box-sizing:border-box}.vh .wr{position:relative;height:100%;max-width:470px;margin:0 auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);background:linear-gradient(#0000 95px,#030a2699 190px,#030a2600 260px),' + u('bg') + ' center calc(env(safe-area-inset-top,0px) - 46px)/auto 640px no-repeat #030a26}',
   '.vh .top{position:relative;flex:none;height:108px}.vh .top .v{position:absolute;left:8px;top:8px;height:52px}.vh .lv{position:absolute;left:10px;top:62px;width:100px;text-align:center;font-size:12.5px;color:#dfe9ff;text-shadow:0 1px 3px #000,0 0 5px #000}.vh .lv b{color:#ffd770}',
