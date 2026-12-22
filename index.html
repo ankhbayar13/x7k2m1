@@ -11278,7 +11278,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='f0f30fb0ba';
+var UPDB='9070cbf96a';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -31229,5 +31229,31 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 })();
 </script>
 <script src="bal/adm.js?v=2"></script>
+<script id="hlpm">
+/* Цэс → «Тусламж»: вэб сайтын тусламжийн хуудсыг тоглоомоос гаргалгүй нээнэ */
+(function(){
+  var OP='hlpOpen()', T='<div class="mnx" onclick="hlpOpen()"><img src="hf/mn_help.webp?v=1" alt="Тусламж"></div>';
+  try{ var g=MENU.find(function(x){ return x.t.indexOf('Бусад')>=0; }); if(g&&!g.i.some(function(x){ return x[1]==='Тусламж'; })){ var k=g.i.findIndex(function(x){ return x[1]==='Заавар'; }); g.i.splice(k<0?g.i.length:k,0,['🛟','Тусламж',OP]); } MND['Тусламж']='Асуулт, хариулт, бидэнд бичих'; }catch(e){}
+  var _m=menuHTML; menuHTML=function(){ var h=_m.apply(this,arguments); try{ if(MNI) h=h.replace(/<button class="btn"[^>]*onclick="hlpOpen\(\)"[^>]*>[\s\S]*?<\/button>/,function(){ return mnWrap('Тусламж',T); }); }catch(e){} return h; };
+  var st=document.createElement('style'); st.textContent='#hlpv{position:fixed;inset:0;z-index:99986;background:#fff;display:flex;flex-direction:column}#hlpv .t{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(6px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 6px calc(16px + env(safe-area-inset-left,0px));background:#2a170c;color:#ffd770;font:bold 17px sans-serif}#hlpv .t button{min-width:44px;height:40px;padding:0 14px;border-radius:20px;border:1px solid #c9972b;background:#4a2e16;color:#ffe9b0;font:bold 15px sans-serif;cursor:pointer}#hlpv iframe{flex:1;min-height:0;width:100%;border:0;background:#fff}';
+  document.head.appendChild(st);
+  window.hlpClose=function(){ var v=document.getElementById('hlpv'); if(v) v.remove(); };
+  function game(u){ return /^\/(index\.html)?$/.test(u.pathname)&&(u.origin===location.origin||/(^|\.)talnutgiinhaan\.com$/.test(u.hostname)); }
+  window.hlpOpen=function(k){
+    hlpClose(); var v=document.createElement('div'); v.id='hlpv';
+    v.innerHTML='<div class="t"><span>Тусламж</span><button type="button" onclick="hlpClose()">✕ Хаах</button></div><iframe title="Тусламж"></iframe>';
+    var f=v.querySelector('iframe');
+    var fix=function(){ try{
+      var w=f.contentWindow, d=w.document; if(w.location.href==='about:blank') return;
+      if(game(w.location)){ hlpClose(); return; }
+      if(d.readyState==='loading'||d.__hl) return; d.__hl=1;
+      d.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[href]'); if(!a) return; var u=new URL(a.href,w.location.href); if(game(u)){ e.preventDefault(); hlpClose(); } },true);
+      var i=d.getElementById('fi'), id=typeof myPid==='function'?myPid():''; if(i&&!i.value&&id) i.value=id;
+    }catch(e){} };
+    f.onload=fix; var iv=setInterval(function(){ if(!v.isConnected) clearInterval(iv); else fix(); },250);
+    f.src='web/tuslamj.html'+(k?'#'+k:''); document.body.appendChild(v);
+  };
+})();
+</script>
 </body>
 </html>
