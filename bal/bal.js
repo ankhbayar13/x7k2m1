@@ -1244,7 +1244,7 @@ W.balG2Pick = function(hid, s){ var o = g2S(), cur = (o.eq[hid] || {})[s], L = o
     + '<button class="btn" style="width:100%;margin-top:10px" onclick="this.closest(\'#g2pk\').remove()">Хаах</button></div>'; document.body.appendChild(p); };
 function g2HeroCard(hid){ var o = g2S(), e = o.eq[hid] || {}, bs = 'padding:4px 8px;font-size:12px', h = '<div class="card"><h3>⚔ Тоноглол</h3><div class="sm">Цохилт +' + Math.round(g2B(hid, 'a') * 100) + '%, бие +' + Math.round(g2B(hid, 'h') * 100) + '%</div>';
   G2.sl.forEach(function(x){ var it = e[x[0]] ? g2Get(e[x[0]]) : null, av = o.it.some(function(y){ return y.s === x[0] && (!it || y.id !== it.id); });
-    h += '<div class="row" style="margin-top:6px"><div>' + (it ? g2Ico(it, 30) + ' <b style="color:' + G2.col[it.r] + '">' + G2.rn[it.r] + ' ' + g2Name(it) + '</b> ' + g2Stars(it.st) + ' <span class="sm">+' + Math.round(g2Val(it, hid) * 100) + '%</span>' : '<span style="font-size:22px;opacity:.4">' + x[2] + '</span> ' + x[1] + ': <span class="sm">хоосон</span>') + '</div><div style="white-space:nowrap">'
+    h += '<div class="row" style="margin-top:6px"><div>' + (it ? g2Ico(it, 30) + ' <b style="color:' + G2.col[it.r] + '">' + G2.rn[it.r] + ' ' + g2Name(it) + '</b> ' + g2Stars(it.st) + ' <span class="sm">+' + Math.round(g2Val(it, hid) * 100) + '%</span>' : '<span style="opacity:.4;filter:grayscale(1)">' + itIco('it_hg_' + x[0] + '_1', x[2], 30) + '</span> ' + x[1] + ': <span class="sm">хоосон</span>') + '</div><div style="white-space:nowrap">'
       + (av ? '<button class="btn" style="' + bs + '" onclick="balG2Pick(\'' + hid + '\',\'' + x[0] + '\')">' + (it ? 'Солих' : 'Өмсгөх') + '</button>' : '')
       + (it && it.st < 5 ? '<button class="btn" style="' + bs + ';margin-left:4px" onclick="balG2Up(' + it.id + ')">★ ' + g2Cost(it) + '🔮</button>' : '')
       + (it ? '<button class="btn" style="' + bs + ';margin-left:4px;background:#5b3d1e" onclick="balG2Off(\'' + hid + '\',\'' + x[0] + '\')">Тайлах</button>' : '') + '</div></div>'; });
@@ -1261,7 +1261,7 @@ ok(function(){ var _sh = shopHTML; shopHTML = function(){ var h = _sh.apply(this
   var m = '<h3 style="margin:12px 4px 4px">Алт худалдан авах</h3>', k = h.indexOf(m), x = g2InvCard() + g2EvCard(); h = k >= 0 ? h.slice(0, k) + x + h.slice(k) : h + x; }catch(e){} return h; }; });
 // унах: хайрцагны хуяг v2 болно
 function g2Roll(t){ var x = Math.random() * 100, a = 0; for(var r = 1; r <= 3; r++){ a += t[r - 1]; if(x < a) return r; } return 1; }
-function g2Item(it){ var sl = g2Sl(it.s); return {k: 'g2_' + it.id, e: sl[2], n: G2.rn[it.r] + ' ' + g2Name(it) + ' ' + it.st + '★', c: CHC[[0, 1, 2, 4][it.r]], q: 1}; }
+function g2Item(it){ var sl = g2Sl(it.s); return {k: 'g2_' + it.id, e: itIco('it_hg_' + it.s + '_' + it.r, sl[2], 38), n: G2.rn[it.r] + ' ' + g2Name(it) + ' ' + it.st + '★', c: CHC[[0, 1, 2, 4][it.r]], q: 1}; }
 ok(function(){ var _c = chHgI; chHgI = function(r){ if(!W.balHg2()) return _c.apply(this, arguments); var r2 = [0, 1, 2, 2, 3][r] || 1, it = g2New(G2.sl[Math.floor(Math.random() * 5)][0], r2, 1); return g2Item(it); }; });
 // тулааны ялалтаас: 10% тоноглол + 1–3 🔮, бүлгийн сүүлийн тулаан (босс) баталгаатай тоноглол. Нөхөрсөг, давталтад үгүй.
 ok(function(){ var _bf = btFinish; btFinish = function(win){ var e = (typeof BT !== 'undefined' && BT) ? BT.e : null, done = !!(typeof BT !== 'undefined' && BT && BT.done), cur = CPC, r = _bf.apply(this, arguments);

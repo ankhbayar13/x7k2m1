@@ -285,7 +285,7 @@
       for(let q=0;q<3;q++){ const r=L[q]&&RELICS.find(z=>z.id===L[q]); right+='<button class="hv-rs'+(r?' on':'')+'" data-hv="pk" data-t="r" data-i="'+q+'">'+(r?ico(r.ic,46):'<b>+</b>')+'<small>'+(r?r.n:'Хоосон')+'</small></button>'; }
       right+='</div>';
       if(g){ right+='<div class="hv-gh">Хуяг</div><div class="hv-gs g5">';
-        g.G2.sl.forEach(x=>{ const it=eq[x[0]]&&gs.it.find(y=>y.id===eq[x[0]]); right+='<button class="hv-rs'+(it?' on':'')+'" data-hv="pk" data-t="g" data-i="'+x[0]+'" style="'+(it?'border-color:'+g.G2.col[it.r]:'')+'">'+(it?gIco(it,44):'<b style="opacity:.45">'+x[2]+'</b>')+'<small>'+x[1]+'</small></button>'; });
+        g.G2.sl.forEach(x=>{ const it=eq[x[0]]&&gs.it.find(y=>y.id===eq[x[0]]); right+='<button class="hv-rs'+(it?' on':'')+'" data-hv="pk" data-t="g" data-i="'+x[0]+'" style="'+(it?'border-color:'+g.G2.col[it.r]:'')+'">'+(it?gIco(it,44):'<span style="opacity:.32;filter:grayscale(1);line-height:0">'+gIco({s:x[0],r:1},44)+'</span>')+'<small>'+x[1]+'</small></button>'; });
         right+='</div>'; }
       right+='<div class="hv-stl">Нүд дээр дарж сонгоно</div>';
     } else if(pk.t==='w'){
