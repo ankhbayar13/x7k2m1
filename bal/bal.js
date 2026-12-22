@@ -708,6 +708,7 @@ function shpApply(){ ok(function(){
 function shSh(n){ var ids = []; ok(function(){ ids = Object.keys(S.heroes || {}); }); if(!ids.length) return 0; S.sh = S.sh || {}; for(var i = 0; i < n; i++){ var id = ids[Math.floor(Math.random() * ids.length)]; S.sh[id] = (S.sh[id] || 0) + 1; } return n; }
 function shIt(o){ S.it = S.it || {}; for(var k in o) S.it[k] = (S.it[k] || 0) + o[k]; }
 function vipAmt(){ return W.balShopOff() ? SHP.vipOld : ((S.bal && S.bal.vip50 && Date.now() < S.bal.vip50) ? SHP.vipOld : SHP.vip); }
+W.vipAmt = vipAmt;
 function vipQ(){ ok(function(){ if(!W.balShopOff() && vipActive()) S.qxt = Math.max(S.qxt || 0, S.vip.end); }); }
 ok(function(){ var _gp = grantPack; grantPack = function(id){ var had = !!(S.paid && S.paid.starter); var r = _gp.apply(this, arguments);
   try{ if(!W.balShopOff()){ if(id === 'starter' && !had && S.paid.starter){ shSh(SHP.stSh); shIt(SHP.stIt); try{ save(); }catch(e){} } if(id === 'month') vipQ(); } }catch(e){} return r; }; });

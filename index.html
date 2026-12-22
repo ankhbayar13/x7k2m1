@@ -11278,7 +11278,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='dee98591bb';
+var UPDB='454aa53e79';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -12392,7 +12392,6 @@ bcard=function(k){
   const RULES=[
     {m:"openM('shop')",  n:'Дэлгүүр',   pl:3, ch:2},
     {m:"openM('soc')",   n:'Найз',      pl:4, ch:3},
-    {m:"daily()",        n:'Үйл явдал', pl:5, ch:4},
     {m:"chatOpen()",     n:'Чат',       pl:5, ch:4},
     {m:"openM('patrol')",n:'Өдрийн бэлэг', pl:3, ch:2}
   ];
@@ -14499,7 +14498,7 @@ rkGiftOf=function(l){ return {alt:[0,0,50,60,70,80,90,100,200,300,400][l]||0, go
     wk:()=>({how:'Өвлийн баярын үеэр нийт 7 өдөр тоглоомд ор.',crit:'7 өдөр орох.',prog:'Орсон өдөр: '+((S.ob26&&S.ob26.c)||0)+'/7',dur:'Үүрд.',go:'obOpen()',gn:'❄ Өвлийн баяр'}),
     s1:()=>({how:'1-р улиралд (Багийн арена) Мянгатын дарга буюу түүнээс дээш цолд хүрээд улирлыг дуусга.',crit:'Улирлын дээд цол ≥ Мянгатын дарга (1500 Эло).',prog:'Одоогийн Эло: '+((S.ta&&S.ta.er)||1000),dur:'Үүрд.',go:"openM('season')",gn:'🏆 Улирал'}),
     s1k:()=>({how:'1-р улиралд Их Хаан (2100 Эло) цолд хүрээд улирлыг дуусга.',crit:'Улирлын дээд цол = Их Хаан.',prog:'Одоогийн Эло: '+((S.ta&&S.ta.er)||1000),dur:'Үүрд.',go:"openM('season')",gn:'🏆 Улирал'}),
-    kh:()=>({how:'«Үйл явдал» → «Хааны шагнал» худалдаж аваад 1-р шатны Хааны шагналыг ав.',crit:'Хааны шагнал идэвхтэй байх.',prog:(S.pass&&S.pass.vip)?'<span class="ok">Хааны шагнал идэвхтэй ✓</span>':'<span class="no">Хааны шагнал аваагүй</span>',go:"evoShow(1)",gn:'👑 Хааны шагнал',dur:'Тухайн 20 хоногийн улирал дуустал'}),
+    kh:()=>({how:'«VIP» → «Багц» хэсгээс Хааны шагнал худалдаж аваад 1-р шатны Хааны шагналыг ав.',crit:'Хааны шагнал идэвхтэй байх.',prog:(S.pass&&S.pass.vip)?'<span class="ok">Хааны шагнал идэвхтэй ✓</span>':'<span class="no">Хааны шагнал аваагүй</span>',go:"evoShow(1)",gn:'👑 Хааны шагнал',dur:'Тухайн 20 хоногийн улирал дуустал'}),
     jm:()=>({how:'Жамуха баатрыг ав (хэлтэрхий цуглуулж, худалдаж, эсвэл хүрдээр). Мөн Жамухын өдрийн хүрдэнд маш ховор (0.5%) унана.',crit:'Жамуха баатар эзэмших.',prog:(S.heroes&&S.heroes.jamukha)?'<span class="ok">Жамуха байгаа ✓</span>':'<span class="no">Жамуха аваагүй</span>',go:"try{jamOpen()}catch(e){}",gn:'🗡 Жамуха',dur:'Үүрд'}),
     dw:()=>{ const n=(S.wdx&&S.wdx.hs)||0; return {how:'⛪ Христийн сүмийг 5/5 болгож барьж дуусга (Судалгаа → Хархорум → Христийн сүм).',crit:'Христийн сүм 5/5.',prog:'Христийн сүм: '+v(n,5,n>=5),go:"RTAB=1;WDT='hs';openM('res')",gn:'⛪ Христийн сүм',dur:'Үүрд таных.'}; },
     cc:()=>{ const g=S.cg||{}, w=(g.mm===miNow())?(g.mw||0):0; return {how:'Картын тулааны сарын Топ 10-ын 1-р байр эзэл (онлайн ялалтаар).',crit:'Тухайн сард ≥50 онлайн ялалт (ботын ялалт тооцохгүй).',prog:'Энэ сар: '+v(w,50,w>=50)+' ялалт',go:"cardOpen()",gn:'🃏 Картын тулаан'}; }
@@ -30243,7 +30242,7 @@ document.head.appendChild(st); })();
       var pi=document.querySelector('#pcard .pi'); if(!pi) return;
       var r=document.getElementById('vipbtn');
       if(!r){ r=document.createElement('div'); r.className='pl'; r.id='vipbtn'; r.style.cssText='font-size:12px;margin-top:2px;cursor:pointer;color:#ffd75a;font-weight:bold;white-space:nowrap';
-        pi.addEventListener('click',function(e){ if(!(e.target&&e.target.closest&&e.target.closest('#vipbtn'))) return; e.stopPropagation(); e.preventDefault(); window.RKV=null; setTimeout(function(){ try{ openM('rank'); }catch(x){} },30); },true);
+        pi.addEventListener('click',function(e){ if(!(e.target&&e.target.closest&&e.target.closest('#vipbtn'))) return; e.stopPropagation(); e.preventDefault(); window.RKV=null; setTimeout(function(){ try{ if(window.vipHub) vipHub(0); else openM('rank'); }catch(x){} },30); },true);
         pi.appendChild(r); }
       var lv=(function(){try{return rkLv();}catch(e){return 0;}})(), ok=(function(){try{return vipActive();}catch(e){return false;}})();
       var t='<img src="hf/gh/vip_tag.webp" style="width:96px;height:auto;display:block;pointer-events:none" title="VIP '+lv+(ok?' ✓':'')+'">';
@@ -30264,6 +30263,7 @@ document.head.appendChild(st); })();
     if(L===10) o.push(['Дээд цол',rkNames()[10],'ШИНЭ',1]);
     o.push(['Зэрэг ахих шагнал','+'+(5*L)+' Алт · '+f(500*L)+' 🪙','',0]);
     return o; }
+  window.rkPerks=perks;
   rkHTML=function(){
     var r=rkS(), lv=rkLv(), t=rkTH(), N=rkNames(), nx=lv<10?t[lv+1]:null, cu=t[lv], today=nowD().toDateString();
     var pct=nx?Math.max(3,Math.min(100,(r.p-cu)/(nx-cu)*100)):100;
@@ -30972,7 +30972,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:not(.red):first-child,html body #wmap 
 html body #wmap #wmsheet:not(.wcard) .btn *{color:inherit!important}
 html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 </style>
-<script src="bal/bal.js?v=25"></script>
+<script src="bal/bal.js?v=26"></script>
 <script src="bal/bag.js?v=3"></script>
 <script src="bal/spd.js?v=2"></script>
 <script src="bal/upw.js?v=3"></script>
@@ -31270,5 +31270,6 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 #chat .kM.kx .kN u.kT{order:8;max-width:100%;overflow:hidden}
 #chat .kM.kx .kN .rkm .rkn{border:0!important;background:none!important;padding:0!important;line-height:1!important}
 </style>
+<script src="bal/vh.js?v=1"></script>
 </body>
 </html>
