@@ -1,21 +1,21 @@
-/* Зүүн дээд самбар: нэр зургийн доор тусдаа, мал ба хүн ам нэг хүрээнд. Баруун талын Чат товчийг нуув (доод талд чатын мөр бий), уншаагүй улаан цэг нь доод мөр дээр гарна.
+/* Зүүн дээд самбар: нэр, мал, хүн ам нэг AI зураг (hf/hb/hudp.webp) дээр; профайл хүрээ хэвээр. Баруун талын Чат товчийг нуув (доод талд чатын мөр бий), уншаагүй улаан цэг нь доод мөр дээр гарна.
    Унтраах: localStorage dxx_hudpoff=1 */
 (function(){
   try{ if(localStorage.getItem('dxx_hudpoff')) return; }catch(e){}
-  var PPL = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40'%3E%3Cg stroke='%23301705' stroke-width='2.4'%3E%3Cg fill='%23b98234'%3E%3Ccircle cx='33' cy='11' r='7'/%3E%3Cpath d='M21 37c0-10 5-16 12-16s12 6 12 16z'/%3E%3C/g%3E%3Cg fill='%23ffd56a'%3E%3Ccircle cx='17' cy='12' r='8.5'/%3E%3Cpath d='M2 38c0-11 6-17 15-17s15 6 15 17z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")";
-  var P = '#pcard #hudp ', N = '#pcard .pi #pname.pl.pn', st = document.createElement('style'); st.id = 'hudpcss';
+  var P = '#pcard #hudp ', N = P + '#pname.pl.pn', st = document.createElement('style'); st.id = 'hudpcss';
   st.textContent = [
-  '#pcard #hudp{width:104px;box-sizing:border-box;border:8px solid transparent;border-left-width:10px;border-right-width:10px;border-image:url(hf/hb/pan.webp) 80 fill/14px stretch;padding:0;filter:drop-shadow(0 2px 3px #0009)}',
-  P + '.pl,' + P + '.pl.pn{border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;box-sizing:border-box;overflow:visible!important;white-space:nowrap}',
-  N + ':not(.vipn){width:104px!important;min-width:0!important;height:28px!important;margin:0 0 1px!important;border-width:6px 17px!important;border-image-width:6px 17px!important;box-sizing:border-box!important;font:800 13px/16px Inter,Arial,sans-serif!important;color:#ffe08a!important;text-align:center;text-shadow:0 1px 2px #000!important}',
-  N + '.hpnl:not(.vipn){font-size:10px!important;letter-spacing:-.3px!important;text-overflow:clip;border-left-width:11px!important;border-right-width:11px!important}',
-  N + '.vipn{margin-bottom:7px!important}' + N + '.vipn.hpnl{font-size:9.5px!important;letter-spacing:-.3px!important}',
-  P + '.hprow{position:relative;height:25px;font-size:0!important;line-height:25px!important;color:#fff3cf;cursor:pointer}',
-  P + '.hprow b,' + P + '.hprow #pwk{position:absolute;right:0;left:25px;top:0;text-align:center;font:800 14px/25px Inter,Arial,sans-serif!important;text-shadow:0 1px 2px #000}',
-  P + '.hprow.hplg b{font-size:11.5px!important}',
-  P + '.hprow img.emj{position:absolute;left:0;top:2px;width:23px!important;height:21px!important;object-fit:contain;margin:0!important}',
-  P + '#hpherd{height:31px}' + P + '#hpherd .hb{position:absolute;left:0;right:0;bottom:1px;height:5px;margin:0!important}',
-  P + '#pwkrow img.emj{display:none!important}' + P + '#pwkrow{background:' + PPL + ' 0 3px/23px 20px no-repeat!important}',
+  '#pcard #hudp{position:relative;width:126px;aspect-ratio:940/1278;margin:0 0 2px;background:url(hf/hb/hudp.webp?v=2) 0 0/100% 100% no-repeat;filter:drop-shadow(0 2px 3px #0009)}',
+  P + '.pl,' + N + '{position:absolute!important;box-sizing:border-box!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;border-radius:0!important;white-space:nowrap;transform:none!important;overflow:hidden!important}',
+  N + '{left:15.32%!important;width:69.36%!important;top:21.36%!important;height:12.21%!important;display:flex!important;align-items:center;justify-content:center;font:800 14px/1 Inter,Arial,sans-serif!important;letter-spacing:0!important;color:#ffe08a!important;text-shadow:0 1px 2px #000!important}',
+  N + '.hpnl{font-size:11px!important;letter-spacing:-.3px!important}',
+  /* VIP: ард нь өнгөгүй, үсэг нь профайл дээрх шиг алт-цагаан-цэнхэр урсдаг */
+  N + '.vipn{background:linear-gradient(100deg,#ffe58a 0%,#fff 18%,#8fd0ff 34%,#ffe58a 52%,#fff 66%,#6fb8ff 82%,#ffe58a 100%) 0 0/250% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:none!important;animation:vipt 3.5s linear infinite!important;filter:drop-shadow(0 0 3px #4aa8ffaa) drop-shadow(0 1px 1px #000)}' + P + '#pname.vipn::before,' + P + '#pname.vipn::after,' + P + '#pname .khsp{display:none!important}',
+  P + '.hprow{left:3.19%!important;width:93.62%!important;height:16.12%!important;font-size:0!important;cursor:pointer}' + P + '#hpherd{top:42.41%!important}' + P + '#pwkrow{top:59.39%!important}',
+  P + '.hprow b{position:absolute;z-index:1;left:28.86%;right:5%;top:2px;bottom:0;display:flex;align-items:center;justify-content:center;font:800 14.5px/1 Inter,Arial,sans-serif!important;color:#fff3cf;text-shadow:0 1px 2px #000,0 0 3px #000}' + P + '.hprow.hplg b{font-size:12px!important;letter-spacing:-.2px}',
+  P + '.hprow img.emj{display:none!important}',
+  P + '#hpherd .hb{position:absolute;left:28.41%;right:5.2%;top:17.5%;height:66%;width:auto!important;margin:0!important;background:none!important;border:0!important;border-radius:0 9px 9px 0;overflow:hidden}' + P + '#hpherd .hb i{height:100%;border-radius:0;background:linear-gradient(#5f9a34cc,#2f5c18cc)!important}',
+  'body #pcard{left:0!important}#pcard .pi,#pcard .pi:has(#pname.vipn){transform:none!important;margin-top:-6px!important}#pcard #vipbtn{margin:-4px auto 0!important;align-self:center}body #rcol #obb,body #rcol #ofbtn{left:32px!important}',
+  '@media(max-height:740px){#pcard #hudp{width:104px}'+N+'{font-size:12px!important}'+N+'.hpnl{font-size:8.5px!important;letter-spacing:-.4px!important}body #rcol #obb,body #rcol #ofbtn{left:21px!important}'+P+'.hprow b{font-size:12.5px!important}'+P+'.hprow.hplg b{font-size:10px!important}}',
   'body:has(#jfeed) #rcol button[onclick="chatOpen()"]{display:none!important}',
   '#jfeed.hpun::after{content:"";position:absolute;left:10.2%;top:12%;width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:#ff3b30;border:2px solid #fff;pointer-events:none}'
   ].join('');
@@ -24,7 +24,7 @@
     var pi = document.querySelector('#pcard .pi'), nm = document.getElementById('pname'), h = document.getElementById('pherd'), w = document.getElementById('pwkrow');
     if(!pi || !nm || !h || !w) return;
     var box = document.getElementById('hudp'), hr = h.closest('.pl');
-    if(!box){ box = document.createElement('div'); box.id = 'hudp'; pi.insertBefore(box, nm.nextSibling); hr.id = 'hpherd'; hr.classList.add('hprow'); w.classList.add('hprow'); box.appendChild(hr); box.appendChild(w); }
+    if(!box){ box = document.createElement('div'); box.id = 'hudp'; pi.insertBefore(box, pi.firstChild); box.appendChild(nm); hr.id = 'hpherd'; hr.classList.add('hprow'); w.classList.add('hprow'); box.appendChild(hr); box.appendChild(w); }
     [hr, w].forEach(function(r){ r.classList.toggle('hplg', r.textContent.trim().replace(/[^\d\/]/g, '').length > 7); });
     nm.classList.toggle('hpnl', nm.textContent.trim().length > 9);
     var jf = document.getElementById('jfeed'); if(jf) jf.classList.toggle('hpun', !!document.querySelector('#rcol button[onclick="chatOpen()"] .chdot.on'));
