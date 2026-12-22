@@ -374,7 +374,9 @@ W.balAlt = function(n){ n = Math.max(0, +n || 0); if(!n) return 0; var d = null;
 // 7з. 3v3: жинхэнэ Эло, ботоос оноо хязгаартай
 W.balTaD = function(o, P, win, pt){ var d = win ? pt[0] : -pt[1];
   ok(function(){ var X = W.TA_ELO; if(!X) return; var Rm = X.get(), Ro = X.opp(o, P), K = ((S.ta && S.ta.en) || 0) < 10 ? 40 : 32, r = X.delta(Rm, Ro, K); d = win ? r[0] : -r[1];
-    if(o && o.bot && win){ var b = day(S, 'balTB'); if(b.n >= 5 || Rm >= 1300) d = 0; else { b.n++; d = Math.max(1, Math.round(d/2)); } }
+    /* Бот: ялах, ялагдах хоёулаа хагас (өмнө нь ялалт хагас, ялагдал бүтэн тул ботуудтай тоглох тусам Эло буурдаг байсан).
+       Өдөрт ботыг 5 ялсны дараа эсвэл 1300+ Элод боттой тулаан Эло өөрчлөхгүй (дасгал) */
+    if(o && o.bot){ var b = day(S, 'balTB'); if(b.n >= 5 || Rm >= 1300) d = 0; else { if(win) b.n++; d = (d < 0 ? -1 : 1) * Math.max(1, Math.round(Math.abs(d)/2)); } }
     if(o && !o.bot && o.u){ var dr = X.delta(Ro, Rm, 32); balTaHit(o.u, win ? -dr[1] : dr[0]); } });
   return d; };
 
