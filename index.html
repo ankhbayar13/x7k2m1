@@ -2758,7 +2758,7 @@ function heroInfo(id,pick,tab){
   let body=!ow?'<div class="sm" style="text-align:center;margin-bottom:8px">Эзэмшээгүй баатар. Дуудлагаар олно.</div>'+hdSkillHTML(id,false)+'<button class="btn" onclick="hdClose();openM(\'summon\')">🎴 Баатар дуудах</button>'+(admOn()?'<button class="btn" onclick="giveHero(\''+id+'\');heroInfo(\''+id+'\')">👑 Админ: нэмэх</button>':''):
     HDS.tab==='stats'?hdStatsHTML(id):HDS.tab==='skill'?hdSkillHTML(id,true):HDS.tab==='star'?hdStarHTML(id):hdStatsHTML(id);
   o.innerHTML='<div class="hd-top"><button class="hd-bk" onclick="hdClose()">‹ Баатар</button>'+(ow?'<div class="hd-pw">⚔ '+f(heroPowerEff(id))+'</div>':'')+'</div>'+
-    '<div class="hd-nm"><span class="hd-rr" style="--g:'+r.g+'">'+r.n+'</span><b>'+H.n+'</b><i>'+(HEPI[id]||'')+'</i></div>'+
+    '<div class="hd-nm"><span class="hd-rr grk g'+H.s+'" style="--g:'+r.g+'">'+r.n+'</span><b>'+H.n+'</b><i>'+(HEPI[id]||'')+'</i></div>'+
     '<div class="hd-stage">'+(st?'<div class="hd-sc">'+wsl+'</div>':'<div class="hd-sc"></div>')+'<div class="hd-art">'+hdImg(id,!ow,'hd-img',Math.floor(Math.min(innerHeight*0.30,240)*0.92))+'</div>'+(st?'<div class="hd-sc">'+rsl+'</div>':'<div class="hd-sc"></div>')+
     '</div>'+
     (ow?'<div class="hd-stl">'+(nav?'<button class="hd-nv" onclick="hdNav(-1)">‹</button>':'')+'<span>Lv '+hlv(id)+' '+stRow(starOf(id),14)+'</span>'+(nav?'<button class="hd-nv" onclick="hdNav(1)">›</button>':'')+'</div>':'')+
@@ -11278,7 +11278,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='d0f58cd2cf';
+var UPDB='ce9d148e1f';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -14238,7 +14238,7 @@ var HSEL=null, HSOP=0;
     const ow=!!S.heroes[id], r=RAR[H.s], full=HFULL.indexOf(id)>=0, d=SPRDATA['hp_'+id];
     let art= full?'<img class="hs-fb'+(ow?'':' dim')+'" src="hf/'+id+'.webp?v=2" alt="">':(d?'<img class="hs-pt" src="'+d[0]+'" style="'+(ow?'':'filter:grayscale(1) brightness(.35)')+'">':'');
     return '<div class="hs-st">'+art+'</div>'+
-      '<div class="hs-inf"><i class="hs-rr" style="--g:'+r.g+'">'+r.n+'</i><span>'+(ow?'⚔ '+f(heroPowerEff(id)):'Эзэмшээгүй')+'</span></div>'; }
+      '<div class="hs-inf"><i class="hs-rr grk g'+H.s+'" style="--g:'+r.g+'">'+r.n+'</i><span>'+(ow?'⚔ '+f(heroPowerEff(id)):'Эзэмшээгүй')+'</span></div>'; }
   function banner(id){ return '<div class="hs-bn"><img src="hf/b_'+id+'.webp" alt="" onclick="hsDetail()"></div>'; }
   function popup(){
     const ch=(on,fn,t)=>'<button class="'+(on?'on':'')+'" onclick="'+fn+'">'+t+'</button>';
@@ -16396,12 +16396,12 @@ window.sdDbg={build,step,startRound,endRound,aiOrders,cleanOrd,cleanPack,myPack,
     const img=HF.indexOf(id)>=0?'<img class="srimg" src="hf/'+id+'.webp?v=2" alt="">':hpi(id,220,1);
     return '<div class="srv t'+t+'" style="--c:'+col+';--g:'+R.g+';--c1:'+R.g.split(',')[0]+'"><div class="srbg"></div><div class="srglow"></div>'
       +'<div class="srhero">'+img+'</div>'
-      +'<div class="srside">'+frameCard(g,'srbig')+'<div class="srlab"><i class="srrar" style="background:linear-gradient(180deg,'+R.g+')">'+R.n+'</i><b class="srnm">'+g.n+'</b><div class="sm">⚔ '+f(heroPowerEff(id))+' · '+status(g)+'</div></div>'
+      +'<div class="srside">'+frameCard(g,'srbig')+'<div class="srlab"><i class="srrar grk g'+g.s+'" style="background:linear-gradient(180deg,'+R.g+')">'+R.n+'</i><b class="srnm">'+g.n+'</b><div class="sm">⚔ '+f(heroPowerEff(id))+' · '+status(g)+'</div></div>'
       +'</div><div class="srstory">'+story(id)+'</div>'
       +(last?'<div class="srbtns">'+(n>1?'<button class="btn red" onclick="srSum()">Үргэлжлүүлэх ›</button>':'<button class="btn red" onclick="srToHero(\''+id+'\')">Баатар руу очих</button><button class="btn" onclick="srClose()">Болсон</button>')+'</div>':'<div class="srbtns"><button class="btn red srnx" id="srnx" disabled>Дараагийнх ›</button></div>')+(n>1?'<div class="srcnt">'+(idx+1)+' / '+n+'</div>':'')+'</div>'; }
   let GOT=[];
   window.srSum=function(){ clr(); const o=document.getElementById('boxov'); if(!o) return; const best=GOT[0], bt=tierOf(best);
-    o.innerHTML='<div class="srw"><div class="srsum"><h3>Дуудсан баатрууд</h3><div class="srgrid">'+GOT.map((g,i)=>'<div class="srcell" style="animation-delay:'+(i*0.18)+'s">'+frameCard(g,'t'+tierOf(g))+'<div class="sm">'+status(g)+'</div></div>').join('')+'</div>'
+    o.innerHTML='<div class="srw"><div class="srsum'+(GOT.length>6?' mny':'')+'"><h3>Дуудсан баатрууд</h3><div class="srgrid">'+GOT.map((g,i)=>'<div class="srcell" style="animation-delay:'+(i*0.18)+'s">'+frameCard(g,'t'+tierOf(g))+'<div class="sm">'+status(g)+'</div></div>').join('')+'</div>'
       +'<div class="srbtns"><button class="btn red" onclick="srToHero(\''+best.h.id+'\')">Баатар руу очих</button><button class="btn" onclick="srClose()">Болсон</button></div></div></div>';
     GOT.forEach((g,i)=>T(()=>{ try{ sfxRev(tierOf(g)); }catch(e){} },i*180+100)); };
   function seq(o,got){
@@ -31013,7 +31013,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="bal/bwin16.js?v=16"></script>
 <script src="bal/qst.js?v=8"></script>
 <script src="bal/wiki.js?v=3"></script>
-<script src="hv2/hv2.js?v=10"></script>
+<script src="hv2/hv2.js?v=11"></script>
 <script src="bal/hg5.js?v=1"></script>
 <script src="bal/ob.js?v=9"></script>
 <script id="wadmpf">
@@ -31310,6 +31310,18 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 #chat .kM.kx .kN .kzt img{width:17px!important;height:17px!important}
 </style>
 <script src="bal/vh.js?v=5"></script>
-<script src="bal/shp2.js?v=1"></script>
+<script src="bal/shp2.js?v=2"></script>
+<style id="grkcss">
+/* Баатрын зэргийн тэмдэг (S+, S, A, B, C): AI зураг hf/gr1..5.webp */
+.grb.g1,.grk.g1{--gi:url(hf/gr1.webp?v=1)}.grb.g2,.grk.g2{--gi:url(hf/gr2.webp?v=1)}.grb.g3,.grk.g3{--gi:url(hf/gr3.webp?v=1)}.grb.g4,.grk.g4{--gi:url(hf/gr4.webp?v=1)}.grb.g5,.grk.g5{--gi:url(hf/gr5.webp?v=1)}
+.grb[class*=" g"],.grk{background:var(--gi) center/contain no-repeat!important;border:0!important;border-image:none!important;box-shadow:none!important;color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:none!important;font-size:0!important;padding:0!important;border-radius:0!important;filter:drop-shadow(0 1px 2px #000c);overflow:visible!important}
+.grb[class*=" g"]{width:34px!important;height:34px!important;min-width:0!important}.hs-c .grb,.srcd .grb{left:3%!important;bottom:22%!important}.hc .grb{left:3%!important;top:3%!important}
+.hd-rr.grk,.hs-rr.grk{display:inline-block;width:46px!important;height:46px!important;min-width:0!important;flex:none;vertical-align:middle}
+#hs.hv2 .hv-hx .rr.grk{width:32px!important;height:32px!important;left:0!important;top:0!important}
+#hs.hv2 .hv-nm .r.grk{width:48px!important;height:48px!important;margin:-6px 0}
+#boxov .srsum{background:#090b14 url(hf/sr_sum.webp?v=1) center/cover no-repeat!important}
+@media (orientation:portrait){#boxov .srsum{padding-top:36vh!important;padding-bottom:7vh!important}#boxov .srcell{width:min(28vw,15vh)}#boxov .srsum.mny .srcell{width:min(21.5vw,11.5vh)}#boxov .srsum.mny .srgrid{gap:6px 6px}}
+.srrar.grk{display:block!important;width:96px!important;height:96px!important;margin:0 auto 2px!important}
+</style>
 </body>
 </html>

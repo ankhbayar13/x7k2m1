@@ -192,7 +192,7 @@
 
   function card(x){ const id=x.id, o=own(id), r=RAR[x.s]||RAR[1];
     return '<button class="hs-c hv-hx'+(o?'':' hn')+(HV.sel===id?' sel':'')+'" style="--g:'+r.g+'" data-hv-id="'+id+'">'+
-      '<span class="o"><img src="'+thumb(id)+'" alt=""></span><i class="rr">'+r.n+'</i>'+(red(id)?'<i class="hv-dot"></i>':'')+(o&&S.newH&&S.newH[id]?'<i class="nw">ШИНЭ</i>':'')+
+      '<span class="o"><img src="'+thumb(id)+'" alt=""></span><i class="rr grk g'+x.s+'">'+r.n+'</i>'+(red(id)?'<i class="hv-dot"></i>':'')+(o&&S.newH&&S.newH[id]?'<i class="nw">ШИНЭ</i>':'')+
       (o?'<span class="lv">'+hlv(id)+'</span><span class="dm">'+stR(starOf(id),'◆')+'</span>':'<span class="sh">Түгжээтэй</span>')+'</button>'; }
   function listHTML(){ const l=ord(), a=l.filter(x=>own(x.id)), b=l.filter(x=>!own(x.id));
     return a.map(card).join('')+(b.length?'<div class="hv-sep">Түгжээтэй</div>'+b.map(card).join(''):'')+(l.length?'':'<div class="hv-sep">Баатар алга</div>'); }
@@ -253,7 +253,7 @@
       (o?'<button class="hv-rb" data-hv="stats" style="left:'+(heroR-90)+'px;top:162px">'+(canLv(id)?'<i class="hv-dot"></i>':'')+'<span class="c">'+IC.up+'</span><small>Lv '+lv+(lv<HLMAX?' → '+(lv+1):'')+'</small></button>'+
         '<button class="hv-rb" data-hv="gear" style="left:'+(heroR-90)+'px;top:254px"><span class="c">'+IC.det+'</span><small>Хэрэгсэл</small></button>':'')+
       '<div class="hv-rp" style="width:'+RPW+'px">'+
-        '<div class="hv-nm"><i class="r" style="--g:'+r.g+'">'+r.n+'</i><b>'+x.n+'</b></div>'+
+        '<div class="hv-nm"><i class="r grk g'+x.s+'" style="--g:'+r.g+'">'+r.n+'</i><b>'+x.n+'</b></div>'+
         '<div class="hv-tags"><span>'+(id==='chinggis'?IC.crown+'Хаадын хаан':(IC.cls[cls(id)]||IC.cls.cav)+(TNAME[cls(id)]||''))+'</span><span>'+IC.row+(TROW[htype(id)]||'')+'</span>'+(fac(id)?'<span>'+IC.fac+fac(id)+'</span>':'')+'</div>'+
         '<div class="hv-lb">Ур чадвар</div><div class="hv-sks">'+L.map(k=>{ const lk=!skOk(id,k); return '<button class="hv-sk'+(lk?' lock':'')+(k.i===3?' aw':'')+'" data-hv-sk="'+k.i+'">'+(canSk(id,k)?'<i class="hv-dot"></i>':'')+'<span class="ic"><img src="'+skImg(id,k)+'" alt="">'+(lk?'<span class="lk">'+IC.lock+'</span>':'')+'</span>'+(lk?'':'<i class="l">'+k.L+'</i>')+'<small>'+(k.i===3?'Сэрэлт':'Lv '+k.lv)+'</small></button>'; }).join('')+'</div>'+
         '<div class="hv-ring"><svg viewBox="0 0 112 112"><circle cx="56" cy="56" r="'+R+'" fill="none" stroke="#0009" stroke-width="12"/><circle cx="56" cy="56" r="'+R+'" fill="none" stroke="url(#hvgg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(C*fr).toFixed(1)+' '+C.toFixed(1)+'"/><defs><linearGradient id="hvgg"><stop offset="0" stop-color="#ffd24a"/><stop offset="1" stop-color="#e06a1a"/></linearGradient></defs></svg><img src="'+thumb(id)+'" alt=""><span class="pz">'+IC.pz+'</span></div>'+
