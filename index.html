@@ -1101,7 +1101,7 @@ function resize(){
   W=Math.ceil(vw/SC); H=Math.ceil(vh/SC);
   cv.width=Math.round(W*SC*DPR); cv.height=Math.round(H*SC*DPR);
   cv.style.width=(W*SC)+'px'; cv.style.height=(H*SC)+'px';
-  layout(); clampPos(); buildBg(); syncEnts('all'); initWild();
+  layout(); clampPos(); buildBg(); syncEnts('all'); initWild(); try{ ensureGuards(); }catch(e){}   // харуул, ажилчид шууд ажлын байран дээрээ (гэрийн үүднээс эхлэхгүй)
   Z=clamp(Z,Zmin,Zmax);
   if(!camInit){ camInit=true; const g=S.pos.ger; cam.x=g.x+15-(W/Z)/2; cam.y=g.y+12-(H/Z)/2; }
   clampCam();
@@ -1584,7 +1584,7 @@ function syncEnts(mode){
   if(mode){
     ents.forEach(e=>{
       if(e.kind==='animal'){ const z=animalZone(e.type); e.x=clamp(e.x,z.x,z.x+Math.max(1,z.w-14)); e.y=clamp(e.y,z.y,z.y+Math.max(1,z.h-12)); e.tx=e.x; e.ty=e.y; }
-      else if(mode==='all'){ e.x=ds[0].x-2+e.idx*3; e.y=ds[0].y+4; e.tx=e.x; e.ty=e.y; e.task=null; e.sel=false; }
+      else if(mode==='all'){ if(e.kind==='person') e._placed=0; e.x=ds[0].x-2+e.idx*3; e.y=ds[0].y+4; e.tx=e.x; e.ty=e.y; e.task=null; e.sel=false; }
     });
     if(mode==='all'){ sel=null; hideBar(); }
   }
@@ -10060,10 +10060,10 @@ window.WRB=["data:image/webp;base64,UklGRiRQAABXRUJQVlA4WAoAAAAQAAAA4AAADgEAQUxQ
       window.gPostList=blds; const GL=window.popGuardLim?popGuardLim(B.length):B.length;
       while(G.length>GL){ let i=G.findIndex(e=>e.gb===undefined); if(i<0) i=G.map(e=>/^mal\d/.test(e.gb||'')).lastIndexOf(true); const e=i>=0?G[i]:G[G.length-1]; ents.splice(ents.indexOf(e),1); G=have(); }
       while(G.length<GL){ const i=G.length, hx=(g0?g0.x:B[0].x)+20, hy=(g0?g0.y:B[0].y)+30; ents.push({kind:'wild',friend:1,name:GN[i%GN.length],role:'Харуул-анчин',type:'guard',x:hx,y:hy,tx:hx,ty:hy,hx:hx,hy:hy,r:16,dir:1,wait:Math.random()*3,moving:false,speed:5}); G=have(); }
-      const sig=B.map(b=>b.k+Math.round(b.x)+','+Math.round(b.y)).join(';')+'|'+G.length; if(sig===SIG) return; SIG=sig;
-      const free=B.filter(b=>!seen.has(b.k)).sort((a,b)=>(a.herd?1:0)-(b.herd?1:0));
+      const free=B.filter(b=>!seen.has(b.k)), sig=B.map(b=>b.k+Math.round(b.x)+','+Math.round(b.y)).join(';')+'|'+G.length, same=sig===SIG; /* тоо ижил ч шинээр үүссэн, байргүй харуул байвал заавал хуваарилна */ if(same&&!(free.length&&G.some(e=>e.gb===undefined))) return; SIG=sig;
+      free.sort((a,b)=>(a.herd?1:0)-(b.herd?1:0));
       G.forEach(e=>{ if(e.gb===undefined){ const b=free.shift(); if(!b) return; e.gb=b.k; e._gnew=1; } });
-      G.forEach(e=>{ const b=B.find(q=>q.k===e.gb); if(!b) return; const first=!!e._gnew; e._gnew=0; e.hx=b.x; e.hy=b.y; e.r=b.herd?26:16; e.tx=b.x; e.ty=b.y; e.wait=0; e.speed=Math.max(e.speed||5,10); if(first){ e.x=b.x; e.y=b.y; }
+      G.forEach(e=>{ const b=B.find(q=>q.k===e.gb); if(!b) return; const first=!!e._gnew; if(same&&!first) return; e._gnew=0; e.hx=b.x; e.hy=b.y; e.r=b.herd?26:16; e.tx=b.x; e.ty=b.y; e.wait=0; e.speed=Math.max(e.speed||5,10); if(first){ e.x=b.x; e.y=b.y; }
         e.role=b.herd?'Мал хамгаалагч':'Модчин-анчин'; });
     }catch(x){} };
 })();
@@ -11281,7 +11281,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='9b899d5196';
+var UPDB='f579b20f26';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -12104,7 +12104,7 @@ bcard=function(k){
   const _up=update;
   update=function(dt){
     /* шинээр гарч ирсэн (тоглоом ачаалсан) ажилчдыг ажлын газарт нь шууд байрлуулна */
-    try{ const work=(typeof dayPhase==='function')&&dayPhase()==='work'; ents.forEach(e=>{ if(e.kind!=='person'||e._placed) return; e._placed=1; if(!work&&!window.NO_GER_REST) return; const J=jobOf(e); if(!J) return; const s=spot(e,J); if(s){ e.x=s.x; e.y=s.y; e.tx=s.x; e.ty=s.y; e.moving=false; e.wait=1+Math.random()*3; } }); }catch(x){}
+    try{ const work=(typeof dayPhase==='function')&&dayPhase()==='work'; ents.forEach(e=>{ if(e.kind!=='person'||e._placed>0) return; if(!work&&!window.NO_GER_REST){ e._placed=1; return; } const J=jobOf(e), s=J&&spot(e,J); if(!s){ e._placed=(e._placed||0)-1; if(e._placed<-600) e._placed=1; return; } e._placed=1; { e.x=s.x; e.y=s.y; e.tx=s.x; e.ty=s.y; e.moving=false; e.wait=1+Math.random()*3; } }); }catch(x){}
     try{ tm+=dt; if(tm>=1){ const step=tm; tm=0; const work=window.NO_GER_REST||((typeof dayPhase==='function')&&dayPhase()==='work');
       ppl().forEach(e=>{ const J=jobOf(e); if(!J) return; const c=center(J);
         const near=!!(work&&c&&!e._in&&!e.task&&!e.post&&Math.hypot(e.x+entCx(e)-c.x,e.y+entH(e)-c.y)<c.R);
@@ -31330,7 +31330,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="bal/brh.js?v=3"></script>
 <script src="bal/offh.js?v=1"></script>
 <script src="bal/wsh.js?v=1"></script>
-<script src="bal/pop.js?v=1"></script>
+<script src="bal/pop3.js?v=3"></script>
 <style id="grkcss">
 /* Баатрын зэргийн тэмдэг (S+, S, A, B, C): AI зураг hf/gr1..5.webp */
 .grb.g1,.grk.g1{--gi:url(hf/gr1.webp?v=1)}.grb.g2,.grk.g2{--gi:url(hf/gr2.webp?v=1)}.grb.g3,.grk.g3{--gi:url(hf/gr3.webp?v=1)}.grb.g4,.grk.g4{--gi:url(hf/gr4.webp?v=1)}.grb.g5,.grk.g5{--gi:url(hf/gr5.webp?v=1)}
