@@ -38,5 +38,5 @@
   W.emsF = function(){ var o = document.getElementById('hbio'); if(o && cur === 'hosp') KMF.hosp(o); };
   W.emsAll = function(){ var all = hpCalc(HPSEL).n >= hpTotal(); TR.forEach(function(t){ HPSEL[t.k] = all ? 0 : wn(t.k); }); ok(function(){ sfx('tap'); }); emsF(); };
   /* судалгаан дээр дарсан үйлдлийн мэдэгдэл харагдана */
-  ['talStart', 'talWd', 'talItem', 'talCoin', 'talRush', 'talQ2'].forEach(function(n){ var f0 = W[n]; if(typeof f0 !== 'function') return; W[n] = function(){ var s0 = W.say; if(W.sayAny) W.say = W.sayAny; try{ return f0.apply(this, arguments); }finally{ W.say = s0; } }; });
+  ['talStart', 'talWd', 'talItem', 'talRush', 'talQ2'].forEach(function(n){ var f0 = W[n]; if(typeof f0 !== 'function') return; W[n] = function(){ var s0 = W.say; if(W.sayAny) W.say = W.sayAny; try{ return f0.apply(this, arguments); }finally{ W.say = s0; } }; });
 })();

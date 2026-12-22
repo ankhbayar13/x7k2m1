@@ -4,7 +4,7 @@
    - Нэг ширхэгийн хугацаа хуучнаараа (түвшин, судалгаа, ажилчдаар хурдасна). Оффлайн ч үргэлжилнэ.
    - Дараалал: Lv1–4 8 цаг, Lv5–9 10 цаг, Lv10+ 12 цаг. Ажиллаж байхад нэмж захиалж болно (дарааллын зай хүртэл).
    - «Давтах» өмнөх хэмжээг дахин захиална. Дууссаныг «Хураах» эсвэл газрын зураг дээрх бөмбөлгөөр авна.
-   - Хурдасгах: Цэргийн хурдасгагч (1ц, 8ц), зоос (барилгын хурдасгалтай нэг өдрийн 120 мин), Алтаар шууд дуусгах.
+   - Хурдасгах: Цэргийн хурдасгагч, Алтаар шууд дуусгах.
    - Түвшний шагнал: Lv5 дараалал 10ц, Lv10 12ц + 15% нэмэлт гарц, Lv15 орц 25% хямд.
    Хуучин бэлэн бүтээгдэхүүн, агуулахын нөөц хэвээр. Цэргийн барилга (морь, харваа, явган) хэвээр автомат.
    Цонх: том зураг, дүрс, цөөн бичиг; дэлгэрэнгүй ⓘ дотор. Унтраах: localStorage dxx_wsqoff=1. */
@@ -95,15 +95,6 @@ W.wqUseIt = function(k, it){ var n = (S.it && S.it[it]) || 0; if(n < 1 || !st(k)
 /* хурдасгагчийн үлдэгдэл цаг (2026-12-23): 8 цагийнхаас 4 цаг хэрэглэвэл 4 цаг нь S.wqBk-д үлдэж, дараа аль ч цехэд яг хэрэгтэй хэмжээгээрээ ашиглагдана */
 W.wqBank = function(){ return Math.max(0, Math.floor(+S.wqBk || 0)); };
 W.wqUseBk = function(k){ var b = W.wqBank(), L = Math.ceil(left(k)); if(b < 1 || !st(k).q){ say2('Үлдэгдэл цаг алга'); sfx2('err'); return; } var u = Math.min(b, L); S.wqBk = b - u; if(S.wqBk < 60) S.wqBk = 0; cut(k, u >= L ? u + 1 : u); say2('⏩ ' + tm(u) + ' хурдаслаа' + (S.wqBk ? ', ' + tm(S.wqBk) + ' үлдлээ' : '')); upd(); };
-/* зоос: барилгын зоосон хурдасгалтай нэг өдрийн хязгаар */
-function dayK(){ return new Date(Date.now() + 8*36e5).toISOString().slice(0, 10); }
-function spdDay(){ S.eco = S.eco || {}; var d = dayK(); if(!S.eco.sp || S.eco.sp.d !== d) S.eco.sp = {d: d, n: 0}; return S.eco.sp; }
-function spdMax(){ return (W.ECO && W.ECO.spdMax) || 120; }
-function incomeH(){ var v = 0; ok(function(){ var r = rate(); ['meat', 'milk', 'wool'].forEach(function(x){ v += (r[x] || 0)*60*ITEMS[x].p; }); v += (r.gold || 0)*60; }); return Math.max(1000, v); }
-function spdCost(min){ return Math.round(incomeH()*((W.ECO && W.ECO.spdK) || 1/30)*min/10)*10; }
-W.wqGold = function(k, min){ var d = spdDay(); min = Math.min(min, spdMax() - d.n, Math.ceil(left(k)/60)); if(min < 1){ say2('Өнөөдрийн зоосны хурдасгал дууссан'); sfx2('err'); return; }
-  var c = spdCost(min); if((S.res.gold || 0) < c){ ok(function(){ noGold(); }); return; }
-  S.res.gold -= c; d.n += min; cut(k, min*60); say2('⏩ ' + min + ' мин хурдаслаа'); upd(); };
 /* Алтаар дуусгах */
 function altCost(k){ return Math.max(1, Math.ceil(left(k)/Q.altSec)); }
 W.wqAlt = function(k){ if(!st(k).q) return; var c = altCost(k); if((S.res.alt || 0) < c){ say2('Алт хүрэхгүй байна'); sfx2('err'); return; }
@@ -130,11 +121,9 @@ function infoHTML(k){ var b = BUILD[k].proc, out = ITEMS[b.out] || {p: 0}, u = u
     h += '<div class="wq-lv' + (L >= m[0] ? ' on' : '') + '"><b>Lv' + m[0] + '</b> ' + m[1] + (L >= m[0] ? ' ✔' : ' 🔒') + '</div>'; });
   if(s.q) h += '<div style="text-align:center;margin-top:6px"><button class="btn wq-sb" style="background:#8a4a3a;color:#fff" onclick="wqCancel(\'' + k + '\')">Цуцлах</button></div>';
   return h + '</div>'; }
-function spdHTML(k){ var h = '<div class="wq-spd">', d = spdDay(), sl = spdMax() - d.n, g = S.res.gold || 0;
+function spdHTML(k){ var h = '<div class="wq-spd">';
   Q.spdItems.forEach(function(it){ var n = (S.it && S.it[it]) || 0;
     h += '<button class="wq-sp" ' + (n < 1 ? 'disabled' : '') + ' onclick="wqUseIt(\'' + k + '\',\'' + it + '\')">' + SPI.img('t', '', 28) + '<b>' + SPI.tag(it) + '</b><span>×' + n + '</span></button>'; });
-  [10, 60].forEach(function(m){ var c = spdCost(m);
-    h += '<button class="wq-sp" ' + (sl < m || g < c ? 'disabled' : '') + ' onclick="wqGold(\'' + k + '\',' + m + ')"><span style="font-size:22px">🪙</span><b>' + m + 'м</b><span>' + sh(c) + '</span></button>'; });
   var a = altCost(k);
   h += '<button class="wq-sp alt" ' + ((S.res.alt || 0) < a ? 'disabled' : '') + ' onclick="wqAlt(\'' + k + '\')">' + im('ui_gem', 24) + '<b>Дуусгах</b><span>' + a + '</span></button>';
   return h + '</div>'; }
@@ -166,7 +155,7 @@ function panel(k){
   if(W.__wqI === k) h += infoHTML(k);
   return h + '</div>'; }
 W.wqPanel = panel;
-W.WSQI = {per: per, maxH: maxH, costOf: costOf, afford: afford, left: left, WS: WS, st: st, opts: opts, best: bestOpt, maxN: maxN, whRoom: whRoom, roomN: roomN, add: addOrder, used: used, capN: capN, alt: altCost, spdCost: spdCost, spdLeft: function(){ return spdMax() - spdDay().n; }, spdItems: Q.spdItems};
+W.WSQI = {per: per, maxH: maxH, costOf: costOf, afford: afford, left: left, WS: WS, st: st, opts: opts, best: bestOpt, maxN: maxN, whRoom: whRoom, roomN: roomN, add: addOrder, used: used, capN: capN, alt: altCost, spdItems: Q.spdItems};
 /* Чанар (2026-12-23): цехийн түвшин бүр бүтээгдэхүүнийхээ үнийг +3% өсгөнө (дээд тал нь Lv 25). ITEMS[x].p-г уншдаг бүх газарт (агуулах, караван, захиалга, солилцоо) үйлчилнэ */
 Q.qual = 0.03;
 function qmul(L){ return 1 + Q.qual*(Math.max(1, Math.min(25, L || 1)) - 1); }

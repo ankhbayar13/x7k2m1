@@ -14,7 +14,7 @@
    8  Солилцоо: өдөрт 15,000 + 6,000·(зах−1), чулуу нэмэгдсэн.
    9  Алтны жижиг багц: 15 минутын үйлдвэрлэл (дор хаяж хуучин 200).
    З1 Захаас зоосоор мод, чулуу, тариа авна (зарах үнийн 4×), өдөрт 20,000 + 5,000·(зах−1).
-   З2 Барилга, судалгааг зоосоор хурдасгана: өдөрт 120 мин, 1 мин = цагийн орлогын 1/30.
+   З2 (зоосоор хурдасгах) хасагдсан 2026-12-23.
    З3 Цэргийн цалин: 4-р шатнаас дээш цэрэг цагт 1·шат зоос (оффлайн ч).
    З4 Барилгын зоосны үнэ судалгаа, бонусын өсөлтийг дагана (×1 … ×1.6).
    З5 Найр: зоос + айраг + бууз → 1 Ид шидийн чулуу + туршлага, өдөрт 5, үнэ ×1.2 өснө. */
@@ -199,16 +199,8 @@ W.ecoBuy = function(k, n){
   var c = Math.ceil(n*buyPrice(k)); if((S.res.gold || 0) < c){ ok(function(){ noGold(); }); return; }
   S.res.gold -= c; S.res[k] = (S.res[k] || 0) + n; d.n += n; sayQ('+' + fm(n) + ' ' + ITEMS[k].n + ' · −' + fm(c) + ' 🪙'); ok(function(){ sfx('coin'); }); upd(); };
 
-/* ---------- З2. зоосоор хурдасгах ---------- */
+/* З2 (зоосоор хурдасгах) 2026-12-23-нд хасагдсан: юуг ч зоосоор хурдасгахгүй */
 function incomeH(){ var v = sellVal0(); ok(function(){ v += (rate().gold || 0)*60; }); return Math.max(1000, v); }
-function spdCost(min){ return Math.round(incomeH()*E.spdK*min/10)*10; }
-W.ecoSpd = function(kind, k, min){
-  var d = dayO('sp'); min = Math.min(min, E.spdMax - d.n); if(min < 1){ sayQ('Өнөөдрийн зоосны хурдасгал (' + E.spdMax + ' мин) дууссан'); return; }
-  var c = spdCost(min); if((S.res.gold || 0) < c){ ok(function(){ noGold(); }); return; }
-  if(kind === 'b'){ var u = S.upg && S.upg[k]; if(!u) return; S.res.gold -= c; d.n += min; u.p += min*60; if(u.p >= u.need){ u.p = u.need; ok(function(){ upDone(k); }); } }
-  else if(kind === 'r'){ var r = S.rs && S.rs.cur; if(!r) return; S.res.gold -= c; d.n += min; r.left -= min*60; }
-  else return;
-  sayQ('⏩ ' + min + ' мин хурдаслаа · −' + fm(c) + ' 🪙'); ok(function(){ sfx('click'); }); upd(); };
 
 /* ---------- З5. найр, 2. тосоор эм ---------- */
 function feastCost(){ var d = dayO('fs'), G = Math.max(1, lv('ger')); return {gold: Math.round(incomeH()*E.feastG*Math.pow(E.feastGrow, d.n)/10)*10, airag: E.feastAir*G, buuz: E.feastBuuz*G}; }
@@ -238,17 +230,6 @@ function ecoHTML(){
       + btn(bl >= 1000 && g >= c1, "ecoBuy('" + k + "',1000)", '1,000<br><span class="sm">' + fm(c1) + ' 🪙</span>')
       + btn(bl >= 10000 && g >= c2, "ecoBuy('" + k + "',10000)", '10,000<br><span class="sm">' + fm(c2) + ' 🪙</span>') + '</div></div>'; });
   h += '</div>';
-  // З2
-  var sd = dayO('sp'), sl = E.spdMax - sd.n, c10 = spdCost(10), c60 = spdCost(60), any = false, rows = '';
-  Object.keys(S.upg || {}).forEach(function(k){ var u = S.upg[k]; if(!u || !BUILD[k]) return; any = true;
-    rows += '<div class="row" style="margin-top:6px"><div><b>' + BUILD[k].n + '</b><div class="sm">Үлдсэн ' + fm(Math.max(0, (u.need - u.p)/60)) + ' мин</div></div><div style="display:flex;gap:4px">'
-      + btn(sl >= 10 && g >= c10, "ecoSpd('b','" + k + "',10)", '−10 мин<br><span class="sm">' + fm(c10) + ' 🪙</span>')
-      + btn(sl >= 60 && g >= c60, "ecoSpd('b','" + k + "',60)", '−60 мин<br><span class="sm">' + fm(c60) + ' 🪙</span>') + '</div></div>'; });
-  ok(function(){ var r = S.rs && S.rs.cur; if(!r) return; any = true; var t = (typeof TECH !== 'undefined' && TECH.find(function(x){ return x.id === r.id; })) || {n: 'Судалгаа'};
-    rows += '<div class="row" style="margin-top:6px"><div><b>' + t.n + '</b><div class="sm">Үлдсэн ' + fm(Math.max(0, r.left/60)) + ' мин</div></div><div style="display:flex;gap:4px">'
-      + btn(sl >= 10 && g >= c10, "ecoSpd('r','',10)", '−10 мин<br><span class="sm">' + fm(c10) + ' 🪙</span>')
-      + btn(sl >= 60 && g >= c60, "ecoSpd('r','',60)", '−60 мин<br><span class="sm">' + fm(c60) + ' 🪙</span>') + '</div></div>'; });
-  h += '<div class="card"><h3 class="rb">Зоосоор хурдасгах</h3><div class="sm" style="text-align:center">Өнөөдөр: <b>' + sd.n + ' / ' + E.spdMax + ' мин</b></div>' + (any ? rows : '<div class="sm" style="text-align:center;margin-top:6px">Барилга, судалгаа явагдаагүй байна</div>') + '</div>';
   // З5
   var fd = dayO('fs'), fc = feastCost(), fok = fd.n < E.feastMax && Object.keys(fc).every(function(k){ return (S.res[k] || 0) >= fc[k]; });
   h += '<div class="card"><h3 class="rb">🎉 Найр</h3><div class="sm">Айраг, бууз, зоосоор найр хийж Ид шидийн чулуу, туршлага авна. Өдөрт ' + E.feastMax + ' (өнөөдөр ' + fd.n + ').</div>'
