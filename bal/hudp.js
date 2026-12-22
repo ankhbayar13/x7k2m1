@@ -13,7 +13,7 @@
   P + '.hprow b{position:absolute;z-index:1;left:28.86%;right:5%;top:1px;bottom:0;display:flex;align-items:center;justify-content:center;font:800 11.5px/1 Inter,Arial,sans-serif!important;color:#fff3cf;text-shadow:0 1px 2px #000,0 0 3px #000}' + P + '.hprow.hplg b{font-size:9.5px!important;letter-spacing:-.3px}',
   P + '.hprow img.emj{display:none!important}',
   P + '#hpherd .hb{display:none!important}',
-  'body #pcard,body #pcard:has(#pname.vipn){left:4px!important}#pcard .pi,#pcard .pi:has(#pname.vipn){transform:none!important;margin-top:-6px!important}#pcard #vipbtn{margin:-4px auto 0!important;width:78px!important;align-self:center}#pcard #vipbtn img{width:100%!important;height:auto!important;min-width:0!important;max-width:100%!important}body #rcol #obb,body #rcol #ofbtn{left:12px!important}',
+  'body #pcard,html body #pcard:has(#pname.vipn){left:4px!important}#pcard .pi,#pcard .pi:has(#pname.vipn){transform:none!important;margin-top:-6px!important}#pcard #vipbtn{margin:-4px auto 0!important;width:78px!important;align-self:center}#pcard #vipbtn img{width:100%!important;height:auto!important;min-width:0!important;max-width:100%!important}body #rcol #obb,body #rcol #ofbtn{left:12px!important}',
   'body.hpch #rcol button[onclick="chatOpen()"]{display:none!important}',
   '#jfeed.hpun::after{content:"";position:absolute;left:10.2%;top:12%;width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:#ff3b30;border:2px solid #fff;pointer-events:none}'
   ].join('');
