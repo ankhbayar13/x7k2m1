@@ -961,7 +961,7 @@ function tradePrice(k){ return ITEMS[k].p*(k===car.want?1.9:1.35)*sellMult(); }
 function tradeHTML(){
   if(!car||car.state!=='stay') return '<h2>Караван</h2><div class="card"><div class="sm">Караван явсан байна.</div></div>';
   let h='<h2>'+ico('or_caravan',40)+' Караван</h2><div class="card"><div class="sm">Наймаачин '+ITEMS[car.want].n+' ихээр авна (1.9 дахин). Бусад нь 1.35 дахин. Явахад '+Math.max(0,Math.ceil(100-car.t))+'с үлдсэн.</div></div>';
-  ['meat','milk','wool','grain','wood','airag','aaruul','tos','esgii','buuz'].forEach(k=>{ const n=Math.floor(S.res[k]||0);
+  ['meat','milk','wool','grain','wood','airag','aaruul','tos','esgii','buuz'].concat(window.WS2K||[]).forEach(k=>{ const n=Math.floor(S.res[k]||0);
     h+='<div class="card"><div class="row"><div>'+iconHTML(k,26)+' <b>'+ITEMS[k].n+'</b>: '+f(n)+(k===car.want?' ⭐':'')+'</div><button class="btn" '+(n<1?'disabled':'')+' onclick="tradeSell(\''+k+'\')">'+f(n*tradePrice(k))+' 🪙</button></div></div>'; });
   return h;
 }
@@ -2221,7 +2221,7 @@ function ordersHTML(){
 function sellItem(k){ const v=Math.floor(S.res[k]*ITEMS[k].p*sellMult()); if(v<1) return; S.res[k]=0; S.res.gold+=v; say('+'+v+' зоос'); refresh(); }
 function aghHTML(){
   let h='<h2>'+ico('or_depot',36)+' Агуулах</h2>';
-  ['meat','milk','wool','grain','wood','airag','aaruul','tos','esgii','buuz'].forEach(k=>{ const n=Math.floor(S.res[k]||0);
+  ['meat','milk','wool','grain','wood','airag','aaruul','tos','esgii','buuz'].concat(window.WS2K||[]).forEach(k=>{ const n=Math.floor(S.res[k]||0);
     h+='<div class="card"><div class="row"><div>'+iconHTML(k,26)+' <b>'+ITEMS[k].n+'</b>: '+f(n)+'</div><button class="btn" '+(n<1?'disabled':'')+' onclick="sellItem(\''+k+'\')">Зарах '+f(n*ITEMS[k].p*sellMult())+' 🪙</button></div></div>'; });
   return h;
 }
@@ -24217,7 +24217,7 @@ window.RINGAR=0.4557291666666667;
       h+='</div>';
     }
     h+='<div class="card"><h3>Нөөц зарах</h3></div>';
-    ['meat','milk','wool','grain','wood','airag','aaruul','tos','esgii','buuz'].forEach(function(k){ var n=Math.floor(S.res[k]||0);
+    ['meat','milk','wool','grain','wood','airag','aaruul','tos','esgii','buuz'].concat(window.WS2K||[]).forEach(function(k){ var n=Math.floor(S.res[k]||0);
       h+='<div class="card"><div class="row"><div>'+iconHTML(k,26)+' <b>'+ITEMS[k].n+'</b>: '+f(n)+(k===car.want?' ⭐':'')+'</div><button class="btn" '+(n<1?'disabled':'')+' onclick="tradeSell(\''+k+'\')">'+f(n*tradePrice(k))+' 🪙</button></div></div>'; });
     return h;
   };
@@ -31011,14 +31011,14 @@ html body #wmap #wmsheet:not(.wcard) .btn:not(.red):first-child,html body #wmap 
 html body #wmap #wmsheet:not(.wcard) .btn *{color:inherit!important}
 html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 </style>
-<script src="bal/bal.js?v=28"></script>
+<script src="bal/bal.js?v=29"></script>
 <script src="bal/bag.js?v=3"></script>
 <script src="bal/spd.js?v=2"></script>
 <script src="bal/upw.js?v=3"></script>
 <script src="bal/sumfit.js?v=1"></script>
 <script src="bal/clh.js?v=2"></script>
 <script src="bal/eco.js?v=6"></script>
-<script src="bal/wsq.js?v=4"></script>
+<script src="bal/wsq.js?v=5"></script>
 <script src="bal/gd.js?v=4"></script>
 <script src="bal/pw.js?v=3"></script>
 <script src="bal/card.js?v=4s"></script>
@@ -31329,7 +31329,8 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="bal/malh.js?v=1"></script>
 <script src="bal/brh.js?v=3"></script>
 <script src="bal/offh.js?v=1"></script>
-<script src="bal/wsh.js?v=3"></script>
+<script src="bal/ws2.js?v=1"></script>
+<script src="bal/wsh.js?v=4"></script>
 <script src="bal/admh.js?v=1"></script>
 <script src="bal/pop3.js?v=3"></script>
 <style id="grkcss">

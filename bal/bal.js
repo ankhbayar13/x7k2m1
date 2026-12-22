@@ -286,7 +286,7 @@ ok(function(){ var _bf = btFinish; btFinish = function(win){ var E = BT && BT.E;
 ok(function(){ var _rr = rtsResult; rtsResult = function(){ var E = RT && RT.E, win = !!(RT && RT.win); var r = _rr.apply(this, arguments); if(win) olzGive(E); return r; }; });
 
 // 7г. Караван: захын түвшнээс хамаарч ойр ирнэ, ирэх бүрд хэмжээтэй бараа авна
-function carDem(){ var m = lv('market'), d = {}; ok(function(){ ['meat','milk','wool','grain','wood','olz'].forEach(function(k){ d[k] = 60 + 40*m; }); ['airag','aaruul','tos','esgii','buuz'].forEach(function(k){ d[k] = 10 + 6*m; }); if(car && d[car.want] != null) d[car.want] *= 2; }); return d; }
+function carDem(){ var m = lv('market'), d = {}; ok(function(){ ['meat','milk','wool','grain','wood','olz'].forEach(function(k){ d[k] = 60 + 40*m; }); ['airag','aaruul','tos','esgii','buuz'].forEach(function(k){ d[k] = 10 + 6*m; }); (window.WS2K || []).forEach(function(k){ d[k] = Math.max(2, Math.round((10 + 6*m)*Math.min(1, 24/(ITEMS[k].p || 24)))); }); if(car && d[car.want] != null) d[car.want] *= 2; }); return d; }
 ok(function(){
   var _cs = carStep;
   carStep = function(dt){ ok(function(){ if(!car){ var iv = Math.max(150, 450 - 40*lv('market')); carT += dt*(450/iv - 1); } });
@@ -309,7 +309,7 @@ ok(function(){
         h += '<div class="row" style="margin-top:6px"><div>'+ico(r.ic,40)+' <b>'+r.n+'</b> '+stars(r.s)+'<div class="sm">'+(r.st === 'atk' ? 'Цохилт' : 'Бие')+' +'+r.v+'%</div></div><button class="btn" '+(can ? '' : 'disabled')+' onclick="silkBuy('+i+')">'+(o.sold ? 'Авсан' : f(o.price)+' 🪙')+'</button></div>'; });
       h += '</div>'; }
     h += '<div class="card"><h3>Нөөц зарах</h3></div>';
-    ['olz','meat','milk','wool','grain','wood','airag','aaruul','tos','esgii','buuz'].forEach(function(k){ var n = Math.floor(S.res[k] || 0), q = Math.min(n, Math.floor(car.dem[k] || 0));
+    ['olz','meat','milk','wool','grain','wood','airag','aaruul','tos','esgii','buuz'].concat(window.WS2K || []).forEach(function(k){ var n = Math.floor(S.res[k] || 0), q = Math.min(n, Math.floor(car.dem[k] || 0));
       if(k === 'olz' && n < 1) return;
       h += '<div class="card"><div class="row"><div>'+iconHTML(k,26)+' <b>'+ITEMS[k].n+'</b>: '+f(n)+(k === car.want ? ' ⭐' : '')+'<div class="sm">Авах: '+f(Math.floor(car.dem[k] || 0))+'</div></div><button class="btn" '+(q < 1 ? 'disabled' : '')+' onclick="tradeSell(\''+k+'\')">'+f(q)+' → '+f(q*tradePrice(k))+' 🪙</button></div></div>'; });
     return h;
