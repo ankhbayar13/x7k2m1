@@ -18,6 +18,9 @@
     ITEMS[d.id] = {n: d.n, e: d.e}; Object.defineProperty(ITEMS[d.id], 'p', {configurable: true, enumerable: true, get: function(){ var L = Math.max(1, Math.min(25, lv(k) || 1)); return Math.round(d.p * (1 + ((window.WSQ && WSQ.qual) || 0.03) * (L - 1)) * 10) / 10; }, set: function(v){ d.p = v; }});
     if(typeof RESN !== 'undefined') RESN[d.id] = d.n.toLowerCase(); CAPG.push(d.id); if(AGHK.indexOf(d.id) < 0) AGHK.push(d.id);
     WS2.D[k].base = base; Object.defineProperty(BUILD[k], 'proc', {configurable: true, enumerable: true, get: function(){ return mode(k) ? alt : base; }, set: function(v){ base = v; WS2.D[k].base = v; }}); });
+  /* эзний AI зураг: hf/it/<id>.webp (200×200). Шинэ зураг ирвэл ART-д нэмнэ (айраг дутуу) */
+  var ART = ['aaruul', 'tos', 'esgii', 'buuz', 'arkhi', 'eezgii', 'boortsog', 'shirdeg', 'guril'];
+  ART.forEach(function(x){ var k = 'it_' + x, u = 'hf/it/' + x + '.webp?v=1', im = new Image(); im.src = u; SPRDATA[k] = [u, 200, 200]; if(typeof SPR !== 'undefined') SPR[k] = {img: im, iw: 200, ih: 200}; if(ITEMS[x]) ITEMS[x].ic = k; });
   /* үнийг (чанар) өөр жор сонгосон үед ч үндсэн бараагаар бодно */
   var _q = wsQual; window.wsQual = function(k, L){ var d = D[k]; if(!d) return _q.apply(this, arguments); var o = S && S.proc && S.proc[k], m = o && o.m; if(m) o.m = 0; try{ return _q.apply(this, arguments); }finally{ if(m) o.m = m; } };
   window.wsMode = mode;
