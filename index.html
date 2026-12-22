@@ -22636,12 +22636,12 @@ const ox=W-52*U-6, oy=112*U, Ls=40*U, r0=10*U, lw=4*U, ro=r0+5*lw; c.fillStyle='
   const bad=x=>!x.r||!(+x.p>0)||((typeof admHid==='function')&&admHid(x.id)&&!isAdm())||(typeof gstOld==='function'&&gstOld(x,7));
   function build(base,rows){ const M={}; (base||[]).forEach(x=>{ M[x.id]=x; }); const seen={};
     (rows||[]).slice().sort((a,b)=>String(b.upd).localeCompare(String(a.upd))).forEach(x=>{ if(!x||!x.uid||!x.n||seen[x.uid]) return; seen[x.uid]=1; const o=M[x.uid]; if(o&&(+o.t||0)>(+x.t||0)) return;
-      M[x.uid]=Object.assign({},o||{},{id:x.uid,n:String(x.n).slice(0,14),l:+x.l||1,p:+x.p||0,t:+x.t||0,r:x.r?1:0},x.pid?{pid:+x.pid}:{}); });
-    if(CL.uid&&M[CL.uid]) M[CL.uid]=Object.assign({},M[CL.uid],{p:Math.floor(totalPower()),l:S.pl||1,t:Date.now()});
+      M[x.uid]=Object.assign({},o||{},{id:x.uid,n:String(x.n).slice(0,14),l:+x.l||1,p:Math.max(+x.p||0,(o&&+o.p)||0),t:+x.t||0,r:x.r?1:0},x.pid?{pid:+x.pid}:{}); });
+    if(CL.uid&&M[CL.uid]) M[CL.uid]=Object.assign({},M[CL.uid],{p:(window.rankPower?rankPower():Math.floor(totalPower())),l:S.pl||1,t:Date.now()});
     CL.lbAll=Object.keys(M).map(k=>M[k]).sort((a,b)=>(+b.p||0)-(+a.p||0)); const nm={};
     CL.lb=CL.lbAll.filter(x=>{ if(bad(x)) return false; const k=String(x.n||'').trim().toLowerCase(); if(nm[k]) return false; nm[k]=1; return true; }).slice(0,20); }
   async function fresh(base){ if(typeof SBX==='undefined'||!SBX.chat) throw 0; const c=await Promise.race([sbLoad(),new Promise((r,j)=>setTimeout(()=>j(0),8000))]), sel='uid,n,l,p,pid,r,t,upd';
-    const Q=[c.from('profiles').select(sel).order('p',{ascending:false}).limit(150)], ids=(base||[]).map(x=>x.id).slice(0,80); if(ids.length) Q.push(c.from('profiles').select(sel).in('uid',ids).limit(200));
+    const Q=[c.from('profiles').select(sel).order('p',{ascending:false}).limit(150)], ids=(base||[]).map(x=>x.id).slice(0,80); if(ids.length) Q.push(c.from('profiles').select(sel).in('uid',ids).order('upd',{ascending:false}).limit(1000));
     const r=await Promise.all(Q); let a=[]; r.forEach(x=>{ if(x.error) throw x.error; a=a.concat(x.data||[]); }); return a; }
   clLB=async function(){ if(busy) return; if(CL.lb&&Date.now()-at<20000){ try{ say('Жагсаалт шинэ байна'); }catch(e){} return; } busy=1;
     try{ const adm=(typeof isAdm==='function')&&isAdm(); let c=DLB.get('lb'), base=c&&c.lbAll;
@@ -22657,7 +22657,7 @@ const ox=W-52*U-6, oy=112*U, Ls=40*U, r0=10*U, lw=4*U, ro=r0+5*lw; c.fillStyle='
   /* шинээр Топ-д орсон хүний дэлгэрэнгүй (барилга, баатар) байхгүй бол дарахад нь 1 удаа уншина */
   const _so=socOpen; socOpen=async function(id){ try{ const x=(CL.lbAll||[]).find(q=>q.id===id); if(x&&!x.v&&CL.ok&&FBM){ const sn=await FBM.F.getDoc(FBM.F.doc(FBM.db,'lb',id)); if(sn.exists()) Object.keys(sn.data()).forEach(k=>{ if(x[k]===undefined) x[k]=sn.data()[k]; }); } }catch(e){} return _so.apply(this,arguments); };
   /* өөрийн хүч өөрчлөгдвөл Supabase руу 3 минут тутам (тоглоомоос гарахад шууд) илгээнэ. Firebase бичилт нэмэхгүй */
-  let lp=null, lt=0; async function pw(now){ try{ if(!CL.ok||!CL.uid||!CL.email||window._clR||!S||!S.res||isAdm()||(typeof SBX==='undefined')||!SBX.chat||CL.sync===0) return; const p=Math.floor(totalPower()), k=p+'|'+(S.pl||1); if(k===lp||Date.now()-lt<(now?20000:180000)) return;
+  let lp=null, lt=0; async function pw(now){ try{ if(!CL.ok||!CL.uid||!CL.email||window._clR||!S||!S.res||isAdm()||(typeof SBX==='undefined')||!SBX.chat||CL.sync===0) return; const p=(window.rankPower?rankPower():Math.floor(totalPower())), k=p+'|'+(S.pl||1); if(k===lp||Date.now()-lt<(now?20000:180000)) return;
       lt=Date.now(); const nm=String((S.prof&&S.prof.name)||'Хаан').slice(0,14); await sbProfile(lbClean(lbObj(nm),false)); lp=k; }catch(e){} }
   setInterval(()=>{ if(!document.hidden) pw(0); },30000); document.addEventListener('visibilitychange',()=>{ if(document.hidden) pw(1); }); window.__pwPush=pw;
 })();
@@ -27254,7 +27254,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     h+=G([['Хүч','⚔ '+f(x.p||0)],['Түвшин','Lv '+(x.l||1)],['Бүртгэл',x.r?'✉ Имэйлтэй':'👤 Зочин'],['Сүүлд орсон',x.t?actAgo(x.t)+' өмнө':'—'],['Сервер хадгалсан',tm(t)]]);
     if(err){ show(h+'<div class="sm" style="color:#ffb08a;margin-top:8px">'+esc2(err)+'</div>'); return; }
     const S2=o; let cl='—'; try{ if(S2.clan!=null&&S2.clan>=0&&CLN[S2.clan]) cl=CLN[S2.clan].n; }catch(e){}
-    h+='<h4>Үндсэн</h4>'+G([['Нэр',esc2((S2.prof&&S2.prof.name)||x.n||'—')],['Гол гэр','Lv '+((S2.bld&&S2.bld.ger)||0)],['Клан',esc2(cl)],['Анх орсон',tm(S2.guestT0||S2.t0||0)],['Төлбөр хийсэн',S2.paid?'Тийм ('+S2.paid+')':'Үгүй'],['VIP',S2.vip?esc2(JSON.stringify(S2.vip)).slice(0,40):'—'],['Аян (бүлэг)',S2.camp!=null?esc2(String(typeof S2.camp==='object'?(S2.camp.c||S2.camp.ch||Object.keys(S2.camp).length):S2.camp)):'—']]);
+    h+='<h4>Үндсэн</h4>'+G([['Нэр',esc2((S2.prof&&S2.prof.name)||x.n||'—')],['Гол гэр','Lv '+((S2.bld&&S2.bld.ger)||0)],['Клан',esc2(cl)],['Анх орсон',tm(S2.guestT0||S2.t0||0)],['Төлбөр хийсэн',(typeof S2.paid==='object'&&S2.paid?Object.keys(S2.paid).length:S2.paid)?'Тийм ('+(typeof S2.paid==='object'?Object.keys(S2.paid).length+' төрөл':esc2(String(S2.paid)))+')':'Үгүй'],['VIP',S2.vip?esc2(JSON.stringify(S2.vip)).slice(0,40):'—'],['Аян (бүлэг)',S2.camp!=null?esc2(String(typeof S2.camp==='object'?(S2.camp.c||S2.camp.ch||Object.keys(S2.camp).length):S2.camp)):'—']]);
     const R=S2.res||{}; const rr=Object.keys(R).filter(k=>(+R[k]||0)>0&&!/^t_/.test(k)).map(k=>[RN[k]||k,f(R[k])]); if(rr.length) h+='<h4>Нөөц</h4>'+G(rr);
     const tr=Object.keys(R).filter(k=>/^t_/.test(k)&&(+R[k]||0)>0).map(k=>[RN[k]||k,f(R[k])]); if(tr.length) h+='<h4>Цэрэг</h4>'+G(tr);
     const HH=S2.heroes||{}, hk=Object.keys(HH).filter(k=>HH[k]); h+='<h4>Баатрууд ('+hk.length+')</h4>'+(hk.length?hk.map(k=>{ let s=''; try{ const z=(S2.hst||S2.stars||{})[k]; if(z) s=' ★'+z; }catch(e){} return '<span class="tg">'+esc2(hn(k))+' · '+(typeof HH[k]==='number'?'Lv '+HH[k]:'✓')+s+'</span>'; }).join(''):'<div class="sm">Алга</div>');
@@ -31012,7 +31012,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="bal/eco.js?v=5"></script>
 <script src="bal/wsq.js?v=2"></script>
 <script src="bal/gd.js?v=4"></script>
-<script src="bal/pw.js?v=2"></script>
+<script src="bal/pw.js?v=3"></script>
 <script src="bal/card.js?v=4s"></script>
 <script src="bal/bwin16.js?v=16"></script>
 <script src="bal/qst.js?v=8"></script>
@@ -31315,7 +31315,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 </style>
 <script src="bal/vh.js?v=5"></script>
 <script src="bal/shp2.js?v=2"></script>
-<script src="bal/frh.js?v=1"></script>
+<script src="bal/frh.js?v=2"></script>
 <style id="grkcss">
 /* Баатрын зэргийн тэмдэг (S+, S, A, B, C): AI зураг hf/gr1..5.webp */
 .grb.g1,.grk.g1{--gi:url(hf/gr1.webp?v=1)}.grb.g2,.grk.g2{--gi:url(hf/gr2.webp?v=1)}.grb.g3,.grk.g3{--gi:url(hf/gr3.webp?v=1)}.grb.g4,.grk.g4{--gi:url(hf/gr4.webp?v=1)}.grb.g5,.grk.g5{--gi:url(hf/gr5.webp?v=1)}

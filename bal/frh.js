@@ -39,7 +39,7 @@
     try{ socHTML(); }catch(e){}   /* хуучин дэлгэцийн автомат шинэчлэлт (2 минут), картын нэр */
     var L = CL.lb.filter(noA), i = (CL.lbAll || []).filter(noA).findIndex(function(x){ return x.id === CL.uid; }), j = L.findIndex(function(x){ return x.id === CL.uid; });
     var h = L.length ? '<div class="pod">' + pod(L[1], 2) + pod(L[0], 1) + pod(L[2], 3) + '</div>' + L.slice(3).map(function(x, n){ return row(x, n + 4); }).join('') : em('Хоосон байна', 'Одоохондоо тоглогч алга');
-    return [h, '<div class="mef"><div class="t">' + (j >= 0 ? 'Таны байр: ' + (j + 1) : i >= 0 ? 'Таны байр: 20-оос доош' : 'Таны хүч') + '<small>Хүч ' + f(Math.floor(totalPower())) + '</small></div>' + (isAdm() ? B('🔄 Шинэчлэх', 'clLB()') : '') + '</div>']; }
+    return [h, '<div class="mef"><div class="t">' + (j >= 0 ? 'Таны байр: ' + (j + 1) : i >= 0 ? 'Таны байр: 20-оос доош' : 'Таны хүч') + '<small>Хүч ' + f(window.rankPower ? rankPower() : Math.floor(totalPower())) + '</small></div>' + (isAdm() ? B('🔄 Шинэчлэх', 'clLB()') : '') + '</div>']; }
   function frs(){ if(!CL.fd && !CL.frBusy) socFetchFr();
     var L = (S.friends || []).map(function(x){ return Object.assign({id: x.id, n: x.n, l: x.l, p: x.p}, CL.fd && CL.fd[x.id] || {}, {id: x.id}); }).sort(function(a, c){ return (c.p || 0) - (a.p || 0); });
     if(!L.length) return [em('Найз алга байна', 'Найзынхаа ID дугаараар хайж найз болоорой', B('🔍 Найз хайх', "socTab('find')", 'g')), ''];

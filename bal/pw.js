@@ -49,6 +49,8 @@ function conqP(){ var s = 0; ok(function(){ var st = wmSt().st || {}; Object.key
 function resP(){ var s = 0; ok(function(){ var d = (S.rs && S.rs.done) || {}; TECH.forEach(function(t){ if(d[t.id]){ var T = (+t.age || 0) + 1; s += P.res*T*T; } }); }); return s; }
 function battleP(){ var s = 0; ok(function(){ s = totalPower(); }); return s; }
 W.rankPower = function(){ ok(balance); return Math.floor(battleP() + bldPts() + campP() + conqP() + resP()); };
+/* 2026-12-23: Supabase-ийн мөрд зөвхөн тулааны хүч (totalPower) очиж, Топ дээр нэг хүн 152K, профайл дээр 1.48M гэж зөрдөг байсан. Одоо карт бүрд Топ хүч бичнэ. */
+ok(function(){ var _lo = lbObj; lbObj = function(){ var o = _lo.apply(this, arguments); ok(function(){ o.p = W.rankPower(); }); return o; }; });
 W.rankParts = function(){ return {battle: battleP(), bld: bldPts(), camp: campP(), conq: conqP(), res: resP()}; };
 var hooked = 0;
 setInterval(function(){ ok(function(){ if(hooked || typeof FBM === 'undefined' || !FBM || !FBM.F || !FBM.F.setDoc) return;
