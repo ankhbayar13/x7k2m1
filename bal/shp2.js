@@ -42,7 +42,7 @@
 
   function tPack(){ var h = '', o = ogd(), now = Date.now(), vd = vipActive(), a = 25; try{ a = vipAmt(); }catch(e){}
     if(star()) h += '<div class="bnr" onclick="shopNew(0)" style="background:linear-gradient(90deg,#0a1433 25%,#0a143300 70%),' + u('hero') + ' 100% 38%/118% auto"><span class="tg">Шинэ тоглогч</span><div class="t"><h3>Эхлэлийн багц</h3><p>' + stTxt() + ' · 1 удаа</p></div>' + B(mn(STARTER.mnt), 'shopNew(0)') + '</div>';
-    if(o){ var H = o.cur(); h += '<div class="bnr" onclick="shopNew(1)" style="background:linear-gradient(90deg,#2a0b06ee 25%,#2a0b0600 75%),url(web/i/war.webp) center/cover">' + hero(H.k) + '<div class="t"><h3>Анхны бэлэг</h3><p>S баатар ' + H.n + ' + 450 Алт, 3 сахиус</p></div>' + B(mn(o.price), 'shopNew(1)') + '<span class="tg tgd">⏳ <i class="ogt" style="font-style:normal">' + dhm(o.left()) + '</i></span></div>'; }
+    if(o){ var H = o.cur(); h += '<div class="bnr" onclick="shopNew(1)" style="background:linear-gradient(90deg,#2a0b06ee 25%,#2a0b0600 75%),url(web/i/war.webp) center/cover">' + hero(H.k) + '<div class="t"><h3>Анхны бэлэг</h3><p>S баатар ' + H.n + ' + 450 Алт, 5★ сахиус</p></div>' + B(mn(o.price), 'shopNew(1)') + '<span class="tg tgd">⏳ <i class="ogt" style="font-style:normal">' + dhm(o.left()) + '</i></span></div>'; }
     var A = api(), r = ''; if(A && !balShopOff()) A.lvp().forEach(function(q){ r += L('🎁', 'Lv ' + q.x.lv + ' багц', A.lvpTxt(q.x) + '<br>⏳ ' + Math.ceil(q.left / 36e5) + ' цаг үлдлээ', B(A.pr('lv' + q.x.lv, q.x.p), 'balLvp(' + q.x.lv + ')')); });
     if(r) h += '<div class="shd"><span>Түвшний багц</span><small>нэг удаа</small></div><div class="cd li">' + r + '</div>';
     var lx = 0; try{ lx = vipLux() ? Math.ceil(vipLuxLeft() / 864e5) : 0; }catch(e){}
@@ -83,7 +83,7 @@
     var L = o.list(), ar = function(d){ return L.length > 1 ? '<button class="oga ' + (d < 0 ? 'l' : 'r') + '" onclick="ogdGo(' + d + ')" aria-label="' + (d < 0 ? 'Өмнөх' : 'Дараагийн') + ' баатар"></button>' : ''; };
     L.forEach(function(x){ (new Image()).src = 'hf/' + x.k + '.webp'; });
     return ['<div class="ogx"><img class="ogh" alt="' + H.n + '" src="hf/' + H.k + '.webp">' + ar(-1) + ar(1) + (L.length > 1 ? '<div class="ogt2">Баатраа сонго</div>' : '') + '</div><div class="ogs"><div class="t"><b>' + H.n + '</b><small>' + H.d + '</small></div><img src="hf/gr4.webp?v=1" alt="S"><div class="tm2">Үлдсэн<b class="ogt">' + dhm(o.left()) + '</b></div></div>' +
-      '<div class="ogi">' + [[I('nd_alt'), '450', 'Алт'], ['<img src="hf/herobox.webp?v=4">', '3', 'Дуудах'], [I(RELICS[0].ic), '3', 'Сахиус'], [I('m_barilga'), '20 цаг', 'Барилга'], [I('rs_meat'), '100K', 'Мах'], [I('rs_wood'), '100K', 'Мод']].map(function(x){ return '<div><span>' + x[0] + '</span><b>' + x[1] + '</b><small>' + x[2] + '</small></div>'; }).join('') + '</div>', B0('Авах · ' + mn(o.price), 'ogdBuy()')]; }
+      '<div class="ogi">' + [[I('nd_alt'), '450', 'Алт'], ['<img src="hf/herobox.webp?v=4">', '3', 'Дуудах'], [I(o.rel().ic), '5★ ×1', 'Сахиус'], [I('m_barilga'), '20 цаг', 'Барилга'], [I('rs_meat'), '100K', 'Мах'], [I('rs_wood'), '100K', 'Мод']].map(function(x){ return '<div><span>' + x[0] + '</span><b>' + x[1] + '</b><small>' + x[2] + '</small></div>'; }).join('') + '</div>', B0('Авах · ' + mn(o.price), 'ogdBuy()')]; }
   function B0(t, js){ return '<button class="buy" onclick="' + js + '">' + t + '</button>'; }
 
   /* ---- VIP дэлгүүр (Алтаар, Хааны зэргээр нээгдэнэ): үнэ, хязгаар, олголтыг хуучин vsBuy, vsPack хийнэ ---- */

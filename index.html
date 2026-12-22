@@ -29808,7 +29808,7 @@ document.head.appendChild(st); })();
   var BOX=[
     {i:function(){ return im('nd_alt',54)||'💎'; },n:450,l:'Алт',c:'gd'},
     {i:function(){ return '<img src="hf/herobox.webp?v=4" alt="">'; },n:3,l:'Үнэгүй дуудлага',c:'pu'},
-    {i:function(){ try{ return ico(RELICS[0].ic,50)||'🏺'; }catch(e){ return '🏺'; } },n:3,l:'Сахиус дуудах эрх',c:'pu'},
+    {i:function(){ try{ return ico(RELICS[0].ic,50)||'🏺'; }catch(e){ return '🏺'; } },n:1,l:'5 одтой сахиус',c:'pu'},
     {i:function(){ return im('m_barilga',50)||'⏩'; },n:20,l:'Хурдасгагч 1ц',c:'bl',t:'1ц'},
     {i:function(){ return im('rs_meat',50)||'🍖'; },n:10,l:'Хүнсний авдар 10K',c:'bl',t:'10K'},
     {i:function(){ return im('rs_wood',50)||'🪵'; },n:10,l:'Модны авдар 10K',c:'bl',t:'10K'}
@@ -29822,11 +29822,13 @@ document.head.appendChild(st); })();
   function royal(){ var w={3:14,4:6,5:2}, P=HEROES.filter(function(h){ return h.s>=3&&!h.lim; }), tot=0;
     P.forEach(function(h){ tot+=w[h.s]/P.filter(function(q){ return q.s===h.s; }).length; });
     var r=Math.random()*tot; for(var i=0;i<P.length;i++){ r-=w[P[i].s]/P.filter(function(q){ return q.s===P[i].s; }).length; if(r<=0) return P[i]; } return P[0]; }
+  /* 5 одтой 1 сахиус: тоглогчид байхгүй (эсвэл хамгийн цөөн) байгааг нь өгнө, цонхонд яг тэр нь харагдана */
+  function rel(){ return RELICS.filter(function(x){ return x.s===5; }).sort(function(a,b){ return (S.relics&&S.relics[a.id]||0)-(S.relics&&S.relics[b.id]||0); })[0]; }
   function give(hk){ var it=[], RN={5:'S+',4:'S',3:'A',2:'B',1:'C'}, H=CH.find(function(c){ return c.k===hk; })||CH[0];
     try{ giveHero(H.k); }catch(e){} it.push({k:'hero',n:1,l:H.n+' (S баатар)',img:'hf/'+H.k+'.webp'});
     S.res.alt=(S.res.alt||0)+450; /* мөнгөөр авсан: бүтэн өгнө */ it.push({k:'alt',n:450,l:'Алт'});
     S.fsum=(S.fsum||0)+3; it.push({k:'item',n:3,l:'Үнэгүй дуудлага'});
-    for(var i=0;i<3;i++){ try{ var r=relPick(); S.relics[r.id]=(S.relics[r.id]||0)+1; it.push({k:'item',n:1,l:'Сахиус: '+r.n+' ('+r.s+'★)'}); }catch(e){} }
+    try{ var r=rel(); S.relics[r.id]=(S.relics[r.id]||0)+1; it.push({k:'item',n:1,l:'Сахиус: '+r.n+' (5★)'}); }catch(e){}
     try{ if(typeof itAdd==='function') itAdd('b1',20); else { S.it=S.it||{}; S.it.b1=(S.it.b1||0)+20; } }catch(e){ S.it=S.it||{}; S.it.b1=(S.it.b1||0)+20; } it.push({k:'item',n:20,l:'Барилга 1ц хурдасгагч'});
     S.res.meat=(S.res.meat||0)+100000; it.push({k:'meat',n:100000,l:'Мах'});
     S.res.wood=(S.res.wood||0)+100000; it.push({k:'wood',n:100000,l:'Мод'});
@@ -29840,7 +29842,7 @@ document.head.appendChild(st); })();
   payName=function(id){ if(typeof id==='string'&&id.indexOf('ofh_')===0){ var H=CH.find(function(c){ return c.k===id.slice(4); }); return 'Анхны бэлэг · '+(H?H.n:''); } return _pn.apply(this,arguments); };
   payPrice=function(id){ if(typeof id==='string'&&id.indexOf('ofh_')===0) return PRICE; return _pp.apply(this,arguments); };
   function close(){ var e=document.getElementById('ofov'); if(e) e.remove(); }
-  window.ogdApi={live:live,list:list,cur:cur,left:left,price:PRICE,start:O};
+  window.ogdApi={rel:rel,live:live,list:list,cur:cur,left:left,price:PRICE,start:O};
   window.ogdClose=close;
   window.ogdBuy=function(){ if(!live()) { close(); return; } buyReal(ID()); };
   window.ogdOpen=function(){ if(!live()) return; O(); close(); var H=cur();
