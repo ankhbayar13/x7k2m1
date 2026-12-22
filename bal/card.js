@@ -153,7 +153,7 @@ function accFetch(k){ if(ACCT[k] && Date.now() - ACCT[k] < 45000) return Promise
   return F.getDocs(F.query(F.collection(db, 'clanreq', 'c' + k, 'r'), F.where('st', '==', 1), F.limit(30))).then(function(s){ ACC[k] = s.docs.map(function(d){ return Object.assign({id: d.id}, d.data()); }); return ACC[k]; }).catch(function(){ return ACC[k] || []; }); }
 ok(function(){ if(typeof ckMem !== 'function') return; var _cm = ckMem; ckMem = async function(k, force){ var L = await _cm.apply(this, arguments);
   try{ if(force) ACCT[k] = 0; var A = await accFetch(k), have = {}; (L || []).forEach(function(x){ have[x.id] = 1; });
-    A.forEach(function(r){ var u = r.u || r.id; if(!u || have[u]) return; var c = PX()[u] || {}; L.push({id: u, n: c.n || r.n, l: c.l || r.l || 1, p: r.p || 0, cl: k, t: r.t || 0, v: {sp: c.sp || '', px: c.px || ''}, _pend: 1}); have[u] = 1; });
+    A.forEach(function(r){ var u = r.u || r.id; if(!u || have[u]) return; var c = PX()[u] || {}; L.push({id: u, n: c.n || r.n, l: c.l || r.l || 1, p: r.p || 0, cl: k, t: r.t || 0, v: {sp: c.sp || '', px: c.px || '', vl: c.vl || 0}, _pend: 1}); have[u] = 1; });
     if(typeof CKD !== 'undefined' && CKD.mem) CKD.mem[k] = L; }catch(e){}
   return L; }; });
 setInterval(function(){ ok(function(){ if(!document.hidden && S && S.ckRq && typeof ckReqPoll === 'function') ckReqPoll(); }); }, 60000);
