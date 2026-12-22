@@ -3777,10 +3777,19 @@ async function clPush(quiet){ if(!CL.ok||CL.busy||window._clR||window.DXX_LOADER
     const {F,db}=FBM; const d=acPack(JSON.stringify(S));
     try{ await F.setDoc(F.doc(db,'saves',CL.uid),{d:d,t:Date.now(),v:1,s:S.src||''}); }catch(e1){ if(!S.src) throw e1; await F.setDoc(F.doc(db,'saves',CL.uid),{d:d,t:Date.now(),v:1}); } lsSet('dxx_own',CL.uid);
     let nm=(S.prof&&S.prof.name)||'Хаан'; nm=String(nm).slice(0,14);
-    { const _lk=nm+'|'+(S.pl||1)+'|'+(typeof wmClanId==='function'?wmClanId():'')+'|'+(typeof campPts==='function'?campPts():0)+'|'+(typeof dfn==='function'?(dfn().t||0)+'.'+(dfn().w||0)+'.'+(dfn().f||0):''); if(!(quiet&&CL.lbT&&CL.lbK===_lk&&Date.now()-CL.lbT<1800000)){ CL.lbT=Date.now(); CL.lbK=_lk; await F.setDoc(F.doc(db,'lb',CL.uid),{n:nm,p:Math.floor(totalPower()),l:S.pl||1,t:wmNow(),r:CL.email?1:0,pid:pidOf(CL.uid),v:socSnap(),na:ndMine().na,cp:(typeof campPts==='function'?campPts():0),nr:ndMine().nr,nw:ndMine().nw,wt:wsPush().wt,wp:wsPush().wp,wk:wsPush().wk,cl:wmClanId(),df:(typeof dfn==='function'?[dfn().t||0,dfn().w||0,dfn().f||0]:[0,0,0]),cs:wmCsGet().s,cw:wmCsGet().w,ps:wmCsGet().ps,pw:wmCsGet().pw,hs:wmHuntGet().s,hw:wmHuntGet().w,rs:[Math.floor(S.res.gold||0),Math.floor(S.res.meat||0),Math.floor(S.res.wood||0),Math.floor(S.res.grain||0)]}); } }
-    CL.last=Date.now(); if(!quiet) say('☁ Хадгалагдлаа'); ok=true;
+    { const _lk=nm+'|'+(S.pl||1)+'|'+(typeof wmClanId==='function'?wmClanId():'')+'|'+(typeof campPts==='function'?campPts():0)+'|'+(typeof dfn==='function'?(dfn().t||0)+'.'+(dfn().w||0)+'.'+(dfn().f||0):''); if(!(quiet&&CL.lbT&&CL.lbK===_lk&&Date.now()-CL.lbT<1800000)){ CL.lbT=Date.now(); CL.lbK=_lk; await lbPut({n:nm,p:Math.floor(totalPower()),l:S.pl||1,t:wmNow(),r:CL.email?1:0,pid:pidOf(CL.uid),v:socSnap(),na:ndMine().na,cp:(typeof campPts==='function'?campPts():0),nr:ndMine().nr,nw:ndMine().nw,wt:wsPush().wt,wp:wsPush().wp,wk:wsPush().wk,cl:wmClanId(),df:(typeof dfn==='function'?[dfn().t||0,dfn().w||0,dfn().f||0]:[0,0,0]),cs:wmCsGet().s,cw:wmCsGet().w,ps:wmCsGet().ps,pw:wmCsGet().pw,hs:wmHuntGet().s,hw:wmHuntGet().w,rs:[Math.floor(S.res.gold||0),Math.floor(S.res.meat||0),Math.floor(S.res.wood||0),Math.floor(S.res.grain||0)]}); } }
+    CL.lbErr=''; CL.last=Date.now(); if(!quiet) say('☁ Хадгалагдлаа'); ok=true;
   }catch(e){ if(!quiet) say('Хадгалж чадсангүй'); CL.err=(e&&(e.code||e.message))||''; }
   CL.busy=0; if(cur==='cloud') fillMA(); try{ nameSync(); }catch(e){} return ok; }
+/* Нийтийн карт (lb) бичих. Firestore undefined болон массив доторх массивыг хүлээж авдаггүй (нэг ийм талбар бүх картыг унагадаг байсан) тул цэвэрлэнэ:
+   дотоод массив -> 'a|b|c' мөр. Хүч серверийн хязгаараас хэтэрсэн бол таслаад дахин бичнэ. */
+function lbClean(x,inA){ if(x===undefined||typeof x==='function'||(typeof x==='number'&&!isFinite(x))) return null; if(x===null||typeof x!=='object') return x;
+  if(Array.isArray(x)) return inA?x.map(y=>(y===null||y===undefined)?'':String(y).replace(/\|/g,'/')).join('|'):x.map(y=>lbClean(y,true));
+  const o={}; Object.keys(x).forEach(k=>{ if(x[k]!==undefined&&typeof x[k]!=='function') o[k]=lbClean(x[k],false); }); return o; }
+async function lbPut(o){ const {F,db}=FBM, d=lbClean(o,false), ref=F.doc(db,'lb',CL.uid);
+  try{ await F.setDoc(ref,d); }
+  catch(e){ if(e&&e.code==='permission-denied'&&d.p>5000000){ d.p=5000000; try{ await F.setDoc(ref,d); return; }catch(e2){ e=e2; } }
+    CL.lbErr=String((e&&(e.code||e.message))||'').slice(0,80); CL.lbT=Date.now()-1500000; throw e; } }
 function clAdopt(d,uid){ window._clR=1; try{ localStorage.setItem(SAVE_KEY,d); localStorage.setItem(SAVE_KEY+'_b',d); }catch(e){} lsSet('dxx_own',uid); say('Сэргээж байна…'); setTimeout(()=>location.reload(),600); }
 async function clPull(){ if(!CL.ok) return; dxAsk('Cloud-д хадгалсан тоглоомоор энэ утсан дээрх одоогийн тоглоомыг солих уу?','Тийм, соль',async()=>{ try{
     const {F,db}=FBM; const s=await F.getDoc(F.doc(db,'saves',CL.uid));
@@ -11253,7 +11262,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='3f01eb0a9d';
+var UPDB='5af087e619';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -30910,7 +30919,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:not(.red):first-child,html body #wmap 
 html body #wmap #wmsheet:not(.wcard) .btn *{color:inherit!important}
 html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 </style>
-<script src="bal/bal.js?v=23"></script>
+<script src="bal/bal.js?v=23c"></script>
 <script src="bal/bag.js?v=2"></script>
 <script src="bal/spd.js?v=2"></script>
 <script src="bal/upw.js?v=3"></script>

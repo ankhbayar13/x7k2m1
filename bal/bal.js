@@ -1004,9 +1004,9 @@ ok(function(){ var _ph = profHTML; profHTML = function(){ var h = _ph.apply(this
   if(a >= 0 && b > a) h = h.slice(0, a) + tlCard() + h.slice(b + m.length); }catch(e){} return h; }; });
 // бусад тоглогч харах: lb.v.tl = [[id, текст, өнгө], ...], v.tc = одоогийн
 ok(function(){ var _ss = socSnap; socSnap = function(){ var o = _ss.apply(this, arguments); try{ if(!W.balTlOff()){ o.tl = tlOwned().slice(0, 30).map(function(x){ return [String(x.id).slice(0, 8), tlEsc(x.t).slice(0, 28), /^#[0-9a-fA-F]{3,8}$/.test(x.c || '') ? x.c : '#ffd770']; }); var c = tlCur(); o.tc = c ? String(c.id).slice(0, 8) : ''; } }catch(e){} return o; }; });
-function tlOther(r){ var v = (r && r.v) || {}, er = 0; ok(function(){ er = W.rkEr ? rkEr(r) : 0; }); var tl = Array.isArray(v.tl) ? v.tl : [], ids = {};
+function tlOther(r){ var v = (r && r.v) || {}, er = 0; ok(function(){ er = W.rkEr ? rkEr(r) : 0; }); var tl = (Array.isArray(v.tl) ? v.tl : []).map(function(x){ return typeof x === 'string' ? x.split('|') : x; }), ids = {};   /* lb-д 'id|текст|өнгө' мөрөөр хадгална */
   var h = '<div class="card"><div class="sm" style="margin-bottom:4px">🏷 Цол</div>' + (er ? tlMain(er) : '<div class="sm" style="text-align:center">3v3 тоглоогүй</div>');
-  if(tl.length){ h += '<div style="display:flex;flex-wrap:wrap;justify-content:center">' + tl.map(function(x){ if(!Array.isArray(x)) return ''; ids[x[0]] = 1; var col = /^#[0-9a-fA-F]{3,8}$/.test(x[2] || '') ? x[2] : '#ffd770'; return tlChip({id: '', t: x[1], c: col, vip: x[0] === 'vip'}, x[0] === v.tc, 0); }).join('') + '</div>'; }
+  if(tl.length){ h += '<div style="display:flex;flex-wrap:wrap;justify-content:center">' + tl.map(function(x){ if(!Array.isArray(x)) return ''; ids[x[0]] = 1; var col = /^#[0-9a-fA-F]{3,8}$/.test(x[2] || '') ? x[2] : '#ffd770'; return tlChip({id: '', t: x[1], c: col, vip: x[0] === 'vip'}, x[0] === v.tc || (!!v.ti && x[1] === v.ti), 0); }).join('') + '</div>'; }
   else h += '<div class="sm" style="text-align:center;opacity:.7">Нэмэлт цол алга</div>';
   var gr = TLD.filter(function(d){ return !ids[d.id] && !d.vip; }); if(tl.length && gr.length) h += '<div class="sm" style="margin:8px 0 2px">Аваагүй цол</div>' + gr.map(tlGrey).join('');
   return h + '</div>'; }
