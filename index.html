@@ -29865,13 +29865,13 @@ document.head.appendChild(st); })();
       if(!lv0&&!so){ if(b) b.remove(); return; }
       if(!b){ b=document.createElement('button'); b.id='ofbtn'; b.setAttribute('onclick','ogdOpen()');
         b.innerHTML='<span><img alt=""></span>Анхны<br>бэлэг<i class="of-bt"></i>'; }
-      var c=cur(), bi=b.querySelector('span img'); if(c&&bi&&bi.getAttribute('src')!=='hf/'+c.k+'.webp') bi.setAttribute('src','hf/'+c.k+'.webp');
+      var c=cur(), bi=b.querySelector('span img'); if(bi&&!bi.getAttribute('src')) bi.setAttribute('src','hf/pf/ofb.webp?v=1');
       var hb=document.getElementById('hboxb'); if(hb&&hb.parentNode===rc){ if(b.nextSibling!==hb) rc.insertBefore(b,hb); } else if(b.parentNode!==rc) rc.appendChild(b);
       var t=b.querySelector('.of-bt'); var o=S.ofh; if(t) t.textContent=!lv0?'':(o&&o.t0)?tstr(left()).replace(/:\d\d$/,''):'Шинэ'; }catch(e){} }
   btn(); setInterval(btn,1000);
   var st=document.createElement('style'); st.textContent=
-   '#rcol #ofbtn{display:flex!important;order:7!important}#ofbtn{line-height:1.05}#ofbtn span img{height:42px!important;width:auto!important;display:block;margin:0 auto}'+
-   '#ofbtn .of-bt{display:block;font-style:normal;font:700 8px/1 sans-serif;color:#ffe27a;margin-top:2px}'+
+   '#rcol #ofbtn{display:flex!important;order:7!important}#ofbtn{line-height:1.05}#ofbtn span{position:relative;display:block}#ofbtn span::before{content:"";position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px;border-radius:50%;background:radial-gradient(closest-side,#ffd35acc,#ff8a1a55 55%,#ff8a1a00);animation:ofgl 1.8s ease-in-out infinite;pointer-events:none}@keyframes ofgl{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){#ofbtn span::before{animation:none;opacity:.6}}#ofbtn span img{position:relative;height:58px!important;width:auto!important;max-width:none!important;display:block;margin:0 auto 1px}'+
+   '#ofbtn .of-bt{display:block;font-style:normal;font:800 10.5px/1 Inter,sans-serif;color:#ffe27a;margin-top:2px}'+
    '#ofov{position:fixed;inset:0;z-index:9100;background:rgba(0,0,0,.66);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:10px 0 14px;-webkit-overflow-scrolling:touch}'+
    '#ofov .of-b{position:relative;width:min(94vw,420px);margin:auto;border:10px solid transparent;border-image:url(rts/ui_rect.webp?v=1) 95 fill/24px stretch;background:url(rts/ui_felt.webp?v=1) center/320px;background-clip:padding-box;border-radius:6px;box-shadow:0 10px 40px #000;color:#f1dfae;padding:6px 8px 10px;box-sizing:border-box}'+
    '#ofov .of-x{position:absolute;right:2px;top:2px;width:32px;height:32px;border-radius:50%;border:2px solid #e8c36a;background:radial-gradient(#c0392b,#7a1a12);color:#fff;font:700 17px sans-serif;cursor:pointer;z-index:3}'+
@@ -31381,7 +31381,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 #chat .kM.kx .kN .kzt img{width:17px!important;height:17px!important}
 </style>
 <script src="bal/vh.js?v=5"></script>
-<script src="bal/shp2.js?v=3"></script>
+<script src="bal/shp2.js?v=4"></script>
 <script src="bal/frh.js?v=3"></script>
 <script src="bal/bagh.js?v=1"></script>
 <script src="bal/warh.js?v=1"></script>
