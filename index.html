@@ -29397,7 +29397,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     if(up){ if(N>have) N=have; } else { const ma=maxAff(); if(N>ma) N=ma; if(N<1) N=Math.min(10,ma); }
     let rs='', note='', can=false, sec=0, gold=0;
     if(!T){ const cn=(window.catCount?catCount():0), cl=window.catLv?catLv():0, nd=catNeed(SEL), go='<br><button class="kb k" style="margin-top:10px;padding:0 22px" onclick="catGo()">Судалгаа</button>';
-      note=cl<nd?'Нээх судалгаа: '+cl+' / '+nd+go:(SEL+1===catTier()?'Дайнд '+cn+' ширхэг оролцоно':'Танд илүү сайн катапульт бий')+(cl<20?go:''); }
+      note=cl<nd?'Нээх судалгаа: '+cl+' / '+nd+go:(SEL+1===catTier()?'Дайнд '+cn+' катапульт оролцоно'+(cn<3?'<br>'+(cn+1)+' дахь: судалгаа '+cl+' / '+(cn<2?5:20):''):'Танд илүү сайн катапульт бий')+(cl<20?go:''); }
     else if(!lvl){ note='«'+bn+'» барьсны дараа энд цэрэг сургана.'; }
     else if(!up){ const c=trainCost(Math.max(1,N)); sec=c.sec; rs='<span class="'+((S.res.grain||0)<c.grain?'zno':'')+'">🌾 '+fm(S.res.grain||0)+' / '+fm(c.grain)+'</span><span class="'+((S.res.wood||0)<c.wood?'zno':'')+'">🪵 '+fm(S.res.wood||0)+' / '+fm(c.wood)+'</span>'; can=N>0&&canAff(N)&&!S.trj; }
     else { let c={gold:0,main:0,mk:'wood',t:0}; try{ c=upCalc(T,SEL-1,Math.max(1,N)); }catch(e){} sec=c.t; gold=c.gold; const main=c.mk==='wood'?(S.res.wood||0):(S.res.meat||0);
@@ -29456,15 +29456,15 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
 
 </script>
 <script>
-/* p41/cat.js — Катапульт: Судалгаа → Бүслэлт → «Катапульт» зангилаагаар нээгдэнэ (нийт түвшин/4 → 1–5 катапульт).
+/* p41/cat.js — Катапульт: Судалгаа → Бүслэлт → «Катапульт» зангилаа (1 үнэгүй, 5 түвшинд 2, 20 түвшинд 3 катапульт).
    Дэлхийн дайнд ард зогсож галт чулуу шидэнэ: голдуу штаб (HQ) руу, түүнгүй бол ойрын дайсан руу. Дайсан ойртвол шатаж, нурна. */
 (function(){
   const IM={}; ['idle','fire','burn','broken'].forEach(k=>{ const i=new Image(); i.src='hf/cat/cat_'+k+'.webp?v=1'; IM[k]=i; });
   const FB=new Image(); FB.src='hf/cat/fireball.webp?v=1';
   window.catLv=()=>{ try{ return Math.round(rsb('cat_lv')||0); }catch(e){ return 0; } };
-  window.catCount=()=>Math.min(5,Math.ceil(catLv()/4));
-  /* Загвар (I–VII): судалгааны нийт түвшин 1,4,7,10,13,16,19. Хүчийг өөрчлөхгүй, цохилт түвшнээрээ аль хэдийн өсдөг. */
-  window.catNeed=i=>1+i*3; window.catTier=()=>{ const l=catLv(); return l<1?0:Math.min(7,1+Math.floor((l-1)/3)); };
+  window.catCount=()=>{ const l=catLv(); return l>=20?3:l>=5?2:1; };   /* 1 = үнэгүй, 2 = «Катапульт I» 5/5, 3 = сүүлийн судалгаа (20) */
+  /* Загвар (I–VII): судалгааны нийт түвшин 0,4,7,10,13,16,19. Хүчийг өөрчлөхгүй, цохилт түвшнээрээ аль хэдийн өсдөг. */
+  window.catNeed=i=>i?1+i*3:0; window.catTier=()=>{ const l=catLv(); return l<1?1:Math.min(7,1+Math.floor((l-1)/3)); };
   const TM={}, tImg=n=>{ if(!n) return null; let i=TM[n]; if(!i){ i=TM[n]=new Image(); i.src='hf/tr/tr_s'+n+'.webp?v=2'; } return i.complete&&i.naturalWidth?i:null; };
   function setup(){ const R=RT; if(!R) return; R.cat=[]; R.fbl=[]; const n=catCount(); if(n<1) return;
     const my=R.U.filter(u=>!u.side&&u.hp>0); if(!my.length) return; const px=my.reduce((a,u)=>a+u.x,0)/my.length, py=my.reduce((a,u)=>a+u.y,0)/my.length;
