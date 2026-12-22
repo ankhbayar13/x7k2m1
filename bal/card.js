@@ -24,11 +24,11 @@ function me(){ return (typeof CL !== 'undefined' && CL && CL.uid) || ''; }
 function myTi(){ var t = ''; ok(function(){ t = W.ttlSend ? W.ttlSend() : ''; }); return t; }
 function myTc(){ var t = ''; ok(function(){ t = W.ttlCol ? W.ttlCol() : ''; }); return t; }
 ok(function(){ var _ss = socSnap; socSnap = function(){ var o = _ss.apply(this, arguments);
-  ok(function(){ o.ti = myTi(); o.tc = myTc(); o.vl = +S.vipLux || 0; o.vt = +((S.vip && S.vip.end) || 0); }); return o; }; });
+  ok(function(){ o.ti = myTi(); o.tc = myTc(); o.vl = +S.vipLux || 0; o.vt = +((S.vip && S.vip.end) || 0); o.kz = rkLv(); }); return o; }; });
 
 /* ---------- 2. өөрчлөгдмөгц картыг шинэчлэх ---------- */
 function sig(){ var s = ''; ok(function(){ var p = S.prof || {}, now = Date.now();
-  s = [p.name || '', S.pl || 1, p.sp || '', (p.img || '').length, S.pfx || '', myTi(), myTc(), (typeof wmClanId === 'function' ? wmClanId() : S.clan), (+S.vipLux || 0) > now ? 1 : 0, (+((S.vip && S.vip.end) || 0)) > now ? 1 : 0].join('|'); }); return s; }
+  s = [p.name || '', S.pl || 1, p.sp || '', (p.img || '').length, S.pfx || '', myTi(), myTc(), (typeof wmClanId === 'function' ? wmClanId() : S.clan), (+S.vipLux || 0) > now ? 1 : 0, (+((S.vip && S.vip.end) || 0)) > now ? 1 : 0, rkLv()].join('|'); }); return s; }
 var lastPush = 0, sessDone = 0;
 setInterval(function(){ ok(function(){
   if(typeof CL === 'undefined' || !CL.ok || !CL.uid || CL.busy || typeof clPush !== 'function') return;
@@ -47,16 +47,16 @@ function cardGet(uids){
   var db = FBM.db, F = FBM.F, got = 0;
   uids.forEach(function(u){ inflight[u] = 1; var o = PX()[u] || {}; o._t = Date.now(); PX()[u] = o; });   /* pxFetch давхар уншихгүй */
   function put(u, n, l, v, cl, fb){ PX()[u] = {_t: Date.now(), _c: 1, _fb: fb, n: String(n || '').slice(0, 14), l: (+l | 0) || 0, px: (typeof v.px === 'string' && v.px.length < 30) ? v.px : '',
-    vl: +v.vl || 0, vt: +v.vt || 0, sp: (typeof v.sp === 'string' && v.sp.length < 40) ? v.sp : '', im: (typeof v.im === 'string' && v.im.length < 9000) ? v.im : '',
+    vl: +v.vl || 0, vt: +v.vt || 0, kz: Math.max(0, Math.min(10, +v.kz || 0)), sp: (typeof v.sp === 'string' && v.sp.length < 40) ? v.sp : '', im: (typeof v.im === 'string' && v.im.length < 9000) ? v.im : '',
     ti: typeof v.ti === 'string' ? v.ti.slice(0, 24) : undefined, tc: typeof v.tc === 'string' ? v.tc : '', cl: cl}; got++; delete inflight[u]; }
   return sbCards(uids).then(function(R){ R.forEach(function(x){ if(inflight[x.uid]) put(x.uid, x.n, x.l, x, undefined, 0); });
     return Promise.all(uids.filter(function(u){ return inflight[u]; }).map(function(u){ return raw.getDoc(F.doc(db, 'lb', u)).then(function(s){
-      if(s && s.exists && s.exists()){ var d = s.data() || {}; put(u, d.n, d.l, d.v || {}, d.cl, 1); }
+      if(s && s.exists && s.exists()){ var d = s.data() || {}; put(u, d.n, d.l, Object.assign({kz: d.rk}, d.v || {}), d.cl, 1); }
       else { var o = PX()[u] || {}; o._t = Date.now(); o._c = 1; o._fb = 1; o.none = 1; PX()[u] = o; } }).catch(function(){}).then(function(){ delete inflight[u]; }); })); }).then(function(){ if(got) keep(); return got; }); }
 /* бүх картыг Supabase-ээс НЭГ асуулгаар; олдоогүйг л Firebase-ээс */
 var sbBad = 0;
 function sbCards(uids){ try{ if(typeof SBX === 'undefined' || !SBX.chat || !SBX.cli || Date.now() - sbBad < 600000) return Promise.resolve([]);
-  var p = Promise.resolve(SBX.cli.from('profiles').select('uid,n,l,upd,px:v->>px,sp:v->>sp,im:v->>im,vl:v->>vl,vt:v->>vt,ti:v->>ti,tc:v->>tc').in('uid', uids).gte('upd', SBSINCE).order('upd', {ascending: false}).limit(80)).then(function(r){
+  var p = Promise.resolve(SBX.cli.from('profiles').select('uid,n,l,upd,px:v->>px,sp:v->>sp,im:v->>im,vl:v->>vl,vt:v->>vt,ti:v->>ti,tc:v->>tc,kz:v->>kz').in('uid', uids).gte('upd', SBSINCE).order('upd', {ascending: false}).limit(80)).then(function(r){
     if(r.error){ sbBad = Date.now(); return []; } var h = {}; return (r.data || []).filter(function(x){ if(!x || !x.uid || !x.n || h[x.uid]) return false; h[x.uid] = 1; return true; }); }).catch(function(){ sbBad = Date.now(); return []; });
   return Promise.race([p, new Promise(function(r){ setTimeout(function(){ r([]); }, 4000); })]); }catch(e){ return Promise.resolve([]); } }
 /* картыг утсанд хадгална: дахин ороход дахин уншихгүй */

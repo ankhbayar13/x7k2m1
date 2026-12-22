@@ -5485,7 +5485,7 @@ function chatDraw(scroll){ chSelfFix(); const l=document.getElementById('chl2');
   if(!ms.length){ l.innerHTML='<div class="kE">Одоогоор зурвас алга. Эхний зурвасыг та бичээрэй!</div>'; return; }
   const near=l.scrollHeight-l.scrollTop-l.clientHeight<80;
   l.innerHTML=ms.map(m=>{ const av=chU(chAv(m));
-    return '<div class="kM kx'+(m.uid===me?' me':'')+'"><img src="'+av+'"><div class="kB" onclick="chatSel(\''+m.id+'\')"><div class="kN">'+(window.rkTag&&!chAdm(m)?rkTag({id:m.uid}):'')+'<span class="knm">'+esc2(chNm(m))+'</span>'+(chAdm(m)?'':'<i>Lv '+chLv(m)+'</i>')+(m.ti&&!chAdm(m)?'<u class="kT" style="color:'+(/^#[0-9a-fA-F]{3,8}$/.test(m.tc||'')?m.tc:'#ffd770')+'">'+esc2(String(m.ti).slice(0,24))+'</u>':'')+'<s>'+chTime(m.t)+'</s></div><div class="kT2">'+chLk(m)+'</div>'+(CHT.sel===m.id?'<div class="kA">'+(m.uid!==me?'<button onclick="event.stopPropagation();chatHide(\''+m.uid+'\')">🚫 Нуух</button>':'')+(isAdm()?'<button onclick="event.stopPropagation();chatDel(\''+m.id+'\')">🗑 Устгах</button>':'')+'</div>':'')+'</div></div>'; }).join('');
+    return '<div class="kM kx'+(m.uid===me?' me':'')+'"><img src="'+av+'"><div class="kB" onclick="chatSel(\''+m.id+'\')"><div class="kN">'+(window.rkTag&&!chAdm(m)?rkTag({id:m.uid}):'')+'<span class="knm">'+esc2(chNm(m))+'</span>'+(chAdm(m)?'':'<i>Lv '+chLv(m)+'</i>'+(window.kzTag?kzTag(m.uid):''))+(m.ti&&!chAdm(m)&&!(window.kzHide&&kzHide(m.ti))?'<u class="kT" style="color:'+(/^#[0-9a-fA-F]{3,8}$/.test(m.tc||'')?m.tc:'#ffd770')+'">'+esc2(String(m.ti).slice(0,24))+'</u>':'')+'<s>'+chTime(m.t)+'</s></div><div class="kT2">'+chLk(m)+'</div>'+(CHT.sel===m.id?'<div class="kA">'+(m.uid!==me?'<button onclick="event.stopPropagation();chatHide(\''+m.uid+'\')">🚫 Нуух</button>':'')+(isAdm()?'<button onclick="event.stopPropagation();chatDel(\''+m.id+'\')">🗑 Устгах</button>':'')+'</div>':'')+'</div></div>'; }).join('');
   if(scroll===true&&near||scroll===2) l.scrollTop=l.scrollHeight; }
 
 /* профайл зураг чатад: зургаа 48px жижиг болгож хавсаргана */
@@ -11278,7 +11278,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='30449f6d71';
+var UPDB='83eb3f3d24';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -14105,6 +14105,10 @@ heroListHTML=function(){
   function tag(lv,big){ lv=Math.max(0,Math.min(10,lv|0)); const c=CO[lv], n=rkNames()[lv];
     return '<span class="rktag" style="display:inline-block;vertical-align:middle;white-space:nowrap;font-weight:700;border-radius:9px;color:'+c[0]+';background:'+c[1]+';border:1px solid '+c[2]+';'+
       (big?'font-size:13px;padding:2px 10px;':'font-size:10px;line-height:1.3;padding:0 6px;margin-left:4px;')+(lv===10?'box-shadow:0 0 6px #ff9a4a;':'')+'">'+IC[lv]+' '+n+'</span>'; }
+  /* чатын нэрний доор: Хааны зэрэг (Lv 1+), шинэ тэмдэгтэй. Арены цолны ард гарна */
+  window.kzTag=function(uid){ try{ const l=uid===CL.uid?rkLv():((window.PXC&&PXC[uid])||{}).kz; const v=Math.max(0,Math.min(10,Math.round(+l||0))); return v?'<em class="kzt"><img src="hf/kz'+v+'.webp?v=1">'+rkNames()[v]+'</em>':''; }catch(e){ return ''; } };
+  /* медаль (🎖) болон зэргийн нэртэй нэмэлт цолыг чатад давхар гаргахгүй — андуурагдана */
+  window.kzHide=function(t){ t=String(t||'').trim(); return t.indexOf('🎖')===0||rkNames().indexOf(t)>=0; };
   window.rkTagHTML=tag;
   const lvOf=x=>{ try{ if(x&&x.id===CL.uid) return rkLv(); }catch(e){} return (x&&typeof x.rk==='number')?x.rk:-1; };
 
@@ -30993,7 +30997,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:not(.red):first-child,html body #wmap 
 html body #wmap #wmsheet:not(.wcard) .btn *{color:inherit!important}
 html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 </style>
-<script src="bal/bal.js?v=26"></script>
+<script src="bal/bal.js?v=27"></script>
 <script src="bal/bag.js?v=3"></script>
 <script src="bal/spd.js?v=2"></script>
 <script src="bal/upw.js?v=3"></script>
@@ -31003,7 +31007,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="bal/wsq.js?v=2"></script>
 <script src="bal/gd.js?v=4"></script>
 <script src="bal/pw.js?v=2"></script>
-<script src="bal/card.js?v=3s"></script>
+<script src="bal/card.js?v=4s"></script>
 <script src="bal/bwin16.js?v=16"></script>
 <script src="bal/qst.js?v=8"></script>
 <script src="bal/wiki.js?v=3"></script>
@@ -31300,6 +31304,8 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 #chat .kM.kx.kfp .kT2 a{color:#9fd0ff!important}
 #chat .kM.kx .kN .knm{white-space:nowrap!important;font-size:13px!important}
 @media (max-width:370px){#chat .kM.kx.kfp .kN .vipcr{display:none!important}#chat .kM.kx.kfp .kN .knm{max-width:calc(100% - 118px)}#chat .kM.kx.kfp{padding:11px 16px 13px 9px!important}}
+#chat .kM.kx .kN .kzt{order:7;flex:none;display:inline-flex;align-items:center;gap:3px;height:18px;box-sizing:border-box;margin:2px 0 0;padding:0 7px 0 4px;border-radius:9px;border:1px solid #e6b42299;background:linear-gradient(#4a2c0a,#231203);font-style:normal;font-size:10px;font-weight:800;line-height:1;color:#ffd770;text-shadow:0 1px 1px #000;-webkit-text-fill-color:currentColor}
+#chat .kM.kx .kN .kzt img{width:17px!important;height:17px!important}
 </style>
 <script src="bal/vh.js?v=5"></script>
 </body>

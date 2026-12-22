@@ -992,7 +992,7 @@ function tlCard(){
     + '<div style="display:flex;flex-wrap:wrap;justify-content:center">' + tlChip({id: '', t: 'Цолгүй', c: '#c9b890'}, !c, 1) + L.map(function(x){ return tlChip(x, c && c.id === x.id, 1); }).join('') + '</div>';
   var gr = TLD.filter(function(d){ return !ids[d.id]; });
   if(gr.length) h += '<div class="sm" style="margin:8px 0 2px">Авах боломжтой цол</div>' + gr.map(tlGrey).join('');
-  return h + '<div class="sm" style="margin-top:6px;opacity:.8">Гол цол нэрийн хажууд үргэлж харагдана. Нэмэлт цолыг чат дээр харуулна.</div></div>'; }
+  return h + '<div class="sm" style="margin-top:6px;opacity:.8">Чатад гол цол, Хааны зэрэг хоёр өөрөө харагдана. Тусгай цол (❄, 🏹, 🛡 гэх мэт) сонговол нэмж гарна. Медаль зөвхөн профайлд харагдана.</div></div>'; }
 ok(function(){
   _ttlOw = W.ttlOwned;
   var _ts = W.ttlSend, _tc = W.ttlCol, _st = W.setTitle;
