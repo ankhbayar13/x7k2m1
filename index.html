@@ -11278,7 +11278,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='447e62c4ac';
+var UPDB='d7fea2feba';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -29940,7 +29940,7 @@ document.head.appendChild(st); })();
    Унтраах: URL-д ?b3=0 (эсвэл localStorage dxx_b3='0'). */
 (function(){
   if(typeof isStart!=='function'||typeof rtsResult!=='function'||typeof rtsEnd!=='function') return;
-  const VER='10', KIND={foot:'inf',cav:'cav',archer:'arch'};
+  const VER='11', KIND={foot:'inf',cav:'cav',archer:'arch'};
   let B=null;
   const off=()=>{ try{ if(/[?&]b3=0\b/.test(location.search)) return true; if(/[?&]b3=1\b/.test(location.search)) return false; return localStorage.getItem('dxx_b3')==='0'; }catch(e){ return false; } };
   const can=()=>{ try{ if(typeof DecompressionStream==='undefined'||typeof WebAssembly!=='object') return false; return !!document.createElement('canvas').getContext('webgl2'); }catch(e){ return false; } };
@@ -29984,7 +29984,9 @@ document.head.appendChild(st); })();
     try{ window.dispatchEvent(new Event('resize')); }catch(e){}
     try{ musPlay('battle'); sfx('horn'); vib(40); }catch(e){}
   }
-  function b3Close(){ const el=document.getElementById('rts'); if(el&&el.classList.contains('b3')) el.remove(); B=null; try{ window.B3_CFG=null; }catch(e){} }
+  /* iframe-ийг хаахад график санах ойг шууд чөлөөлнө (iPhone өөрөө удаан чөлөөлдөг) */
+  window.glFree=function(fr){ try{ const w=fr.contentWindow; w.B3BYE=1; fr.contentDocument.querySelectorAll('canvas').forEach(c=>{ try{ const g=c.getContext('webgl2'), x=g&&g.getExtension('WEBGL_lose_context'); if(x) x.loseContext(); }catch(e){} }); }catch(e){} };
+  function b3Close(){ const el=document.getElementById('rts'); if(el&&el.classList.contains('b3')){ const f0=document.getElementById('b3f'); if(f0) glFree(f0); el.remove(); } B=null; try{ window.B3_CFG=null; }catch(e){} }
 
   window.b3Ready=function(){ if(B) B.ready=true; };
   window.b3Fail=function(msg){ if(!B) return; const b=B; console.warn('3D:',msg); b3Close(); try{ say('3D тулаан ачаалсангүй, хуучин тулаанаар үргэлжилнэ'); }catch(e){} setTimeout(()=>_is.call(window,b.i,b.E),50); };
@@ -30003,7 +30005,7 @@ document.head.appendChild(st); })();
         const g={id:G.length,side:0,kind:'troop',type:q.T.ty,T:q.T,n:q.n,name:q.T.n,dd:dd,us:[]}; g.us.push({side:0,g:g,max:1,hp:fr}); G.push(g); });
       Object.keys((r&&r.en)||{}).forEach(k=>{ const e=r.en[k]||{}; U.push({side:1,max:Math.max(0,num(e.start)),hp:Math.max(0,num(e.left))}); });
       G.forEach(g=>U.push(g.us[0]));
-      const el=document.getElementById('b3f'); if(el) el.remove(); const bb=document.getElementById('b3b'); if(bb) bb.remove();
+      const el=document.getElementById('b3f'); if(el){ glFree(el); el.remove(); } const bb=document.getElementById('b3b'); if(bb) bb.remove();
       RT={tmax:300,E:E,G:G,U:U,fx:[],dm:[],pt:[],t:0,sp:1,done:true,win:!!(r&&r.win),timeout:!!(r&&r.timeout),endT:2,resShown:1,iso:1,hq:{hp:Math.max(0,num(r&&r.hq)),max:1},bgp:{open:1}};
       B=null;
       rtsResult();
@@ -30063,7 +30065,7 @@ document.head.appendChild(st); })();
       return '<span class="rkm" title="'+r.lab+'" style="display:inline-flex;align-items:center;gap:3px;vertical-align:middle;margin-right:4px;white-space:nowrap">'+RK.badge(er,16)+'<span class="rkn" style="font-size:10px;font-weight:800;line-height:1.35;padding:0 6px;border-radius:9px;background:#0007;border:1px solid '+r.t.c+'99;color:'+r.t.c+';text-shadow:0 1px 1px #000">'+r.lab+'</span></span>'; }catch(e){ return ''; } };
 })();
 </script>
-<script src="world3d/bridge.js?v=18"></script>
+<script src="world3d/bridge.js?v=19"></script>
 <script id="wshc">
 /* Газрын зургийн доод цонх (Дайрах/Тагнуул/цэргийн тоо) — жижиг, нягт. Газрын зургийг бага халхална. Зөвхөн дүр төрх. */
 (function(){

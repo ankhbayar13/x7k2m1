@@ -41,7 +41,7 @@
 
   function btn(){ const b=$i('w3dt'); if(b){ b.textContent=W.on?'2D':'3D'; b.style.display='none'; } }
   function addBtn(el){ let b=$i('w3dt'); if(!b){ b=document.createElement('button'); b.id='w3dt'; b.onclick=toggle; const sh=$i('wmsheet'); el.insertBefore(b,(sh&&sh.parentNode===el)?sh:null); } btn(); }
-  function unmount(){ clearTimeout(W.to); if(W.fr){ try{ W.fr.remove(); }catch(e){} } W.fr=null; W.on=false; W.ready=false; const el=$i('wmap'); if(el) el.classList.remove('w3d'); btn(); }
+  function unmount(){ clearTimeout(W.to); if(W.fr){ try{ if(window.glFree) glFree(W.fr); }catch(e){} try{ W.fr.remove(); }catch(e){} } W.fr=null; W.on=false; W.ready=false; const el=$i('wmap'); if(el) el.classList.remove('w3d'); btn(); }
   function mount(force){
     const el=$i('wmap'), cv=$i('wmc'); if(!el||!cv) return; addBtn(el);
     if(W.fr&&W.fr.isConnected) return; W.fr=null;
