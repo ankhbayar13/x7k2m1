@@ -11278,7 +11278,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='89b4d73aed';
+var UPDB='b9609a3506';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -28466,7 +28466,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
 <script id="lbbeat">
 /* Админы жагсаалтад "сүүлд орсон цаг" зөв харагдахын тулд: орох, буцаж орох, мөн тоглож байх үед 2 минут тутам lb.t-г шинэчилнэ. */
 (function(){ var last=0;
-  function beat(){ try{ if(document.hidden||window._clR||window.dxxMaintOn||typeof CL==='undefined'||!CL.ok||!CL.uid||!CL.sync||!FBM||Date.now()-last<110000) return; last=Date.now(); var F=FBM.F; F.updateDoc(F.doc(FBM.db,'lb',CL.uid),{t:wmNow()}).catch(function(){ last=0; }); }catch(e){} }
+  function beat(){ try{ if(document.hidden||window._clR||window.dxxMaintOn||typeof CL==='undefined'||!CL.ok||!CL.uid||!CL.sync||!FBM||Date.now()-last<110000) return; last=Date.now(); var F=FBM.F; F.updateDoc(F.doc(FBM.db,'lb',CL.uid),{t:wmNow()}).catch(function(e){ last=0; if(e&&/not-found|permission-denied/.test(String(e.code||''))&&!CL.lbErr) CL.lbErr=String(e.code); }); }catch(e){} }
   setInterval(beat,15000);
   document.addEventListener('visibilitychange',function(){ if(!document.hidden){ last=0; setTimeout(beat,1500); } });
 })();
@@ -31227,5 +31227,6 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
   const _c=cwChange; cwChange=function(){ const r=_c.apply(this,arguments); try{ if(CWD.pick&&!tp()){ CWD.pick=0; const p=document.getElementById('cwp'); if(vis(p)) cwClose(); else if(p) cwRender(); cwList(); } }catch(e){} return r; };
 })();
 </script>
+<script src="bal/adm.js?v=1"></script>
 </body>
 </html>
