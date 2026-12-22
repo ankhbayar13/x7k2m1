@@ -12807,20 +12807,23 @@ bcard=function(k){
   const pts=()=>{ const P=S.zudPrep; return (P&&P.yr===yrOf())?P.pts:0; };
   const fmtT=ms=>{ ms=Math.max(0,ms); const s=Math.ceil(ms/1000), m=Math.floor(s/60), q=s%60; return m+':'+String(q).padStart(2,'0'); };
   window.zdInfo=()=>({yr:yrOf(),sev:sevOf(yrOf()),ph:phase(),pts:pts(),need:need(sevOf(yrOf()))});
+  window.zdMore=()=>{ const s=sevOf(yrOf()), los=q=>{ let n=0; const pr=s<1?0:base0(s)*(1-0.85*q); for(const k in S.animals) n+=Math.floor((S.animals[k]||0)*pr); return n; };
+    return {name:NAMES[s],icon:ICONS[s],names:NAMES,at:winStart(yrOf()),end:(yrOf()+1)*Y,give:GIVE,l0:los(0),l1:los(1),ln:los(Math.min(1,pts()/need(s)))}; };
 
   /* бэлтгэл өгөх */
   const GIVE={grain:{n:20,p:20,l:'🌾 Тариа'},wool:{n:20,p:12,l:'🧶 Ноос'},esgii:{n:5,p:20,l:'🧱 Эсгий'}};
-  window.zdGive=function(k){
+  window.zdGive=function(k,all){
     try{
       const G=GIVE[k]; if(!G) return;
       const yr=yrOf(), sev=sevOf(yr), ph=phase();
       if(sev<1||(ph!=='autumn'&&ph!=='warn')){ say('Одоо бэлтгэл өгөх цаг биш'); return; }
       const nd=need(sev); if(pts()>=nd){ say('Бэлтгэл хангалттай боллоо'); return; }
       if((S.res[k]||0)<G.n){ say('Нөөц хүрэлцэхгүй ('+G.n+' '+(ITEMS[k]?ITEMS[k].n:k)+' хэрэгтэй)'); try{ sfx('err'); }catch(e){} return; }
-      S.res[k]-=G.n;
       if(!S.zudPrep||S.zudPrep.yr!==yr) S.zudPrep={yr:yr,pts:0};
-      S.zudPrep.pts=Math.min(nd,S.zudPrep.pts+G.p);
-      say('❄ Өвөлжилтийн бэлтгэл +'+G.p+' ('+Math.round(100*S.zudPrep.pts/nd)+'%)'); try{ sfx('ok'); }catch(e){}
+      const x=all?Math.min(Math.ceil((nd-S.zudPrep.pts)/G.p),Math.floor(S.res[k]/G.n)):1;   // all: дүүртэл (эсвэл нөөц дуустал) нэг дор
+      S.res[k]-=G.n*x;
+      S.zudPrep.pts=Math.min(nd,S.zudPrep.pts+G.p*x);
+      say('❄ Өвөлжилтийн бэлтгэл +'+G.p*x+' ('+Math.round(100*S.zudPrep.pts/nd)+'%)'); try{ sfx('ok'); }catch(e){}
       refresh(); fillM();
     }catch(e){ console.log('zdGive',e); }
   };
@@ -31319,6 +31322,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="bal/frh.js?v=2"></script>
 <script src="bal/bagh.js?v=1"></script>
 <script src="bal/warh.js?v=1"></script>
+<script src="bal/malh.js?v=1"></script>
 <style id="grkcss">
 /* Баатрын зэргийн тэмдэг (S+, S, A, B, C): AI зураг hf/gr1..5.webp */
 .grb.g1,.grk.g1{--gi:url(hf/gr1.webp?v=1)}.grb.g2,.grk.g2{--gi:url(hf/gr2.webp?v=1)}.grb.g3,.grk.g3{--gi:url(hf/gr3.webp?v=1)}.grb.g4,.grk.g4{--gi:url(hf/gr4.webp?v=1)}.grb.g5,.grk.g5{--gi:url(hf/gr5.webp?v=1)}
