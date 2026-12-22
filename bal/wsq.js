@@ -25,7 +25,7 @@ function sh(n){ n = Math.floor(n || 0); if(n >= 1e9) return (n/1e9).toFixed(n < 
 function tm(s){ s = Math.max(0, Math.ceil(s)); var h = Math.floor(s/3600), m = Math.floor(s%3600/60), c = s%60; return h ? h + 'ц ' + m + 'м' : (m ? m + 'м ' + c + 'с' : c + 'с'); }
 function ic(k, px){ var h = ''; ok(function(){ h = iconHTML(k, px); }); return h; }
 function im(k, px){ var h = ''; ok(function(){ h = ico(k, px) || ''; }); return h; }
-function say2(t){ ok(function(){ say(t); }); }
+function say2(t){ ok(function(){ (window.sayAny && document.querySelector('#hbio.wsx') ? window.sayAny : say)(t); }); }   /* цехийн цонхон дээр ч харагдана */
 function sfx2(t){ ok(function(){ sfx(t); }); }
 function upd(){ ok(function(){ save(); }); ok(function(){ refresh(); }); ok(function(){ if(typeof cur !== 'undefined' && cur && String(cur).indexOf('bld:') === 0) fillM(); }); }
 
