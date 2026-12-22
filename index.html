@@ -3645,7 +3645,7 @@ async function clInit(){ try{
 }catch(e){ CL.st='Интернет холбогдсонгүй'; CL.err=(e&&(e.code||e.message))||''; if(cur==='cloud') fillMA(); } }
 function clUser(){ const u=FBM&&FBM.auth.currentUser; CL.uid=u?u.uid:null; CL.email=u&&!u.isAnonymous?u.email:null; }
 async function clReg(){ const e=($('clem')||{}).value||'', p=($('clpw')||{}).value||''; if(!e||p.length<6){ say('Имэйл, 6+ тэмдэгттэй нууц үг'); return; }
-  try{ const {Au,auth}=FBM; if(!auth.currentUser) await Au.signInAnonymously(auth); await Au.linkWithCredential(auth.currentUser,Au.EmailAuthProvider.credential(e.trim(),p)); clUser(); CL.pv=''; CL.msg=''; CL.st='Холбогдсон · '+CL.email; if(!S.regBonus){ S.regBonus=1; S.res.alt+=100; try{ refresh(); }catch(e){} say('Бүртгэгдлээ ✓ +100 Алт бэлэг!'); } else say('Бүртгэгдлээ ✓'); save(); await clPush(true); fillM(); }
+  try{ const {Au,auth}=FBM; if(!auth.currentUser) await Au.signInAnonymously(auth); await Au.linkWithCredential(auth.currentUser,Au.EmailAuthProvider.credential(e.trim(),p)); clUser(); CL.pv=''; CL.msg=''; CL.st='Холбогдсон · '+CL.email; if(!S.regBonus){ S.regBonus=1; S.res.alt+=100; try{ refresh(); }catch(e){} say('🛡 Таны нутаг хамгаалагдлаа! +100 Алт орлоо. Имэйл, нууц кодоо мартахгүй хадгалаарай'); } else say('Бүртгэгдлээ ✓'); save(); await clPush(true); fillM(); }
   catch(x){ clMsg(clErr(x)); if(/email-already|credential-already/.test((x&&x.code)||'')){ CL.ev=($('clem')||{}).value||''; CL.pv=''; CL.tab='in'; fillM(); clMsg('Энэ имэйл бүртгэлтэй байна. Нууц үгээрээ нэвтэрнэ үү'); } } }
 async function clReset(){ const e=(($('clem')||{}).value||'').trim(); if(!e){ say('Имэйлээ дээр бичээд дахин дар'); return; } try{ const {Au,auth}=FBM; await Au.sendPasswordResetEmail(auth,e); say('Сэргээх холбоос имэйл рүү илгээгдлээ (спам хавтсыг ч харна уу)'); }catch(x){ say(clErr(x)); } }
 function clErr(x){ const c=(x&&x.code)||''; const _n=clErr2(c); if(_n) return _n; return c.includes('email-already')||c.includes('credential-already')?'Энэ имэйл бүртгэлтэй. "Нэвтрэх" дар':c.includes('invalid-email')?'Имэйл буруу':c.includes('weak')?'Нууц үг сул':c.includes('wrong')||c.includes('invalid-credential')||c.includes('user-not-found')?'Имэйл эсвэл нууц үг буруу':c.includes('user-not-found')&&0||c.includes('operation-not-allowed')?'Имэйл нэвтрэлт идэвхжээгүй':'Алдаа: '+c; }
@@ -8597,7 +8597,7 @@ setInterval(()=>{ try{ if(CL.ok&&CL.email&&!S.reg){ S.reg=1; }
 '#regi{position:fixed;left:10px;right:10px;bottom:104px;z-index:75;background:linear-gradient(#4a3512,#2b1c0a);border:2px solid #c9972b;border-radius:12px;color:#ffe9b0;padding:10px 12px;box-shadow:0 6px 20px #000b;display:none;font-size:13px;line-height:1.3}'+
 '#regi b{color:#ffd770}#regi .rgb{display:flex;gap:8px;margin-top:8px}#regi .rgb button{flex:1;height:36px;padding:0 8px;font-size:14px;font-weight:800;border-radius:9px;cursor:pointer}#regi .rgb .go{background:linear-gradient(#ffe48a,#e8aa2a 55%,#d28e17);color:#3b2200;border:1px solid #b5790f}#regi .rgb .sk{background:#3a2a16;color:#cdb98a;border:1px solid #6b4a24;border-radius:8px}';
  document.head.appendChild(st);
- const d=document.createElement('div'); d.id='regi'; d.innerHTML='<div>☁ <b>Ахицаа хадгалаарай!</b> Бүртгүүлбэл <b>🎁 '+REG.bonus+' Алт</b> бэлэг. Утас солиход ч тоглоом алдагдахгүй.</div><div class="rgb"><button class="go" onclick="regGo()">Бүртгүүлэх</button><button class="sk" onclick="regHide(1)">Дараа</button></div>'; document.body.appendChild(d); })();
+ const d=document.createElement('div'); d.id='regi'; d.innerHTML='<div>⚠️ <b>Нутаг тань хадгалагдаагүй байна!</b> Утас солигдвол бүх ахиц алдагдана. Одоо бүртгүүлээд <b>🎁 '+REG.bonus+' Алт</b> аваарай.</div><div class="rgb"><button class="go" onclick="regGo()">Бүртгүүлэх</button><button class="sk" onclick="regHide(1)">Дараа</button></div>'; document.body.appendChild(d); })();
 function regGo(){ regHide(0); try{ openM('cloud'); }catch(e){} }
 function regHide(later){ const d=document.getElementById('regi'); if(d) d.style.display='none'; }
 function regTick(){
@@ -11277,7 +11277,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='8e0e50e85d';
+var UPDB='f4f7a1145f';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -13947,7 +13947,7 @@ heroListHTML=function(){
     }finally{ if(!reload) window._clR=0; } }
 
   async function afterLink(){ clUser(); CL.pv=''; CL.msg=''; CL.st='Холбогдсон · '+CL.email;
-    if(!S.regBonus){ S.regBonus=1; S.res.alt+=100; try{ refresh(); }catch(e){} say('Бүртгэгдлээ ✓ +100 Алт бэлэг!'); } else say('Бүртгэгдлээ ✓');
+    if(!S.regBonus){ S.regBonus=1; S.res.alt+=100; try{ refresh(); }catch(e){} say('🛡 Таны нутаг хамгаалагдлаа! +100 Алт орлоо. Имэйл, нууц кодоо мартахгүй хадгалаарай'); } else say('Бүртгэгдлээ ✓');
     save(); await clPush(true); fillM(); }
 
   function gHelp(){
@@ -31066,6 +31066,73 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
         if(!e){ var bd=1e9; ents.forEach(function(p){ if(p.kind!=='person'||p._in||p.friend||(p.task&&(p.task.type==='build'||p.task.type==='haul'||p.task.type==='rock'))) return; var d=Math.hypot(p.x-r.x,p.y-r.y)+(p.task?500:0); if(d<bd){ bd=d; e=p; } }); }
         if(!e){ say('Сул ажилчин алга байна'); return; } giveTask(e,task(e,r)); if(sel) deselect(); say('⛏ Ажилчин хад цохихоор явлаа (+'+Math.round(tot()/2)+' чулуу)'); try{ sfx('tap'); }catch(q){} return; } } }catch(q){} return _tp.apply(this,arguments); };
   window.__rkTick=tickR;
+})();
+</script>
+<script id="regwjs">
+/* Бүртгэлгүй тоглогч: тоглогчийн Lv 4 = өдөрт 1 сануулга, Lv 5 = заавал бүртгүүлнэ.
+   Шинэчлэлт гарахад аль хэдийн Lv 5+ байсан зочинд 3 хоногийн хугацаа. Интернетгүй, нэвтрэлт тодорхойгүй үед хэзээ ч хаахгүй. */
+(function(){
+  var DAY=864e5, T0=Date.now(), el=null, step='';
+  var st=document.createElement('style'); st.textContent=
+   '#regw{position:fixed;inset:0;z-index:9600;background:#000c;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;padding:calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box}'+
+   '#regw .rw{margin:auto;width:100%;max-width:400px;box-sizing:border-box;background:linear-gradient(#4a2f16,#24160a);border:3px solid #d9a441;border-radius:16px;box-shadow:0 0 0 3px #2a1808,0 12px 40px #000;color:#ffe9b0;padding:16px 14px;font-size:15px;line-height:1.4}'+
+   '#regw h2{margin:0 0 6px;text-align:center;font:900 21px/1.25 Georgia,serif;color:#ffd770;text-shadow:0 2px 4px #000}#regw .sb{font-size:44px;line-height:1.1;text-align:center}#regw p{margin:0 0 10px;text-align:center}'+
+   '#regw .bx{border-radius:11px;padding:9px 12px;margin:0 0 10px}#regw .bx b.t{display:block;margin-bottom:4px}#regw .bx div{padding:2px 0}#regw .bad{background:#4d130dcc;border:1px solid #c0452f}#regw .bad b.t{color:#ffb09c}#regw .ok{background:#23380fcc;border:1px solid #7fa83c}#regw .ok b.t{color:#c8f08a}'+
+   '#regw .gd{display:flex;align-items:center;justify-content:center;gap:6px;font:900 20px sans-serif;color:#ffd770;padding:3px 0 6px!important}#regw .cta{width:100%;padding:13px 8px;border-radius:12px;border:2px solid #ffe9a0;background:linear-gradient(#ffe07a,#d9921c);color:#3a2003;font:900 17px sans-serif;cursor:pointer;box-shadow:0 3px 0 #8a5a10}'+
+   '#regw .lt{display:block;margin:10px auto 0;padding:8px 14px;background:none;border:0;color:#cdb98a;font-size:14px;text-decoration:underline;cursor:pointer}#regw .sm2{text-align:center;font-size:12.5px;color:#cdb98a;margin-top:7px}#regw .dl{text-align:center;font-weight:800;color:#ffb347;margin:0 0 10px}#regw .card{margin:0}'+
+   '.rwm{margin-top:5px;padding:6px 8px;border-radius:8px;background:#4d130dcc;border:1px solid #c0452f;color:#ffd9cc;font-size:13px;line-height:1.35}'; document.head.appendChild(st);
+  function guest(){ try{ if(!CL.ok||CL.email||window._clR||navigator.onLine===false||!FBM||!FBM.auth) return false; var u=FBM.auth.currentUser; if(!u||!u.isAnonymous) return false;
+      try{ if(localStorage.getItem('dxx_wasin')&&Date.now()-T0<20000) return false; }catch(e){} return true; }catch(e){ return false; } }
+  function lv(){ return S.pl||1; }
+  function phase(){ var L=lv(); return L<4?0:L===4?1:(S.rg&&S.rg.d&&Date.now()<S.rg.d)?2:3; }
+  function shown(id){ var e=document.getElementById(id); if(!e) return false; var c=getComputedStyle(e); return c.display!=='none'&&c.visibility!=='hidden'; }
+  function busy(hard){ if(document.hidden||(typeof BT!=='undefined'&&BT)) return true; var c=document.body.className; if(/btlon|nton|talon|decOn/.test(c)||/splon/.test(document.documentElement.className)) return true;
+    var L=['splash','btl','askov','gate','tutov','hd','boxov']; if(!hard) L=L.concat(['modal','chat','jamov','ckov','cwp','wmc','wmap','wm3','trn','nfwarn','stscn']); return L.some(shown); }
+  function esc(t){ return String(t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function gold(){ return S.regBonus?0:100; }
+  function render(){ if(!el) return; var p=phase(), g=gold(), h='';
+    if(step==='form'){ h='<h2>'+(CL.tab==='in'?'🔑 Нэвтрэх':'🛡 Нутгаа хамгаалах')+'</h2>'+clAuthCard()+'<button class="lt" onclick="regwBack()">‹ Буцах</button>'; }
+    else{ var left=p===2?Math.max(1,Math.ceil((S.rg.d-Date.now())/DAY)):0;
+      h='<div class="sb">🛡</div><h2>'+(p===3?'Дэлхий рүү гарахын өмнө нутгаа хамгаал!':'Хаан минь, таны нутаг хамгаалалтгүй байна!')+'</h2>'+
+        '<p>Та бүртгэлгүй тоглож байна. Таны гэр, цэрэг, баатрууд зөвхөн энэ утастай холбоотой.</p>'+
+        '<div class="bx bad"><b class="t">Ингэвэл бүгд бүрмөсөн алдагдаж магадгүй:</b><div>📱 Утсаа солих, хаях, эвдэх</div><div>🧹 Хөтчийн түүх, өгөгдлөө цэвэрлэх</div><div>⏳ Удаан хугацаанд орохгүй байх</div><div style="font-size:13px;opacity:.85">Бүртгэлгүй бол бид ч сэргээж өгөх боломжгүй.</div></div>'+
+        '<div class="bx ok">'+(g?'<div class="gd">🎁 +'+g+' Алт шууд бэлэг</div>':'<b class="t">Бүртгүүлбэл:</b>')+'<div>☁️ Тоглоом тань найдвартай хадгалагдана</div><div>📲 Ямар ч утаснаас үргэлжлүүлнэ</div><div>💬 Чатад бичиж, клан авна</div><div>🏆 Тэргүүлэгчдийн жагсаалтад орно</div></div>'+
+        (p===1?'<div class="dl">Lv 5 хүрэхэд бүртгүүлэх шаардлагатай болно</div>':p===2?'<div class="dl">⏰ Заавал бүртгүүлэхэд '+left+' хоног үлдлээ</div>':'<div class="dl">Lv 5-аас цааш бүртгэлтэй тоглоно. Тоглоом тань яг байсан газраасаа үргэлжилнэ</div>')+
+        '<button class="cta" onclick="regwForm(\'reg\')">'+(g?'🎁 Бүртгүүлээд '+g+' Алт авах':'🛡 Бүртгүүлэх')+'</button><div class="sm2">30 секунд л болно · Үнэгүй</div>'+
+        '<button class="lt" onclick="regwForm(\'in\')">Өмнө бүртгүүлсэн, нэвтрэх</button>'+(p<3?'<button class="lt" onclick="regwHide()">Дараа, эрсдэлийг ойлголоо</button>':''); }
+    el.innerHTML='<div class="rw">'+h+'</div>'; }
+  function show(form){ if(!el){ el=document.createElement('div'); el.id='regw'; document.body.appendChild(el); } step=form||''; render(); el.scrollTop=0; }
+  function hide(){ if(el){ el.remove(); el=null; step=''; } }
+  window.regwForm=function(t){ CL.tab=t; CL.msg=''; try{ closeM(); }catch(e){} show('form'); };
+  window.regwBack=function(){ CL.msg=''; show(''); };
+  window.regwHide=function(){ if(phase()===3&&guest()) return; hide(); };
+  /* бүртгэлийн маягт энэ цонхон дотор зурагдана */
+  var _fm=fillM; fillM=function(){ if(el&&step==='form'){ render(); return; } return _fm.apply(this,arguments); };
+  regGo=function(){ try{ regHide(0); }catch(e){} if(guest()) window.regwForm('reg'); else openM('cloud'); };
+  /* имэйлээ зөв бичихийг сануулах мөр */
+  var _ac=clAuthCard; clAuthCard=function(){ var h=_ac.apply(this,arguments); if(CL.tab==='in') return h; var i=h.indexOf('id="clem"'), j=i<0?-1:h.indexOf('>',h.indexOf('style="',i)); if(j<0) return h;
+    return h.slice(0,j+1)+'<div class="rwm">✉️ Имэйлээ <b>заавал зөв</b> бичээрэй. Нууц кодоо мартвал сэргээх холбоос <b>зөвхөн энэ имэйл рүү</b> очно.</div>'+h.slice(j+1); };
+  /* бүртгүүлэхийн өмнө имэйлийг нэг шалгуулна; түгээмэл алдааг засаж санал болгоно */
+  var FIX={'gmial.com':'gmail.com','gamil.com':'gmail.com','gmai.com':'gmail.com','gmal.com':'gmail.com','gmil.com':'gmail.com','gnail.com':'gmail.com','gmaill.com':'gmail.com','gmail.con':'gmail.com','gmail.co':'gmail.com','gmail.cm':'gmail.com','gmail.om':'gmail.com','gmail.mn':'gmail.com','yahoo.con':'yahoo.com','yaho.com':'yahoo.com','hotmail.con':'hotmail.com','hotmial.com':'hotmail.com','icloud.con':'icloud.com','iclod.com':'icloud.com','outlook.con':'outlook.com'};
+  var _go=clGo; clGo=function(){ if(CL.go) return; if(CL.tab==='in') return _go.apply(this,arguments); var v=clChk(); if(!v) return; var e=v[0], at=e.lastIndexOf('@'), fx=FIX[e.slice(at+1).toLowerCase()], good=fx?e.slice(0,at+1)+fx:'';
+    var M='<div style="font-size:14px">Имэйл тань зөв үү?</div><div style="font:900 18px sans-serif;color:#ffd770;word-break:break-all;margin:8px 0">'+esc(e)+'</div>';
+    if(good){ dxAsk(M+'<div style="font-size:14px">Та <b style="color:#9be37a;word-break:break-all">'+esc(good)+'</b> гэж бичих гэсэн үү?</div>','Тийм, засъя',function(){ CL.ev=good; var i=document.getElementById('clem'); if(i) i.value=good; _go(); },'Үгүй, энэ нь зөв');
+      var n=document.getElementById('askn'); if(n) n.onclick=function(){ document.getElementById('askov').remove(); _go(); }; }
+    else dxAsk(M+'<div style="font-size:13px;opacity:.85">Буруу бол нууц кодоо мартахад сэргээх боломжгүй.</div>','Зөв, бүртгүүл',function(){ _go(); },'Засах'); };
+  function mail(k,t,b){ if(S.rg[k]) return; S.rg[k]=1; try{ mailAdd(t,b); save(); }catch(e){} }
+  function tick(){ try{ if(typeof S==='undefined'||!S||!S.res||typeof CL==='undefined') return;
+      if(!guest()){ if(el&&CL.email) hide(); if(CL.email&&S.rg&&!S.rg.ok){ S.rg.ok=1; try{ mailAdd('🛡 Таны нутаг хамгаалагдлаа','Бүртгэл: '+esc(CL.email)+'. Нууц кодоо мартвал «Нууц үг мартсан уу?» дарж энэ имэйлээрээ сэргээнэ. Имэйл, кодоо хадгалаарай.'); save(); }catch(e){} }
+        if(el&&navigator.onLine===false) hide(); return; }
+      if(!S.rg){ S.rg={}; if(lv()>=5) S.rg.d=Date.now()+3*DAY; try{ save(); }catch(e){} }
+      var p=phase(), g=gold(), bn=g?' Бүртгүүлбэл +'+g+' Алт бэлэг.':'';
+      if(S.tutDone||lv()>1) mail('m0','⚠️ Нутгаа хамгаалаарай','Та бүртгэлгүй тоглож байна. Утас солигдох, хөтчийн өгөгдөл цэвэрлэгдэхэд нутаг тань бүрмөсөн алдагдаж магадгүй. Даалгавар цэсний «Бүртгүүлэх» дээр дарж имэйлээ зөв бичээд бүртгүүлээрэй.'+bn);
+      if(p===1) mail('m1','⏰ Lv 5 хүрэхэд бүртгүүлнэ','Дараагийн түвшнээс бүртгэлтэй тоглоно. Одоо имэйлээрээ бүртгүүлбэл тоглоом тань алдагдахгүй.'+bn);
+      if(p===2) mail('m2','⏰ 3 хоногийн дотор бүртгүүлнэ үү','Lv 5-аас дээш тоглогчид бүртгэлтэй тоглох боллоо. 3 хоногийн дараа бүртгүүлэх шаардлагатай. Тоглоом тань хэвээр үлдэнэ.'+bn);
+      if(el){ return; }
+      if(p===3){ if(!busy(1)) show(''); return; }
+      if(p>0&&Date.now()-(S.rg.t||0)>DAY&&Date.now()-T0>25000&&!busy()){ S.rg.t=S.regT=Date.now(); try{ save(); }catch(e){} show(''); }
+    }catch(e){} }
+  setInterval(tick,2000); window.__regTick=tick;
 })();
 </script>
 </body>
