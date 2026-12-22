@@ -11262,7 +11262,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='c943974c26';
+var UPDB='45ea9b1c46';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -26842,7 +26842,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   function render(){ try{ ensure(); if(!el.querySelector('.jfr')) el.querySelector('.jl').innerHTML='<div class="jfr"><span></span></div><div class="jfr"><span></span></div>'; sig='1'; place(); }catch(e){} }
   function vis(){ try{ if(!el) return; const btl=!!document.getElementById('btl'), modal=(document.getElementById('modal')||{}).style, bar=document.getElementById('bar');
       const hide=!sig||btl||(modal&&modal.display==='flex')||document.documentElement.classList.contains('splon')||(bar&&bar.style.display&&bar.style.display!=='none')||(document.getElementById('chat')||{style:{}}).style.display==='flex';
-      el.style.display=hide?'none':'flex'; place(); if(!hide){ chLoad(); flow(0); flow(1); } }catch(e){} }
+      el.style.display=hide?'none':'flex'; place(); try{ window.q3Up&&q3Up(0); }catch(e){} if(!hide){ chLoad(); flow(0); flow(1); } }catch(e){} }
   /* хуучин тоглогчид: lb-ээс аймаг сонгосон хүмүүс (6 цаг кэшлэнэ) */
   function histLoad(){ try{ if(hLoad||typeof FBM==='undefined'||!FBM||!FBM.db) return; let c=null; try{ c=JSON.parse(localStorage.getItem('jfh3')||'null'); }catch(e){}
       if(c&&c.a&&Date.now()-c.t<21600000){ HIST=c.a; hLoad=1; render(); return; } hLoad=1; const {F,db}=FBM;
@@ -26913,7 +26913,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
       if(c>=0&&c!==prev){ const nm=(typeof CLN!=='undefined'&&CLN[c]&&CLN[c].n)||''; if(nm&&typeof window.feedPost==='function') window.feedPost('join',nm); prev=c; setTimeout(()=>{ render(); vis(); },400);
         const me=esc((S.prof&&S.prof.name)||'Хаан').slice(0,20); idx=0; LIST.unshift({n:me,e:'join',x:esc(nm).slice(0,40),t:Date.now()}); render(); }
       else if(c!==prev) prev=c; }catch(e){} }
-  setTimeout(()=>{ prev=(S&&S.clan!=null)?S.clan:-1; render(); setInterval(()=>{ listen(); histLoad(); watch(); vis(); },1500); setInterval(render,5000); },5000);
+  setTimeout(()=>{ prev=(S&&S.clan!=null)?S.clan:-1; render(); setInterval(()=>{ listen(); histLoad(); watch(); vis(); },1500); setInterval(render,5000); let rq=0; const go=()=>{ if(!rq) rq=requestAnimationFrame(()=>{ rq=0; vis(); }); }; try{ const mo=new MutationObserver(go); ['modal','bar','chat','menu'].forEach(k=>{ const e=document.getElementById(k); if(e) mo.observe(e,{attributes:true,attributeFilter:['style','class']}); }); mo.observe(document.documentElement,{attributes:true,attributeFilter:['class']}); mo.observe(document.body,{attributes:true,attributeFilter:['class'],childList:true}); addEventListener('resize',go); }catch(e){} vis(); },2500);
 })();
 </script>
 <script id="stone">
@@ -29482,12 +29482,12 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
 })();
 </script>
 <script id="jfframe">
-/* Доод самбар: 2 мөр (hf/chat2_fr.webp 1000x213): цэнхэр = чат, улаан = мэдэгдэл */
+/* Доод самбар: 2 мөр (hf/chat2_fr.webp 1180x206): цэнхэр = чат, улаан = мэдэгдэл */
 (function(){ const st=document.createElement('style'); st.textContent=
-  '#jfeed{width:min(100%,620px)!important;left:50%!important;right:auto!important;transform:translateX(-50%);aspect-ratio:1000/213;height:auto!important;padding:0!important;border:0!important;background:url(hf/chat2_fr.webp?v=1) 0 0/100% 100% no-repeat!important;box-shadow:none!important}'+
+  '#jfeed{width:min(100%,620px)!important;left:50%!important;right:auto!important;transform:translateX(-50%);aspect-ratio:1180/206;height:auto!important;padding:0!important;border:0!important;background:url(hf/chat2_fr.webp?v=2) 0 0/100% 100% no-repeat!important;box-shadow:none!important}'+
   '#jfeed .jg{display:none!important}'+
   '#jfeed .jl{position:absolute!important;inset:0}'+
-  '#jfeed .jl .jfr{position:absolute;left:17.6%;width:76.3%;height:25.1%;display:block;padding:0;overflow:hidden;white-space:nowrap;text-overflow:clip;animation:none;color:#fff;text-shadow:0 1px 2px #000;-webkit-mask:linear-gradient(90deg,#0000,#000 3%,#000 97%,#0000);mask:linear-gradient(90deg,#0000,#000 3%,#000 97%,#0000)}'+
+  '#jfeed .jl .jfr{position:absolute;left:14.4%;width:80.4%;height:25.1%;display:block;padding:0;overflow:hidden;white-space:nowrap;text-overflow:clip;animation:none;color:#fff;text-shadow:0 1px 2px #000;-webkit-mask:linear-gradient(90deg,#0000,#000 3%,#000 97%,#0000);mask:linear-gradient(90deg,#0000,#000 3%,#000 97%,#0000)}'+
   '#jfeed .jl .jfr:nth-child(1){top:14.4%}#jfeed .jl .jfr:nth-child(2){top:47.9%;color:#fff3cf}'+
   '#jfeed .jfr>span{display:inline-block;white-space:nowrap;will-change:transform;padding-left:4px}#jfeed .jfr i{font-style:normal;margin-right:2.6em}#jfeed .jfr b{color:#ffd770}'+
   '#jfeed .jl div img.emj{height:1.1em;width:auto;margin-right:3px;vertical-align:-0.2em}';
@@ -30302,9 +30302,9 @@ document.head.appendChild(st); })();
 /* Доод мэдээ: жижиг хайрцаг (босоо: 82vw/360px, хэвтээ: 40vw/340px). Фонт хайрцгийн өргөнөөр масштаблана */
 (function(){
   var st=document.createElement('style');
-  st.textContent='#jfeed{--jw:min(82vw,360px);width:var(--jw)!important}'
-   +'#jfeed .jl div{font:700 max(9px,calc(var(--jw)*.036))/calc(var(--jw)*.0535) sans-serif!important}'
-   +'@media (orientation:landscape){#jfeed{--jw:min(40vw,340px)}}';
+  st.textContent='#jfeed{--jw:min(calc(100vw - 4px),480px);width:var(--jw)!important}'
+   +'#jfeed .jl div{font:700 max(9px,calc(var(--jw)*.0305))/calc(var(--jw)*.0442) sans-serif!important}'
+   +'@media (orientation:landscape){#jfeed{--jw:min(50vw,420px)}}';
   document.head.appendChild(st);
 })();
 </script>
@@ -30949,7 +30949,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="bal/pw.js?v=2"></script>
 <script src="bal/card.js?v=2r"></script>
 <script src="bal/bwin16.js?v=16"></script>
-<script src="bal/qst.js?v=5"></script>
+<script src="bal/qst.js?v=6"></script>
 <script src="bal/wiki.js?v=1"></script>
 <script src="hv2/hv2.js?v=7"></script>
 <script id="wadmpf">

@@ -451,6 +451,7 @@ function upLine(force){ ok(function(){
   var el = document.getElementById('q3line'); if(!el){ el = document.createElement('div'); el.id = 'q3line'; el.setAttribute('onclick', "openM('quests')"); document.body.appendChild(el); }
   var hud = document.getElementById('res'), md = document.getElementById('modal');
   var on = S && S.bld && hud && hud.getClientRects().length && !document.body.classList.contains('decOn') && !(md && /flex/.test(md.style.display)) && !document.getElementById('upw5');
+  var jf0 = document.getElementById('jfeed'); if(!jf0 || jf0.style.display === 'none' || !jf0.style.display) on = false; /* чатын самбартай ХАМТ гарч, хамт нуугдана */
   el.style.display = on ? 'flex' : 'none'; if(!on) return;
   mig(); var c = mainCur(), n = 0; ok(function(){ n = qBadge(); });
   var ic = '🎯', tx = 'Даалгавар', pg = '', rdy = false;
@@ -462,6 +463,7 @@ function upLine(force){ ok(function(){
     if(jf && jf.style.display !== 'none' && jf.getClientRects().length) lim = Math.min(lim, jf.getBoundingClientRect().top);
     if(mn && mn.getClientRects().length) lim = Math.min(lim, mn.getBoundingClientRect().top); });
   el.style.top = Math.round(lim - (el.offsetHeight || 73) - 2) + 'px'; }); }
+W.q3Up = upLine;
 setInterval(function(){ upLine(0); }, 1500);
 setInterval(function(){ ok(mig); }, 2000);
 })();
