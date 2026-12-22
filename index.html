@@ -11277,7 +11277,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='f4f7a1145f';
+var UPDB='2edb4f0d67';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -20530,10 +20530,13 @@ function rcSave(){ try{ const R=window.DXXRC; if(!R) return; const k=Math.floor(
 function rcReset(){ window.DXXRC={t0:Date.now(),r:{},w:{},rt:0,wt:0,h:{}}; rcSave(); try{ if(cur==='cloud') fillMA(); }catch(e){} }
 /* Админыг (ID #436364) бусад тоглогчид бүх жагсаалтаас нууна. Админ өөрөө бүгдийг харна. */
 function admHid(u){ try{ return !!u&&pidOf(u)===436364&&!(CL.uid&&pidOf(CL.uid)===436364)&&!isAdm(); }catch(e){ return false; } }
+/* 7+ хоног ороогүй БҮРТГЭЛГҮЙ тоглогч жагсаалт, газрын зургаас нуугдана (админд харагдана); буцаж ороход шууд гарна */
+function gstOld(x,days){ try{ const t=+x.t||0; return !x.r&&t>0&&wmNow()-t>days*864e5; }catch(e){ return false; } }
 function admSnap(c,s){ try{ if(!s||!s.docs||['lb','feed','raid','clanlog','clans','ctm','cxm','cxh'].indexOf(c)<0) return s; let hit=0; const out=[];
     const mask=(d,o)=>({id:d.id,ref:d.ref,metadata:d.metadata,exists:()=>true,data:()=>Object.assign({},d.data(),o)});
     s.docs.forEach(d=>{ const x=d.data()||{};
       if(c==='clans'){ if(admHid(x.ow)){ hit=1; out.push(mask(d,{on:'Хаан'})); } else out.push(d); return; }
+      if(c==='lb'&&d.id!==CL.uid&&!isAdm()&&gstOld(x,7)){ hit=1; return; }
       const h=admHid(d.id)||admHid(x.u); if(!h){ out.push(d); return; }
       if(c==='ctm'||c==='cxm'||c==='cxh'){ hit=1; out.push(mask(d,{n:'Гишүүн'})); return; }
       if(c==='clanlog'&&['join','leave','buy','ann'].indexOf(x.e)<0){ out.push(d); return; }
@@ -31095,7 +31098,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
     else{ var left=p===2?Math.max(1,Math.ceil((S.rg.d-Date.now())/DAY)):0;
       h='<div class="sb">🛡</div><h2>'+(p===3?'Дэлхий рүү гарахын өмнө нутгаа хамгаал!':'Хаан минь, таны нутаг хамгаалалтгүй байна!')+'</h2>'+
         '<p>Та бүртгэлгүй тоглож байна. Таны гэр, цэрэг, баатрууд зөвхөн энэ утастай холбоотой.</p>'+
-        '<div class="bx bad"><b class="t">Ингэвэл бүгд бүрмөсөн алдагдаж магадгүй:</b><div>📱 Утсаа солих, хаях, эвдэх</div><div>🧹 Хөтчийн түүх, өгөгдлөө цэвэрлэх</div><div>⏳ Удаан хугацаанд орохгүй байх</div><div style="font-size:13px;opacity:.85">Бүртгэлгүй бол бид ч сэргээж өгөх боломжгүй.</div></div>'+
+        '<div class="bx bad"><b class="t">Ингэвэл бүгд бүрмөсөн алдагдаж магадгүй:</b><div>📱 Утсаа солих, хаях, эвдэх</div><div>🧹 Хөтчийн түүх, өгөгдлөө цэвэрлэх</div>'+(lv()<5?'<div>⏳ <b>14 хоног</b> орохгүй бол нутаг тань устана</div>':'<div>⏳ Удаан хугацаанд орохгүй байх</div>')+'<div style="font-size:13px;opacity:.85">Бүртгэлгүй бол бид ч сэргээж өгөх боломжгүй.</div></div>'+
         '<div class="bx ok">'+(g?'<div class="gd">🎁 +'+g+' Алт шууд бэлэг</div>':'<b class="t">Бүртгүүлбэл:</b>')+'<div>☁️ Тоглоом тань найдвартай хадгалагдана</div><div>📲 Ямар ч утаснаас үргэлжлүүлнэ</div><div>💬 Чатад бичиж, клан авна</div><div>🏆 Тэргүүлэгчдийн жагсаалтад орно</div></div>'+
         (p===1?'<div class="dl">Lv 5 хүрэхэд бүртгүүлэх шаардлагатай болно</div>':p===2?'<div class="dl">⏰ Заавал бүртгүүлэхэд '+left+' хоног үлдлээ</div>':'<div class="dl">Lv 5-аас цааш бүртгэлтэй тоглоно. Тоглоом тань яг байсан газраасаа үргэлжилнэ</div>')+
         '<button class="cta" onclick="regwForm(\'reg\')">'+(g?'🎁 Бүртгүүлээд '+g+' Алт авах':'🛡 Бүртгүүлэх')+'</button><div class="sm2">30 секунд л болно · Үнэгүй</div>'+
@@ -31125,7 +31128,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
         if(el&&navigator.onLine===false) hide(); return; }
       if(!S.rg){ S.rg={}; if(lv()>=5) S.rg.d=Date.now()+3*DAY; try{ save(); }catch(e){} }
       var p=phase(), g=gold(), bn=g?' Бүртгүүлбэл +'+g+' Алт бэлэг.':'';
-      if(S.tutDone||lv()>1) mail('m0','⚠️ Нутгаа хамгаалаарай','Та бүртгэлгүй тоглож байна. Утас солигдох, хөтчийн өгөгдөл цэвэрлэгдэхэд нутаг тань бүрмөсөн алдагдаж магадгүй. Даалгавар цэсний «Бүртгүүлэх» дээр дарж имэйлээ зөв бичээд бүртгүүлээрэй.'+bn);
+      if(S.tutDone||lv()>1) mail('m0','⚠️ Нутгаа хамгаалаарай','Та бүртгэлгүй тоглож байна. Утас солигдох, хөтчийн өгөгдөл цэвэрлэгдэхэд нутаг тань бүрмөсөн алдагдаж магадгүй.'+(lv()<5?' Lv 1–4 бүртгэлгүй тоглогч 14 хоног орохгүй бол нутаг нь устана.':'')+' Даалгавар цэсний «Бүртгүүлэх» дээр дарж имэйлээ зөв бичээд бүртгүүлээрэй.'+bn);
       if(p===1) mail('m1','⏰ Lv 5 хүрэхэд бүртгүүлнэ','Дараагийн түвшнээс бүртгэлтэй тоглоно. Одоо имэйлээрээ бүртгүүлбэл тоглоом тань алдагдахгүй.'+bn);
       if(p===2) mail('m2','⏰ 3 хоногийн дотор бүртгүүлнэ үү','Lv 5-аас дээш тоглогчид бүртгэлтэй тоглох боллоо. 3 хоногийн дараа бүртгүүлэх шаардлагатай. Тоглоом тань хэвээр үлдэнэ.'+bn);
       if(el){ return; }
@@ -31133,6 +31136,33 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
       if(p>0&&Date.now()-(S.rg.t||0)>DAY&&Date.now()-T0>25000&&!busy()){ S.rg.t=S.regT=Date.now(); try{ save(); }catch(e){} show(''); }
     }catch(e){} }
   setInterval(tick,2000); window.__regTick=tick;
+})();
+</script>
+<script id="gstdel">
+/* Админ: 14+ хоног ороогүй, бүртгэлгүй, Lv 1–4 тоглогчийг шалгаж байгаад гараар баталж устгана.
+   Хүн бүрийн saves-ийг уншиж дахин шалгана: сүүлд хадгалсан, түвшин, бүртгүүлсэн, төлбөр хийсэн тэмдэг. Эргэлзээтэй бол ҮЛДЭЭНЭ. */
+(function(){
+  var D=14, G=window.GSTD={ok:null,keep:0,busy:0,msg:'',at:0};
+  function cand(){ return (CL.act||[]).filter(function(x){ return x.id!==CL.uid&&gstOld(x,D)&&(+x.l||1)<5; }); }
+  function draw(){ try{ if(cur==='cloud') fillM(); }catch(e){} }
+  /* null = устгаж болно, бичвэр = үлдээх шалтгаан */
+  function why(sn){ if(!sn.exists()) return null; var v=sn.data()||{}; if(!(+v.t>0)||wmNow()-v.t<=D*864e5) return 'саяхан орсон'; var u=null; try{ u=acUnpack(v.d); }catch(e){} var o=u&&u.o; if(!o) return 'уншигдсангүй';
+    if((o.pl||1)>=5) return 'Lv 5+'; if(o.reg||o.regBonus||(o.rg&&o.rg.ok)) return 'бүртгэлтэй'; if((o.paidInv||[]).length||Object.keys(o.paid||{}).length) return 'төлбөр хийсэн'; return null; }
+  window.gstCheck=async function(){ if(!isAdm()||!CL.ok||G.busy) return; var L=cand(); G.busy=1; G.ok=null; G.keep=0; G.msg='Шалгаж байна…'; draw(); var F=FBM.F, db=FBM.db, ok=[], keep=0;
+    try{ for(var i=0;i<L.length&&i<300;i+=10){ var r=await Promise.all(L.slice(i,i+10).map(function(x){ return F.getDoc(F.doc(db,'saves',x.id)).then(function(sn){ return why(sn); }).catch(function(){ return 'алдаа'; }).then(function(w){ return [x,w]; }); })); r.forEach(function(q){ if(q[1]===null) ok.push(q[0]); else keep++; }); }
+      G.ok=ok; G.keep=keep; G.at=Date.now(); G.msg=''; }catch(e){ G.msg='Алдаа: '+((e&&(e.code||e.message))||''); } G.busy=0; draw(); };
+  window.gstDel=function(){ if(!isAdm()||G.busy||!G.ok||!G.ok.length) return; if(Date.now()-G.at>600000){ G.ok=null; G.msg='Шалгаснаас хойш 10 минут өнгөрлөө. Дахин шалгана уу'; draw(); return; }
+    dxAsk('<b>'+G.ok.length+' тоглогчийг бүрмөсөн устгах уу?</b><br><span style="font-size:13px">Бүртгэлгүй, Lv 1–4, '+D+'+ хоног ороогүй. Серверээс буцааж сэргээх боломжгүй.</span>','Устгах',run,'Болих'); };
+  async function run(){ var F=FBM.F, db=FBM.db, L=G.ok.slice(), n=0; G.busy=1; G.msg='Устгаж байна…'; draw();
+    try{ for(var i=0;i<L.length;i++){ var id=L[i].id, sn=await F.getDoc(F.doc(db,'saves',id)); if(why(sn)!==null) continue; if(sn.exists()) await F.deleteDoc(F.doc(db,'saves',id)); await F.deleteDoc(F.doc(db,'lb',id)); n++;
+        CL.act=(CL.act||[]).filter(function(x){ return x.id!==id; }); G.msg='Устгаж байна… '+n+'/'+L.length; }
+      G.msg='✔ '+n+' тоглогч устлаа'; }
+    catch(e){ var c=(e&&(e.code||e.message))||''; G.msg='✔ '+n+' устсан. Зогссон: '+(/permission/.test(c)?'Firebase дүрэм шинэчлэгдээгүй байна (saves устгах эрх алга)':c); }
+    G.ok=null; G.busy=0; draw(); }
+  var _h=actHTML; actHTML=function(){ var h=_h.apply(this,arguments); try{ if(!CL.act) return h; var hid=CL.act.filter(function(x){ return gstOld(x,7); }).length, c=cand().length;
+    h+='<div class="card" style="margin:8px 0;border-color:#c0452f"><h3 style="margin:0 0 4px">🧹 Орхисон бүртгэлгүй тоглогч</h3><div class="row"><span class="sm">7+ хоног: жагсаалтаас нуугдсан</span><b>'+hid+'</b></div><div class="row"><span class="sm">'+D+'+ хоног, Lv 1–4</span><b>'+c+'</b></div>'+
+      (G.ok?'<div class="row"><span class="sm">Шалгасан: устгаж болох</span><b style="color:#ff9a8a">'+G.ok.length+'</b></div><div class="row"><span class="sm">Үлдээх (саяхан орсон, төлбөртэй г.м.)</span><b>'+G.keep+'</b></div>':'')+(G.msg?'<div class="sm" style="color:#ffd770">'+esc2(G.msg)+'</div>':'')+
+      '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn" style="flex:1" '+(G.busy||!c?'disabled':'')+' onclick="gstCheck()">🔎 Шалгах</button>'+(G.ok&&G.ok.length?'<button class="btn red" style="flex:1" '+(G.busy?'disabled':'')+' onclick="gstDel()">Устгах '+G.ok.length+'</button>':'')+'</div></div>'; }catch(e){} return h; };
 })();
 </script>
 </body>
