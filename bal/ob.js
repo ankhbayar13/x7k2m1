@@ -131,7 +131,21 @@
     if(d.q != null){ i = +d.q; if((o.k || []).indexOf(i) >= 0 || (o.q[i] || 0) < QS[i][2](o.l || 1) || !(on() || PV)) return; o.k.push(i); pts(QS[i][3]); ok(function(){ sfx('coin'); }); sv(); if(!PV) setTimeout(function(){ push(true); }, 500); return draw(); }
     if(d.m != null){ i = +d.m; var m = MS[i]; if(o.m.indexOf(i) >= 0) return; if(o.p < m[0]) return dlg('<h2>' + f(m[0]) + ' оноо</h2>' + im(m[1], 'class="ic"') + '<p style="font-size:18px">' + m[2] + '</p><p class="sm">Одоо ' + f(o.p) + ' оноотой.</p>', 'Ойлголоо'); take(m[3], i, o.m); sv(); return got(m[1], m[2]); }
     if(d.r) return onRank(); }
-  function open(){ if(UI || !S || !S.res) return; sync(); PV = null; dlgH = ''; UI = document.createElement('div'); UI.id = 'obw'; UI.style.cssText = 'position:fixed;inset:0;z-index:9500'; var r = UI.attachShadow({mode: 'open'}); r.innerHTML = '<style>' + CSS + '</style><div class="pg"><main id="st"><div id="bx"></div></main></div><canvas id="sn" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5"></canvas><div id="dl" hidden></div>'; r.addEventListener('click', clk); document.body.appendChild(UI); draw(); snow(r.querySelector('#sn')); }
+  /* ===== баярын дуу: зөвхөн энэ цонх нээлттэй үед ===== */
+  var SG = {a: null, g: null, t: 0};
+  var mOn = function(){ return ok(function(){ return MUSV.on !== false; }) !== false; }, mVol = function(){ var v = ok(function(){ return MUSV.vol; }); return v >= 0 ? v : 0.3; };
+  var game = function(){ ok(function(){ Object.keys(MUSV.a).forEach(function(k){ if(!MUSV.a[k].paused) MUSV.a[k].pause(); }); }); };
+  function songOn(){ if(!UI || document.hidden || !mOn()) return songOff(); game(); if(!SG.a){ var a = SG.a = new Audio(A + 'bayar.m4a' + V); a.loop = true; a.preload = 'auto';
+      ok(function(){ var c = sfxCtx(); if(c && c.state === 'running' && c.createMediaElementSource){ var g = c.createGain(); c.createMediaElementSource(a).connect(g); g.connect(c.destination); SG.g = g; } }); }
+    vol(); var my = ++SG.t, p = SG.a.play(); if(p && p.then) p.then(function(){ if(my !== SG.t || !UI || document.hidden) SG.a.pause(); }, function(){}); }
+  function songOff(reset){ SG.t++; if(!SG.a) return; SG.a.pause(); if(reset) ok(function(){ SG.a.currentTime = 0; }); }
+  function vol(){ if(!SG.a) return; if(SG.g){ SG.a.volume = 1; SG.g.gain.value = mVol(); } else SG.a.volume = Math.min(1, mVol()); }
+  // цонх нээлттэй үед тоглоомын хөгжим эхлэхгүй, зөвхөн дарааллаа санана
+  ok(function(){ var _m = musPlay; musPlay = function(k){ if(UI){ ok(function(){ MUSV.want = k; }); return; } return _m.apply(this, arguments); }; });
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) songOff(); else if(UI) songOn(); });
+  W.addEventListener('pagehide', function(){ songOff(); });
+  function songChk(){ if(!UI){ if(SG.a && !SG.a.paused) songOff(true); return; } if(document.hidden) return; game(); if(!mOn()){ if(SG.a && !SG.a.paused) songOff(); } else vol(); }
+  function open(){ if(UI || !S || !S.res) return; sync(); PV = null; dlgH = ''; UI = document.createElement('div'); UI.id = 'obw'; UI.style.cssText = 'position:fixed;inset:0;z-index:9500'; var r = UI.attachShadow({mode: 'open'}); r.innerHTML = '<style>' + CSS + '</style><div class="pg"><main id="st"><div id="bx"></div></main></div><canvas id="sn" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5"></canvas><div id="dl" hidden></div>'; r.addEventListener('click', clk); document.body.appendChild(UI); draw(); snow(r.querySelector('#sn')); songOn(); }
   // нарийн цас: 3 давхар гүн, зөөлөн салхитай. Цонх хаагдмагц өөрөө зогсоно
   function snow(c){ if(!c || ok(function(){ return matchMedia('(prefers-reduced-motion:reduce)').matches; })) return; var g = c.getContext('2d'), K = Math.min(2, W.devicePixelRatio || 1), w = 0, h = 0, L = [], t0 = 0;
     var FL = new Image(); FL.src = A + 'flakes.webp' + V;   // 9 талст (96px)
@@ -141,9 +155,9 @@
       for(var i = 0; i < L.length; i++){ var p = L[i]; p.a += dt * p.s; p.g += dt * p.w; p.y += p.v * dt; p.x += (wind * (p.q + 1) * .45 + Math.cos(p.a) * p.m) * dt; if(p.y > h + 20) L[i] = p = mk(-20); if(p.x > w + 20) p.x = -20; else if(p.x < -20) p.x = w + 20;
         var cs = Math.cos(p.g) * K, sn = Math.sin(p.g) * K; g.setTransform(cs, sn, -sn, cs, p.x * K, p.y * K); g.globalAlpha = p.o; g.drawImage(FL, p.n * 96, 0, 96, 96, -p.r, -p.r, p.r * 2, p.r * 2); } }
     requestAnimationFrame(step); }
-  function close(){ PV = null; if(UI) UI.remove(); UI = null; push(true); badge(); }
+  function close(){ PV = null; var had = !!UI; if(UI) UI.remove(); UI = null; songOff(true); if(had) ok(function(){ musPlay(MUSV.want || 'village'); }); push(true); badge(); }
   W.obOpen = open; W.obIs = function(){ return now() < HIDE; };
-  W.__ob = {S: Q, sync: sync, rows: rows, setBoard: function(b){ BD = b; bAt = Date.now(); }, finish: finish, push: push, dayN: dayN, close: close};
+  W.__ob = {S: Q, sync: sync, rows: rows, setBoard: function(b){ BD = b; bAt = Date.now(); }, finish: finish, push: push, dayN: dayN, close: close, song: SG};
 
   /* ===== HUD товч ===== */
   var st = document.createElement('style'); st.textContent = '#rcol #obb{position:fixed!important;left:20px!important;right:auto!important;top:250px;display:flex!important;line-height:1.05}#obb .o1{position:relative;display:block;width:46px;height:48px;margin:0 auto;background:url(' + A + 'btn.webp' + V + ') center/contain no-repeat;filter:drop-shadow(0 2px 3px #000)}#obb.oblk .o1{filter:grayscale(.45) brightness(.72) drop-shadow(0 2px 3px #000)}#obb .o2{position:absolute;left:50%;top:50%;width:20px;height:22px;margin:-12px 0 0 -10px}#obb .sf{position:absolute;left:-6px;right:-6px;top:-10px;height:74px;pointer-events:none;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 16%,#000 74%,transparent);mask:linear-gradient(transparent,#000 16%,#000 74%,transparent)}#obb .sf b{position:absolute;top:-16px;background:url(' + A + 'flakes.webp' + V + ') 0 0/900% 100%;filter:drop-shadow(0 0 1.5px #06204acc);animation:obs 4s linear infinite}@keyframes obs{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(5px,46px) rotate(110deg)}100%{transform:translate(-2px,92px) rotate(220deg)}}#obb .o3{display:block;font-size:10px!important;line-height:1.1!important;color:#bfe6ff}#obb em{display:none;right:2px!important;top:-3px!important}#obb.obhot em{display:block!important}@keyframes obg{0%,100%{filter:drop-shadow(0 2px 3px #000)}50%{filter:drop-shadow(0 0 8px #8fd8ff) brightness(1.15)}}#obb.obhot .o1{animation:obg 1.8s ease-in-out infinite}@media (prefers-reduced-motion:reduce){#obb.obhot .o1,#obb .sf{display:none}}'; document.head.appendChild(st);
@@ -155,7 +169,7 @@
     var o1 = b.firstChild, L = '<svg class="o2" viewBox="0 0 20 22"><path d="M5 10V6.500a5 5 0 0 1 10 0V10" fill="none" stroke="#ffe9a8" stroke-width="2.600"/><rect x="2" y="9.500" width="16" height="11.500" rx="2.500" fill="#e2a52e" stroke="#4a2a08" stroke-width="1.400"/><circle cx="10" cy="14.500" r="1.900" fill="#4a2a08"/><path d="M9.200 15h1.600v3H9.200z" fill="#4a2a08"/></svg>'; if(lk !== !!o1.firstChild) o1.innerHTML = lk ? L : '';
     b.querySelector('.o3').textContent = lk ? hms(ST - n) : n >= EN ? 'Дүн' : n > EN - DAY ? Math.ceil((EN - n) / 36e5) + ' цаг' : Math.ceil((EN - n) / DAY) + ' өдөр'; }); }
   var wasL = now() < ST, tk = 0;
-  setInterval(function(){ tk++; var lk = now() < ST; badge(); if(UI && lk && !PV){ var c = UI.shadowRoot.querySelector('#cd'); if(c) c.textContent = hms(ST - now()); }
+  setInterval(function(){ tk++; songChk(); var lk = now() < ST; badge(); if(UI && lk && !PV){ var c = UI.shadowRoot.querySelector('#cd'); if(c) c.textContent = hms(ST - now()); }
     if(wasL && !lk){ wasL = false; ok(sync); ok(function(){ say('❄ Өвлийн баяр эхэллээ!'); }); if(UI && !PV) draw(); }
     if(tk % 5 === 0){ var d = ok(function(){ return real().d; }); ok(sync); if(UI && !PV && ok(function(){ return real().d; }) !== d) draw(); } if(tk % 30 === 0){ push(); ok(finish); } }, 1000);
   document.addEventListener('visibilitychange', function(){ if(document.hidden) push(true); });
