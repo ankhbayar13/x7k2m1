@@ -124,14 +124,14 @@ var GO = {
     var n = 0; ok(function(){ n = dnLeft(); }); if(n < 1) sayQ('⚔ Өнөөдрийн дайралт дууссан, маргааш дахин');
     hl(function(){ return byOn('q3Tat(') || byOn('tatRaid(') || byOn('dnDaily(') || byOn('startBattle('); }); },
   troops: function(){ if(needHureo()) return; cls(); om('bld:hureo'); hl(function(){ return byTxt('Сургах') || byTxt('сургах'); }); },
-  tup: function(){ if(needHureo()) return; cls(); ok(function(){ campOpen('t_spr'); }); hl(function(){ return document.getElementById('hzcbtn') || byTxt('Сайжруул'); }); sayQ('👉 Цэргийн зэргийг сонгоод тоог нь нэмж «Сайжруул»'); },
+  tup: function(){ if(needHureo()) return; cls(); ok(function(){ campOpen('t_spr'); }); hl(function(){ return document.getElementById('hzcbtn') || byTxt('Сайжруул') || byOn('trnSel(1)'); }); sayQ('👉 Цэргийн зэргийг сонгоод тоог нь нэмж «Сайжруул»'); },
   heal: function(){ if(lb('healer') < 1){ goB('healer'); return; } cls(); ok(function(){ hospOpen(); }); hl(function(){ return document.getElementById('hbtn') || byTxt('Эдгээх'); }); },
-  school: function(){ if(lb('school') < 1){ goB('school'); return; } cls(); om('bld:school'); hl(function(){ return byOn('hscPick(') || byTxt('Суулгах'); }); },
+  school: function(){ if(lb('school') < 1){ goB('school'); return; } cls(); om('bld:school'); hl(function(){ return byOn('hscPick(') || byOn('kmPick(') || byTxt('Суулгах'); }); },
   sell: function(){ cls(); om('agh'); hl(function(){ return byOn('aghSellAll') || byOn('agh5Sell'); }); },
-  ord: function(){ if(lb('orders') < 1){ goB('orders'); return; } cls(); om('orders'); hl(function(){ return byTxt('Хүргэх'); }); },
+  ord: function(){ if(lb('orders') < 1){ goB('orders'); return; } cls(); om('orders'); hl(function(){ return byOn('oqGo(') || byTxt('Хүргэх'); }); },
   gear: function(){ if(lb('smith') < 1){ goB('smith'); return; } cls(); om('gear'); hl(function(){ return byOn('gearUp('); }); },
   wsq: function(){ var k = ['airag','aaruul','tos','esgii','buuz'].filter(function(x){ return lb(x) > 0; })[0]; if(!k){ goB('airag'); return; }
-    cls(); om('bld:' + k); hl(function(){ return byOn("wqOrder('" + k + "')"); }); },
+    cls(); om('bld:' + k); hl(function(){ return byOn("wqOrder('" + k + "')") || byOn("wshGo('" + k + "')"); }); },
   res: function(){ cls(); om('res'); hl(function(){ return byOn('rsStart(') || byOn('rsTab(0)'); }); },
   nd: function(){ cls(); om('naadam'); hl(function(){ return byOn('archOpen(') || byOn('runNaadam('); }); },
   camp: function(){ cls(); om('camp'); },
