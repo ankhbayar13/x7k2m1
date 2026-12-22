@@ -265,7 +265,7 @@
   }
   /* ---- Хэрэгсэл: сахиус (3 нүд) + хуяг (5 тоноглол). Нүд дээр дарахад эзэмшдэг бүхнээс сонгоно ---- */
   const G2=()=>{ try{ return (window.balHg2&&window.balHg2()&&window.__g2)?window.__g2:null; }catch(e){ return null; } };
-  const gIco=(it,sz)=>{ const g=G2(), sl=g&&g.G2.sl.find(x=>x[0]===it.s)||['','','?']; return '<img src="rts/it_hg_'+it.s+'_'+it.r+'.webp" style="width:'+sz+'px;height:'+sz+'px" alt="" onerror="this.outerHTML=\'<span style=&quot;font-size:'+Math.round(sz*0.7)+'px&quot;>'+sl[2]+'</span>\'">'; };
+  const gIco=(it,sz)=>{ const g=G2(), sl=g&&g.G2.sl.find(x=>x[0]===it.s)||['','','?']; return '<img src="rts/it_g5_'+it.s+'_'+it.r+'.webp?v=1" style="width:'+sz+'px;height:'+sz+'px" alt="" onerror="this.outerHTML=\'<span style=&quot;font-size:'+Math.round(sz*0.7)+'px&quot;>'+sl[2]+'</span>\'">'; };
   const gVal=(it,hid)=>{ const g=G2(); if(!g||!it) return 0; let v=g.G2.v[it.r]*(1+g.G2.stM*((it.st||1)-1)); if(it.h&&it.h===hid) v+=g.G2.hb; return v; };
   const gStars=n=>{ let h=''; for(let i=1;i<=5;i++) h+='<i style="font-style:normal;color:'+(i<=n?'#ffd23f':'#5a4630')+'">★</i>'; return h; };
   const gCost=it=>{ const g=G2(); if(!g||it.st>=5) return 0; try{ return g.G2.up[it.st]*g.G2.upM[it.r]; }catch(e){ return 0; } };
@@ -336,6 +336,7 @@
     if(a==='stats'){ HV.md='stats'; return render(); }
     if(a==='bio'){ try{ heroBio(id); }catch(x){} return; }
     if(a==='gear'){ HV.md='gear'; HV.pk=null; return render(); }
+    if(a==='pk'&&d.t==='g'&&window.G5) return window.G5.hero(id,d.i);
     if(a==='pk'){ HV.pk={t:d.t,i:d.t==='r'?+d.i:d.i}; return render(); }
     if(a==='bag'){ try{ if(!(localStorage.getItem('dxx_bagoff')==='1')){ S.bagTab='eq'; hsGo('bag'); } else hsGo('shop'); }catch(x){ hsGo('shop'); } return; }
     if(a==='wup'){ return quiet(()=>hwUp(id,d.r)); }
