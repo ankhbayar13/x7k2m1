@@ -26245,7 +26245,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
     ['eu',['Орос','Унгар','Польш']],['jp',['Япон']],['kr',['Солонгос']],['se',['Паган','Дай Вьет','Ява']]];
   const grpOf=ci=>{ const n=((typeof CAMP!=='undefined'&&CAMP[ci])||{}).n||''; for(const g of G) if(g[1].some(k=>n.indexOf(k)>=0)) return g[0]; return null; };
   const LD={}, OK={};
-  function load(g){ if(LD[g]) return; LD[g]=1; if(g==='st'&&window.lbEnSt){ window.lbEnSt(()=>{ OK[g]=1; }); return; } const im=new Image();
+  function load(g){ if(LD[g]) return; LD[g]=1; if(window.lbEn&&window.lbEn(g,()=>{ OK[g]=1; })) return; const im=new Image();
     im.onload=()=>{ let y=0; ['f','a','s'].forEach((r,ri)=>{ const cw=M[g][ri][0], ch=M[g][ri][1], key='x'+g+r, fr=[];
         for(let i=0;i<8;i++){ const c=document.createElement('canvas'); c.width=cw; c.height=ch; c.getContext('2d').drawImage(im,i*cw,y,cw,ch,0,0,cw,ch); fr.push(c); }
         const set=(act,idx)=>idx.forEach((fi,j)=>{ SPR['be_'+key+'_'+act+j]={img:fr[fi],iw:cw,ih:ch}; });
