@@ -954,14 +954,12 @@ function hgInvCard(){ var o = hgS(), any = 0, bs = 'padding:4px 8px;font-size:12
   HG.sl.forEach(function(x){ for(var r = 1; r <= 4; r++){ var n = o.inv[x[0] + '_' + r] || 0; if(!n) continue; any = 1;
     h += '<div class="row" style="margin-top:6px"><div>' + hgIco(x[0], r, 30) + ' <span style="color:' + HG.col[r] + '">' + HG.rn[r] + '</span> ' + x[1].toLowerCase() + ' ×' + n + '</div>' + (r < 4 && n >= 3 ? '<button class="btn" style="' + bs + '" onclick="balHgMg(\'' + x[0] + '\',' + r + ')">3 → ' + HG.rn[r + 1] + '</button>' : '') + '</div>'; } });
   return any ? h + '</div>' : ''; }
-ok(function(){ var _hs = hdStatsHTML; hdStatsHTML = function(id){ var h = _hs.apply(this, arguments); try{ if(!W.balItOff() && S.heroes[id]) h += hgHeroCard(id); }catch(e){} return h; }; });
 ok(function(){ var _sh = shopHTML; shopHTML = function(){ var h = _sh.apply(this, arguments); try{ if(W.balItOff() || W.balChOff()) return h; var x = hgInvCard(); if(!x) return h; var m = '<h3 style="margin:12px 4px 4px">Алт худалдан авах</h3>', i = h.indexOf(m); h = i >= 0 ? h.slice(0, i) + x + h.slice(i) : h + x; }catch(e){} return h; }; });
 
 /* ================= 15. КАРТЫН ТУЛААН, ШАТАР НУУХ =================
-   Цэснээс хоёр товчийг нуух, нээх гэвэл «түр хаалттай». Код, тоглогчийн өгөгдөл хэвээр.
+   Цэснээс хоёр товчийг нуух (index.html menuHTML), нээх гэвэл «түр хаалттай». Код, тоглогчийн өгөгдөл хэвээр.
    Дахин харуулах: админы самбар (ann/bal.mgOn) эсвэл localStorage dxx_mgon=1. */
 W.balMgOn = function(){ return !!(gaCfg.mgOn || lsG('dxx_mgon') === '1'); };
-ok(function(){ var _mh = menuHTML; menuHTML = function(){ var h = _mh.apply(this, arguments); try{ if(!W.balMgOn()) h = h.replace(/<button[^>]*onclick="(?:cardOpen|chessOpen)\(\)"[^>]*>[\s\S]*?<\/button>/g, ''); }catch(e){} return h; }; });
 ['cardOpen', 'chessOpen'].forEach(function(k){ ok(function(){ var o = W[k]; if(typeof o !== 'function') return; W[k] = function(){ if(!W.balMgOn()){ try{ sayQ('Энэ тоглоом түр хаалттай'); }catch(e){} return; } return o.apply(this, arguments); }; }); });
 ok(function(){ var _ah = adminHTML; adminHTML = function(){ var h = _ah.apply(this, arguments); try{ if(isA()){ var on = W.balMgOn();
   h = '<div class="card" style="border-color:#ffd770"><h3>🃏 Картын тулаан, шатар</h3><div class="sm">Цэснээс нуух эсвэл харуулах. Өгөгдөл хадгалагдана.</div><button class="btn" style="margin-top:6px" onclick="balGAset(null,null,null,null,' + (on ? 'false' : 'true') + ')">' + (on ? 'Харагдаж байна · Нуух' : 'Нуусан · Харуулах') + '</button></div>' + h; } }catch(e){} return h; }; });
@@ -1273,7 +1271,6 @@ function g2InvCard(){ var o = g2S(), bs = 'padding:4px 8px;font-size:12px', L = 
     h += '<div class="row" style="margin-top:6px"><div>' + g2Ico(it, 30) + ' <b style="color:' + G2.col[it.r] + '">' + G2.rn[it.r] + ' ' + g2Name(it) + '</b> ' + g2Stars(it.st) + (wn ? '<div class="sm">' + wn + ' өмссөн</div>' : '') + '</div><div style="white-space:nowrap">'
       + (it.st < 5 ? '<button class="btn" style="' + bs + '" onclick="balG2Up(' + it.id + ')">★ ' + g2Cost(it) + '🔮</button>' : '') + (w ? '' : '<button class="btn" style="' + bs + ';margin-left:4px;background:#5b3d1e" onclick="balG2Melt(' + it.id + ')">Хайлуулах</button>') + '</div></div>'; });
   return h + '</div>'; }
-ok(function(){ var _hs = hdStatsHTML; hdStatsHTML = function(id){ var h = _hs.apply(this, arguments); try{ if(W.balHg2() && S.heroes[id]){ var i = h.indexOf('<div class="card"><h3>Баатрын хуяг</h3>'); if(i >= 0) h = h.slice(0, i); h += g2HeroCard(id); } }catch(e){} return h; }; });
 ok(function(){ var _sh = shopHTML; shopHTML = function(){ var h = _sh.apply(this, arguments); try{ if(!W.balHg2()) return h; var i = h.indexOf('<div class="card"><h3>Баатрын хуягны агуулах</h3>'); if(i >= 0){ var j = h.indexOf('<div class="card">', i + 10); h = h.slice(0, i) + (j > 0 ? h.slice(j) : ''); }
   var m = '<h3 style="margin:12px 4px 4px">Алт худалдан авах</h3>', k = h.indexOf(m), x = g2InvCard() + g2EvCard(); h = k >= 0 ? h.slice(0, k) + x + h.slice(k) : h + x; }catch(e){} return h; }; });
 // унах: хайрцагны хуяг v2 болно

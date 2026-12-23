@@ -3,13 +3,9 @@
    төвд баатрын бүтэн зураг, хажууд нь Үзүүлэлт / Түвшин / Дэлгэрэнгүй товч,
    баруун талд нэр, 3 шошго, 4 ур чадвар (Ид шидийн чулуугаар ахиулна), хэлтэрхийн цагираг, «Од нэмэх» товч.
    Тоглоомын өгөгдөл, функцийг (starUp, hlUp, skUp, heroSkills, heroPowerEff ...) шууд ашиглана — шинэ хадгалалт үүсгэхгүй.
-   Хуучин дэлгэц рүү буцаах: хаягийн ард ?hv2=0 (буцааж асаах ?hv2=1).
-   Баатрын хичээл (tutorial) дуусаагүй тоглогчид баатар дээр дарахад хуучин шигээ дэлгэрэнгүй цонх нээгдэнэ. */
+   Хуучин босоо дэлгэцийг 2026-12-23-нд бүрэн хассан. */
 (function(){
   if(typeof HEROES==='undefined'||typeof heroInfo!=='function'||typeof window.hsOpen!=='function') return;
-  try{ const q=new URLSearchParams(location.search).get('hv2'); if(q==='0') localStorage.setItem('hv2off','1'); else if(q==='1') localStorage.removeItem('hv2off'); }catch(e){}
-  const off=()=>{ try{ return localStorage.getItem('hv2off')==='1'; }catch(e){ return false; } };
-
   const st=document.createElement('style'); st.id='hv2css'; st.textContent=`
 #hs.hv2{display:block;background:#140a04;font:16px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff3d6;user-select:none;-webkit-user-select:none}
 #hs.hv2:before{display:none}
@@ -340,8 +336,8 @@
     let h='<div class="hv-rel" style="left:'+(x0+16)+'px"><small>Сахиус</small>';
     for(let q=0;q<3;q++){ const r=L[q]&&RELICS.find(z=>z.id===L[q]); h+='<button class="hv-rs'+(r?' on':'')+'" data-hv="rel" data-i="'+q+'">'+(r?(typeof ico==='function'?ico(r.ic,44):'✦'):'<b>+</b>')+'</button>'; }
     return h+'</div>'; }
-  /* тоглоомын функц дуусахад өөрөө нээдэг дэлгэрэнгүй цонхыг (#hd) хаана */
-  function quiet(fn){ const had=!!document.getElementById('hd'); try{ fn(); }catch(e){ console.error(e); } if(!had){ const d=document.getElementById('hd'); if(d){ d.remove(); try{ HDS.id=null; }catch(e){} } } render(); }
+  /* тоглоомын функц (өмсгөх, ахиулах …) ажиллуулаад дэлгэцийг шинэчилнэ */
+  function quiet(fn){ try{ fn(); }catch(e){ console.error(e); } render(); }
   function pick(id){ HV.sel=id; HV.md=null; try{ if(S.newH&&S.newH[id]){ delete S.newH[id]; save(); } }catch(e){} try{ HSEL=id; }catch(e){} render(true); }
 
   document.addEventListener('click',e=>{
@@ -369,8 +365,7 @@
     if(a==='geq'){ return quiet(()=>{ window.balG2Eq(id,+d.r); HV.pk=null; }); }
     if(a==='gup'){ return quiet(()=>{ window.balG2Up(+d.r); }); }
     if(a==='goff'){ return quiet(()=>{ window.balG2Off(id,d.i); HV.pk=null; }); }
-    if(a==='rel'){ HV.md=null; const q=+d.i; let L=[]; try{ L=S.heq[id]||[]; }catch(x){} try{ if(L[q]){ heroInfo(id,0,'stats'); hdSel('r',q); } else heroInfo(id,1,'stats'); }catch(x){} return; }
-    if(a==='det'){ HV.md=null; try{ heroInfo(id,0,'stats'); }catch(x){} return; }
+    if(a==='rel'){ HV.md='gear'; HV.pk={t:'r',i:+d.i}; return render(); }
     if(a==='lv') return quiet(()=>hlUp(id));
     if(a==='star') return quiet(()=>starUp(id));
     if(a==='skup') return quiet(()=>skUp(id,+d.i));
@@ -382,28 +377,21 @@
   let rz=0; addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>render(),150); });
 
   /* нээх / сонгох / дэлгэрэнгүйгээс буцах */
-  const _open=window.hsOpen, _pick=window.hsPick;
-  window.hsOpen=function(){
-    if(off()) return _open.apply(this,arguments);
+    window.hsOpen=function(){
     let o=document.getElementById('hs'); if(!o){ o=document.createElement('div'); o.id='hs'; document.body.appendChild(o); }
     o.className='hv2'; o.innerHTML='';
-    try{ HSOP=0; }catch(e){}
     if(!HV.sel||!HEROES.find(x=>x.id===HV.sel)){ try{ const ids=heroOrder(); HV.sel=(typeof HSEL!=='undefined'&&HSEL&&S.heroes[HSEL])?HSEL:(ids[0]||null); }catch(e){} }
     HV.md=null; HV.dd=false;
     try{ S.nt=S.nt||{}; S.nt.f=S.nt.f||{}; if(!S.nt.f.h_end){ S.nt.f.h_end=1; save(); } }catch(e){}
     if(!LAND.on){ LAND.on=1; LAND.bl=window.BT_LAND; window.BT_LAND=1; }
     render(true);
   };
-  window.hsPick=function(id){ const o=document.getElementById('hs'); if(o&&o.classList.contains('hv2')) return pick(id); return _pick.apply(this,arguments); };
-  const _hc=hdClose;
-  hdClose=function(){ const r=_hc.apply(this,arguments); try{ const o=document.getElementById('hs'); if(o&&o.classList.contains('hv2')){ if(HDS&&HDS.id) {} render(); } }catch(e){} return r; };
-  /* хуучин дэлгэрэнгүй цонх (#hd) хэрэглэхгүй: баатрын цонх нээх бүх дуудлага шинэ дэлгэц рүү */
-  const _hi=heroInfo;
+  window.hsPick=pick;
+  /* баатрын цонх нээх бүх дуудлага энд ирнэ. Цэргийн хуарангүй тоглогчид ч нээгдэнэ (HV_ANY) */
   heroInfo=function(id,pk,tab){
-    if(off()) return _hi.apply(this,arguments);
     const isOn=()=>{ const o=document.getElementById('hs'); return !!(o&&o.classList.contains('hv2')); };
     const was=isOn();
-    if(!was){ try{ openM('baatar'); }catch(e){} if(!isOn()) return _hi.apply(this,arguments); HV.md=null; HV.pk=null; }
+    if(!was){ window.HV_ANY=1; try{ openM('baatar'); }catch(e){ console.error(e); } window.HV_ANY=0; if(!isOn()) return; HV.md=null; HV.pk=null; }
     if(id&&HEROES.find(x=>x.id===id)) HV.sel=id;
     if(pk&&own(HV.sel)){ HV.md='gear'; let n=0; try{ n=(S.heq[HV.sel]||[]).length; }catch(e){} HV.pk={t:'r',i:Math.min(2,n)}; }
     render(!was);
