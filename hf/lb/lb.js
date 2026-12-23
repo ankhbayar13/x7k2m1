@@ -43,7 +43,7 @@
 `;
   const st=document.createElement('style');st.id='lbcss';st.textContent=css;document.head.appendChild(st);
   const L=()=>document.getElementById('btl'), wide=()=>!!(BT&&BT.W>BT.H*1.25);
-  const tag=()=>{const e=L();if(e)e.classList.toggle('lb',wide()&&!(BT.e&&BT.e.hbf));};
+  const tag=()=>{const e=L();if(e)e.classList.toggle('lb',wide()&&!!BT.e&&!BT.e.hbf&&!!(BT.e.land||BT.e.hb||String(BT.e.back||'').indexOf('cmap:')===0));};
   /* ТОГТМОЛ БАЙРЛАЛ (сонголт, тулаан хоёуланд): урд 1 · дунд 2 · ард 2. Дайсан толин тусгал, босс ард талд (ойрыг нь түрүүлж цохидог тул). Харваачид ард талын байрнаас эхэлж авна. */
   const FP=[[.395,.61],[.255,.52],[.295,.705],[.115,.52],[.155,.705],[.05,.61],[.2,.61]];
   const lift=()=>{const B=BT;if(!B||!L()||!L().classList.contains('lb'))return;[0,1].forEach(sd=>{const free=[0,1,2,3,4,5,6],own=B.units.filter(u=>(u.side?1:0)===sd&&!u.sup),ar=own.filter(u=>u.type==='archer'),ot=own.filter(u=>u.type!=='archer');
@@ -88,7 +88,7 @@
     const mx=2;while(f.children.length>mx)f.firstChild.remove();setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),320);},2300);};
   const feed=()=>{if(FB!==BT){FB=BT;LM='';document.querySelectorAll('#bu .lbf').forEach(x=>x.remove());}
     (BT.sk||[]).forEach(s=>{if(s._f||!s.u)return;s._f=1;const u=s.u,c=window.CLSIM&&window.CLSIM[u.type];say2(!!s.e,u.id?'hv2/th/'+u.id+'.webp':(c&&c.src)||'',s.nm,s.txt);});
-    const k=document.querySelector('#bossui .bsk'),on=k&&k.style.display!=='none'&&k.textContent;if(on&&on!==LM){const m=/^⚡ (.*?): (.*)!$/.exec(on);say2(1,'',m?'👑 '+m[1]:'',m?m[2]:on);}LM=on||'';};
+    const k=document.querySelector('#bossui .bsk'),on=k&&k.style.display!=='none'&&k.textContent;if(on&&on!==LM){const m=/^⚡ (.*?): (.*)!$/.exec(on);say2(1,'',m?'👑 '+m[1]:'',m?m[2]:on);const q=document.querySelector('#bu .lbf.r .lbm:last-child i');if(q){q.textContent='';q.style.background='#1a0f06 url(hf/ay/e'+(+BT.e.back.slice(5)+1)+'.webp?v=1) 50% 3%/auto 330% no-repeat';}}LM=on||'';};
   const CR='<svg class="lbc" viewBox="0 0 24 20"><path d="M1 4l6 5 5-8 5 8 6-5-3 15H4z"/></svg>';
   /* товчлуур дээрх «Хурц цох…» → бүтэн нэр */
   const full=()=>{document.querySelectorAll('#bu-sks .bu-sk small').forEach(e=>{const t=e.textContent;if(t.slice(-1)!=='…')return;const i=+e.parentNode.dataset.i,a=t.slice(0,-1);

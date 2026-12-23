@@ -1,0 +1,78 @@
+/* Түүхэн аян (хэвтээ): бүлэг сонгох (hf/ay/ch.html), үеийн шатрын самбар (hf/ay/st.html), авдрын шагнал, Хэцүү горим, бүлгийн хөгжим.
+   Ахиц: S.camp.done / join / rs хуучнаараа. Нэмэлт: S.camp.bx = нээгээгүй авдар, S.camp.hd = Хэцүү горимын ахиц {done,rs}. */
+(function(){
+  const VER='1',$i=id=>document.getElementById(id),num=v=>Math.max(0,Math.round(v||0));
+  const STL={P:'Хүү',R:'Тэрэг',B:'Тэмээ',Q:'Бэрс',K:'Ноён'};
+  const HT={};let CI=0,HD=0,RES=null,scr='';
+  const C=()=>{cpInit();S.camp.rs=S.camp.rs||{};S.camp.bx=S.camp.bx||{};return S.camp;};
+  const H=()=>{const c=C();return c.hd=c.hd||{done:{},rs:{}};};
+  const st=h=>h?H():C(), key=(ci,s)=>ci+':'+s, bk=(ci,s,h)=>(h?'h':'')+key(ci,s);
+  const off=ci=>{let o=0;for(let k=0;k<ci;k++)o+=CSN(k);return o;};
+  const hP=(ci,s)=>Math.round(2400000*Math.pow(1.012,off(ci)+s)*(s===CSN(ci)-1?1.5:1));
+  const P=(ci,s,h)=>h?hP(ci,s):stepP(ci,s);
+  const G=(ci,s,h)=>h?Math.round(hP(ci,s)*.12):Math.round(campRwP(ci,s)*.45), M=(ci,s,h)=>h?Math.round(hP(ci,s)*.03):Math.round(campRwP(ci,s)*.12);
+  const doneN=(ci,h)=>{const d=st(h).done;let n=0;while(n<CSN(ci)&&d[key(ci,n)])n++;return n;};
+  const tell=t=>{try{say(t);}catch(e){}}, sv=()=>{try{refresh();}catch(e){try{save();}catch(x){}}};
+  /* ---- хөгжим: бүлэг бүр өөрийн аятай, 18-р бүлэг түр 16-гийн аяыг ашиглана (файлын эхэн, төгсгөлд 0.25 сек илүүдэлтэй тул завсаргүй эргэнэ) ---- */
+  const LEN={1:57.4,2:56.2,3:57.4,4:57.4,5:57.4,6:57.4,7:55.2,8:56.4,9:48.6,10:55.85,11:57.4,12:57.4,13:57.4,14:57.35,15:57.35,16:57.4,17:57.35,19:57.4,20:57.4,21:57.4,22:57.4,23:57.25,24:57.4,25:53.45,26:57.4,27:57.4,28:54.4,29:57.4,30:57.4},BUF={};let AC=null,cur=null,want=0;
+  const mOn=()=>{try{return MUSV.on&&localStorage.getItem('aymu')!=='0';}catch(e){return true;}};
+  const vol=()=>{let v=.3;try{v=MUSV.vol;}catch(e){}return v<=0?0:Math.min(.8,Math.max(.12,v*1.6));};
+  function stopM(){want=0;if(!cur)return;const c=cur,t=AC.currentTime;cur=null;try{c.g.gain.cancelScheduledValues(t);c.g.gain.setValueAtTime(c.g.gain.value,t);c.g.gain.linearRampToValueAtTime(0,t+.5);c.s.stop(t+.55);}catch(e){}}
+  async function playM(ci){const k=ci===17?16:ci+1;if(!mOn()||!LEN[k]){if(cur){stopM();try{musPlay('village');}catch(e){}}want=0;return;}if(cur&&cur.k===k)return;stopM();want=k;
+    try{if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;AC=new A();}if(AC.state!=='running')await AC.resume();
+      const b=await(BUF[k]||(BUF[k]=fetch('hf/ay/m'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(a=>new Promise((o,x)=>AC.decodeAudioData(a,o,x))).catch(e=>{delete BUF[k];throw e;})));
+      if(want!==k||cur||!frame())return;for(const q in BUF)if(Math.abs(q-k)>1)delete BUF[q];
+      try{Object.keys(MUSV.a).forEach(x=>MUSV.a[x].pause());}catch(e){}
+      const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;s.buffer=b;s.loop=true;s.loopStart=.25;s.loopEnd=.25+LEN[k];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol(),t+.9);s.connect(g).connect(AC.destination);s.start(t,.25);cur={s,g,k};}catch(e){}}
+  document.addEventListener('visibilitychange',()=>{if(AC)try{document.hidden?AC.suspend():AC.resume();}catch(e){}});
+  /* ---- давхарга ---- */
+  const css=document.createElement('style');css.textContent='body:has(#chs.lbay:not([style*="none"])) #dayph{visibility:hidden}#chs.lbay{background:#0c0a10}#chs.lbay iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}';document.head.appendChild(css);
+  const frame=()=>{const e=$i('chs');return e&&e.classList.contains('lbay')&&e.style.display!=='none'?e:null;};
+  function shut(){stopM();const e=$i('chs');if(e)e.remove();scr='';}
+  function hide(){stopM();const e=$i('chs');if(!e)return;if(scr==='st')e.style.display='none';else e.remove();}
+  function show(p){try{closeM();}catch(e){}let e=$i('chs');if(e&&!e.classList.contains('lbay')){e.remove();e=null;}
+    if(!e){e=document.createElement('div');e.id='chs';e.className='lbay';document.body.appendChild(e);}
+    e.style.display='';if(scr===p&&e.firstChild)return false;scr=p;e.innerHTML='';const f=document.createElement('iframe');e.appendChild(f);
+    /* srcdoc: хуудас шилжилт биш тул service worker үүнийг нүүр хуудас гэж кэшлэхгүй */
+    (HT[p]||(HT[p]=fetch('hf/ay/'+p+'.html?v='+VER).then(r=>{if(!r.ok)throw 0;return r.text();}).catch(x=>{delete HT[p];throw x;}))).then(h=>{if(f.isConnected)f.srcdoc=h.replace('<head>','<head><base href="'+new URL('hf/ay/',location.href.split('#')[0]).href+'">');}).catch(()=>{tell('Интернэт холболтоо шалгаад дахин оролдоно уу');shut();});return true;}
+  function openCh(){try{cancelPlace();deselect();}catch(e){}C();show('ch');}
+  function openSt(ci){CI=ci;const r=RES&&RES.ci===ci?RES:null;if(r)HD=r.h;else if(scr!=='st')HD=0;if(!show('st')){const f=$i('chs').firstChild,w=f&&f.contentWindow;RES=null;if(w&&w.rdyy)w.back(ci,HD,r);else{RES=r;}}playM(ci);}
+  ['wmOpen'].forEach(n=>{try{const f=window[n];if(typeof f==='function'){const w=function(){if($i('chs')&&$i('chs').classList.contains('lbay'))shut();return f.apply(this,arguments);};window[n]=w;}}catch(e){}});
+  chsOpen=function(){openCh();};window.chsOpen=chsOpen;
+  const _om=openM;openM=function(k){if(k==='camp'&&!(typeof wLocked==='function'&&wLocked(k))){try{radClose();}catch(e){}openCh();return;}
+    if(typeof k==='string'&&k.indexOf('cmap:')===0){try{radClose();}catch(e){}window.CPNEXT=null;openSt(+k.slice(5));return;}return _om.apply(this,arguments);};
+  /* ---- тулаан эхлэх ---- */
+  const watch=()=>{let n=0;const t=setInterval(()=>{if((typeof BT!=='undefined'&&BT)||$i('nvy')){hide();clearInterval(t);}else if(++n>20)clearInterval(t);},50);};
+  function hard(ci,s,lv){if(!stmSpend())return;const t=CAMP[ci],b=s===CSN(ci)-1,k=key(ci,s),fst=!H().done[k],m=fst?1:[0,1,1.5,2][lv],g=fst?1:[0,.1,.2,.3][lv];try{closeM();}catch(e){}
+    startBattle(0,{n:t.n+' · Хэцүү: '+(b?'БОСС · '+t.who:(s+1)+'-р үе'),fc:t.fc,p:Math.round(P(ci,s,1)*m),g:Math.round((G(ci,s,1)+(b?G(ci,s,1):0))*g),m:Math.round(M(ci,s,1)*g),bi:6,req:null,hb:cpHb(ci),rep:false,hdm:1,cb:()=>{const h=H();h.done[k]=1;h.rs[k]=Math.max(h.rs[k]||0,fst?1:lv);},back:'cmap:'+ci,map:ci===5?5:BIOMAP[t.bio]});
+    if(BT&&BT.e){BT.e.rep=true;BT.e.rgf=1;BT.lbk={ci,s,h:1,first:fst};}}
+  const go=(ci,s,lv,h)=>{watch();RES=null;if(h){hard(ci,s,lv);return;}const d=!!C().done[key(ci,s)];if(d)campRp(ci,s,lv,1);else campStart(ci,s,1);if(BT)BT.lbk={ci,s,h:0,first:!d};};
+  /* ---- шагнал авдарт ---- */
+  const box=(ci,s,h)=>{const c=C(),k=bk(ci,s,h);return c.bx[k]||(c.bx[k]={a:st(h).done[key(ci,s)]?Math.max(1,st(h).rs[key(ci,s)]||1):0,r:{},x:[]});};
+  const put=(b,k,n)=>{if(n>0)b.r[k]=(b.r[k]||0)+n;};
+  const _bf=btFinish;btFinish=function(win){const B=BT,q=B&&B.lbk;if(!q||!win)return _bf.apply(this,arguments);const b=box(q.ci,q.s,q.h),g=S.res.gold||0,m=S.res.meat||0;const r=_bf.apply(this,arguments);
+    try{const dg=num(S.res.gold-g),dm=num(S.res.meat-m);S.res.gold-=dg;S.res.meat-=dm;put(b,'gold',dg);put(b,'meat',dm);q.b=b;save();}catch(e){}return r;};
+  const IC={'🔮':['hf/ob/stone.webp','Ид шидийн чулуу']};
+  const _be=btEnd;btEnd=function(){const B=BT,q=B&&B.lbk;if(!q)return _be.apply(this,arguments);
+    try{if(B.win&&q.b)((B.br&&B.br.tiles)||[]).forEach(t=>{if(t.ic==='🪙'||t.ic==='🥩')return;const z=IC[t.ic]||[];q.b.x.push({ic:/</.test(t.ic)?'':t.ic,im:z[0]||((/src="([^"]+)"/.exec(t.ic)||[])[1]||''),n:t.n||1,l:z[1]||t.lb||''});});}catch(e){}
+    RES={ci:q.ci,s:q.s,h:q.h,win:!!B.win,first:q.first};return _be.apply(this,arguments);};
+  let HOLD=null;const _rw=window.rwShow;window.rwShow=function(o){if(HOLD){HOLD.push(o);return;}return _rw&&_rw.apply(this,arguments);};
+  const _cw=campWin;campWin=function(ci,s){const c=C(),was=!!c.done[key(ci,s)];if(was)return _cw.apply(this,arguments);
+    const b=box(ci,s,0),g=S.res.gold||0,a=S.res.alt||0;HOLD=[];let r;try{r=_cw.apply(this,arguments);}finally{const h=HOLD;HOLD=null;
+      try{const dg=num(S.res.gold-g),da=num(S.res.alt-a);S.res.gold-=dg;S.res.alt-=da;put(b,'gold',dg);put(b,'alt',da);h.forEach(o=>{(o.it||[]).forEach(i=>{if(i.k==='relic')b.x.push({ic:'🏺',im:/^data:/.test(i.img||'')?'':i.img||'',n:1,l:i.l||''});});if(o.note)b.t=(b.t?b.t+' ':'')+o.note.replace(/<[^>]+>/g,' ');});if(!Object.keys(b.r).length&&!b.x.length)delete c.bx[bk(ci,s,0)];if(!RES)RES={ci,s,h:0,win:true,first:true};sv();}catch(e){}}return r;};
+  function claim(ci,s,h){const c=C(),k=bk(ci,s,h),b=c.bx[k];if(!b)return null;delete c.bx[k];const l=[];['gold','meat','alt'].forEach(q=>{const n=num(b.r[q]);if(n){S.res[q]=(S.res[q]||0)+n;l.push({k:q,n,ic:q==='alt'?'🟡':'',l:q==='alt'?'Алт':''});}});(b.x||[]).forEach(x=>l.push(x));sv();return {l,note:b.t||''};}
+  window.LBA={
+    list:()=>CAMP.map((t,i)=>[t.n,String(t.who).replace(/ \(.*/,''),t.river,CSN(i),stepP(i,CSN(i)-1),chOpen(i),chDoneN(i)]),
+    at:()=>{for(let i=0;i<CAMP.length;i++)if(chOpen(i)&&!C().join[i])return i;return CAMP.length-1;},
+    en:()=>stmGet().v+'/'+STM_MAX, mus:mOn, musT:()=>{const o=mOn();try{localStorage.setItem('aymu',o?'0':'1');if(!o&&!MUSV.on)musToggle();}catch(e){}if(o){stopM();}else playM(CI);}, play:ci=>{CI=ci;playM(ci);}, say:tell,
+    close:()=>{shut();try{musPlay('village');}catch(e){}}, camp:()=>{RES=null;openCh();}, heroes:()=>{shut();openM('baatar');}, rank:()=>{try{cpLbOpen();}catch(e){shut();openM('world');}}, sup:()=>_om('sup'),
+    enter:ci=>{if(!chOpen(ci)){tell('Өмнөх бүлгийг ялснаар нээгдэнэ');return;}CHI=ci;chsEnter();},
+    ci:()=>CI, hd0:()=>HD, res:()=>{const r=RES;RES=null;return r;}, hardOpen:()=>!!C().join[CAMP.length-1]||admOn(),
+    stage:(ci,h)=>{HD=h?1:0;const t=CAMP[ci],n=CSN(ci),d=doneN(ci,h),z=st(h),c=C(),k=(typeof CHST!=='undefined'&&CHST[ci])||{},o={n,q:ci+1,t:t.n,who:String(t.who).replace(/ \(.*/,''),done:d,rs:{},x:{},P:[],G:[],M:[],me:totalPower(),B:h?G(ci,n-1,1):Math.round(1000*(ci+1))};
+      o.h=t.st+(k.why?'<br><br><b>Яагаад дайн болов?</b><br>'+k.why:'')+(k.bio?'<br><br><b>Түүхэн хүн</b><br>'+k.bio:'');
+      for(let s=0;s<n;s++){if(s<d)o.rs[s]=Math.max(1,z.rs[key(ci,s)]||1);const b=c.bx[bk(ci,s,h)];if(b&&s<d&&(num(b.r.gold)+num(b.r.meat)+num(b.r.alt)+(b.x||[]).length))o.x[s]={a:b.a||0};o.P.push(P(ci,s,h));o.G.push(G(ci,s,h));o.M.push(M(ci,s,h));}return o;},
+    can:(ci,s,h)=>{if(!admOn()&&stmGet().v<STM_COST){tell('⚡ Тэнхээ хүрэхгүй байна');try{sfx('err');}catch(e){}_om('sup');return false;}if(!Object.keys(S.heroes).length){tell('Эхлээд баатар дууд');return false;}try{sfx('horn');}catch(e){}return true;},
+    start:go, claim, snd:()=>{try{sfx('win');vib([40,30,60]);}catch(e){}},
+    sweep:(ci,s,h)=>{const k=key(ci,s);if((st(h).rs[k]||0)<3||!stmSpend())return false;const b=box(ci,s,h);put(b,'gold',Math.round(G(ci,s,h)*.3));put(b,'meat',Math.round(M(ci,s,h)*.3));sv();return true;}
+  };
+})();
