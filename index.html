@@ -7633,7 +7633,7 @@ wmCsAdd=function(n){ const K=wmCsGet(); n=Math.max(1,Math.round(n*cwMul())); K.s
 
 
 /* 177: цэсний тайлбар (mnWrap) */
-var MND={'Түүхэн аян':'17 бүлгийн түүхэн тулаан','Тэмцээн':'Өдөр бүр 3 өрсөлдөгч, зэрэг ахи','Наадам':'Харвалт, морь, бөх','Дэлхий':'Газрын зураг, цуваа, довтлолт','Судалгаа':'Технологи судалж хөгж','Дайн':'7 дайсны шат','Даалгавар':'Даалгавар хийж шагнал ав','Захиалга':'Бараа хүргэж зоос ав','Цүнх':'Юу байгааг харах','Агуулах':'Нөөцөө хадгалж зарах','Дэлгүүр':'Алт, багц, баатар дуудах','Нөөц нэмэх':'Тэнхээ, зоос авах','Шуудан':'Мэдэгдэл, зарлал','Найзаа урь':'Найзаа дууд, хамт тогл','Хөгжим':'Дууны хэмжээ','Хөрөг':'Нэр, зураг, медаль','Cloud':'Өгөгдлөө хадгалах','Хүч':'Нийт хүч, зөвлөгөө','Хааны зэрэг':'Оноо цуглуулж зэрэг ах'};
+var MND={'Түүхэн аян':'30 бүлгийн түүхэн тулаан','Тэмцээн':'Өдөр бүр 3 өрсөлдөгч, зэрэг ахи','Наадам':'Харвалт, морь, бөх','Дэлхий':'Газрын зураг, цуваа, довтлолт','Судалгаа':'Технологи судалж хөгж','Дайн':'7 дайсны шат','Даалгавар':'Даалгавар хийж шагнал ав','Захиалга':'Бараа хүргэж зоос ав','Цүнх':'Юу байгааг харах','Агуулах':'Нөөцөө хадгалж зарах','Дэлгүүр':'Алт, багц, баатар дуудах','Нөөц нэмэх':'Тэнхээ, зоос авах','Шуудан':'Мэдэгдэл, зарлал','Найзаа урь':'Найзаа дууд, хамт тогл','Хөгжим':'Дууны хэмжээ','Хөрөг':'Нэр, зураг, медаль','Cloud':'Өгөгдлөө хадгалах','Хүч':'Нийт хүч, зөвлөгөө','Хааны зэрэг':'Оноо цуглуулж зэрэг ах'};
 function mnWrap(nm,tile){ return '<div class="mnw">'+tile+'<div class="mnd">'+(MND[nm]||'')+'</div></div>'; }
 (function(){ const st=document.createElement('style'); st.textContent='.mnw{display:flex;flex-direction:column;min-width:0}.mnd{font-size:11px;line-height:1.2;color:#d9c48f;text-align:center;margin:1px 2px 4px;text-shadow:0 1px 0 #000}'; document.head.appendChild(st); })();
 
@@ -26527,17 +26527,30 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
 })();
 </script>
 <script id="mdot">
-/* Цэс доторх хавтангууд дээр улаан цэг: Захиалга (бэлэн захиалга), Судалгаа (сул суваг + эхлүүлэх судалгаа), Түүхэн аян (тэнхээ дүүрсэн),
-   Өдрийн бэлэг (үнэгүй эргүүлэг), Дайн (өнөөдрийн дайралт үлдсэн), Наадам (өнөөдрийн оролдлого үлдсэн). Аль нэг нь байвал «Цэс» товч дээр бас цэг. */
+/* Цэсний улаан тэмдэг — зөвхөн ОДОО хийж болох зүйл байхад асна.
+   Тоо: Захиалга (биелүүлэхэд бэлэн захиалга); Даалгавар, Шуудан-ых menuHTML-д.
+   Цэг: Судалгаа (сул суваг + нөөц, өмнөх шат бүрдсэн), Дайн (дайрах бүлэг, өдрийн дайралт үлдсэн), Наадам (оролдлого үлдсэн). Цонхыг нь нэг нээвэл тэр өдөртөө унтарна; Судалгаа дахин дуусвал шинээр асна.
+   Түүхэн аян: дуусаагүй тулаан үлдсэн, тэнхээ дүүрсэн үед л. Өдрийн бэлэг: үнэгүй эргүүлэг.
+   Аль нэг нь байвал «Цэс» товч дээр бас цэг. */
 (function(){
+  const RSO={e:['e7','e8','e9','eA','eB'],m:['m7','m8','m9','mA','mB'],c:['c7','c8','c9','cA','cB']};   // rsStart-ийн шаарддаг дараалал
+  const campLeft=()=>{ cpInit(); for(let c=0;c<CAMP.length;c++) if(chDoneN(c)<CSN(c)) return true; return false; };
+  const campBeat=()=>{ cpInit(); for(let c=0;c<CAMP.length;c++) if(S.camp.join[c]||chDoneN(c)>=CSN(c)) return true; return false; };
+  /* өнөөдөр нээж үзсэн цонх (зөвхөн энэ утсанд, серверт бичихгүй) */
+  let SN={}; try{ SN=JSON.parse(localStorage.getItem('dxx_mdseen')||'{}')||{}; }catch(e){}
+  const sig=k=>nowD().toDateString()+(k==='res'?':'+Object.keys((S.rs&&S.rs.done)||{}).length:'');
+  const seen=k=>SN[k]===sig(k);
+  const _om=openM; openM=function(k){ const r=_om.apply(this,arguments); try{ if((k==='res'||k==='dain'||k==='naadam')&&cur===k){ SN[k]=sig(k); localStorage.setItem('dxx_mdseen',JSON.stringify(SN)); } }catch(e){} return r; };
   const T={
     'Захиалга':()=>{ try{ return (S.bld.orders||0)>0&&ordReady()>0; }catch(e){ return false; } },
-    'Судалгаа':()=>{ try{ rsInit(); const idle=!S.rs.cur||(S.rs.s2&&!S.rs.c2); if(!idle) return false; const a=ageIdx();
-        return TECH.some(t=>{ if(S.rs.done[t.id]||a<t.age) return false; if(S.rs.cur&&S.rs.cur.id===t.id) return false; const pv=TECH.find(x=>x.b===t.b&&Number(x.id[1])===Number(t.id[1])-1); return !pv||!!S.rs.done[pv.id]; }); }catch(e){ return false; } },
-    'Түүхэн аян':()=>{ try{ return typeof stmGet==='function'&&stmGet().v>=STM_MAX; }catch(e){ return false; } },
+    'Судалгаа':()=>{ try{ rsInit(); const R=S.rs, c1=R.cur, c2=R.c2; if(c1&&!(R.s2&&!c2)) return false; if(seen('res')) return false; const a=ageIdx();
+        return TECH.some(t=>{ if(R.done[t.id]||a<t.age||(c1&&c1.id===t.id)||(c2&&c2.id===t.id)) return false;
+          const L=RSO[t.b]||[], q=L.indexOf(t.id), pv=q>0?L[q-1]:t.sp?null:(TECH.find(x=>x.b===t.b&&!x.sp&&Number(x.id[1])===Number(t.id[1])-1)||{}).id;
+          return (!pv||!!R.done[pv])&&canPay(rsCost(t)); }); }catch(e){ return false; } },
+    'Түүхэн аян':()=>{ try{ return typeof stmGet==='function'&&stmGet().v>=STM_MAX&&campLeft(); }catch(e){ return false; } },
     'Өдрийн бэлэг':()=>{ try{ return typeof patrolBadge==='function'&&patrolBadge()>0; }catch(e){ return false; } },
-    'Дайн':()=>{ try{ return (S.bld.hureo||0)>=1&&dnLeft()>0&&(S.won||0)<ENEMIES.length; }catch(e){ return false; } },
-    'Наадам':()=>{ try{ return [archInfo(),raceInfo(),wrestInfo()].some(a=>a&&(a.n||0)<3); }catch(e){ return false; } }
+    'Дайн':()=>{ try{ return (S.bld.hureo||0)>=1&&dnLeft()>0&&((S.won||0)<1||campBeat())&&!seen('dain'); }catch(e){ return false; } },
+    'Наадам':()=>{ try{ return !seen('naadam')&&[archInfo(),raceInfo(),wrestInfo()].some(a=>a&&(a.n||0)<3); }catch(e){ return false; } }
   };
   const st=document.createElement('style');
   st.textContent='.mdot{position:relative}.mdot::before{content:"";position:absolute;top:4px;right:6px;width:16px;height:16px;border-radius:50%;background:#e8281c;border:2px solid #fff;box-shadow:0 0 4px rgba(0,0,0,.7);z-index:3;pointer-events:none}'+
@@ -26547,7 +26560,7 @@ document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_
   function tick(){ try{
       const m=document.getElementById('modal');
       if(m&&m.style.display==='flex'&&cur==='menu'){
-        document.querySelectorAll('#mbody .mnx,#mbody .mnc').forEach(t=>{ const im=t.querySelector('img'), al=im?im.getAttribute('alt'):''; if(T[al]) t.classList.toggle('mdot',T[al]()); });
+        document.querySelectorAll('#mbody .mnx,#mbody .mnc').forEach(t=>{ const im=t.querySelector('img'), al=im?im.getAttribute('alt'):''; if(al==='Захиалга'){ let n=0; try{ n=T[al]()?ordReady():0; }catch(e){} let m=t.querySelector('em.mdn'); if(!n){ if(m) m.remove(); } else { if(!m){ m=document.createElement('em'); m.className='mdn'; t.appendChild(m); } if(m.textContent!==String(n)) m.textContent=n; } } else if(T[al]) t.classList.toggle('mdot',T[al]()); });
         document.querySelectorAll('#mbody .mgw').forEach(t=>t.classList.toggle('mdot',T['Өдрийн бэлэг']()));
       }
       const mb=document.querySelector('#rcol [data-x=menu]'), num=document.getElementById('menub');
