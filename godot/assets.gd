@@ -61,7 +61,7 @@ static func text(ci: RID, font: String, s: String, x: float, y: float, px: float
 	var k := px / NOM
 	var w := fo.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, NOM).x * k
 	var ox := 0.0 if anchor < 0 else (-w * 0.5 if anchor == 0 else -w)
-	var tr := Transform2D(rot, Vector2(k, k) * scale, 0.0, Vector2(x, y)); var os := k * dens; var fi := fonts.keys().find(font); var sz := int(px * 10)
+	var tr := Transform2D(rot, Vector2(k, k) * scale, 0.0, Vector2(x, y)); var os := snappedf(k * dens, 1.0 / 64.0); var fi := fonts.keys().find(font); var sz := int(px * 10)
 	if out > 0.0: _add((0 if col.a <= 0.0 and out > 2 else 1 if col.a <= 0.0 else 2) * 100000 + fi * 10000 + sz, [ci, fo, tr, ox / k, s, int(round(out / k * 4.0)), ocol, os])
 	if col.a > 0.0: _add((3 if col.r + col.g + col.b == 0 else 4) * 100000 + fi * 10000 + sz, [ci, fo, tr, ox / k, s, 0, col, os])
 	return w
@@ -95,3 +95,12 @@ static func lock() -> Texture2D:
 		im.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M7 11V7.5a5 5 0 0 1 10 0V11" fill="none" stroke="#8d9aa3" stroke-width="2.6"/><rect x="3.6" y="10.2" width="16.8" height="12.4" rx="2" fill="#ffb636"/><path d="M4 13.5h16M4 16.5h16M4 19.5h16" stroke="#f2a11f" stroke-width=".8"/><circle cx="12" cy="15.4" r="1.9" fill="#3a2a10"/><path d="M11.1 16h1.8l.5 3.6h-2.8z" fill="#3a2a10"/></svg>', 8.0)
 		im.generate_mipmaps(); _lock = ImageTexture.create_from_image(im)
 	return _lock
+
+# the "!" of the red marks: letter shape as a picture, so that zooming never makes new letter sizes. 1 unit = 1 font size
+static var _bang: Texture2D
+static func bang() -> Texture2D:
+	if _bang == null:
+		var im := Image.new()
+		im.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="128" viewBox="-171 -1536 1024 2048"><path transform="scale(1,-1)" fill="#fff" d="M455 426H225L193 1409H487ZM193 0V270H481V0Z"/></svg>', 1.0)
+		im.generate_mipmaps(); _bang = ImageTexture.create_from_image(im)
+	return _bang

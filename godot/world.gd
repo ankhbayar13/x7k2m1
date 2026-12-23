@@ -17,7 +17,6 @@ var season := -1
 var ground: Node2D
 var under: Node2D
 var ysort: Node2D
-var over: Node2D
 var night: ColorRect
 var warmr: ColorRect
 var glow: Node2D
@@ -175,9 +174,7 @@ func start() -> void:
 	if lock: build_fence()
 	caravan = load("res://caravan.gd").new(); caravan.w = self; ysort.add_child(caravan)
 	if lock: fog = layer("fog"); fog.draw.connect(draw_fog)
-	over = layer("over"); over.draw.connect(draw_over)
-	bobs = layer("bobs"); bobs.draw.connect(draw_bobs)
-	arrs = layer("arrs"); arrs.draw.connect(draw_arrows)
+	build_marks()
 	var mm := CanvasItemMaterial.new(); mm.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
 	for k in 2:
 		var c := ColorRect.new(); c.material = mm; c.size = Vector2(WW, WH); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(c)
@@ -311,7 +308,7 @@ func tick(dt: float, move := true) -> void:
 		set_season(Clk.si()); shown = Rect2i(); for c in cells: for q in cells[c]: RenderingServer.canvas_item_set_visible(q, false)
 		cull(); load_day()
 	if Z != drawn_z:
-		drawn_z = Z; over.queue_redraw(); bobs.queue_redraw(); arrs.queue_redraw()
+		drawn_z = Z; fit_marks()
 	if not move: return
 	var su := Clk.sun()
 	tree_mat.set_shader_parameter("sun", su)
@@ -380,51 +377,66 @@ func draw_fog() -> void:
 
 func bsc() -> float: return 1.0 / pow(maxf(Z, 0.6), 0.7)
 
-# level labels, collect bubbles, green arrows, red marks
-func draw_over() -> void:
-	var ci := over.get_canvas_item(); var px := 1.0 / (SC * Z)
-	var lk := maxf(0.12, 9.5 * px / 7.0) * 7.0  # world units of the 9.5 css px label
-	Assets.hold()
+# Level labels, star marks, collect bubbles, red marks and green arrows. Each is drawn once in its own small node;
+# zooming only sets the nodes' place and scale (fit_marks), nothing is redrawn and no letters are made again.
+const PX := 9.5  # css px of a label
+var marks := []  # [node, kind, x, y, ...]
+var named := false
+func mark(par: Node2D, kind: String, q: Array, f: Callable) -> Node2D:
+	var n := Node2D.new(); par.add_child(n); n.draw.connect(f.bind(n)); marks.append([n, kind] + q)
+	return n
+
+func build_marks() -> void:
+	var lo := layer("lab_out"); var lf := layer("lab"); var st := layer("stars")
 	for b in V.b:
-		var y: float = b.r.y - (4.0 if b.k == "hashaa" else 0.5)
-		label(ci, "LiberationSans-Bold", (b.n + " " if Z >= 1.1 else "Lv ") + str(int(b.lv)), b.r.x + b.r.w / 2, y, lk, Color("fff6dc"))
-		var l := int(b.lv)
-		if l >= 10 and Z >= 1.1: stars(1 if l < 15 else 2 if l < 20 else 3, b.r.x + b.r.w / 2, y - 3.2, lk, true)
-		elif l >= 2 and l < 10 and Z >= 1.8: stars(mini(6, l - 1), b.r.x + b.r.w / 2, y - 3.2, lk, false)
-	Assets.flush()
-
-# collect bubbles and red marks (the whole layer bobs)
-func draw_bobs() -> void:
-	var ci := bobs.get_canvas_item(); var bob := 0.0
-	var s := bsc(); var bw := 11 * s; var sp := bw + 1.5
-	var r: Dictionary = B.hashaa.r; var n: int = V.bub.size()
-	for i in n: bobs.draw_texture_rect(Assets.t("b_" + V.bub[i]), Rect2(r.x + r.w / 2 - n * sp / 2 + i * sp + 0.75, r.y - bw * 1.1 - 7 + bob, bw, bw * aspect("b_" + V.bub[i])), false)
+		var x: float = b.r.x + b.r.w / 2; var y: float = b.r.y - (4.0 if b.k == "hashaa" else 0.5); var l := int(b.lv)
+		for k in 2:
+			mark([lo, lf][k], "label", [x, y], func(n: Node2D) -> void:
+				var s: String = (b.n + " " if named else "Lv ") + str(l)
+				Assets.text(n.get_canvas_item(), "LiberationSans-Bold", s, 0, 0, PX, Color("fff6dc") if k else Color(0, 0, 0, 0), 0, 0.0 if k else PX / 7.0, Color(0, 0, 0, 0.85), 1.0, wsc))
+		if l >= 2: mark(st, "gold" if l >= 10 else "white", [x, y - 3.2], func(n: Node2D) -> void: stars(n, (1 if l < 15 else 2 if l < 20 else 3) if l >= 10 else mini(6, l - 1), l >= 10))
+	bobs = layer("bobs"); arrs = layer("arrs")
+	var r: Dictionary = B.hashaa.r; var m: int = V.bub.size(); var D: Array = V.disc; var dr := Rect2(D[0], D[1], D[2], D[3])
+	for i in m: mark(bobs, "bub", [r.x + r.w / 2, r.y - 7, i - m / 2.0], func(n: Node2D) -> void: n.draw_texture_rect(Assets.t("b_" + V.bub[i]), Rect2(0, 0, 11, 11 * aspect("b_" + V.bub[i])), false))
 	for q in V.warn:
-		var b: Dictionary = B[q[0]].r
-		var c := Vector2(b.x + b.w / 2, b.y - bw * 1.1 - 6 + bw / 2 + bob); var R := bw / 2 * 0.86
-		bobs.draw_circle(c, R + 0.3, Color("4a1a10"), true, -1, true)
-		bobs.draw_circle(c, R - 0.3, Color("e8a820") if q[1] else Color("d9443a"), true, -1, true)
-		Assets.text(ci, "LiberationSans-Bold", "!", c.x, c.y + bw * 0.04 + bw * 0.78 * 0.345, bw * 0.78, Color.WHITE, 0, 0, Color.BLACK, 1.0, SC * Z * wsc)
+		var b: Dictionary = B[q[0]].r; var at := [b.x + b.w / 2, b.y - 6]
+		mark(bobs, "ring", at, func(n: Node2D) -> void: n.draw_texture_rect_region(Assets.t("trees"), Rect2(-1, -1, 2, 2), dr, Color("4a1a10")))
+		mark(bobs, "disc", at, func(n: Node2D) -> void: n.draw_texture_rect_region(Assets.t("trees"), Rect2(-1, -1, 2, 2), dr, Color("e8a820") if q[1] else Color("d9443a")))
+		mark(bobs, "bang", at, func(n: Node2D) -> void: n.draw_texture_rect(Assets.bang(), Rect2(-0.25, -0.75, 0.5, 1.0), false))
+	for a in V.arrows: mark(arrs, "arrow", [a[1], a[2]], func(n: Node2D) -> void: n.draw_texture_rect(Assets.t("arrow"), Rect2(0, 0, 6, 7.2), false))
 
-func draw_arrows() -> void:
-	var aw := 6 * bsc()
-	for a in V.arrows: arrs.draw_texture_rect(Assets.t("arrow"), Rect2(a[1], a[2], aw, aw * 1.2), false)
+var tag_s := 1.0  # world units of one css px of a label
+func fit_marks() -> void:
+	tag_s = maxf(0.12, PX / (SC * Z) / 7.0) * 7.0 / PX
+	if named != (Z >= 1.1):
+		named = Z >= 1.1
+		for q in marks: if q[1] == "label": q[0].queue_redraw()
+	var s := bsc(); var bw := 11 * s
+	for q in marks:
+		var n: Node2D = q[0]; var p := Vector2(q[2], q[3]); var k := s
+		match q[1]:
+			"label": k = tag_s
+			"gold", "white":
+				n.visible = Z >= (1.1 if q[1] == "gold" else 1.8)
+				if not n.visible: continue
+				k = tag_s / wsc
+			"bub": p += Vector2(q[4] * (bw + 1.5) + 0.75, -bw * 1.1)
+			"ring", "disc": p.y -= bw * 0.6; k = bw * 0.43 + (0.3 if q[1] == "ring" else -0.3)
+			"bang": k = bw * 0.78; p.y += bw * (-0.6 + 0.04 + 0.78 * 0.345)
+		n.position = p; n.scale = Vector2(k, k)
 
-# level marks above a building's name
-func stars(n: int, x: float, y: float, k: float, gold: bool) -> void:
-	var u := 1.0 / (SC * Z * wsc); k /= u # in pixels, so that the soft edge stays 1 px
-	var w := k * (1.245 if gold else 0.985)
-	over.draw_set_transform(Vector2.ZERO, 0, Vector2(u, u))
+# star marks above a building's name, in device pixels
+func stars(nd: Node2D, n: int, gold: bool) -> void:
+	var k := PX * wsc; var w := k * (1.245 if gold else 0.985)
 	for i in n:
-		var c := Vector2(x / u + (i - (n - 1) / 2.0) * w, y / u - k * 0.345); var R := k * (0.56 if gold else 0.48)
+		var c := Vector2((i - (n - 1) / 2.0) * w, -k * 0.345); var R := k * (0.56 if gold else 0.48)
 		var p := PackedVector2Array()
 		for q in 10: p.append(c + Vector2.from_angle(-PI / 2 + q * PI / 5) * R * (1.0 if q % 2 == 0 else 0.5 if gold else 0.385))
 		var o := p.duplicate(); o.append(p[0])
 		if not gold:
-			for q in 10: over.draw_line(o[q], o[q + 1], Color(0, 0, 0, 0.8), k * 0.26, true)
-			for q in 10: over.draw_circle(o[q], k * 0.13, Color(0, 0, 0, 0.8), true, -1, true)
-		over.draw_colored_polygon(p, Color("fdd835") if gold else Color("fff6dc"))
-	over.draw_set_transform(Vector2.ZERO)
+			for q in 10: nd.draw_line(o[q], o[q + 1], Color(0, 0, 0, 0.8), k * 0.26, true)
+			for q in 10: nd.draw_circle(o[q], k * 0.13, Color(0, 0, 0, 0.8), true, -1, true)
+		nd.draw_colored_polygon(p, Color("fdd835") if gold else Color("fff6dc"))
 
 func disc(c: Vector2, R: float, col: Color) -> void:
 	var D: Array = V.disc

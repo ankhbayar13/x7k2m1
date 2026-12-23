@@ -25,8 +25,8 @@ h1{font:700 32px/1.1 Georgia,serif;color:#ffd770;margin:0}
   const fail = (m) => { st.textContent = m; st.style.color = '#ff9b85'; };
   // The host serves text and web files only, so the engine (gzip) and the game data
   // are kept as base64 text and unpacked here.
-  const FILES = { 'index.wasm': ['engine.wasm.gz.b64.txt', 12341412], 'index.pck': ['game-v2.pck.b64.txt', 13480664] };
-  const got = {}, total = 25822076, realFetch = window.fetch.bind(window);
+  const FILES = { 'index.wasm': ['engine.wasm.gz.b64.txt', 12341412], 'index.pck': ['game-v3.pck.b64.txt', 13482540] };
+  const got = {}, total = 25823952, realFetch = window.fetch.bind(window);
   const show = () => {
     const n = Object.values(got).reduce((a, b) => a + b, 0), p = Math.min(100, Math.round(n / total * 100));
     bar.style.width = p + '%';
@@ -62,7 +62,7 @@ h1{font:700 32px/1.1 Georgia,serif;color:#ffd770;margin:0}
   if (missing.length) fail('Энэ хөтөч дэмжихгүй байна: ' + missing.join(', '));
   else if (typeof DecompressionStream === 'undefined') fail('iPhone-оо шинэчилнэ үү. iOS 16.4 ба түүнээс дээш хэрэгтэй.');
   else new Engine({ args, canvasResizePolicy: 2, emscriptenPoolSize: 8, ensureCrossOriginIsolationHeaders: false, executable: 'index', experimentalVK: false,
-    fileSizes: { 'index.pck': 10110496, 'index.wasm': 38034280 }, focusCanvas: true, gdextensionLibs: [], godotPoolSize: 4, persistentPaths: [] })
+    fileSizes: { 'index.pck': 10111904, 'index.wasm': 38034280 }, focusCanvas: true, gdextensionLibs: [], godotPoolSize: 4, persistentPaths: [] })
     .startGame().then(() => { load.style.display = 'none'; }).catch((e) => { console.error(e); fail('Ачаалж чадсангүй: ' + (e && e.message ? e.message : e)); });
 }
 </script>

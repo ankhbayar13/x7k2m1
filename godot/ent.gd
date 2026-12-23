@@ -9,7 +9,7 @@ var ew := 10.0; var eh := 10.0; var cx := 5.0
 var pos := Vector2.ZERO
 var body := RID(); var shd := RID(); var tag := RID(); var icn := RID()
 var pg := ""; var key := ""; var fl := false; var dw := 0.0; var dh := 0.0; var ds := 0.0; var fx := 0.0
-var tag_z := -1.0; var icon := -2; var tag_y := 0.0
+var tag_on := true; var icn_on := true; var icon := -2
 var says := []; var say := ""
 var on := true
 
@@ -19,7 +19,7 @@ func setup(world, e: Dictionary, n: int) -> void:
 	leg = e.base == ""
 	ew = e.w; eh = e.h; cx = e.cx
 	shd = item(); body = item()
-	if pf: tag = item(); icn = item()
+	if pf: tag = item(); icn = item(); build_tag()
 
 func item() -> RID:
 	var r := RenderingServer.canvas_item_create()
@@ -69,9 +69,12 @@ func put(p: Vector2, k: String, fg: int, sb: float, ic: int, sun: Vector3) -> vo
 	RenderingServer.canvas_item_set_transform(shd, Transform2D(rot, r, 0.0, Vector2(fx + off, (-40.0 if fly else 0.0) - (0.4 if leg else 0.3))))
 	RenderingServer.canvas_item_set_modulate(shd, Color(1, 1, 1, a))
 	if not pf: return
-	tag_y = -dh * sy if not leg else -eh
-	if tag_z != w.Z: tag_z = w.Z; build_tag()
-	RenderingServer.canvas_item_set_transform(tag, Transform2D(0.0, Vector2(fx, -dh)))
+	# name and job picture are built once; zooming only changes their scale
+	var ts: float = w.tag_s; var tv: bool = w.Z >= 0.7; var iv: bool = w.Z >= 0.5
+	if tv != tag_on: tag_on = tv; RenderingServer.canvas_item_set_visible(tag, tv)
+	if iv != icn_on: icn_on = iv; RenderingServer.canvas_item_set_visible(icn, iv)
+	if tv: RenderingServer.canvas_item_set_transform(tag, Transform2D(0.0, Vector2(ts, ts), 0.0, Vector2(fx, -dh - 1.5)))
+	if iv and icon > 0: RenderingServer.canvas_item_set_transform(icn, Transform2D(0.0, Vector2(ts, ts), 0.0, Vector2(fx + maxf(3, eh * 0.42), -dh + 1)))
 	if ic != icon: icon = ic; build_icon()
 
 func shade() -> void:
@@ -80,23 +83,18 @@ func shade() -> void:
 	RenderingServer.canvas_item_add_texture_rect_region(shd, Rect2(-1, -1, 2, 2), Assets.t(pg if pg.begins_with("ents") else "trees").get_rid(), Rect2(D[0], D[1], D[2], D[3]), Color.BLACK, false, false)
 
 func build_tag() -> void:
-	RenderingServer.canvas_item_clear(tag)
-	if w.Z >= 0.7 and d.nm != "":
-		var px: float = 1.0 / (w.SC * w.Z); var lk: float = maxf(0.12, 9.5 * px / 7.0); var y := -1.5 - (maxi(0, int(d.idx)) % 3) * 17 * px
-		w.label(tag, "LiberationSans-Bold", d.role, 0, y, lk * 6, Color("e6c98a"), 2.0 / 6.0)
-		w.label(tag, "LiberationSans-Bold", d.nm, 0, y - 7.6 * lk, lk * 7, Color("fff6dc"))
-		RenderingServer.canvas_item_add_texture_rect(tag, Rect2(-8 * lk, y - 27.5 * lk, 16 * lk, 12 * lk), Assets.eye().get_rid())
-	build_icon()
+	if d.nm == "": return
+	var u := 9.5 / 7.0; var y := -(maxi(0, int(d.idx)) % 3) * 17.0; var F := "LiberationSans-Bold"; var K := Color(0, 0, 0, 0.85)
+	Assets.text(tag, F, d.role, 0, y, 6 * u, Color("e6c98a"), 0, u, K, 1.0, w.wsc)
+	Assets.text(tag, F, d.nm, 0, y - 7.6 * u, 7 * u, Color("fff6dc"), 0, u, K, 1.0, w.wsc)
+	RenderingServer.canvas_item_add_texture_rect(tag, Rect2(-8 * u, y - 27.5 * u, 16 * u, 12 * u), Assets.eye().get_rid())
 
-# the small picture of the job in hand (axe, wood, bow ...)
+# the small picture of the job in hand (axe, wood, bow ...), 15 css px label size
 func build_icon() -> void:
 	RenderingServer.canvas_item_clear(icn)
-	if icon <= 0 or w.Z < 0.5: return
-	var q = w.icons[icon]
-	if q == null: return
-	var k := maxf(0.1, 15.0 / (w.SC * w.Z) / 8.0) * 10.0 / maxf(q[1], q[2]); var s := Vector2(q[1], q[2]) * k
-	var u: AtlasTexture = Assets.ui(q[0])
-	RenderingServer.canvas_item_add_texture_rect_region(icn, Rect2(Vector2(fx + maxf(3, eh * 0.42), -dh + 1) - s / 2, s), u.atlas.get_rid(), u.region, Color.WHITE, false, false)
+	if icon <= 0 or w.icons[icon] == null: return
+	var q: Array = w.icons[icon]; var s := Vector2(q[1], q[2]) * 18.75 / maxf(q[1], q[2]); var u: AtlasTexture = Assets.ui(q[0])
+	RenderingServer.canvas_item_add_texture_rect_region(icn, Rect2(-s / 2, s), u.atlas.get_rid(), u.region, Color.WHITE, false, false)
 
 func draw_say(c: Node2D) -> void:
 	var px: float = 1.0 / (w.SC * w.Z); var k := maxf(0.12, 10.5 * px / 7.0)

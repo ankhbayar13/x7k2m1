@@ -159,12 +159,13 @@ func _bench() -> void:
 					if o: o.visible = false
 		Engine.max_fps = 0; DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), true); RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
-	if touches.is_empty(): world.set_cam(Vector2(300 + 150 * sin(bn * 0.05), 850 + 250 * cos(bn * 0.05)))
+	if OS.has_environment("ZM"): world.set_zoom(exp(lerpf(log(world.Zmin), log(2.6), 0.5 - 0.5 * cos(bn * 0.03))), css / 2)
+	elif touches.is_empty() and not "--stay" in OS.get_cmdline_user_args(): world.set_cam(Vector2(300 + 150 * sin(bn * 0.05), 850 + 250 * cos(bn * 0.05)))
 	if bn == 60: bl = Time.get_ticks_usec()
 	if bn > 60:
 		var nw := Time.get_ticks_usec(); var a := (nw - bl) / 1000.0; bl = nw; bt += a; bp.append(a)
 		bc += RenderingServer.viewport_get_measured_render_time_cpu(vp.get_viewport_rid()) + RenderingServer.viewport_get_measured_render_time_cpu(get_viewport().get_viewport_rid())
 		bd = maxi(bd, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))); bm += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 	if bn == int(OS.get_environment("BN") if OS.has_environment("BN") else "360"):
-		bp.sort(); print("BENCH tick us %d | " % (us / 360), "frame ms avg %.2f p95 %.2f | render cpu ms %.2f | draw calls avg %d max %d | video MB %d" % [bt / 300, bp[285], bc / 300, bm / 300, bd, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576])
+		bp.sort(); print("BENCH tick us %d | " % (us / bn), "frame ms avg %.2f p95 %.2f | render cpu ms %.2f | draw calls avg %d max %d | video MB %d" % [bt / bp.size(), bp[int(bp.size() * 0.95)], bc / bp.size(), bm / bp.size(), bd, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576])
 		get_tree().quit()
