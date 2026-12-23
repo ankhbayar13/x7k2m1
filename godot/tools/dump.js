@@ -1,0 +1,29 @@
+const fs=require('fs'),path=require('path');
+module.exports=async(g,OUT,files)=>{ const w=g.w,e=g.ev,SPR=e('SPR'),NWAX=e('NWAX'); const D=process.env.DUMP; fs.mkdirSync(D+'/tex',{recursive:true}); const C=g.C;
+ const imgs=new Map(), spr={}; const szOf=e('szOf'),sprH=e('sprH'); let bytes=0;
+ const put=(im,name,q)=>{ if(imgs.has(im)) return imgs.get(im); const s=im.tagName==='CANVAS'?g.cvOf(im):im.__im; const c=C.createCanvas(s.width,s.height); c.getContext('2d').drawImage(s,0,0); const b=c.toBuffer('image/webp',q||90); fs.writeFileSync(D+'/tex/'+name+'.webp',b); bytes+=b.length; imgs.set(im,name); return name; };
+ const reg=(k)=>{ if(spr[k]) return true; const s=SPR[k]; if(!s||!s.img||!(s.img.__im||s.img.tagName==='CANVAS')) return false; const n=put(s.img,k.replace(/(_[flbr])0$/,'$1')); let sz=0,h=0; try{ sz=szOf(k); h=sprH(k); }catch(x){} spr[k]=[n,s.sx||0,s.sy||0,s.iw,s.ih,sz||0,h||0,NWAX[k]??-1]; return true; };
+ const J=s=>JSON.parse(e('JSON.stringify('+s+')'));
+ const base=J(`{W,H,SC,WW,WH,ZC,ZR,Zmin,Zmax,cam,Z,SLEN,treeW:SZ.tree,treeH:sprH('tree'),GTW,PRW,ponds:L.ponds,peaks:L.peaks,trees:L.trees.map(t=>[t.x,t.y]),props:PROPS.map(p=>[p.k,p.x,p.y,p.w]),roads:ROADS,river:L.river||[]}`);
+ base.zones=J('(()=>{const o=[];for(let c=0;c<ZC;c++)for(let r=0;r<ZR;r++)o.push([c,r,zoneOpen(c,r),zoneReq(c,r)]);return o;})()');
+ base.t=g.T()/1000; base.now=w.Date.now?e('Date.now()'):0;
+ ['gt0','gd0','pano','pn3','fm_locked','fm_plow','fm_sprout','fm_ripe','arrow','b_meat','b_milk','b_wool','b_gold','gazelle','dog_r0','dog_r1','dog_r2','dog_r3',...[0,1,2,3,4,5].flatMap(i=>['mt_s'+i,'mt_w'+i]),...[0,1,2].flatMap(i=>['pond_s'+i,'pond_w'+i]),'pr_boulder','pr_rocks','pr_tuft','pr_bush','pr_flowers','pr_skull'].forEach(k=>{ if(!reg(k)) console.log('missing',k); });
+ // buildings: record exact sprite draws made by the original drawBuilding
+ const inv=new Map(); for(const k in SPR) if(!inv.has(SPR[k].img)) inv.set(SPR[k].img,k);
+ base.b=[]; for(const k of J('BKEYS.filter(k=>S.pos[k])')){ const r=J(`brect('${k}')`); const o={k,r,n:e(`BUILD['${k}'].n`),lv:e(`S.bld['${k}']`),d:[]}; if(k!=='hashaa'){ g.rec=true; g.drawCalls.length=0; e(`ctx.setTransform(1,0,0,1,0,0); drawBuilding('${k}')`); g.rec=false; for(const [im,a,m,al] of g.drawCalls){ const key=inv.get(im)||('x_'+k); const n=put(im,key); o.d.push([n,al,...(a.length===8?a:[0,0,im.naturalWidth||im.width,im.naturalHeight||im.height,...a])]); } } base.b.push(o); }
+ { const g0=J(`penGeom(brect('hashaa'))`); base.pen=[g0.X,g0.Y,g0.W,g0.H]; }
+ { const lk=e(`L.ponds.find(q=>q._yl)`); if(lk){ g.rec=true; g.drawCalls.length=0; e('ctx.setTransform(1,0,0,1,0,0); pondDraw(L.ponds.find(q=>q._yl))'); g.rec=false; g.drawCalls.forEach(([im,a],i)=>{ if(im.__im) base.lake=[put(im,'lake'),...a]; }); } }
+ // entities
+ base.ents=[]; for(const [i,q] of J(`ents.map((q,i)=>[i,{kind:q.kind,type:q.type||'',fr:!!q.friend,idx:q.idx??-1,x:q.x,y:q.y,tx:q.tx,ty:q.ty,hx:q.hx,hy:q.hy,r:q.r,dir:q.dir,fd:q.fd||'',ph:q.ph||0,mov:!!q.moving,wait:q.wait||0,sp:q.speed||5,_in:!!q._in,icon:q.icon||'',k:entFrame(q).k,fl:!!entFrame(q).fl,base:entBase(q)||'',cx:entCx(q),w:entW(q),h:entH(q),nm:q.kind==='person'?NPCS[q.idx].n:(q.name||''),role:q.kind==='person'?NPCS[q.idx].role:(q.role||''),nl:q.hx2||0}])`)){ base.ents.push(q); const bs=q.base.replace(/r0$/,''); if(q.base) for(const f of 'flbr') for(let n=0;n<12;n++) if(!reg(bs+f+n)) break; reg(q.k); }
+ const cs=new Set(base.ents.filter(q=>/^nw/.test(q.base)).map(q=>+/^nw(\d+)/.exec(q.base)[1])); base.act={}; const AC=J('NWACT'); for(const c of cs){ base.act[c]=(AC[c]||[]).map(a=>{ a.f=a.f.filter(i=>reg('jb'+c+'_'+i)); return a; }).filter(a=>a.f.length); }
+ { // tree atlas + ground patch atlas
+  const A=C.createCanvas(1024,1024),x=A.getContext('2d'); base.hg=[]; for(let i=0;i<6;i++){ const im=SPR['hg'+i].img.__im, cx=8+(i%3)*336, cy=8+(i/3|0)*336; x.drawImage(im,cx,cy); base.hg.push([cx,cy,im.width,im.height]); }
+  x.fillStyle='#fff'; x.beginPath(); x.arc(128,820,96,0,7); x.fill(); base.disc=[32,724,192,192];
+  let b=A.toBuffer('image/webp',92); fs.writeFileSync(D+'/tex/trees.webp',b);
+  const P=C.createCanvas(1024,512),p=P.getContext('2d'); const GV=['gt1','gt2','gt3','gf0','gf1','gf2','gf3']; GV.forEach((k,i)=>{ const t=C.createCanvas(256,256),q=t.getContext('2d'); q.drawImage(SPR[k].img.__im,0,0,256,256); q.globalCompositeOperation='destination-in'; const gr=q.createRadialGradient(128,128,0,128,128,128); gr.addColorStop(0,'rgba(0,0,0,1)'); gr.addColorStop(0.5,'rgba(0,0,0,.92)'); gr.addColorStop(1,'rgba(0,0,0,0)'); q.fillStyle=gr; q.fillRect(0,0,256,256); p.drawImage(t,(i%4)*256,(i/4|0)*256); }); fs.writeFileSync(D+'/tex/patch.webp',P.toBuffer('image/webp',92)); }
+ { const rc=e('(()=>{roadBake();return RC})()'); fs.writeFileSync(D+'/tex/road_mask.webp',(()=>{ // season tint is applied to the dirt texture in Godot, the mask is alpha only
+   const K=5,R=base.roads,c=C.createCanvas(rc.w*K,rc.h*K),q=c.getContext('2d'); q.scale(K,K); q.translate(-rc.x,-rc.y); q.fillStyle='rgba(0,0,0,0.2)'; for(let t=0;t<6;t++){ const gr=(5-t)*0.45-0.6; R.forEach(r=>q.fillRect(r[0]-gr,r[1]-gr,r[2]+2*gr,r[3]+2*gr)); } return c.toBuffer('image/webp',90); })()); base.road=[rc.x,rc.y,rc.w,rc.h]; }
+ base.NWF=J('NWF'); for(const k in base.NWF) if(!Object.keys(spr).some(s=>s.startsWith(k))) delete base.NWF[k];
+ base.gz=J('Object.fromEntries(GZ.types().map(k=>[k,GZ.anchor(k)]))'); base.doors=J('doors()'); base.arrows=J('arrowList().map(a=>[a.k,a.r.x+a.r.w+0.5,a.r.y+a.r.sh*0.2])'); base.bub=J('bubbleBase().map(b=>b.k)'); base.warn=J('prodBubbles().filter(b=>b.warn).map(b=>[b.prod,/дүүрсэн/.test(b.warn)?1:0])');
+ base.res=[...w.document.querySelectorAll('#res .rv span')].map(q=>q.textContent); base.spr=spr; fs.writeFileSync(D+'/village.json',JSON.stringify(base)); console.log('dump',Object.keys(spr).length,'spr',imgs.size,'img',Math.round(bytes/1024)+'K ents',base.ents.length,'trees',base.trees.length,'lake',!!base.lake);
+};
