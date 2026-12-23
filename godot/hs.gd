@@ -12,11 +12,12 @@ static func open() -> void:
 		for h in D.H: H[h.id] = h; ids.append(h.id)
 		for r in D.R: R[r.id] = r
 		reset()
-	if not Assets.has("hero/hu.webp"): Assets._pak("res://hero.pak") or Assets._pak("/hero.pak")
+	Assets.more()
 	if not GS.D.at.has("ha_chinggis"): GS.D.at.merge(D.at)
+	if not GS.it.has("bkS"): GS.it.bkS = 5; GS.it.bkL = 2
 	if not GS.res.has("stn"): GS.res.stn = float(D.S.stn)
 static func reset() -> void:
-	var s: Dictionary = D.S.duplicate(true); own = s.h; lvl = s.l; sh = s.sh; sl = s.sl; hw = s.hw; rel = s.r; heq = s.q; newh = s.nw; it = s.it; eq = s.eq; nx = int(s.nx); sp = int(s.sp); fsum = 2; GS.res.stn = float(s.stn); GS.res.alt = maxf(GS.res.alt, 5365)
+	var s: Dictionary = D.S.duplicate(true); own = s.h; lvl = s.l; sh = s.sh; sl = s.sl; hw = s.hw; rel = s.r; heq = s.q; newh = s.nw; it = s.it; eq = s.eq; nx = int(s.nx); sp = int(s.sp); fsum = 2; GS.res.stn = float(s.stn)
 
 # ---- numbers
 static func has(id: String) -> bool: return own.get(id, 0) > 0
@@ -193,3 +194,35 @@ static func rbox(n: int) -> Array:
 			x -= D.K.rw[str(q)]
 		var P: Array = D.R.filter(func(r): return r.s == s); var r: Dictionary = P.pick_random(); rel[r.id] = int(rel.get(r.id, 0)) + 1; o.append(r)
 	o.sort_custom(func(a, b): return a.s > b.s); return o
+
+# ---- hero school: 24 hours for a level; seats by the school's level
+const DAY := 86400.0
+static var sc: Array = [null, null, null]
+static func seats() -> int: var l := GS.lv("school"); return 0 if l < 1 else 1 if l <= 10 else 2 if l <= 16 else 3
+static func sfree() -> Array:
+	var used := sc.filter(func(q): return q != null).map(func(q): return q.id); var o := own.keys().filter(func(q): return has(q) and H.has(q) and not used.has(q) and lv(q) < 30)
+	o.sort_custom(func(a, b): return lv(a) > lv(b)); return o
+static func sput(i: int, id: String) -> bool:
+	if i >= seats() or not has(id) or sc.any(func(q): return q != null and q.id == id): return false
+	sc[i] = {id = id, t = GS.now()}; return true
+static func sout(i: int) -> void: sc[i] = null
+static func sleft(q: Dictionary) -> float: return maxf(0, DAY - (GS.now() - q.t))
+static func school(quiet := false) -> void:  # levels earned since the last look, also while away
+	for i in 3:
+		var q = sc[i]; if q == null: continue
+		var up := false; while GS.now() - q.t >= DAY and lv(q.id) < 30: lvl[q.id] = lv(q.id) + 1; q.t += DAY; up = true
+		var n: String = str(H[q.id].n).split(" ")[0]
+		if lv(q.id) >= 30: sc[i] = null; GS.say("%s дээд түвшинд хүрч төгслөө" % n)
+		elif up and not quiet: GS.say("%s Lv %d боллоо" % [n, lv(q.id)])
+
+# ---- training books: experience, a level costs 80 + 40 for each level held
+const BOOK := {bkS = ["Жижиг ном", 150], bkL = ["Том ном", 900]}
+static var xp := {}
+static func xneed(l: int) -> int: return 80 + l * 40
+static func read(k: String, id: String) -> void:
+	if int(GS.it.get(k, 0)) < 1: GS.say("Ном алга"); return
+	var l := lv(id); var l0 := l; if not has(id) or l >= 30: return
+	var x: int = int(xp.get(id, 0)) + BOOK[k][1]
+	while l < 30 and x >= xneed(l): x -= xneed(l); l += 1
+	lvl[id] = l; xp[id] = 0 if l >= 30 else x; GS.it[k] -= 1
+	GS.say("%s +%d туршлага%s" % [str(H[id].n).split(" ")[0], BOOK[k][1], " · Lv %d" % l if l > l0 else ""])

@@ -12,7 +12,7 @@ const GERS := ["ger", "ger2", "ger3", "ger4", "ger5"]; const WS := ["airag", "aa
 static func load_all() -> void:
 	D = JSON.parse_string(Assets.raw("win.json").get_string_from_utf8())
 	for k in D.res: res[k] = float(D.res[k])
-	res.stone = float(D.res.get("stone", 7400)); res.meat = 12450.0; res.milk = 8320.0; res.wool = 6140.0; res.grain = 9870.0; res.wood = 15200.0; res.gold = 49160.0; res.alt = 365.0
+	res.stone = float(D.res.get("stone", 7400)); res.meat = 12450.0; res.milk = 8320.0; res.wool = 6140.0; res.grain = 9870.0; res.wood = 15200.0; res.gold = 49160.0; res.alt = 5365.0
 	for k in ["airag", "aaruul", "tos", "esgii", "buuz", "arkhi", "eezgii", "boortsog", "shirdeg", "guril"]: res[k] = 0.0
 	for k in D.bld: bld[k] = int(D.bld[k].lv)
 	D.bld.orders.sn = "Захиалгын байр"

@@ -227,6 +227,8 @@ func _bench() -> void:
 # --do=x,y;x,y>x2,y2;w : test touches in css px (tap, drag, wait), one after another; --shot is taken at the end
 func _step(q: String) -> void:
 	if q == "w": return
+	if q.begins_with("k:"): win.ask(q.substr(2)); return
+	if q.begins_with("lv:"): GS.bld[q.get_slice(":", 1)] = int(q.get_slice(":", 2)); win.redraw(); return
 	if q.begins_with("open:"): win.open(q.substr(5)); return
 	var A := q.split(">"); var P := []; for a in A: var v := a.split_floats(","); P.append(Vector2(v[0], v[1]) * dpr)
 	var d := InputEventScreenTouch.new(); d.pressed = true; d.position = P[0]; _input(d)

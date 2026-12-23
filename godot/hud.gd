@@ -41,7 +41,7 @@ func relay() -> void:
 		var q = chat[i]; var jw: float = g.jw; q.dens = dens; q.px = maxf(9, jw * 0.0305); q.x0 = g.jx + jw * 0.144; q.x1 = q.x0 + jw * 0.804
 		q.cy = g.jy + g.jh * [0.144, 0.479][i] + jw * 0.0221; q.build(jw * 0.024, jw * 0.024)
 
-const OPENS := {m0 = "barilga", m1 = "mal", m4 = "agh", menu = "menu"}
+const OPENS := {m0 = "barilga", m1 = "mal", m2 = "hero", m4 = "agh", menu = "menu"}
 var tot := ["", ""]
 func main() -> Node: return get_parent().get_parent()
 func count() -> void:  # numbers of the top line and under the portrait
@@ -157,7 +157,7 @@ func _still() -> void:
 		im("r" + str(i), Rect2(x, 21 - 9 * k, 18 * k, 18 * k))
 		tx(IB, res[i], x + 20 * k, 21, 10.5 * k, Color.WHITE, -1, 0)
 		x += (20 + ws[i]) * k + k + gap
-	# --- left: portrait, name, VIP, then the two event buttons side by side
+	# --- left: portrait, name, VIP, then the first gift
 	var o := Vector2(g.L - 43, -37)
 	hots[cur].append(["prof", Rect2(o + Vector2(4, 42), Vector2(78, 200))])
 	im("avi_c", Rect2(o + Vector2(21, 54), Vector2(44, 44))); im("avf", Rect2(o + Vector2(7.72, 41.35), Vector2(71.37, 69.88)))
@@ -167,9 +167,7 @@ func _still() -> void:
 	tx(LB, tot[0], o.x + 51.7, o.y + 161.03, 11.5, Color("fff3cf"), 0, 2); tx(LB, tot[1], o.x + 51.7, o.y + 179.03, 11.5, Color("fff3cf"), 0, 2)
 	im("vip", Rect2(o + Vector2(4, 214.05), Vector2(78, 24.44)))
 	var e := ev()
-	_btn("obb", "obb", Rect2(e + Vector2(-22.9, 8), Vector2(45.8, 48)), e.x, ["Баяр"], e.y + 61.8)
-	tx(IB, "14 өдөр", e.x, e.y + 73.05, 10, Color("bfe6ff")); badge(e.x + 15, e.y + 3, "!")
-	var f := e + Vector2(76, -4)
+	var f := e + Vector2(0, -4)
 	cv.draw_texture_rect(_halo(), Rect2(f + Vector2(-39, -9.5), Vector2(78, 78)), false, Color(1, 1, 1, 0.6))
 	_btn("ofb", "ofb", Rect2(f + Vector2(-28.69, 0), Vector2(57.39, 58)), f.x, ["Анхны", "бэлэг"], f.y + 64.78)
 	tx(LB, "Шинэ", f.x, f.y + 89.35, 10.5, Color("ffe27a"))
@@ -207,7 +205,6 @@ func _clock() -> void:
 
 func _live() -> void:
 	var t := Clk.t
-	_flakes(t)
 	var q := Vector2(g.mx + g.bw * 0.9 - 7.5, g.my + g.bh * 0.06 + 7.5); var k := 1 + 0.09 * (1 - cos(t * TAU / 1.4))
 	for i in 5: cv.draw_circle(q, (7.5 + 5 - i) * k, Color(1, 0.16, 0.1, 0.10), true, -1, true)
 	cv.draw_circle(q, 7.5 * k, Color("ffe9b0"), true, -1, true); cv.draw_circle(q, 5.5 * k, Color("e01b0b"), true, -1, true); cv.draw_circle(q - Vector2(1.2, 1.2) * k, 3.0 * k, Color("f4604f"), true, -1, true); cv.draw_circle(q - Vector2(1.6, 1.6) * k, 1.5 * k, Color("ff8a7a"), true, -1, true)
@@ -232,18 +229,6 @@ func _halo() -> Texture2D:
 		halo_t = GradientTexture2D.new(); halo_t.fill = GradientTexture2D.FILL_RADIAL; halo_t.fill_from = Vector2(0.5, 0.5); halo_t.fill_to = Vector2(1, 0.5); halo_t.width = 128; halo_t.height = 128
 		var g := Gradient.new(); g.offsets = PackedFloat32Array([0, 0.55, 1]); g.colors = PackedColorArray([Color("ffd35acc"), Color("ff8a1a55"), Color("ff8a1a00")]); halo_t.gradient = g
 	return halo_t
-
-# snow falling over the feast button
-func _flakes(t: float) -> void:
-	var F := Assets.ui("flakes"); var fw := F.get_width() / 9.0; var fh := F.get_height()
-	for f in [[0, 15, 0, 4.2, 0.0], [20, 20, 1, 5.4, 1.6], [42, 14, 4, 3.8, 0.9], [9, 13, 6, 4.8, 2.9], [33, 17, 3, 4.6, 3.3], [47, 13, 7, 5.1, 2.2], [24, 12, 8, 4.4, 0.4]]:
-		var u: float = fmod(t + f[4], f[3]) / f[3]; var y: float = 224 + 92 * u; var h: float = y + f[1] * 0.5
-		var a := clampf((h - 240) / 11.8, 0, 1) * clampf((314 - h) / 19.0, 0, 1)
-		if a <= 0: continue
-		var dx: float = 10 * u if u < 0.5 else 5 - 14 * (u - 0.5)
-		cv.draw_set_transform(ev() + Vector2(6 - 47 + f[0] + f[1] * 0.5 + dx, h - 244), deg_to_rad(220 * u))
-		cv.draw_texture_rect_region(F, Rect2(-f[1] / 2.0, -f[1] / 2.0, f[1], f[1]), Rect2(f[2] * fw, 0, fw, fh), Color(1, 1, 1, a))
-	cv.draw_set_transform(Vector2.ZERO)
 
 func _bar() -> void:
 	var r := Rect2(g.nx, g.ny, 228, 20)

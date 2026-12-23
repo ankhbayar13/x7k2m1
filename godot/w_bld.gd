@@ -105,6 +105,7 @@ func acts1(k: String) -> Array:
 	if k == "orders": return [["Захиалга", go("orders")]]
 	if k == "market": return [["Зах нээх", go("market")]]
 	if k == "hashaa": return [["Мал", go("mal")]]
+	if k == "school": return [["Баатар сургах", go("school")]]
 	if k == "smith": return [["Зэвсэг хийх", go("gear")]]
 	return []
 func now(k: String) -> void:

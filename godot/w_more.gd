@@ -10,6 +10,7 @@ func live(k: String) -> bool:
 	return k in ["spd", "site", "trade", "winter"] or k == "orders" and GX.trips.size() > 0 or k == "otor" and GX.otor != null or k == "hosp" and GX.heal != null
 func parts() -> Array: return [0] if w.key != "orders" else [0, 1]
 func enter(k: String) -> void:
+	if k in ["bag", "feast"]: HS.open()
 	if k == "hosp": GX.pick = {}; for q in GX.hurt: GX.pick[q] = GX.su(GX.hurt[q])
 func gold(c: Kit, x: float, y: float) -> void: c.row([["i_gold", 25], [Kit.B9, GS.cn(GS.res.gold), 17, Color("ffe08a")], ["i_alt", 24], [Kit.B9, GS.cn(GS.res.alt), 17, Color("ffe08a")]], x, y, 6, 1)
 func header(c: Kit, k: String, r: Rect2) -> void:
@@ -17,7 +18,7 @@ func header(c: Kit, k: String, r: Rect2) -> void:
 	if k in ["orders", "hosp"]: var b: String = {orders = "orders", hosp = "healer"}[k]; c.btn(Rect2(r.end.x - 104, r.position.y + 3, 104, 40), "Ахиж байна" if GS.upg.has(b) else "Lv %d ▲" % GS.lv(b), go("bld:" + b), 0, 15); x -= 116
 	if k == "bag":
 		var L := [["sp", "Хурдасгагч"], ["ot", "Бусад"], ["", "Баатар"]]; var W := minf(118, (r.size.x - 20) / 3)
-		for i in 3: c.btn(Rect2(r.position.x + 10 + i * (W + 5), r.position.y + 3, W, 40), L[i][1], w.later if i == 2 else w.act(func(): tab = L[i][0]), 0 if tab == L[i][0] else 1, 14.5)
+		for i in 3: c.btn(Rect2(r.position.x + 10 + i * (W + 5), r.position.y + 3, W, 40), L[i][1], go("book") if i == 2 else w.act(func(): tab = L[i][0]), 0 if tab == L[i][0] else 1, 14.5)
 		return
 	gold(c, x, y)
 func layout(k: String, r: Rect2) -> Array:
@@ -144,7 +145,7 @@ func _sendoff(c: Kit) -> float:
 # ---- feast and medicine
 func _feast(c: Kit) -> float:
 	var S := c.size; c.panel(Rect2(0, 0, S.x, S.y)); var cx := S.x / 2; var C := GX.fcost(); c.tx(Kit.TI, "Найр", 22, 32, 23, Kit.GLD); c.row([[Kit.B8, "Өнөөдөр", 14.5, Kit.CRM], [Kit.B9, "%d / 5" % GX.feasts, 18, Color.WHITE]], S.x - 20, 32, 7, 1)
-	c.row([["stn", 40], [Kit.B9, "+1", 22, Kit.GRN], [Kit.B8, "Ид шидийн чулуу", 15, Kit.CRM]], cx, 76, 8); c.tx(Kit.B7, "Одоо %d байна. Туршлага +%d" % [GX.stn, 30 * GS.lv("ger")], cx, 107, 14, Kit.SM, 0)
+	c.row([["stn", 40], [Kit.B9, "+1", 22, Kit.GRN], [Kit.B8, "Ид шидийн чулуу", 15, Kit.CRM]], cx, 76, 8); c.tx(Kit.B7, "Одоо %d байна. Туршлага +%d" % [HS.stn(), 30 * GS.lv("ger")], cx, 107, 14, Kit.SM, 0)
 	c.coststile(C, Rect2(20, 124, S.x - 40, S.y - 124 - 92)); var ful := GX.feasts >= 5; c.btn(Rect2(20, S.y - 82, S.x - 40, 62), "Маргааш дахин" if ful else "Найр хийх", w.act(GX.feast), 0, 21, "", ful or not GS.has(C)); return 0
 func _tos(c: Kit) -> float:
 	var S := c.size; c.panel(Rect2(0, 0, S.x, S.y)); var cx := S.x / 2; var C := GX.mcost(1); c.tx(Kit.TI, "Тосоор эм хийх", 22, 32, c.fpx(Kit.TI, "Тосоор эм хийх", 23, S.x - 130), Kit.GLD); c.row([["med", 27], [Kit.B9, str(GX.med), 19, Color.WHITE]], S.x - 20, 32, 7, 1)
@@ -184,12 +185,12 @@ func slide(p: Vector2) -> void:
 func _bag(c: Kit) -> float:
 	var S := c.size
 	if tab == "ot":
-		var L := [["med", "Эм", GX.med, "Эмнэлэг", "hosp"], ["herb", "Ургамал", int(GX.herb), "Эм хийх", "hosp"], ["stn", "Ид шидийн чулуу", GX.stn, "Найр", "feast"], ["", "Сахиус", GX.relics.values().reduce(func(a, b): return a + b, 0), "", ""]]; var W := (S.x - 21) / 4; var H := S.y - 6
+		var L := [["med", "Эм", GX.med, "Эмнэлэг", "hosp"], ["herb", "Ургамал", int(GX.herb), "Эм хийх", "hosp"], ["stn", "Ид шидийн чулуу", HS.stn(), "Найр", "feast"], ["", "Сахиус", HS.rel.values().reduce(func(a, b): return a + int(b), 0), "", ""]]; var W := (S.x - 21) / 4; var H := S.y - 6
 		for i in 4:
 			var q: Array = L[i]; var r := Rect2(i * (W + 7), 0, W, H); c.panel(r); var cx := r.get_center().x; var d := minf(W - 50, H - 150)
 			if i < 3: c.fit(q[0], Rect2(cx - d / 2, 22, d, d))
 			else:
-				var K: Array = GX.relics.keys(); var N := 2; var s := d / N; for m in mini(4, K.size()): c.fit("rl_" + K[m], Rect2(cx - d / 2 + (m % N) * s + 2, 22 + (m / N) * s + 2, s - 4, s - 4))
+				var K: Array = HS.rel.keys().filter(func(o): return int(HS.rel[o]) > 0); K.sort_custom(func(o, p): return HS.R[o].s > HS.R[p].s); var N := 2; var s := d / N; for m in mini(4, K.size()): c.fit("hrl_" + K[m], Rect2(cx - d / 2 + (m % N) * s + 2, 22 + (m / N) * s + 2, s - 4, s - 4))
 				if K.is_empty(): c.tx(Kit.B7, "Караванаас авна", cx, 22 + d / 2, 14, Kit.SM, 0)
 			c.tx(Kit.TI, q[1], cx, H - 110, c.fpx(Kit.TI, q[1], 17, W - 24), Kit.GLD, 0); c.tx(Kit.B9, "×%d" % q[2], cx, H - 84, 21, Color.WHITE, 0); if q[4]: c.btn(Rect2(r.position.x + 14, H - 62, W - 28, 48), q[3], go(q[4]), 1, 16)
 		return 0

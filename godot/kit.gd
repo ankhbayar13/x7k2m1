@@ -12,6 +12,7 @@ func _dr() -> void:
 	hits.clear(); if not paint.is_valid(): return
 	var t := Time.get_ticks_usec(); W = size.x; Q.clear(); was = uses; uses = {}; miss = {}; Assets.hold(true); var q = paint.call(self); _out(); was = {}; Assets.flush(); spent += Time.get_ticks_usec() - t
 	if q is float or q is int: h = float(q)
+	RenderingServer.canvas_item_set_custom_rect(get_canvas_item(), false)  # a Control is hidden once its own rect leaves the pane; long lists reach past it
 # ---- hits
 func hit(r: Rect2, cb: Callable) -> bool: hits.append([r, cb]); return down == hits.size() - 1
 func at(p: Vector2) -> int:

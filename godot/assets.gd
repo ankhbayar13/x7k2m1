@@ -5,7 +5,7 @@ static var cache := {}
 static var V := {}
 static var fonts := {}
 
-# assets.pak: the village and what every window shares. win.pak: big window pictures; on the web it arrives after the
+# assets.pak: the village and what every window shares. win.pak, hero.pak: big window and hero pictures; on the web they arrive after the
 # game has started, so it may be missing at first (then has() is false and pictures appear when it comes).
 static var paks: Array = []
 static func open() -> void:
@@ -24,8 +24,12 @@ static func _pak(p: String) -> bool:
 	var n := h.get_32(); var d: Dictionary = JSON.parse_string(h.get_buffer(n).get_string_from_utf8())
 	for k in d: idx[k] = [h, 4 + n + int(d[k][0]), int(d[k][1])]
 	paks.append(p); return true
-static func more() -> bool:  # true once win.pak is here
-	return paks.size() > 1 or _pak("res://win.pak") or _pak("/win.pak")
+const LATE := ["win.pak", "hero.pak"]
+static func more() -> bool:  # true once both late packs are here
+	var all := true
+	for p in LATE: if not (paks.has("res://" + p) or paks.has("/" + p) or _pak("res://" + p) or _pak("/" + p)): all = false
+	return all
+static func here() -> bool: return want.any(func(id): return has(id + ".webp"))  # a waiting picture can be loaded now
 static func has(k: String) -> bool: return idx.has(k)
 static func raw(k: String) -> PackedByteArray:
 	var e: Array = idx[k]; e[0].seek(e[1]); return e[0].get_buffer(e[2])

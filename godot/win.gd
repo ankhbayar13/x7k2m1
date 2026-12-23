@@ -15,7 +15,7 @@ func _ready() -> void:
 		var S := shade.size; var a := Color("0a0503a6"); var b := Color("0a050340"); var c := Color("0a050380")
 		for q in [[0.0, S.y * 0.3, a, b], [S.y * 0.3, S.y, b, c]]: shade.draw_polygon(PackedVector2Array([Vector2(0, q[0]), Vector2(S.x, q[0]), Vector2(S.x, q[1]), Vector2(0, q[1])]), PackedColorArray([q[2], q[2], q[3], q[3]])))
 	head.paint = _head; toast.paint = _toast; dim.color = Color(0, 0, 0, 0.62); toast.visible = true
-	GS.note = say; for f in ["w_bld", "w_army", "w_shop", "w_res", "w_store", "w_more", "w_seal", "w_menu"]:
+	GS.note = say; for f in ["w_bld", "w_army", "w_shop", "w_res", "w_store", "w_more", "w_seal", "w_menu", "w_hero", "w_harm", "w_sum", "w_school"]:
 		if ResourceLoader.exists("res://%s.gd" % f): var o = load("res://%s.gd" % f).new(); o.w = self; pages[f] = o
 
 func on() -> bool: return key != "" or skey != ""
@@ -84,12 +84,13 @@ func _toast(k: Kit) -> void:
 var idle := 0.0
 func pictures(dt: float) -> void:  # one waiting picture in a frame, then the layers that waited for it
 	if Assets.want.size():
-		if not Assets.more():
+		var all := Assets.more()
+		if key and bg.texture == null: bg.texture = Assets.now("win/bg_" + page.bg(key)); if bg.texture: return
+		if not all and not Assets.here():
 			if key and msg_t <= 0: say("Зураг ачаалж байна")
 			return
-		if key and bg.texture == null: bg.texture = Assets.now("win/bg_" + page.bg(key)); return
 		if Assets.next(): idle = 0.0
-		else: Assets.want.clear()
+		elif all: Assets.want.clear()
 		for k in get_tree().get_nodes_in_group("kits"):
 			if k.miss.size() and k.miss.keys().all(func(id): return Assets.pics.has(id)): k.queue_redraw()
 	elif idle < 6.0:

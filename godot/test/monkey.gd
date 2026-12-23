@@ -14,9 +14,9 @@ func tick() -> void:
 		opened["place"] = 1; if m.place.ok and r.randf() < 0.8: m.place.done()
 		else: m.place.end()
 		return
-	if not w.on(): w.open(["menu", "barilga", "res", "market", "bld:ger", "trn:hureo", "gear", "wk", "cehuud", "mal", "bag", "trade", "orders", "hosp", "winter", "seal", "grp:tar", "grp:mod"][r.randi() % 18]); return
+	if not w.on(): w.open(["menu", "barilga", "res", "market", "bld:ger", "trn:hureo", "gear", "wk", "cehuud", "mal", "bag", "trade", "orders", "hosp", "winter", "seal", "grp:tar", "grp:mod", "hero", "summon", "rbox", "forge", "arm:chinggis:sword", "arm:chinggis:boots", "school", "book"][r.randi() % 26]); return
 	opened[w.skey if w.skey else w.key] = 1
-	if n % 400 == 0: GS.res = {}; GS.load_all(); GS.res.alt = 90000.0; GS.res.gold = 9e7; GS.ver += 1
+	if n % 400 == 0: GS.res = {}; GS.load_all(); GS.D.at.merge(HS.D.get("at", {})); GS.res.stn = 4e5; GS.res.alt = 90000.0; GS.res.gold = 9e7; GS.ver += 1
 	if n % 90 == 0:  # let time pass
 		for k in GS.upg: GS.upg[k].end -= 9e6
 		for q in ["q", "q2"]: if GS.tal[q]: GS.tal[q].end -= 9e6

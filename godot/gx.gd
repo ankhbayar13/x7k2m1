@@ -8,7 +8,7 @@ static var orders := []; static var trips := []; static var ord_t := 0.0
 static var otor = null; static var otlog = null; static var who := -1
 static var prep := {yr = -1, pts = 0.0}; static var zdone := -1; static var zlog = null
 static var hurt := {}; static var heal = null; static var pick := {}
-static var herb := 26.0; static var med := 1; static var feasts := 0; static var stn := 0; static var bank := 0.0; static var relics := {}
+static var herb := 26.0; static var med := 1; static var feasts := 0; static var bank := 0.0;
 static var seal := PackedByteArray(); static var seal_on := true
 
 static func start() -> void:
@@ -88,7 +88,7 @@ static func tsell(k: String) -> void:
 	GS.res[k] = 0.0; GS.res.gold += v; GS.say("+%s зоос" % GS.f(v))
 static func tbuy(o: Dictionary) -> void:
 	if o.sold or GS.res.gold < o.price: return
-	GS.res.gold -= o.price; o.sold = true; relics[o.r.id] = relics.get(o.r.id, 0) + 1; GS.say(o.r.n + " авлаа")
+	GS.res.gold -= o.price; o.sold = true; HS.open(); HS.rel[o.r.id] = int(HS.rel.get(o.r.id, 0)) + 1; GS.say(o.r.n + " авлаа")
 
 # ---- winter. A game year is 2 hours, everyone has the same winters
 const SL := 1800.0; const ZN := ["Хэвийн өвөл", "Хөнгөн зуд", "Дунд зуд", "Хар зуд"]; const ZB := [0.0, 0.12, 0.25, 0.40]; const GIVE := {grain = [20.0, 20.0], wool = [20.0, 12.0], esgii = [5.0, 20.0]}
@@ -160,7 +160,7 @@ static func income() -> float:
 static func fcost() -> Dictionary: var G := maxi(1, GS.lv("ger")); return {gold = roundf(income() * 0.25 * pow(1.2, feasts) / 10) * 10, airag = 10.0 * G, buuz = 5.0 * G}
 static func feast() -> void:
 	if feasts >= 5 or not GS.has(fcost()): return
-	GS.pay(fcost()); feasts += 1; stn += 1; GS.say("Найр боллоо. +1 Ид шидийн чулуу")
+	GS.pay(fcost()); feasts += 1; HS.open(); GS.res.stn += 1; GS.say("Найр боллоо. +1 Ид шидийн чулуу")
 static func mcost(n: int) -> Dictionary: return {tos = 2.0 * n, gold = 50.0 * n * maxi(1, GS.lv("hureo"))}
 static func make(n: int) -> void: GS.pay(mcost(n)); med += n; GS.say("%d эм хийлээ" % n)
 static func herbs() -> float: return 1 + GS.lv("healer") * 0.5
