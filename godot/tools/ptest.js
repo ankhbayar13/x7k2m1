@@ -1,6 +1,6 @@
 // runs the page's own unpacking code against the files, without a browser
-const fs=require('fs'),D='/tmp/god/page/',h=fs.readFileSync(D+'index.html','utf8');const el=()=>({style:{},textContent:''});
-global.window=global;global.document={getElementById:el,querySelector:el};
+const fs=require('fs'),D='/home/user/godot-page/',h=fs.readFileSync(D+'index.html','utf8');const el=()=>({style:{},textContent:''});
+global.window=global;global.location={hash:''};global.document={getElementById:el,querySelector:el};
 global.fetch=async n=>new Response(fs.createReadStream(D+n,{highWaterMark:65537}));
 global.Engine=class{constructor(c){this.c=c}static getMissingFeatures(){return []}async startGame(){}};
 const s=h.match(/<script>([\s\S]*?)<\/script>/)[1];eval(s);

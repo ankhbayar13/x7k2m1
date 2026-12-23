@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Тал нутгийн хаан · Godot тосгон</title>
-<meta name="claude:search" content="The village screen of a Mongolian steppe strategy game, rebuilt in the Godot engine. The player drags to look around a map of gers, pens, workshops, forest and lakes, and pinches to zoom. Seasons, day and night change by themselves, and people and animals walk about. A portrait phone game in a hand-painted style, made to be compared with the current web version.">
+<meta name="claude:search" content="The village screen of a Mongolian steppe strategy game, rebuilt in the Godot engine. The player drags to look around a map of gers, pens, workshops, forest and lakes, and pinches to zoom. Seasons, day and night change by themselves, and people and animals walk about. A landscape phone game in a hand-painted style: when the phone is held upright, the picture is turned sideways.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <style>
 html,body{margin:0;height:100%;background:#2b1d12;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -12,6 +12,7 @@ html,body{margin:0;height:100%;background:#2b1d12;overflow:hidden;touch-action:n
 h1{font:700 32px/1.1 Georgia,serif;color:#ffd770;margin:0}
 #bar{width:min(300px,76vw);height:12px;border:2px solid #c9972b;border-radius:8px;overflow:hidden;background:#1a1008}
 #bar i{display:block;height:100%;width:0;background:#e0ab3a}
+@media (orientation:portrait){#load{inset:auto;left:0;top:0;width:100vh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}}
 </style>
 </head>
 <body>
@@ -24,8 +25,8 @@ h1{font:700 32px/1.1 Georgia,serif;color:#ffd770;margin:0}
   const fail = (m) => { st.textContent = m; st.style.color = '#ff9b85'; };
   // The host serves text and web files only, so the engine (gzip) and the game data
   // are kept as base64 text and unpacked here.
-  const FILES = { 'index.wasm': ['engine.wasm.gz.b64.txt', 12341412], 'index.pck': ['game-v1.pck.b64.txt', 13903352] };
-  const got = {}, total = 26244764, realFetch = window.fetch.bind(window);
+  const FILES = { 'index.wasm': ['engine.wasm.gz.b64.txt', 12341412], 'index.pck': ['game-v2.pck.b64.txt', 13480664] };
+  const got = {}, total = 25822076, realFetch = window.fetch.bind(window);
   const show = () => {
     const n = Object.values(got).reduce((a, b) => a + b, 0), p = Math.min(100, Math.round(n / total * 100));
     bar.style.width = p + '%';
@@ -53,11 +54,15 @@ h1{font:700 32px/1.1 Georgia,serif;color:#ffd770;margin:0}
     if (/index\.pck(\?|$)/.test(url)) return new Response(await unpack(FILES['index.pck'][0]), { headers: { 'Content-Type': 'application/octet-stream' } });
     return realFetch(input, init);
   };
+  // #fps shows the frame rate, #manan shows the closed zones of a young village
+  const args = ['--', '--name=Тоглогч'];
+  if (location.hash === '#fps') args.push('--fps');
+  if (location.hash === '#manan') args.push('--lock');
   const missing = Engine.getMissingFeatures({ threads: false });
   if (missing.length) fail('Энэ хөтөч дэмжихгүй байна: ' + missing.join(', '));
   else if (typeof DecompressionStream === 'undefined') fail('iPhone-оо шинэчилнэ үү. iOS 16.4 ба түүнээс дээш хэрэгтэй.');
-  else new Engine({ args: [], canvasResizePolicy: 2, emscriptenPoolSize: 8, ensureCrossOriginIsolationHeaders: false, executable: 'index', experimentalVK: false,
-    fileSizes: { 'index.pck': 10427512, 'index.wasm': 38034280 }, focusCanvas: true, gdextensionLibs: [], godotPoolSize: 4, persistentPaths: [] })
+  else new Engine({ args, canvasResizePolicy: 2, emscriptenPoolSize: 8, ensureCrossOriginIsolationHeaders: false, executable: 'index', experimentalVK: false,
+    fileSizes: { 'index.pck': 10110496, 'index.wasm': 38034280 }, focusCanvas: true, gdextensionLibs: [], godotPoolSize: 4, persistentPaths: [] })
     .startGame().then(() => { load.style.display = 'none'; }).catch((e) => { console.error(e); fail('Ачаалж чадсангүй: ' + (e && e.message ? e.message : e)); });
 }
 </script>
