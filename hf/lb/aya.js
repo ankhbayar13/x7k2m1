@@ -1,7 +1,7 @@
 /* Түүхэн аян (хэвтээ): бүлэг сонгох (hf/ay/ch.html), үеийн шатрын самбар (hf/ay/st.html), авдрын шагнал, Хэцүү горим, бүлгийн хөгжим.
    Ахиц: S.camp.done / join / rs хуучнаараа. Нэмэлт: S.camp.bx = нээгээгүй авдар, S.camp.hd = Хэцүү горимын ахиц {done,rs}. */
 (function(){
-  const VER='1',$i=id=>document.getElementById(id),num=v=>Math.max(0,Math.round(v||0));
+  const VER='2',$i=id=>document.getElementById(id),num=v=>Math.max(0,Math.round(v||0));
   const STL={P:'Хүү',R:'Тэрэг',B:'Тэмээ',Q:'Бэрс',K:'Ноён'};
   const HT={};let CI=0,HD=0,RES=null,scr='';
   const C=()=>{cpInit();S.camp.rs=S.camp.rs||{};S.camp.bx=S.camp.bx||{};return S.camp;};
@@ -13,12 +13,12 @@
   const G=(ci,s,h)=>h?Math.round(hP(ci,s)*.12):Math.round(campRwP(ci,s)*.45), M=(ci,s,h)=>h?Math.round(hP(ci,s)*.03):Math.round(campRwP(ci,s)*.12);
   const doneN=(ci,h)=>{const d=st(h).done;let n=0;while(n<CSN(ci)&&d[key(ci,n)])n++;return n;};
   const tell=t=>{try{say(t);}catch(e){}}, sv=()=>{try{refresh();}catch(e){try{save();}catch(x){}}};
-  /* ---- хөгжим: бүлэг бүр өөрийн аятай, 18-р бүлэг түр 16-гийн аяыг ашиглана (файлын эхэн, төгсгөлд 0.25 сек илүүдэлтэй тул завсаргүй эргэнэ) ---- */
-  const LEN={1:57.4,2:56.2,3:57.4,4:57.4,5:57.4,6:57.4,7:55.2,8:56.4,9:48.6,10:55.85,11:57.4,12:57.4,13:57.4,14:57.35,15:57.35,16:57.4,17:57.35,19:57.4,20:57.4,21:57.4,22:57.4,23:57.25,24:57.4,25:53.45,26:57.4,27:57.4,28:54.4,29:57.4,30:57.4},BUF={};let AC=null,cur=null,want=0;
+  /* ---- хөгжим: 30 бүлэг тус бүр өөрийн аятай (файлын эхэн, төгсгөлд 0.25 сек илүүдэлтэй тул завсаргүй эргэнэ) ---- */
+  const LEN={1:57.4,2:56.2,3:57.4,4:57.4,5:57.4,6:57.4,7:55.2,8:56.4,9:48.6,10:55.85,11:57.4,12:57.4,13:57.4,14:57.35,15:57.35,16:57.4,17:57.35,18:57.4,19:57.4,20:57.4,21:57.4,22:57.4,23:57.25,24:57.4,25:53.45,26:57.4,27:57.4,28:54.4,29:57.4,30:57.4},BUF={};let AC=null,cur=null,want=0;
   const mOn=()=>{try{return MUSV.on&&localStorage.getItem('aymu')!=='0';}catch(e){return true;}};
   const vol=()=>{let v=.3;try{v=MUSV.vol;}catch(e){}return v<=0?0:Math.min(.8,Math.max(.12,v*1.6));};
   function stopM(){want=0;if(!cur)return;const c=cur,t=AC.currentTime;cur=null;try{c.g.gain.cancelScheduledValues(t);c.g.gain.setValueAtTime(c.g.gain.value,t);c.g.gain.linearRampToValueAtTime(0,t+.5);c.s.stop(t+.55);}catch(e){}}
-  async function playM(ci){const k=ci===17?16:ci+1;if(!mOn()||!LEN[k]){if(cur){stopM();try{musPlay('village');}catch(e){}}want=0;return;}if(cur&&cur.k===k)return;stopM();want=k;
+  async function playM(ci){const k=ci+1;if(!mOn()||!LEN[k]){if(cur){stopM();try{musPlay('village');}catch(e){}}want=0;return;}if(cur&&cur.k===k)return;stopM();want=k;
     try{if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;AC=new A();}if(AC.state!=='running')await AC.resume();
       const b=await(BUF[k]||(BUF[k]=fetch('hf/ay/m'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(a=>new Promise((o,x)=>AC.decodeAudioData(a,o,x))).catch(e=>{delete BUF[k];throw e;})));
       if(want!==k||cur||!frame())return;for(const q in BUF)if(Math.abs(q-k)>1)delete BUF[q];
