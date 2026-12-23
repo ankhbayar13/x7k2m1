@@ -118,8 +118,9 @@ func cards(t: String) -> Array:
 		else: o.append(["x", "", q])
 	return o
 func _side(c: Kit) -> float:
-	var S := c.size; var H := S.y - 60; var L := GS.lv("ger"); var r := Rect2(0, 0, S.x, H); var t := Assets.tex("win/bg_steppe"); var ts := t.get_size(); c.hit(r, go("bld:ger")); var tw := ts.y * S.x / H
-	c.tex(t, r.grow(-3), Color(0.62, 0.6, 0.58), Rect2((ts.x - tw) / 2, 0, tw, ts.y)); c.nine("h_frm", r, 50.4, 22, false)
+	var S := c.size; var H := S.y - 60; var L := GS.lv("ger"); var r := Rect2(0, 0, S.x, H); var t := c.pick("win/bg_steppe"); var ts := Vector2(1024, 574); c.hit(r, go("bld:ger")); var tw := ts.y * S.x / H
+	if t: c.tex(t, r.grow(-3), Color(0.62, 0.6, 0.58), Rect2((ts.x - tw) / 2, 0, tw, ts.y))
+	c.nine("h_frm", r, 50.4, 22, false)
 	c.fit(GS.pic("ger"), Rect2(20, 50, S.x - 40, H - 132)); c.tx(Kit.TI, "Гол гэр", 22, 30, 23, Kit.GLD); c.tx(Kit.B9, "Lv %d" % L, S.x - 22, 30, 18, Color.WHITE, 1)
 	if GS.upg.has("ger"): c.tx(Kit.B9, GS.T(GS.upg.ger.end - GS.now()), S.x / 2, H - 78, 18, Color("ffd770"), 0)
 	else: var no := GS.lack("ger"); c.tx(Kit.B8, no if no not in ["", "max"] else "", S.x / 2, H - 76, c.fpx(Kit.B8, no, 14, S.x - 36), Kit.WH, 0)

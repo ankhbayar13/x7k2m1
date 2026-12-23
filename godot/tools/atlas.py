@@ -30,6 +30,7 @@ P[-1][0]=P[-1][0].crop((0,0,2048,min(2048,(P[-1][2]+P[-1][3]+4+255)//256*256)))
 for i,p in enumerate(P): p[0].save(f'{D}/tex/ents{i}.webp',quality=90,method=4)
 for n in imgs:
     if n not in used: os.remove(f'{D}/tex/{n}.webp')
+m=Image.open(D+'/tex/road_mask.webp'); a=m.getchannel('A') if m.mode=='RGBA' else m.getchannel('R'); Image.merge('RGB',(a,a,a)).save(D+'/tex/road_mask.webp',lossless=True) # road strength as grey, read as one channel
 v['disc_e']=[1.3,1.3,61.4,61.4]
 json.dump(v,open(D+'/village.json','w'),ensure_ascii=False,separators=(',',':')); print(len(frames),'frames',len(P),'pages',[p[0].size for p in P])
 

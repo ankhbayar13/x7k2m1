@@ -23,7 +23,7 @@ var nohud := false
 var bench := false; var lock := false; var car := false; var fps := false
 
 func _ready() -> void:
-	Assets.open(); GS.load_all(); Assets.warm()
+	Assets.open(); GS.load_all(); Assets.tex("win/core")
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shot="): shot = a.substr(7)
 		elif a == "--frozen": frozen = true

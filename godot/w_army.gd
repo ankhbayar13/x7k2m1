@@ -3,7 +3,7 @@ extends Page
 const TY := [["foot", "t_spr", "f", "yard", "ti_w4"], ["archer", "t_arc", "a", "range", "ti_w6"], ["cav", "t_cav", "c", "stable", "ti_w5"], ["siege", "", "s", "", "ti_w7"]]
 const NM := [["Тариачин цэрэг", "Жадчин", "Жад бамбайт", "Сүхт дайчин", "Хүнд явган", "Шилдэг харуул", "Хишигтэн"], ["Анчин", "Нумчин", "Харваач", "Ахмад харваач", "Хүнд харваач", "Шилдэг харваач", "Хааны мэргэн"], ["Малчин морьтон", "Жадтай морьтон", "Морин харваач", "Жадчин морьтон", "Хүнд морьтон", "Морин жанжин", "Хааны морин цэрэг"], ["Чулуу шидэгч", "Хөнгөн катапульт", "Олсон катапульт", "Төмөр катапульт", "Их катапульт", "Галт катапульт", "Хааны их катапульт"]]
 const RN := ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
-var t := 0; var sel := 0; var n := 10; var sr := Rect2(); var art: Texture2D
+var t := 0; var sel := 0; var n := 10; var sr := Rect2(); var art := ""
 const GT := [["cav", "Морьт"], ["archer", "Харваач"], ["foot", "Явган"]]
 const SL := {cav = [["helm", "Дуулга", "h"], ["armor", "Хуяг", "h"], ["boots", "Гутал", "a"], ["sabre", "Сэлэм", "a"], ["saddle", "Эмээл", "h"], ["belt", "Бүс", "a"]], archer = [["helm", "Малгай", "h"], ["armor", "Хуяг", "h"], ["boots", "Гутал", "a"], ["bow", "Нум", "a"], ["quiver", "Сумны уут", "a"], ["belt", "Бүс", "h"]], foot = [["helm", "Дуулга", "h"], ["armor", "Хуяг", "h"], ["boots", "Гутал", "a"], ["spear", "Жад", "a"], ["shield", "Бамбай", "h"], ["belt", "Бүс", "a"]]}
 const GV := [3, 6, 10, 14, 19, 25]; const GC := [200, 800, 3000, 9000, 25000, 60000]; const GR := [1, 1, 2, 3, 5, 7]; const GM := [{}, {}, {wood = 300}, {wood = 600, wool = 400}, {wood = 1000, wool = 800, meat = 600}, {wood = 1500, wool = 1200, meat = 1000, stn = 200}]
@@ -18,7 +18,7 @@ func enter(k: String) -> void:
 	var b := k.substr(4); for i in 3: if TY[i][3] == b: t = i
 	pick(t, 0)
 func pick(i: int, s: int) -> void:
-	t = i; sel = s; n = mini(10, most()); art = face(t, sel)
+	t = i; sel = s; n = mini(10, most()); art = "tr_%s%d" % [TY[t][2], mini(7, sel + 1)]
 func tier() -> int: return 1 if t == 3 else mini(10, 1 + maxi(1, GS.lv(TY[t][3])))
 func tname() -> String: return NM[t][sel] if sel < 7 else NM[t][6] + " " + RN[sel]
 func arr() -> Array: return [1, 0, 0, 0, 0, 0, 0] if t == 3 else GS.tt[TY[t][1]]
@@ -43,8 +43,8 @@ func layout(k: String, r: Rect2) -> Array:
 	return [[Rect2(r.position, Vector2(a, r.size.y)), _stage], [R, _box], [Rect2(R.position + Vector2(16, 44), Vector2(R.size.x - 32, 82)), _tiers, true, maxf(0, sel * 64.0 - 150)]]
 func _stage(c: Kit) -> float:
 	var S := c.size; var z := minf(66, (S.y - 21) / 4); var y := (S.y - z * 4 - 21) / 2
-	var s := art.get_size(); var q := minf((S.x - z - 100) / s.x, (S.y - 14) / s.y); var W := s * q; var lk := sel >= tier()
-	c.tex(art, Rect2(z + (S.x - z - 92 - W.x) / 2, S.y - 10 - W.y, W.x, W.y), Color(0.25, 0.25, 0.25) if lk else Color.WHITE)
+	var s := c.dim(art); var q := minf((S.x - z - 100) / s.x, (S.y - 14) / s.y); var W := s * q; var lk := sel >= tier()
+	c.im(art, Rect2(z + (S.x - z - 92 - W.x) / 2, S.y - 10 - W.y, W.x, W.y), Color(0.25, 0.25, 0.25) if lk else Color.WHITE)
 	for i in 4:
 		var r := Rect2(0, y + i * (z + 7), z, z); c.hit(r, w.act(pick.bind(i, 0))); c.ring(r, 3 if i == t else 2, Color("ffd770") if i == t else Color("a8742c"), 12, Color("6b1c10") if i == t else Color("1a0d06d9")); c.fit(TY[i][4], r.grow(-8))
 	if t < 3:
@@ -113,9 +113,3 @@ func _gear(c: Kit) -> float:
 	return 0
 func forge(id: String, l: int) -> void: GS.res.gold -= gcost(l); GS.pay(GM[l]); GS.gear[gt][id] = l + 1; GS.say("%s боллоо" % GN[l])
 
-# big soldier pictures: the first of every kind stays ready, of the others only the one on screen
-var held := ""
-func face(i: int, l: int) -> Texture2D:
-	var k := "win/tr_%s%d" % [TY[i][2], mini(7, l + 1)]
-	if held and held != k: Assets.cache.erase(held)
-	held = k if not k.ends_with("1") else ""; return Assets.tex(k)

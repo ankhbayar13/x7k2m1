@@ -31,11 +31,11 @@ func open(k: String, from := "") -> void:
 	if k != key:
 		if from: back.append(from)
 		else: back.clear()
-	unsheet(); key = k; page = p; if p.has_method("enter"): p.enter(k)
-	bg.texture = Assets.tex("win/bg_" + p.bg(k)); build(true)
+	idle = 0.0; unsheet(); key = k; page = p; if p.has_method("enter"): p.enter(k)
+	bg.texture = Assets.now("win/bg_" + p.bg(k)); build(true)
 func close() -> void:
 	if back.size(): var b: String = back.pop_back(); var q := back.duplicate(); open(b); back = q; return
-	key = ""; page = null; unsheet(); for c in [bg, shade, body, head]: c.visible = false
+	idle = 0.0; bg.texture = null; key = ""; page = null; unsheet(); for c in [bg, shade, body, head]: c.visible = false
 	for p in panes: p.queue_free()
 	panes.clear(); main.woke()
 func relay() -> void:
@@ -80,7 +80,21 @@ func _toast(k: Kit) -> void:
 	if msg_t <= 0: return
 	var w := k.tw(Kit.B7, msg, 14) + 36; var r := Rect2((size.x - w) / 2, size.y * 0.5 - 21, w, 42); k.box(r, Color(0, 0, 0, 0.87), 2, Color("ffd770"), 10); k.tx(Kit.B7, msg, size.x / 2, r.get_center().y, 14, Color("f3e6c8"), 0, false)
 
+var idle := 0.0
+func pictures(dt: float) -> void:  # one waiting picture in a frame, then the layers that waited for it
+	if Assets.want.size():
+		if not Assets.more():
+			if key and msg_t <= 0: say("Зураг ачаалж байна")
+			return
+		if key and bg.texture == null: bg.texture = Assets.now("win/bg_" + page.bg(key)); return
+		if Assets.next(): idle = 0.0
+		else: Assets.want.clear()
+		for k in get_tree().get_nodes_in_group("kits"):
+			if k.miss.size() and k.miss.keys().all(func(id): return Assets.pics.has(id)): k.queue_redraw()
+	elif idle < 6.0:
+		idle += dt; if idle >= (6.0 if key == "" else 1.0): Assets.trim(0.0 if key == "" else Assets.KEEP); idle = 6.0
 func tick(dt: float) -> void:
+	pictures(dt)
 	while slow.size():
 		var k = slow.pop_front()
 		if is_instance_valid(k): k.queue_redraw(); break

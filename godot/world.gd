@@ -228,7 +228,7 @@ func build_under() -> void:
 	for i in 3: RenderingServer.canvas_item_add_texture_rect_region(r, Rect2(i * tw, 47 - th, -tw if i % 2 else tw, th), Assets.t("pano").get_rid(), region("pano"))
 	# roads
 	var sh := Shader.new()
-	sh.code = TINT.replace("uniform int sk", "uniform sampler2D dirt : repeat_enable, filter_linear_mipmap; uniform vec2 org; uniform vec2 sz; uniform int sk").replace("vec4 c = texture(TEXTURE, UV);", "vec4 c = texture(dirt, (org + UV * sz) / 7.7); c.a = texture(TEXTURE, UV).a;")
+	sh.code = TINT.replace("uniform int sk", "uniform sampler2D dirt : repeat_enable, filter_linear_mipmap; uniform vec2 org; uniform vec2 sz; uniform int sk").replace("vec4 c = texture(TEXTURE, UV);", "vec4 c = texture(dirt, (org + UV * sz) / 7.7); c.a = texture(TEXTURE, UV).r;")
 	var m := ShaderMaterial.new(); m.shader = sh; tint_mats.append(m); keep.append(m)
 	m.set_shader_parameter("dirt", Assets.t("gd0")); m.set_shader_parameter("w", 0.62)
 	var q: Array = V.road

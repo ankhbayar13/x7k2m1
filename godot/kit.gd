@@ -7,9 +7,10 @@ var dens := 2.0; var hits := []; var down := -1; var paint: Callable; var h := 0
 static var spent := 0  # microseconds used for drawing, for test/wtime.gd
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE; texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; draw.connect(_dr)
+func _enter_tree() -> void: add_to_group("kits")
 func _dr() -> void:
 	hits.clear(); if not paint.is_valid(): return
-	var t := Time.get_ticks_usec(); W = size.x; Q.clear(); Assets.hold(true); var q = paint.call(self); _out(); Assets.flush(); spent += Time.get_ticks_usec() - t
+	var t := Time.get_ticks_usec(); W = size.x; Q.clear(); was = uses; uses = {}; miss = {}; Assets.hold(true); var q = paint.call(self); _out(); was = {}; Assets.flush(); spent += Time.get_ticks_usec() - t
 	if q is float or q is int: h = float(q)
 # ---- hits
 func hit(r: Rect2, cb: Callable) -> bool: hits.append([r, cb]); return down == hits.size() - 1
@@ -18,7 +19,7 @@ func at(p: Vector2) -> int:
 	return -1
 # ---- pictures. Everything is collected first and then drawn picture page by picture page (never past something it
 # overlaps), so that the graphics chip gets a few big jobs instead of hundreds of small ones.
-var Q := []; var pg: Texture2D  # [texture, bounds, [[place, part of the texture], ..], colour]; the page used last
+var Q := []  # [texture, bounds, [[place, part of the texture], ..], colour]
 func _put(t: Texture2D, b: Rect2, L: Array, c: Color) -> void: Q.append([t, b, L, c])
 func _out() -> void:
 	var B := []  # batches: [texture, items, bounds]
@@ -35,14 +36,19 @@ func _out() -> void:
 	for b in B:
 		var id: RID = b[0].get_rid(); for q in b[1]: for p in q[2]: RenderingServer.canvas_item_add_texture_rect_region(ci, p[0], id, p[1], q[3])
 	Q.clear()
-func reg(k: String) -> Rect2: var a: AtlasTexture = Assets.wi(k); pg = a.atlas; return a.region
-func im(k: String, r: Rect2, c := Color.WHITE) -> void: var g := reg(k); _put(pg, r, [[r, g]], c)
+var uses := {}; var was := {}; var miss := {}  # pictures this layer holds on to; pictures it still waits for
+func pick(id: String) -> Texture2D:
+	var t: Texture2D = was[id] if was.has(id) else Assets.pic(id)
+	if t: uses[id] = t
+	else: miss[id] = 1
+	return t
+func im(k: String, r: Rect2, c := Color.WHITE) -> void:
+	var a := Assets.at(k); var t := pick(a[0]); if t: _put(t, r, [[r, Rect2(a[1], a[2], a[3], a[4])]], c)
 func tex(t: Texture2D, r: Rect2, c := Color.WHITE, src := Rect2()) -> void: _put(t, r, [[r, src if src.has_area() else Rect2(Vector2.ZERO, t.get_size())]], c)
-# shapes: white tiles that sit on every page (winart.py): 0 full disc, 1-4 rings, 5 flat
+func dim(k: String) -> Vector2: var a := Assets.at(k); return Vector2(a[3], a[4])
+# shapes: white tiles on the common page (winart.py): 0 full disc, 1-4 rings, 5 flat
 const SHT := [0.0, 0.11, 0.16, 0.23, 0.32]
-func _page() -> Texture2D:
-	if pg == null: reg("h_pan")
-	return pg
+func _page() -> Texture2D: return Assets.tex("win/core")
 func flat(r: Rect2, c: Color) -> void: _put(_page(), r, [[r, Rect2(452, 12, 8, 8)]], c)
 func shape(n: int, r: Rect2, rad: float, c: Color, mid := true) -> void:
 	rad = minf(rad, minf(r.size.x, r.size.y) / 2); var o := Vector2(8 + n * 88, 8)
@@ -63,12 +69,13 @@ func _nine(r: Rect2, bw: float, S: Rect2, px: float, mid: bool) -> Array:
 	return L
 func fit(k: String, r: Rect2, c := Color.WHITE, bottom := false) -> void:  # whole picture inside r
 	if k == "": return
-	var s := Assets.wi(k).get_size(); var q := minf(r.size.x / s.x, r.size.y / s.y); var z := s * q
+	if r.size.x * dens < 330 and GS.D.at.has("s_" + k): k = "s_" + k  # the small copy, with others on one page
+	var s := dim(k); var q := minf(r.size.x / s.x, r.size.y / s.y); var z := s * q
 	im(k, Rect2(r.position + Vector2((r.size.x - z.x) / 2, (r.size.y - z.y) * (1.0 if bottom else 0.5)), z), c)
 func ich(k: String, x: float, cy: float, hh: float) -> float:  # picture by height, returns its width
-	var s := Assets.wi(k).get_size(); var w := s.x * hh / s.y; im(k, Rect2(x, cy - hh / 2, w, hh)); return w
-func iw(k: String, hh: float) -> float: var s := Assets.wi(k).get_size(); return s.x * hh / s.y
-func nine(k: String, r: Rect2, px: float, bw: float, mid := true, c := Color.WHITE) -> void: var g := reg(k); _put(pg, r, _nine(r, bw, g, px, mid), c)
+	var s := dim(k); var w := s.x * hh / s.y; im(k, Rect2(x, cy - hh / 2, w, hh)); return w
+func iw(k: String, hh: float) -> float: var s := dim(k); return s.x * hh / s.y
+func nine(k: String, r: Rect2, px: float, bw: float, mid := true, c := Color.WHITE) -> void: var a := Assets.at(k); var t := pick(a[0]); if t: _put(t, r, _nine(r, bw, Rect2(a[1], a[2], a[3], a[4]), px, mid), c)
 func panel(r: Rect2, bw := 20.0) -> void: nine("h_pan", r, 50.4, bw)
 func box(r: Rect2, bg: Color, bw := 0.0, bc := Color.WHITE, rad := 9.0) -> void:
 	if bw > 0: shape(0, r, rad, bc); shape(0, r.grow(-bw), maxf(1, rad - bw), bg)

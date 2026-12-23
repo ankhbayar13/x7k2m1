@@ -1,17 +1,15 @@
 class_name Assets
 # Loads assets.pak (made by tools/pack.py): the pictures, fonts and village.json taken from the current game.
 static var idx := {}
-static var f: FileAccess
-static var base := 0
 static var cache := {}
 static var V := {}
 static var fonts := {}
 
+# assets.pak: the village and what every window shares. win.pak: big window pictures; on the web it arrives after the
+# game has started, so it may be missing at first (then has() is false and pictures appear when it comes).
+static var paks: Array = []
 static func open() -> void:
-	f = FileAccess.open("res://assets.pak", FileAccess.READ)
-	var n := f.get_32()
-	idx = JSON.parse_string(f.get_buffer(n).get_string_from_utf8())
-	base = 4 + n
+	_pak("res://assets.pak"); more()
 	V = JSON.parse_string(raw("village.json").get_string_from_utf8())
 	for k in ["Inter-Bold.otf", "LiberationSans-Bold.ttf", "LiberationSans-Regular.ttf", "LiberationSerif-Bold.ttf", "LiberationMono-Bold.ttf", "Inter-Black.otf", "Inter-ExtraBold.otf", "Inter-SemiBold.otf"]:
 		var ff := FontFile.new()
@@ -21,19 +19,49 @@ static func open() -> void:
 		ff.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_ONE_QUARTER
 		fonts[k.get_basename()] = ff
 
+static func _pak(p: String) -> bool:
+	var h := FileAccess.open(p, FileAccess.READ); if h == null: return false
+	var n := h.get_32(); var d: Dictionary = JSON.parse_string(h.get_buffer(n).get_string_from_utf8())
+	for k in d: idx[k] = [h, 4 + n + int(d[k][0]), int(d[k][1])]
+	paks.append(p); return true
+static func more() -> bool:  # true once win.pak is here
+	return paks.size() > 1 or _pak("res://win.pak") or _pak("/win.pak")
+static func has(k: String) -> bool: return idx.has(k)
 static func raw(k: String) -> PackedByteArray:
-	var e = idx[k]
-	f.seek(base + int(e[0]))
-	return f.get_buffer(int(e[1]))
+	var e: Array = idx[k]; e[0].seek(e[1]); return e[0].get_buffer(e[2])
 
 static func tex(k: String) -> Texture2D:
 	if cache.has(k): return cache[k]
+	var t := _load(k); cache[k] = t; return t
+static func _load(k: String) -> Texture2D:
 	var im := Image.new()
 	im.load_webp_from_buffer(raw(k + ".webp"))
+	if k == "tex/road_mask": im.convert(Image.FORMAT_R8)  # only how strong the road is: a quarter of the memory
 	if not k.begins_with("win/bg_"): im.generate_mipmaps()
-	var t := ImageTexture.create_from_image(im)
-	cache[k] = t
-	return t
+	return ImageTexture.create_from_image(im)
+
+# ---- window pictures. at[name] = [picture file, place in it]. Files other than win/core are loaded when a window
+# shows them, one in a frame, and let go again: the most recent ones stay while windows are open, none in the village.
+const KEEP := 24.0  # MB of pictures kept besides what is on the screen
+static var pics := {}; static var want: Array = []; static var clockn := 0
+static func at(k: String) -> Array: return GS.D.at[k]
+static func pic(id: String) -> Texture2D:  # null: not here yet, it is on its way
+	if id == "win/core": return tex(id)
+	if pics.has(id): clockn += 1; pics[id][1] = clockn; return pics[id][0]
+	if not want.has(id): want.append(id)
+	return null
+static func now(id: String) -> Texture2D:  # wait for it (backgrounds)
+	if pics.has(id): return pic(id)
+	if not has(id + ".webp"): return null
+	var t := _load(id); clockn += 1; pics[id] = [t, clockn, t.get_width() * t.get_height() * (4e-6 if id.begins_with("win/bg_") else 5.33e-6)]; want.erase(id); return t
+static func next() -> bool:  # loads one waiting picture
+	for id in want: if has(id + ".webp"): now(id); return true
+	return false
+static func trim(mb := KEEP) -> void:
+	var s := 0.0; for k in pics: s += pics[k][2]
+	while s > mb and pics.size():
+		var o := ""; for k in pics: if o == "" or pics[k][1] < pics[o][1]: o = k
+		s -= pics[o][2]; pics.erase(o)
 
 static func t(k: String) -> Texture2D: return tex("tex/" + k)
 # panel pictures all sit on one page (tools/atlas.py)
@@ -42,17 +70,6 @@ static func ui(k: String) -> Texture2D:
 	if cache.has(k): return cache[k]
 	var q: Array = V.ui[k.substr(3)]; var a := AtlasTexture.new()
 	a.atlas = tex("ui/page"); a.region = Rect2(q[0], q[1], q[2], q[3]); cache[k] = a
-	return a
-
-# everything the windows show is unpacked while the game starts, so the first opening does not stall
-static func warm() -> void:
-	var n := 0; while idx.has("win/page%d.webp" % n): tex("win/page%d" % n); n += 1
-	for k in ["agh", "army", "build", "fac", "field", "khan", "life", "mal", "quest", "steppe", "summer", "trade"]: tex("win/bg_" + k)
-	for k in ["f1", "a1", "c1", "s1"]: tex("win/tr_" + k)
-# window pictures (tools/winart.py)
-static func wi(k: String) -> Texture2D:
-	if cache.has("w/" + k): return cache["w/" + k]
-	var q: Array = GS.D.at[k]; var a := AtlasTexture.new(); a.atlas = tex("win/page%d" % int(q[0])); a.region = Rect2(q[1], q[2], q[3], q[4]); cache["w/" + k] = a
 	return a
 
 # Between hold() and flush() text is collected and then drawn all outlines first, letters after, font by font,

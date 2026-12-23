@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Тал нутгийн хаан · Godot тосгон</title>
-<meta name="claude:search" content="The village screen of a Mongolian steppe strategy game, rebuilt in the Godot engine. The player drags to look around a map of gers, pens, workshops, forest and lakes, and pinches to zoom. Seasons, day and night change by themselves, and people and animals walk about. A landscape phone game in a hand-painted style: when the phone is held upright, the picture is turned sideways.">
+<meta name="claude:search" content="The village screen of a Mongolian steppe strategy game, rebuilt in the Godot engine. The player drags to look around a map of gers, pens, workshops, forest and lakes, and pinches to zoom. Seasons, day and night change by themselves, and people and animals walk about. Tapping a building opens its window: building levels, soldiers, research tree, workshops, storage, market, animals and workers, with test numbers that are not saved. A landscape phone game in a hand-painted style: when the phone is held upright, the picture is turned sideways.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <style>
 html,body{margin:0;height:100%;background:#2b1d12;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -24,9 +24,10 @@ h1{font:700 32px/1.1 Georgia,serif;color:#ffd770;margin:0}
   const st = document.getElementById('st'), bar = document.querySelector('#bar i'), load = document.getElementById('load');
   const fail = (m) => { st.textContent = m; st.style.color = '#ff9b85'; };
   // The host serves text and web files only, so the engine (gzip) and the game data
-  // are kept as base64 text and unpacked here.
-  const FILES = { 'index.wasm': ['engine.wasm.gz.b64.txt', 12341412], 'index.pck': ['game-v3.pck.b64.txt', 13482540] };
-  const got = {}, total = 25823952, realFetch = window.fetch.bind(window);
+  // are kept as base64 text and unpacked here. Window pictures (WIN) come after the village has opened.
+  const FILES = { 'index.wasm': ['engine.wasm.gz.b64.txt', 12341412], 'index.pck': ['game-v5.pck.b64.txt', 15131912] };
+  const WIN = ['win-v5.pak.b64.txt', 14079116];
+  const got = {}, total = 27473324, realFetch = window.fetch.bind(window);
   const show = () => {
     const n = Object.values(got).reduce((a, b) => a + b, 0), p = Math.min(100, Math.round(n / total * 100));
     bar.style.width = p + '%';
@@ -61,9 +62,17 @@ h1{font:700 32px/1.1 Georgia,serif;color:#ffd770;margin:0}
   const missing = Engine.getMissingFeatures({ threads: false });
   if (missing.length) fail('Энэ хөтөч дэмжихгүй байна: ' + missing.join(', '));
   else if (typeof DecompressionStream === 'undefined') fail('iPhone-оо шинэчилнэ үү. iOS 16.4 ба түүнээс дээш хэрэгтэй.');
-  else new Engine({ args, canvasResizePolicy: 2, emscriptenPoolSize: 8, ensureCrossOriginIsolationHeaders: false, executable: 'index', experimentalVK: false,
-    fileSizes: { 'index.pck': 10111904, 'index.wasm': 38034280 }, focusCanvas: true, gdextensionLibs: [], godotPoolSize: 4, persistentPaths: [] })
-    .startGame().then(() => { load.style.display = 'none'; }).catch((e) => { console.error(e); fail('Ачаалж чадсангүй: ' + (e && e.message ? e.message : e)); });
+  else {
+    const engine = new Engine({ args, canvasResizePolicy: 2, emscriptenPoolSize: 8, ensureCrossOriginIsolationHeaders: false, executable: 'index', experimentalVK: false,
+    fileSizes: { 'index.pck': 11348932, 'index.wasm': 38034280 }, focusCanvas: true, gdextensionLibs: [], godotPoolSize: 4, persistentPaths: [] });
+    const pictures = async () => {
+      for (let i = 0; i < 6; i++) {
+        try { engine.copyToFS('/win.pak', await (await unpack(WIN[0])).arrayBuffer()); return; }
+        catch (e) { console.error(e); await new Promise((r) => setTimeout(r, 3000 * (i + 1))); }
+      }
+    };
+    engine.startGame().then(() => { load.style.display = 'none'; return pictures(); }).catch((e) => { console.error(e); fail('Ачаалж чадсангүй: ' + (e && e.message ? e.message : e)); });
+  }
 }
 </script>
 </body>
