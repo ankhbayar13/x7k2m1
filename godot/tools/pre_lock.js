@@ -1,0 +1,1 @@
+car=null; S.bld.ger=4; ['0_0','2_0','0_4','2_4'].forEach(k=>{ delete S.zones[k]; }); refresh(); JSON.stringify([zfEdges(),zfStyle()])

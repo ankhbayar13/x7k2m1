@@ -29,9 +29,23 @@ var tree_mat: ShaderMaterial
 var tree_rids: Array[RID] = []
 var ents := []
 var rad: GradientTexture2D
-var chat_t := 6.0
 var B := {}
-var was_out := true
+const Day = preload("res://day.gd")
+var day: Day
+var icons := []
+var lock := false
+var L := {}
+var fog: Node2D
+var bobs: Node2D
+var arrs: Node2D
+var caravan: Node2D
+var fences := []
+var say_on := []
+var drawn_z := -1.0
+var cells := {}
+var shown := Rect2i()
+var slow := 0
+var seas := {}
 
 const TINT := """shader_type canvas_item;
 uniform int sk = 1; uniform float w = 0.5; uniform bool au = true; varying vec4 vc;
@@ -85,7 +99,7 @@ func aspect(k: String) -> float:
 
 func resize(c: Vector2, w: float) -> void:
 	css = c; wsc = w
-	SC = maxf(2.0, minf(floor(c.x / 120), floor(c.y / 200))) if c.x >= 900 else maxf(2.0, floor(c.x / 120))
+	SC = maxf(2.0, floor(minf(c.x, c.y) / 120))  # same size on the screen as upright, so landscape shows more to the sides
 	W = ceil(c.x / SC); H = ceil(c.y / SC)
 	Zmin = maxf(W / WW, H / WH)
 	var mid := cam
@@ -107,6 +121,26 @@ func apply() -> void:
 	cam.x = clampf(cam.x, 0, maxf(0, WW - W / Z)); cam.y = clampf(cam.y, 0, maxf(0, WH - H / Z))
 	var P := SC * Z * wsc
 	scale = Vector2(P, P); position = -cam * P
+	cull()
+	if fog: fog.queue_redraw()
+
+# Trees, stones and buildings stand in cells of 64 units; only cells near the view stay in the sorted list.
+const CELL := 64.0
+func cull() -> void:
+	if cells.is_empty(): return
+	var a := Vector2i(((cam - Vector2(16, 8)) / CELL).floor()); var b := Vector2i(((cam + Vector2(W / Z + 16, H / Z + 48)) / CELL).floor())
+	var r := Rect2i(a, b - a + Vector2i.ONE)
+	if r == shown: return
+	for c in cells:
+		var v := r.has_point(c)
+		if v != shown.has_point(c):
+			for q in cells[c]: RenderingServer.canvas_item_set_visible(q, v)
+	shown = r
+
+func celled(r: RID, p: Vector2) -> void:
+	var c := Vector2i((p / CELL).floor())
+	if not cells.has(c): cells[c] = []
+	cells[c].append(r); RenderingServer.canvas_item_set_visible(r, shown.has_point(c))
 
 static func im32(x: int) -> int:
 	x &= 0xffffffff
@@ -118,12 +152,17 @@ static func ghash(i: int, j: int, s: int) -> float:
 
 func start() -> void:
 	V = Assets.V
+	if lock:
+		L = JSON.parse_string(Assets.raw("lock.json").get_string_from_utf8())
+		for i in V.b.size():
+			if V.b[i].k == "ger": V.b[i] = L.ger
+		V.arrows = V.arrows.filter(func(q): return true)
 	WW = V.WW; WH = V.WH
 	for b in V.b: B[b.k] = b
 	resize(css, wsc)
 	var g = B.ger.r
-	cam = Vector2(g.x + 15 - W * 0.5, g.y + 12 - H * 0.5)
-	if frozen: cam = Vector2(V.cam.x, V.cam.y); Z = V.Z
+	cam = Vector2(g.x + 15 - W * 0.5, g.y + 18 - H * 0.44)
+	if frozen: Z = V.Z
 	rad = GradientTexture2D.new()
 	rad.fill = GradientTexture2D.FILL_RADIAL; rad.fill_from = Vector2(0.5, 0.5); rad.fill_to = Vector2(1.0, 0.5)
 	var gr := Gradient.new()
@@ -133,12 +172,12 @@ func start() -> void:
 	build_under()
 	ysort = layer("ysort"); ysort.y_sort_enabled = true
 	build_static()
-	for e in V.ents:
-		var n = load("res://ent.gd").new()
-		n.setup(self, e)
-		ysort.add_child(n)
-		ents.append(n)
+	if lock: build_fence()
+	caravan = load("res://caravan.gd").new(); caravan.w = self; ysort.add_child(caravan)
+	if lock: fog = layer("fog"); fog.draw.connect(draw_fog)
 	over = layer("over"); over.draw.connect(draw_over)
+	bobs = layer("bobs"); bobs.draw.connect(draw_bobs)
+	arrs = layer("arrs"); arrs.draw.connect(draw_arrows)
 	var mm := CanvasItemMaterial.new(); mm.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
 	for k in 2:
 		var c := ColorRect.new(); c.material = mm; c.size = Vector2(WW, WH); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(c)
@@ -147,7 +186,6 @@ func start() -> void:
 	var am := CanvasItemMaterial.new(); am.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	glow = layer("glow", am); glow.draw.connect(draw_glow)
 	top = layer("top"); top.draw.connect(draw_top)
-	was_out = out()
 	apply()
 	tick(0.0)
 
@@ -160,15 +198,22 @@ func build_ground() -> void:
 	img(r, Assets.t("gt0"), Rect2(-1, -1, WW + 2, WH + 2), Rect2(-256.0 / GT, -256.0 / GT, (WW + 2) * 256.0 / GT, (WH + 2) * 256.0 / GT))
 	var patch := Assets.t("patch")
 	var CS := GT * 0.8; var PS := GT * 1.7
-	for j in range(int(floor(-PS / CS)), int(ceil((WH + PS) / CS)) + 1):
-		r = item(ground, Vector2.ZERO, m); rids.append(r)
+	# the patches never change, so they are baked into meshes, 8 rows each: one draw call, no work per frame
+	var pv := PackedVector2Array(); var uv := PackedVector2Array(); var ix := PackedInt32Array(); var j0 := int(floor(-PS / CS)); var j1 := int(ceil((WH + PS) / CS))
+	for j in range(j0, j1 + 1):
 		for i in range(int(floor(-PS / CS)), int(ceil((WW + PS) / CS)) + 1):
 			if ghash(i, j, 1) > 0.72: continue
 			var k := int(floor(ghash(i, j, 2) * 7))
-			var px := (i + 0.5 + (ghash(i, j, 3) - 0.5) * 0.9) * CS
-			var py := (j + 0.5 + (ghash(i, j, 4) - 0.5) * 0.9) * CS
-			var sz := PS * (0.8 + 0.4 * ghash(i, j, 5))
-			img(r, patch, Rect2(px - sz / 2, py - sz / 2, sz, sz), Rect2((k % 4) * 256, (k / 4) * 256, 256, 256))
+			var c := Vector2((i + 0.5 + (ghash(i, j, 3) - 0.5) * 0.9) * CS, (j + 0.5 + (ghash(i, j, 4) - 0.5) * 0.9) * CS)
+			var h := PS * (0.8 + 0.4 * ghash(i, j, 5)) / 2; var u := Vector2((k % 4) * 0.25, (k / 4) * 0.5); var n := pv.size()
+			pv.append_array([c + Vector2(-h, -h), c + Vector2(h, -h), c + Vector2(h, h), c + Vector2(-h, h)])
+			uv.append_array([u, u + Vector2(0.25, 0), u + Vector2(0.25, 0.5), u + Vector2(0, 0.5)])
+			ix.append_array([n, n + 1, n + 2, n, n + 2, n + 3])
+		if (j - j0) % 8 == 7 or j == j1:
+			var ar := []; ar.resize(Mesh.ARRAY_MAX); ar[Mesh.ARRAY_VERTEX] = pv; ar[Mesh.ARRAY_TEX_UV] = uv; ar[Mesh.ARRAY_INDEX] = ix
+			var ms := ArrayMesh.new(); ms.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar, [], {}, Mesh.ARRAY_FLAG_USE_2D_VERTICES); keep.append(ms)
+			r = item(ground, Vector2.ZERO, m); rids.append(r); RenderingServer.canvas_item_add_mesh(r, ms.get_rid(), Transform2D.IDENTITY, Color.WHITE, patch.get_rid())
+			pv = PackedVector2Array(); uv = PackedVector2Array(); ix = PackedInt32Array()
 
 func build_under() -> void:
 	under = layer("under")
@@ -198,7 +243,7 @@ func build_static() -> void:
 	var pm := mat(0.5)
 	for p in V.props:
 		var tx := Assets.t(p[0]); var w: float = p[3]; var h := w * aspect(p[0])
-		var r := item(ysort, Vector2(p[1], p[2] + h), pm); rids.append(r)
+		var r := item(ysort, Vector2(p[1], p[2] + h), pm); rids.append(r); celled(r, Vector2(p[1], p[2] + h))
 		img(r, tx, Rect2(0, -h, w, h))
 	for b in V.b:
 		if b.k == "hashaa": continue
@@ -211,6 +256,8 @@ func build_static() -> void:
 # everything that has another picture in another season
 func set_season(s: int) -> void:
 	season = s
+	for c in cells: cells[c] = cells[c].filter(func(r): return not r in seas)
+	seas.clear()
 	for r in tree_rids: RenderingServer.free_rid(r)
 	tree_rids.clear()
 	for m in tint_mats: m.set_shader_parameter("sk", s)
@@ -242,7 +289,7 @@ func set_season(s: int) -> void:
 		var k := 3 if win else ((4 if u < 0.4 else 5 if u < 0.75 else 2) if s == 2 else ((0 if u < 0.5 else 1) if s == 0 else (1 if u < 0.55 else 0 if u < 0.9 else 2)))
 		var c: Array = V.hg[k]
 		var w: float = 16 * 1.7; var h: float = w * float(c[3]) / float(c[2])
-		var r := item(ysort, Vector2(tr[0] + 8, tr[1] + th), tree_mat); tree_rids.append(r)
+		var r := item(ysort, Vector2(tr[0] + 8, tr[1] + th), tree_mat); tree_rids.append(r); celled(r, Vector2(tr[0] + 8, tr[1] + th)); seas[r] = true
 		RenderingServer.canvas_item_set_custom_rect(r, true, Rect2(-w / 2 - 8, -h, w + 16, h + 6))
 		RenderingServer.canvas_item_add_texture_rect_region(r, Rect2(-6.4, -3.1333, 12.8, 4.2667), at.get_rid(), Rect2(D[0], D[1], D[2], D[3]), Color(0, 0, 0, 0.3), false, false)
 		img(r, at, Rect2(-w / 2, -h * 0.9, w, h), Rect2(c[0], c[1], c[2], c[3]))
@@ -257,23 +304,41 @@ func pen_cell(k: String) -> Rect2:
 	var cw := 0.91 / 3.0; var ch := 0.35
 	return Rect2(g[0] + (0.05 + (i % 3) * cw) * g[2], g[1] + (0.1 + (i / 3) * ch) * g[3], cw * g[2], ch * g[3])
 
-func tick(dt: float) -> void:
+# move = false on frames where only the camera may have changed
+func tick(dt: float, move := true) -> void:
 	if ysort == null: return
-	if Clk.si() != season: set_season(Clk.si())
+	if Clk.si() != season:
+		set_season(Clk.si()); shown = Rect2i(); for c in cells: for q in cells[c]: RenderingServer.canvas_item_set_visible(q, false)
+		cull(); load_day()
+	if Z != drawn_z:
+		drawn_z = Z; over.queue_redraw(); bobs.queue_redraw(); arrs.queue_redraw()
+	if not move: return
 	var su := Clk.sun()
 	tree_mat.set_shader_parameter("sun", su)
-	var o := out()
-	if o != was_out:
-		was_out = o
-		for e in ents: e.day_change(o)
-	if not frozen:
-		chat_t -= dt
-		if chat_t <= 0: chat_t = randf_range(14, 30); chat()
 	var view := Rect2(cam - Vector2(24, 24), Vector2(W / Z + 48, H / Z + 64))
+	var f := Clk.p() * day.n if not frozen else 0.0; var i := int(f)
+	slow = (slow + 1) % 10; say_on.clear()
 	for e in ents:
-		if not frozen: e.step(dt)
-		e.show_in(view)
-	over.queue_redraw(); top.queue_redraw()
+		if frozen:
+			var q: Dictionary = e.d; var p := Vector2(q.x, q.y)
+			e.visible = view.has_point(p) and not q._in
+			if e.visible: e.put(p, q.k, (1 if q.fl else 0) | (8 if q.type == "eagle" else 0) | (64 if q.dir and q.dir < 0 else 0), -1.0, 0, su)
+			continue
+		# far ones are only looked at three times a second
+		if not e.visible and e.i % 10 != slow: continue
+		var fg := day.at(3, e.i, i); var p := day.pos(e.i, f)
+		e.visible = fg & 16 != 0 and view.has_point(p)
+		if not e.visible: continue
+		var sb := day.at(4, e.i, i); var s1 := day.at(4, e.i, mini(i + 1, day.n - 1)); var st := -1.0
+		if sb > 0: st = (sb - 1) / 100.0; st += ((s1 - 1) / 100.0 - st) * (f - i) if s1 > sb and s1 - sb < 200 else 0.0
+		e.put(p, day.K[day.at(2, e.i, i)], fg, st, day.at(5, e.i, i), su)
+		e.say = day.said(e.i, i) if e.pf else ""
+		if e.say != "": say_on.append(e)
+	if not frozen: caravan.step(dt)
+	caravan.show_in(view)
+	bobs.position.y = sin(Clk.t * 3) * 0.6; arrs.position.y = -absf(sin(Clk.t * 4)) * 0.8
+	for q in fences: q.show_in(view)
+	top.queue_redraw()
 	var n := Clk.night(); var w := Clk.warm()
 	warmr.visible = w > 0.02; night.visible = n > 0.01; glow.visible = n > 0.01
 	warmr.color = Color(1, (255 - 34 * w) / 255.0, (255 - 82 * w) / 255.0)
@@ -281,36 +346,69 @@ func tick(dt: float) -> void:
 	night.color = Color(1 + (70 / 255.0 - 1) * k, 1 + (88 / 255.0 - 1) * k, 1 + (160 / 255.0 - 1) * k)
 	if glow.visible: glow.queue_redraw()
 
-const LINES := ["Сайн уу?", "Малын үнэ яасан бэ?", "Өнөөдөр салхи хүчтэй байна.", "Хонь сайн бэлчиж байна.", "Чоно ойрхон ирлээ гэсэн.", "Мах хүрэлцэх байх даа.", "Шинэ барилга баригдах юм байна.", "Дарга маань сайн хүн.", "Өнөөдөр сайхан өдөр.", "Хүйтэн болох нь ээ."]
-func chat() -> void:
-	var ps := ents.filter(func(e): return e.kind == "person" and not e.moving)
-	if ps.size() < 2 or not out(): return
-	ps.shuffle()
-	ps[0].say_it(LINES.pick_random(), 0.6); ps[1].say_it(LINES.pick_random(), 3.5)
+func load_day() -> void:
+	for e in ents: e.queue_free()
+	ents.clear(); icons = []
+	var src: Array = V.ents
+	if not frozen:
+		day = Day.new(); day.open(season); src = day.ents; icons = day.icons
+	for i in src.size():
+		var n = load("res://ent.gd").new()
+		n.setup(self, src[i], i); ysort.add_child(n); ents.append(n)
+
+# --- closed zones: fence along the border, dark cover with the level that opens them
+func build_fence() -> void:
+	var F = load("res://fence.gd")
+	for l in L.hz: var q = F.new(); q.w = self; q.st = L.st; q.hz = l; ysort.add_child(q); q.position.y = l.y; fences.append(q)
+	for l in L.vt:
+		var a: float = l.a
+		while a < l.b:
+			var b: float = minf(l.b, a + 20.0); var q = F.new(); q.w = self; q.st = L.st; q.vt = l; q.a = a; q.b = b; ysort.add_child(q); q.position.y = b; fences.append(q); a += 20.0
+
+func draw_fog() -> void:
+	var vw := W / Z; var vh := H / Z; var ci := fog.get_canvas_item(); var dn := SC * Z * wsc; var LM := "LiberationMono-Bold"
+	for q in L.zones:
+		var r := Rect2(q[0] * L.zw, q[1] * L.zh, L.zw, L.zh); var v := r.intersection(Rect2(cam, Vector2(vw, vh)))
+		if v.size.x <= 0 or v.size.y <= 0: continue
+		fog.draw_rect(r, Color(36 / 255.0, 40 / 255.0, 48 / 255.0, 0.95))
+		fog.draw_rect(r.grow(-1), Color(150 / 255.0, 160 / 255.0, 180 / 255.0, 0.55), false, 0.7)
+		var c := v.get_center(); var s := minf(1.0, minf(v.size.x / L.zw * 1.6, v.size.y / L.zh * 1.6)); var g := maxf(0.6, s)
+		var a := roundf(46 * maxf(0.5, s)); var h := roundf(9 * g); var e := roundf(14 * g)
+		Assets.text(ci, LM, "?", c.x, c.y - 4 + a * 0.30, a, Color("8f98a8"), 0, 0, Color.BLACK, 1.0, dn)
+		fog.draw_texture_rect(Assets.lock(), Rect2(c.x - e * 0.6, c.y + 22 * g - e * 0.62, e * 1.2, e * 1.2), false)
+		Assets.text(ci, LM, "Lv " + str(int(q[2])), c.x, c.y + 36 * g + h * 0.30, h, Color("ffd770"), 0, 0, Color.BLACK, 1.0, dn)
 
 func bsc() -> float: return 1.0 / pow(maxf(Z, 0.6), 0.7)
 
 # level labels, collect bubbles, green arrows, red marks
 func draw_over() -> void:
-	var ci := over.get_canvas_item(); var px := 1.0 / (SC * Z); var t := Clk.t
+	var ci := over.get_canvas_item(); var px := 1.0 / (SC * Z)
 	var lk := maxf(0.12, 9.5 * px / 7.0) * 7.0  # world units of the 9.5 css px label
+	Assets.hold()
 	for b in V.b:
 		var y: float = b.r.y - (4.0 if b.k == "hashaa" else 0.5)
 		label(ci, "LiberationSans-Bold", (b.n + " " if Z >= 1.1 else "Lv ") + str(int(b.lv)), b.r.x + b.r.w / 2, y, lk, Color("fff6dc"))
 		var l := int(b.lv)
 		if l >= 10 and Z >= 1.1: stars(1 if l < 15 else 2 if l < 20 else 3, b.r.x + b.r.w / 2, y - 3.2, lk, true)
 		elif l >= 2 and l < 10 and Z >= 1.8: stars(mini(6, l - 1), b.r.x + b.r.w / 2, y - 3.2, lk, false)
-	var bob := sin(t * 3) * 0.6; var s := bsc(); var bw := 11 * s; var sp := bw + 1.5
+	Assets.flush()
+
+# collect bubbles and red marks (the whole layer bobs)
+func draw_bobs() -> void:
+	var ci := bobs.get_canvas_item(); var bob := 0.0
+	var s := bsc(); var bw := 11 * s; var sp := bw + 1.5
 	var r: Dictionary = B.hashaa.r; var n: int = V.bub.size()
-	for i in n: over.draw_texture_rect(Assets.t("b_" + V.bub[i]), Rect2(r.x + r.w / 2 - n * sp / 2 + i * sp + 0.75, r.y - bw * 1.1 - 7 + bob, bw, bw * aspect("b_" + V.bub[i])), false)
-	var aw := 6 * s
-	for a in V.arrows: over.draw_texture_rect(Assets.t("arrow"), Rect2(a[1], a[2] - absf(sin(t * 4)) * 0.8, aw, aw * 1.2), false)
+	for i in n: bobs.draw_texture_rect(Assets.t("b_" + V.bub[i]), Rect2(r.x + r.w / 2 - n * sp / 2 + i * sp + 0.75, r.y - bw * 1.1 - 7 + bob, bw, bw * aspect("b_" + V.bub[i])), false)
 	for q in V.warn:
 		var b: Dictionary = B[q[0]].r
 		var c := Vector2(b.x + b.w / 2, b.y - bw * 1.1 - 6 + bw / 2 + bob); var R := bw / 2 * 0.86
-		over.draw_circle(c, R + 0.3, Color("4a1a10"), true, -1, true)
-		over.draw_circle(c, R - 0.3, Color("e8a820") if q[1] else Color("d9443a"), true, -1, true)
+		bobs.draw_circle(c, R + 0.3, Color("4a1a10"), true, -1, true)
+		bobs.draw_circle(c, R - 0.3, Color("e8a820") if q[1] else Color("d9443a"), true, -1, true)
 		Assets.text(ci, "LiberationSans-Bold", "!", c.x, c.y + bw * 0.04 + bw * 0.78 * 0.345, bw * 0.78, Color.WHITE, 0, 0, Color.BLACK, 1.0, SC * Z * wsc)
+
+func draw_arrows() -> void:
+	var aw := 6 * bsc()
+	for a in V.arrows: arrs.draw_texture_rect(Assets.t("arrow"), Rect2(a[1], a[2], aw, aw * 1.2), false)
 
 # level marks above a building's name
 func stars(n: int, x: float, y: float, k: float, gold: bool) -> void:
@@ -327,6 +425,10 @@ func stars(n: int, x: float, y: float, k: float, gold: bool) -> void:
 			for q in 10: over.draw_circle(o[q], k * 0.13, Color(0, 0, 0, 0.8), true, -1, true)
 		over.draw_colored_polygon(p, Color("fdd835") if gold else Color("fff6dc"))
 	over.draw_set_transform(Vector2.ZERO)
+
+func disc(c: Vector2, R: float, col: Color) -> void:
+	var D: Array = V.disc
+	top.draw_texture_rect_region(Assets.t("trees"), Rect2(c - Vector2(R, R), Vector2(R, R) * 2), Rect2(D[0], D[1], D[2], D[3]), col)
 
 # text whose size is given in world units
 func label(ci: RID, font: String, s: String, x: float, y: float, wpx: float, col: Color, ol := 2.0 / 7.0) -> void:
@@ -349,6 +451,7 @@ func draw_top() -> void:
 		gi += 1
 		if not B.has(k): continue
 		var r: Dictionary = B[k].r
+		if r.x > cam.x + W / Z or r.x + r.w < cam.x or r.y - 20 > cam.y + H / Z or r.y + r.sh < cam.y: continue
 		for i in 5:
 			if win:
 				var ph := fmod(t * 0.3 + i / 5.0, 1.0); var q := 1.0 + roundf(ph * 2.0)
@@ -356,9 +459,9 @@ func draw_top() -> void:
 				continue
 			var ph := fmod(t * 0.20 + i / 5.0 + gi * 0.17, 1.0)
 			var al := sin(PI * minf(1, ph * 1.2)) * 0.30 * act * (1 - nt * 0.35)
-			if al > 0.01: top.draw_circle(Vector2(r.x + r.w * 0.5 + sin(ph * 6 + gi * 2 + i) * 1.2 + ph * ph * (5 + 8 * wind), r.y + r.sh * 0.10 - ph * 17), 0.8 + ph * 2.6, Color(0.667, 0.69, 0.769, al) if nt > 0.5 else Color(0.839, 0.839, 0.855, al), true, -1, true)
+			if al > 0.01: disc(Vector2(r.x + r.w * 0.5 + sin(ph * 6 + gi * 2 + i) * 1.2 + ph * ph * (5 + 8 * wind), r.y + r.sh * 0.10 - ph * 17), 0.8 + ph * 2.6, Color(0.667, 0.69, 0.769, al) if nt > 0.5 else Color(0.839, 0.839, 0.855, al))
 	if Z >= 0.6:
-		for e in ents: e.draw_say(top)
+		for e in say_on: e.draw_say(top)
 	if season == 1: return
 	var u := 1.0 / (SC * Z); top.draw_set_transform(cam, 0, Vector2(u, u))
 	var cw := W * SC; var chh := H * SC; var n := 70 if win else 26 if season == 2 else 18

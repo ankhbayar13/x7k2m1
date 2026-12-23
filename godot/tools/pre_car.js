@@ -1,0 +1,1 @@
+carT=451; carStep(0.01); car.x=car.tx; car.state='stay'; car.t=40; car.m=SILK_M[0]; car.mn=car.m.n; car.has2=0; cam.x=S.pos.ger.x-(W/2-36); JSON.stringify([car.x,car.y,car.tx])

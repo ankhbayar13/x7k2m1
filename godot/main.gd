@@ -17,6 +17,7 @@ var frames := 0
 var on_hud := false
 var view := PackedFloat64Array()
 var nohud := false
+var bench := false; var lock := false; var car := false; var fps := false
 
 func _ready() -> void:
 	Assets.open()
@@ -24,6 +25,12 @@ func _ready() -> void:
 		if a.begins_with("--shot="): shot = a.substr(7)
 		elif a == "--frozen": frozen = true
 		elif a.begins_with("--view="): view = a.substr(7).split_floats(",")
+		elif a.begins_with("--name="): load("res://hud.gd").me = a.substr(7)
+		elif a == "--lock": lock = true
+		elif a.begins_with("--safe="): var q := a.substr(7).split_floats(","); safe = Vector3(q[0], q[1], q[2])
+		elif a == "--fps": fps = true
+		elif a == "--bench": bench = true
+		elif a == "--car": car = true
 		elif a == "--nohud": nohud = true
 		elif a.begins_with("--season="): Clk.force_season = int(a.substr(9))
 		elif a.begins_with("--phase="): set_meta("phase", float(a.substr(8)))
@@ -49,33 +56,48 @@ func _ready() -> void:
 	layer.add_child(hud)
 	get_window().size_changed.connect(resize)
 	resize()
-	world.frozen = frozen
+	world.frozen = frozen; world.lock = lock
 	world.start()
 	if view.size() == 3: world.Z = view[0]; world.set_cam(Vector2(view[1], view[2]))
 	hud.visible = not nohud
+	if fps:
+		fl = Label.new(); fl.position = Vector2(150, 92); fl.add_theme_font_size_override("font_size", 13); layer.add_child(fl)
+	if car: world.caravan.state = "stay"; world.caravan.t = 40.0; world.caravan.p.x = 349; world.caravan.nm = "Алтан улсын наймаачин"; world.tick(0.0)
 
+# Always landscape. If the window is upright (phone held upright in a browser) the whole picture is turned a quarter
+# and touches are turned back in pt().
+var turned := false; var safe := Vector3.ZERO  # notch left, right, home bar (css px)
 func resize() -> void:
 	var s := Vector2(get_window().size)
+	turned = s.y > s.x
 	dpr = 2.0 if shot != "" else maxf(1.0, DisplayServer.screen_get_scale())
-	css = s / dpr
+	css = (Vector2(s.y, s.x) if turned else s) / dpr
 	wsc = minf(2.0, dpr)
 	vp.size = Vector2i((css * wsc).round())
-	layer.transform = Transform2D(0.0, Vector2(dpr, dpr), 0.0, Vector2.ZERO)
+	var X := Transform2D(PI / 2 if turned else 0.0, Vector2(dpr, dpr), 0.0, Vector2(s.x if turned else 0.0, 0))
+	layer.transform = X
 	tr.size = css
-	hud.dens = dpr
-	hud.size = css
-	hud.queue_redraw()
+	# the panels are laid out for a height of at least 390; lower screens get them a little smaller
+	var k := minf(1.0, css.y / 390.0)
+	hud.scale = Vector2(k, k); hud.dens = dpr * k; hud.sl = 8 + safe.x / k; hud.sr = 8 + safe.y / k; hud.sb = 6 + safe.z / k
+	hud.size = css / k; hud.relay()
 	world.resize(css, wsc)
 
+func pt(p: Vector2) -> Vector2: return Vector2(p.y, get_window().size.x - p.x) / dpr if turned else p / dpr
+
 func _process(dt: float) -> void:
+	if bench: _bench()
 	dt = minf(dt, 0.05)
 	if not frozen:
 		Clk.now += dt if shot != "" else 0.0
 		if shot == "": Clk.now = Time.get_unix_time_from_system()
 		Clk.t += dt
+	var u0 := Time.get_ticks_usec()
 	world.tick(dt)
 	hud.tick(dt)
+	us += Time.get_ticks_usec() - u0
 	frames += 1
+	if fps: _fps(dt)
 	if shot != "" and frames == (8 if frozen else 300):
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(shot)
@@ -83,9 +105,9 @@ func _process(dt: float) -> void:
 
 func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
-		var q: Vector2 = e.position / dpr
+		var q: Vector2 = pt(e.position)
 		if e.pressed:
-			if touches.is_empty(): on_hud = hud.press(q)
+			if touches.is_empty(): on_hud = hud.press(q / hud.scale.x)
 			touches[e.index] = q
 			if on_hud: return
 			if touches.size() == 1: pd = [q, world.cam, false]
@@ -97,13 +119,13 @@ func _input(e: InputEvent) -> void:
 			touches.erase(e.index)
 			if on_hud:
 				if touches.is_empty():
-					hud.release(q)
+					hud.release(q / hud.scale.x)
 					on_hud = false
 				return
 			if pinch != null and touches.size() < 2: pinch = null
 			pd = null
 	elif e is InputEventScreenDrag:
-		var q: Vector2 = e.position / dpr
+		var q: Vector2 = pt(e.position)
 		if not touches.has(e.index): return
 		touches[e.index] = q
 		if on_hud: return
@@ -115,5 +137,34 @@ func _input(e: InputEvent) -> void:
 			if absf(d.x) > 6 or absf(d.y) > 6: pd[2] = true
 			if pd[2]: world.set_cam(pd[1] - d / (world.SC * world.Z))
 	elif e is InputEventMouseButton and e.pressed:
-		if e.button_index == MOUSE_BUTTON_WHEEL_UP: world.set_zoom(world.Z * 1.12, e.position / dpr)
-		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: world.set_zoom(world.Z * 0.89, e.position / dpr)
+		if e.button_index == MOUSE_BUTTON_WHEEL_UP: world.set_zoom(world.Z * 1.12, pt(e.position))
+		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: world.set_zoom(world.Z * 0.89, pt(e.position))
+
+# frame-rate readout, only with --fps (the page passes it for #fps)
+var fl: Label; var fn := 0; var ft := 0; var fw := 0; var fp := 0
+func _fps(_dt: float) -> void:
+	var u := Time.get_ticks_usec(); if fp: fw = maxi(fw, u - fp)
+	fp = u; fn += 1
+	if u - ft > 1000000: fl.text = "%d fps, %d ms" % [roundi(fn * 1e6 / (u - ft)), fw / 1000]; fn = 0; ft = u; fw = 0
+
+# --bench: pans the camera for a while and prints measured cost
+var bl := 0; var us := 0; var bn := 0; var bt := 0.0; var bm := 0.0; var bd := 0; var bc := 0.0; var bp := []
+func _bench() -> void:
+	bn += 1
+	if bn == 1:
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--off="):
+				for k in a.substr(6).split(","):
+					var o = world.get(k) if world.get(k) != null else hud if k == "hud" else hud.part.get(k)
+					if o: o.visible = false
+		Engine.max_fps = 0; DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), true); RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+	if touches.is_empty(): world.set_cam(Vector2(300 + 150 * sin(bn * 0.05), 850 + 250 * cos(bn * 0.05)))
+	if bn == 60: bl = Time.get_ticks_usec()
+	if bn > 60:
+		var nw := Time.get_ticks_usec(); var a := (nw - bl) / 1000.0; bl = nw; bt += a; bp.append(a)
+		bc += RenderingServer.viewport_get_measured_render_time_cpu(vp.get_viewport_rid()) + RenderingServer.viewport_get_measured_render_time_cpu(get_viewport().get_viewport_rid())
+		bd = maxi(bd, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))); bm += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+	if bn == int(OS.get_environment("BN") if OS.has_environment("BN") else "360"):
+		bp.sort(); print("BENCH tick us %d | " % (us / 360), "frame ms avg %.2f p95 %.2f | render cpu ms %.2f | draw calls avg %d max %d | video MB %d" % [bt / 300, bp[285], bc / 300, bm / 300, bd, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576])
+		get_tree().quit()

@@ -13,7 +13,7 @@ static func open() -> void:
 	idx = JSON.parse_string(f.get_buffer(n).get_string_from_utf8())
 	base = 4 + n
 	V = JSON.parse_string(raw("village.json").get_string_from_utf8())
-	for k in ["Inter-Bold.otf", "LiberationSans-Bold.ttf", "LiberationSans-Regular.ttf", "LiberationSerif-Bold.ttf"]:
+	for k in ["Inter-Bold.otf", "LiberationSans-Bold.ttf", "LiberationSans-Regular.ttf", "LiberationSerif-Bold.ttf", "LiberationMono-Bold.ttf"]:
 		var ff := FontFile.new()
 		ff.data = raw("font/" + k)
 		ff.generate_mipmaps = false
@@ -36,7 +36,23 @@ static func tex(k: String) -> Texture2D:
 	return t
 
 static func t(k: String) -> Texture2D: return tex("tex/" + k)
-static func ui(k: String) -> Texture2D: return tex("ui/" + k)
+# panel pictures all sit on one page (tools/atlas.py)
+static func ui(k: String) -> Texture2D:
+	k = "ui/" + k
+	if cache.has(k): return cache[k]
+	var q: Array = V.ui[k.substr(3)]; var a := AtlasTexture.new()
+	a.atlas = tex("ui/page"); a.region = Rect2(q[0], q[1], q[2], q[3]); cache[k] = a
+	return a
+
+# Between hold() and flush() text is collected and then drawn all outlines first, letters after, font by font,
+# so that the renderer can join it into a few draw calls.
+static var held = null
+static func hold() -> void: held = []
+static func flush() -> void:
+	var h: Array = held; held = null
+	for i in h.size(): h[i][0] = h[i][0] * 1000 + i
+	h.sort_custom(func(a, b): return a[0] < b[0])
+	for q in h: _put.callv(q.slice(1))
 
 const NOM := 24
 # text at any fractional size: anchor -1 left, 0 centre, 1 right; y = baseline. scale = local units per css px, dens = device px per css px
@@ -45,14 +61,20 @@ static func text(ci: RID, font: String, s: String, x: float, y: float, px: float
 	var k := px / NOM
 	var w := fo.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, NOM).x * k
 	var ox := 0.0 if anchor < 0 else (-w * 0.5 if anchor == 0 else -w)
-	RenderingServer.canvas_item_add_set_transform(ci, Transform2D(rot, Vector2(k, k) * scale, 0.0, Vector2(x, y)))
-	var os := k * dens
-	if out > 0.0:
-		fo.draw_string_outline(ci, Vector2(ox / k, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, NOM, int(round(out / k * 4.0)), ocol, 3, 0, 0, os)
-	if col.a > 0.0:
-		fo.draw_string(ci, Vector2(ox / k, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, NOM, col, 3, 0, 0, os)
-	RenderingServer.canvas_item_add_set_transform(ci, Transform2D.IDENTITY)
+	var tr := Transform2D(rot, Vector2(k, k) * scale, 0.0, Vector2(x, y)); var os := k * dens; var fi := fonts.keys().find(font); var sz := int(px * 10)
+	if out > 0.0: _add((0 if col.a <= 0.0 and out > 2 else 1 if col.a <= 0.0 else 2) * 100000 + fi * 10000 + sz, [ci, fo, tr, ox / k, s, int(round(out / k * 4.0)), ocol, os])
+	if col.a > 0.0: _add((3 if col.r + col.g + col.b == 0 else 4) * 100000 + fi * 10000 + sz, [ci, fo, tr, ox / k, s, 0, col, os])
 	return w
+
+static func _add(o: int, q: Array) -> void:
+	if held == null: _put.callv(q)
+	else: held.append([o] + q)
+
+static func _put(ci: RID, fo: FontFile, tr: Transform2D, ox: float, s: String, out: int, col: Color, os: float) -> void:
+	RenderingServer.canvas_item_add_set_transform(ci, tr)
+	if out: fo.draw_string_outline(ci, Vector2(ox, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, NOM, out, col, 3, 0, 0, os)
+	else: fo.draw_string(ci, Vector2(ox, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, NOM, col, 3, 0, 0, os)
+	RenderingServer.canvas_item_add_set_transform(ci, Transform2D.IDENTITY)
 
 static func width(font: String, s: String, px: float) -> float:
 	return fonts[font].get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, NOM).x * px / NOM
@@ -65,3 +87,11 @@ static func eye() -> Texture2D:
 		im.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="12" viewBox="-8 -5 16 12"><path d="M-5.4-3.6H5.4Q6.6-3.6 6.6-2.4V2.4Q6.6 3.6 5.4 3.6H1.6L0 5.6L-1.2 3.6H-5.4Q-6.6 3.6-6.6 2.4V-2.4Q-6.6-3.6-5.4-3.6Z" fill="#122246" fill-opacity=".88" stroke="#f4efe4" stroke-width=".8"/><path d="M-4.4 0Q0-3.6 4.4 0Q0 3.6-4.4 0Z" fill="#fff"/><circle r="1.7" fill="#3d7be0"/><circle r=".75" fill="#0a1430"/></svg>', 10.0)
 		im.generate_mipmaps(); _eye = ImageTexture.create_from_image(im)
 	return _eye
+
+static var _lock: Texture2D
+static func lock() -> Texture2D:
+	if _lock == null:
+		var im := Image.new()
+		im.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M7 11V7.5a5 5 0 0 1 10 0V11" fill="none" stroke="#8d9aa3" stroke-width="2.6"/><rect x="3.6" y="10.2" width="16.8" height="12.4" rx="2" fill="#ffb636"/><path d="M4 13.5h16M4 16.5h16M4 19.5h16" stroke="#f2a11f" stroke-width=".8"/><circle cx="12" cy="15.4" r="1.9" fill="#3a2a10"/><path d="M11.1 16h1.8l.5 3.6h-2.8z" fill="#3a2a10"/></svg>', 8.0)
+		im.generate_mipmaps(); _lock = ImageTexture.create_from_image(im)
+	return _lock
