@@ -6,12 +6,9 @@
 
 Тоо, нэр, зураг, магадлал бүгд main дээрх одоогийн тоглоомоос. Сервер, жинхэнэ хадгалалт, төлбөр холбоогүй. `GS.res.alt`, `GS.res.stn` нь туршилтын тоо.
 
-## Нэгтгэх (дундын файлууд, ХИЙГДЭЭГҮЙ)
-1. `win.gd` 18-р мөр: жагсаалтад `"w_hero", "w_harm", "w_sum"` нэмнэ.
-2. `hud.gd` `OPENS`: `m2 = "hero"`.
-3. `w_menu.gd`: «Баатар» (`hero`), «Дуудах» (`summon`) нэмнэ, одоо 10 нүд байгаа.
-4. Вэб: `hero.pak`-ийг `win.pak` шиг хожуу татуулж `/hero.pak` болгож бичнэ, `export_presets.cfg` `exclude_filter`-т `hero.pak` нэмнэ. `hero_data.pak` pck дотроо үлдэнэ.
-5. `test/monkey.gd`, `test/wtime.gd`: `hero summon rbox forge arm:chinggis:sword` нэмнэ. monkey дотор `GS.load_all()`-ийн дараа `GS.D.at.merge(HS.D.get("at", {}))` заавал, эс бөгөөс зургийн нэр алга болно.
+## Нэгтгэх (дундын файлд хараахан оруулаагүй)
+1. `python3 tools/hero/merge.py <төслийн зам>` ажиллуулахад `win.gd`, `hud.gd`, `w_menu.gd`, хоёр тестийг өөрөө холбоно (давтаж болно). 3319ed5 дээр шалгасан: алдаагүй. Дараа нь нэг удаа `Godot --headless --path . --import`.
+2. Вэб: `hero.pak`-ийг `win.pak` шиг хожуу татуулж `/hero.pak` болгож бичнэ, `export_presets.cfg` `exclude_filter`-т `hero.pak` нэмнэ. `hero_data.pak` pck дотроо үлдэнэ.
 
 ## Шалгасан
 - `Godot --headless --path . -s test/hrule.gd`: 16 баатрын хүч, цохилт, амь одоогийн тоглоомтой ижил.
