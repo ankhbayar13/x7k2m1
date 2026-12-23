@@ -41,6 +41,8 @@
   chsOpen=function(){openCh();};window.chsOpen=chsOpen;
   const _om=openM;openM=function(k){if(k==='camp'&&!(typeof wLocked==='function'&&wLocked(k))){try{radClose();}catch(e){}openCh();return;}
     if(typeof k==='string'&&k.indexOf('cmap:')===0){try{radClose();}catch(e){}window.CPNEXT=null;openSt(+k.slice(5));return;}return _om.apply(this,arguments);};
+  /* хаанаас ч дуудсан хуучин бичигтэй цонх гарахгүй: шатрын самбар нээнэ (тулаан зөвхөн самбараас, skip=1) */
+  const _st=campStart;campStart=function(ci,s,skip){if(!skip){openM('cmap:'+ci);return;}return _st.apply(this,arguments);};
   /* ---- тулаан эхлэх ---- */
   const watch=()=>{let n=0;const t=setInterval(()=>{if((typeof BT!=='undefined'&&BT)||$i('nvy')){hide();clearInterval(t);}else if(++n>20)clearInterval(t);},50);};
   function hard(ci,s,lv){if(!stmSpend())return;const t=CAMP[ci],b=s===CSN(ci)-1,k=key(ci,s),fst=!H().done[k],m=fst?1:[0,1,1.5,2][lv],g=fst?1:[0,.1,.2,.3][lv];try{closeM();}catch(e){}

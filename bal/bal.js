@@ -1054,7 +1054,7 @@ function dnHub(){
   var b = 'style="flex:1;min-width:0;padding:10px 4px;font-size:13px;line-height:1.2"';
   return '<div class="card" style="border-color:#e9c15a;box-shadow:0 0 10px #e9c15a44"><h3>🗺 Түүхэн аян</h3><div class="sm">Гол зам. Овог, аймгуудыг нэгтгэж баатар, Алт ав.</div>'
     + '<div class="sm" style="margin:4px 0">Явц: <b>' + c.n + '/' + c.t + '</b> тулаан' + (nm ? ' · Дараагийнх: <b>' + nm + '</b>' : '') + '</div>'
-    + '<button class="btn red" style="width:100%" onclick="' + (nx ? 'closeM();campStart(' + nx.ci + ',' + nx.s + ')' : "openM('camp')") + '//startBattle(0)">⚔ ' + (nx ? 'Аянд орох' : 'Аян нээх') + '</button>'
+    + '<button class="btn red" style="width:100%" onclick="' + "openM('camp')" + '//startBattle(0)">⚔ ' + (nx ? 'Аянд орох' : 'Аян нээх') + '</button>'
     + '<button class="btn" style="width:100%;margin-top:4px;background:#5b3d1e" onclick="openM(\'camp\')">📜 Аяны газрын зураг</button></div>'
     + '<div class="card"><div style="display:flex;gap:6px">'
     + '<button class="btn" ' + b + ' onclick="closeM();openM(\'wmap\')">🌍<br>Дэлхийн дайн</button>'
