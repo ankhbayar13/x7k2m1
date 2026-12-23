@@ -4506,7 +4506,7 @@ function gateRender(force){ const g=$('gate'); if(!g) return;
   const e=$('clem'), p=$('clpw'); if(e) CL.ev=e.value; if(p) CL.pv=p.value; const nI=$('clnm'); if(nI) CL.nv=nI.value;
   const m=gateMode(), key=m+'|'+CL.tab+'|'+(CL.msg||''); if(!force&&g._k===key) return; g._k=key;
   let b;
-  if(m==='load') b='<div class="card" style="text-align:center"><div style="font-size:30px">⏳</div><div class="sm">Холбогдож байна…</div></div>';
+  if(m==='load') b='<div class="gl"><div><i></i></div>Холбогдож байна…</div>';
   else if(m==='off') b='<div class="card" style="text-align:center"><div style="font-size:34px">📡</div><h3 style="margin:6px 0">Интернет холбогдоогүй</h3><div class="sm">Энэ тоглоом интернеттэй үед л тоглогдоно. Wi-Fi эсвэл мобайл дата асаагаад дахин оролдоно уу.</div><button class="btn" style="margin-top:10px;padding:10px 20px" onclick="gateRetry()">🔄 Дахин оролдох</button></div>';
   else b='<div class="gs">'+(S.glogin?'Нэвтэрч тоглоомоо үргэлжлүүл':'🎉 Сайхан тоглож байна! Ахицаа алдахгүйн тулд бүртгүүл эсвэл нэвтэр')+'</div>'+clAuthCard();
   g.innerHTML='<div class="gw"><h1>Тал Нутгийн Хаан</h1>'+b+'</div>'; }
@@ -23502,7 +23502,8 @@ window.RINGAR=0.4557291666666667;
     +'body.pbg-trade #modal .w2root .w2-top{border-image-slice:95!important;background:rgba(26,13,6,.4)!important}'
     +'body.pbg-trade #modal .w2root .w2-tip{background:rgba(37,24,12,.55)!important}';
   /* Нэвтрэх / холбогдох дэлгэц (#gate): cover зураг, карт шуудархан */
-  css+='#gate{background:linear-gradient(rgba(12,6,2,.6),rgba(12,6,2,.18) 38%,rgba(12,6,2,.34)),url(rts/bg_login.webp?v=1) center/cover no-repeat #120a04!important}'
+  css+='#gate{background:linear-gradient(#0000 24%,#0e0704a0 40%),url(hf/splash_mb2.webp) 50% 0/cover no-repeat #0e0704!important;padding-top:42vw!important}@media(min-aspect-ratio:5/4){#gate{background-image:linear-gradient(#0000 16%,#0e0704a0 34%),url(hf/splash_pc2.webp)!important;background-position:50% 50%!important;padding-top:24vh!important}}#gate h1{display:none}'
+    +'#gate .gl{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 60px);transform:translateX(-50%);width:min(80%,320px);text-align:center;font:italic 600 14px Georgia,serif;color:#ffeab5;text-shadow:0 1px 0 #000,0 0 8px #000}#gate .gl div{height:14px;margin-bottom:8px;border:2px solid #c9972b;border-radius:9px;background:#1a0f06;overflow:hidden}#gate .gl i{display:block;height:100%;width:30%;background:linear-gradient(#ffe27a,#d99a1a);animation:ldw 1.3s ease-in-out infinite}'
     +'#gate .card{border-image-slice:44!important;background:rgba(26,13,6,.58)!important}'
     +'#gate h1{text-shadow:0 2px 6px #000,0 0 18px #000a!important}';
   /* Чат (#chat .kP): cover зураг, хүрээ хэвээр */
@@ -24353,7 +24354,11 @@ function clPushL(q){ try{ const now=Date.now(), sg=[Math.floor((S.res&&S.res.alt
 (function(){var t=["Адуугаа бэлдэж байна…","Гэрээ барьж байна…","Цэргээ цуглуулж байна…","Хаанаа угтаж байна…"],p=0,i=document.getElementById('pbi'),x=document.getElementById('ptx');document.getElementById('ld').className='';
 var T0=Date.now(),iv=setInterval(function(){var el=Date.now()-T0,base=window.BLST===3||el>30000,lp=window.DXX_LP||0,all=window.DXX_LATE_DONE||window.DXX_LFAIL||el>120000;var tg=base?(all?100:Math.max(30,Math.min(97,30+lp*0.67))):Math.min(28,p+6+Math.random()*6);p=Math.max(p,Math.min(tg,p+8+Math.random()*10));if(p>=100){p=100;clearInterval(iv);document.getElementById('ld').style.display='none';document.getElementById('goBtn').style.display='block';}
 i.style.width=p+'%';x.textContent=(base&&!all&&lp>0)?'Зураг татаж байна '+Math.floor(p)+'%':t[Math.min(3,p/26|0)];},260);
-document.getElementById('goBtn').onclick=function(){try{window.DXX_SPLSTOP&&DXX_SPLSTOP();}catch(e){}try{if(window.parent!==window)parent.postMessage('dxxgo','*');}catch(e){}var s=document.getElementById('splash');s.classList.add('off');setTimeout(function(){s.remove()},600);};
+/* ТОГЛОХ дарахад холболт дуусаагүй бол энэ дэлгэц дээрээ хүлээнэ (тусдаа «Холбогдож байна» цонх гарахгүй) */
+function need(){try{return !!(window.GATE&&(S.gt||CL.email||localStorage.getItem('dxx_login'))&&!gateOk()&&gateMode()==='load');}catch(e){return false;}}
+document.getElementById('goBtn').onclick=function(){if(!need()){enter();return;}var b=this,l=document.getElementById('ld'),t1=Date.now();b.style.display='none';l.className='w';l.style.display='block';x.textContent='Холбогдож байна…';
+var w=setInterval(function(){if(need()&&Date.now()-t1<20000)return;clearInterval(w);enter();},150);};
+function enter(){try{window.DXX_SPLSTOP&&DXX_SPLSTOP();}catch(e){}try{if(window.parent!==window)parent.postMessage('dxxgo','*');}catch(e){}var s=document.getElementById('splash');s.classList.add('off');setTimeout(function(){s.remove()},600);};
 
 })();
 </script>
