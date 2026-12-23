@@ -15767,14 +15767,24 @@ window.sdDbg={build,step,startRound,endRound,aiOrders,cleanOrd,cleanPack,myPack,
       const noClan=!(S.clan!=null&&S.clan>=0&&CLN[S.clan]);
       if(noClan&&S.clanAsk&&!document.getElementById('nfwarn')){
         const d=document.createElement('div'); d.id='nfwarn';
-        d.style.cssText='position:fixed;inset:0;z-index:420;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center';
-        d.innerHTML='<div style="max-width:330px;width:88%;background:#3b2815;border:2px solid #c9972b;border-radius:14px;padding:16px;color:#f3e4bd;text-align:center">'
-          +'<div style="font-size:30px">⚠️</div><h3 style="margin:4px 0;color:#ffd770">Та кланд нэгдээгүй байна</h3>'
-          +'<div style="font-size:13px;line-height:1.45;text-align:left;margin-top:6px">• Клангүй тоглогч «Нутгийн айл» болж, дэлхийн чөлөөт газарт амьдарна.<br>'
-          +'• Гэр 5-р түвшинтэй бусад тоглогч таныг өдөрт 5 хүртэл удаа <b>дээрэмдэж</b> болно (нөөцийн 25% хүртэл), ялангуяа 12 цагаас дээш тоглоогүй үед.<br>'
-          +'• Кланд нэгдвэл хамгаалалт <b>+5%</b>, клан дайн, долоо хоногийн шагнал авна.</div>'
-          +'<div style="display:flex;gap:8px;margin-top:12px"><button class="btn red" id="nfw1" style="flex:1">⚑ Клан сонгох</button><button class="btn" id="nfw2" style="flex:1">Ойлголоо</button></div></div>';
-        document.body.appendChild(d);
+        const R=(i,t,x)=>'<div class="nr"><div class="ni">'+i+'</div><div><b>'+t+'</b><p>'+x+'</p></div></div>';
+        d.innerHTML='<div class="np"><div class="nh"><img src="hf/gh/t_fr.webp?v=1" alt=""><h3>Та кланд нэгдээгүй байна</h3></div><div class="nl">'
+          +R('⚔','Дээрэмд өртөж болзошгүй','Гол гэр нь 5-р түвшинтэй бусад тоглогч таныг өдөрт 5 хүртэл удаа дээрэмдэж, нөөцийн тань 25% хүртэлхийг авч болно. 12 цагаас дээш тоглоогүй үед илүү эрсдэлтэй.')
+          +R('🛡','Кланд нэгдвэл','Хамгаалалт <u>+5%</u>, клан дайн, долоо хоногийн шагнал авна.')
+          +R('🏠','Клангүй бол','«Нутгийн айл» болж, дэлхийн чөлөөт газарт амьдарна.')
+          +'</div><div class="nf"><button class="nb" id="nfw1">Клан сонгох</button><button class="nb k" id="nfw2">Ойлголоо</button></div></div>';
+        if(!document.getElementById('nfwcss')){ const c=document.createElement('style'), F='Inter,system-ui,sans-serif', H=n=>'url(hf/hb/'+n+'.webp?v=1)'; c.id='nfwcss'; c.textContent=
+          '#nfwarn{position:fixed;inset:0;z-index:420;background:#000000b8;display:flex;align-items:center;justify-content:center;padding:14px}#nfwarn *{box-sizing:border-box}'
+          +'#nfwarn .np{position:relative;width:100%;max-width:372px;max-height:100%;overflow-y:auto;padding:12px 20px 18px;border-radius:9px;color:#f3e6c8;background:linear-gradient(#1a0e0700 0,#1a0e07e6 128px,#1a0e07f5),url(rts/bg_clan.webp?v=1) 50% 0/100% auto no-repeat #1a0e07;box-shadow:0 12px 40px #000}'
+          +'#nfwarn .np::after{content:"";position:absolute;inset:0;border:30px solid transparent;border-image:'+H('frm')+' 84/30px stretch;filter:brightness(1.2);pointer-events:none}'
+          +'#nfwarn .nh{text-align:center;padding:10px 0 9px}#nfwarn .nh img{height:78px;filter:drop-shadow(0 4px 6px #000)}#nfwarn h3{margin:7px 0 0;padding:0;border:0;border-image:none;background:none;font:700 22px/1.2 Georgia,serif;color:#ffdf9a;text-shadow:0 2px 3px #000,0 0 10px #000}#nfwarn h3::before,#nfwarn h3::after{display:none}'
+          +'#nfwarn .nr{position:relative;display:flex;align-items:center;gap:11px;margin-top:7px;padding:10px 12px;border-radius:6px;background:#0f0804b3}#nfwarn .nr::before{content:"";position:absolute;inset:0;border:14px solid transparent;border-image:'+H('frm')+' 84/14px stretch;opacity:.75;pointer-events:none}'
+          +'#nfwarn .ni{flex:none;width:36px;text-align:center;font-size:26px;line-height:1}#nfwarn .ni img{height:32px!important;width:auto!important;max-width:38px;object-fit:contain}#nfwarn .nr b{font:700 14.5px/1.25 '+F+';color:#ffd98a}#nfwarn .nr p{margin:2px 0 0;font:500 13px/1.4 '+F+';color:#ecdcb8}#nfwarn u{text-decoration:none;font-weight:800;color:#a9e39a}'
+          +'#nfwarn .nb{display:block;position:relative;z-index:1;width:100%;height:54px;margin-top:12px;padding:0 0 1px;border:0;background:'+H('btn')+' center/100% 100% no-repeat;color:#2e1704;font:800 17px/1 '+F+';text-shadow:0 1px 0 #ffe9a888;cursor:pointer}#nfwarn .nb.k{height:46px;margin-top:6px;background-image:'+H('btx')+';color:#f6e8c9;font-size:15px;text-shadow:0 1px 2px #000}#nfwarn .nb:active{transform:scale(.97)}'
+          +'@media(max-height:680px){#nfwarn:not(.wd) .nh{padding:4px 0 2px}#nfwarn:not(.wd) .nh img{height:52px}#nfwarn:not(.wd) h3{font-size:19px;margin-top:3px}#nfwarn:not(.wd) .nr{padding:7px 11px;margin-top:5px}#nfwarn:not(.wd) .nr p{font-size:12.5px;line-height:1.32}#nfwarn:not(.wd) .nb{height:47px;margin-top:8px}#nfwarn:not(.wd) .nb.k{height:40px;margin-top:4px}}'
+          +'#nfwarn.wd{padding:10px}#nfwarn.wd .np{max-width:716px;display:grid;grid-template-columns:236px 1fr;grid-template-rows:1fr auto;column-gap:16px;padding:18px 22px;background:linear-gradient(90deg,#1a0e0780,#1a0e07eb 42%),url(rts/bg_clan.webp?v=1) 50% 12%/cover no-repeat #1a0e07}#nfwarn.wd .nh{align-self:center;padding:0}#nfwarn.wd .nh img{height:96px}#nfwarn.wd .nl{grid-column:2;grid-row:1/3;align-self:center}#nfwarn.wd .nr:first-child{margin-top:0}#nfwarn.wd .nb{height:50px;margin-top:8px}#nfwarn.wd .nb.k{height:42px;margin-top:5px}';
+          document.head.appendChild(c); }
+        document.body.appendChild(d); const fit=()=>d.classList.toggle('wd',d.clientWidth>d.clientHeight&&d.clientWidth>560); fit(); try{ new ResizeObserver(fit).observe(d); }catch(e){}
         document.getElementById('nfw1').onclick=()=>{ d.remove(); try{ cwOpen(); }catch(e){} };
         document.getElementById('nfw2').onclick=()=>d.remove();
       }
@@ -24848,7 +24858,7 @@ function enter(){try{window.DXX_SPLSTOP&&DXX_SPLSTOP();}catch(e){}try{if(window.
   '#hsp .sm,#hsp small{color:#d8c79a!important}';
   var MID='border-style:solid!important;border-color:transparent!important;border-width:6px!important;border-image:url(rts/ui_rect.webp?v=1) 95 fill/16px stretch!important;background:'+W+'!important;background-clip:padding-box!important;border-radius:5px!important;box-shadow:0 4px 14px rgba(0,0,0,.55)!important;';
   st.textContent+='#wmap #wmsheet{left:0!important;right:0!important;bottom:0!important;border-radius:0!important;background-clip:padding-box!important;box-shadow:0 -4px 16px rgba(0,0,0,.55)!important}#wmap>#cwp{left:0!important;right:0!important}';
-  st.textContent+='#nfwarn>div{'+BIG+'padding:18px 24px 24px!important}#wmap>#cwp{'+MID+'padding:12px 16px!important}';
+  st.textContent+='#wmap>#cwp{'+MID+'padding:12px 16px!important}';
   st.textContent+='#oqp,body #tasks.panel{'+MID+'padding:10px 12px!important}#dqp{'+MID+'padding:10px!important}'+
   '#tskh,#oqh,#dqh{border-style:solid!important;border-color:transparent!important;border-width:9px!important;border-image:url(rts/ui_sq.webp?v=1) 90 fill/9px stretch!important;background:'+W+'!important;background-clip:border-box!important;border-radius:10px!important;box-sizing:border-box}'+
   '.tutb{'+BIG+'padding:18px 22px 22px!important}'+
@@ -30435,7 +30445,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="bal/pw.js?v=3"></script>
 <script src="bal/card.js?v=4s"></script>
 <script src="bal/bwin16.js?v=16"></script>
-<script src="bal/qst.js?v=11"></script>
+<script src="bal/qst.js?v=12"></script>
 <script src="bal/wiki.js?v=4"></script>
 <script src="hv2/hv2.js?v=13"></script>
 <script src="bal/hg5.js?v=1"></script>
@@ -30762,9 +30772,9 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 @media (orientation:portrait){#boxov .srsum{padding-top:36vh!important;padding-bottom:7vh!important}#boxov .srcell{width:min(28vw,15vh)}#boxov .srsum.mny .srcell{width:min(21.5vw,11.5vh)}#boxov .srsum.mny .srgrid{gap:6px 6px}}
 .srrar.grk{display:block!important;width:96px!important;height:96px!important;margin:0 auto 2px!important}
 </style>
-<script src="hf/lb/en.js?v=2"></script>
+<script src="hf/lb/en.js?v=3"></script>
 <script src="hf/lb/lb.js?v=1"></script>
 <script src="hf/lb/bs.js?v=1"></script>
-<script src="hf/lb/aya.js?v=4"></script>
+<script src="hf/lb/aya.js?v=5"></script>
 </body>
 </html>

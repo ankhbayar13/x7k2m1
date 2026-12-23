@@ -443,6 +443,120 @@ questsHTML = function(){
   }catch(e){ ok(function(){ console.warn('[qst] render', e); }); return PREV.apply(this, arguments); } };
 ok(function(){ var _om = openM; openM = function(k){ if(k === 'quests' && cur !== 'quests'){ QT = null; ok(function(){ if(S.q3 && S.q3.old && !S.q3.oldSeen) setTimeout(function(){ ok(function(){ S.q3.oldSeen = 1; }); }, 4000); }); } return _om.apply(this, arguments); }; });
 
+
+/* ================= БҮТЭН ДЭЛГЭЦТЭЙ «ДААЛГАВАР» (2026-12-24) =================
+   Нэг том «Одоо үүнийг хий» карт (алхам алхмаар), бэлэн шагнал дээр, бусад нь доор. Зөвхөн дэлгэц, дүрэм хуучнаараа.
+   Унтраах: localStorage dxx_qshoff=1 (хуучин жижиг цонх). */
+var OFF = false; ok(function(){ OFF = localStorage.getItem('dxx_qshoff') === '1'; });
+var MORE = 0, last9 = '', on9 = false, hb = function(n){ return 'url(hf/hb/' + n + '.webp?v=1)'; }, IF = 'Inter,system-ui,sans-serif', GF = 'Georgia,"Times New Roman",serif';
+var WH = {met:'Тосгонд явж буй Мөнлиг өвгөнийг дар', honi5:'Мал цонхонд хонин дээрх зоосны товчийг дар', hro:'Баатар дуудах цонхонд нэг баатар дууд', tat:'Дайн цонхны «Аймгийн дайн»-д дайр', win:'Дайн цонхны аль нэг тулаанд ял',
+  sell:'Зарах цонхонд бараагаа зар', ord:'Захиалгын самбарт бараагаа хүргэ', trp:'Цэргийн хуаранд цэрэг сурга', tup1:'Цэргийн зэргийг сонгоод «Сайжруулах» дар', gear:'Дархны газарт зэвсэг, хуягаа сайжруул', wsq:'Цех рүүгээ ороод захиалга өг',
+  rs:'Судалгааны цонхонд нэгийг сонгоод эхлүүл', nd:'Наадмын аль нэг тоглоомыг тогло', hlv:'Баатрын сургуульд баатраа суулга', heal1:'Эмчийн гэрт «Эдгээх» дар', clan1:'Клан сонгоод элсэх хүсэлт явуул', ta:'3v3 аренд орж тулалд',
+  wm:'Дэлхийн зурагт дайснаа сонгоод цуваа илгээ', wk:'Дэлхийн зурагт улс сонгоод дайр', herem1:'Хэрмийн цонхонд «Барих» дар', hst:'Баатар цонхонд одыг нь нэм', camp:'Түүхэн аяны бүлгээ дуусга', herd:'Мал цонхонд мал худалдаж ав', col:'Барилга, мал дээр гарсан бөмбөлгийг дар', up:'Аль нэг барилгаа сайжруул'};
+var WM = {hero1:'hro', tat1:'tat', won:'tat', sell1:'sell', ord1:'ord', trp20:'trp', trp100:'trp', trp300:'trp', gear1:'gear', wsq1:'wsq', res1:'rs', nd1:'nd', sch1:'hlv', hlv5:'hlv', hlv10:'hlv', ta1:'ta', wm1:'wm'};
+function wh(id){ return WH[id] || WH[WM[id]] || ''; }
+var DI = {col:'🧺', ord:'📦', up:'🔨', win:'⚔', sell:'💰', nd:'🏇'};
+function bimg(k){ var r = ''; ok(function(){ var d = bdims0(k, Math.max(1, lb(k))), s = d && d.spr; r = (SPRDATA[s] && SPRDATA[s][0]) || (SPR[s] && SPR[s].img && SPR[s].img.src) || ''; }); return r; }
+function chips(r){ var o = ''; for(var k in r){ if(!r[k]) continue; o += '<span>' + (ITN[k] ? ITN[k] + ' ×' + r[k] : (RN[k] || '') + ' ' + fm(r[k])) + '</span>'; } return '<div class="cp">' + o + '</div>'; }
+function pbar(v, g){ var p = Math.max(0, Math.min(100, 100 * v / Math.max(1, g))); return '<div class="pb"><i style="width:' + p + '%"></i><b>' + fm(v) + ' / ' + fm(g) + '</b></div>'; }
+function steps(q){ var B = '<b>', E = '</b>';
+  if(q.ty === 'g' || (q.ty === 'b' && lb(q.k) >= 1 && lb(q.k) >= G() && G() < q.g)){
+    if(S.upg && S.upg.ger) return ['Гол гэр сайжирч байна. Дуусахыг хүлээ', 'Дуусмагц энд ирж шагналаа ав'];
+    var low = []; ok(function(){ low = gerLow(); });
+    if(low.length){ low.sort(function(a, b){ return lb(a) - lb(b); }); var a = low.slice(0, 3).map(NM).join(', ') + (low.length > 3 ? ' гэх мэт ' + low.length + ' барилгыг' : '-г');
+      return ['Эхлээд ' + B + esc(a) + E + ' Lv ' + G() + ' болго', 'Дараа нь ' + B + 'Гол гэр' + E + 'ээ сайжруул', 'Энд ирж шагналаа ав']; }
+    return ['Доорх товчийг дар, ' + B + 'Гол гэр' + E + ' нээгдэнэ', B + '«Сайжруулах»' + E + ' товчийг дар', 'Дуусмагц энд ирж шагналаа ав']; }
+  if(q.ty === 'b'){ var n = B + esc(NM(q.k)) + E;
+    if(lb(q.k) < 1){ if(G() < req(q.k)) return ['Эхлээд ' + B + 'Гол гэр' + E + 'ээ Lv ' + req(q.k) + ' болго', 'Дараа нь ' + n + ' барина'];
+      if(S.sites && S.sites[q.k]) return ['Ажилчин ' + n + ' барьж байна. Түр хүлээ', 'Дуусмагц энд ирж шагналаа ав'];
+      return ['Доорх товчийг дараад ' + B + '«Барих»' + E + ' дар', 'Газраа сонгоод ' + B + '«Тавих»' + E + ' дар', 'Баригдмагц энд ирж шагналаа ав']; }
+    if(S.upg && S.upg[q.k]) return [n + ' сайжирч байна. Дуусахыг хүлээ', 'Дуусмагц энд ирж шагналаа ав'];
+    return ['Доорх товчийг дар, ' + n + ' нээгдэнэ', B + '«Сайжруулах»' + E + ' товчийг дар', 'Дуусмагц энд ирж шагналаа ав']; }
+  return ['Доорх товчийг дар', wh(q.id) || 'Даалгавраа биелүүл', 'Энд ирж шагналаа ав']; }
+function mainCard(R){ var c = mainCur();
+  if(!c) return '<div class="mc"><div class="kk">Гол даалгавар</div><h2>Бүх гол даалгавар дууслаа!</h2><p>Доорх нэмэлт даалгавруудаа хийгээрэй.</p></div>';
+  var q = c.q, v = Math.min(val(q), q.g), dn = v >= q.g, im = bimg(q.ty === 'g' ? 'ger' : q.k || ({hero1:'hureo', trp20:'hureo', trp100:'hureo', trp300:'hureo', tup1:'hureo', gear1:'smith', ord1:'orders', sch1:'school', hlv5:'school', hlv10:'school', heal1:'healer', honi5:'hashaa'})[q.id] || 'ger');
+  var n = MAIN.filter(function(x){ return Q().mc[x.id]; }).length, L = mainList(), nx = ''; for(var i = c.n + 1; i < L.length && !nx; i++) if(!Q().mc[L[i].id] && avl(L[i])) nx = L[i].t;
+  if(dn) R.push(W.q3Claim);
+  return '<div class="mc' + (dn ? ' ok' : '') + '"><div class="kk">' + (dn ? 'Даалгавар биеллээ!' : 'Одоо үүнийг хий') + '<small>' + (n + 1) + ' / ' + c.all + '</small></div>' +
+    '<div class="mt">' + '<div class="im">' + (im ? '<img src="' + im + '" alt="">' : /honi|hashaa/.test(q.id) ? '<span>🐑</span>' : '<img src="hf/gh/t_dq.webp?v=1" alt="">') + '</div>' + '<div><h2>' + esc(q.t) + '</h2>' + pbar(v, q.g) + '</div></div>' +
+    (dn ? '' : '<ol>' + steps(q).map(function(x){ return '<li><span>' + x + '</span></li>'; }).join('') + '</ol>') +
+    '<div class="q9rl">Шагнал</div>' + chips(balR(rewOf(q))) +
+    (dn ? '<button class="b gb" onclick="q3Claim()">Шагналаа авах</button>' : '<button class="b gb" onclick="q3Go()">' + (/байна/.test(steps(q)[0]) ? 'Явцыг харах ›' : 'Хийх газар руу очих ›') + '</button>') +
+    (nx ? '<div class="nx">Дараагийнх: ' + esc(nx) + '</div>' : '') + '</div>'; }
+function rowH(ic, t, w, v, g, rw9, act, dn, ex){ return '<div class="rr' + (dn ? ' ok' : '') + '"><div class="ic">' + ic + '</div><div class="bd"><h3>' + t + '</h3>' + (w && !dn ? '<p>' + w + '</p>' : '') + (g ? pbar(Math.min(v, g), g) : '') + rw9 + (ex || '') + '</div><button class="b' + (dn ? '' : ' go') + '" onclick="' + act + '">' + (dn ? 'Авах' : 'Очих ›') + '</button></div>'; }
+function tabQ(R, o){ var rd = [], go = [], lk = 0, lkL = 99, h = mainCard(R);
+  if(cOn()){ var ci = cCur(), t = {}, n = 0, sn = 5; ok(function(){ t = CAMP[ci]; n = chDoneN(ci); sn = CSN(ci); }); var cd = cJoined(ci); if(cd) R.push(W.q3CClaim);
+    (cd ? rd : go).push({p:2, h:rowH('<img src="hf/ay/f' + (ci + 1) + '.webp" alt="">', 'Түүхэн аян: ' + esc((t && t.n) || ''), (ci + 1) + '-р бүлгийн ' + sn + ' тулаанд ял', cd ? sn : n, sn, chips(balR(cRew(ci))), cd ? 'q3CClaim()' : 'q3CGo()', cd)}); }
+  if(tgOn()){ var x = tgEnt(); if(x){ var dn = tgDone(x), p = entPw(x.e), pw = myPw(); if(dn) R.push(W.q3TClaim);
+    if(!dn && (troops() < 100 || pw < p * 0.8)) go.push({p:1.5, h:rowH('🛡', 'Цэргээ бэлд', 'Дэлхийн дайнд гарахын тулд цэрэг сургаж, хүчээ өсгө', Math.min(100, troops()), 100, '', "q3SGo('trp')")});
+    else (dn ? rd : go).push({p:1.5, h:rowH('🎯', esc(tgName(x.e)) + ' дайрах', (tgSc(x.e) ? 'Дайсны хүч ' + fm(p) : 'Дайсны хүчийг тагнаж мэднэ') + ' · Таны хүч ' + fm(pw), 0, 0, chips(balR(tgRew())), dn ? 'q3TClaim()' : 'q3TGo()', dn, dn ? '' : '<u onclick="q3TNew()">Өөр дайсан сонгох</u>')}); } }
+  SIDE.forEach(function(s){ var i = Q().sc[s.id] || 0; if(i >= s.T.length || (s.show && !s.show())) return; if(G() < s.u){ lk++; lkL = Math.min(lkL, s.u); return; }
+    var g = sideGoal(s, i), v = 0; ok(function(){ v = +s.v() || 0; }); var dn = v >= g; if(dn) R.push(function(){ W.q3SClaim(s.id); });
+    (dn ? rd : go).push({p:v / g, h:rowH(s.ic, esc(s.t(g)), wh(s.id), v, g, chips(balR(sideRew(s, i))), "q3S" + (dn ? 'Claim' : 'Go') + "('" + s.id + "')", dn)}); });
+  if(rd.length) h += '<div class="hh">Шагнал чинь бэлэн<small>' + rd.length + '</small></div>' + rd.map(function(z){ return z.h; }).join('');
+  go.sort(function(a, b){ return b.p - a.p; }); var A = go.slice(0, 4), B = go.slice(4);
+  if(A.length) h += '<div class="hh">Бас хийж болно</div>' + A.map(function(z){ return z.h; }).join('');
+  if(B.length) h += '<button class="mo" onclick="q3More()">' + (MORE ? 'Хураах ▴' : 'Бусад ' + B.length + ' даалгаврыг харах ▾') + '</button>' + (MORE ? B.map(function(z){ return z.h; }).join('') : '');
+  if(lk && (MORE || !B.length)) h += '<div class="nt">Гол гэр Lv ' + lkL + '-аас өөр ' + lk + ' даалгавар нээгдэнэ</div>';
+  var nn = o.nn || ''; if(nn){ if(G() < 15 && !S.nn) nn = ''; else { var c0 = mainCur(), dc = 0; for(var id in Q().mc) dc++; nn = nn.replace(/(✅|⬜) Бүлэг \d+\/\d+/, (c0 ? '⬜' : '✅') + ' Гол даалгавар ' + Math.min(dc, MAIN.length) + '/' + MAIN.length); } }
+  var ex = (o.reg || '') + nn + (o.misc || ''); if(ex) h += '<div class="old">' + ex + '</div>';
+  return h; }
+/* өдөр, 7 хоног: хуучин картын мөрүүдийг уншиж шинэ загвараар гаргана */
+function tabOld(src, R, note){ var t = document.createElement('template'); t.innerHTML = src; var h = '<div class="nt">' + note + '</div>', left = [];
+  [].forEach.call(t.content.querySelectorAll('.card'), function(c, ci){ var a = [], n = 0, m = 0;
+    [].forEach.call(c.querySelectorAll('.row'), function(r){ var g = r.querySelector('[onclick^="dqGo("]'), b = r.querySelector('button'); if(!g) return; m++;
+      var k = (g.getAttribute('onclick').match(/'(\w+)'/) || [])[1] || '', sm = g.querySelector('.sm'), pg = sm ? sm.textContent.replace(/,/g, '').split('/') : [0, 1], tt = g.textContent.replace(sm ? sm.textContent : '', '').replace(/›/, '').trim(), oc = b ? b.getAttribute('onclick') : '', rdy = b && !b.disabled, rw9 = b ? '<div class="cp"><span>' + esc(b.textContent.trim()) + '</span></div>' : '';
+      if(!b) n++; if(rdy) R.push(function(){ (new Function(oc))(); });
+      var row = b ? rowH(DI[k] || '📜', esc(tt), wh(k), +pg[0] || 0, +pg[1] || 1, rw9, (rdy ? oc : "dqGo('" + k + "')").replace(/"/g, '&quot;'), rdy) : '<div class="rr dn"><div class="ic">' + (DI[k] || '📜') + '</div><div class="bd"><h3>' + esc(tt) + '</h3></div><em>✓ Авсан</em></div>';
+      a.push({p:b ? (rdy ? 0 : 1) : 2, h:row}); });
+    if(!a.length) return; a.sort(function(x, y){ return x.p - y.p; });
+    var bx = c.querySelector('[onclick*="Box("]'), opened = /Сав нээгдсэн|сав нээгдсэн/.test(c.textContent), rb = bx && !bx.disabled; if(rb) R.push(function(){ (new Function(bx.getAttribute('onclick')))(); });
+    h += '<div class="hh">' + (c.textContent.indexOf('7 хоногийн') >= 0 ? '7 хоногийн даалгавар' : ci ? 'Нэмэлт 3 даалгавар' : 'Өнөөдрийн 5 даалгавар') + '<small>' + n + ' / ' + m + '</small></div>' +
+      '<div class="rr bx' + (rb ? ' ok' : '') + '"><div class="ic"><img src="hf/gh/chest.webp?v=1" alt=""></div><div class="bd"><h3>Шагналын авдар</h3><p>' + (opened ? 'Авдраа нээсэн байна' : rb ? 'Бүгдийг хийлээ! Авдраа нээ' : 'Доорх ' + m + ' даалгаврыг бүгдийг хийж, шагналыг нь авбал нээгдэнэ') + '</p>' + pbar(n, m) + '</div>' + (rb ? '<button class="b" onclick="' + bx.getAttribute('onclick').replace(/"/g, '&quot;') + '">Нээх</button>' : opened ? '<em>✓ Нээсэн</em>' : '') + '</div>' +
+      a.map(function(z){ return z.h; }).join(''); });
+  return h; }
+var RD = [];
+function build9(){ var o = {}; try{ o = oldCards(); }catch(e){} mig(); var R = {q:[], d:[], w:[]}, H = {};
+  H.q = tabQ(R.q, o); H.d = tabOld((o.d || '') + (o.x || ''), R.d, 'Өдөр бүр шинэчлэгдэнэ. Мөр бүрийн «Очих» товч хийх газар руу нь аваачна.');
+  var tl = ((o.w || '').match(/Шинэчлэгдэхэд: ([^.<]+)\./) || [])[1]; H.w = tabOld(o.w || '', R.w, (tl ? 'Шинэчлэгдэхэд <b>' + tl + '</b> үлдсэн. ' : '') + 'Бүгдийг хийвэл том авдарт <b>20 Алт</b>.');
+  if(!QT) QT = R.q.length ? 'q' : R.d.length ? 'd' : R.w.length ? 'w' : 'q'; RD = R[QT];
+  var tb = function(k, ic, n){ return '<button class="' + (QT === k ? 'on' : '') + '" onclick="q3Tab(\'' + k + '\')"><img src="hf/gh/t_' + ic + '.webp?v=1" alt=""><span>' + n + '</span>' + (R[k].length ? '<i>' + R[k].length + '</i>' : '') + '</button>'; };
+  return '<div class="w"><div class="hd"><div class="tl">Даалгавар</div><button class="bk" aria-label="Буцах" onclick="closeM()"></button></div><div class="tb">' + tb('q', 'dq', 'Даалгавар') + tb('d', 'cal', 'Өдөр бүр') + tb('w', 'lv', '7 хоног') + '</div><div class="sc">' + H[QT] + '</div>' +
+    (RD.length > 1 ? '<button class="b al" onclick="q3All()">Бүх шагналыг авах (' + RD.length + ')</button>' : '') + '</div>'; }
+W.q3More = function(){ MORE = MORE ? 0 : 1; ok(function(){ fillM(); }); };
+/* бэлэн бүх шагналыг нэг дор авч, нийлбэрийг нь харуулна */
+W.q3All = function(){ var tab = QT, NMR = {gold:'Зоос', alt:'Алт', wood:'Мод', grain:'Тариа', stone:'Чулуу', meat:'Мах', milk:'Сүү', wool:'Ноос'}, a = {}, b0 = {}, k, _s = say, _f = fillM;
+  for(k in NMR) a[k] = S.res[k] || 0; for(k in ITN) b0[k] = (S.it && S.it[k]) || 0;
+  ok(function(){ say = function(){}; fillM = function(){}; for(var n = 0; n < 60; n++){ QT = tab; build9(); if(!RD.length) break; ok(RD[0]); } }); say = _s; fillM = _f; QT = tab;
+  var it = []; for(k in NMR){ var d = Math.round((S.res[k] || 0) - a[k]); if(d > 0) it.push({k:k, n:d, l:NMR[k], img:k === 'stone' && W.STONEI ? W.STONEI : undefined}); } for(k in ITN){ var e = ((S.it && S.it[k]) || 0) - b0[k]; if(e > 0) it.push({k:'item', n:e, l:ITN[k].replace(/^\S+ /, '')}); }
+  ok(function(){ fillM(); }); ok(function(){ rwShow({t:'Даалгаврын шагнал', it:it}); }); };
+function draw9(){ var o = document.getElementById('hbio'); if(o && !o.classList.contains('qsh')){ o.remove(); o = null; } var h = build9(); if(o && last9 === h) return true;
+  var sc = o && o.dataset.t === QT ? o.querySelector('.sc').scrollTop : 0; if(!o){ o = document.createElement('div'); o.id = 'hbio'; o.className = 'qsh'; ['touchstart', 'touchend'].forEach(function(e){ o.addEventListener(e, function(x){ x.stopPropagation(); }, {passive:true}); }); document.body.appendChild(o); }
+  o.innerHTML = h; o.dataset.t = QT; o.querySelector('.sc').scrollTop = sc; last9 = h; on9 = true; var mb = document.getElementById('mbody'); if(mb) mb.innerHTML = ''; return true; }
+function hide9(){ if(!on9) return; on9 = false; MORE = 0; last9 = ''; var o = document.querySelector('#hbio.qsh'); if(o) o.remove(); }
+if(!OFF) ok(function(){
+  var _f = fillM; fillM = function(){ if(cur === 'quests' && !(W.GATE && document.getElementById('gate'))){ try{ if(draw9()) return; }catch(e){ console.error('[qsh]', e); } } hide9(); return _f.apply(this, arguments); };
+  var _c = closeM; closeM = function(){ hide9(); return _c.apply(this, arguments); };
+  var _o = openM; openM = function(k){ if(on9 && k !== 'quests') closeM(); return _o.apply(this, arguments); };
+  var F = function(w){ return 'content:"";position:absolute;inset:-1px;border:' + w + 'px solid transparent;border-image:' + hb('frm') + ' 84/' + w + 'px stretch;pointer-events:none;'; };
+  var s = document.createElement('style'); s.textContent = [
+  '#hbio.qsh{padding:0!important;display:block!important;background:#0d0704!important;color:#f3e6c8;font:14px/1.35 ' + IF + ';overflow:hidden}.qsh *{box-sizing:border-box}',
+  '.qsh .w{position:relative;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 14px calc(env(safe-area-inset-bottom,0px) + 12px);background:linear-gradient(#0d070426,#0d0704b3 26%,#0d0704cc),url(rts/bg_quest.webp?v=1) 50% 0/cover no-repeat}.qsh .w::after{content:"";position:absolute;inset:env(safe-area-inset-top,0px) 0 0;border:26px solid transparent;border-image:' + hb('frm') + ' 84/26px stretch;pointer-events:none;z-index:3}',
+  '.qsh .hd{position:relative;flex:none;height:62px}.qsh .tl{position:absolute;left:32px;top:6px;width:236px;height:52px;padding:0 0 3px 44px;display:flex;align-items:center;font:700 23px/1 ' + GF + ';color:#f8d58a;text-shadow:0 2px 2px #000;background:' + hb('ttl') + ' center/100% 100% no-repeat}.qsh .bk{position:absolute;left:4px;top:3px;width:58px;height:58px;padding:0;border:0;background:' + hb('back') + ' center/100% 100% no-repeat;cursor:pointer;z-index:4}',
+  '.qsh .tb{flex:none;display:flex;gap:6px;margin:4px 2px 10px}.qsh .tb button{position:relative;flex:1;min-width:0;height:50px;padding:0 4px;border:0;background:none;color:#e6d3a8;display:flex;align-items:center;justify-content:center;gap:4px;font:700 13px/1 ' + IF + ';text-shadow:0 1px 2px #000;isolation:isolate;white-space:nowrap;cursor:pointer}.qsh .tb button::before{content:"";position:absolute;inset:0;z-index:-1;border:13px solid transparent;border-image:url(hf/gh/tb0.webp?v=1) 48 fill/13px stretch}.qsh .tb button.on{color:#fff3cf}.qsh .tb button.on::before{border-image-source:url(hf/gh/tb1.webp?v=1);filter:drop-shadow(0 0 6px #ff9a3c)}.qsh .tb button:first-child{flex:1.22}.qsh .tb img{height:27px;width:auto}.qsh .tb i{position:absolute;right:-2px;top:-6px;min-width:19px;height:19px;border-radius:10px;background:#d8382a;box-shadow:0 0 0 1.5px #ffe9c0;color:#fff;font:700 12px/19px ' + IF + ';text-align:center;padding:0 4px}',
+  '.qsh .sc{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:1px 3px 10px;display:flex;flex-direction:column;gap:8px}.qsh .sc>*{flex:none}.qsh .sc::-webkit-scrollbar{display:none}',
+  '.qsh .b{position:relative;border:0;height:44px;min-width:86px;padding:0 14px 1px;background:' + hb('btn') + ' center/100% 100% no-repeat;color:#2e1704;font:800 14.5px/1.05 ' + IF + ';text-shadow:0 1px 0 #ffe9a888;white-space:nowrap;cursor:pointer}.qsh .b:active{transform:scale(.97)}.qsh .b.go{background-image:' + hb('btx') + ';color:#fff0cc;text-shadow:0 1px 2px #000}.qsh .b.gb{display:block;width:100%;height:54px;margin-top:11px;font-size:17px}.qsh .b.al{flex:none;width:100%;height:54px;font-size:17px;z-index:4}',
+  '.qsh .mc{position:relative;padding:15px 16px 13px;border-radius:7px;background:linear-gradient(#5a3513f2,#2a170af2);box-shadow:0 0 14px #ffc65038}.qsh .mc::before{' + F(24) + 'filter:brightness(1.35)}.qsh .mc.ok{background:linear-gradient(#48602af2,#1f2c12f2)}.qsh .kk{display:flex;justify-content:space-between;align-items:baseline;font:800 14px/1.2 ' + IF + ';color:#ffd36b}.qsh .mc.ok .kk{color:#c5f29a}.qsh .kk small{font:600 12px ' + IF + ';color:#d2bd92}',
+  '.qsh .mt{display:flex;align-items:center;gap:12px;margin-top:8px}.qsh .mt>div:last-child{flex:1;min-width:0}.qsh .im{flex:none;width:92px;height:82px;display:flex;align-items:center;justify-content:center;background:radial-gradient(closest-side,#ffc96a59,#0000)}.qsh .im span{font-size:52px;line-height:1}.qsh .im span img{height:64px!important;width:auto!important;margin:0!important;vertical-align:middle!important}.qsh .im img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px #000a)}.qsh h2{margin:0 0 8px;padding:0;border:0;background:none;text-align:left;font:700 21px/1.2 ' + GF + ';color:#fff3d6;text-shadow:0 2px 2px #000}.qsh h2::before,.qsh h2::after,.qsh h3::before,.qsh h3::after{display:none}',
+  '.qsh .pb{position:relative;height:17px;border-radius:9px;background:#0a0503;box-shadow:0 0 0 1px #a87f3f;overflow:hidden}.qsh .pb i{display:block;height:100%;background:linear-gradient(#ffd977,#cf8a1e)}.qsh .pb b{position:absolute;inset:0;text-align:center;font:700 11.5px/17px ' + IF + ';color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}',
+  '.qsh ol{list-style:none;counter-reset:s;margin:11px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}.qsh li{counter-increment:s;display:flex;align-items:flex-start;gap:9px;font:500 15px/1.4 ' + IF + ';color:#f6e8c9}.qsh li::before{content:counter(s);flex:none;width:23px;height:23px;border-radius:50%;background:#ffcf6a;color:#3a1d04;font:800 14px/23px ' + IF + ';text-align:center;margin-top:-1px}.qsh li b{color:#ffd98a}',
+  '.qsh .q9rl{margin:11px 0 4px;font:600 12.5px ' + IF + ';color:#d2bd92}.qsh .cp{display:flex;flex-wrap:wrap;gap:3px 11px;font:700 14px/1.5 ' + IF + ';color:#fff1cf}.qsh .cp span{white-space:nowrap}.qsh .nx{margin-top:7px;text-align:center;font:500 12.5px/1.35 ' + IF + ';color:#cdb588}',
+  '.qsh .hh{display:flex;justify-content:space-between;align-items:baseline;margin:7px 4px -1px;font:700 17px/1.2 ' + GF + ';color:#ffdf9a;text-shadow:0 2px 2px #000}.qsh .hh small{font:700 13px ' + IF + ';color:#e6d3a8}.qsh .nt{padding:0 8px;text-align:center;font:500 13px/1.4 ' + IF + ';color:#dcc9a0}.qsh .nt b{color:#ffd98a}',
+  '.qsh .rr{position:relative;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:6px;background:#1c100ae6}.qsh .rr::before{' + F(16) + '}.qsh .rr.ok{background:linear-gradient(90deg,#6b4318f2,#331c0cf2)}.qsh .rr.ok::before{filter:brightness(1.45)}.qsh .rr.dn{opacity:.6}.qsh .ic{flex:none;width:40px;text-align:center;font-size:27px;line-height:1}.qsh .ic img{height:34px!important;width:auto!important;max-width:42px;object-fit:contain;vertical-align:middle!important}.qsh .bd{flex:1;min-width:0}.qsh h3{margin:0;padding:0;border:0;border-image:none;background:none;text-align:left;font:700 15px/1.25 ' + IF + ';color:#fff3d6}.qsh .rr p{margin:1px 0 0;font:500 12.5px/1.35 ' + IF + ';color:#cdb588}.qsh .rr .pb{height:15px;margin:6px 0 4px}.qsh .rr .pb b{line-height:15px;font-size:11px}.qsh .rr .cp{font-size:12.5px;gap:0 9px}.qsh .rr em{flex:none;font:700 13px ' + IF + ';color:#a5dd92}.qsh .rr u{display:inline-block;padding:4px 0 1px;font:600 12.5px ' + IF + ';color:#ffcf6a;cursor:pointer}.qsh .rr .b{flex:none;z-index:1}',
+  '.qsh .mo{width:100%;height:44px;border:0;border-radius:8px;background:#1c100ab3;box-shadow:inset 0 0 0 1px #a87f3f80;color:#ffdf9a;font:700 14px ' + IF + ';cursor:pointer}.qsh .old .card{position:relative;margin:0 0 8px;padding:14px;border:0!important;border-image:none!important;border-radius:6px;background:#1c100ae6!important}.qsh .old .card::before{' + F(16) + '}.qsh .old h3{font:700 16px/1.3 ' + GF + ';color:#ffdf9a}.qsh .old .btn{border:0!important;border-image:none!important;background:' + hb('btn') + ' center/100% 100%!important;color:#2e1704!important;height:46px;font:800 15px ' + IF + '!important}.qsh .emj{height:1.25em;vertical-align:-.25em}'
+  ].join('\n'); document.head.appendChild(s); });
+
 /* улаан тэмдэг: хуучин бүлгийн оронд шинэ гол + нэмэлт */
 ok(function(){ var _qb = qBadge; qBadge = function(){ var n = 0; ok(function(){ n = _qb.apply(this, arguments); var c = chCur(); if(c && chDone(c)) n--; }); ok(function(){ mig(); n += mainRdy() + sideRdy() + tgRdy() + cRdy(); }); return Math.max(0, n); }; });
 

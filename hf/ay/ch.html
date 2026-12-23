@@ -90,8 +90,11 @@ function back(){if(!now)return;const m=now.b,w=1400,h=Math.round(1400*S.offsetHe
  bx.drawImage(m,(w-a)/2,(h-b)/2,a,b);const g=bx.createLinearGradient(0,0,0,h);[[0,'#0006'],[.24,'#0000'],[.72,'#0000'],[1,'#0007']].forEach(q=>g.addColorStop(q[0],q[1]));bx.fillStyle=g;bx.fillRect(0,0,w,h)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)back()});
 let last=0;function loop(ms){requestAnimationFrame(loop);if(ms-last<32||document.hidden)return;last=ms;const t=ms/1000;parts(t);if(now){flags(t);moon(t)}}
+/* iPhone санах ой: transform:scale биш zoom ашиглана. scale үед Safari давхарга бүрийг 1671px хэмжээгээр хадгалж 400–900 МБ иддэг байсан */
+const RZ=document.createElement('div');RZ.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden';S.before(RZ);RZ.append(S);
+const place=(p,a,h,s)=>{RZ.style.width=a+'px';RZ.style.height=h+'px';RZ.style.transform=p?`translateX(${h}px) rotate(90deg)`:'none';S.style.transform='none';S.style.zoom=s};
 function lay(){let w=innerWidth,h=innerHeight,p=h>w;if(p)[w,h]=[h,w];const s=Math.min(h/941,w/1671);W=w/s;const H=h/s;dx=(W-1671)/2;
- S.style.width=W+'px';S.style.height=Math.max(941,H)+'px';S.style.transform=p?`translateX(${h}px) rotate(90deg) scale(${s})`:`scale(${s})`;
+ S.style.width=W+'px';S.style.height=Math.max(941,H)+'px';place(p,w,h,s);
  sc=Math.min(1.3,Math.max(.6,s*Math.min(devicePixelRatio||1,2)));
  fx.width=W*.5;fx.height=941*.5;at(fx,0,0,W,941);fl.width=FW*sc;fl.height=FH*sc;at(fl,FX+dx,FY,FW,FH);
  mo.width=(MW+30)*sc;mo.height=(MH+20)*sc;at(mo,108,2,MW+30,MH+20);
@@ -112,7 +115,7 @@ async function show(i){if(busy||i<0||i>29)return;busy=1;S.classList.add('sw');le
  $('go').className='a c g'+(lk?' k':'');$('gt').textContent=lk?'Цоожтой':d>=c[3]?'Нэгдсэн · орох':'Дарж орно';
  $('pg').textContent=(i+1)+'/30';$('l').disabled=!i;$('r').disabled=i===29;$('nx').hidden=i===29;seed();
  if(calm){parts(0);flags(0);moon(0)}
- S.classList.remove('sw');busy=0;ch(i+2).catch(()=>{})}
+ S.classList.remove('sw');busy=0;for(const k in G)if(k<i-1||k>i+1){const g=G[k];delete G[k];g.then(o=>{if(o)[o.e,o.F,o.b].forEach(m=>{if(!m.isConnected)m.removeAttribute('src')})},()=>{})}}
 (async()=>{U=await (await fetch('ui.json')).json();[U.Pole,U.Moon]=await Promise.all([mk(U.pole),mk(U.moon)]);
  S.style.setProperty('--l',`url(${U.left})`);pic('tt','title');pic('p1','green');pic('p2','small');pic('p3','big');pic('go','btn');pic('nb','rib');
  $('tt').innerHTML='<div class="a c g" style="left:190px;top:22px;width:450px;height:88px;font-size:56px">Түүхэн аян</div>';
