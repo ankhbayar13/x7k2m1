@@ -1285,9 +1285,10 @@ ok(function(){ var _bf = btFinish; btFinish = function(win){ var e = (typeof BT 
   try{ if(win && e && !done && W.balHg2() && !frIs(e) && !e.rep){ var got = [], boss = false;
     try{ boss = !!(cur && typeof e.back === 'string' && e.back.indexOf('cmap:') === 0 && cur.s >= CSN(cur.ci) - 1); }catch(x){}
     var sn = G2.stone[0] + Math.floor(Math.random() * (G2.stone[1] - G2.stone[0] + 1)); stnGain(sn); got.push({k: 'stn', e: '🔮', n: 'Ид шидийн чулуу', c: CHC[2], q: sn});
-    if(boss || Math.random() < G2.drop){ var it = g2New(G2.sl[Math.floor(Math.random() * 5)][0], g2Roll(boss ? G2.boss : G2.dr), 1); got.push(g2Item(it)); }
+    if(boss || Math.random() < G2.drop){ var it = g2New(G2.sl[Math.floor(Math.random() * 5)][0], g2Roll(boss ? G2.boss : G2.dr), 1); var gi = g2Item(it); gi.lb = G2.rn[it.r] + ' ' + it.st + '★'; got.push(gi); }
     try{ save(); }catch(x){}
-    if(got.length > 1) setTimeout(function(){ try{ rvShow('Тулааны олз', '<span style="font-size:46px">⚔</span>', got); }catch(x){} }, 900); } }catch(x){} return r; }; });
+    var inP = false; try{ inP = !!(W.brAdd && W.brAdd(got)); }catch(x){}   // олз ялалтын дэлгэцийн «Шагнал» самбарт орно; тэр дэлгэц байхгүй үед л тусдаа цонх
+      if(!inP && got.length > 1) setTimeout(function(){ try{ rvShow('Тулааны олз', '<span style="font-size:46px">⚔</span>', got); }catch(x){} }, 900); } }catch(x){} return r; }; });
 // шинэ баатрын бэлэг (админ ann/bal.nh = {h, t})
 function g2Nh(){ ok(function(){ if(!W.balHg2() || !gaCfg.nh || !gaCfg.nh.h) return; var o = g2S(), hid = gaCfg.nh.h, k = hid + ':' + (gaCfg.nh.t || 0); if(o.nh[k]) return; var hh = HEROES.find(function(x){ return x.id === hid; }); if(!hh) return;
   o.nh[k] = 1; var it = g2New(gaCfg.nh.s || 'sword', 3, 1, hid); try{ mailAdd('🎁 Шинэ баатар: ' + hh.n, hh.n + ' гарч ирсэн баярт зориулж «' + G2.rn[3] + ' ' + g2Name(it) + '» бэлэглэлээ. ' + hh.n + ' өмсвөл +' + Math.round(G2.hb * 100) + '% нэмэлт хүч өгнө. Агуулахад орсон.'); }catch(e){} try{ save(); }catch(e){}
