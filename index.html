@@ -3199,7 +3199,8 @@ function scard(ci,s,go){
   e.innerHTML='<div class="sci"><div class="sch">'+ico(t.ic,36)+'<div><b>'+(ci+1)+'-р бүлэг · '+t.n+'</b><div class="sm">'+(s+1)+'/'+CSN(ci)+' · '+(s===CSN(ci)-1?t.who:stName(ci,s))+'</div></div></div>'+
    (s===0?'<div class="sct"><b>Яагаад дайн болов?</b><br>'+k.why+'</div>':'')+
    '<div class="sct">'+stTxt(ci,s)+'</div>'+(s===CSN(ci)-1?'<div class="sct" style="color:#ffd770"><b>Түүхэн хүн:</b><br>'+k.bio+'</div>':'')+
-   '<div class="sct" style="color:#9fe08a"><b>📜 Түүхэн баатар:</b> '+((HEROES.find(x=>x.id===t.req)||{}).n||'')+' энэ тулаанд зайлшгүй оролцоно'+(S.heroes[t.req]?'':' (өөрийн баатар биш ч тус болно)')+'</div><div class="sm" style="margin:6px 0">Түүхээс сэдэвлэсэн өгүүллэг</div><button class="btn red" id="scgo">Тулалдах</button> <button class="btn" style="background:#5b3d1e" id="scno">Буцах</button></div>';
+   (s===CSN(ci)-1?'<div class="sct" style="color:#9fe08a"><b>📜 Түүхэн баатар:</b> '+((HEROES.find(x=>x.id===t.req)||{}).n||'')+' энэ тулаанд зайлшгүй оролцоно'+(S.heroes[t.req]?'':' (өөрийн баатар биш ч тус болно)')+'</div>':'')+
+   '<div class="sm" style="margin:6px 0">Түүхээс сэдэвлэсэн өгүүллэг</div><button class="btn red" id="scgo">Тулалдах</button> <button class="btn" style="background:#5b3d1e" id="scno">Буцах</button></div>';
   document.body.appendChild(e); $('scgo').onclick=()=>{ e.remove(); go(); }; $('scno').onclick=()=>e.remove(); }
 function campStart(ci,s,skip){
   if(!stOpen(ci,s)){ say('Эхлээд өмнөх алхмыг дуусга'); return; }
@@ -3207,7 +3208,7 @@ function campStart(ci,s,skip){
   if(!skip){ scard(ci,s,()=>campStart(ci,s,1)); return; }
   if(!stmSpend()) return;
   const t=CAMP[ci], p=stepP(ci,s); closeM();
-  startBattle(0,{n:t.n+': '+(s===CSN(ci)-1?'БОСС · '+t.who:stName(ci,s)),fc:t.fc,p:p,g:Math.round(campRwP(ci,s)*0.45),m:Math.round(campRwP(ci,s)*0.12),bi:Math.min(6,Math.floor((ci*4+Math.min(s,3))/4)),req:t.req,hb:cpHb(ci),rep:!!(S.camp&&S.camp.done&&S.camp.done[ci+':'+s]),cb:()=>campWin(ci,s),back:'cmap:'+ci,map:ci===5?5:BIOMAP[t.bio]});
+  startBattle(0,{n:t.n+': '+(s===CSN(ci)-1?'БОСС · '+t.who:stName(ci,s)),fc:t.fc,p:p,g:Math.round(campRwP(ci,s)*0.45),m:Math.round(campRwP(ci,s)*0.12),bi:Math.min(6,Math.floor((ci*4+Math.min(s,3))/4)),req:s===CSN(ci)-1?t.req:null,hb:cpHb(ci),rep:!!(S.camp&&S.camp.done&&S.camp.done[ci+':'+s]),cb:()=>campWin(ci,s),back:'cmap:'+ci,map:ci===5?5:BIOMAP[t.bio]});
 }
 function btLayout(U,W,H,e){
   const cols=s=>s?{heavy:0.62,foot:0.62,cav:0.73,archer:0.85}:{heavy:0.38,foot:0.38,cav:0.27,archer:0.15};
