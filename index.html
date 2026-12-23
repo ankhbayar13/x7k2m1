@@ -9316,7 +9316,7 @@ function dnUse(){
 
 
 /* p32/bgm.js — 201: тоглоомын арын хөгжим: тосгонд bgm.m4a, тулалдаанд battle.m4a (хоёулаа давтагдана); дууны хэмжээг Цэс → Бусад → Хөгжим-өөр тохируулна */
-var BGM={u:{},st:{},t:{},F:{village:'bgm.m4a?v=1',battle:'battle.m4a?v=1'}};
+var BGM={u:{},st:{},t:{},F:{village:'bgm.m4a?v=2',battle:'battle.m4a?v=1'}};
 try{ if(localStorage.getItem('musv')==null) MUSV.vol=0.05; }catch(e){}
 function bgmKey(k){ return k==='battle'?'battle':'village'; }
 function bgmLoad(k,cb){
@@ -30776,5 +30776,26 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="hf/lb/lb.js?v=1"></script>
 <script src="hf/lb/bs.js?v=1"></script>
 <script src="hf/lb/aya.js?v=5"></script>
+<script id="vilmus">
+/* Тосгоны хөгжим (bgm.m4a) ЗӨВХӨН тосгонд сонсогдоно: дэлхийн газрын зураг, түүхэн аян, тулаан, арена, наадам, найзын нутаг,
+   шатар, карт, далай руу ороход зогсоод, тосгондоо буцаж ирэхэд үргэлжилнэ. Тосгон дээр нээгддэг барилга, цүнх, дэлгүүрийн цонхонд хэвээр явна.
+   Шинэ том дэлгэц нэмбэл ID-г нь PL-д, цонхны түлхүүрийг KY-д нэмнэ. */
+(function(){
+  const PL=['wmap','chs','btl','rts','nvy','obw','vil','archov','raceov','wrsov','hzov','duov','sdov','sq','sdq','cgv'];
+  const KY=/^(camp|cmap|wmap|arena|tarena|naadam|nd|dain)(:|$)|^nd(bokh|lb)$/;
+  const shown=e=>{ const c=getComputedStyle(e); return c.display!=='none'&&c.visibility!=='hidden'; };
+  const away=()=>{ try{ if(typeof cur==='string'&&KY.test(cur)) return true; }catch(e){}
+    return PL.some(i=>{ const e=document.getElementById(i); return !!e&&shown(e); }); };
+  window.vilAway=away;
+  const stop=()=>{ const a=MUSV.a.village; if(a&&!a.paused) a.pause(); };
+  const _mp=musPlay;
+  musPlay=function(k){ if(k!=='battle'&&away()){ MUSV.want='village'; const b=MUSV.a.battle; if(b&&!b.paused) b.pause(); stop(); return; } return _mp.apply(this,arguments); };
+  setInterval(()=>{ try{
+    if(away()){ stop(); return; }
+    if(document.hidden||!MUSV.on||!MUSV.unl||MUSV.want!=='village') return;
+    const a=MUSV.a.village; if(a&&a.paused) musPlay('village');
+  }catch(e){} },300);
+})();
+</script>
 </body>
 </html>
