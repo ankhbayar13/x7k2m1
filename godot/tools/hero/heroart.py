@@ -27,6 +27,7 @@ for f in glob.glob(S+'/*.img'):
     elif n.startswith('rl_'): G['h'+n]=fit(im,130,130)
 for i in range(1,6): U[f'hf{i}']=fit(op(H+f'hb/f{i}.webp'),190,250); U[f'gr{i}']=fit(op(H+f'gr{i}.webp'),150,150)
 for a,b,z in (('hi1','i1',150),('hi2','i2',150),('hi3','i3',150),('hsk','sk',180),('hring','ring',200),('st1','st1',72),('st0','st0',72)): U[a]=fit(op(H+'hb/'+b+'.webp'),z,z)
+for a in 'SL': G['bk'+a]=fit(op(R+'/rts/shu_scroll'+a+'.webp'),220,220)
 page('hu',U,1024); page('hg',G,1024)
 for h in d['H']:
     i=h['id']; m=Image.new('RGBA',(4*120,112))
