@@ -28,9 +28,11 @@
   const st=document.createElement('style');st.id='lbcss';st.textContent=css;document.head.appendChild(st);
   const L=()=>document.getElementById('btl'), wide=()=>!!(BT&&BT.W>BT.H*1.25);
   const tag=()=>{const e=L();if(e)e.classList.toggle('lb',wide()&&!(BT.e&&BT.e.hbf));};
-  /* сонгох үед баатрууд, дайсан доод зурвасны дээр бүтэн харагдана (эхлэхэд goSpread буцааж байрлуулна) */
-  const lift=()=>{const B=BT;if(!B||!B.wait||!L()||!L().classList.contains('lb'))return;const U=B.units;if(!U.length)return;const top=B.H*.41,bot=B.H*.645,ys=U.map(u=>u.hy),a=Math.min(...ys),b=Math.max(...ys);if(b<=bot+1)return;
-    U.forEach(u=>{u.hy=top+(b>a?(u.hy-a)/(b-a):.5)*(bot-top);u.y=u.hy;});};
+  /* ТОГТМОЛ БАЙРЛАЛ (сонголт, тулаан хоёуланд): урд 1 · дунд 2 · ард 2. Дайсан толин тусгал. Харваачид ард талын байрнаас эхэлж авна. */
+  const FP=[[.395,.61],[.255,.52],[.295,.705],[.115,.52],[.155,.705],[.05,.61],[.2,.61]];
+  const lift=()=>{const B=BT;if(!B||!L()||!L().classList.contains('lb'))return;[0,1].forEach(sd=>{const free=[0,1,2,3,4,5,6],own=B.units.filter(u=>(u.side?1:0)===sd&&!u.sup),ar=own.filter(u=>u.type==='archer'),ot=own.filter(u=>u.type!=='archer');
+    const put=(u,o)=>{const i=o.find(k=>free.includes(k));if(i==null)return;free.splice(free.indexOf(i),1);const x=B.W*(sd?1-FP[i][0]:FP[i][0]),y=B.H*FP[i][1];u.hx=x;u.hy=y;if(B.wait&&!B.vs){u.x=u.sx=x;u.y=u.sy=y;}};
+    ar.forEach(u=>put(u,[3,4,2,1,0,5,6]));ot.forEach(u=>put(u,[0,1,2,3,4,5,6]));});};
   const _r=btRedeploy;btRedeploy=function(){const r=_r.apply(this,arguments);try{tag();lift();}catch(e){}return r;};
   /* баатрын 5 нүд + хоёр талын гүйлгэх сум */
   let SX=0,SB=null;
@@ -44,6 +46,17 @@
     if(!pn.querySelector('.lbc1'))[['lbc1',-1,'Өмнөх'],['lbc2',1,'Дараах']].forEach(x=>{const k=document.createElement('button');k.className=x[0];k.setAttribute('aria-label',x[2]);k.onclick=()=>{const q=document.getElementById('btray');if(q)q.scrollBy({left:x[1]*parseFloat(pn.style.getPropertyValue('--sw'))*3,behavior:'smooth'});};pn.appendChild(k);});
     if(SB!==BT){SB=BT;SX=0;}t.scrollLeft=SX;t.onscroll=st;st();};
   const _t=btTray;btTray=function(){try{tag();}catch(e){}const r=_t.apply(this,arguments);try{slots();}catch(e){}return r;};
+  const _g=goSpread;goSpread=function(){const r=_g.apply(this,arguments);try{lift();}catch(e){}return r;};
+  /* хөл доорх эргэлддэг цагираг (манайх цэнхэр, дайсан улаан) + толгой дээр: нэр → [элемент][цус] */
+  const I={},pic=(k,u)=>{let i=I[k];if(!i){i=I[k]=new Image();i.src=u;}return i.complete&&i.naturalWidth?i:null;};
+  window.lbOn=()=>{const e=L();return !!(e&&BT&&e.classList.contains('lb'));};
+  window.lbRing=function(c,u,t){if(u.hp<=0||u.sup)return;const m=pic(u.side?'r':'b','hf/lb/'+(u.side?'rr':'rb')+'.webp'+V);if(!m)return;
+    const r=49;c.save();c.translate(u.x,u.y);c.scale(1,.4);c.rotate((u.side?-1:1)*t*.9);c.drawImage(m,-r,-r,r*2,r*2);c.restore();};
+  window.lbHead=function(c,u){if(u.hp<=0||u.sup||u.tk)return;const k=window.uEl&&window.uEl(u),e=k&&pic('el'+k,'hf/sq/el_'+k+'.webp?v=1'),W=66,E=k?21:0,x=u.x-(W+E-4)/2,y=u.y-STDH-1;
+    c.save();c.globalAlpha=1;if(!(window.hbBar&&window.hbBar(c,u,x+E-4,y,W))){c.fillStyle='#000';c.fillRect(x+E,y-7,W-8,6);c.fillStyle=u.side?'#d9382c':'#6fd04a';c.fillRect(x+E+1,y-6,(W-10)*Math.max(0,u.hp/u.max),4);}
+    if(e)c.drawImage(e,x,y-17,22,22);
+    if(u.name){c.font='bold 11px sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#000';c.strokeText(u.name,u.x+E/2,y-15);c.fillStyle=u.side?'#ffb0a0':'#ffe9b0';c.fillText(u.name,u.x+E/2,y-15);}
+    c.restore();};
   const CR='<svg class="lbc" viewBox="0 0 24 20"><path d="M1 4l6 5 5-8 5 8 6-5-3 15H4z"/></svg>';
   /* товчлуур дээрх «Хурц цох…» → бүтэн нэр */
   const full=()=>{document.querySelectorAll('#bu-sks .bu-sk small').forEach(e=>{const t=e.textContent;if(t.slice(-1)!=='…')return;const i=+e.parentNode.dataset.i,a=t.slice(0,-1);
