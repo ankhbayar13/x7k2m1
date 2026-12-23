@@ -16926,11 +16926,6 @@ window.skMul=function(id,i){ return 1+SKLM*(skLv(id,i)-1); };
           const g=u.go, tg=g&&g.tg; if(!tg||tg.hp<=0&&g.ph==='back') return;
           if(g.ph==='back'||ai>1) return;
           c.save(); c.strokeStyle='#ff4a3a'; c.lineWidth=3; c.shadowColor='#ff3a2a'; c.shadowBlur=9; c.restore();
-          const x0=u.x, y0=u.y-H*0.55, x1=tg.x, y1=tg.y-H*0.55, mx=(x0+x1)/2, my2=Math.min(y0,y1)-46-Math.abs(x1-x0)*0.12;
-          c.save(); c.strokeStyle='#ffe08a'; c.lineWidth=2.5; c.shadowColor='#ff9a2a'; c.shadowBlur=6; c.setLineDash([]);
-          c.beginPath(); c.moveTo(x0,y0); c.quadraticCurveTo(mx,my2,x1,y1); c.stroke();
-          const ang=Math.atan2(y1-my2,x1-mx); c.fillStyle='#ffe08a'; c.beginPath(); c.moveTo(x1,y1); c.lineTo(x1-12*Math.cos(ang-0.45),y1-12*Math.sin(ang-0.45)); c.lineTo(x1-12*Math.cos(ang+0.45),y1-12*Math.sin(ang+0.45)); c.closePath(); c.fill();
-          c.restore();
         });
       }
       c.restore();
@@ -23519,6 +23514,7 @@ window.RINGAR=0.4557291666666667;
         for(let i=0;i<2;i++){ const kk=Math.min(1,Math.max(0,(s.t-i*0.25)/0.9)); if(kk<=0||kk>=1) continue; c.globalAlpha=(1-kk)*0.9; c.strokeStyle='rgb('+col+')'; c.lineWidth=3-kk*2; c.beginPath(); c.ellipse(u.x,u.y+2,14+kk*42,(14+kk*42)*0.38,0,0,6.283); c.stroke(); }
         // гэрлийн багана
         const bh=64, g=c.createLinearGradient(0,u.y+2-bh,0,u.y+2); g.addColorStop(0,'rgba('+col+',0)'); g.addColorStop(1,'rgba('+col+',0.55)'); c.globalAlpha=a*0.55*(1-k*0.6); c.fillStyle=g; c.fillRect(u.x-13,u.y+2-bh,26,bh);
+        if(window.lbOn&&window.lbOn()) return;   // хэвтээд дээд булангийн урсгалд гарна (hf/lb/lb.js)
         // шошго
         const y0=u.y-66-Math.min(1,s.t/0.3)*6, txt=s.txt, nm=s.nm;
         c.globalAlpha=a; c.textAlign='center'; c.lineJoin='round'; c.font='bold 11px sans-serif'; const w=Math.min(190,Math.max(c.measureText(txt).width,nm?c.measureText(nm).width*0.9:0)+22), h=nm?28:19;
