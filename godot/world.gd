@@ -167,6 +167,7 @@ func start() -> void:
 	var gr := Gradient.new()
 	gr.offsets = PackedFloat32Array([0.0, 0.5, 1.0]); gr.colors = PackedColorArray([Color(1, 0.667, 0.275, 0.5), Color(1, 0.51, 0.157, 0.18), Color(1, 0.471, 0.118, 0)])
 	rad.gradient = gr
+	GX.world = self; GX.placed = B
 	build_ground()
 	build_under()
 	ysort = layer("ysort"); ysort.y_sort_enabled = true
@@ -233,7 +234,7 @@ func build_under() -> void:
 	m.set_shader_parameter("dirt", Assets.t("gd0")); m.set_shader_parameter("w", 0.62)
 	var q: Array = V.road
 	m.set_shader_parameter("org", Vector2(q[0], q[1])); m.set_shader_parameter("sz", Vector2(q[2], q[3]))
-	r = item(under, Vector2.ZERO, m); rids.append(r)
+	r = item(under, Vector2.ZERO, m); rids.append(r); road_mat = m; road_rid = r
 	img(r, Assets.t("road_mask"), Rect2(q[0], q[1], q[2], q[3]))
 
 func build_static() -> void:
@@ -242,11 +243,8 @@ func build_static() -> void:
 		var tx := Assets.t(p[0]); var w: float = p[3]; var h := w * aspect(p[0])
 		var r := item(ysort, Vector2(p[1], p[2] + h), pm); rids.append(r); celled(r, Vector2(p[1], p[2] + h))
 		img(r, tx, Rect2(0, -h, w, h))
-	for b in V.b:
-		if b.k == "hashaa": continue
-		var y: float = b.r.y + b.r.sh
-		var r := item(ysort, Vector2(b.r.x, y)); rids.append(r)
-		for d in b.d: img(r, Assets.t(d[0]), Rect2(d[6] - b.r.x, d[7] - y, d[8], d[9]), Rect2(d[2], d[3], d[4], d[5]), d[1])
+		stones[r] = Rect2(p[1], p[2], w, h)
+	for b in V.b: raise_b(b)
 	var sh := Shader.new(); sh.code = TREE
 	tree_mat = ShaderMaterial.new(); tree_mat.shader = sh
 
@@ -272,7 +270,7 @@ func set_season(s: int) -> void:
 		var r := item(under, Vector2.ZERO); tree_rids.append(r)
 		img(r, Assets.t("lake"), Rect2(V.lake[1], V.lake[2], V.lake[3], V.lake[4]))
 	var pr := item(under, Vector2.ZERO); tree_rids.append(pr)
-	img(pr, Assets.t("pn3"), Rect2(V.pen[0], V.pen[1], V.pen[2], V.pen[3]))
+	img(pr, Assets.t("pn3"), Rect2(V.pen[0], V.pen[1], V.pen[2], V.pen[3])); pen_rid = pr; RenderingServer.canvas_item_set_transform(pr, Transform2D(0, pen_off))
 	for i in V.peaks.size():
 		var p: Dictionary = V.peaks[i]
 		var k: String = ("mt_w" if win else "mt_s") + str(i % 6)
@@ -323,7 +321,7 @@ func tick(dt: float, move := true) -> void:
 			continue
 		# far ones are only looked at three times a second
 		if not e.visible and e.i % 10 != slow: continue
-		var fg := day.at(3, e.i, i); var p := day.pos(e.i, f)
+		var fg := day.at(3, e.i, i); var p := day.pos(e.i, f) + (pen_off if e.d.kind == "animal" else Vector2.ZERO)
 		e.visible = fg & 16 != 0 and view.has_point(p)
 		if not e.visible: continue
 		var sb := day.at(4, e.i, i); var s1 := day.at(4, e.i, mini(i + 1, day.n - 1)); var st := -1.0
@@ -332,6 +330,8 @@ func tick(dt: float, move := true) -> void:
 		e.say = day.said(e.i, i) if e.pf else ""
 		if e.say != "": say_on.append(e)
 	if not frozen: caravan.step(dt)
+	if bars.size() and int(GX.now()) != bar_s:
+		bar_s = int(GX.now()); for q in bars: q[0].queue_redraw(); fade(q[1])
 	caravan.show_in(view)
 	bobs.position.y = sin(Clk.t * 3) * 0.6; arrs.position.y = -absf(sin(Clk.t * 4)) * 0.8
 	for q in fences: q.show_in(view)
@@ -387,8 +387,13 @@ func mark(par: Node2D, kind: String, q: Array, f: Callable) -> Node2D:
 	return n
 
 func build_marks() -> void:
-	var lo := layer("lab_out"); var lf := layer("lab"); var st := layer("stars")
+	var lo := layer("lab_out"); var lf := layer("lab"); var st := layer("stars"); bars.clear()
 	for b in V.b:
+		if GX.sites.has(b.k):
+			var n := mark(st, "site", [b.r.x + b.r.w / 2, b.r.y - 3.0], func(n: Node2D) -> void:
+				var q: Dictionary = GX.sites.get(b.k, {start = 0.0, end = 1.0}); var p := clampf((GX.now() - q.start) / maxf(1, q.end - q.start), 0.03, 1)
+				n.draw_rect(Rect2(-9, -1.5, 18, 3), Color.BLACK); n.draw_rect(Rect2(-8.5, -1, 17, 2), Color("3a2a1a")); n.draw_rect(Rect2(-8.5, -1, 17 * p, 2), Color("7fc24a")))
+			bars.append([n, b.k]); continue
 		var x: float = b.r.x + b.r.w / 2; var y: float = b.r.y - (4.0 if b.k == "hashaa" else 0.5)
 		for k in 2:
 			mark([lo, lf][k], "label", [x, y], func(n: Node2D) -> void:
@@ -396,7 +401,7 @@ func build_marks() -> void:
 				Assets.text(n.get_canvas_item(), "LiberationSans-Bold", s, 0, 0, PX, Color("fff6dc") if k else Color(0, 0, 0, 0), 0, 0.0 if k else PX / 7.0, Color(0, 0, 0, 0.85), 1.0, wsc))
 		mark(st, "gold" if b.lv >= 10 else "white", [x, y - 3.2], func(n: Node2D) -> void:
 			var l := int(b.lv); stars(n, (1 if l < 15 else 2 if l < 20 else 3) if l >= 10 else clampi(l - 1, 0, 6), l >= 10)); marks[-1].append(b)
-	bobs = layer("bobs"); arrs = layer("arrs")
+	bobs = layer("bobs"); arrs = layer("arrs"); tops = [lo, lf, st, bobs, arrs]
 	var r: Dictionary = B.hashaa.r; var m: int = V.bub.size(); var D: Array = V.disc; var dr := Rect2(D[0], D[1], D[2], D[3])
 	for i in m: mark(bobs, "bub", [r.x + r.w / 2, r.y - 7, i - m / 2.0], func(n: Node2D) -> void: n.draw_texture_rect(Assets.t("b_" + V.bub[i]), Rect2(0, 0, 11, 11 * aspect("b_" + V.bub[i])), false))
 	for q in V.warn:
@@ -408,7 +413,8 @@ func build_marks() -> void:
 
 # a building went up: new number and stars
 func relevel() -> void:
-	for b in V.b: b.lv = GS.lv(b.k)
+	for b in V.b:
+		if b.lv != GS.lv(b.k): b.lv = GS.lv(b.k); if FRESH.has(b.k): raise_b(b)
 	for q in marks:
 		if q[1] == "label" or q.size() > 4 and q[4] is Dictionary: q[0].queue_redraw()
 		if q.size() > 4 and q[4] is Dictionary: q[1] = "gold" if q[4].lv >= 10 else "white"
@@ -492,3 +498,104 @@ func draw_top() -> void:
 		var y := fmod(i * 91.7 + t * v, chh); var s := 2.0 + (i % 3) if win else 4.0
 		top.draw_rect(Rect2(x, y, s, s if win else s * 0.6), Color(1, 1, 1, .88) if win else ((Color8(222, 110, 30, 235) if i % 2 else Color8(205, 165, 40, 235)) if season == 2 else Color8(255, 175, 205, 230)))
 	top.draw_set_transform(Vector2.ZERO)
+
+# ---- buildings that are moved or added while playing
+const EDGE := 6.0; const FRESH := ["ger5", "tarialan2", "tarialan3", "tarialan4", "tarialan5", "modcex2", "modcex3", "modcex4", "modcex5", "khk", "lsm", "hsm"]
+var stones := {}; var bit := {}; var road_mat: ShaderMaterial; var road_rid: RID; var road_vp: SubViewport; var pen_rid := RID(); var pen_off := Vector2.ZERO; var tops := []; var bars := []; var bar_s := 0
+func main_full() -> bool: return get_parent().get_parent().win.full()
+
+# size and pictures of a building standing at (0, 0): [w, h, [[texture, alpha, part of it, place], ..]]
+func look(k: String, L: int) -> Array:
+	if k in ["khk", "lsm", "hsm"]:
+		var S: Vector2 = {khk = Vector2(75.4, 63.6456), lsm = Vector2(70.2, 53.4857), hsm = Vector2(70.2, 51.2232)}[k]; var big: float = {khk = 526.0, lsm = 462.0, hsm = 492.0}[k]
+		var t := Assets.tex("win/v/%s%d" % [k, clampi(L, 1, 5)]); var z := t.get_size() * (S.x / big); return [S.x, S.y, [[t, 0.6 if L < 1 else 1.0, Rect2(Vector2.ZERO, t.get_size()), Rect2(Vector2((S.x - z.x) / 2, S.y - z.y), z)]]]
+	if k.begins_with("tarialan"):
+		var w := 44.2; var h := 19.7256; var o := [[Assets.t("fm_locked"), 1.0, Rect2(0, 0, 242, 108), Rect2(0, 0, w, h)]]
+		for i in [1, 2, 4, 6, 8][clampi(L, 1, 5) - 1]: var c: int = i / 2; var r: int = i % 2; o.append([Assets.t("fm_plow"), 1.0, Rect2(c * 60.5, r * 54, 60.5, 54), Rect2(c * w / 4, r * h / 2, w / 4, h / 2)])
+		return [w, h, o]
+	var tx: Texture2D = Assets.t("gerT1") if k == "ger5" else Assets.t("mod2") if L > 7 else Assets.tex("win/v/mod1"); var W0 := 39.0 if k == "ger5" else 36.4 if L > 7 else 28.6
+	var s := tx.get_size() if k != "ger5" else Vector2(237, 176); var H0 := W0 * s.y / s.x; return [W0, H0, [[tx, 1.0, Rect2(Vector2.ZERO, s), Rect2(0, 0, W0, H0)]]]
+func parts_of(k: String) -> Array:  # the same for any building, as it stands now
+	if not B.has(k) or FRESH.has(k): return look(k, maxi(1, GS.lv(k)) if not k in ["khk", "lsm", "hsm"] else GS.lv(k))
+	var b: Dictionary = B[k]; var o := []
+	if k == "hashaa": o.append([Assets.t("pn3"), 1.0, Rect2(Vector2.ZERO, Assets.t("pn3").get_size()), Rect2(V.pen[0] + pen_off.x - b.r.x, V.pen[1] + pen_off.y - b.r.y, V.pen[2], V.pen[3])])
+	for d in b.d: o.append([Assets.t(d[0]), d[1], Rect2(d[2], d[3], d[4], d[5]), Rect2(d[6] - b.r.x, d[7] - b.r.y, d[8], d[9])])
+	return [b.r.w, b.r.sh, o]
+func raise_b(b: Dictionary) -> void:
+	if b.k == "hashaa": return
+	if bit.has(b.k):
+		RenderingServer.free_rid(bit[b.k]); rids.erase(bit[b.k])
+	var P := parts_of(b.k); if FRESH.has(b.k): b.r.w = P[0]; b.r.h = P[1]; b.r.sh = P[1]
+	var y: float = b.r.y + b.r.sh; var r := item(ysort, Vector2(b.r.x, y)); rids.append(r); bit[b.k] = r
+	for d in P[2]: img(r, d[0], Rect2(d[3].position - Vector2(0, b.r.sh), d[3].size), d[2], d[1])
+	if GX.seal.size() and b.k.begins_with("ger"):  # the player's seal over the door
+		var sz: float = clampf(b.r.w * 0.1, 5, 8); var q := Rect2(b.r.w * 0.5 - sz / 2, b.r.h * 0.30 - b.r.sh, sz, sz); var c := Color("c9972b")
+		RenderingServer.canvas_item_add_rect(r, q.grow(0.6), Color("3b2815")); RenderingServer.canvas_item_add_rect(r, Rect2(q.position - Vector2(0.6, 0.6), Vector2(sz + 1.2, 0.5)), c); RenderingServer.canvas_item_add_rect(r, Rect2(q.position + Vector2(-0.6, sz + 0.1), Vector2(sz + 1.2, 0.5)), c)
+		RenderingServer.canvas_item_add_texture_rect(r, q, seal_tex().get_rid())
+	fade(b.k)
+func fade(k: String) -> void:  # a building that is being built is half seen
+	if not bit.has(k): return
+	var a := 1.0; if GX.sites.has(k): var q: Dictionary = GX.sites[k]; a = 0.35 + 0.4 * clampf((GX.now() - q.start) / maxf(1, q.end - q.start), 0, 1)
+	RenderingServer.canvas_item_set_modulate(bit[k], Color(1, 1, 1, a))
+func ready_b(k: String) -> void: B[k].lv = GS.lv(k); raise_b(B[k]); remark()
+
+# the same rule as the current game: inside the open land, 6 away from other buildings, not on water, rocks or trees
+func free_spot(k: String, p: Vector2) -> bool:
+	var P := parts_of(k); var ex: float = B[k].r.h - B[k].r.sh if B.has(k) else 0.0; var r := Rect2(p, Vector2(P[0], P[1] + ex))
+	if r.position.x < 2 or r.end.x > WW - 2 or r.position.y < 48 or r.end.y > WH - 8: return false
+	if lock: for q in L.zones: if Rect2(q[0] * L.zw, q[1] * L.zh, L.zw, L.zh).grow(2).intersects(r): return false
+	for j in B: if j != k and Rect2(B[j].r.x, B[j].r.y, B[j].r.w, B[j].r.h).grow(EDGE).intersects(r): return false
+	for q in V.ponds + V.peaks: if Rect2(q.x, q.y, q.w, q.h).intersects(r): return false
+	for t in V.trees: if Rect2(t[0] + 3, t[1] + 6, 10, V.treeH - 6).intersects(r): return false
+	return true
+func auto_spot(k: String, view: Rect2):  # nearest free place, first inside what is seen
+	var P := parts_of(k); var g: Dictionary = B.ger.r
+	for go in 2:
+		var o: Vector2 = view.get_center() if go == 0 else Vector2(g.x + g.w / 2, g.y + g.h / 2)
+		for i in 37:
+			var q := i * 6.0; var n := maxi(8, roundi(q / 3)) if i else 1
+			for j in n:
+				var a := float(j) / n * TAU; var p := ((o + Vector2(q * cos(a), q * 0.85 * sin(a)) - Vector2(P[0], P[1]) / 2) / 2).round() * 2
+				if (go or view.encloses(Rect2(p, Vector2(P[0], P[1])))) and free_spot(k, p): return p
+	return null
+func put_b(k: String, p: Vector2) -> void:
+	if B.has(k):
+		var b: Dictionary = B[k]; var d := p - Vector2(b.r.x, b.r.y); b.r.x = p.x; b.r.y = p.y
+		for q in b.d: q[6] += d.x; q[7] += d.y
+		for a in V.arrows: if a[0] == k: a[1] += d.x; a[2] += d.y
+		if k == "hashaa": pen_off += d; RenderingServer.canvas_item_set_transform(pen_rid, Transform2D(0, pen_off))
+		raise_b(b)
+	else:
+		var P := look(k, 1); var b := {k = k, lv = GS.lv(k), n = GS.D.bld[k].n, d = [], r = {x = p.x, y = p.y, w = P[0], h = P[1], sh = P[1]}}; V.b.append(b); B[k] = b; raise_b(b)
+	road(); remark()
+func remark() -> void:  # labels, stars and signs again, in the same place among the layers
+	var i: int = tops[0].get_index(); for q in tops: remove_child(q); q.queue_free()
+	marks.clear(); build_marks(); for q in tops: move_child(q, i); i += 1
+	fit_marks()
+
+# roads run from the main ger down and from every door to it; drawn anew into a small picture after a change
+func road() -> void:
+	var R := []; var g: Dictionary = B.ger.r; var gx: float = g.x + g.w / 2; var gy: float = g.y + g.sh; var mx := roundf(gx - 3); var far := gy + 8; var D := []
+	for b in V.b: if b.k != "ger": D.append(Vector2(b.r.x + b.r.w / 2, b.r.y - 3 if b.k == "hashaa" else b.r.y + b.r.sh + 1)); far = maxf(far, D[-1].y + 3)
+	R.append(Rect2(mx, gy, 6, far - gy))
+	for d in D: var a := minf(d.x, mx + 3); var z := maxf(d.x, mx + 3); R.append(Rect2(roundf(a - 2), roundf(d.y - 1), roundf(z - a + 4), 5))
+	var o: Rect2 = R[0]; for r in R: o = o.merge(r)
+	o = Rect2(o.position.floor() - Vector2(4, 4), Vector2.ZERO).expand(o.end.ceil() + Vector2(4, 4)); var K := minf(5, 2048 / maxf(o.size.x, o.size.y))
+	if road_vp: road_vp.queue_free()
+	road_vp = SubViewport.new(); road_vp.size = Vector2i((o.size * K).ceil()); road_vp.disable_3d = true; road_vp.render_target_update_mode = SubViewport.UPDATE_ONCE; add_child(road_vp)
+	var bk := ColorRect.new(); bk.color = Color.BLACK; bk.size = road_vp.size; road_vp.add_child(bk); var n := Node2D.new(); n.scale = Vector2(K, K); n.position = -o.position * K; road_vp.add_child(n)
+	n.draw.connect(func() -> void:
+		for t in 6: for r in R: n.draw_rect(r.grow((5 - t) * 0.45 - 0.6), Color(1, 1, 1, 0.2)))
+	road_mat.set_shader_parameter("org", o.position); road_mat.set_shader_parameter("sz", o.size)
+	RenderingServer.canvas_item_clear(road_rid); img(road_rid, road_vp.get_texture(), o)
+	for r in stones.keys():  # small stones and grass under a building or on a road go away
+		if R.any(func(q): return q.grow(3).intersects(stones[r])) or V.b.any(func(b): return Rect2(b.r.x, b.r.y, b.r.w, b.r.h).grow(3).intersects(stones[r])):
+			RenderingServer.canvas_item_set_visible(r, false); stones.erase(r); for c in cells: cells[c].erase(r)
+
+var _seal: ImageTexture
+func seal_tex() -> ImageTexture:
+	if _seal == null: _seal = ImageTexture.create_from_image(load("res://w_seal.gd").image(GX.seal))
+	return _seal
+func reseal() -> void:
+	_seal = null; for k in B: if k.begins_with("ger"): raise_b(B[k])
+	for e in ents: e.tam()

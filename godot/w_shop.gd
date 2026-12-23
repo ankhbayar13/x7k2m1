@@ -90,6 +90,7 @@ func _hrs(c: Kit) -> float:
 	return 0
 func _spd(c: Kit, k: String) -> float:
 	var S := c.size; c.panel(Rect2(0, 0, S.x, S.y)); var q: bool = GS.ws[k].n > 0; c.tx(Kit.TI, "Хурдасгах", S.x / 2, 32, 21, Kit.GLD, 0); var W := S.x - 36; var hw := (W - 7) / 2; var al := maxi(1, ceili(GS.wleft(k) / 360)); var h := (S.y - 76 - 24) / 3
-	c.btn(Rect2(18, 56, W, minf(62, h)), "Үлдэгдэл цаг", Callable(), 1, 17, "Алга", true); for i in 2: c.btn(Rect2(18 + i * (hw + 7), 56 + h + 8, hw, minf(62, h)), ["1 цаг", "8 цаг"][i], Callable(), 1, 17, "Алга", true)
+	c.btn(Rect2(18, 56, W, minf(62, h)), "Хурдасгагч", w.find("spd").speed.bind("w:" + k), 1, 18, "", not q)
+	c.btn(Rect2(18, 56 + h + 8, W, minf(62, h)), "Үлдэгдэл цаг", w.act(GX.usebank.bind("w:" + k)), 1, 17, GS.tm(GX.bank) if GX.bank >= 60 else "Алга", not q or GX.bank < 60)
 	c.btn(Rect2(18, 56 + 2 * (h + 8), W, minf(64, h)), "Шууд дуусгах", func(): w.find("ask").confirm("Захиалгыг шууд дуусгах уу?", "%d Алт" % al, alt.bind(k)), 0, 18, "%d Алт" % al if q else "Захиалга алга", not q or GS.res.alt < al, "", "i_alt" if q else ""); return 0
 func alt(k: String) -> void: var a := maxi(1, ceili(GS.wleft(k) / 360)); GS.res.alt -= a; GS.wcut(k, INF)

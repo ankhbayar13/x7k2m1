@@ -12,7 +12,7 @@ func title(k: String) -> String:
 	if k.begins_with("grp:"): return GRP[b(k)][0]
 	return "Гол гэр" if b(k) == "ger" else "Жижиг гэр" if b(k) in GS.GERS else GS.D.bld[b(k)].sn
 func bg(k: String) -> String: return BGS.get(b(k).rstrip("2345"), "build") if k.begins_with("bld:") else "build"
-func live(k: String) -> bool: return GS.upg.size() > 0 if not k.begins_with("bld:") else GS.upg.has(b(k))
+func live(k: String) -> bool: return GS.upg.size() + GX.sites.size() > 0 if not k.begins_with("bld:") else GS.upg.has(b(k))
 func header(c: Kit, k: String, r: Rect2) -> void:
 	if k == "barilga":
 		var tw := minf(104, (r.size.x - 112) / 4 - 4); var x := r.position.x + 8
@@ -66,7 +66,8 @@ func _raise(c: Kit, k: String) -> float:
 		var ew := (S.x - 7 * (extra.size() - 1)) / extra.size(); for i in extra.size(): c.btn(Rect2(i * (ew + 7), S.y - 48, ew, 46), extra[i][0], extra[i][1], 1, 17)
 	if GS.upg.has(k):
 		var u: Dictionary = GS.upg[k]; var t: float = u.end - GS.now(); c.tx(Kit.TI, "Lv %d болж байна" % (L + 1), S.x / 2, H * 0.24, 24, Kit.GLD, 0); c.tx(Kit.B9, GS.T(t), S.x / 2, H * 0.40, 26, Color.WHITE, 0)
-		c.bar(Rect2(x + 10, H * 0.53, W - 20, 16), 1.0 - t / maxf(1, u.end - u.start)); c.btn(Rect2(x, H - 82, W, 62), "Шууд дуусгах", rush.bind(k), 0, 20, price(GS.rush_cost(t)), false, "", "i_alt" if GS.rush_cost(t) else ""); return 0
+		c.bar(Rect2(x + 10, H * 0.53, W - 20, 16), 1.0 - t / maxf(1, u.end - u.start)); var sw := W * 0.42
+		c.btn(Rect2(x, H - 82, sw, 62), "Хурдасгагч", w.find("spd").speed.bind("b:" + k), 1, 17); c.btn(Rect2(x + sw + 7, H - 82, W - sw - 7, 62), "Шууд дуусгах", rush.bind(k), 0, 20, price(GS.rush_cost(t)), false, "", "i_alt" if GS.rush_cost(t) else ""); return 0
 	if L >= GS.D.maxb: c.tx(Kit.TI, "Дээд түвшин", S.x / 2, H / 2, 26, Kit.GLD, 0); return 0
 	c.tx(Kit.TI, "Lv %d болгох" % (L + 1), x, 34, 23, Kit.GLD); c.row([["e_hammer", 20], [Kit.B9, "%d/%d" % [GS.upg.size(), GS.upq()], 17, Color.WHITE if GS.upg.size() < GS.upq() else Kit.RED]], S.x - x, 34, 5, 1)
 	if low.size():
@@ -87,13 +88,23 @@ func _raise(c: Kit, k: String) -> float:
 	c.btn(Rect2(x, H - 82, gw, 62), "Шууд", now.bind(k), 1, 19, price(rc), not ok, "", "i_alt" if rc else ""); c.btn(Rect2(x + gw + 7, H - 82, W - gw - 7, 62), "Ахиулах", w.act(GS.upgrade.bind(k)), 0, 22, GS.T(GS.up_time(k)), not ok)
 	return 0
 func price(n: int) -> String: return "%d Алт" % n if n else "Үнэгүй"
-func acts(k: String) -> Array:
+func begin(k: String) -> void:
+	var no := GX.bwhy(k); if no == "": no = GX.black(k)
+	if no: GS.say(no); return
+	w.shut(); w.main.place.begin(k, false)
+func move(k: String) -> void: w.shut(); w.main.place.begin(k, true)
+func acts(k: String) -> Array: return acts1(k) + ([["Зөөх", move.bind(k)]] if GX.placed.has(k) and not GX.sites.has(k) else [])
+func acts1(k: String) -> Array:
 	var g := k.rstrip("2345")
 	if g in ["tarialan", "modcex"]: return [["Ажилчид", go("wk")], ["Бүгд", go("grp:" + ("tar" if g == "tarialan" else "mod"))]]
 	if k in GS.GERS: return []
 	if k == "horgo": return [["Агуулах нээх", go("agh")]]
 	if k in GS.WS: return [["Цех нээх", go("cex:" + k)]]
 	if k in ["hureo", "yard", "stable", "range"]: return [["Цэрэг сургах", go("trn:" + k)]]
+	if k == "healer": return [["Эмнэлэг", go("hosp")]]
+	if k == "orders": return [["Захиалга", go("orders")]]
+	if k == "market": return [["Зах нээх", go("market")]]
+	if k == "hashaa": return [["Мал", go("mal")]]
 	if k == "smith": return [["Зэвсэг хийх", go("gear")]]
 	return []
 func now(k: String) -> void:
@@ -140,9 +151,11 @@ func card(c: Kit, r: Rect2, nm: String, pic: String, lv: int, tx: String, col: C
 	if bt: c.btn(Rect2(r.position.x + 13, r.end.y - 54, W - 26, 41), bt, act, 0 if gold else 1, 15)
 func one(c: Kit, r: Rect2, k: String, nm: String, pic := "") -> void:
 	var L := GS.lv(k); if pic == "": pic = GS.pic(k)
-	if L < 1:
-		var need := int(GS.D.breq.get(k, 1)); if need > GS.lv("ger"): card(c, r, nm, pic, 0, "Гол гэр Lv %d" % need, Kit.ORG, false, "", false, Callable(), Callable()); return
-		card(c, r, nm, pic, 0, "%s зоос" % GS.f(GS.D.bld[k].base), Kit.CRM, false, "Барих", true, w.later, w.later); return
+	if GX.sites.has(k): var s: Callable = w.find("site").site.bind(k); card(c, r, nm, pic, 0, GS.T(GX.sites[k].end - GS.now()), Color("ffd770"), false, "Түргэсгэх", true, s, s); return
+	if not GX.placed.has(k):
+		var no := GX.bwhy(k); if no: card(c, r, nm, pic, 0, no, Kit.ORG, false, "", false, func(): GS.say(no), Callable()); return
+		var C := GX.bcost(k); no = GX.black(k); var t := " · ".join(PackedStringArray(C.keys().map(func(q): return "%s %s" % [GS.f(C[q]), {gold = "зоос", wood = "мод", stone = "чулуу"}[q]])))
+		card(c, r, nm, pic, 0, no if no else t, Color("ffb98f") if no else Kit.CRM, false, "Барих", no == "", begin.bind(k), begin.bind(k)); return
 	if GS.upg.has(k): card(c, r, nm, pic, L, GS.T(GS.upg[k].end - GS.now()), Color("ffd770"), false, "Түргэсгэх", true, go("bld:" + k), rush.bind(k)); return
 	var no := GS.lack(k); card(c, r, nm, pic, L, "Дээд түвшин" if no == "max" else no if no else GS.T(GS.up_time(k)), Color("ffb98f") if no else Kit.GRN, no == "", "Харах" if no == "max" else "Сайжруулах", no == "", go("bld:" + k), go("bld:" + k))
 func grid(c: Kit, n: int, f: Callable) -> float:
@@ -159,6 +172,7 @@ func cell(c: Kit, r: Rect2, q: Array) -> void:
 		var K: Array = GRP[q[1]][1].filter(func(k): return GS.lv(k) > 0); var m := 99
 		for k in K: m = mini(m, GS.lv(k))
 		var up := K.any(func(k): return GS.lack(k) == ""); card(c, r, q[2].n, GS.pic(K[0]), m, "%d / %d" % [K.size(), GRP[q[1]][1].size()], Kit.CRM, up, "Нээх", true, go("grp:" + q[1]), go("grp:" + q[1]))
+	elif "startPlace" in q[2].oc: one(c, r, q[2].oc.get_slice("'", 1), q[2].n, "" if GX.placed.has(q[2].oc.get_slice("'", 1)) else q[2].im)
 	else: card(c, r, q[2].n, q[2].im, 0, "", Kit.CRM, false, "Харах", true, w.later, w.later, q[2].nw != "")
 func _group(c: Kit, g: String) -> float:
 	var K: Array = GRP[g][1]; return grid(c, K.size(), func(i: int, r: Rect2) -> void: one(c, r, K[i], GRP[g][0] + " %d" % (i + 1)))

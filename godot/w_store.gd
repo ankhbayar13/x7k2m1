@@ -36,7 +36,7 @@ func _agh(c: Kit) -> float:
 	var S := c.size; var H := S.y - 55; c.panel(Rect2(0, 0, S.x, H)); c.fit(GS.pic("horgo"), Rect2(24, 14, S.x - 48, H - 164)); var y := H - 140; var cx := S.x / 2
 	c.row([[Kit.B8, "Багтаамж", 14.5, Kit.CRM], [Kit.B9, GS.N(GS.cap()), 18, Color.WHITE]], cx, y, 7); c.row([[Kit.B8, "Цехийн бараа", 14.5, Kit.CRM], [Kit.B9, GS.N(round(GS.cap() / 10)), 18, Color.WHITE]], cx, y + 26, 7)
 	c.row([[Kit.B8, "Бүтэн үнэ", 14.5, Kit.CRM], [Kit.B9, "%s / %s" % [GS.cn(GS.sold), GS.cn(GS.quota())], 16, Color("ffd770")]], cx, y + 58, 7); c.bar(Rect2(24, y + 74, S.x - 48, 9), GS.sold / GS.quota()); c.tx(Kit.B7, "Дараа нь 50% үнээр", cx, y + 100, 13, Kit.SM, 0)
-	var hw := (S.x - 7) / 2; c.btn(Rect2(0, S.y - 48, hw, 46), "Солилцоо", go("market"), 1, 16); c.btn(Rect2(hw + 7, S.y - 48, hw, 46), "Цүнх", w.later, 1, 16); return 0
+	var hw := (S.x - 7) / 2; c.btn(Rect2(0, S.y - 48, hw, 46), "Солилцоо", go("market"), 1, 16); c.btn(Rect2(hw + 7, S.y - 48, hw, 46), "Цүнх", go("bag"), 1, 16); return 0
 func _goods(c: Kit) -> float:
 	var S := c.size; var G := goods(); var N := 3; var W := (S.x - 7 * (N - 1)) / N; var t := total(); var H := (S.y - 6 - 62 - 7) / 2
 	for i in G.size():
@@ -70,7 +70,7 @@ func _swap(c: Kit) -> float:
 		for i in 6:
 			var k: String = IN6[i]; var r := Rect2(18 + (i % 3) * (W + g), y + 26 + (i / 3) * (h + g), W, h); var on: bool = k == (fr if j == 0 else to)
 			c.hit(r, w.act(set_br.bind(j, k))); c.ring(r, 3 if on else 1.5, Color("ffd770") if on else Color("c99a4a66"), 10, Color("6b1c10") if on else Color("0d0704bb")); c.fit("i_" + k, r.grow(-6))
-	var hw := (S.x - 7) / 2; c.btn(Rect2(0, S.y - 48, hw, 46), "Агуулах", go("agh"), 1, 15); c.btn(Rect2(hw + 7, S.y - 48, hw, 46), "Караван", w.later, 1, 15); return 0
+	var hw := (S.x - 7) / 2; c.btn(Rect2(0, S.y - 48, hw, 46), "Агуулах", go("agh"), 1, 15); c.btn(Rect2(hw + 7, S.y - 48, hw, 46), "Захиалга", go("orders"), 1, 15); return 0
 func set_br(j: int, k: String) -> void:
 	if j == 0: fr = k; to = to if to != k else ("wood" if k != "wood" else "meat")
 	else: to = k; fr = fr if fr != k else ("meat" if k != "meat" else "wood")
@@ -88,7 +88,7 @@ func _buy(c: Kit) -> float:
 	for i in 3:
 		var k: String = ["wood", "stone", "grain"][i]; var y := 52 + i * h; c.fit("i_" + k, Rect2(16, y, 40, h - 8))
 		for j in 2: var a: int = [1000, 10000][j]; var p := ceilf(a * GS.price(k) * 5.4); c.btn(Rect2(62 + j * (W + 7), y, W, minf(56, h - 7)), "+" + GS.f(a), w.act(func(): GS.res.gold -= p; GS.res[k] += a; GS.buyd += a), 0, 15, GS.f(p), GS.res.gold < p or GS.buyd + a > 45000 or GS.res[k] + a > GS.cap(), "", "i_gold")
-	c.tx(Kit.B7, "Өнөөдөр %s / 45K" % GS.cn(GS.buyd), S.x / 2, H - 22, 13, Kit.SM, 0); c.btn(Rect2(0, S.y - 48, S.x, 46), "Найр, эм", w.later, 1, 16); return 0
+	c.tx(Kit.B7, "Өнөөдөр %s / 45K" % GS.cn(GS.buyd), S.x / 2, H - 22, 13, Kit.SM, 0); c.btn(Rect2(0, S.y - 48, S.x, 46), "Найр, эм", go("feast"), 1, 16); return 0
 
 # ---- animals
 func cap1() -> int: return int(GS.D.pencap[GS.lv("hashaa")])
@@ -99,7 +99,7 @@ func cost(k: String, m: int) -> float:
 func _pen(c: Kit) -> float:
 	var S := c.size; var H := S.y - 55; c.panel(Rect2(0, 0, S.x, H)); c.fit("cp0_1", Rect2(24, 14, S.x - 48, H - 94)); var t := 0; for k in AN: t += GS.an[k]
 	c.tx(Kit.B9, "%d / %d" % [t, cap1() * 5], S.x / 2, H - 58, 24, Color.WHITE, 0); c.bar(Rect2(24, H - 34, S.x - 48, 11), t / float(cap1() * 5))
-	var hw := (S.x - 8) / 3; for i in 3: c.btn(Rect2(i * (hw + 4), S.y - 48, hw, 46), ["Өвөл", "Отор", "Тамга"][i], w.later, 1, 15)
+	var hw := (S.x - 8) / 3; for i in 3: c.btn(Rect2(i * (hw + 4), S.y - 48, hw, 46), ["Өвөл", "Отор", "Тамга"][i], go(["winter", "otor", "seal"][i]), 1, 15)
 	return 0
 func _herd(c: Kit) -> float:
 	var S := c.size; var W := (S.x - 14) / 3; var H := (S.y - 6 - 7) / 2; var M := cap1()
@@ -125,7 +125,7 @@ func _ppl(c: Kit) -> float:
 	var S := c.size; var P := GS.people(); c.panel(Rect2(0, 0, S.x, S.y)); var cx := S.x / 2; c.row([[Kit.B9, "%d / %d" % [P.t, P.m], 28, Color.WHITE], [Kit.B8, "хүн", 17, Kit.GLD]], cx, 40); c.bar(Rect2(26, 64, S.x - 52, 12), P.t / float(P.m)); var fw := minf(minf(38, (S.x - 40) / 6), (S.y - 190) / ceilf(P.t / 6.0) - 2)
 	for i in P.t: var r: int = i / 6; c.face(i, Rect2(cx - fw * 3 + (i % 6) * fw + 2, 92 + r * (fw + 2), fw - 4, fw - 4), i >= P.w)
 	var work := 0; for k in GS.wk: work += GS.wk[k]
-	var fr2: int = P.w - work; c.tx(Kit.B8, "%d хүн сул" % fr2 if fr2 else "Бүгд ажилтай", cx, S.y - 80, 16, Kit.GRN if fr2 else Kit.CRM, 0); c.btn(Rect2(18, S.y - 62, S.x - 36, 46), "Гэр бүл", go("fam"), 1, 16); return 0
+	var fr2: int = P.w - work; c.tx(Kit.B8, "%d хүн сул" % fr2 if fr2 > 0 else "Бүгд ажилтай", cx, S.y - 80, 16, Kit.GRN if fr2 > 0 else Kit.CRM, 0); c.btn(Rect2(18, S.y - 62, S.x - 36, 46), "Гэр бүл", go("fam"), 1, 16); return 0
 func auto() -> void: for k in WKS: GS.wk[k] = int(GS.D.wk[k])
 func adj(k: String, d: int) -> void:
 	var s := 0; for x in GS.wk: s += GS.wk[x]

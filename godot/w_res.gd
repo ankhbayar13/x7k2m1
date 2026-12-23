@@ -28,7 +28,7 @@ func _side(c: Kit) -> float:
 		if T[q] != null:
 			var id: String = T[q].id; var n: Dictionary = GS.tnode(id) if id != "ak" else {ic = "r_c6", n = "Академи"}; var left: float = maxf(0, T[q].end - GS.now()); c.disc(n.ic, Rect2(r.position + Vector2(8, 8), Vector2(40, 40)))
 			c.tx(Kit.TI, n.n, x + 56, r.position.y + 18, c.fpx(Kit.TI, n.n, 15, W - 64), Kit.GLD); c.tx(Kit.B9, GS.tm(left), x + 56, r.position.y + 38, 14, Color.WHITE); c.bar(Rect2(x + 10, r.position.y + 56, W - 20, 8), 1 - left / T[q].tot)
-			c.btn(B, "%d Алт" % GS.trush(q), w.act(GS.tnow.bind(q)), 0, 15, "", false, "i_alt")
+			c.btn(Rect2(B.position, Vector2(48, 38)), "", w.find("spd").speed.bind("r:" + q), 1, 20, "", false, "sp_r"); c.btn(Rect2(B.position + Vector2(53, 0), B.size - Vector2(53, 0)), "%d Алт" % GS.trush(q), w.act(GS.tnow.bind(q)), 0, 15, "", false, "i_alt")
 		elif i == 0 or GS.tq2():
 			var n = GS.tnext(tab); c.tx(Kit.TI, "Чөлөөтэй", cx, r.position.y + 22, 17, Kit.GLD, 0)
 			if i: c.tx(Kit.B7, GS.T(GS.tal.q2u - GS.now()), cx, r.position.y + 44, 13, Kit.SM, 0)

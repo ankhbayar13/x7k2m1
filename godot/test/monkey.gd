@@ -9,7 +9,12 @@ func tick() -> void:
 	if n == 0: big()
 	n += 1; if n % 2: return
 	var w = m.win
-	if not w.on(): w.open(["menu", "barilga", "res", "market", "bld:ger", "trn:hureo", "gear", "wk", "cehuud", "mal"][r.randi() % 10]); return
+	if m.place.on():
+		for i in 1 + r.randi() % 20: m.place.tap(Vector2(r.randf_range(0, m.world.css.x), r.randf_range(0, m.world.css.y))); if m.place.ok: break
+		opened["place"] = 1; if m.place.ok and r.randf() < 0.8: m.place.done()
+		else: m.place.end()
+		return
+	if not w.on(): w.open(["menu", "barilga", "res", "market", "bld:ger", "trn:hureo", "gear", "wk", "cehuud", "mal", "bag", "trade", "orders", "hosp", "winter", "seal", "grp:tar", "grp:mod"][r.randi() % 18]); return
 	opened[w.skey if w.skey else w.key] = 1
 	if n % 400 == 0: GS.res = {}; GS.load_all(); GS.res.alt = 90000.0; GS.res.gold = 9e7; GS.ver += 1
 	if n % 90 == 0:  # let time pass
@@ -17,6 +22,11 @@ func tick() -> void:
 		for q in ["q", "q2"]: if GS.tal[q]: GS.tal[q].end -= 9e6
 		if GS.trj: GS.trj.end -= 9e6
 		if GS.uj: GS.uj.end -= 9e6
+		for k in GX.sites: GX.sites[k].end -= 9e6
+		for q in GX.trips: q.end -= 9e6
+		if GX.otor: GX.otor.t1 -= 9e6
+		if GX.heal: GX.heal.end -= 9e6
+		GX.shift += 700; m.world.caravan.gone = 451.0; m.world.caravan.step(0.1); if m.world.caravan.state == "in": m.world.caravan.p.x = 400; m.world.caravan.step(0.1)
 		GS.last -= 5000
 	if w.skey == "info": w.unsheet(); return
 	if w.skey and r.randf() < 0.1: w.press(Vector2(3, 380)); w.release(Vector2(3, 380)); return
@@ -36,5 +46,8 @@ func tick() -> void:
 	if r.randf() < 0.1: w.motion(c + Vector2(0, 60)); w.motion(c + Vector2(40, 90))
 	w.release(c); seen[was] = int(seen.get(was, 0)) + 1
 	for k in GS.res: if GS.res[k] < -0.01 or is_nan(GS.res[k]): print("MONKEY below zero ", k, " ", GS.res[k], " after ", was, " ", c); GS.res[k] = 0.0
+	for k in GS.it: if GS.it[k] < 0: print("MONKEY items below zero ", k)
+	for k in GX.hurt: if GX.hurt[k].any(func(v): return v < 0): print("MONKEY hurt below zero")
+	for k in GS.an: if GS.an[k] < 0: print("MONKEY animals below zero")
 	for k in GS.bld: if GS.bld[k] > 25: print("MONKEY level over ", k)
 	if n >= 5000: print("MONKEY done, windows: ", opened.size(), " ", opened.keys()); m.get_tree().quit()

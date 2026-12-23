@@ -15,12 +15,14 @@ static func load_all() -> void:
 	res.stone = float(D.res.get("stone", 7400)); res.meat = 12450.0; res.milk = 8320.0; res.wool = 6140.0; res.grain = 9870.0; res.wood = 15200.0; res.gold = 49160.0; res.alt = 365.0
 	for k in ["airag", "aaruul", "tos", "esgii", "buuz", "arkhi", "eezgii", "boortsog", "shirdeg", "guril"]: res[k] = 0.0
 	for k in D.bld: bld[k] = int(D.bld[k].lv)
+	D.bld.orders.sn = "Захиалгын байр"
 	for k in D.animals: an[k] = int(D.animals[k])
 	for k in WS: ws[k] = {m = 0, ready = 0.0, t = 0.0, n = 0, d = 0, b = 0.0}
 	for k in D.wk: wk[k] = int(D.wk[k])
 	for k in ["t_spr", "t_arc", "t_cav"]: tt[k] = [59, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 	for t in ["cav", "archer", "foot"]: gear[t] = {}
 	tal = {l = {}, q = null, q2 = null, q2u = 0.0, ak = 4}
+	GX.start()
 
 static func now() -> float: return Time.get_unix_time_from_system()
 static func lv(k: String) -> int: return bld.get(k, 0)
@@ -121,7 +123,7 @@ static func eff(k: String, L: int) -> Array:  # [[name, value]]
 static func hm(k: String, L: int) -> int: return int(D.hm[0 if k == "ger" else 1][L])
 static func people() -> Dictionary:
 	var M := 0; for k in GERS: if lv(k) > 0: M += hm(k, lv(k))
-	var t := mini(M, int(D.pop.t)); return {t = t, m = M, g = guards, P = int(D.pop.P), w = t - guards}
+	var t := mini(M, int(D.pop.t)); return {t = t, m = M, g = guards, P = int(D.pop.P), w = t - guards - (1 if GX.otor != null else 0)}
 static func pic(k: String) -> String: return D.bld[k].p[clampi(lv(k), 0, 25)]
 
 # ---- workshops
@@ -181,6 +183,7 @@ static func step() -> void:
 	if trj != null and t >= trj.end: tt[trj.k][0] += trj.n; say("Сургалт дууслаа: +%d" % trj.n); trj = null; ver += 1
 	if uj != null and t >= uj.end: tt[uj.k][uj.i] += uj.n; say("%d цэрэг ахилаа" % uj.n); uj = null; ver += 1
 	for q in ["q", "q2"]: if tal[q] != null and t >= tal[q].end: tdone(q)
+	GX.step(dt)
 
 # ---- research. A node: 5 levels; the Kharkhorum ones are single steps of a building
 const WDB := {hk = "khk", ls = "lsm", hs = "hsm"}

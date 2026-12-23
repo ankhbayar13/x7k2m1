@@ -8,7 +8,7 @@ var tr: TextureRect
 var world: Node2D
 var hud: Control
 var layer: CanvasLayer
-var win
+var win; var place
 var open_at := ""
 var touches := {}
 var pd = null
@@ -38,6 +38,7 @@ func _ready() -> void:
 		elif a == "--wtime": monkey = load("res://test/wtime.gd").new(); monkey.m = self
 		elif a.begins_with("--do="): todo = a.substr(5).split(";")
 		elif a == "--car": car = true
+		elif a.begins_with("--shift="): GX.shift = float(a.substr(8))
 		elif a == "--nohud": nohud = true
 		elif a.begins_with("--season="): Clk.force_season = int(a.substr(9))
 		elif a.begins_with("--phase="): set_meta("phase", float(a.substr(8)))
@@ -66,12 +67,13 @@ func _ready() -> void:
 	resize()
 	world.frozen = frozen; world.lock = lock
 	world.start(); GS.changed = went_up
+	place = load("res://place.gd").new(); place.main = self; place.w = world; world.add_child(place)
 	if view.size() == 3: world.Z = view[0]; world.set_cam(Vector2(view[1], view[2]))
 	hud.visible = not nohud
 	if open_at: win.open(open_at)
 	if fps:
 		fl = Label.new(); fl.position = Vector2(150, 92); fl.add_theme_font_size_override("font_size", 13); layer.add_child(fl)
-	if car: world.caravan.state = "stay"; world.caravan.t = 40.0; world.caravan.p.x = 349; world.caravan.nm = "Алтан улсын наймаачин"; world.tick(0.0)
+	if car: world.caravan.state = "stay"; world.caravan.t = 40.0; world.caravan.p.x = 349; world.caravan.g = GX.caravan_in(0); world.caravan.nm = world.caravan.g.n; world.tick(0.0)
 
 # Always landscape. If the window is upright (phone held upright in a browser) the whole picture is turned a quarter
 # and touches are turned back in pt().
@@ -92,6 +94,7 @@ func resize() -> void:
 	hud.size = css / k; hud.relay()
 	win.scale = hud.scale; win.dens = hud.dens; win.sl = hud.sl; win.sr = hud.sr; win.sb = hud.sb; win.size = hud.size; win.relay()
 	world.resize(css, wsc)
+	if place: place.relay()
 
 # a full-screen window hides the village, so the village is not drawn or moved meanwhile
 func slept() -> void: vp.render_target_update_mode = SubViewport.UPDATE_DISABLED; tr.visible = false; hud.visible = false
@@ -100,7 +103,7 @@ func _exit_tree() -> void: GS.changed = Callable(); GS.note = Callable()
 func woke() -> void:
 	if win.full(): return
 	hud.count()
-	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; tr.visible = true; hud.visible = not nohud
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; tr.visible = true; hud.visible = not nohud and not place.on()
 
 func pt(p: Vector2) -> Vector2: return Vector2(p.y, get_window().size.x - p.x) / dpr if turned else p / dpr
 
@@ -139,7 +142,7 @@ func _input(e: InputEvent) -> void:
 				if touches.is_empty(): win.release(q / win.scale.x); on_win = false
 			return
 		if e.pressed:
-			if touches.is_empty(): on_hud = hud.press(q / hud.scale.x)
+			if touches.is_empty(): on_hud = place.press(q) if place.on() else hud.press(q / hud.scale.x)
 			touches[e.index] = q
 			if on_hud: return
 			if touches.size() == 1: pd = [q, world.cam, false]
@@ -151,7 +154,8 @@ func _input(e: InputEvent) -> void:
 			touches.erase(e.index)
 			if on_hud:
 				if touches.is_empty():
-					hud.release(q / hud.scale.x)
+					if place.on(): place.release(q)
+					else: hud.release(q / hud.scale.x)
 					on_hud = false
 				return
 			if pinch != null and touches.size() < 2: pinch = null
@@ -164,7 +168,9 @@ func _input(e: InputEvent) -> void:
 		if on_win:
 			if touches.size() == 1: win.motion(q / win.scale.x)
 			return
-		if on_hud: return
+		if on_hud:
+			if place.on(): place.drag(q)
+			return
 		if pinch != null and touches.size() == 2:
 			var a: Array = touches.values()
 			world.set_zoom(pinch[1] * maxf(1.0, a[0].distance_to(a[1])) / pinch[0], (a[0] + a[1]) * 0.5)
@@ -178,11 +184,15 @@ func _input(e: InputEvent) -> void:
 
 # a tap in the village: the building under the finger opens its own window at once
 func tapped(q: Vector2) -> void:
-	var p: Vector2 = world.cam + q / (world.SC * world.Z)
+	if place.on(): place.tap(q); return
+	var p: Vector2 = world.cam + q / (world.SC * world.Z); var cv = world.caravan
+	if cv.state == "stay" and Rect2(cv.p.x - 3, cv.p.y - 6, cv.CW + 6, 24).has_point(p): win.open("trade"); return
 	for k in GS.D.order:
 		if not world.B.has(k): continue
 		var r: Dictionary = world.B[k].r
-		if Rect2(r.x - 2, r.y - 6, r.w + 4, r.h + 8).has_point(p): win.open({horgo = "agh", hashaa = "mal", market = "market", smith = "gear", hureo = "trn:hureo", yard = "trn:yard", range = "trn:range", stable = "trn:stable"}.get(k, "cex:" + k if k in GS.WS else "bld:" + k)); return
+		if Rect2(r.x - 2, r.y - 6, r.w + 4, r.h + 8).has_point(p):
+			if GX.sites.has(k): win.find("site").site(k); return
+			win.open({orders = "orders", healer = "hosp", horgo = "agh", hashaa = "mal", market = "market", smith = "gear", hureo = "trn:hureo", yard = "trn:yard", range = "trn:range", stable = "trn:stable"}.get(k, "cex:" + k if k in GS.WS else "bld:" + k)); return
 
 # frame-rate readout, only with --fps (the page passes it for #fps)
 var fl: Label; var fn := 0; var ft := 0; var fw := 0; var fp := 0

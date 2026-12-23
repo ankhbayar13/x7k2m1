@@ -1,19 +1,19 @@
 extends Node2D
 # The trader's caravan: comes in from the left, stays 100 s, leaves to the right, and is back 450 s later.
 const CW := 34.0
-const WHO := [[45, "Алтан улсын наймаачин"], [32, "Уйгур, Хорезмын наймаачин"], [13, "Арабын наймаачин"], [10, "Европын наймаачин"]]
+const WHO := [45, 32, 13, 10]
 var w; var state := ""; var t := 0.0; var gone := 444.0  # the first one comes a few seconds after opening
-var p := Vector2(-50, 881.5); var nm := ""
+var p := Vector2(-50, 881.5); var nm := ""; var g := {}
 
 func step(dt: float) -> void:
 	if state == "":
 		gone += dt
 		if gone > 450:
 			gone = 0; state = "in"; t = 0; p.x = -50
-			var r := randf() * 100.0
-			for q in WHO:
-				r -= q[0]; nm = q[1]
-				if r < 0: break
+			var r := randf() * 99.99
+			for i in 4:
+				r -= WHO[i]
+				if r < 0: g = GX.caravan_in(i); nm = g.n; break
 		return
 	t += dt
 	if state == "in":

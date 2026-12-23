@@ -15,7 +15,7 @@ func _ready() -> void:
 		var S := shade.size; var a := Color("0a0503a6"); var b := Color("0a050340"); var c := Color("0a050380")
 		for q in [[0.0, S.y * 0.3, a, b], [S.y * 0.3, S.y, b, c]]: shade.draw_polygon(PackedVector2Array([Vector2(0, q[0]), Vector2(S.x, q[0]), Vector2(S.x, q[1]), Vector2(0, q[1])]), PackedColorArray([q[2], q[2], q[3], q[3]])))
 	head.paint = _head; toast.paint = _toast; dim.color = Color(0, 0, 0, 0.62); toast.visible = true
-	GS.note = say; for f in ["w_bld", "w_army", "w_shop", "w_res", "w_store", "w_menu"]:
+	GS.note = say; for f in ["w_bld", "w_army", "w_shop", "w_res", "w_store", "w_more", "w_seal", "w_menu"]:
 		if ResourceLoader.exists("res://%s.gd" % f): var o = load("res://%s.gd" % f).new(); o.w = self; pages[f] = o
 
 func on() -> bool: return key != "" or skey != ""
@@ -38,6 +38,7 @@ func close() -> void:
 	idle = 0.0; bg.texture = null; key = ""; page = null; unsheet(); for c in [bg, shade, body, head]: c.visible = false
 	for p in panes: p.queue_free()
 	panes.clear(); main.woke()
+func shut() -> void: back.clear(); close()  # straight back to the village
 func relay() -> void:
 	for c in [bg, shade, body, head, dim, sheet, toast]: c.size = size
 	head.dens = dens; toast.dens = dens; toast.queue_redraw(); shade.queue_redraw()
@@ -71,9 +72,9 @@ func build_sheet(fresh := false) -> void:
 
 func _head(k: Kit) -> void:
 	if page == null: return
-	var t: String = page.title(key); var w := maxf(196, minf(300, k.tw(Kit.TI, t, 22) + 112))
+	var t: String = page.title(key); var w := maxf(196, minf(312, k.tw(Kit.TI, t, 22) + 130))
 	k.im("h_ttl", Rect2(sl + 26, 5, w, 45))
-	k.tx(Kit.TI, t, sl + 64, 26, k.fpx(Kit.TI, t, 22, w - 100), Color("f8d58a"))
+	k.tx(Kit.TI, t, sl + 64, 26, k.fpx(Kit.TI, t, 22, w - 116), Color("f8d58a"))
 	k.im("h_back", Rect2(sl + 1, 2, 52, 52), Color(1.2, 1.2, 1.2) if k.down == 0 else Color.WHITE); k.hit(Rect2(0, 0, sl + 70, 58), close)
 	page.header(k, key, Rect2(sl + 26 + w, 4, size.x - sr - sl - 26 - w, 48))
 func _toast(k: Kit) -> void:
@@ -124,7 +125,8 @@ func press(q: Vector2) -> bool:
 			break
 	if skey == "" and tk == null:
 		var a := head.at(q); if a >= 0: tk = head; ti = a
-	if tk and tk.hits[ti].size() > 1 and tk.hits[ti][1].is_valid() and tk.hits[ti][1].get_method() == "slide": drag = tk.hits[ti][1]; drag.call(q - tp.position - tp.k.position)
+	if tk and tk.hits[ti].size() > 1 and tk.hits[ti][1].is_valid() and tk.hits[ti][1].get_method() == "slide": drag = tk.hits[ti][1]; if skey == "" and page.has_method("grab"): page.grab()
+	if drag.is_valid(): drag.call(q - tp.position - tp.k.position)
 	if tk: wait = 0.05
 	if tp: tp.held = true; tp.v = 0.0
 	return true

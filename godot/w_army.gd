@@ -68,7 +68,7 @@ func _box(c: Kit) -> float:
 	var S := c.size; c.panel(Rect2(0, 0, S.x, S.y)); var x := 22.0; var W := S.x - 44; c.tx(Kit.TI, tname(), S.x / 2, 28, 22, Kit.GLD, 0); var y := 138.0
 	if t == 3: c.para(Kit.B8, "Дайнд 1 катапульт оролцоно" if sel == 0 else "Нээх судалгаа: 0 / %d" % (1 + sel * 3), x, S.y * 0.52, 17, W, Kit.CRM, 0); c.btn(Rect2(x, S.y - 80, W, 60), "Судалгаа", go("res"), 0, 20); return 0
 	var J: Array = [[GS.trj, "сурч байна", "trj"], [GS.uj, "ахиж байна", "uj"]][1 if sel else 0]
-	if J[0] != null: job(c, J[0], S.y - 116, "%s цэрэг %s" % [GS.N(J[0].n), J[1]], w.act(skip.bind(J[2]))); c.tx(Kit.B7, "Дуусахаар дараагийнхыг эхлүүлнэ", S.x / 2, S.y - 50, 14, Kit.SM, 0); return 0
+	if J[0] != null: job(c, J[0], S.y - 116, "%s цэрэг %s" % [GS.N(J[0].n), J[1]], w.act(skip.bind(J[2]))); c.btn(Rect2(22, S.y - 74, S.x - 44, 54), "Хурдасгагч", w.find("spd").speed.bind("t:" + J[2]), 1, 18); return 0
 	if sel >= tier(): c.tx(Kit.B8, "Хуаран Lv %d-д нээгдэнэ" % sel, S.x / 2, S.y * 0.6, 18, Kit.ORG, 0); c.btn(Rect2(x, S.y - 80, W, 60), "Хуаран ахиулах", go("bld:hureo"), 0, 20); return 0
 	if sel and most() < 1: c.tx(Kit.B8, "%d-р шатны цэрэг алга" % sel, S.x / 2, S.y * 0.6, 18, Kit.ORG, 0); c.btn(Rect2(x, S.y - 80, W, 60), "%d-р шат сургах" % sel, w.act(pick.bind(t, sel - 1)), 0, 20); return 0
 	n = clampi(n, 0, most()); var q := calc(); var ok: bool = n > 0 and GS.has(q.c); var g := maxi(1, ceili(q.s / 300))

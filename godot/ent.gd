@@ -20,6 +20,7 @@ func setup(world, e: Dictionary, n: int) -> void:
 	ew = e.w; eh = e.h; cx = e.cx
 	shd = item(); body = item()
 	if pf: tag = item(); icn = item(); build_tag()
+	tam()
 
 func item() -> RID:
 	var r := RenderingServer.canvas_item_create()
@@ -28,12 +29,20 @@ func item() -> RID:
 	return r
 
 func _exit_tree() -> void:
-	for r in [shd, body, tag, icn]:
+	for r in [shd, body, tag, icn, mk]:
 		if r.is_valid(): RenderingServer.free_rid(r)
 
+var mk := RID()
+func tam() -> void:  # the player's seal on the side of an animal
+	if d.kind != "animal": return
+	if mk.is_valid(): RenderingServer.canvas_item_clear(mk)
+	if GX.seal.is_empty() or not GX.seal_on: return
+	if not mk.is_valid(): mk = item()
+	var z := clampf(ew * 0.2, 3, 4.5); RenderingServer.canvas_item_add_texture_rect(mk, Rect2(-z / 2, -z / 2, z, z), w.seal_tex().get_rid(), false, Color(1, 1, 1, 0.8)); mk_at()
+func mk_at() -> void: RenderingServer.canvas_item_set_transform(mk, Transform2D(0, Vector2(ew * (0.66 if key.contains("_l") else 0.34), -eh * 0.58)))
 func set_key(k: String, f: bool) -> void:
 	if k == key and f == fl: return
-	key = k; fl = f
+	key = k; fl = f; if mk.is_valid(): mk_at()
 	var s: Array = w.V.spr[k]
 	if s[0] != pg: pg = s[0]; shade()
 	if leg: ds = ew; dh = ew * float(s[4]) / float(s[3]); dw = 0.0
