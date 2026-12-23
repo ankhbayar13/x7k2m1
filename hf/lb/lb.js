@@ -44,11 +44,11 @@
   const st=document.createElement('style');st.id='lbcss';st.textContent=css;document.head.appendChild(st);
   const L=()=>document.getElementById('btl'), wide=()=>!!(BT&&BT.W>BT.H*1.25);
   const tag=()=>{const e=L();if(e)e.classList.toggle('lb',wide()&&!(BT.e&&BT.e.hbf));};
-  /* ТОГТМОЛ БАЙРЛАЛ (сонголт, тулаан хоёуланд): урд 1 · дунд 2 · ард 2. Дайсан толин тусгал. Харваачид ард талын байрнаас эхэлж авна. */
+  /* ТОГТМОЛ БАЙРЛАЛ (сонголт, тулаан хоёуланд): урд 1 · дунд 2 · ард 2. Дайсан толин тусгал, босс ард талд (ойрыг нь түрүүлж цохидог тул). Харваачид ард талын байрнаас эхэлж авна. */
   const FP=[[.395,.61],[.255,.52],[.295,.705],[.115,.52],[.155,.705],[.05,.61],[.2,.61]];
   const lift=()=>{const B=BT;if(!B||!L()||!L().classList.contains('lb'))return;[0,1].forEach(sd=>{const free=[0,1,2,3,4,5,6],own=B.units.filter(u=>(u.side?1:0)===sd&&!u.sup),ar=own.filter(u=>u.type==='archer'),ot=own.filter(u=>u.type!=='archer');
     const put=(u,o)=>{const i=o.find(k=>free.includes(k));if(i==null)return;free.splice(free.indexOf(i),1);const x=B.W*(sd?1-FP[i][0]:FP[i][0]),y=B.H*FP[i][1];u.hx=x;u.hy=y;if(B.wait&&!B.vs){u.x=u.sx=x;u.y=u.sy=y;}};
-    const bs=sd&&window.lbBoss&&window.lbBoss();if(bs&&own.includes(bs)){put(bs,[0]);[ar,ot].forEach(l=>{const i=l.indexOf(bs);if(i>=0)l.splice(i,1);});}
+    const bs=sd&&window.lbBoss&&window.lbBoss();if(bs&&own.includes(bs)){put(bs,[4]);[ar,ot].forEach(l=>{const i=l.indexOf(bs);if(i>=0)l.splice(i,1);});}
     ar.forEach(u=>put(u,[3,4,2,1,0,5,6]));ot.forEach(u=>put(u,[0,1,2,3,4,5,6]));});};
   const _r=btRedeploy;btRedeploy=function(){const r=_r.apply(this,arguments);try{tag();lift();}catch(e){}return r;};
   /* баатрын 5 нүд + хоёр талын гүйлгэх сум */
