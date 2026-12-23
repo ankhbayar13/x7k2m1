@@ -18,7 +18,6 @@ var news; var chat := []; var sec := -1; var ph_was := ""; var msg_was := false
 
 # Three layers: "still" is drawn once, "clock" once a second, "live" every frame (snow, red dot).
 func _ready() -> void:
-	res = Assets.V.res
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for k in ["still", "clock", "live", "bar", "msg"]:
 		var c := Control.new(); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -30,7 +29,7 @@ func _ready() -> void:
 	var A := Color("ffd770"); var R := Color("fff3cf")
 	chat[0].parts = [["e_chat", 14.9, 12.95, -6.5], [LB, " Энд дарж бүх тоглогчтой чатлаарай", Color.WHITE]]
 	chat[1].parts = [["swords", 14.9, 12.95, -6.5], [LB, " ", R], [LB, me, A], [LB, " Түүхэн аяны 3-р бүлгийг давлаа", R], ["", 30.6], ["e_party", 14.9, 12.95, -6.5], [LB, " ", R], [LB, me, A], [LB, " тоглоомд шинээр нэгдлээ! Тавтай морил!", R]]
-	resized.connect(relay)
+	resized.connect(relay); count()
 
 func relay() -> void:
 	places()
@@ -42,13 +41,21 @@ func relay() -> void:
 		var q = chat[i]; var jw: float = g.jw; q.dens = dens; q.px = maxf(9, jw * 0.0305); q.x0 = g.jx + jw * 0.144; q.x1 = q.x0 + jw * 0.804
 		q.cy = g.jy + g.jh * [0.144, 0.479][i] + jw * 0.0221; q.build(jw * 0.024, jw * 0.024)
 
-func world_frozen() -> bool: return get_parent().get_parent().frozen
+const OPENS := {m0 = "barilga", m1 = "mal", m4 = "agh", menu = "menu"}
+var tot := ["", ""]
+func main() -> Node: return get_parent().get_parent()
+func count() -> void:  # numbers of the top line and under the portrait
+	var r := []; for k in ["meat", "milk", "wool", "grain", "wood", "stone", "gold", "alt"]: r.append(GS.cn(GS.res[k]))
+	var a := 0; for k in GS.an: a += GS.an[k]
+	var p := GS.people(); var t := ["%d/%d" % [a, int(GS.D.pencap[GS.lv("hashaa")]) * 5], "%d/%d" % [p.t, p.m]]
+	if r != res or t != tot: res = r; tot = t; still()
+func world_frozen() -> bool: return main().frozen
 
 func tick(dt: float) -> void:
 	if msg_t > 0: msg_t -= dt
 	if msg_was != (msg_t > 0): msg_was = msg_t > 0; part.msg.queue_redraw()
 	var s := int(Clk.now); var p := Clk.phase()
-	if s != sec or p != ph_was: sec = s; ph_was = p; part.clock.queue_redraw()
+	if s != sec or p != ph_was: sec = s; ph_was = p; part.clock.queue_redraw(); count()
 	if tick_on != part.bar.visible: part.bar.visible = tick_on
 	if not world_frozen():
 		if tick_on: news.step(dt)
@@ -72,6 +79,7 @@ func release(q: Vector2) -> void:
 	for h in hot:
 		if h[0] == pressed and h[1].has_point(q):
 			if pressed == "tickx": tick_on = false
+			elif OPENS.has(pressed): main().win.open(OPENS[pressed])
 			elif pressed != "none": msg = "Энэ цонх дараагийн алхамд нээгдэнэ"; msg_t = 2.2
 			break
 	pressed = ""; still()
@@ -156,7 +164,7 @@ func _still() -> void:
 	tx(LB, "18", o.x + 65, o.y + 98.0, 10, Color("ffe9a8"), 0, 2)
 	im("hudp", Rect2(o + Vector2(4, 109), Vector2(78, 106.05)), Color(0, 0, 0, 0.4)); im("hudp", Rect2(o + Vector2(4, 107), Vector2(78, 106.05)))
 	tx(LB, me, o.x + 43, o.y + 136.13, 11, Color("ffe08a"), 0, 2)
-	tx(LB, "26/195", o.x + 51.7, o.y + 161.03, 11.5, Color("fff3cf"), 0, 2); tx(LB, "21/21", o.x + 51.7, o.y + 179.03, 11.5, Color("fff3cf"), 0, 2)
+	tx(LB, tot[0], o.x + 51.7, o.y + 161.03, 11.5, Color("fff3cf"), 0, 2); tx(LB, tot[1], o.x + 51.7, o.y + 179.03, 11.5, Color("fff3cf"), 0, 2)
 	im("vip", Rect2(o + Vector2(4, 214.05), Vector2(78, 24.44)))
 	var e := ev()
 	_btn("obb", "obb", Rect2(e + Vector2(-22.9, 8), Vector2(45.8, 48)), e.x, ["Баяр"], e.y + 61.8)

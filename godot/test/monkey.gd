@@ -1,0 +1,40 @@
+extends RefCounted
+# --monkey=seed : presses every button it can find, in random order, and checks that nothing goes below zero. Run with --headless.
+var m; var n := 0; var r := RandomNumberGenerator.new(); var seen := {}; var opened := {}
+func start(main, s: int) -> void: m = main; r.seed = s
+func big() -> void:  # a headless window is tiny: give the windows a phone's size
+	m.win.size = Vector2([844, 734, 667][r.randi() % 3], 390); m.win.dens = 2.0; m.win.relay()
+func tick() -> void:
+	if m.frames < 5: return
+	if n == 0: big()
+	n += 1; if n % 2: return
+	var w = m.win
+	if not w.on(): w.open(["menu", "barilga", "res", "market", "bld:ger", "trn:hureo", "gear", "wk", "cehuud", "mal"][r.randi() % 10]); return
+	opened[w.skey if w.skey else w.key] = 1
+	if n % 400 == 0: GS.res = {}; GS.load_all(); GS.res.alt = 90000.0; GS.res.gold = 9e7; GS.ver += 1
+	if n % 90 == 0:  # let time pass
+		for k in GS.upg: GS.upg[k].end -= 9e6
+		for q in ["q", "q2"]: if GS.tal[q]: GS.tal[q].end -= 9e6
+		if GS.trj: GS.trj.end -= 9e6
+		if GS.uj: GS.uj.end -= 9e6
+		GS.last -= 5000
+	if w.skey == "info": w.unsheet(); return
+	if w.skey and r.randf() < 0.1: w.press(Vector2(3, 380)); w.release(Vector2(3, 380)); return
+	var L := []; var A: Array = (w.spanes if w.skey else w.panes).duplicate(); if w.skey == "": A.append(null)
+	var pp = A[r.randi() % A.size()]; for h in (pp.k if pp else w.head).hits: L.append([pp, h[0], h[1]])
+	if L.is_empty():
+		if A.size() == 1: print("MONKEY no buttons in ", w.key, " ", w.skey); w.close()
+		return
+	var h: Array = L[r.randi() % L.size()]; var c: Vector2 = h[1].get_center()
+	if h[0]:
+		var off: Vector2 = h[0].k.position; var a: Vector2 = c + off
+		if not Rect2(Vector2.ZERO, h[0].size).grow(-1).has_point(a):  # bring it on screen first
+			var p = h[0]; p.off = clampf((c.x - p.size.x / 2) if p.side else (c.y - p.size.y / 2), 0, p.room()); p.place(); a = c + p.k.position
+			if not Rect2(Vector2.ZERO, p.size).has_point(a): print("MONKEY cannot reach ", w.key, " ", c, " room ", p.room(), " size ", p.size, " h ", p.k.h); return
+		c = a + h[0].position
+	var was: String = w.key + "|" + w.skey; w.press(c); if r.randf() < 0.3: w.motion(c + Vector2(3, 0))
+	if r.randf() < 0.1: w.motion(c + Vector2(0, 60)); w.motion(c + Vector2(40, 90))
+	w.release(c); seen[was] = int(seen.get(was, 0)) + 1
+	for k in GS.res: if GS.res[k] < -0.01 or is_nan(GS.res[k]): print("MONKEY below zero ", k, " ", GS.res[k], " after ", was, " ", c); GS.res[k] = 0.0
+	for k in GS.bld: if GS.bld[k] > 25: print("MONKEY level over ", k)
+	if n >= 5000: print("MONKEY done, windows: ", opened.size(), " ", opened.keys()); m.get_tree().quit()

@@ -8,6 +8,8 @@ var tr: TextureRect
 var world: Node2D
 var hud: Control
 var layer: CanvasLayer
+var win
+var open_at := ""
 var touches := {}
 var pd = null
 var pinch = null
@@ -15,12 +17,13 @@ var shot := ""
 var frozen := false
 var frames := 0
 var on_hud := false
-var view := PackedFloat64Array()
+var on_win := false
+var view := PackedFloat64Array(); var todo: PackedStringArray; var done_at := 0; var monkey
 var nohud := false
 var bench := false; var lock := false; var car := false; var fps := false
 
 func _ready() -> void:
-	Assets.open()
+	Assets.open(); GS.load_all(); Assets.warm()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shot="): shot = a.substr(7)
 		elif a == "--frozen": frozen = true
@@ -29,7 +32,11 @@ func _ready() -> void:
 		elif a == "--lock": lock = true
 		elif a.begins_with("--safe="): var q := a.substr(7).split_floats(","); safe = Vector3(q[0], q[1], q[2])
 		elif a == "--fps": fps = true
+		elif a.begins_with("--open="): open_at = a.substr(7)
 		elif a == "--bench": bench = true
+		elif a.begins_with("--monkey="): monkey = load("res://test/monkey.gd").new(); monkey.start(self, int(a.substr(9)))
+		elif a == "--wtime": monkey = load("res://test/wtime.gd").new(); monkey.m = self
+		elif a.begins_with("--do="): todo = a.substr(5).split(";")
 		elif a == "--car": car = true
 		elif a == "--nohud": nohud = true
 		elif a.begins_with("--season="): Clk.force_season = int(a.substr(9))
@@ -54,12 +61,14 @@ func _ready() -> void:
 	layer.add_child(tr)
 	hud = load("res://hud.gd").new()
 	layer.add_child(hud)
+	win = load("res://win.gd").new(); win.main = self; layer.add_child(win)
 	get_window().size_changed.connect(resize)
 	resize()
 	world.frozen = frozen; world.lock = lock
-	world.start()
+	world.start(); GS.changed = went_up
 	if view.size() == 3: world.Z = view[0]; world.set_cam(Vector2(view[1], view[2]))
 	hud.visible = not nohud
+	if open_at: win.open(open_at)
 	if fps:
 		fl = Label.new(); fl.position = Vector2(150, 92); fl.add_theme_font_size_override("font_size", 13); layer.add_child(fl)
 	if car: world.caravan.state = "stay"; world.caravan.t = 40.0; world.caravan.p.x = 349; world.caravan.nm = "Алтан улсын наймаачин"; world.tick(0.0)
@@ -81,7 +90,17 @@ func resize() -> void:
 	var k := minf(1.0, css.y / 390.0)
 	hud.scale = Vector2(k, k); hud.dens = dpr * k; hud.sl = 8 + safe.x / k; hud.sr = 8 + safe.y / k; hud.sb = 6 + safe.z / k
 	hud.size = css / k; hud.relay()
+	win.scale = hud.scale; win.dens = hud.dens; win.sl = hud.sl; win.sr = hud.sr; win.sb = hud.sb; win.size = hud.size; win.relay()
 	world.resize(css, wsc)
+
+# a full-screen window hides the village, so the village is not drawn or moved meanwhile
+func slept() -> void: vp.render_target_update_mode = SubViewport.UPDATE_DISABLED; tr.visible = false; hud.visible = false
+func went_up(_k: String) -> void: world.relevel()
+func _exit_tree() -> void: GS.changed = Callable(); GS.note = Callable()
+func woke() -> void:
+	if win.full(): return
+	hud.count()
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; tr.visible = true; hud.visible = not nohud
 
 func pt(p: Vector2) -> Vector2: return Vector2(p.y, get_window().size.x - p.x) / dpr if turned else p / dpr
 
@@ -93,12 +112,16 @@ func _process(dt: float) -> void:
 		if shot == "": Clk.now = Time.get_unix_time_from_system()
 		Clk.t += dt
 	var u0 := Time.get_ticks_usec()
-	world.tick(dt)
-	hud.tick(dt)
+	if not win.full():
+		world.tick(dt)
+		hud.tick(dt)
+	win.tick(dt)
 	us += Time.get_ticks_usec() - u0
 	frames += 1
 	if fps: _fps(dt)
-	if shot != "" and frames == (8 if frozen else 300):
+	if monkey: monkey.tick()
+	if todo.size() and frames >= 8 and frames % 6 == 0: _step(todo[0]); todo.remove_at(0); done_at = frames + 60
+	if shot != "" and todo.is_empty() and frames == maxi(done_at, 8 if frozen else 300):
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(shot)
 		get_tree().quit()
@@ -106,6 +129,15 @@ func _process(dt: float) -> void:
 func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
 		var q: Vector2 = pt(e.position)
+		if win.on() and touches.is_empty() and e.pressed: on_win = true
+		if on_win:
+			if e.pressed:
+				touches[e.index] = q
+				if touches.size() == 1: win.press(q / win.scale.x)
+			else:
+				touches.erase(e.index)
+				if touches.is_empty(): win.release(q / win.scale.x); on_win = false
+			return
 		if e.pressed:
 			if touches.is_empty(): on_hud = hud.press(q / hud.scale.x)
 			touches[e.index] = q
@@ -123,11 +155,15 @@ func _input(e: InputEvent) -> void:
 					on_hud = false
 				return
 			if pinch != null and touches.size() < 2: pinch = null
+			if pd != null and not pd[2] and touches.is_empty(): tapped(q)
 			pd = null
 	elif e is InputEventScreenDrag:
 		var q: Vector2 = pt(e.position)
 		if not touches.has(e.index): return
 		touches[e.index] = q
+		if on_win:
+			if touches.size() == 1: win.motion(q / win.scale.x)
+			return
 		if on_hud: return
 		if pinch != null and touches.size() == 2:
 			var a: Array = touches.values()
@@ -139,6 +175,14 @@ func _input(e: InputEvent) -> void:
 	elif e is InputEventMouseButton and e.pressed:
 		if e.button_index == MOUSE_BUTTON_WHEEL_UP: world.set_zoom(world.Z * 1.12, pt(e.position))
 		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: world.set_zoom(world.Z * 0.89, pt(e.position))
+
+# a tap in the village: the building under the finger opens its own window at once
+func tapped(q: Vector2) -> void:
+	var p: Vector2 = world.cam + q / (world.SC * world.Z)
+	for k in GS.D.order:
+		if not world.B.has(k): continue
+		var r: Dictionary = world.B[k].r
+		if Rect2(r.x - 2, r.y - 6, r.w + 4, r.h + 8).has_point(p): win.open({horgo = "agh", hashaa = "mal", market = "market", smith = "gear", hureo = "trn:hureo", yard = "trn:yard", range = "trn:range", stable = "trn:stable"}.get(k, "cex:" + k if k in GS.WS else "bld:" + k)); return
 
 # frame-rate readout, only with --fps (the page passes it for #fps)
 var fl: Label; var fn := 0; var ft := 0; var fw := 0; var fp := 0
@@ -169,3 +213,14 @@ func _bench() -> void:
 	if bn == int(OS.get_environment("BN") if OS.has_environment("BN") else "360"):
 		bp.sort(); print("BENCH tick us %d | " % (us / bn), "frame ms avg %.2f p95 %.2f | render cpu ms %.2f | draw calls avg %d max %d | video MB %d" % [bt / bp.size(), bp[int(bp.size() * 0.95)], bc / bp.size(), bm / bp.size(), bd, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576])
 		get_tree().quit()
+
+# --do=x,y;x,y>x2,y2;w : test touches in css px (tap, drag, wait), one after another; --shot is taken at the end
+func _step(q: String) -> void:
+	if q == "w": return
+	if q.begins_with("open:"): win.open(q.substr(5)); return
+	var A := q.split(">"); var P := []; for a in A: var v := a.split_floats(","); P.append(Vector2(v[0], v[1]) * dpr)
+	var d := InputEventScreenTouch.new(); d.pressed = true; d.position = P[0]; _input(d)
+	if P.size() > 1:
+		for i in 8: var m := InputEventScreenDrag.new(); m.position = P[0].lerp(P[1], (i + 1) / 8.0); await get_tree().process_frame; _input(m)
+		await get_tree().create_timer(0.1).timeout
+	var u := InputEventScreenTouch.new(); u.pressed = false; u.position = P[-1]; _input(u)

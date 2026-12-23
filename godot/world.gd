@@ -389,12 +389,13 @@ func mark(par: Node2D, kind: String, q: Array, f: Callable) -> Node2D:
 func build_marks() -> void:
 	var lo := layer("lab_out"); var lf := layer("lab"); var st := layer("stars")
 	for b in V.b:
-		var x: float = b.r.x + b.r.w / 2; var y: float = b.r.y - (4.0 if b.k == "hashaa" else 0.5); var l := int(b.lv)
+		var x: float = b.r.x + b.r.w / 2; var y: float = b.r.y - (4.0 if b.k == "hashaa" else 0.5)
 		for k in 2:
 			mark([lo, lf][k], "label", [x, y], func(n: Node2D) -> void:
-				var s: String = (b.n + " " if named else "Lv ") + str(l)
+				var s: String = (b.n + " " if named else "Lv ") + str(int(b.lv))
 				Assets.text(n.get_canvas_item(), "LiberationSans-Bold", s, 0, 0, PX, Color("fff6dc") if k else Color(0, 0, 0, 0), 0, 0.0 if k else PX / 7.0, Color(0, 0, 0, 0.85), 1.0, wsc))
-		if l >= 2: mark(st, "gold" if l >= 10 else "white", [x, y - 3.2], func(n: Node2D) -> void: stars(n, (1 if l < 15 else 2 if l < 20 else 3) if l >= 10 else mini(6, l - 1), l >= 10))
+		mark(st, "gold" if b.lv >= 10 else "white", [x, y - 3.2], func(n: Node2D) -> void:
+			var l := int(b.lv); stars(n, (1 if l < 15 else 2 if l < 20 else 3) if l >= 10 else clampi(l - 1, 0, 6), l >= 10)); marks[-1].append(b)
 	bobs = layer("bobs"); arrs = layer("arrs")
 	var r: Dictionary = B.hashaa.r; var m: int = V.bub.size(); var D: Array = V.disc; var dr := Rect2(D[0], D[1], D[2], D[3])
 	for i in m: mark(bobs, "bub", [r.x + r.w / 2, r.y - 7, i - m / 2.0], func(n: Node2D) -> void: n.draw_texture_rect(Assets.t("b_" + V.bub[i]), Rect2(0, 0, 11, 11 * aspect("b_" + V.bub[i])), false))
@@ -404,6 +405,14 @@ func build_marks() -> void:
 		mark(bobs, "disc", at, func(n: Node2D) -> void: n.draw_texture_rect_region(Assets.t("trees"), Rect2(-1, -1, 2, 2), dr, Color("e8a820") if q[1] else Color("d9443a")))
 		mark(bobs, "bang", at, func(n: Node2D) -> void: n.draw_texture_rect(Assets.bang(), Rect2(-0.25, -0.75, 0.5, 1.0), false))
 	for a in V.arrows: mark(arrs, "arrow", [a[1], a[2]], func(n: Node2D) -> void: n.draw_texture_rect(Assets.t("arrow"), Rect2(0, 0, 6, 7.2), false))
+
+# a building went up: new number and stars
+func relevel() -> void:
+	for b in V.b: b.lv = GS.lv(b.k)
+	for q in marks:
+		if q[1] == "label" or q.size() > 4 and q[4] is Dictionary: q[0].queue_redraw()
+		if q.size() > 4 and q[4] is Dictionary: q[1] = "gold" if q[4].lv >= 10 else "white"
+	fit_marks()
 
 var tag_s := 1.0  # world units of one css px of a label
 func fit_marks() -> void:
