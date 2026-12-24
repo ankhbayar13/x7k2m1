@@ -2,7 +2,7 @@ class_name ADlg
 extends Kit
 # The two windows of the campaign as they are in the current game: «Рейтинг» (cpLbOpen, laid sideways) and «Нөөц нэмэх» with energy (supHTML).
 var host; var kind := ""; var tab := "top"; var off := 0.0; var room := 0.0; var clipk := Kit.new(); var box_ := Control.new()
-const HR := {2: "Хөхчү", 6: "Жочи", 9: "Бэлгүтэй", 12: "Мухулай"}
+const HR := {2: "Хөхчү", 6: "Жочи", 9: "Бэлгүтэй", 12: "Мухулай", 29: "Есүхэй баатар"}
 func _init() -> void: super(); paint = _paint; add_child(box_); box_.clip_contents = true; box_.mouse_filter = MOUSE_FILTER_IGNORE; box_.add_child(clipk); clipk.paint = _body
 func open(k: String) -> void: et = 0; clip_contents = true; kind = k; off = 0; tab = "top"; box_.visible = k in ["rank", "sup"]; queue_redraw(); clipk.queue_redraw()
 func close() -> void: kind = ""; box_.visible = false; queue_redraw()
@@ -34,19 +34,19 @@ func _closing(c: Kit) -> void:
 	if T: var z := lerpf(1.15, 1, minf(1, et / 30)); var k := maxf(S.x / T.get_width(), S.y / T.get_height()) * z; var g := Vector2(T.get_width(), T.get_height()) * k; c.tex(T, Rect2((S - g) * Vector2(0.5, 0.6), g), Color(1, 1, 1, a))
 	c.flat(Rect2(Vector2.ZERO, S), Color(Color("120a04"), 0.62 * a)); var f := _in(0.2); var X := S.x / 2; var y := S.y * 0.1
 	c.tx(Kit.TI, "Их Хааны аян", X, y + 14 * (1 - f), 32, Color(Color("ffd770"), f), 0, f >= 1); f = _in(0.5); c.tx(Kit.B9, "30 БҮЛЭГ БҮГД ДУУСЛАА", X, y + 28 + 14 * (1 - f), 13, Color(Color("e8c98a"), f), 0, f >= 1); var w := minf(400, S.x * 0.46); var x := X - w - 14; y = S.y * 0.29
-	for i in 3: f = _in(0.9 * (i + 1), 1.6); y = c.para(Kit.B7, ETX[i], x, y + 14 * (1 - f), 15, w, Color(Color("ffe9a8") if i == 2 else Color("f6e7c4"), f), -1, 1.42, f >= 1) - 14 * (1 - f) + 12
+	for i in 3: f = _in(0.9 * (i + 1), 1.6); y = c.para(Kit.B7, ETX[i], x, y + 14 * (1 - f), 15.0 if S.x > 760 else 13.0, w, Color(Color("ffe9a8") if i == 2 else Color("f6e7c4"), f), -1, 1.42, f >= 1) - 14 * (1 - f) + 12
 	f = _in(3.4); var o := Vector2(X + 24, S.y * 0.23 + 14 * (1 - f)); var L := [["ya", "Их Хааны аян", "Үүрдийн хүрээ"], ["i_alt", "500 Алт", ""]]; var r: Dictionary = CP.ended.r; if r: L.append(["hrl_" + r.id, r.n, "★★★★★"])
-	L.append(["o_chinggis", "Баатар сонгох", ""])
+	L.append(["o_yesukhei", "Есүхэй баатар", ""]); L.append(["o_chinggis", "Баатар сонгох", ""]); var cw := minf(108, (X - 56) / 3)
 	for i in (L.size() if f > 0 else 0):
-		var q := Rect2(o + Vector2((i % 2) * 128, (i / 2) * 104), Vector2(120, 96)); var m := q.get_center().x; var e: Array = L[i]; c.ring(q, 2, Color(Color("c9972b"), f), 12, Color(Color("2c1c0e"), f)); var p := Rect2(m - 26, q.position.y + 8, 52, 52); var ic := Color(1, 1, 1, f)
+		var q := Rect2(o + Vector2((i % 3) * (cw + 8), (i / 3) * 104), Vector2(cw, 96)); var m := q.get_center().x; var e: Array = L[i]; c.ring(q, 2, Color(Color("c9972b"), f), 12, Color(Color("2c1c0e"), f)); var p := Rect2(m - 26, q.position.y + 8, 52, 52); var ic := Color(1, 1, 1, f)
 		if e[0] == "ya":
 			var Y := AY.file("ya")
 			if Y: c.tex(Y, p.grow(4), ic)
 		elif AY.has(e[0]): ai(c, e[0], p, ic)
 		else: c.fit(e[0], p, ic)
-		c.tx(Kit.B9, e[1], m, q.position.y + (70 if e[2] else 76), c.fpx(Kit.B9, e[1], 12, 112), Color(Color("ffd770"), f), 0, f >= 1); if e[2]: c.tx(Kit.B7, e[2], m, q.position.y + 85, 10, Color(Color("e0c080"), f), 0, f >= 1)
-	f = _in(4.2, 1.6); c.tx(Kit.TI, "Үргэлжлэл тун удахгүй…", X + 148, o.y + 222, 20, Color(Color("ffe9a8"), f * (1.0 if et < 5.8 else 0.775 + 0.225 * cos((et - 5.8) * TAU / 2.6))), 0, false); f = _in(4.8, 1.2)
-	if f > 0.4: var q := Rect2(X + 54, S.y - 56, 188, 42); var dn := c.hit(q, _closed); c.box(q, Color("ffe08a") if dn else Color("e9bd5a"), 2, Color("ffd770"), 21); c.tx(Kit.B9, "Үргэлжлүүлэх", q.get_center().x, q.get_center().y, 15, Color("2a1604"), 0, false)
+		c.tx(Kit.B9, e[1], m, q.position.y + (70 if e[2] else 76), c.fpx(Kit.B9, e[1], 12, cw - 8), Color(Color("ffd770"), f), 0, f >= 1); if e[2]: c.tx(Kit.B7, e[2], m, q.position.y + 85, 10, Color(Color("e0c080"), f), 0, f >= 1)
+	f = _in(4.2, 1.6); c.tx(Kit.TI, "Үргэлжлэл тун удахгүй…", X + 32 + cw * 1.5, o.y + 222, 20, Color(Color("ffe9a8"), f * (1.0 if et < 5.8 else 0.775 + 0.225 * cos((et - 5.8) * TAU / 2.6))), 0, false); f = _in(4.8, 1.2)
+	if f > 0.4: var q := Rect2(X - 62 + cw * 1.5, S.y - 56, 188, 42); var dn := c.hit(q, _closed); c.box(q, Color("ffe08a") if dn else Color("e9bd5a"), 2, Color("ffd770"), 21); c.tx(Kit.B9, "Үргэлжлүүлэх", q.get_center().x, q.get_center().y, 15, Color("2a1604"), 0, false)
 func _closed() -> void:
 	CP.ended = {}; AY.F.erase("end"); AY.F.erase("ya"); var L := CP.free3(); if L: CP.hpick = {c = 29, o = L}
 	else: GS.res.alt += 100

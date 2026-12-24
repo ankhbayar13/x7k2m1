@@ -81,7 +81,7 @@ func _info(c: Kit) -> void:
 	c.bar(Rect2(x + 68, y + 4, W - 70, 11), 1.0 if mx else float(n) / need if need else 0.0, Color("7ed957") if need and n >= need else Color("eeb33f"))
 	var b := Rect2(x - 2, S.y - 70, W + 4, 54)
 	if mx: c.btn(b, "Дээд од", Callable(), 0, 20, "", true)
-	elif not o and id == "yesukhei": c.btn(b, "Өвлийн баяраар", w.later, 0, 20)
+	elif not o and id == "yesukhei": c.btn(b, "Аяны 30-р бүлгээс", func() -> void: w.main.camp_at = ["ch", 29]; w.open("camp"), 0, 18)
 	elif not o: c.btn(b, "Дуудах", go("summon"), 0, 21)
 	elif n >= need: c.btn(b, "Од нэмэх", w.act(HS.star_up.bind(id)), 0, 21, "", false, "st1")
 	else: c.btn(b, "Хэлтэрхий олох", go("summon"), 1, 19)

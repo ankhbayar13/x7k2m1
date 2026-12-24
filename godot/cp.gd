@@ -113,9 +113,10 @@ static func charm(st_: int) -> Dictionary:
 	var r: Dictionary = P.pick_random(); HS.rel[r.id] = int(HS.rel.get(r.id, 0)) + 1; return r
 static func free3() -> Array:  # three heroes the player has not got, the better ones first
 	var L := HS.ids.filter(func(q) -> bool: return not HS.has(q) and q != "jamukha" and q != "yesukhei" and D.cls[q] != "support").map(func(q) -> Array: return [-HS.H[q].s + randf_range(-1.5, 1.5), q]); L.sort(); return L.slice(0, 3).map(func(q) -> String: return q[1])
+static func prize(c: int) -> String: return "yesukhei" if c == 29 else D.C[c].hero  # the hero who joins after chapter c; Yesukhei: the winter feast that gave him is not in the app (the player chose this)
 static func _end(c: int, R: Dictionary) -> Dictionary:
-	var N := ["Үйлдвэрлэл +3%"]; var id: String = D.C[c].hero; word = ""
-	if id: join(id); N.append("%s танд нэгдлээ!" % HS.H[id].n)
+	var N := ["Үйлдвэрлэл +3%"]; var id := prize(c); word = ""
+	if id: N.append(("%s: +3 хэлтэрхий" if HS.has(id) and c == 29 else "%s танд нэгдлээ!") % HS.H[id].n); join(id)
 	var j := 1; for q in 30: if q != c and cleared(q) >= ns(q): j += 1
 	if j == 8: N.append("8 аймаг нэгдлээ! Их Монгол Улс байгуулагдлаа. Одоо том аймгууд гарч ирлээ.")
 	if j == 13: N.append("Бүх аймаг нэгдлээ! Дэлхийн ертөнцийн рейтинг нээгдлээ.")
