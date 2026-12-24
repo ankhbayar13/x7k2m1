@@ -236,6 +236,12 @@
       (nx?'<div class="hv-kv"><span>Хүч</span><b>'+f2(s.p)+' → <u class="hv-nx">'+f2(nextPw(id))+'</u></b></div>':'')+
       (nx?'<button class="hv-btn" data-hv="lv"'+(canLv(id)?'':' disabled')+'>Түвшин ахиулах · '+f2(c.g)+' зоос + '+c.s+' '+stoneImg()+'</button><div class="hv-stl">'+stoneImg()+' Ид шидийн чулуу: <b>'+stnN()+'</b> · Зоос: <b>'+f2(S.res.gold)+'</b></div>'+stnLack(c.s):'<div class="hv-need">Дээд түвшин</div>');
     return h; }
+  /* 6 одтой баатрын илүү хэлтэрхий: чулуу болгох эсвэл ижил зэргийн баатарт өгөх */
+  function shxBox(id){ const N=shSur(id), n=Math.floor(N/10)*10, k=shRate(id), L=shSame(id), b=q=>'<button class="hv-btn" data-hv="shst" data-n="'+q+'">'+q+' хэлтэрхий → '+q*k+' '+stoneImg()+'</button>';
+    let h='<h3>Илүү хэлтэрхий · '+N+'</h3>'; if(N<1) return h+'<div class="hv-need">Илүү хэлтэрхий алга</div>';
+    h+=(N>10?b(10):'')+b(N)+'<div class="hv-stl">'+stoneImg()+' Ид шидийн чулуу: <b>'+stnN()+'</b> · буцаах боломжгүй</div>';
+    return h+'<div class="hv-stl" style="margin-top:12px">Эсвэл '+RAR[H(id).s].n+' зэргийн баатарт'+(n&&L.length?': <b>'+n+' → '+n/2+'</b>':'')+'</div>'+(!n?'<div class="hv-need">10 хэлтэрхий хэрэгтэй</div>':!L.length?'<div class="hv-need">Ижил зэргийн баатар алга</div>':
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px">'+L.map(q=>'<button data-hv="shmv" data-t="'+q+'" style="border:2px solid #8a6a3a;border-radius:10px;background:#0005;color:#ffe9bd;padding:6px 2px;font:700 14px/1.2 inherit"><img src="'+thumb(q)+'" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:8px;display:block;margin:0 auto 4px">'+H(q).n+'<br>'+shN(q)+'/'+stcOf(q,starOf(q))+'</button>').join('')+'</div>'); }
   function skillBox(id,i){ const x=skL(id)[i]; if(!x) return ''; const o=own(id), op=skOk(id,x), cap=(()=>{ try{ return Math.min(SKMX,skCap(id)); }catch(e){ return SKMX; } })(), mx=x.L>=SKMX, atCap=!mx&&x.L>=cap, c=(()=>{ try{ return skUpCost(id,i); }catch(e){ return 0; } })(), pct=l=>Math.round(SKLM*(l-1)*100);
     let ac='';
     if(!o) ac='<div class="hv-need">Эзэмшээгүй баатар. Дуудлагаар олно.</div>';
@@ -277,9 +283,9 @@
         '<div class="hv-lb">Ур чадвар</div><div class="hv-sks">'+L.map(k=>{ const lk=!skOk(id,k); return '<button class="hv-sk'+(lk?' lock':'')+(k.i===3?' aw':'')+'" data-hv-sk="'+k.i+'">'+(canSk(id,k)?'<i class="hv-dot"></i>':'')+'<span class="ic"><img src="'+skImg(id,k)+'" alt="">'+(lk?'<span class="lk">'+IC.lock+'</span>':'')+'</span>'+(lk?'':'<i class="l">'+k.L+'</i>')+'<small>'+(k.i===3?'Сэрэлт':'Lv '+k.lv)+'</small></button>'; }).join('')+'</div>'+
         '<div class="hv-ring" style="--f:'+(fr*100).toFixed(1)+'%"><svg viewBox="0 0 112 112"><circle cx="56" cy="56" r="'+R+'" fill="none" stroke="#0009" stroke-width="12"/><circle cx="56" cy="56" r="'+R+'" fill="none" stroke="url(#hvgg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(C*fr).toFixed(1)+' '+C.toFixed(1)+'"/><defs><linearGradient id="hvgg"><stop offset="0" stop-color="#ffd24a"/><stop offset="1" stop-color="#e06a1a"/></linearGradient></defs></svg><img src="'+thumb(id)+'" alt=""><span class="pz">'+IC.pz+'</span></div>'+
         '<div class="hv-c2">'+(!o?'<em>Түгжээтэй</em>':mx?'MAX':(h<c?'<em>'+h+'</em>':h)+'/'+c)+'</div><div class="hv-shl">'+x.n+' · хэлтэрхий</div>'+
-        (o?(mx?'<button class="hv-go" disabled>Дээд од</button>':(h>=c?'<button class="hv-go" data-hv="star">★ Од нэмэх</button>':'<button class="hv-go" onclick="hsGo(\'summon\')">★ Од нэмэх</button>')):(id==='yesukhei'&&window.obOpen&&obIs()?'<button class="hv-go" onclick="obOpen()">❄ Өвлийн баяраар</button>':'<button class="hv-go" onclick="hsGo(\'summon\')">Дуудах</button>'))+
+        (o?(mx?(h>0?'<button class="hv-go" data-hv="shx">Илүү хэлтэрхий · '+h+'</button>':'<button class="hv-go" disabled>Дээд од</button>'):(h>=c?'<button class="hv-go" data-hv="star">★ Од нэмэх</button>':'<button class="hv-go" onclick="hsGo(\'summon\')">★ Од нэмэх</button>')):(id==='yesukhei'&&window.obOpen&&obIs()?'<button class="hv-go" onclick="obOpen()">❄ Өвлийн баяраар</button>':'<button class="hv-go" onclick="hsGo(\'summon\')">Дуудах</button>'))+
       '</div>'+
-      (HV.md!=null?'<div class="hv-md" data-hv="close"><div class="hv-bx'+(HV.md==='gear'?' wide':'')+'"><button class="hv-x" data-hv="close" aria-label="Хаах">✕</button>'+(HV.md==='stats'?statsBox(id):HV.md==='gear'?gearBox(id):skillBox(id,+HV.md))+'</div></div>':'');
+      (HV.md!=null?'<div class="hv-md" data-hv="close"><div class="hv-bx'+(HV.md==='gear'?' wide':'')+'"><button class="hv-x" data-hv="close" aria-label="Хаах">✕</button>'+(HV.md==='stats'?statsBox(id):HV.md==='gear'?gearBox(id):HV.md==='shx'?shxBox(id):skillBox(id,+HV.md))+'</div></div>':'');
     const n=cv.querySelector('.hv-sc'); if(n) n.scrollTop=stp;
   }
   /* ---- Хэрэгсэл: сахиус (3 нүд) + хуяг (5 тоноглол). Нүд дээр дарахад эзэмшдэг бүхнээс сонгоно ---- */
@@ -367,6 +373,9 @@
     if(a==='goff'){ return quiet(()=>{ window.balG2Off(id,d.i); HV.pk=null; }); }
     if(a==='rel'){ HV.md='gear'; HV.pk={t:'r',i:+d.i}; return render(); }
     if(a==='lv') return quiet(()=>hlUp(id));
+    if(a==='shx'){ HV.md='shx'; return render(); }
+    if(a==='shst') return quiet(()=>{ shStone(id,+d.n); if(shSur(id)<1) HV.md=null; });
+    if(a==='shmv') return quiet(()=>{ shMove(id,d.t); if(shSur(id)<1) HV.md=null; });
     if(a==='star') return quiet(()=>starUp(id));
     if(a==='skup') return quiet(()=>skUp(id,+d.i));
     if(a==='war'){ try{ hsGo('dain'); }catch(x){} return; }

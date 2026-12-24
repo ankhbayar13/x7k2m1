@@ -144,9 +144,9 @@ function stnDetail(){ var n = 0; ok(function(){ n = stnN(); });
 /* ===== 6. Од ахиулах ===== */
 function starMul(s){ var id = 'arav', r = 1; ok(function(){ var a = withHero(id, 1, 1, function(){ return heroPower(id); }), b = withHero(id, s, 1, function(){ return heroPower(id); }); if(a > 0) r = b / a; }); return r; }
 function starDetail(){ var h = '<div class="wk-p">Баатар бүр 1–' + (function(){ var m = 6; ok(function(){ m = STMAX + 1; }); return m; })() + ' одтой. Од нэмэхэд баатрын <b>хүч</b> болон <b>ур чадварын хүч</b> өснө.</div>';
-  h += '<div class="wk-p"><b>Хэлтэрхий:</b> давхцсан баатар дуудахад +' + (function(){ var d = 3; ok(function(){ d = DUPSH; }); return d; })() + ' хэлтэрхий автоматаар орно. Хүрмэгц «★ Од нэмэх».</div>';
-  ok(function(){ var rows = []; for(var s = 0; s < STMAX; s++) rows.push([(s + 1) + ' → ' + (s + 2) + ' од', STC[s] + ' хэлтэрхий', '+' + SKB[s + 1] + '%', '×' + starMul(s + 2).toFixed(2)]);
-    h += table(['Од', 'Хэрэгтэй', 'Ур чадвар', 'Хүч (1 одтой харьцуулахад)'], rows, -1); });
+  h += '<div class="wk-p"><b>Хэлтэрхий:</b> давхцсан баатар дуудахад +' + (function(){ var d = 3; ok(function(){ d = DUPSH; }); return d; })() + ' хэлтэрхий автоматаар орно. Хүрмэгц од нэмэгдэнэ. Зэрэг өндөр бол илүү хэлтэрхий хэрэгтэй.</div><div class="wk-p"><b>6 одны дараа:</b> илүү хэлтэрхийг Ид шидийн чулуу болгоно (1 хэлтэрхий: C 1, B 2, A 3, S 5, S+ 8), эсвэл ижил зэргийн баатарт 10 → 5-аар өгнө.</div>';
+  ok(function(){ var rows = []; for(var s = 0; s < STMAX; s++) rows.push([(s + 1) + ' → ' + (s + 2) + ' од', STG[1][s], STG[3][s], STG[4][s], STG[5][s], '+' + SKB[s + 1] + '%', '×' + starMul(s + 2).toFixed(2)]);
+    h += table(['Од', 'C, B', 'A', 'S', 'S+', 'Ур чадвар', 'Хүч'], rows, -1); });
   return h + goBtn("openM('summon')", '🎴 Баатар дуудах руу очих'); }
 
 /* ===== 7. Судалгаа ===== */

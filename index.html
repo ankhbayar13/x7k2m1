@@ -2672,7 +2672,7 @@ function relBoxOpen(n){ const cost=n===5?Math.round(RBOXC*4.5):RBOXC; if(S.res.a
 function rboxHTML(){ let h='<h2>Сахиусны хайрцаг</h2><div class="card row"><div>'+ico('ui_gem',28)+' <b>'+S.res.alt+' Алт</b></div></div><div class="card" style="text-align:center"><div class="bxbox bxs0">'+BOXSVG+'</div><div class="row" style="margin-top:8px"><button class="btn" '+(S.res.alt<RBOXC?'disabled':'')+' onclick="relBoxOpen(1)">1 удаа · '+RBOXC+' Алт</button><button class="btn" '+(S.res.alt<Math.round(RBOXC*4.5)?'disabled':'')+' onclick="relBoxOpen(5)">5 удаа · '+(Math.round(RBOXC*4.5))+' Алт</button></div><div class="row" style="margin-top:6px"><button class="btn red" onclick="openM(\'shop\')">Алт авах (₮)</button></div></div><div class="card sm">★ 40% · ★★ 30% · ★★★ 20% · ★★★★ 8% · ★★★★★ 2%<br>Нэг сахиус олон удаа унавал өөр өөр баатарт өмсүүлж болно.</div>';
   return h+relicsHTML(); }
 // ================= БААТАР: жагсаалт + баатрын дэлгэц (од, хэлтэрхий) =================
-const DUPSH=3, STC=[3,4,6,8,10,14], stcOf=(id,s)=>id==='jamukha'?50:STC[s], SKB=[0,7,18,32,51,72,98], STMAX=6;
+const DUPSH=3, STC=[3,4,6,8,10,14], /* од ахих хэлтэрхий, зэргээр: C,B 90 · A 135 · S 180 · S+ 225 */ STG={1:[3,6,12,18,23,28],2:[3,6,12,18,23,28],3:[3,9,18,27,36,42],4:[3,12,24,36,48,57],5:[3,15,30,45,60,72]}, /* баярын баатар Есүхэй: хэлтэрхий нь зөвхөн баяраас ирдэг тул хуучин үнэ */ stcOf=(id,s)=>{ if(id==='jamukha') return 50; if(id==='yesukhei') return STC[s]; const h=HEROES.find(x=>x.id===id); return (h&&STG[h.s]||STC)[s]; }, SKB=[0,7,18,32,51,72,98], STMAX=6;
 const RAR={5:{n:'S+',g:'#f8c24b,#b5680f'},4:{n:'S',g:'#b887f5,#6a3aa8'},3:{n:'A',g:'#62aef5,#2b5fa8'},2:{n:'B',g:'#74d37f,#2f7a3a'},1:{n:'C',g:'#bcc3cc,#6b727c'}};
 const CLSI={heavy:'🛡',cav:'🐎',archer:'🏹'};
 const SKI={rally:['📯','Дайчлах'],charge:['🐎','Давшилт'],guard:['🛡','Хамгаалалт'],volley:['🏹','Сумны мөндөр'],heal:['✚','Эдгээх']};
@@ -17953,7 +17953,7 @@ body:has(#alv) #ckov{z-index:88!important}
     let st=0,need=0,have=0,mx=false,pt='',row='';
     try{ st=starOf(f); mx=st>=STMAX; need=mx?0:stcOf(f,st); have=shN(f); pt=hdImg(f,0,'sh2-hp',96); row=stRow(st,15); }catch(e){}
     return '<div class="sh2-fb"><div class="sh2-fh">'+pt+'<i class="sh2-off">-20%</i></div><div class="sh2-fi"><div class="sh2-ft">'+im('vf_star',15)+' Өнөөдрийн баатар</div><b>'+hname(f)+'</b><div>'+row+'</div>'+
-      '<div class="sh2-fs">Хэлтэрхий: <b>'+(mx?'MAX':have+'/'+need)+'</b></div><div class="sh2-bar"><i style="width:'+(mx?100:Math.min(100,need?have/need*100:0))+'%"></i></div><div class="sm">Өдөр бүр өөр баатар хямдарна</div>'+(mx&&have>=10?'<button class="sh2-ub" style="margin-top:6px" onclick="shXOpen(\''+f+'\')">Илүү хэлтэрхий солих · '+have+'</button>':'')+'</div></div>';
+      '<div class="sh2-fs">Хэлтэрхий: <b>'+(mx?'MAX':have+'/'+need)+'</b></div><div class="sh2-bar"><i style="width:'+(mx?100:Math.min(100,need?have/need*100:0))+'%"></i></div><div class="sm">Өдөр бүр өөр баатар хямдарна</div>'+(mx&&have>=1?'<button class="sh2-ub" style="margin-top:6px" onclick="shXOpen(\''+f+'\')">Илүү хэлтэрхий солих · '+have+'</button>':'')+'</div></div>';
   }
   function tabDl(){
     let h='<div class="sh2-sm">⏱ Дараагийн шинэчлэл: <b>'+fmtT(toNextDay())+'</b></div>'+banner();
@@ -18378,7 +18378,8 @@ body.sh2fs #modal .box>.x{position:fixed!important;left:10px!important;right:aut
 
 
 /* p32/star2.js — Баатрын од: хэлтэрхий хүрмэгц од АВТОМАТААР нэмэгдэнэ (дэлгүүр, хайрцаг, шагнал бүгдээс).
-   6 одод хүрсэн баатрын илүү хэлтэрхийг өөр баатарт солино: 10 хэлтэрхий → 5 хэлтэрхий. */
+   6 одод хүрсэн баатрын илүү хэлтэрхий: ИЖИЛ зэргийн баатарт 10 → 5, эсвэл Ид шидийн чулуу болгоно (C1 B2 A3 S5 S+8).
+   Чулууг буцааж хэлтэрхий болгох арга байхгүй. */
 (function(){
   const nm=id=>{ try{ return HEROES.find(h=>h.id===id).n; }catch(e){ return id; } };
   const msg=m=>{ try{ (window.sayAny||say)(m); }catch(e){} };
@@ -18390,21 +18391,26 @@ body.sh2fs #modal .box>.x{position:fixed!important;left:10px!important;right:aut
 
   /* илүү хэлтэрхий солих */
   const sur=id=>{ try{ return starOf(id)>=STMAX?shN(id):0; }catch(e){ return 0; } };
+  const gr=id=>{ const h=HEROES.find(x=>x.id===id); return h?h.s:0; };
+  window.shSur=sur; window.shRate=id=>({1:1,2:2,3:3,4:5,5:8})[gr(id)]||1;
+  window.shSame=from=>Object.keys(S.heroes).filter(id=>id!==from&&id!=='yesukhei'&&gr(id)===gr(from)&&starOf(id)<STMAX);
+  /* илүү хэлтэрхий → чулуу (нэг чиглэлтэй). Өгсөн чулууны тоог буцаана */
+  window.shStone=function(id,n){ n=Math.min(Math.floor(+n||0),sur(id)); if(!(n>0)) return 0; const g=n*shRate(id); S.sh[id]-=n; stnGain(g); try{ sfx('ok'); }catch(e){} msg(nm(id)+' '+n+' хэлтэрхий → +'+g+' Ид шидийн чулуу'); try{ save(); }catch(e){} return g; };
+  window.shMove=function(from,to){ const n=Math.floor(sur(from)/10)*10; if(n<10||shSame(from).indexOf(to)<0) return 0; S.sh[from]-=n; S.sh[to]=(S.sh[to]||0)+n/2; const k=starAuto(to);
+    msg(nm(from)+' '+n+' → '+nm(to)+' +'+n/2+' хэлтэрхий'+(k?' · '+starOf(to)+' одтой боллоо!':'')); try{ sfx('lvl'); }catch(e){} try{ save(); }catch(e){} return n/2; };
+  const reM=()=>{ const o=document.getElementById('shxo'); if(o) o.remove(); try{ refresh(); }catch(e){} try{ if(typeof cur!=='undefined'&&cur==='shop') fillM(); }catch(e){} };
+  window.shXSt=function(id){ const n=sur(id); dxAsk(nm(id)+': '+n+' хэлтэрхий → '+n*shRate(id)+' Ид шидийн чулуу. Буцаах боломжгүй. Болгох уу?','Болгох',()=>{ shStone(id,n); reM(); },'Болих'); };
   window.shXOpen=function(from){
-    const n=Math.floor(sur(from)/10)*10; if(n<10){ msg('10 хэлтэрхий цуглуулбал солино'); return; }
-    const L=Object.keys(S.heroes).filter(id=>id!==from&&starOf(id)<STMAX).sort((a,b)=>(stcOf(a,starOf(a))-shN(a))-(stcOf(b,starOf(b))-shN(b)));
+    const N=sur(from), n=Math.floor(N/10)*10; if(N<1){ msg('Илүү хэлтэрхий алга'); return; }
+    const L=(n?shSame(from):[]).sort((a,b)=>(stcOf(a,starOf(a))-shN(a))-(stcOf(b,starOf(b))-shN(b)));
     const old=document.getElementById('shxo'); if(old) old.remove();
     const d=document.createElement('div'); d.id='shxo'; d.className='shxo';
-    const rows=L.length?L.map(id=>{ const c=stcOf(id,starOf(id)); return '<div class="shxr" onclick="shXGo(\''+from+'\',\''+id+'\')">'+hdImg(id,0,'shxi',46)+'<div class="shxm"><b>'+nm(id)+'</b><div>'+stRow(starOf(id),13)+'</div><div class="sm">Хэлтэрхий '+shN(id)+'/'+c+'</div></div><div class="shxg">+'+(n/2)+'</div></div>'; }).join(''):'<div class="sm" style="padding:12px">Солих баатар алга (бүгд 6 одтой байна)</div>';
-    d.innerHTML='<div class="shxp"><div class="shxx" onclick="document.getElementById(\'shxo\').remove()">×</div><h3>Илүү хэлтэрхий солих</h3><div class="sm" style="margin-bottom:8px">'+nm(from)+': <b>'+n+'</b> хэлтэрхий → <b>'+(n/2)+'</b> хэлтэрхий. Аль баатарт өгөх вэ?</div>'+rows+'</div>';
+    const rows=L.length?L.map(id=>{ const c=stcOf(id,starOf(id)); return '<div class="shxr" onclick="shXGo(\''+from+'\',\''+id+'\')">'+hdImg(id,0,'shxi',46)+'<div class="shxm"><b>'+nm(id)+'</b><div>'+stRow(starOf(id),13)+'</div><div class="sm">Хэлтэрхий '+shN(id)+'/'+c+'</div></div><div class="shxg">+'+(n/2)+'</div></div>'; }).join(''):'<div class="sm" style="padding:12px">'+(n?'Ижил зэргийн солих баатар алга':'Баатарт өгөхөд 10 хэлтэрхий хэрэгтэй')+'</div>';
+    d.innerHTML='<div class="shxp"><div class="shxx" onclick="document.getElementById(\'shxo\').remove()">×</div><h3>Илүү хэлтэрхий · '+N+'</h3><button class="btn" style="width:100%;margin-bottom:8px" onclick="shXSt(\''+from+'\')">'+N+' хэлтэрхий → '+N*shRate(from)+' Ид шидийн чулуу</button><div class="sm" style="margin-bottom:8px">Эсвэл ижил зэргийн ('+RAR[gr(from)].n+') баатарт'+(n?': <b>'+n+'</b> → <b>'+(n/2)+'</b>':'')+'</div>'+rows+'</div>';
     d.addEventListener('click',e=>{ if(e.target===d) d.remove(); }); document.body.appendChild(d); };
   window.shXGo=function(from,to){
-    const n=Math.floor(sur(from)/10)*10; if(n<10||!S.heroes[to]) return; const g=n/2;
-    const go=()=>{ S.sh[from]-=n; S.sh[to]=(S.sh[to]||0)+g; const k=starAuto(to);
-      const o=document.getElementById('shxo'); if(o) o.remove();
-      msg(nm(from)+' '+n+' → '+nm(to)+' +'+g+' хэлтэрхий'+(k?' · '+starOf(to)+' одтой боллоо!':'')); try{ sfx('lvl'); }catch(e){}
-      try{ save(); }catch(e){} try{ refresh(); }catch(e){}
-      try{ if(typeof cur!=='undefined'&&cur==='shop') fillM(); else heroInfo(from,0,'star'); }catch(e){} };
+    const n=Math.floor(sur(from)/10)*10; if(n<10||shSame(from).indexOf(to)<0) return; const g=n/2;
+    const go=()=>{ shMove(from,to); reM(); };
     try{ dxAsk(nm(from)+': '+n+' хэлтэрхий → '+nm(to)+': +'+g+' хэлтэрхий. Солих уу?','Солих',go,'Болих'); }catch(e){ go(); } };
   const st=document.createElement('style');
   st.textContent='.shxo{position:fixed;inset:0;z-index:99985;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}'+
@@ -30493,8 +30499,8 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="bal/card.js?v=4s"></script>
 <script src="bal/bwin16.js?v=16"></script>
 <script src="bal/qst.js?v=12"></script>
-<script src="bal/wiki.js?v=4"></script>
-<script src="hv2/hv2.js?v=13"></script>
+<script src="bal/wiki.js?v=5"></script>
+<script src="hv2/hv2.js?v=14"></script>
 <script src="bal/hg5.js?v=1"></script>
 <script src="bal/ob.js?v=12"></script>
 <script src="bal/taq.js?v=2"></script>
