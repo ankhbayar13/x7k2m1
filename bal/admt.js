@@ -6,8 +6,10 @@
   var own=function(id){ return !!(S.heroes&&S.heroes[id]); }, H=function(id){ return HEROES.find(function(x){ return x.id===id; })||{n:id}; };
   var MXS=typeof STMAX!=='undefined'?STMAX:6, G=['Байхгүй','F','D','C','B','A'];
   var cl=function(v,a,b){ return Math.max(a,Math.min(b,v)); };
-  function bk(){ if(S.admBk) return; S.admBk=JSON.stringify({hl:S.hl||{},hx:S.hx||{},heroes:S.heroes||{},sh:S.sh||{},sl:S.sl||{},hw:S.hw||{},g:(S.bal&&S.bal.hg2)||null}); }
-  function back(){ if(!S.admBk) return; var o=JSON.parse(S.admBk); ['hl','hx','heroes','sh','sl','hw'].forEach(function(k){ S[k]=o[k]; }); S.bal=S.bal||{}; if(o.g) S.bal.hg2=o.g; else delete S.bal.hg2; delete S.admBk; }
+  var pack=function(){ return JSON.stringify({hl:S.hl||{},hx:S.hx||{},heroes:S.heroes||{},sh:S.sh||{},sl:S.sl||{},hw:S.hw||{},g:(S.bal&&S.bal.hg2)||null}); };
+  function bk(){ if(!S.admBk) S.admBk=pack(); }
+  function put(j){ var o=JSON.parse(j); ['hl','hx','heroes','sh','sl','hw'].forEach(function(k){ S[k]=o[k]; }); S.bal=S.bal||{}; if(o.g) S.bal.hg2=o.g; else delete S.bal.hg2; }
+  function back(){ if(!S.admBk) return; put(S.admBk); delete S.admBk; }
   /* хуяг: 5 нүдэнд ижил зэрэг, од. Туршилтын хуягийг t:1 гэж тэмдэглэж, солиход нь устгана */
   function gGet(id){ return ok(function(){ var o=W.__g2.S(), e=o.eq[id]||{}, r=5, st=5; W.__g2.G2.sl.forEach(function(s){ var it=o.it.find(function(x){ return x.id===e[s[0]]; }); r=Math.min(r,it?it.r:0); st=Math.min(st,it?it.st||1:1); }); return [r,st]; },[0,1]); }
   function gSet(id,r,st){ ok(function(){ var g=W.__g2, o=g.S(), e=o.eq[id]=o.eq[id]||{}; g.G2.sl.forEach(function(s){ var i=e[s[0]]; o.it=o.it.filter(function(x){ return !(x.id===i&&x.t===1); }); delete e[s[0]]; if(r>0){ var it=g.New(s[0],r,st); it.t=1; e[s[0]]=it.id; } }); }); }
@@ -49,4 +51,15 @@
     if(show&&!b){ if(!document.getElementById('admtcss')) mk(); b=document.createElement('button'); b.id='admtb'; b.textContent='Туршилтын баг'; b.onclick=W.admtOpen; document.body.appendChild(b); } else if(!show&&b) b.remove(); },500);
   function mk(){ var s=document.createElement('style'); s.id='admtcss'; s.textContent=css; document.head.appendChild(s); }
   mk();
+  /* ---- Горим: Админ ⇄ Тоглогч. Тоглогч горимд admOn()=false тул түгжээ, тэнхээ, дараалал бусад тоглогчтой адил; Зоос, Алт хязгааргүй хэвээр (admTick → isAdm).
+     Туршилтын баг S.admT-д хадгалагдаж, жинхэнэ үзүүлэлт буцна; Админ горимд эргэж ирнэ. ---- */
+  var PK='dxx_plmode', PL=ok(function(){ return localStorage.getItem(PK)==='1'; },false), isA=function(){ return ok(function(){ return isAdm(); },false); };
+  var _ao=admOn; admOn=function(){ return !PL&&_ao.apply(this,arguments); };
+  W.admMode=function(){ if(!isA()) return; PL=!PL; ok(function(){ localStorage.setItem(PK,PL?'1':'0'); });
+    if(PL){ close(); if(S.admBk){ S.admT=pack(); back(); } } else if(S.admT){ bk(); put(S.admT); delete S.admT; }
+    ok(function(){ save(); }); ok(function(){ refresh(); }); ok(function(){ if(cur==='menu') fillM(); }); ok(function(){ say(PL?'Тоглогч горим: бусад тоглогчтой адил':'Админ горим: бүгд нээлттэй'); }); };
+  /* өөр төхөөрөмж дээр туршилтын багтай үлдсэн бол тоглогч горимд жинхэнэ рүү буцаана */
+  setInterval(function(){ if(PL&&isA()&&S.admBk&&!ok(function(){ return BT; })){ S.admT=pack(); back(); ok(function(){ save(); }); ok(function(){ refresh(); }); } },2000);
+  var _mh=menuHTML; menuHTML=function(){ var h=_mh.apply(this,arguments); if(!isA()) return h;
+    return '<div class="card" style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b>'+(PL?'Тоглогч горим':'Админ горим')+'</b></div><button class="btn" onclick="admMode()">'+(PL?'Админ болох':'Тоглогч болох')+'</button></div>'+h; };
 })();
