@@ -61,5 +61,5 @@
   /* өөр төхөөрөмж дээр туршилтын багтай үлдсэн бол тоглогч горимд жинхэнэ рүү буцаана */
   setInterval(function(){ if(PL&&isA()&&S.admBk&&!ok(function(){ return BT; })){ S.admT=pack(); back(); ok(function(){ save(); }); ok(function(){ refresh(); }); } },2000);
   var _mh=menuHTML; menuHTML=function(){ var h=_mh.apply(this,arguments); if(!isA()) return h;
-    return '<div class="card" style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b>'+(PL?'Тоглогч горим':'Админ горим')+'</b></div><button class="btn" onclick="admMode()">'+(PL?'Админ болох':'Тоглогч болох')+'</button></div>'+h; };
+    var m='<div class="card" style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b>'+(PL?'Тоглогч горим':'Админ горим')+'</b></div><button class="btn" onclick="admMode()">'+(PL?'Админ болох':'Тоглогч болох')+'</button></div>', i=h.indexOf('</h2>'); return i<0?m+h:h.slice(0,i+5)+m+h.slice(i+5); };
 })();

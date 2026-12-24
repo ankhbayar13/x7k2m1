@@ -30783,7 +30783,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="bal/pwh.js?v=1"></script>
 <script src="hf/lb/bs.js?v=2"></script>
 <script src="hf/lb/aya.js?v=8"></script>
-<script src="bal/admt.js?v=2"></script>
+<script src="bal/admt.js?v=3"></script>
 <script id="vilmus">
 /* Тосгоны хөгжим (bgm.m4a) ЗӨВХӨН тосгонд сонсогдоно: дэлхийн газрын зураг, түүхэн аян, тулаан, арена, наадам, найзын нутаг,
    шатар, карт, далай руу ороход зогсоод, тосгондоо буцаж ирэхэд үргэлжилнэ. Тосгон дээр нээгддэг барилга, цүнх, дэлгүүрийн цонхонд хэвээр явна.
@@ -30803,6 +30803,22 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
     if(document.hidden||!MUSV.on||!MUSV.unl||MUSV.want!=='village') return;
     const a=MUSV.a.village; if(a&&a.paused) musPlay('village');
   }catch(e){} },300);
+})();
+</script>
+<style id="mfscss">
+/* Цэс ба Cloud: утсан дээр бүтэн дэлгэц. ✕ товч гүйлгэхэд ч байрандаа үлдэнэ. Том дэлгэцтэй компьютерт хуучнаараа */
+@media not all and (min-width:900px) and (min-height:560px){
+html body.mfs #modal{background:#160b04!important}
+html body.mfs #modal .box{position:fixed!important;left:0!important;right:0!important;top:env(safe-area-inset-top,0px)!important;bottom:0!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;border-radius:0!important;box-sizing:border-box!important;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;transform:none!important}
+html body.mfs.mfsm #modal .box{border-image-source:url(rts/frame_o.webp?v=1)!important;border-image-slice:120!important;background-clip:padding-box!important}
+html body.mfs #modal .x{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 12px)!important;right:calc(env(safe-area-inset-right,0px) + 12px)!important;width:38px!important;height:38px!important;border-radius:50%!important;z-index:5}
+}
+</style>
+<script id="mfs">
+(function(){
+  const set=()=>{ try{ const m=cur==='menu', b=document.body.classList; b.toggle('mfs',m||cur==='cloud'); b.toggle('mfsm',m); }catch(e){} };
+  const _f=fillM; fillM=function(){ set(); const r=_f.apply(this,arguments); set(); return r; };
+  const _c=closeM; closeM=function(){ const r=_c.apply(this,arguments); set(); return r; };
 })();
 </script>
 </body>
