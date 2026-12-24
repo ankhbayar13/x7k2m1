@@ -12,7 +12,7 @@
   const KB=[1.0, 1.0, 1.0, 1.0, 1.18, 1.29, 1.32, 1.51, 2.35, 2.61, 2.02, 2.29, 1.77, 2.98, 2.94, 2.85, 3.3, 2.86, 3.27, 5.13, 4.52, 4.62, 4.2, 4.8, 4.96, 5.29, 4.2, 5.85, 4.89, 4.54], KN=[1.0, 1.0, 1.0, 1.0, 1.14, 1.33, 1.56, 1.82, 2.22, 2.46, 2.56, 2.77, 2.85, 2.77, 3.23, 3.4, 3.48, 3.67, 3.67, 4.63, 4.86, 4.71, 5.0, 5.34, 6.06, 5.61, 5.93, 6.59, 6.62, 6.49], HK=[9,7.7,7.7,6.2,5.7], HI=[0,7,14,22,29];
   const boss=(ci,s)=>s===CSN(ci)-1, bN=ci=>ci<8?stepP(ci,CSN(ci)-1):7500*Math.pow(45000/7500,(ci-8)/21), rnd=v=>v<1000?Math.round(v):v<1e4?Math.round(v/10)*10:Math.round(v/100)*100;
   window.ayNeed=function(ci,s,h){
-    if(h){ let a=0,o=0; for(let k=0;k<30;k++){ if(k<ci) o+=CSN(k); a+=CSN(k); } const x=(o+s)/(a-1); return rnd(43000*Math.pow(70000/43000,x)*(boss(ci,s)?1.07:1)); }
+    if(h){ let a=0,o=0; for(let k=0;k<30;k++){ if(k<ci) o+=CSN(k); a+=CSN(k); } const x=(o+s)/(a-1); return rnd(43000*Math.pow(112000/43000,Math.pow(x,0.6))*(boss(ci,s)?1.07:1)); }
     if(ci<8) return stepP(ci,s); const b=bN(ci), p=bN(ci-1); return rnd(boss(ci,s)?b:0.88*(p+(b-p)*(s+1)/CSN(ci))); };
   const ayK=(ci,b,h)=>{ if(!h) return (b?KB:KN)[ci]||1; let j=0; while(j<3&&ci>HI[j+1]) j++; const t=(ci-HI[j])/(HI[j+1]-HI[j]); return (HK[j]+(HK[j+1]-HK[j])*Math.max(0,Math.min(1,t)))*(b?1:1.05); };
   window.ayRec=ci=>({lv:Math.min(30,ci+1),sk:ci<4?1:ci<9?2:ci<19?3:4});
