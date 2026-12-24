@@ -1861,8 +1861,8 @@ function collect(k,x,y){
   S.pend[k]-=v; S.res[k]+=v; qh('col',v); addFloat(x,y,'+'+v,BCOL[k]); refresh();
 }
 function arrowList(){
-  const s=bsc(), aw=6*s, out=[];
-  BKEYS.forEach(k=>{ if(!S.pos[k]||S.sites[k]||S.bld[k]<1||(S.upg&&S.upg[k])||S.bld[k]>=MAXB||upBlock(k)||S.res.gold<upCost(k)) return; const r=brect(k); out.push({k,x:r.x+r.w+0.5,y:r.y+r.sh*0.2,w:aw,h:aw*1.2,r}); });
+  const s=bsc(), aw=9*s, out=[];
+  BKEYS.forEach(k=>{ if(!S.pos[k]||S.sites[k]||S.bld[k]<1||(S.upg&&S.upg[k])||S.bld[k]>=MAXB||upBlock(k)||S.res.gold<upCost(k)) return; const r=brect(k); out.push({k,x:r.x+r.w+0.5,y:r.y+r.sh*0.2,w:aw,h:aw,r}); });
   return out;
 }
 function drawOverlay(t){
@@ -14418,7 +14418,7 @@ rkGiftOf=function(l){ if(window.balGAoff&&!balGAoff()) return {alt:0, gold:800*l
     document.getElementById('nvok').onclick=()=>{ try{ screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock(); }catch(e){}
       window.BT_LAND=g.bl; try{ dispatchEvent(new Event('resize')); }catch(e){}
       if(root) root.remove(); root=null; stg=null; G=null;
-      if(win){ try{ campWin(ci,s); }catch(e){ console.log('navy campWin',e); } }
+      if(win){ try{ campWin(ci,s); }catch(e){ console.log('navy campWin',e); } try{ const T=g.ps.filter(x=>!x.off), A=T.filter(x=>x.alive).length, R=S.camp.rs=S.camp.rs||{}, K=ci+':'+s; R[K]=Math.max(R[K]||0, A>=T.length?3:A>=Math.ceil(T.length*.6)?2:1); save(); }catch(e){} }
       try{ refresh(); }catch(e){} setTimeout(()=>openM('cmap:'+ci),60); };
   }
 
@@ -26157,7 +26157,7 @@ function enter(){try{window.DXX_SPLSTOP&&DXX_SPLSTOP();}catch(e){}try{if(window.
   const _ch=cmapHTML; cmapHTML=function(ci){ const h=_ch.apply(this,arguments); try{ const n=CSN(ci); let any=false, row='';
       for(let s=0;s<n;s++){ if(!S.camp.done[ci+':'+s]) continue; any=true; const w=rs()[ci+':'+s]||0; row+='<span style="white-space:nowrap;margin-right:8px">'+(s+1)+': '+(w?'⭐'.repeat(w):'—')+'</span>'; }
       return h+'<div class="card sm" style="font-size:13px"><b>🔥💧🌪 Элемент</b> · Ус › Гал › Салхи › Ус. Давуутай цохилт ×1.5, сул талтай ×0.75. Дайсны цэрэг бүр өөр элементтэй, тулаанд толгой дээр нь харагдана.'+
-        (any?'<br><b>🔁 Дахин тоглох</b> · дууссан алхмыг дарж 🟢 Сул / 🟡 Дунд / 🔴 Хүчтэй сонгоно. Шагнал маш бага (мөнгө 10–30%).<br>'+row:'')+'</div>'; }catch(e){ return h; } };
+        (any?'<br><b>🔁 Дахин тоглох</b> · бүх баатраа амьд үлдээж 3 од ав.<br>'+row:'')+'</div>'; }catch(e){ return h; } };
 })();
 </script>
 <script id="season">
@@ -27456,7 +27456,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
 
   /* --- оноо нэмэгдэхэд мэдэгдэл, анх удаа өмнөх онооны мэдэгдэл --- */
   function cpWatch(){ try{ if(typeof S==='undefined'||!S||!S.res) return; const p=campPts();
-      if(S.cpp==null){ S.cpp=p; if(p>0) setTimeout(()=>{ try{ pop('🏅 Түүхэн аяны оноо','<div style="font-size:15px">Таны өмнө давсан бүлгүүдэд <b style="color:#ffd770">'+fN(p)+'</b> оноо тооцогдлоо.</div><div class="sm" style="margin-top:8px">Бүлгийн тулаан бүр оноо өгнө. Сүүлийн бүлгүүд илүү их оноотой. Дууссан алхмыг 🟢 Сул / 🟡 Дунд / 🔴 Хүчтэй түвшинд дахин ялбал нэмэлт оноо авна.</div><button class="btn" style="margin-top:10px" onclick="cpLbOpen()">🏆 Топ 10 харах</button>'); }catch(e){} },3000); try{ save(); }catch(e){} return; }
+      if(S.cpp==null){ S.cpp=p; if(p>0) setTimeout(()=>{ try{ pop('🏅 Түүхэн аяны оноо','<div style="font-size:15px">Таны өмнө давсан бүлгүүдэд <b style="color:#ffd770">'+fN(p)+'</b> оноо тооцогдлоо.</div><div class="sm" style="margin-top:8px">Бүлгийн тулаан бүр оноо өгнө. Сүүлийн бүлгүүд илүү их оноотой. Бүх баатраа амьд үлдээж 3 од авбал илүү оноотой.</div><button class="btn" style="margin-top:10px" onclick="cpLbOpen()">🏆 Топ 10 харах</button>'); }catch(e){} },3000); try{ save(); }catch(e){} return; }
       if(p>S.cpp){ const d=p-S.cpp; S.cpp=p; say('🏅 Түүхэн аяны оноо +'+fN(d)); try{ save(); }catch(e){} try{ if(CL.ok&&typeof clPush==='function'&&Date.now()-(window._cpPT||0)>180000){ window._cpPT=Date.now(); setTimeout(()=>{ try{ S.cpPushed=campPts(); clPush(true); }catch(e){} },4000); } }catch(e){} } }catch(e){} }
   setInterval(cpWatch,2000);
 
@@ -27487,7 +27487,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     if(TAB==='pt'){ o.querySelector('.cpl-b').innerHTML=h+'<div class="cpl-me"><span>Таны оноо</span><b>'+fN(me)+'</b></div>'+
       '<div class="cpl-r"><i>⚔</i><span style="white-space:normal">Алхам бүрийг анх ялахад: <b style="color:#ffd770">бүлгийн дугаар × 10</b><small>1-р бүлэг 10 · 15-р бүлэг 150 · 30-р бүлэг 300</small></span></div>'+
       '<div class="cpl-r"><i>👑</i><span style="white-space:normal">Босс (сүүлийн тулаан): <b style="color:#ffd770">×3</b><small>30-р бүлгийн босс 900 оноо</small></span></div>'+
-      '<div class="cpl-r"><i>🔁</i><span style="white-space:normal">Дахин тоглох: 🟢 Сул ×0.5 · 🟡 Дунд ×1 · 🔴 Хүчтэй ×2<small>Алхам бүрийн түвшин бүрээс 1 удаа</small></span></div>'+
+      '<div class="cpl-r"><i>🔁</i><span style="white-space:normal">Од: ⭐ ×0.5 · ⭐⭐ ×1 · ⭐⭐⭐ ×2<small>Ялах · 3+ баатар амьд · бүх баатар амьд</small></span></div>'+
       '<div class="cpl-n">Хамгийн их оноотой 10 тоглогч Топ 10-д гарна.</div>'; return; }
     h+='<div class="cpl-me"><span>Таны оноо</span><b>'+fN(me)+'</b><span>Таны байр</span><b>'+(LB?(ri>=0?(ri+1)+'-р':(isAdm()?'Админ нуугдсан':'Топ 10-д ороогүй')):'…')+'</b></div>';
     if(!CL.ok) h+='<div class="cpl-n">Интернэт холбогдоогүй байна.</div>';
@@ -30450,7 +30450,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="bal/wiki.js?v=4"></script>
 <script src="hv2/hv2.js?v=13"></script>
 <script src="bal/hg5.js?v=1"></script>
-<script src="bal/ob.js?v=11"></script>
+<script src="bal/ob.js?v=12"></script>
 <script src="bal/taq.js?v=2"></script>
 <script id="wadmpf">
 /* Админы профайлыг бусад тоглогч хаанаас ч нээхгүй (Топ, найз, арена, клан). Админ өөрөө харна. */
@@ -30775,8 +30775,9 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 </style>
 <script src="hf/lb/en.js?v=3"></script>
 <script src="hf/lb/lb.js?v=3"></script>
+<script src="bal/hm.js?v=1"></script>
 <script src="hf/lb/bs.js?v=2"></script>
-<script src="hf/lb/aya.js?v=6"></script>
+<script src="hf/lb/aya.js?v=7"></script>
 <script id="vilmus">
 /* Тосгоны хөгжим (bgm.m4a) ЗӨВХӨН тосгонд сонсогдоно: дэлхийн газрын зураг, түүхэн аян, тулаан, арена, наадам, найзын нутаг,
    шатар, карт, далай руу ороход зогсоод, тосгондоо буцаж ирэхэд үргэлжилнэ. Тосгон дээр нээгддэг барилга, цүнх, дэлгүүрийн цонхонд хэвээр явна.

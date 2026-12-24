@@ -1,7 +1,7 @@
 /* Түүхэн аян (хэвтээ): бүлэг сонгох (hf/ay/ch.html), үеийн шатрын самбар (hf/ay/st.html), авдрын шагнал, Хэцүү горим, бүлгийн хөгжим.
    Ахиц: S.camp.done / join / rs хуучнаараа. Нэмэлт: S.camp.bx = нээгээгүй авдар, S.camp.hd = Хэцүү горимын ахиц {done,rs}. */
 (function(){
-  const VER='4',$i=id=>document.getElementById(id),num=v=>Math.max(0,Math.round(v||0));
+  const VER='5',$i=id=>document.getElementById(id),num=v=>Math.max(0,Math.round(v||0));
   const STL={P:'Хүү',R:'Тэрэг',B:'Тэмээ',Q:'Бэрс',K:'Ноён'};
   const HT={};let CI=0,HD=0,RES=null,scr='';
   const C=()=>{cpInit();S.camp.rs=S.camp.rs||{};S.camp.bx=S.camp.bx||{};return S.camp;};
@@ -41,7 +41,8 @@
     /* srcdoc: хуудас шилжилт биш тул service worker үүнийг нүүр хуудас гэж кэшлэхгүй */
     (HT[p]||(HT[p]=fetch('hf/ay/'+p+'.html?v='+VER).then(r=>{if(!r.ok)throw 0;return r.text();}).catch(x=>{delete HT[p];throw x;}))).then(h=>{if(f.isConnected)f.srcdoc=h.replace('<head>','<head><base href="'+new URL('hf/ay/',location.href.split('#')[0]).href+'">');}).catch(()=>{tell('Интернэт холболтоо шалгаад дахин оролдоно уу');shut();});return true;}
   function openCh(){try{cancelPlace();deselect();}catch(e){}C();show('ch');}
-  function openSt(ci){CI=ci;const r=RES&&RES.ci===ci?RES:null;if(r)HD=r.h;else if(scr!=='st'&&!KH)HD=0;KH=0;if(!show('st')){const f=$i('chs').firstChild,w=f&&f.contentWindow;RES=null;if(w&&w.rdyy)w.back(ci,HD,r);else{RES=r;}}playM(ci);}
+  let JC=-1,JJ=0;   /* самбараас гарахад орсон бүлэг дээрээ үлдэнэ; тэр бүлгийг дөнгөж дуусгасан бол дараагийнх */
+  function openSt(ci){CI=ci;if(ci!==JC){JC=ci;JJ=!!C().join[ci];}const r=RES&&RES.ci===ci?RES:null;if(r)HD=r.h;else if(scr!=='st'&&!KH)HD=0;KH=0;if(!show('st')){const f=$i('chs').firstChild,w=f&&f.contentWindow;RES=null;if(w&&w.rdyy)w.back(ci,HD,r);else{RES=r;}}playM(ci);}
   ['wmOpen'].forEach(n=>{try{const f=window[n];if(typeof f==='function'){const w=function(){if($i('chs')&&$i('chs').classList.contains('lbay'))shut();return f.apply(this,arguments);};window[n]=w;}}catch(e){}});
   chsOpen=function(){openCh();};window.chsOpen=chsOpen;
   const _om=openM;openM=function(k){if(k==='camp'&&!(typeof wLocked==='function'&&wLocked(k))){try{radClose();}catch(e){}openCh();return;}
@@ -64,19 +65,23 @@
   function sup(){_om('sup');const o=$i('modal');fitQ(o);const t=setInterval(()=>{if(cur==='sup'&&frame())return;clearInterval(t);o.classList.remove('lbq');['left','width','height','transform'].forEach(k=>o.style[k]='');},60);}
   /* ---- тулаан эхлэх ---- */
   const watch=()=>{let n=0;const t=setInterval(()=>{if((typeof BT!=='undefined'&&BT)||$i('nvy')){hide();clearInterval(t);}else if(++n>20)clearInterval(t);},50);};
-  function hard(ci,s,lv){if(!stmSpend())return;const t=CAMP[ci],b=s===CSN(ci)-1,k=key(ci,s),fst=!H().done[k],m=fst?1:[0,1,1.5,2][lv],g=fst?1:[0,.1,.2,.3][lv];try{closeM();}catch(e){}
-    startBattle(0,{n:t.n+' · Хэцүү: '+(b?'БОСС · '+t.who:(s+1)+'-р үе'),fc:t.fc,p:Math.round(P(ci,s,1)*m),g:Math.round((G(ci,s,1)+(b?G(ci,s,1):0))*g),m:Math.round(M(ci,s,1)*g),bi:6,req:null,hb:cpHb(ci),rep:false,hdm:1,cb:()=>{const h=H();h.done[k]=1;h.rs[k]=Math.max(h.rs[k]||0,fst?1:lv);},back:'cmap:'+ci,map:ci===5?5:BIOMAP[t.bio]});
+  function hard(ci,s,lv){if(!stmSpend())return;const t=CAMP[ci],b=s===CSN(ci)-1,k=key(ci,s),fst=!H().done[k],m=1,g=1;try{closeM();}catch(e){}
+    startBattle(0,{n:t.n+' · Хэцүү: '+(b?'БОСС · '+t.who:(s+1)+'-р үе'),fc:t.fc,p:Math.round(P(ci,s,1)*m),g:Math.round((G(ci,s,1)+(b?G(ci,s,1):0))*g),m:Math.round(M(ci,s,1)*g),bi:6,req:null,hb:cpHb(ci),rep:false,hdm:1,cb:()=>{const h=H();h.done[k]=1;h.rs[k]=Math.max(h.rs[k]||0,1);},back:'cmap:'+ci,map:ci===5?5:BIOMAP[t.bio]});
     if(BT&&BT.e){BT.e.rep=true;BT.e.rgf=1;BT.lbk={ci,s,h:1,first:fst};}}
-  const go=(ci,s,lv,h)=>{watch();RES=null;if(h){hard(ci,s,lv);return;}const d=!!C().done[key(ci,s)];if(d)campRp(ci,s,lv,1);else campStart(ci,s,1);if(BT)BT.lbk={ci,s,h:0,first:!d};};
+  const go=(ci,s,lv,h)=>{watch();RES=null;if(h){hard(ci,s,lv);return;}const d=!!C().done[key(ci,s)];if(d)campRp(ci,s,1,1);else campStart(ci,s,1);if(BT)BT.lbk={ci,s,h:0,first:!d};};
   /* ---- шагнал авдарт ---- */
   const box=(ci,s,h)=>{const c=C(),k=bk(ci,s,h);return c.bx[k]||(c.bx[k]={a:st(h).done[key(ci,s)]?Math.max(1,st(h).rs[key(ci,s)]||1):0,r:{},x:[]});};
   const put=(b,k,n)=>{if(n>0)b.r[k]=(b.r[k]||0)+n;};
-  const _bf=btFinish;btFinish=function(win){const B=BT,q=B&&B.lbk;if(!q||!win)return _bf.apply(this,arguments);const b=box(q.ci,q.s,q.h),g=S.res.gold||0,m=S.res.meat||0;const r=_bf.apply(this,arguments);
+  /* Од: ялалт 1, 3+ баатар (60%) амьд 2, бүгд амьд 3. Шинэ од бүр шагналын хувиа (2-р 20%, 3-р 30%) нэг удаа өгнө; шинэ одгүй давталт 10%. */
+  const starsOf=()=>{const u=BT.units.filter(x=>!x.side&&!x.sup&&!x.tk),a=u.filter(x=>x.hp>0).length;return a>=u.length?3:a>=Math.ceil(u.length*.6)?2:1;};
+  const _bf=btFinish;btFinish=function(win){const B=BT,q=B&&B.lbk;if(!q||!win||B.done)return _bf.apply(this,arguments);const n=starsOf(),k=key(q.ci,q.s),o=q.first?0:(st(q.h).rs[k]||1),nw=(o<2&&n>1?.2:0)+(o<3&&n>2?.3:0);
+    if(!q.first)B.e.rgf=nw||.1;const b=box(q.ci,q.s,q.h),g=S.res.gold||0,m=S.res.meat||0;const r=_bf.apply(this,arguments);if(!B.done)return r;
+    try{q.n=n;q.o=o;if(q.first&&nw){put(b,'gold',Math.round(G(q.ci,q.s,q.h)*nw));put(b,'meat',Math.round(M(q.ci,q.s,q.h)*nw));}st(q.h).rs[k]=Math.max(st(q.h).rs[k]||0,n);}catch(e){}
     try{const dg=num(S.res.gold-g),dm=num(S.res.meat-m);S.res.gold-=dg;S.res.meat-=dm;put(b,'gold',dg);put(b,'meat',dm);q.b=b;save();}catch(e){}return r;};
   const IC={'🔮':['hf/ob/stone.webp','Ид шидийн чулуу']};
   const _be0=btEnd,_be=function(){const l=[...document.querySelectorAll('#btl canvas')],r=_be0.apply(this,arguments);setTimeout(()=>freeC(l.filter(c=>!c.isConnected)),0);return r;};btEnd=function(){const B=BT,q=B&&B.lbk;if(!q)return _be.apply(this,arguments);
     try{if(B.win&&q.b)((B.br&&B.br.tiles)||[]).forEach(t=>{if(t.ic==='🪙'||t.ic==='🥩')return;const z=IC[t.ic]||[];q.b.x.push({ic:/</.test(t.ic)?'':t.ic,im:z[0]||((/src="([^"]+)"/.exec(t.ic)||[])[1]||''),n:t.n||1,l:z[1]||t.lb||''});});}catch(e){}
-    RES={ci:q.ci,s:q.s,h:q.h,win:!!B.win,first:q.first};return _be.apply(this,arguments);};
+    RES={ci:q.ci,s:q.s,h:q.h,win:!!B.win,first:q.first,n:q.n||0,o:q.o||0};return _be.apply(this,arguments);};
   let HOLD=null;const _rw=window.rwShow;window.rwShow=function(o){if(HOLD){HOLD.push(o);return;}return _rw&&_rw.apply(this,arguments);};
   const _cw=campWin;campWin=function(ci,s){const c=C(),was=!!c.done[key(ci,s)];if(was)return _cw.apply(this,arguments);
     const b=box(ci,s,0),g=S.res.gold||0,a=S.res.alt||0;HOLD=[];let r;try{r=_cw.apply(this,arguments);}finally{const h=HOLD;HOLD=null;
@@ -86,7 +91,7 @@
     list:()=>CAMP.map((t,i)=>[t.n,String(t.who).replace(/ \(.*/,''),t.river,CSN(i),ayNeed(i,CSN(i)-1),chOpen(i),chDoneN(i)]),
     at:()=>{if(KC>=0){const k=KC;KC=-1;return k;}for(let i=0;i<CAMP.length;i++)if(chOpen(i)&&!C().join[i])return i;return CAMP.length-1;},
     en:()=>stmGet().v+'/'+STM_MAX, mus:mOn, musT:()=>{const o=mOn();try{localStorage.setItem('aymu',o?'0':'1');if(!o&&!MUSV.on)musToggle();}catch(e){}if(o){stopM();}else playM(CI);}, play:ci=>{CI=ci;playM(ci);}, say:tell,
-    close:()=>{shut();try{musPlay('village');}catch(e){}}, camp:()=>{RES=null;openCh();}, heroes:toHero, rank:()=>{try{window.cpLbOpen();}catch(e){shut();openM('world');}}, sup,
+    close:()=>{shut();try{musPlay('village');}catch(e){}}, camp:()=>{RES=null;KC=!JJ&&C().join[CI]&&CI+1<CAMP.length?CI+1:CI;JC=-1;openCh();}, heroes:toHero, rank:()=>{try{window.cpLbOpen();}catch(e){shut();openM('world');}}, sup,
     enter:ci=>{if(!chOpen(ci)){tell('Өмнөх бүлгийг ялснаар нээгдэнэ');return;}CHI=ci;chsEnter();},
     ci:()=>CI, hd0:()=>HD, res:()=>{const r=RES;RES=null;return r;}, hardOpen:()=>!!C().join[CAMP.length-1]||admOn(),
     stage:(ci,h)=>{HD=h?1:0;const t=CAMP[ci],n=CSN(ci),d=doneN(ci,h),z=st(h),c=C(),k=(typeof CHST!=='undefined'&&CHST[ci])||{},o={n,q:ci+1,t:t.n,who:String(t.who).replace(/ \(.*/,''),done:d,rs:{},x:{},P:[],G:[],M:[],me:ayPow(),rc:ayRec(ci),B:h?G(ci,n-1,1):Math.round(1000*(ci+1))};
