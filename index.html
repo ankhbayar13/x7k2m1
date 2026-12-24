@@ -28655,7 +28655,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       nd+='<div class="tw-n'+(lk&&lv<1?' tlk':'')+(lv>=MAXL?' tmx':'')+(cu?' tcu':'')+(n.hub?' thb':'')+'" style="left:'+(n.x-56)+'px;top:'+(n.y-44)+'px;--c:'+(n.cc||'#fff')+'" onclick="talInfo(\''+n.id+'\')"><div class="ci"><img src="'+(n.wd?wSrc(n.wd,n.st):IC(n.ic))+'" loading="lazy">'+(lk&&lv<1?'<div class="lkk">🔒</div>':'')+'<div class="lv">'+(n.wd?(lv?'✓':(n.st+1)+'-р шат'):lv+'/'+MAXL)+'</div></div><div class="nm">'+n.n+'</div></div>'; });
     const rows='<div class="tw" style="height:'+HH+'px;transform:scale('+ZM+')"><svg width="650" height="'+HH+'"><defs><filter id="tg"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+P.join('')+'</svg>'+nd+'</div><div style="height:'+Math.round(HH*(ZM-1))+'px"></div>';
     o.dataset.tab=TAB;
-    o.innerHTML='<div class="th"><div class="bk" onclick="talClose()">←</div><div class="tt">Судалгаа</div></div>'+
+    o.innerHTML='<div class="th"><div class="bk" onclick="talClose()">←</div><div class="tt">Судалгаа</div><button class="btn" style="margin-left:auto;flex:none;padding:8px 14px;font-size:14px" onclick="talVic()">Ялалт</button></div>'+
       '<div class="ban"><img src="'+IC('c6')+'"><div>'+banner()+'</div></div>'+
       '<div class="bd"><div class="tb">'+TABS.map(T=>'<div class="'+(T.b===TAB?'on':'')+'" onclick="talTab(\''+T.b+'\')"><img src="'+IC(T.ic)+'">'+T.n+' '+(T.b==='w'?((NODES.w||[]).filter(n=>lvOf(n)).length+'/15'):pts(T.b))+'</div>').join('')+'</div><div class="gr">'+rows+'</div></div>'+
       '<div class="ft"><div class="zm"><button onclick="talZoom(-1)">−</button><button onclick="talZoom(1)">+</button></div><div class="pt">Судалгааны оноо: '+(pts('m')+pts('e')+pts('c'))+'</div>'+qHTML()+'</div>';
@@ -28665,7 +28665,9 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   window.talZoom=function(d){ ZM=Math.min(1.4,Math.max(0.45,Math.round((ZM+d*0.15)*100)/100)); talDraw(); };
   window.talTab=function(b){ TAB=b; try{ sfx('tap'); }catch(e){} talDraw(); const g=document.querySelector('#tal .gr'); if(g) g.scrollTop=0; };
   window.talOpen=function(){ build(); let o=document.getElementById('tal'); if(!o){ o=document.createElement('div'); o.id='tal'; document.body.appendChild(o); } document.body.classList.add('talon'); talDraw(); };
-  window.talClose=function(){ document.body.classList.remove('talon'); const o=document.getElementById('tal'); if(o) o.remove(); const s=document.getElementById('tsh'); if(s) s.remove(); try{ if(cur==='res') fillM(); }catch(e){} };
+  window.talClose=function(){ document.body.classList.remove('talon'); const o=document.getElementById('tal'); if(o) o.remove(); const s=document.getElementById('tsh'); if(s) s.remove(); try{ if(cur==='res'&&!RTAB){ /* хуучин «Судалгаа» цонх руу биш, ирсэн газар руугаа буцна */ if(MBACK===1){ window.__mret=1; try{ openM('menu'); } finally{ window.__mret=0; } } else closeM(); } else if(cur==='res') fillM(); }catch(e){} };
+  window.talVic=function(){ RTAB=2; document.body.classList.remove('talon'); const o=document.getElementById('tal'); if(o) o.remove(); const s=document.getElementById('tsh'); if(s) s.remove(); if(cur==='res') fillM(); else openM('res'); };
+  { const _rt=rsTab; rsTab=function(n){ if(n===0){ RTAB=0; talOpen(); return; } return _rt.apply(this,arguments); }; }
   window.talInfo=function(id){
     if(id==='ak'){ const l=akLv(), mx=l>=AKMAX, q=!freeSlot()?{id:'_'}:(anyQ('ak')?{id:'ak'}:null); let s=document.getElementById('tsh'); if(!s){ s=document.createElement('div'); s.id='tsh'; s.onclick=e=>{ if(e.target===s) s.remove(); }; document.body.appendChild(s); }
       const gk=mx?0:akGer(l), lk=!mx&&(S.bld.ger||1)<gk;
@@ -28695,7 +28697,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   /* ---------- Судалгааны цонхтой холбох ---------- */
   try{ const _rh=resHTML; resHTML=function(){ try{ if(typeof RTAB==='undefined'||RTAB===0){ const h=_rh.apply(this,arguments); const j=h.indexOf('rsTab(2)'), e=j>0?h.indexOf('</div>',h.indexOf('</button>',j))+6:-1;
         const top=e>5?h.slice(0,e):h; return top+'<div class="card" style="text-align:center"><div class="sm" style="margin-bottom:8px">Дайн, Эдийн засаг, Хөгжил — 150 гаруй судалгаа. Бүр 5 түвшинтэй.</div><button class="btn red" style="font-size:16px;padding:12px 20px" onclick="talOpen()">🔬 Судалгаа нээх</button></div>'; } }catch(e){} return _rh.apply(this,arguments); }; }catch(e){}
-  try{ const _om=openM; openM=function(k){ const r=_om.apply(this,arguments); try{ if(k==='res'&&cur==='res'&&(typeof RTAB==='undefined'||RTAB===0)) talOpen(); }catch(e){} return r; }; }catch(e){}
+  try{ const _om=openM; openM=function(k){ try{ if(k==='res'&&cur==='menu') RTAB=0; }catch(e){} const r=_om.apply(this,arguments); try{ if(k==='res'&&cur==='res'&&(typeof RTAB==='undefined'||RTAB===0)) talOpen(); }catch(e){} return r; }; }catch(e){}
 })();
 
 </script>
@@ -30806,17 +30808,18 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 })();
 </script>
 <style id="mfscss">
-/* Цэс ба Cloud: утсан дээр бүтэн дэлгэц. ✕ товч гүйлгэхэд ч байрандаа үлдэнэ. Том дэлгэцтэй компьютерт хуучнаараа */
+/* Цэс ба түүнээс нээгддэг хагас цонхнууд: утсан дээр бүтэн дэлгэц. ✕ товч гүйлгэхэд ч байрандаа үлдэнэ. Том дэлгэцтэй компьютерт хуучнаараа */
 @media not all and (min-width:900px) and (min-height:560px){
 html body.mfs #modal{background:#160b04!important}
 html body.mfs #modal .box{position:fixed!important;left:0!important;right:0!important;top:env(safe-area-inset-top,0px)!important;bottom:0!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;border-radius:0!important;box-sizing:border-box!important;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;transform:none!important}
-html body.mfs.mfsm #modal .box{border-image-source:url(rts/frame_o.webp?v=1)!important;border-image-slice:120!important;background-clip:padding-box!important}
+html body.mfs[class*="pbg-"] #modal .box{border-image-source:url(rts/frame_o.webp?v=1)!important;border-image-slice:120!important;background-clip:padding-box!important}
 html body.mfs #modal .x{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 12px)!important;right:calc(env(safe-area-inset-right,0px) + 12px)!important;width:38px!important;height:38px!important;border-radius:50%!important;z-index:5}
 }
 </style>
 <script id="mfs">
 (function(){
-  const set=()=>{ try{ const m=cur==='menu', b=document.body.classList; b.toggle('mfs',m||cur==='cloud'); b.toggle('mfsm',m); }catch(e){} };
+  const KY=/^(menu|cloud|res|zasag|hural|sup|patrol|mail|gd|bonus|soc|world|fam|rbox|herem)$/;
+  const set=()=>{ try{ document.body.classList.toggle('mfs',KY.test(cur||'')); }catch(e){} };
   const _f=fillM; fillM=function(){ set(); const r=_f.apply(this,arguments); set(); return r; };
   const _c=closeM; closeM=function(){ const r=_c.apply(this,arguments); set(); return r; };
 })();
