@@ -25161,7 +25161,7 @@ function enter(){try{window.DXX_SPLSTOP&&DXX_SPLSTOP();}catch(e){}try{if(window.
   var _bd=bdims0; bdims0=function(k,lvl){ if(k==='khk'){ var z=SZ[4]; return {w:BW,h:BW*z[1]/z[0],spr:'khk5'}; } return _bd.apply(this,arguments); };
   var _gl=gerLow; gerLow=function(){ return _gl.apply(this,arguments).filter(function(x){ return x!=='khk'; }); };
   var _ub=upBlock; upBlock=function(k){ if(k==='khk') return 'Хархорумын шатыг Судалгаа → Хархорум цонхноос ахиулна'; return _ub.apply(this,arguments); };
-  window.khkOpen=function(){ try{ radClose(); }catch(e){} RTAB=1; openM('res'); };
+  window.khkOpen=function(){ try{ radClose(); }catch(e){} RTAB=1; try{ WDT='hk'; }catch(e){} openM('res'); };
   if(typeof upgrade==='function'){ var _up=upgrade; upgrade=function(k){ if(k==='khk'){ khkOpen(); return; } return _up.apply(this,arguments); }; }
   var _rb=radBtns; radBtns=function(k){ var l=_rb.apply(this,arguments); if(k!=='khk') return l; var w=stg(), mx=w>=5;
     l[0]={c:'up'+(mx?' off':''),i:mx?'✔':'⬆',im:'up',t:mx?'':'Шат '+(w+1),a:'khkOpen()'}; l[1]={c:'',i:'ℹ',im:'info',t:'',a:'khkOpen()'}; return l; };
@@ -28655,7 +28655,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       nd+='<div class="tw-n'+(lk&&lv<1?' tlk':'')+(lv>=MAXL?' tmx':'')+(cu?' tcu':'')+(n.hub?' thb':'')+'" style="left:'+(n.x-56)+'px;top:'+(n.y-44)+'px;--c:'+(n.cc||'#fff')+'" onclick="talInfo(\''+n.id+'\')"><div class="ci"><img src="'+(n.wd?wSrc(n.wd,n.st):IC(n.ic))+'" loading="lazy">'+(lk&&lv<1?'<div class="lkk">🔒</div>':'')+'<div class="lv">'+(n.wd?(lv?'✓':(n.st+1)+'-р шат'):lv+'/'+MAXL)+'</div></div><div class="nm">'+n.n+'</div></div>'; });
     const rows='<div class="tw" style="height:'+HH+'px;transform:scale('+ZM+')"><svg width="650" height="'+HH+'"><defs><filter id="tg"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+P.join('')+'</svg>'+nd+'</div><div style="height:'+Math.round(HH*(ZM-1))+'px"></div>';
     o.dataset.tab=TAB;
-    o.innerHTML='<div class="th"><div class="bk" onclick="talClose()">←</div><div class="tt">Судалгаа</div><button class="btn" style="margin-left:auto;flex:none;padding:8px 14px;font-size:14px" onclick="talVic()">Ялалт</button></div>'+
+    o.innerHTML='<div class="th"><div class="bk" onclick="talClose()">←</div><div class="tt">Судалгаа</div>'+VB()+'</div>'+
       '<div class="ban"><img src="'+IC('c6')+'"><div>'+banner()+'</div></div>'+
       '<div class="bd"><div class="tb">'+TABS.map(T=>'<div class="'+(T.b===TAB?'on':'')+'" onclick="talTab(\''+T.b+'\')"><img src="'+IC(T.ic)+'">'+T.n+' '+(T.b==='w'?((NODES.w||[]).filter(n=>lvOf(n)).length+'/15'):pts(T.b))+'</div>').join('')+'</div><div class="gr">'+rows+'</div></div>'+
       '<div class="ft"><div class="zm"><button onclick="talZoom(-1)">−</button><button onclick="talZoom(1)">+</button></div><div class="pt">Судалгааны оноо: '+(pts('m')+pts('e')+pts('c'))+'</div>'+qHTML()+'</div>';
@@ -28666,8 +28666,12 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   window.talTab=function(b){ TAB=b; try{ sfx('tap'); }catch(e){} talDraw(); const g=document.querySelector('#tal .gr'); if(g) g.scrollTop=0; };
   window.talOpen=function(){ build(); let o=document.getElementById('tal'); if(!o){ o=document.createElement('div'); o.id='tal'; document.body.appendChild(o); } document.body.classList.add('talon'); talDraw(); };
   window.talClose=function(){ document.body.classList.remove('talon'); const o=document.getElementById('tal'); if(o) o.remove(); const s=document.getElementById('tsh'); if(s) s.remove(); try{ if(cur==='res'&&!RTAB){ /* хуучин «Судалгаа» цонх руу биш, ирсэн газар руугаа буцна */ if(MBACK===1){ window.__mret=1; try{ openM('menu'); } finally{ window.__mret=0; } } else closeM(); } else if(cur==='res') fillM(); }catch(e){} };
-  window.talVic=function(){ RTAB=2; document.body.classList.remove('talon'); const o=document.getElementById('tal'); if(o) o.remove(); const s=document.getElementById('tsh'); if(s) s.remove(); if(cur==='res') fillM(); else openM('res'); };
-  { const _rt=rsTab; rsTab=function(n){ if(n===0){ RTAB=0; talOpen(); return; } return _rt.apply(this,arguments); }; }
+  /* «Ялалт» (3 цол): шинэ загварын дотор. Хуучин Судалгаа / Хархорум / Ялалт цонх хаана ч гарахгүй */
+  function VB(){ return '<button class="btn'+(TAB==='v'?' red':'')+'" style="margin-left:auto;flex:none;padding:8px 14px;font-size:14px" onclick="talTab(\'v\')">Ялалт</button>'; }
+  { const _d=window.talDraw; window.talDraw=function(){ if(TAB!=='v') return _d.apply(this,arguments); const o=document.getElementById('tal'); if(!o) return; o.dataset.tab='v';
+      o.innerHTML='<div class="th"><div class="bk" onclick="talClose()">←</div><div class="tt">Судалгаа</div>'+VB()+'</div><div class="bd"><div class="tb">'+TABS.map(T=>'<div onclick="talTab(\''+T.b+'\')"><img src="'+IC(T.ic)+'">'+T.n+' '+(T.b==='w'?((NODES.w||[]).filter(n=>lvOf(n)).length+'/15'):pts(T.b))+'</div>').join('')+'</div><div class="gr tv">'+
+        vicProg().map(x=>{ const ok=x.v>=x.t, got=S.vic[x.k], v=Math.min(x.v,x.t); return '<div class="vc"><b>'+x.n+'</b><span>'+x.d+'</span><div class="vb"><i style="width:'+v/x.t*100+'%"></i><em>'+v+' / '+x.t+'</em></div>'+(got?'<strong>Авсан</strong>':'<button class="btn" '+(ok?'':'disabled ')+'onclick="vicClaim(\''+x.k+'\');talDraw()">+'+x.r+' Алт</button>')+'</div>'; }).join('')+'</div></div>'; };
+    const c=document.createElement('style'); c.textContent='#tal .tv{padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 24px)!important;display:flex;flex-direction:column;gap:12px}#tal .vc{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;background:#140b06e6;border:2px solid #b08a4a;border-radius:12px;padding:14px;color:#ffe9b8;font:600 14px/1.35 system-ui,sans-serif}#tal .vc b{font-size:18px;grid-column:1/3}#tal .vc span{grid-column:1/3;color:#d8c49a}#tal .vb{position:relative;height:22px;border-radius:11px;background:#000a;border:1px solid #8a6a3a;overflow:hidden}#tal .vb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ffd24a,#b8771a)}#tal .vb em{position:absolute;inset:0;font:700 13px/20px system-ui,sans-serif;text-align:center;color:#fff;text-shadow:0 1px 2px #000}#tal .vc strong{color:#9fe08a}'; document.head.appendChild(c); }
   window.talInfo=function(id){
     if(id==='ak'){ const l=akLv(), mx=l>=AKMAX, q=!freeSlot()?{id:'_'}:(anyQ('ak')?{id:'ak'}:null); let s=document.getElementById('tsh'); if(!s){ s=document.createElement('div'); s.id='tsh'; s.onclick=e=>{ if(e.target===s) s.remove(); }; document.body.appendChild(s); }
       const gk=mx?0:akGer(l), lk=!mx&&(S.bld.ger||1)<gk;
@@ -28695,9 +28699,8 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   };
 
   /* ---------- Судалгааны цонхтой холбох ---------- */
-  try{ const _rh=resHTML; resHTML=function(){ try{ if(typeof RTAB==='undefined'||RTAB===0){ const h=_rh.apply(this,arguments); const j=h.indexOf('rsTab(2)'), e=j>0?h.indexOf('</div>',h.indexOf('</button>',j))+6:-1;
-        const top=e>5?h.slice(0,e):h; return top+'<div class="card" style="text-align:center"><div class="sm" style="margin-bottom:8px">Дайн, Эдийн засаг, Хөгжил — 150 гаруй судалгаа. Бүр 5 түвшинтэй.</div><button class="btn red" style="font-size:16px;padding:12px 20px" onclick="talOpen()">🔬 Судалгаа нээх</button></div>'; } }catch(e){} return _rh.apply(this,arguments); }; }catch(e){}
-  try{ const _om=openM; openM=function(k){ try{ if(k==='res'&&cur==='menu') RTAB=0; }catch(e){} const r=_om.apply(this,arguments); try{ if(k==='res'&&cur==='res'&&(typeof RTAB==='undefined'||RTAB===0)) talOpen(); }catch(e){} return r; }; }catch(e){}
+  try{ const _rh=resHTML; resHTML=function(){ return ''; /* хуучин самбар хасагдсан: Судалгаа, Хархорум, Ялалт бүгд talOpen-д */ }; }catch(e){}
+  try{ const _om=openM; openM=function(k){ let t=0; if(k==='res'){ t=cur==='menu'?0:RTAB; RTAB=0; } const r=_om.apply(this,arguments); try{ if(k==='res'&&cur==='res'){ if(t) TAB=t===1?'w':'v'; else if(TAB==='v') TAB='m'; talOpen(); if(t===1){ const n=(NODES.w||[]).find(n=>n.wd===WDT&&lvOf(n)<1), g=document.querySelector('#tal .gr'); if(n&&g) g.scrollTop=Math.max(0,(n.y-200)*ZM); } } }catch(e){} return r; }; }catch(e){}
 })();
 
 </script>
