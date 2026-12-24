@@ -166,6 +166,18 @@
 #hs.hv2 .hv-ring{width:128px;height:128px;margin-top:8px}#hs.hv2 .hv-ring svg:first-child{display:none}#hs.hv2 .hv-ring:before,#hs.hv2 .hv-ring:after{content:"";position:absolute;inset:0;background:url(hf/hb/ring.webp?v=1) center/100% 100%}#hs.hv2 .hv-ring:before{filter:grayscale(1) brightness(.4)}#hs.hv2 .hv-ring:after{-webkit-mask-image:conic-gradient(#000 var(--f),#0000 0);mask-image:conic-gradient(#000 var(--f),#0000 0)}#hs.hv2 .hv-ring img{left:18px;top:18px;width:92px;height:92px;border:0;background:radial-gradient(#5a4632,#150d07)}#hs.hv2 .hv-ring .pz{z-index:2;right:6px;bottom:6px}#hs.hv2 .hv-ring .pz svg{display:block;transform:none}
 #hs.hv2 .hv-c2{margin-top:2px;font:900 18px Inter,system-ui,sans-serif;text-shadow:0 1px 2px #000}
 #hs.hv2 .hv-go{right:50%;transform:translateX(50%);bottom:12px;width:300px;height:60px;clip-path:none;background:url(hf/hb/btn.webp?v=1) center/100% 100%;box-shadow:none;font:700 24px/58px Georgia,"Times New Roman",serif;color:#2e1704;text-shadow:0 1px 0 #ffe9a888}#hs.hv2 .hv-go[disabled]{filter:none;background-image:url(hf/hb/btx.webp?v=1);color:#e9dcc0;text-shadow:0 1px 2px #000}
+/* бүх цонх, карт, товч хүрээтэй: pan (модон самбар), btn/btx (алтан/ган товч) */
+#hs.hv2 .hv-bx{width:500px;max-height:528px;padding:8px 12px 6px;border:26px solid transparent;border-radius:0;background:none;box-shadow:none;border-image:url(hf/hb/pan.webp?v=1) 84 fill/32px stretch;filter:drop-shadow(0 10px 20px #000d);scrollbar-width:none}#hs.hv2 .hv-bx.wide{width:872px;max-height:532px}#hs.hv2 .hv-bx::-webkit-scrollbar{display:none}
+#hs.hv2 .hv-x{right:0;top:0;border:0;background:url(hf/pf/r1.webp?v=1) center/100% 100% no-repeat,radial-gradient(#5a2314,#1c0a05 68%)}
+#hs.hv2 .hv-btn{min-height:54px;padding:0;border:0 solid transparent;border-width:0 34px;border-radius:0;background:none;border-image:url(hf/hb/btn.webp?v=1) 0 110 fill/0 34px stretch;color:#2e1704;text-shadow:0 1px 0 #ffe9a888}
+#hs.hv2 .hv-btn.dk,#hs.hv2 .hv-btn.sm2,#hs.hv2 .hv-btn[disabled]{filter:none;background:none;border-image:url(hf/hb/btx.webp?v=1) 0 110 fill/0 34px stretch;color:#f0e2c2;text-shadow:0 1px 2px #000}#hs.hv2 .hv-btn[disabled]{color:#c9bda2}
+#hs.hv2 .hv-btn.sm2,#hs.hv2 .hv-lkb .hv-btn,#hs.hv2 .hv-gb .hv-btn{border-width:0 18px;border-image-width:0 24px;min-height:46px;white-space:nowrap}
+#hs.hv2 .hv-rs{border:9px solid transparent;border-radius:0;background:none;box-shadow:none;border-image:url(hf/hb/pan.webp?v=1) 60 fill/12px stretch}#hs.hv2 .hv-rs.on{border-color:transparent;box-shadow:none;filter:drop-shadow(0 0 5px var(--rc,#ffb82c))}#hs.hv2 .hv-gs .hv-rs{padding:0}
+#hs.hv2 .hv-it,#hs.hv2 .hv-need,#hs.hv2 .hv-lk{border:10px solid transparent;border-radius:0;background:none;padding:2px 4px;border-image:url(hf/hb/pan.webp?v=1) 60 fill/12px stretch}#hs.hv2 .hv-it.up{background:none;filter:hue-rotate(35deg) brightness(1.15)}
+#hs.hv2 .hv-it button{border:0 solid transparent;border-width:0 14px;padding:0;border-radius:0;background:none;min-width:96px;height:42px;border-image:url(hf/hb/btn.webp?v=1) 0 110 fill/0 20px stretch;color:#2e1704}#hs.hv2 .hv-it button.off,#hs.hv2 .hv-it button[disabled]{filter:none;background:none;border-image:url(hf/hb/btx.webp?v=1) 0 110 fill/0 20px stretch;color:#f0e2c2}
+#hs.hv2 .hv-gl>img{border:10px solid transparent;border-radius:0;background:#1a0d06;border-image:url(hf/hb/pan.webp?v=1) 60/14px stretch}
+#hs.hv2 .hv-flt>button{height:36px;border:0 solid transparent;border-width:0 12px;border-radius:0;background:none;border-image:url(hf/hb/btx.webp?v=1) 0 110 fill/0 20px stretch;padding:0;white-space:nowrap}#hs.hv2 .hv-dd{border:10px solid transparent;border-radius:0;background:none;padding:0;border-image:url(hf/hb/pan.webp?v=1) 60 fill/12px stretch}#hs.hv2 .hv-dd button{border:0 solid transparent;border-width:0 12px;border-radius:0;background:none;padding:0;border-image:url(hf/hb/btx.webp?v=1) 0 110 fill/0 20px stretch}#hs.hv2 .hv-dd button.on{background:none;border-image:url(hf/hb/btn.webp?v=1) 0 110 fill/0 20px stretch}
+#hs.hv2 .hv-fcs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}#hs.hv2 .hv-fc{border:9px solid transparent;background:none;padding:0;border-image:url(hf/hb/pan.webp?v=1) 60 fill/12px stretch;color:#ffe9bd;font:700 14px/1.2 Inter,system-ui,sans-serif}#hs.hv2 .hv-fc img{display:block;width:62px;height:62px;object-fit:cover;margin:0 auto 3px}#hs.hv2 .hv-fc u{display:block;text-decoration:none;color:#ffd770;margin-top:2px}
 @media(prefers-reduced-motion:reduce){#hs.hv2 .hv-art{animation:none}}
 `; document.head.appendChild(st);
 
@@ -242,7 +254,7 @@
     h+=(N>10?b(10):'')+b(N)+'<div class="hv-stl">'+stoneImg()+' Ид шидийн чулуу: <b>'+stnN()+'</b> · буцаах боломжгүй</div>';
     if(shLim(id)) return h;
     return h+'<div class="hv-stl" style="margin-top:12px">Эсвэл '+RAR[H(id).s].n+' зэргийн баатарт'+(n&&L.length?': <b>'+n+' → '+n/2+'</b>':'')+'</div>'+(!n?'<div class="hv-need">10 хэлтэрхий хэрэгтэй</div>':!L.length?'<div class="hv-need">Ижил зэргийн баатар алга</div>':
-      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px">'+L.map(q=>'<button data-hv="shmv" data-t="'+q+'" style="border:2px solid #8a6a3a;border-radius:10px;background:#0005;color:#ffe9bd;padding:6px 2px;font:700 14px/1.2 inherit"><img src="'+thumb(q)+'" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:8px;display:block;margin:0 auto 4px">'+H(q).n+'<br>'+shN(q)+'/'+stcOf(q,starOf(q))+'</button>').join('')+'</div>'); }
+      '<div class="hv-fcs">'+L.map(q=>'<button class="hv-fc" data-hv="shmv" data-t="'+q+'"><img src="'+thumb(q)+'" alt="">'+H(q).n+'<u>'+shN(q)+'/'+stcOf(q,starOf(q))+'</u></button>').join('')+'</div>'); }
   function skillBox(id,i){ const x=skL(id)[i]; if(!x) return ''; const o=own(id), op=skOk(id,x), cap=(()=>{ try{ return Math.min(SKMX,skCap(id)); }catch(e){ return SKMX; } })(), mx=x.L>=SKMX, atCap=!mx&&x.L>=cap, c=(()=>{ try{ return skUpCost(id,i); }catch(e){ return 0; } })(), pct=l=>Math.round(SKLM*(l-1)*100);
     let ac='';
     if(!o) ac='<div class="hv-need">Эзэмшээгүй баатар. Дуудлагаар олно.</div>';
@@ -311,7 +323,7 @@
       for(let q=0;q<3;q++){ const r=L[q]&&RELICS.find(z=>z.id===L[q]); right+='<button class="hv-rs'+(r?' on':'')+'" data-hv="pk" data-t="r" data-i="'+q+'">'+(r?ico(r.ic,46):'<b>+</b>')+'<small>'+(r?r.n:'Хоосон')+'</small></button>'; }
       right+='</div>';
       if(g){ right+='<div class="hv-gh">Хуяг</div><div class="hv-gs g5">';
-        g.G2.sl.forEach(x=>{ const it=eq[x[0]]&&gs.it.find(y=>y.id===eq[x[0]]); right+='<button class="hv-rs'+(it?' on':'')+'" data-hv="pk" data-t="g" data-i="'+x[0]+'" style="'+(it?'border-color:'+g.G2.col[it.r]:'')+'">'+(it?gIco(it,44):'<span style="opacity:.32;filter:grayscale(1);line-height:0">'+gIco({s:x[0],r:1},44)+'</span>')+'<small>'+x[1]+'</small></button>'; });
+        g.G2.sl.forEach(x=>{ const it=eq[x[0]]&&gs.it.find(y=>y.id===eq[x[0]]); right+='<button class="hv-rs'+(it?' on':'')+'" data-hv="pk" data-t="g" data-i="'+x[0]+'" style="'+(it?'--rc:'+g.G2.col[it.r]:'')+'">'+(it?gIco(it,44):'<span style="opacity:.32;filter:grayscale(1);line-height:0">'+gIco({s:x[0],r:1},44)+'</span>')+'<small>'+x[1]+'</small></button>'; });
         right+='</div>'; }
       right+='<div class="hv-stl">Нүд дээр дарж сонгоно</div>';
     } else if(pk.t==='w'){
