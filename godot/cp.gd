@@ -91,7 +91,7 @@ static func give(P: Dictionary) -> Array:
 	var o := []; for k in P: if P[k] >= 1: GS.res[k] = GS.res.get(k, 0.0) + roundf(P[k]); o.append([k, roundf(P[k])])
 	GS.ver += 1; return o
 static func win(c: int, s: int, h: bool, F) -> Dictionary:
-	var n := stars(F); var o := st(c, s, h); var b := base(c, s, h); var k := (1.0 if o == 0 else 0.0) + (0.2 if o < 2 and n > 1 else 0.0) + (0.3 if o < 3 and n > 2 else 0.0); if k == 0: k = 0.1
+	HQ.did("win"); var n := stars(F); var o := st(c, s, h); var b := base(c, s, h); var k := (1.0 if o == 0 else 0.0) + (0.2 if o < 2 and n > 1 else 0.0) + (0.3 if o < 3 and n > 2 else 0.0); if k == 0: k = 0.1
 	var P := {gold = b[0] * k, meat = b[1] * k, stn = 3.0 + (6 if h else mini(6, (c * 4 + mini(s, 3)) / 4)), alt = 0.0}; var boss := s == ns(c) - 1; var R := {n = n, first = o == 0, end = boss and o == 0 and not h, note = ""}
 	if boss and o == 0 and not h: P.gold += 1000 * (c + 1); P.alt = 3.0 + c
 	var rl := {}; if R.end: rl = _end(c, R)
@@ -211,10 +211,10 @@ static func arena(main, o: Dictionary) -> void:
 		pay = _apay, end = _aend.bind(o)})
 static func _apay() -> bool:
 	if an >= 5: GS.res.alt -= 20
-	an += 1; return true
+	an += 1; HQ.did("ta"); return true
 static func _aend(F: HB, o: Dictionary) -> Dictionary:
 	var q := apts(o); er = maxi(0, er + (q[0] if F.won else -q[1])); opp = []; var P := {}
 	if F.won:
-		aw += 1; P.alt = 1.0; if not afw: afw = true; P.gold = maxf(200, o.tp * 0.3); P.alt = 3.0
+		HQ.did("win"); aw += 1; P.alt = 1.0; if not afw: afw = true; P.gold = maxf(200, o.tp * 0.3); P.alt = 3.0
 	else: al += 1
 	return {prize = give(P), note = ("+%d оноо" % q[0] if F.won else "−%d оноо" % q[1]) + " · Нийт %d" % er}

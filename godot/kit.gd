@@ -3,14 +3,16 @@ extends Control
 # A layer that is drawn once and then only moved: panes, headers, sheets. Holds the drawing helpers and what can be pressed.
 const TI := "LiberationSerif-Bold"; const B9 := "Inter-Black"; const B8 := "Inter-ExtraBold"; const B7 := "Inter-Bold"; const B6 := "Inter-SemiBold"
 const CRM := Color("ffe9bd"); const GLD := Color("ffdf9a"); const GRN := Color("9bf07a"); const ORG := Color("ffb46a"); const RED := Color("ff8a6a"); const DK := Color("2e1704"); const WH := Color("fff1cf"); const SM := Color("dccaa6")
-var dens := 2.0; var hits := []; var down := -1; var paint: Callable; var h := 0.0; var W := 100.0; var cap := 0.0
+var dens := 2.0; var hits := []; var down := -1; var paint: Callable; var h := 0.0; var W := 100.0; var cap := 0.0; var after := Callable()  # after: shapes drawn over the pictures, below the text
 static var spent := 0  # microseconds used for drawing, for test/wtime.gd
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE; texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; draw.connect(_dr)
 func _enter_tree() -> void: add_to_group("kits")
 func _dr() -> void:
 	hits.clear(); if not paint.is_valid(): return
-	var t := Time.get_ticks_usec(); W = size.x; Q.clear(); was = uses; uses = {}; miss = {}; Assets.hold(true); var q = paint.call(self); _out(); was = {}; Assets.flush(); spent += Time.get_ticks_usec() - t
+	var t := Time.get_ticks_usec(); W = size.x; Q.clear(); was = uses; uses = {}; miss = {}; after = Callable(); Assets.hold(true); var q = paint.call(self); _out()
+	if after.is_valid(): after.call()
+	was = {}; Assets.flush(); spent += Time.get_ticks_usec() - t
 	if q is float or q is int: h = float(q)
 	RenderingServer.canvas_item_set_custom_rect(get_canvas_item(), false)  # a Control is hidden once its own rect leaves the pane; long lists reach past it
 # ---- hits

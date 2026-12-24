@@ -12,6 +12,7 @@ func move(d: float) -> void:  # finger moved by d
 func step(dt: float) -> void:
 	if held: return
 	var lim := clampf(off, 0, room())
+	if off - lim > 2000 and k.h > 0: off = lim; place()  # opened at its end (chat)
 	if absf(off - lim) > 0.3: off = lerpf(off, lim, 1.0 - exp(-14.0 * dt)); v = 0.0; place()
 	elif off != lim: off = lim; place()
 	elif absf(v) > 8: off = clampf(off - v * dt, 0, room()); v *= exp(-3.2 * dt); place()

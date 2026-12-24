@@ -46,6 +46,7 @@ static func _pak(p: String) -> bool:
 	paks.append(p); return true
 const LATE := ["win.pak", "hero.pak", "war.pak", "camp.pak"]
 static func more() -> bool:  # true when nothing that is waited for is still on its way
+	if want.any(func(i) -> bool: return i.contains("/u_") or i.begins_with("win/u/")) and not pack("hud"): return false
 	if FL.size(): return want.all(func(i) -> bool: return not FL.has(i + ".webp") or has(i + ".webp"))
 	var all := true
 	for p in LATE: if not (paks.has("res://" + p) or paks.has("/" + p) or _pak("res://" + p) or _pak("/" + p)): all = false

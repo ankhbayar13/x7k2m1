@@ -66,7 +66,7 @@ static func fight(main, E: Dictionary, done: Callable) -> bool:
 static func after(r: Dictionary, E: Dictionary) -> Dictionary:  # once, when the battle is over: the prize and the fallen
 	var L := lose(r.my, r.win); var out := {prize = [], lost = {}}; GS.ver += 1
 	if r.win:
-		var P := {gold = float(E.get("g", 0)), meat = float(E.get("m", 0)), alt = float(E.get("alt", 0)), stn = 3.0 + mini(6, int(E.get("bi", 0)))}
+		HQ.did("win"); var P := {gold = float(E.get("g", 0)), meat = float(E.get("m", 0)), alt = float(E.get("alt", 0)), stn = 3.0 + mini(6, int(E.get("bi", 0)))}
 		for k in P: if P[k] > 0: GS.res[k] = GS.res.get(k, 0.0) + roundf(P[k]); out.prize.append([k, roundf(P[k])])
 	for k in L: out.lost[KIND[K[k]]] = L[k]
 	return out
@@ -101,7 +101,7 @@ static func send(e: Dictionary, c: Dictionary) -> String:
 	if left(e.id) > 0: return "Одоохондоо боломжгүй"
 	if mar.any(func(m) -> bool: return m.e.id == e.id): return "Энд цуваа очиж байна"
 	if e.t in ["kingdom", "camp"] and army() < 1: return "Цэрэг алга. Хуаранд цэрэг сурга"
-	mid += 1; mar.append({id = mid, e = e, x = e.x, y = e.y, t0 = GS.now(), d = trip(e, c), k = {node = "get", yam = "yam"}.get(e.t, "att"), here = false}); return ""
+	HQ.did("wms"); mid += 1; mar.append({id = mid, e = e, x = e.x, y = e.y, t0 = GS.now(), d = trip(e, c), k = {node = "get", yam = "yam"}.get(e.t, "att"), here = false}); return ""
 static func stay(m: Dictionary) -> bool: var s: float = GS.now() - m.t0; return s >= m.d and (m.k != "get" or s < m.d + 20 / FAST)
 static func back(m: Dictionary) -> bool: return m.k == "get" and GS.now() - m.t0 > m.d + 20 / FAST
 static func along(m: Dictionary) -> float: var s: float = GS.now() - m.t0; return clampf((2 * m.d + 20 / FAST - s) / m.d, 0, 1) if back(m) else clampf(s / m.d, 0, 1)

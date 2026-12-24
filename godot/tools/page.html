@@ -26,7 +26,7 @@ h1{font:700 32px/1.1 Georgia,serif;color:#ffd770;margin:0}
   // The host serves text, pictures and music, so the engine (gzip) and the game data are kept as base64 text and unpacked here.
   // Pictures are files of their own: BOOT before the village opens, BG quietly after it, all others when the game asks (gfile).
   const FILES = { 'index.wasm': ['engine.wasm.gz.b64.txt', 12341412], 'index.pck': ['@GAME@', @GAMEZ@] };
-  const PACKS = { 'fight.pak': '@FIGHT@', 'land.pak': '@LAND@', 'fx.pak': '@FX@' };
+  const PACKS = { 'fight.pak': '@FIGHT@', 'land.pak': '@LAND@', 'fx.pak': '@FX@', 'hud.pak': '@HUD@' };
   const BOOT = @BOOT@, BG = @BG@;
   const early = {}, got = {}, total = @TOTAL@, realFetch = window.fetch.bind(window);
   const show = () => {

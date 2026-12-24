@@ -24,8 +24,8 @@ for d in (C,R):
         else: base[k]=v
 for f in sorted(os.listdir(J+'/ay')):
     if f.endswith('.webp'): (base if f[0]=='s' else S)['ay/'+f]=open(J+'/ay/'+f,'rb').read()
-for i in range(1,31): S[f'ay/m{i}.mp3']=open(f'/home/claude/x7k2m1/hf/ay/m{i}.mp3','rb').read()
-wr(FX,'/tmp/god/web/fx.pak'); wr(base,X+'/assets.pak'); shutil.copy(J+'/hero_data.pak',X); wr({k:v for k,v in R.items() if k.startswith('war/') and not k.endswith('.webp')},'/tmp/god/web/fight.pak'); wr({k:v for k,v in R.items() if k.startswith('map/') and not k.endswith('.webp')},'/tmp/god/web/land.pak')
+for i in range(1,31): S[f'ay/m{i}.mp3']=open(f'/tmp/god/mp3/m{i}.mp3','rb').read()
+wr(FX,'/tmp/god/web/fx.pak'); wr(base,X+'/assets.pak'); shutil.copy(J+'/hero_data.pak',X); shutil.copy(J+'/hud0.pak',X); shutil.copy(J+'/hud.pak','/tmp/god/web/'); wr({k:v for k,v in R.items() if k.startswith('war/') and not k.endswith('.webp')},'/tmp/god/web/fight.pak'); wr({k:v for k,v in R.items() if k.startswith('map/') and not k.endswith('.webp')},'/tmp/god/web/land.pak')
 json.dump({k:len(v) for k,v in S.items()},open(X+'/files.json','w'),separators=(',',':'))
 ch=[]; old=set()
 for r,_,fs in os.walk(W): old|={os.path.relpath(os.path.join(r,f),W) for f in fs}
@@ -35,14 +35,17 @@ for k,v in S.items():
 for k in old-set(S): os.remove(W+'/'+k)
 q=open(X+'/export_presets.cfg').read().replace('include_filter="*.pak"','include_filter="*.pak,files.json"').replace(',win.pak,hero.pak,war.pak,camp.pak',''); open(X+'/export_presets.cfg','w').write(q)
 r=subprocess.run(['timeout','90','/tmp/gd/Godot_v4.5.1-stable_linux.x86_64','--headless','--path',X,'--export-pack','Web','/tmp/god/web/index.pck'],capture_output=True,text=True); print([l for l in (r.stdout+r.stderr).split('\n') if 'rror' in l][:5])
+LK=json.load(open('/tmp/god/link.json')) if os.path.exists('/tmp/god/link.json') else {}  # what the link holds now: path -> [sha256, size]
 def b64(src,name):
-    t=base64.b64encode(open(src,'rb').read()); o=glob.glob(f'{P}/{name}-v*.b64.txt')
+    t=base64.b64encode(open(src,'rb').read()); m=[k for k,v in LK.items() if v[0]==hashlib.sha256(t).hexdigest()]
+    if m: open(P+'/'+m[0],'wb').write(t); return m[0]
+    o=glob.glob(f'{P}/{name}-v*.b64.txt')
     if o and open(o[0],'rb').read()==t: return os.path.basename(o[0])
     for f in o: os.remove(f)
     f=f'{name}-v{N}.b64.txt'; open(P+'/'+f,'wb').write(t); return f
-x=b64('/tmp/god/web/fx.pak','fx'); g,f,l=b64('/tmp/god/web/index.pck','game'),b64('/tmp/god/web/fight.pak','fight'),b64('/tmp/god/web/land.pak','land'); z=lambda n:os.path.getsize(P+'/'+n)
+u=b64(J+'/hud.pak','hud'); x=b64('/tmp/god/web/fx.pak','fx'); g,f,l=b64('/tmp/god/web/index.pck','game'),b64('/tmp/god/web/fight.pak','fight'),b64('/tmp/god/web/land.pak','land'); z=lambda n:os.path.getsize(P+'/'+n)
 E=12341412; bs=sum(len(S[k]) for k in BOOT); s=open('/tmp/god/page.html').read()
-for a,b in {'@GAME@':g,'@GAMEZ@':z(g),'@PCK@':os.path.getsize('/tmp/god/web/index.pck'),'@TOTAL@':E+z(g)+bs,'@BOOT@':json.dumps(BOOT),'@BG@':json.dumps(sorted(BG,key=lambda k:(not k.startswith('win/v'),not k.startswith('win/bg'),not k.startswith('win/'),k)),separators=(',',':')),'@FIGHT@':f,'@LAND@':l,'@FX@':x}.items(): s=s.replace(a,str(b))
+for a,b in {'@GAME@':g,'@GAMEZ@':z(g),'@PCK@':os.path.getsize('/tmp/god/web/index.pck'),'@TOTAL@':E+z(g)+bs,'@BOOT@':json.dumps(BOOT),'@BG@':json.dumps(sorted(BG,key=lambda k:(not k.startswith('win/v'),not k.startswith('win/bg'),not k.startswith('win/'),k)),separators=(',',':')),'@FIGHT@':f,'@LAND@':l,'@FX@':x,'@HUD@':u}.items(): s=s.replace(a,str(b))
 open(P+'/index.html','w').write(s); json.dump(ch,open('/tmp/god/changed.json','w'))
 sz=lambda f:sum(len(v) for k,v in S.items() if f(k))/1e6
-print(f'before play {(E+z(g)+bs)/1e6:.1f} MB, then quietly {sum(len(S[k]) for k in BG)/1e6:.1f}; battle {z(f)/1e6:.1f}, land {z(l)/1e6:.1f}, effects {z(x)/1e6:.1f}; one by one: campaign {sz(lambda k:k.startswith("ay/") and not k.endswith("mp3")):.1f}, music {sz(lambda k:k.endswith("mp3")):.1f}, fights {sz(lambda k:k.startswith("camp/")):.1f}; files {len(S)}, changed {len(ch)}')
+print(f'before play {(E+z(g)+bs)/1e6:.1f} MB, then quietly {sum(len(S[k]) for k in BG)/1e6:.1f}; battle {z(f)/1e6:.1f}, land {z(l)/1e6:.1f}, effects {z(x)/1e6:.1f}, HUD windows {z(u)/1e6:.1f}; one by one: campaign {sz(lambda k:k.startswith("ay/") and not k.endswith("mp3")):.1f}, music {sz(lambda k:k.endswith("mp3")):.1f}, fights {sz(lambda k:k.startswith("camp/")):.1f}; files {len(S)}, changed {len(ch)}')

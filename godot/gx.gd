@@ -70,7 +70,7 @@ static func gain(o: Dictionary) -> float: return roundf(o.val * GS.sell_mult() *
 static func send(o: Dictionary) -> void:
 	if not GS.has(o.need): GS.say("Бараа дутуу"); return
 	if trips.size() >= carts(): GS.say("Тэрэг замд явж байна"); return
-	GS.pay(o.need); trips.append({firm = o.firm, gold = gain(o), alt = o.alt, start = now(), end = now() + trip()}); orders.erase(o); ord_t = 30.0; upd(); GS.say("Тэрэг гарлаа")
+	GS.pay(o.need); trips.append({firm = o.firm, gold = gain(o), alt = o.alt, start = now(), end = now() + trip()}); orders.erase(o); ord_t = 30.0; upd(); HQ.did("ord"); GS.say("Тэрэг гарлаа")
 
 # ---- the visiting caravan. m: who came, how much more for the wanted thing, charms for sale
 const M := [["Алтан улсын наймаачин", ["meat", "wool", "tos"], 1.9, 0.12, 0.0, [24000, 30000], [56000, 62000], [0, 0]], ["Уйгур, Хорезмын наймаачин", ["esgii", "wool", "aaruul"], 2.0, 0.18, 0.03, [24000, 30000], [56000, 62000], [160000, 180000]],
@@ -193,7 +193,7 @@ static func hcalc() -> Dictionary:
 	return {c = c, n = n, t = maxf(1, ceilf(t / (1 + 0.2 * maxi(0, GS.lv("healer") - 1))))}
 static func hgo() -> void:
 	var q := hcalc(); if heal != null or q.n < 1 or not GS.has(q.c): return
-	var A := {}
+	HQ.did("heal"); var A := {}
 	for k in hurt:
 		var tw := su(hurt[k]); var want: int = pick.get(k, 0); A[k] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 		for i in 10: var x := mini(mini(hurt[k][i], want), ceili(float(pick.get(k, 0)) * hurt[k][i] / maxi(1, tw))); A[k][i] = x; hurt[k][i] -= x; want -= x

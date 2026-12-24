@@ -64,7 +64,7 @@ static func sell(k: String, n: float) -> void:
 	n = minf(floor(n), floor(res[k])); if n < 1: return
 	var g := floorf(n * price(k) * sell_mult()); var left := maxf(0, quota() - sold)
 	if g > left: g = left + floor((g - left) * 0.5)
-	res[k] -= n; res.gold += g; sold += g; say("+%s зоос" % f(g))
+	res[k] -= n; res.gold += g; sold += g; HQ.did("sell"); say("+%s зоос" % f(g))
 
 # ---- buildings
 static func upq() -> int: return 1 + (1 if lv("ger") >= 3 else 0) + (1 if lv("ger") >= 5 else 0)
@@ -146,13 +146,13 @@ static func wmax(k: String) -> int:
 	return int(maxf(0, minf(n, floor((h * 3600 - wleft(k)) / wper(k)))))
 static func wstate(k: String) -> String: return "rdy" if ws[k].ready >= 1 else "run" if ws[k].n else "idle" if wmax(k) >= 1 else "lack"
 static func wtake(k: String) -> float:
-	var o: String = wdef(k).out; var n := minf(floor(ws[k].ready), floor(cap_of(o) - res[o])); if n > 0: res[o] += n; ws[k].ready -= n
+	var o: String = wdef(k).out; var n := minf(floor(ws[k].ready), floor(cap_of(o) - res[o])); if n > 0: res[o] += n; ws[k].ready -= n; HQ.did("col", int(n))
 	return maxf(0, n)
 static func worder(k: String, n := -1) -> int:
 	var m := wmax(k); if n >= 0: m = mini(m, n)
 	if m < 1 or (ws[k].ready >= 1 and not ws[k].n): return 0
 	pay(wcost(k, m)); if not ws[k].n: ws[k].t = 0.0; ws[k].d = 0
-	ws[k].n += m; return m
+	ws[k].n += m; HQ.did("wsq"); return m
 static func wgo(k: String, n := -1) -> void:
 	var a := wtake(k) if ws[k].ready >= 1 else 0.0; var b := worder(k, n); var nm: String = D.items[wdef(k).out][0]
 	if a > 0 or b: say(nm + ": " + ", ".join(PackedStringArray((["+%s авлаа" % f(a)] if a > 0 else []) + (["дахин захиаллаа"] if b else []))))
@@ -178,7 +178,7 @@ static func step() -> void:
 	for k in upg.keys():
 		if t >= upg[k].end:
 			upg.erase(k); var L1: int = bld[k] + 1; for q in mates(k): bld[q] = L1
-			ver += 1; say("%s Lv %d боллоо" % [D.bld[k].n, bld[k]]); if changed.is_valid(): changed.call(k)
+			ver += 1; HQ.did("up"); say("%s Lv %d боллоо" % [D.bld[k].n, bld[k]]); if changed.is_valid(): changed.call(k)
 	for k in WS: wstep(k, dt)
 	if trj != null and t >= trj.end: tt[trj.k][0] += trj.n; say("Сургалт дууслаа: +%d" % trj.n); trj = null; ver += 1
 	if uj != null and t >= uj.end: tt[uj.k][uj.i] += uj.n; say("%d цэрэг ахилаа" % uj.n); uj = null; ver += 1

@@ -41,14 +41,17 @@ func relay() -> void:
 		var q = chat[i]; var jw: float = g.jw; q.dens = dens; q.px = maxf(9, jw * 0.0305); q.x0 = g.jx + jw * 0.144; q.x1 = q.x0 + jw * 0.804
 		q.cy = g.jy + g.jh * [0.144, 0.479][i] + jw * 0.0221; q.build(jw * 0.024, jw * 0.024)
 
-const OPENS := {m0 = "barilga", m1 = "mal", m2 = "hero", m3 = "dain", m4 = "agh", menu = "menu"}
+const OPENS := {m0 = "barilga", m1 = "mal", m2 = "hero", m3 = "dain", m4 = "agh", menu = "menu", prof = "prof", vip = "vip", ofb = "new", gift = "gift", box = "summon", clan = "guild", fr = "soc", shop = "buy", chat = "chat", season = "sealock", pwr = "pwr", herd = "mal", ppl = "wk", quest = "quests"}
 var tot := ["", ""]
 func main() -> Node: return get_parent().get_parent()
 func count() -> void:  # numbers of the top line and under the portrait
 	var r := []; for k in ["meat", "milk", "wool", "grain", "wood", "stone", "gold", "alt"]: r.append(GS.cn(GS.res[k]))
 	var a := 0; for k in GS.an: a += GS.an[k]
 	var p := GS.people(); var t := ["%d/%d" % [a, int(GS.D.pencap[GS.lv("hashaa")]) * 5], "%d/%d" % [p.t, p.m]]
-	if r != res or t != tot: res = r; tot = t; still()
+	if HU.D.is_empty(): return
+	HQ.open(); var c := HQ.cur(); var z := []
+	if c: var v := HQ.val(c); z = [c.t, "Шагнал авах" if v >= c.g else "%s / %s" % [GS.f(v), GS.f(c.g)], v >= c.g]
+	if r != res or t != tot or z != qst: res = r; tot = t; qst = z; still()
 func world_frozen() -> bool: return main().frozen
 
 func tick(dt: float) -> void:
@@ -80,6 +83,7 @@ func release(q: Vector2) -> void:
 		if h[0] == pressed and h[1].has_point(q):
 			if pressed == "tickx": tick_on = false
 			elif OPENS.has(pressed): main().win.open(OPENS[pressed])
+			elif pressed == "night": Clk.off = not Clk.off; msg = "Шөнийн харанхуй хаалттай" if Clk.off else "Шөнийн харанхуй нээлттэй"; msg_t = 2.0
 			elif pressed != "none": msg = "Энэ цонх дараагийн алхамд нээгдэнэ"; msg_t = 2.2
 			break
 	pressed = ""; still()
@@ -159,7 +163,7 @@ func _still() -> void:
 		x += (20 + ws[i]) * k + k + gap
 	# --- left: portrait, name, VIP, then the first gift
 	var o := Vector2(g.L - 43, -37)
-	hots[cur].append(["prof", Rect2(o + Vector2(4, 42), Vector2(78, 200))])
+	for h in [["prof", 42, 77], ["pwr", 119, 32], ["herd", 151, 19], ["ppl", 170, 40], ["vip", 210, 32]]: hots[cur].append([h[0], Rect2(o + Vector2(4, h[1]), Vector2(78, h[2]))])
 	im("avi_c", Rect2(o + Vector2(21, 54), Vector2(44, 44))); im("avf", Rect2(o + Vector2(7.72, 41.35), Vector2(71.37, 69.88)))
 	tx(LB, "18", o.x + 65, o.y + 98.0, 10, Color("ffe9a8"), 0, 2)
 	im("hudp", Rect2(o + Vector2(4, 109), Vector2(78, 106.05)), Color(0, 0, 0, 0.4)); im("hudp", Rect2(o + Vector2(4, 107), Vector2(78, 106.05)))
@@ -178,16 +182,23 @@ func _still() -> void:
 	_btn("fr", "bt_fr", Rect2(c - 18.7, y, 37.41, 42), c, ["Найз"], y + 48.66); y += 65
 	_btn("shop", "bt_shop", Rect2(c - 19.2, y, 38.39, 42), c, ["Дэлгүүр"], y + 48.66)
 	c -= 74; y = 6
-	_btn("gift", "bt_gift", Rect2(c - 19, y + 2, 38, 38), c, ["Бэлэг"], y + 48.66); badge(c + 14, y - 2, "5"); y += 65
+	_btn("gift", "bt_gift", Rect2(c - 19, y + 2, 38, 38), c, ["Бэлэг"], y + 48.66); if HU.gcount(): badge(c + 14, y - 2, str(HU.gcount())); y += 65
 	_btn("box", "bt_box", Rect2(c - 20.07, y - 2, 40.14, 42), c, ["Баатрын", "хайрцаг"], y + 45.78)
 	# --- below: chat on the left, the five big buttons on the right
-	var J := Rect2(g.jx, g.jy, g.jw, g.jh); im("chat", J); hots[cur].append(["chat", J])
+	_quest(); var J := Rect2(g.jx, g.jy, g.jw, g.jh); im("chat", J); hots[cur].append(["chat", J])
 	var N := ["Барилга", "Мал", "Баатар", "Дайн", "Зарах"]
 	for i in 5:
 		var r := Rect2(g.mx + i * (g.bw + 2), g.my, g.bw, g.bh)
 		im("m" + str(i), r, hit("m" + str(i), r))
 		tx(IB, N[i], r.position.x + g.bw / 2, r.position.y + g.bh * 0.865, 11.5 * g.bw / 73.2, Color("ffe9b0"), 0, 2)
 	Assets.text(cv.get_canvas_item(), "LiberationSerif-Bold", "talnutgiinhaan.com", W - sr - 4, H - 4.6, 13.0, Color(1, 1, 1, 0.4), 1, 0.9, Color(0, 0, 0, 0.25), 1.0, dens)
+
+var qst := []  # the quest that is being done: [text, progress, prize is ready]
+func _quest() -> void:  # over the chat, beside the first gift
+	if qst.is_empty(): return
+	var r := Rect2(g.L + 36, g.jy - 42, 226, 36); var on: bool = qst[2]; hit("quest", r)
+	box(r, Color("241709e6"), 1.6, Color("ffd24a") if on else Color("c9972b"), 11); cv.draw_circle(Vector2(r.position.x + 18, r.position.y + 18), 6, Color("ffd24a") if on else Color("c9972b"), false, 2.2, true); cv.draw_circle(Vector2(r.position.x + 18, r.position.y + 18), 2.4, Color("ffe9b0"), true, -1, true)
+	var px := minf(11.5, 11.5 * 184 / maxf(1, Assets.width(IB, qst[0], 11.5))); tx(IB, qst[0], r.position.x + 33, r.position.y + 12, px, Color("fff3cf"), -1, 0); tx(IB, qst[1], r.position.x + 33, r.position.y + 26, 11, Color("9bf07a") if on else Color("ffd770"), -1, 0)
 
 func ev() -> Vector2: return Vector2(g.L - 6, g.jy - 98)
 
@@ -196,6 +207,7 @@ func _clock() -> void:
 	var rem := int(ceil(1800.0 - fmod(Clk.now, 1800.0)))
 	var st: String = Clk.SEAN[Clk.si()] + " · %d:%02d" % [rem / 60, rem % 60]
 	var sw := Assets.width(IB, st, 9); var x: float = g.nx + 236; var y: float = g.ny - 4
+	hots[cur].append(["season", Rect2(x, y - 6, 124, 40)]); hots[cur].append(["night", Rect2(x + 128, y - 6, 44, 40)])
 	slice("season_fr", Rect2(x, y, sw + 50, 28), 60.0 / 330.0, 18.0 / 72.0, 14, 5)
 	im("se_" + Clk.season(), Rect2(x + 14, y + 5, 18, 18)); tx(IB, st, x + 36, y + 13.2, 9, Color("ffe9b0"), -1, 0)
 	x += 128

@@ -16,7 +16,9 @@ static func q() -> Array: return SEA[season()]
 static func phase() -> String:
 	var a := q(); var x := p()
 	return "dawn" if x < a[0] else "work" if x < a[1] else "meal" if x < a[2] else "work" if x < a[3] else "evening" if x < a[4] else "sleep"
+static var off := false  # the player switched the dark of the night off
 static func night() -> float:
+	if off: return 0.0
 	var a := q(); var x := p(); var d0: float = a[3] - 0.04; var d1: float = a[4] + 0.02
 	if x < a[0] + 0.01: return maxf(0.0, 1.0 - x / (a[0] + 0.01))
 	return 0.0 if x < d0 else ((x - d0) / (d1 - d0) if x < d1 else 1.0)
