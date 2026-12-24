@@ -16,8 +16,10 @@
   ].join('\n'); document.head.appendChild(st);
   var ORD = ['gold', 'meat', 'milk', 'wool', 'grain', 'wood', 'stone'], NM = {gold: 'Зоос', meat: 'Мах', milk: 'Сүү', wool: 'Ноос', grain: 'Тариа', wood: 'Мод', stone: 'Чулуу'};
   function icon(k){ try{ if(RICON[k]) return '<img src="' + RICON[k] + '" alt="">'; if(k === 'stone') return '<img src="hf/sq/st_ic.webp" alt="">'; if(ITEMS[k]) return iconHTML(k, 44); }catch(e){} return '🎁'; }
-  var _p = offPop;
+  var _p = offPop, wt = 0;
   offPop = function(){ var P = S.offp; if(!P) return;
+    /* ТОГЛОХ (эсвэл нэвтрэх) дэлгэц дээр давхарлахгүй: тоглоомдоо орсны дараа гарна */
+    if(document.getElementById('splash') || document.getElementById('gate')){ if(!wt) wt = setInterval(function(){ if(document.getElementById('splash') || document.getElementById('gate')) return; clearInterval(wt); wt = 0; offPop(); }, 300); return; }
     /* 6 цаг хүрээгүй хуучин үлдэгдэл: цонхгүйгээр шууд нөөцөд нэмнэ */
     if((P.secs || 0) < MIN){ var n = 0; for(var k in P.g){ var v = Math.floor(P.g[k] || 0); if(v > 0){ S.res[k] = (S.res[k] || 0) + v; n++; } } S.offp = null; if(n) try{ refresh(); }catch(e){} return; }
     if(off) return _p.apply(this, arguments);

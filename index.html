@@ -13329,43 +13329,41 @@ SPRDATA['em30']=['data:image/webp;base64,UklGRiI3AABXRUJQVlA4WAoAAAAQAAAAvwAAvwA
     let r=Math.random()*100, i=0; for(let k=0;k<SG.length;k++){ if(r<SG[k].w){ i=k; break; } r-=SG[k].w; if(k===SG.length-1) i=k; }
     const sg=SG[i], txt=sg.f(); PT.sg=sg; PT.tx=txt; S.pt.t=now(); S.pt.last=txt||sg.n; S.pt.n=(S.pt.n||0)+1; try{ save(); }catch(e){}
     PT.spin=1; PT.rot=360*6-45*i+(Math.random()*24-12);
-    const w=document.getElementById('ptw'), b=document.getElementById('ptb');
+    const gh=document.getElementById('ghov'), w=(gh&&gh.querySelector('#ptw'))||document.getElementById('ptw'), b=(gh&&gh.querySelector('#ptb'))||document.getElementById('ptb');
     if(b){ b.disabled=true; b.textContent='🎡 Эргэж байна…'; }
     if(w){ w.style.transition='transform 4.2s cubic-bezier(.12,.62,.08,1)'; void w.offsetWidth; w.style.transform='rotate('+PT.rot+'deg)'; }
     try{ sfx('click'); }catch(e){}
-    setTimeout(()=>{ PT.spin=0; try{ sfx('coin'); vib(30); }catch(e){} say('🎡 Эргүүл: '+S.pt.last); try{ refresh(); }catch(e){}
+    setTimeout(()=>{ PT.spin=0; try{ sfx('coin'); vib(30); }catch(e){} say('🎡 Эргүүл: '+S.pt.last); try{ refresh(); }catch(e){} try{ if(window.ghWheel) ghWheel(); }catch(e){}
       try{ const g=PT.sg, K={'🌾':['grain','тариа'],'💎':['alt','Алт'],'🪵':['wood','мод'],'🥛':['milk','сүү'],'🪙':['gold','мөнгө']}[g.e];
         if(K&&window.rwShow){ const m=/\+(\d+)/.exec(PT.tx||''), n=m?+m[1]:+g.a; rwShow({t:'🎁 Өдрийн бэлэг',s:'Эргүүлгийн шагнал',it:[{k:K[0],n:n,l:K[1]}]}); } }catch(e){}
     },4400);
   };
-  window.patrolHTML=function(){
-    S.pt=S.pt||{}; const done=left()>0, D=280, R=D/2;
+  const wheel=D=>{ const R=D/2;
     const lab=SG.map((s,i)=>'<div style="position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate('+(45*i)+'deg)"><div style="position:absolute;left:-26px;top:-'+(R*0.66+22)+'px;width:52px;text-align:center;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;font:800 13px/1.05 sans-serif"><span style="font-size:22px;display:block">'+s.e+'</span>'+numHTML(s.a,15)+'</div></div>').join('');
+    return '<div style="position:relative;width:'+D+'px;height:'+D+'px;margin:0 auto 12px"><div id="ptw" style="position:absolute;inset:0;transform:rotate('+PT.rot+'deg)"><img src="rts/pt_wheel.webp" style="width:100%;height:100%;display:block" alt="">'+lab+'</div>'
+     +'<img src="rts/pt_ptr.webp" style="position:absolute;left:50%;top:-24px;width:38px;margin-left:-19px;filter:drop-shadow(0 3px 3px #000a)" alt=""></div>'; };
+  const odds=()=>SG.filter((s,i)=>SG.findIndex(x=>x.n===s.n)===i).sort((a,b)=>b.w-a.w).map(s=>[s.n,(Math.round(SG.filter(x=>x.n===s.n).reduce((a,x)=>a+x.w,0)*10)/10)+'%']);
+  /* Бэлгийн төвийн «Хүрд» таб: завсрын картгүй, хүрд шууд эргүүлэхэд бэлэн */
+  window.patrolGH=function(){
+    S.pt=S.pt||{}; const done=left()>0;
+    return '<div class="gh-wh">'+wheel(280)
+     +(PT.spin?'<div class="gh-ws">Амжилт хүсье!</div><button class="gh-btn gh-go off" disabled>🎡 Эргэж байна…</button>'
+      :done?'<div class="gh-ws">Сүүлийн шагнал: <b>'+(S.pt.last||'')+'</b></div><button class="gh-btn gh-go off" disabled>Дараагийн эргүүл: '+fmt(left())+'</button>'
+      :'<div class="gh-ws">24 цаг тутамд 1 удаа үнэгүй</div><button id="ptb" class="gh-btn gh-go" onclick="patrolSpin()">🎡 Эргүүлэх</button>')+'</div>'
+     +'<div class="gh-wl"><h3>Шагналууд</h3>'+odds().map(o=>'<div><span>'+o[0]+'</span><b>'+o[1]+'</b></div>').join('')+'</div>'; };
+  window.patrolHTML=function(){
+    S.pt=S.pt||{}; const done=left()>0;
     return '<h2>🎁 Өдрийн бэлэг</h2><button class="btn" onclick="openM(\'menu\')">‹ Цэс</button>'
      +'<div class="card" style="text-align:center;margin-top:8px;padding-top:30px">'
-     +'<div style="position:relative;width:'+D+'px;height:'+D+'px;margin:0 auto 12px"><div id="ptw" style="position:absolute;inset:0;transform:rotate('+PT.rot+'deg)"><img src="rts/pt_wheel.webp" style="width:100%;height:100%;display:block" alt="">'+lab+'</div>'
-     +'<img src="rts/pt_ptr.webp" style="position:absolute;left:50%;top:-24px;width:38px;margin-left:-19px;filter:drop-shadow(0 3px 3px #000a)" alt=""></div>'
+     +wheel(280)
      +(done?'<div class="sm" style="margin:6px 0">Сүүлийн шагнал: <b>'+(S.pt.last||'')+'</b><br>Дараагийн эргүүл: <b>'+fmt(left())+'</b>-ын дараа</div><button class="btn" disabled style="width:100%">✔ Авсан</button>'
            :'<div class="sm" style="margin:6px 0">24 цаг тутамд 1 удаа үнэгүй эргүүлнэ</div><button id="ptb" class="btn" style="width:100%;font-size:17px;padding:12px" onclick="patrolSpin()">🎡 Эргүүлэх</button>')+'</div>'
-     +'<div class="card"><h3 class="rb">Шагналууд</h3>'+SG.filter((s,i)=>SG.findIndex(x=>x.n===s.n)===i).sort((a,b)=>b.w-a.w).map(s=>'<div class="row" style="padding:3px 0"><span>'+s.n+'</span><b>'+(Math.round(SG.filter(x=>x.n===s.n).reduce((a,x)=>a+x.w,0)*10)/10)+'%</b></div>').join('')+'</div>';
+     +'<div class="card"><h3 class="rb">Шагналууд</h3>'+odds().map(o=>'<div class="row" style="padding:3px 0"><span>'+o[0]+'</span><b>'+o[1]+'</b></div>').join('')+'</div>';
   };
   const _mc=modalContent;
   modalContent=function(k){ if(k==='patrol') return patrolHTML(); return _mc.apply(this,arguments); };
   const _fa=fillMA; fillMA=function(){ if(PT.spin&&cur==='patrol') return; return _fa.apply(this,arguments); };
-  /* Тоглоом эхэлснээс 1 мин дараа, эргүүл авагдаагүй бол өөрөө нээгдэнэ (сессэд 1 удаа). Тулаан/заавар/өөр цэс нээлттэй үед хүлээнэ. */
-  const AUTO={t0:Date.now(),done:0,ms:(window.PT_AUTO_MS||60000)};
-  setInterval(function(){
-    if(AUTO.done||document.hidden||Date.now()-AUTO.t0<AUTO.ms) return;
-    try{
-      if(typeof S==='undefined'||!S||!S.met||!S.tutDone){ return; }
-      if(!((S.pl||1)>=3||(S.chap||0)>=2)) return;   // шинэ тоглогчид 3-р түвшин (эсвэл 2-р бүлэг)-ээс нээгдэнэ
-      if(left()>0){ AUTO.done=1; return; }
-      if(cur||PT.spin||document.getElementById('tutov')||document.getElementById('askov')||document.querySelector('.tutr')) return;
-      const m=document.getElementById('modal'); if(m&&m.style.display&&m.style.display!=='none') return;
-      if(typeof updBusy==='function'&&updBusy()) return;
-      AUTO.done=1; openM('patrol'); try{ sfx('click'); }catch(e){}
-    }catch(e){}
-  },4000);
+  /* Хүрд өөрөө автоматаар нээгдэхгүй (2026-12-25): тоглогч Бэлэг → Хүрд руу өөрөө орно */
   try{ MENU[2].i.push(['🎁','Өдрийн бэлэг',"openM('patrol')",'p']); }catch(e){}
 })();
 
@@ -13779,7 +13777,7 @@ SPRDATA['em30']=['data:image/webp;base64,UklGRiI3AABXRUJQVlA4WAoAAAAQAAAAvwAAvwA
   // өдрийн эргүүл: 🎴 «Үнэгүй баатар дуудах» унахад дуудлагыг өөрөө хийнэ
   const _ps=window.patrolSpin;
   if(typeof _ps==='function') window.patrolSpin=function(){ const n0=(S.pt&&S.pt.n)||0; const r=_ps.apply(this,arguments);
-    try{ if(((S.pt&&S.pt.n)||0)>n0&&/Үнэгүй баатар/.test(S.pt.last||'')) setTimeout(()=>{ try{ if((S.fsum||0)>=1&&!document.getElementById('boxov')) summon(1,1); }catch(e){} },4800); }catch(e){}
+    try{ if(((S.pt&&S.pt.n)||0)>n0&&/Үнэгүй баатар/.test(S.pt.last||'')) setTimeout(()=>{ try{ if((S.fsum||0)>=1&&!document.getElementById('boxov')){ try{ ghClose(); }catch(x){} summon(1,1); } }catch(e){} },4800); }catch(e){}
     return r; };
 
 })();
@@ -27270,6 +27268,9 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
    '#ghov .gh-dn{left:8px;top:7px;z-index:2}#ghov .gh-d.got::after{right:7px;top:6px;z-index:2}'+
    '#ghov .gh-t{gap:2px;margin:2px -5px 8px;padding:0;background:none;box-shadow:none}#ghov .gh-t button{height:70px;padding:0 0 1px;background:none;color:#e6d3a8;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;isolation:isolate;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 3px #000}#ghov .gh-t button::before{content:"";position:absolute;inset:0 1px 16px;z-index:-1;border:13px solid transparent;border-image:url(hf/gh/tb0.webp?v=1) 48 fill/13px stretch;filter:drop-shadow(0 2px 3px #0009)}#ghov .gh-t button img{height:37px;width:auto;max-width:84%;object-fit:contain;filter:drop-shadow(0 2px 2px #000a)}#ghov .gh-t button.on{background:none;box-shadow:none;color:#fff3cf}#ghov .gh-t button.on::before{border-image-source:url(hf/gh/tb1.webp?v=1);filter:drop-shadow(0 0 6px #ff9a3c)}#ghov .gh-t button.on img{transform:scale(1.08)}#ghov .gh-t em{right:-1px;top:-4px;z-index:3;box-shadow:0 0 0 1.5px #ffe9c0}'+
    '#ghov .gh-m>.gh-nt{align-self:center;min-height:36px;max-width:100%;display:flow-root;padding:8px 30px 9px;background:'+HB('lvb')+' center/100% 100% no-repeat}'+
+   '#ghov .gh-wh{position:relative;flex:none;padding:36px 12px 14px;text-align:center;background:#1c100acc;border-radius:6px}#ghov .gh-wl{position:relative;flex:none;padding:14px 18px 12px;background:#1c100acc;border-radius:6px}#ghov .gh-wh::before,#ghov .gh-wl::before{content:"";position:absolute;inset:-1px;border:17px solid transparent;border-image:'+HB('frm')+' 84/17px stretch;pointer-events:none}'+
+   '#ghov .gh-ws{margin:0 0 8px;font:600 14px/1.35 '+SF+';color:#e2d2ac}#ghov .gh-ws b{color:#ffe08a}#ghov .gh-wh .gh-go{position:relative;z-index:1;font-size:18px}#ghov .gh-wh .gh-go.off{font-size:15px}'+
+   '#ghov .gh-wl h3{margin:0 0 6px;padding:0 0 7px;border-bottom:1px solid #c99a4a66;font:700 18px/1.2 Georgia,serif;color:#f8d58a}#ghov .gh-wl div{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font:500 15px/1.3 '+SF+';color:#f3e6c8}#ghov .gh-wl b{color:#fff2d2}'+
    '#ghpick{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center}'+
    '#ghpick .gh-pb{width:min(94vw,420px);padding:18px 14px;border:8px solid transparent;border-image:url(rts/ui_rect.webp?v=1) 95 fill/22px stretch;background:url(rts/ui_felt.webp?v=1) center/320px;background-clip:padding-box;text-align:center;color:#f3e3bf}'+
    '#ghpick .gh-pt{font:700 20px Georgia,serif;color:#ffd770}#ghpick .gh-ps{font:12px sans-serif;margin:4px 0 12px;color:#e0d2b0}'+
@@ -27303,7 +27304,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       return h; }
     const L=(e,t,s,b,f)=>'<div class="gh-lk"><span class="e">'+e+'</span><div><b>'+t+'</b><small>'+s+'</small></div><button class="gh-btn" onclick="ghClose();'+f+'">'+b+'</button></div>';
     if(tab==='dq') return L('📜','Өдрийн даалгавар','Өдөр бүр 5 даалгавар биелүүлээд хайрцаг ав: 300 зоос, 5 Алт, сахиус','Нээх',"openM('quests')");
-    if(tab==='wh') return L('🎡','Өдрийн бэлэг хүрд','Өдөрт 1 удаа үнэгүй хүрд эргүүлнэ','Эргүүлэх',"openM('patrol')");
+    if(tab==='wh') return patrolGH();
     if(tab==='fr'){ let h=''; try{ if(!(CL&&CL.email)) h+=L('☁','Бүртгүүлэх · 100 Алт','Имэйл эсвэл Google-ээр бүртгүүлбэл 100 Алт бэлэг','Бүртгүүлэх','regGo()'); }catch(e){}
       return h+L('👥','Найзаа урь ('+Math.min(20,(S.inv&&S.inv.n)||0)+'/20)','Найз бүрт 50 Алт + 5,000 Мод. Найз чинь таны холбоосоор орж, бүртгүүлээд 5-р түвшинд хүрнэ.','Урих','inviteFriend()'); }
     if(tab==='vip'){ let on=false, left=0; try{ on=vipLux(); left=Math.ceil(vipLuxLeft()/864e5); }catch(e){} let pv=false; try{ pv=!!(S.pass&&S.pass.vip); }catch(e){}
@@ -27327,6 +27328,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     o.querySelector('.gh-f').innerHTML=tab!=='cal'?'':calCan()?'<button class="gh-btn gh-go" onclick="ghClaim(\'cal\','+G().cal.n+')">Өнөөдрийн бэлгээ авах</button>':'<button class="gh-btn gh-go off">'+(G().cal.n>=28?'Энэ сарын бэлгээ бүгдийг авсан':'Өнөөдрийнхийг авсан · маргааш ороорой')+'</button>'; }
   const seek=()=>{ const m=document.querySelector('#ghov .gh-m'); if(!m) return; m.scrollTop=0; const e=m.querySelector('.now'); if(e){ const a=m.getBoundingClientRect(), b=e.getBoundingClientRect(); if(b.bottom>a.bottom) m.scrollTop=b.top-a.top-(a.height-b.height)/2; } };
   window.ghTab=function(t){ tab=t; render(); seek(); };
+  window.ghWheel=function(){ if(tab==='wh') render(); };
   window.ghClose=function(){ const o=document.getElementById('ghov'); if(o) o.remove(); };
   window.ghOpen=function(){ ghClose(); const o=document.createElement('div'); o.id='ghov';
     o.innerHTML='<div class="gh-b"><div class="gh-hd"><div class="gh-h">Бэлгийн төв</div><button class="gh-x" aria-label="Буцах" onclick="ghClose()"></button></div><div class="gh-t"></div><div class="gh-m"></div><div class="gh-f"></div></div>';
@@ -30805,7 +30807,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 <script src="bal/warh.js?v=1"></script>
 <script src="bal/malh.js?v=1"></script>
 <script src="bal/brh.js?v=3"></script>
-<script src="bal/offh.js?v=1"></script>
+<script src="bal/offh.js?v=2"></script>
 <script src="bal/ws2.js?v=2"></script>
 <script src="bal/wsh.js?v=6"></script>
 <script src="bal/admh.js?v=1"></script>
