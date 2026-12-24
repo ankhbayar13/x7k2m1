@@ -74,7 +74,7 @@ static func left(id: String) -> float: return maxf(0, cd.get(id, 0.0) - GS.now()
 static func today() -> int:
 	var d := int(GS.now() / 86400); if d != day: day = d; raids = 0
 	return DAY - raids
-static func locked(k: String) -> bool: return k == "se"
+static func locked(_k: String) -> bool: return false  # in the real game the fleet opens after chapter 22; here everything can be tried
 static func sub(k: String) -> String:
 	match k:
 		"cm": return "Аймгуудыг нэгтгэ"
@@ -82,7 +82,7 @@ static func sub(k: String) -> String:
 		"wm": return "Улс орнуудыг эзэл"
 		"ar": return "Гурван баатраараа тулалд"
 		"cl": return "Кланаараа нэгдэж тулалд"
-	return "Түүхэн аяны 22-р бүлгийн дараа нээгдэнэ"
+	return "Хөлгүүдээрээ далайд тулалд"
 
 # ---- marches on the world map. A trip in this sample is FAST times shorter than in the real game.
 static var last := []; static var mar := []; static var seen := {}; static var yam := {}; static var mid := 0; const FAST := 8.0

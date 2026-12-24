@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<title>Тал нутгийн хаан · Godot тосгон</title>
+<meta name="claude:search" content="The village screen of a Mongolian steppe strategy game, rebuilt in the Godot engine. The player drags to look around a map of gers, pens, workshops, forest and lakes, and pinches to zoom. Seasons, day and night change by themselves, and people and animals walk about. Tapping a building opens its window: building levels, soldiers, research tree, workshops, storage, market, animals and workers; the heroes have their own windows with armour, charms, a summoning chest and a school, with test numbers that are not saved. A landscape phone game in a hand-painted style: when the phone is held upright, the picture is turned sideways.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+html,body{margin:0;height:100%;background:#2b1d12;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#canvas{display:block;position:fixed;inset:0;width:100%;height:100%;outline:none;touch-action:none}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#2b1d12;color:#ffe9b0;font:600 16px/1.4 -apple-system,system-ui,sans-serif;text-align:center;padding:20px;box-sizing:border-box}
+h1{font:700 32px/1.1 Georgia,serif;color:#ffd770;margin:0}
+#bar{width:min(300px,76vw);height:12px;border:2px solid #c9972b;border-radius:8px;overflow:hidden;background:#1a1008}
+#bar i{display:block;height:100%;width:0;background:#e0ab3a}
+@media (orientation:portrait){#load{inset:auto;left:0;top:0;width:100vh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="load"><h1>Тал нутгийн хаан</h1><div id="bar"><i></i></div><div id="st" role="status">Ачаалж байна</div></div>
+<script src="index.js"></script>
+<script>
+{
+  const st = document.getElementById('st'), bar = document.querySelector('#bar i'), load = document.getElementById('load');
+  const fail = (m) => { st.textContent = m; st.style.color = '#ff9b85'; };
+  // The host serves text, pictures and music, so the engine (gzip) and the game data are kept as base64 text and unpacked here.
+  // Pictures are files of their own: BOOT before the village opens, BG quietly after it, all others when the game asks (gfile).
+  const FILES = { 'index.wasm': ['engine.wasm.gz.b64.txt', 12341412], 'index.pck': ['@GAME@', @GAMEZ@] };
+  const PACKS = { 'fight.pak': '@FIGHT@', 'land.pak': '@LAND@', 'fx.pak': '@FX@' };
+  const BOOT = @BOOT@, BG = @BG@;
+  const early = {}, got = {}, total = @TOTAL@, realFetch = window.fetch.bind(window);
+  const show = () => {
+    const n = Object.values(got).reduce((a, b) => a + b, 0), p = Math.min(100, Math.round(n / total * 100));
+    bar.style.width = p + '%';
+    st.textContent = p < 100 ? 'Ачаалж байна ' + p + '%' : 'Нээж байна';
+  };
+  const unpack = async (name) => {
+    const res = await realFetch(name);
+    if (!res.ok) throw new Error(name + ' ' + res.status);
+    const rd = res.body.getReader(), dec = new TextDecoder(), out = [];
+    let rest = '';
+    got[name] = 0;
+    for (;;) {
+      const { done, value } = await rd.read();
+      const s = rest + (done ? '' : dec.decode(value, { stream: true })), cut = done ? s.length : s.length - s.length % 4;
+      rest = s.slice(cut);
+      if (cut) { const b = atob(s.slice(0, cut)), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); out.push(u); }
+      if (done) break;
+      got[name] += value.length; show();
+    }
+    return new Blob(out);
+  };
+  window.fetch = async (input, init) => {
+    const url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (/index\.wasm(\?|$)/.test(url)) return new Response((await early.w).stream().pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': 'application/wasm' } });
+    if (/index\.pck(\?|$)/.test(url)) return new Response(await early.p, { headers: { 'Content-Type': 'application/octet-stream' } });
+    return realFetch(input, init);
+  };
+  // #fps shows the frame rate, #manan shows the closed zones of a young village
+  const args = ['--', '--name=Тоглогч'];
+  if (location.hash === '#fps') args.push('--fps');
+  if (location.hash === '#manan') args.push('--lock');
+  const missing = Engine.getMissingFeatures({ threads: false });
+  if (missing.length) fail('Энэ хөтөч дэмжихгүй байна: ' + missing.join(', '));
+  else if (typeof DecompressionStream === 'undefined') fail('iPhone-оо шинэчилнэ үү. iOS 16.4 ба түүнээс дээш хэрэгтэй.');
+  else {
+    const engine = new Engine({ args, canvasResizePolicy: 2, emscriptenPoolSize: 8, ensureCrossOriginIsolationHeaders: false, executable: 'index', experimentalVK: false,
+    fileSizes: { 'index.pck': @PCK@, 'index.wasm': 38034280 }, focusCanvas: true, gdextensionLibs: [], godotPoolSize: 4, persistentPaths: [] });
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const asked = new Map();
+    const bring = (name) => {   // one file into the game's own folder /w/, tried again when the net is away
+      if (asked.has(name)) return asked.get(name);
+      const p = (async () => {
+        for (let i = 0; ; i++) {
+          try {
+            if (PACKS[name]) { engine.copyToFS('/w/' + name, await (await unpack(PACKS[name])).arrayBuffer()); return; }
+            const r = await realFetch('w/' + name); if (!r.ok) throw new Error(name + ' ' + r.status);
+            engine.copyToFS('/w/' + name, await r.arrayBuffer()); return;
+          } catch (e) { console.error(e); await wait(Math.min(20000, 1500 * (i + 1))); }
+        }
+      })();
+      asked.set(name, p); return p;
+    };
+    window.gfile = (name) => { bring(name); };
+    const quietly = async () => { await wait(1500); let i = 0; const one = async () => { while (i < BG.length) await bring(BG[i++]); }; await Promise.all([one(), one(), one()]); };
+    // music of the campaign: 30 chapters, each its own tune; the files have 0.25 s more at both ends, so they turn round without a gap
+    let ac = null, cur = null, wantM = 0; const LEN = [0, 57.4, 56.2, 57.4, 57.4, 57.4, 57.4, 55.2, 56.4, 48.6, 55.85, 57.4, 57.4, 57.4, 57.35, 57.35, 57.4, 57.35, 57.4, 57.4, 57.4, 57.4, 57.4, 57.25, 57.4, 53.45, 57.4, 57.4, 54.4, 57.4, 57.4];
+    const stopM = () => { if (!cur) return; const c = cur, t = ac.currentTime; cur = null; c.g.gain.cancelScheduledValues(t); c.g.gain.setValueAtTime(c.g.gain.value, t); c.g.gain.linearRampToValueAtTime(0, t + 0.5); c.s.stop(t + 0.55); };
+    window.gmus = async (k) => {
+      wantM = k; if (cur && cur.k === k) return; stopM(); if (!k) return;
+      try {
+        if (!ac) { const A = window.AudioContext || window.webkitAudioContext; try { ac = new A({ sampleRate: 32000 }); } catch (e) { ac = new A(); } }
+        if (ac.state !== 'running') await ac.resume();
+        await wait(650); if (wantM !== k) return;
+        const r = await realFetch('w/ay/m' + k + '.mp3'); if (!r.ok) return;
+        const b = await ac.decodeAudioData(await r.arrayBuffer()); if (wantM !== k || cur) return;
+        const s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime; s.buffer = b; s.loop = true; s.loopStart = 0.25; s.loopEnd = 0.25 + LEN[k];
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.48, t + 0.9); s.connect(g).connect(ac.destination); s.start(t, 0.25); cur = { s, g, k };
+      } catch (e) { console.error(e); }
+    };
+    const wake = () => { if (ac && ac.state !== 'running' && !document.hidden) ac.resume(); };
+    addEventListener('touchend', wake, true); addEventListener('pointerup', wake, true);
+    document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+    const boot = async () => {
+      early.w = unpack(FILES['index.wasm'][0]); early.p = unpack(FILES['index.pck'][0]); early.w.catch(() => {}); early.p.catch(() => {});
+      await Promise.all(BOOT.map(async (n) => {
+        const r = await realFetch('w/' + n); if (!r.ok) throw new Error(n + ' ' + r.status);
+        const rd = r.body.getReader(), out = []; got[n] = 0;
+        for (;;) { const { done, value } = await rd.read(); if (done) break; out.push(value); got[n] += value.length; show(); }
+        engine.preloadFile(await new Blob(out).arrayBuffer(), '/w/' + n);
+      }));
+      await engine.startGame();
+    };
+    boot().then(() => { load.style.display = 'none'; return quietly(); }).catch((e) => { console.error(e); fail('Ачаалж чадсангүй: ' + (e && e.message ? e.message : e)); });
+  }
+}
+</script>
+</body>
+</html>

@@ -52,6 +52,7 @@ func tick(dt: float) -> void:
 		a = _key_cmd(); if a != key_cmd: key_cmd = a; cmd.queue_redraw()
 
 func _building() -> void:
+	if not Assets.pack("fight") or not Assets.ask("war/grain.webp"): load_pic.queue_redraw(); return
 	step += 1
 	if step < 4: return
 	if step < 100:
@@ -193,7 +194,7 @@ func _result(c: Kit) -> void:
 	var w := 0.0
 	for p in P: w += c.tw(Kit.B9, "+" + GS.f(p[1]), 18) + 52
 	var q := x - w / 2 + 8
-	for p in P: var s := "+" + GS.f(p[1]); c.ich("i_" + p[0], q, y + 222, 28); c.tx(Kit.B9, s, q + 32, y + 223, 18, Kit.GRN); q += c.tw(Kit.B9, s, 18) + 52
+	for p in P: var s := "+" + GS.f(p[1]); var iw_ := c.ich("i_" + p[0], q, y + 222, 28); c.tx(Kit.B9, s, q + iw_ + 4, y + 223, 18, Kit.GRN); q += c.tw(Kit.B9, s, 18) + 24 + iw_
 	c.btn(Rect2(x - 95, r.end.y - 66, 190, 46), "Үргэлжлүүлэх", _go, 0, 18)
 
 # ---- fingers: one moves the view, two make it closer; a short tap gives an order

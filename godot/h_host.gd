@@ -30,13 +30,15 @@ func _want() -> void:
 	for u in F.U: if not S.has(u.pic): S[u.pic] = null; Q.append([u.pic, "camp/f_" + u.pic])
 	for k in ["rb", "rr"]: if not S.has(k): S[k] = null; Q.append([k, "camp/" + k])
 	var L := ["slash", "slash2", "arrow", "heal", "armor", "buff", "stun", "shock", "crack", "revive"]
-	if E.boss and not S.has("chief"): S.chief = null; Q.append(["chief", "camp/e%d" % (E.c + 1)])
+	if E.boss and E.k != "cm" and not S.has("chief"): S.chief = null; Q.append(["chief", "camp/e%d" % (E.c + 1)])
 	if E.boss: L.append(THEME[F.D.boss[E.c][8]][0]); L.append_array(["roar", "tempo", "shadow"])
 	for u in F.U: if u.id: for i in 4: if F.open_(u, i): for f in F.skills(u)[i].fx: L.append(HB.AS.get(f[0], f[0]))
 	for n in L: if not FX.has(n) and F.D.fx.has(n): FX[n] = null; Q.append(["fx", "camp/x_" + n, n])
 	qn = maxi(qn, Q.size())
 func _next() -> void:
 	if Q.is_empty(): return
+	Assets.pack("fx"); Assets.need(Q.map(func(x) -> String: return x[1] + ".webp")) if Assets.FL.size() else null
+	if not Assets.has(Q[0][1] + ".webp"): Q.append(Q.pop_front()); return
 	var q: Array = Q.pop_front(); var t := Assets.pic_raw(q[1]); if q[0] == "fx": FX[q[2]] = t
 	else: S[q[0]] = t
 	if q[0] == "bg": back.texture = t; relay()
@@ -66,7 +68,7 @@ func tick(dt: float) -> void:
 	var d := Time.get_ticks_usec() - u0; tu += d; tx = maxi(tx, d); tf += 1
 	if tf == 1: tk = k0
 	if tf == 200: print("TIME tick %d us (max %d), buttons and numbers %d us, draws %d, video %d MB" % [tu / tf, tx, (Kit.spent - tk) / tf, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576]); tf = -1
-var tk := 0
+var tk := 0; var flen := 1.9; var clen := Vector2(0.95, 1.25)  # seconds: a piece of news, a hero's and a chief's great picture
 func _tick(dt: float) -> void:
 	clock += dt; _next(); var need := Q.any(func(q) -> bool: return q[0] != "fx")
 	if not ready_:
@@ -75,7 +77,7 @@ func _tick(dt: float) -> void:
 		_tray()
 	tray.step(dt); fld.queue_redraw(); glow.queue_redraw(); marks.queue_redraw()
 	if phase == "fight":
-		if cut: cut.t += dt; over.queue_redraw(); if cut.t > (1.25 if cut.u.boss else 0.95): cut = {}; over.queue_redraw()
+		if cut: cut.t += dt; over.queue_redraw(); if cut.t > (clen.y if cut.u.boss else clen.x): cut = {}; over.queue_redraw()
 		else:
 			var d := minf(dt, 0.05) * sp; if F.pick: d = minf(dt, 0.05)
 			F.step(d); if F.cut: cut = F.cut; F.cut = {}
@@ -86,7 +88,7 @@ func _tick(dt: float) -> void:
 	F.dm = F.dm.filter(func(q) -> bool: return q.t < 1.3); F.fx = F.fx.filter(func(q) -> bool: return q.t < 1)
 	for q in F.feed: feed.append({s = q.s, n = q.u.nm, sd = q.u.side, t = 0.0}); top.queue_redraw()
 	F.feed = []; var n := feed.size(); for q in feed: q.t += dt
-	feed = feed.filter(func(q) -> bool: return q.t < 1.9); while _many(): pass
+	feed = feed.filter(func(q) -> bool: return q.t < flen); while _many(): pass
 	if n != feed.size(): top.queue_redraw()
 	tint.a = maxf(0, tint.a - dt * 0.4)
 	if text_t > 0: text_t -= dt; if text_t <= 0: over.queue_redraw()

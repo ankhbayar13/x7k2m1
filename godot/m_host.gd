@@ -29,6 +29,7 @@ func tick(dt: float) -> void:
 	if text_t > 0: text_t -= dt; if text_t <= 0: msg.queue_redraw()
 	if not ready_:
 		if load_pic.visible and shown < 0.05: shown += dt; return
+		if not Assets.pack("land") or not Assets.need(Assets.group("map/")): return
 		if V.step(): ready_ = true; shown = 0; load_pic.visible = false; vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; _pick_plates(); mini.queue_redraw(); mbox.queue_redraw(); top.queue_redraw(); _arrived()
 		return
 	var u := Time.get_ticks_usec(); shown += dt; _watch(dt); V.frame(dt); _plates(dt); sec += dt; u = Time.get_ticks_usec() - u

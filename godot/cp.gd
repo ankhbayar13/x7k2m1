@@ -12,7 +12,7 @@ static func here() -> bool:
 static func _sample() -> void:  # the sample village is in the middle of the story
 	for c in 7: for s in ns(c): done[0]["%d:%d" % [c, s]] = 3 if (c * 7 + s) % 5 else 2
 	for s in 3: done[0]["7:%d" % s] = 3 - s % 2
-	at = 7
+	at = 7; bx = {"0:7:2": {a = 0, r = {gold = roundf(D.rw[7][2] * 0.45), meat = roundf(D.rw[7][2] * 0.12)}, x = [["stn", 4.0, ""]], t = ""}}
 static func ns(c: int) -> int: return int(D.C[c].ns)
 static func st(c: int, s: int, h := false) -> int: return int(done[int(h)].get("%d:%d" % [c, s], 0))
 static func cleared(c: int, h := false) -> int:
@@ -53,41 +53,91 @@ static func fight(c: int, s: int, h: bool, T: Array) -> HB:  # one battle of a c
 	F.start(); return F
 # ---- strength to fight: 75, each battle takes 15, one comes back in 90 s
 const STM := 75.0; const COST := 15.0
-static func energy() -> float: return minf(STM, STM - stm + (GS.now() - stt) / 90)  # stm = how much was missing at stt
+static func energy() -> float: var e := STM - stm; return e if e >= STM else minf(STM, e + (GS.now() - stt) / 90)  # stm = how much was missing at stt
 static func spend() -> bool:
 	var e := energy(); if e < COST: GS.say("Тэнхээ хүрэхгүй: %d / %d" % [e, STM]); return false
 	stm = STM - e + COST; stt = GS.now(); return true
+static var free_at := 0.0
+static func fill(n: float, top: float) -> void: var e := energy(); stm = STM - minf(top, e + n); stt = GS.now()
+static func base_pt(c: int, s: int) -> int: return (c + 1) * 10 * (3 if s == ns(c) - 1 else 1)  # rating points of one battle
+static func points() -> int:
+	var t := 0.0; for c in 30: for s in ns(c): var w := st(c, s, false); if w: t += base_pt(c, s) * (1 + 0.5 + (1 if w > 1 else 0) + (2 if w > 2 else 0))
+	return roundi(t)
+static func first() -> int:  # the chapter that is being fought now
+	for c in 30: if opened(c, false) and cleared(c) < ns(c): return c
+	return 29
 # ---- prizes of a chapter: a new star brings its own part (2nd 20%, 3rd 30%), without a new one a tenth
+# what is won waits in a chest on the board until it is opened: a = stars before, r = gold, meat, gold bars, x = the rest [picture, number, name]
+static var bx := {}; static var just := -1
+static func _bk(c: int, s: int, h: bool) -> String: return "%d:%d:%d" % [int(h), c, s]
+static func box(c: int, s: int, h: bool) -> Dictionary: return bx.get(_bk(c, s, h), {})
+static func empty(b: Dictionary) -> bool: return b.is_empty() or (b.x.is_empty() and not b.r.values().any(func(v) -> bool: return v >= 1))
+static func _box(c: int, s: int, h: bool) -> Dictionary:
+	var k := _bk(c, s, h); if not bx.has(k): bx[k] = {a = st(c, s, h), r = {}, x = [], t = ""}
+	return bx[k]
+static func _put(b: Dictionary, P: Dictionary) -> void: for k in P: if P[k] >= 1: b.r[k] = b.r.get(k, 0.0) + roundf(P[k])
+static func claim(c: int, s: int, h: bool) -> Dictionary:
+	var b := box(c, s, h); bx.erase(_bk(c, s, h)); var L := []
+	for k in ["gold", "meat", "alt"]: if b.r.get(k, 0.0) >= 1: GS.res[k] = GS.res.get(k, 0.0) + b.r[k]; L.append([{gold = "coin", meat = "meat", alt = "alt"}[k], b.r[k], " Алт" if k == "alt" else ""])
+	L.append_array(b.x); GS.ver += 1; return {l = L, note = b.t}
+static func crew() -> Array: var T := team.filter(func(i) -> bool: return HS.has(i)); return T if T.size() else best()
 static func base(c: int, s: int, h: bool) -> Array:
 	if h:
 		var a := 0; var o := 0; for i in 30: a += ns(i); if i < c: o += ns(i)
 		var p := 400000 * pow(10.4, float(o + s) / (a - 1)) * (1.5 if s == ns(c) - 1 else 1.0); return [roundf(p * 0.12), roundf(p * 0.03)]
 	return [roundf(D.rw[c][s] * 0.45), roundf(D.rw[c][s] * 0.12)]
-static func stars(F: HB) -> int: var a := F.live(0).size(); var n := F.side(0).size(); return 3 if a >= n else 2 if a >= ceili(n * 0.6) else 1
+static func stars(F) -> int: var a: int = F.live(0).size(); var n: int = F.side(0).size(); return 3 if a >= n else 2 if a >= ceili(n * 0.6) else 1
 static func give(P: Dictionary) -> Array:
 	var o := []; for k in P: if P[k] >= 1: GS.res[k] = GS.res.get(k, 0.0) + roundf(P[k]); o.append([k, roundf(P[k])])
 	GS.ver += 1; return o
-static func win(c: int, s: int, h: bool, F: HB) -> Dictionary:
+static func win(c: int, s: int, h: bool, F) -> Dictionary:
 	var n := stars(F); var o := st(c, s, h); var b := base(c, s, h); var k := (1.0 if o == 0 else 0.0) + (0.2 if o < 2 and n > 1 else 0.0) + (0.3 if o < 3 and n > 2 else 0.0); if k == 0: k = 0.1
 	var P := {gold = b[0] * k, meat = b[1] * k, stn = 3.0 + (6 if h else mini(6, (c * 4 + mini(s, 3)) / 4)), alt = 0.0}; var boss := s == ns(c) - 1; var R := {n = n, first = o == 0, end = boss and o == 0 and not h, note = ""}
 	if boss and o == 0 and not h: P.gold += 1000 * (c + 1); P.alt = 3.0 + c
-	if R.end and D.C[c].hero:
-		var id: String = D.C[c].hero
-		if HS.has(id): HS.sh[id] = HS.shn(id) + 3; R.note = "%s: +3 хэлтэрхий" % HS.H[id].n
-		else: HS.own[id] = 1; HS.lvl[id] = 1; R.note = "%s танд нэгдлээ" % HS.H[id].n
-	if R.end: R.note = D.C[c].n + (" нэгдлээ" if R.note == "" else " нэгдлээ · " + R.note)
-	done[int(h)]["%d:%d" % [c, s]] = maxi(o, n); R.prize = give(P); return R
-static func sweep(c: int, s: int, h: bool) -> void:  # three stars: the prize without a fight
-	if st(c, s, h) < 3 or not spend(): return
-	var b := base(c, s, h); give({gold = b[0] * 0.3, meat = b[1] * 0.3}); GS.say("+%s зоос, +%s мах" % [GS.f(roundf(b[0] * 0.3)), GS.f(roundf(b[1] * 0.3))])
+	var rl := {}; if R.end: rl = _end(c, R)
+	R.o = o; var B := _box(c, s, h); var stn: float = P.stn; P.erase("stn"); _put(B, P); if stn: GS.res.stn = GS.res.get("stn", 0.0) + stn; B.x.append(["stn", stn, ""])
+	if rl: B.x.append(["hrl_" + rl.id, 1.0, " " + rl.n + " " + "★".repeat(int(rl.s))])
+	if R.note: B.t = R.note
+	just = c if R.end else -1; done[int(h)]["%d:%d" % [c, s]] = maxi(o, n); GS.ver += 1; return R
+# the end of a chapter for the first time: its hero, a one-star charm, shards for one of the team; after 16, 20, 25 a hero to choose, after 30 the closing page
+static var hpick := {}; static var ended := {}; static var word := ""
+static func gift(id: String, k: int) -> bool:  # shards; stars go up by themselves, as in the current game
+	HS.sh[id] = HS.shn(id) + k; var up := false
+	while HS.can_star(id): HS.sh[id] = HS.shn(id) - HS.stc(id); HS.own[id] = HS.star(id) + 2; up = true
+	return up
+static func join(id: String) -> void:
+	if HS.has(id): gift(id, 3)
+	else: HS.own[id] = 1; HS.lvl[id] = 1
+static func charm(st_: int) -> Dictionary:
+	var P: Array = HS.D.R.filter(func(r) -> bool: return int(r.s) == st_); if P.is_empty(): return {}
+	var r: Dictionary = P.pick_random(); HS.rel[r.id] = int(HS.rel.get(r.id, 0)) + 1; return r
+static func free3() -> Array:  # three heroes the player has not got, the better ones first
+	var L := HS.ids.filter(func(q) -> bool: return not HS.has(q) and q != "jamukha" and q != "yesukhei" and D.cls[q] != "support").map(func(q) -> Array: return [-HS.H[q].s + randf_range(-1.5, 1.5), q]); L.sort(); return L.slice(0, 3).map(func(q) -> String: return q[1])
+static func _end(c: int, R: Dictionary) -> Dictionary:
+	var N := ["Үйлдвэрлэл +3%"]; var id: String = D.C[c].hero; word = ""
+	if id: join(id); N.append("%s танд нэгдлээ!" % HS.H[id].n)
+	var j := 1; for q in 30: if q != c and cleared(q) >= ns(q): j += 1
+	if j == 8: N.append("8 аймаг нэгдлээ! Их Монгол Улс байгуулагдлаа. Одоо том аймгууд гарч ирлээ.")
+	if j == 13: N.append("Бүх аймаг нэгдлээ! Дэлхийн ертөнцийн рейтинг нээгдлээ.")
+	R.note = " · ".join(PackedStringArray(N))
+	if c in [15, 19, 24]: hpick = {c = c, o = free3()}
+	elif c >= 13:
+		var L := crew().filter(func(q) -> bool: return HS.star(q) < 6)
+		if L: var q: String = L.pick_random(); var k := 3 + (c - 13) / 3; var up := gift(q, k); word = "%s: +%d хэлтэрхий%s" % [HS.H[q].n, k, " · од нэмэгдлээ!" if up else ""]
+	if c == 29: GS.res.alt = GS.res.get("alt", 0.0) + 500; ended = {r = charm(5)}
+	return charm(1) if c < 13 or c in [17, 21, 25] else {}
+static func sweep(c: int, s: int, h: bool) -> bool:  # three stars: the prize without a fight
+	if st(c, s, h) < 3 or not spend(): return false
+	var b := base(c, s, h); _put(_box(c, s, h), {gold = b[0] * 0.3, meat = b[1] * 0.3}); return true
 static func camp(main, c: int, s: int, h: bool) -> void:
 	if not here() or not opened(c, h) or s > cleared(c, h): return
+	if NV.FAC.has(c) and not h: NV.start(main, c, s, "camp"); return  # chapters 23-25 are fought at sea
 	if energy() < COST: GS.say("Тэнхээ хүрэхгүй: %d / %d" % [energy(), STM]); return
 	var b := s == ns(c) - 1; var T := team.filter(func(i) -> bool: return HS.has(i)); if T.is_empty(): T = best()
 	var rq: String = D.C[c].req if b and not h and HS.has(D.C[c].req) else ""
 	_open(main, {k = "cm", c = c, s = s, h = h, bg = "camp/hb_" + D.C[c].bg, name = D.C[c].n, sub = sname(c, s), need = need(c, s, h), boss = b, team = T, req = rq, n = 5,
 		make = func(L: Array) -> HB: team = L; return fight(c, s, h, L), pay = spend, end = func(F: HB) -> Dictionary: return win(c, s, h, F) if F.won else {}})
-static func _open(main, E: Dictionary) -> void: var x = load("res://h_host.gd").new(); main.start_war(x); x.open(E); x.relay()
+static func _open(main, E: Dictionary) -> void: var x = load("res://f_host.gd" if E.k == "cm" else "res://h_host.gd").new(); main.start_war(x); x.open(E); x.relay()
 
 # ---- tribe raids: the beaten tribes of the story and the Tatar camp, three a day; soldiers go along
 static func tribes() -> Array:

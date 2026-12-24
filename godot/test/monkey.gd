@@ -15,6 +15,7 @@ func tick() -> void:
 		opened["place"] = 1; if m.place.ok and r.randf() < 0.8: m.place.done()
 		else: m.place.end()
 		return
+	if not w.on() and OS.has_environment("CAMP") and CP.here(): CP.at = r.randi() % 8; m._camp("st", CP.at); return
 	if not w.on() and OS.has_environment("WARS"): w.open(["dain", "camp", "camp", "tribe", "arena", "clanwar", "fleet"].filter(func(k) -> bool: return w.P.any(func(p) -> bool: return p.has(k)) if "P" in w else true).pick_random()); return
 	if not w.on(): w.open(["menu", "barilga", "res", "market", "bld:ger", "trn:hureo", "gear", "wk", "cehuud", "mal", "bag", "trade", "orders", "hosp", "winter", "seal", "grp:tar", "grp:mod", "hero", "summon", "rbox", "forge", "arm:chinggis:sword", "arm:chinggis:boots", "school", "book"][r.randi() % 26]); return
 	opened[w.skey if w.skey else w.key] = 1
@@ -57,9 +58,16 @@ func tick() -> void:
 var wn := 0
 func _war() -> void:  # inside a war: any button, any place
 	var h = m.war; wn += 1; opened[h.get_script().resource_path.get_file()] = 1
-	if not h.has_method("_tog"): if wn > 40: wn = 0; m.end_war()
-	if not m.war or not h.has_method("_tog"): return
-	if wn > 260: wn = 0; m.end_war(); return
+	if wn > 900: wn = 0; m.end_war(); return
+	if "dlg" in h: _camp(h); return
+	if not "cmd" in h or not "over" in h:
+		if wn > 40: wn = 0; m.end_war()
+		return
+	if not "tray" in h:
+		if not h.ready_: return
+		var L := [h.over, h.top, h.cmd]; var k = L[r.randi() % 3]; if k.hits.size() and r.randf() < 0.7: var q: Vector2 = k.hits[r.randi() % k.hits.size()][0].get_center(); h.touch(0, q, true); h.touch(0, q, false); return
+		var p := Vector2(r.randf_range(100, 760), r.randf_range(90, 300)); h.touch(0, p, true); h.touch(0, p, false); if r.randf() < 0.1: h.test("run,6")
+		return
 	if not h.ready_ or h.cut: return
 	var K := [h.over, h.top, h.cmd]; if h.tray.visible: K.append(h.tray.k)
 	if r.randf() < 0.3: var p := Vector2(r.randf_range(400, 840), r.randf_range(100, 330)); h.touch(0, p, true); h.touch(0, p, false); return
@@ -68,3 +76,14 @@ func _war() -> void:  # inside a war: any button, any place
 	var q: Rect2 = k.hits[r.randi() % k.hits.size()][0]; if k == h.top and q.position.x < 60 and r.randf() < 0.8: return
 	var p: Vector2 = q.get_center() + (h.tray.position + h.tray.k.position if k == h.tray.k else Vector2.ZERO); h.touch(0, p, true); if r.randf() < 0.2: h.drag(0, p + Vector2(40, 0))
 	h.touch(0, p, false)
+func _camp(h) -> void:
+	if h.pg == null: return
+	if h.kind == "st" and r.randf() < 0.02: h.fight(h.pg.ci, mini(h.pg.done, h.pg.n - 1), h.pg.hd); return
+	if h.kind == "st" and h.dlg.kind == "" and r.randf() < 0.04: h.test(["prize,%d" % (r.randi() % 30), "pick", "end"][r.randi() % 3])
+	var P := []
+	if h.dlg.kind:
+		for q in h.dlg.hits: P.append(q[0].get_center())
+		for q in h.dlg.clipk.hits: P.append(q[0].get_center() + h.dlg.box_.position + h.dlg.clipk.position)
+	else: for q in h.pg.B: P.append(q[0].get_center() * h.s + h.pg.position)
+	P.append(Vector2(r.randf_range(0, 844), r.randf_range(0, 390))); opened["camp " + h.kind + h.dlg.kind] = 1; var p: Vector2 = P[r.randi() % P.size()]; h.touch(0, p, true); if r.randf() < 0.2: h.drag(0, p + Vector2(-90, r.randf_range(-60, 20)))
+	h.touch(0, p, false); if h.kind == "st" and r.randf() < 0.1: h.pg.tap(Vector2(r.randf_range(200, 1400), r.randf_range(150, 800)))

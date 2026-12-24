@@ -26,7 +26,8 @@ func _go(k: String) -> void:
 		"cm": w.open("camp", w.key)
 		"tr": w.open("tribe", w.key)
 		"ar": w.open("arena", w.key)
-		_: w.later()
+		"cl": w.open("clanwar", w.key)
+		"se": w.open("fleet", w.key)
 func _test(c: Kit) -> float:
 	var S := c.size
 	for i in 2:

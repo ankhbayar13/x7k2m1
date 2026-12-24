@@ -60,7 +60,6 @@ for f in os.listdir(R+'rts'):
     if f.startswith('hb_') and '_wi' not in f or f in('hb_cliff_wi.webp','hb_rus_wi.webp','hb_village_wi.webp'): im=Image.open(R+'rts/'+f).convert('RGB').resize((1200,675),Image.LANCZOS); tot+=sv(im,f,58)
 print('fields',(tot-t0)//1024); t0=tot
 for i in range(1,31):
-    im=Image.open(R+f'hf/ay/e{i}.webp').convert('RGBA'); im=im.resize((round(im.width*.62),round(im.height*.62)),Image.LANCZOS); tot+=sv(im,f'e{i}.webp',62)
     im=Image.open(R+f'hf/ay/f{i}.webp').convert('RGBA'); q=Image.new('RGBA',im.size,(30,15,8,255)); q.alpha_composite(im); im=q.convert('RGB').resize((280,395),Image.LANCZOS); tot+=sv(im,f'c{i}.webp',58)
 print('chapters',(tot-t0)//1024); t0=tot
 for n,s in (('hf/lb/rb',.4),('hf/lb/rr',.4)):

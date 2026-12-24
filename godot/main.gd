@@ -75,6 +75,9 @@ func _ready() -> void:
 	if war_at.begins_with("cm:"): CP.here(); var v := war_at.substr(3).split(","); var y := int(v[0]); for i in y: for j in CP.ns(i): CP.done[0]["%d:%d" % [i, j]] = 3
 	if war_at.begins_with("cm:"): var v := war_at.substr(3).split(","); for j in int(v[1]): CP.done[0]["%d:%d" % [int(v[0]), j]] = 3
 	if war_at.begins_with("cm:"): var v := war_at.substr(3).split(","); CP.camp(self, int(v[0]), int(v[1]), false)
+	if war_at.begins_with("se:"): NV.here(); var v := int(war_at.substr(3)); _sea(v)
+	if war_at.begins_with("ch:"): CP.here(); CP.at = int(war_at.substr(3)); _camp("ch", CP.at)
+	if war_at.begins_with("st:"): CP.here(); _camp("st", int(war_at.substr(3)))
 	if war_at.begins_with("ar:"): CP.here(); CP.arena(self, CP.rivals()[int(war_at.substr(3))])
 	if war_at.ends_with(".json"): var h = load("res://b_host.gd").new(); start_war(h); h.open(JSON.parse_string(FileAccess.get_file_as_string(war_at)), Callable()); h.relay()
 	if fps:
@@ -263,3 +266,13 @@ func _step(q: String) -> void:
 		for i in 8: var m := InputEventScreenDrag.new(); m.position = P[0].lerp(P[1], (i + 1) / 8.0); await get_tree().process_frame; _input(m)
 		await get_tree().create_timer(0.1).timeout
 	var u := InputEventScreenTouch.new(); u.pressed = false; u.position = P[-1]; _input(u)
+func _sea(v: int) -> void:
+	if v < 0: NV.drill(self)
+	else: NV.start(self, 22 + v / 100, v % 100)
+var camp_at := []  # the campaign screen to come back to from the heroes
+func go_camp(a: Array) -> void:
+	if CP.here(): CP.at = a[1] if a else CP.first()
+	if a: _camp(a[0], a[1])
+	else: _camp("ch", 0)
+func _camp(k: String, ci: int, res := {}) -> void:
+	var h = load("res://a_host.gd").new(); start_war(h); h.open(k, ci, res)

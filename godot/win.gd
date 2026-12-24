@@ -15,7 +15,7 @@ func _ready() -> void:
 		var S := shade.size; var a := Color("0a0503a6"); var b := Color("0a050340"); var c := Color("0a050380")
 		for q in [[0.0, S.y * 0.3, a, b], [S.y * 0.3, S.y, b, c]]: shade.draw_polygon(PackedVector2Array([Vector2(0, q[0]), Vector2(S.x, q[0]), Vector2(S.x, q[1]), Vector2(0, q[1])]), PackedColorArray([q[2], q[2], q[3], q[3]])))
 	head.paint = _head; toast.paint = _toast; dim.color = Color(0, 0, 0, 0.62); toast.visible = true
-	GS.note = say; for f in ["w_bld", "w_army", "w_shop", "w_res", "w_store", "w_more", "w_seal", "w_menu", "w_hero", "w_harm", "w_sum", "w_school", "w_war", "w_camp"]:
+	GS.note = say; for f in ["w_bld", "w_army", "w_shop", "w_res", "w_store", "w_more", "w_seal", "w_menu", "w_hero", "w_harm", "w_sum", "w_school", "w_war", "w_camp", "w_clan"]:
 		if ResourceLoader.exists("res://%s.gd" % f): var o = load("res://%s.gd" % f).new(); o.w = self; pages[f] = o
 
 func on() -> bool: return key != "" or skey != ""
@@ -27,6 +27,7 @@ func find(k: String):
 	for f in pages: if pages[f].has(k): return pages[f]
 	return null
 func open(k: String, from := "") -> void:
+	if k == "camp": var a: Array = main.camp_at; main.camp_at = []; back.clear(); main.go_camp(a); return  # the campaign has screens of its own
 	var p = find(k); if p == null: later(); return
 	if k != key:
 		if from: back.append(from)
@@ -81,14 +82,15 @@ func _toast(k: Kit) -> void:
 	if msg_t <= 0: return
 	var w := k.tw(Kit.B7, msg, 14) + 36; var r := Rect2((size.x - w) / 2, size.y * 0.5 - 21, w, 42); k.box(r, Color(0, 0, 0, 0.87), 2, Color("ffd770"), 10); k.tx(Kit.B7, msg, size.x / 2, r.get_center().y, 14, Color("f3e6c8"), 0, false)
 
-var idle := 0.0
+var idle := 0.0; var late := 0.0
 func pictures(dt: float) -> void:  # one waiting picture in a frame, then the layers that waited for it
 	if Assets.want.size():
 		var all := Assets.more()
 		if key and bg.texture == null: bg.texture = Assets.now("win/bg_" + page.bg(key)); if bg.texture: return
 		if not all and not Assets.here():
-			if key and msg_t <= 0: say("Зураг ачаалж байна")
+			late += dt; if key and msg_t <= 0 and late > 0.8: say("Зураг ачаалж байна")
 			return
+		late = 0.0
 		if Assets.next(): idle = 0.0
 		elif all: Assets.want.clear()
 		for k in get_tree().get_nodes_in_group("kits"):

@@ -5,11 +5,31 @@ static var cache := {}
 static var V := {}
 static var fonts := {}
 
-# assets.pak: the village and what every window shares. win.pak, hero.pak: big window and hero pictures; on the web they arrive after the
-# game has started, so it may be missing at first (then has() is false and pictures appear when it comes).
-static var paks: Array = []
+# assets.pak: the village and what every window shares; win, hero, war, camp: the rest. On the web (tools/web.py) pictures are files of their
+# own named in files.json: ask() makes the page bring one into /w/, has() is false until it is there and pictures appear when it comes.
+static var paks: Array = []; static var FL := {}; static var root := "/w/"; static var sim := ""; static var ax := {}  # sim: test, files come from this folder a little later
+static func ask(k: String) -> bool:  # is it here? if not, it is sent for
+	if has(k): return true
+	if FL.has(k) and not ax.has(k):
+		ax[k] = Time.get_ticks_msec()
+		if sim == "": JavaScriptBridge.eval("window.gfile('%s')" % k)
+	return false
+static func need(L: Array) -> bool:  # all of them; every missing one is sent for at once
+	var o := true; for k in L: if not ask(k): o = false
+	return o
+static func group(a: String) -> Array: return FL.keys().filter(func(k) -> bool: return k.begins_with(a))
+static func pack(n: String) -> bool:  # fight: models of the 3D battle, land: the world map
+	if FL.is_empty() or paks.has(n): return true
+	if not ax.has(n):
+		ax[n] = Time.get_ticks_msec()
+		if sim == "": JavaScriptBridge.eval("window.gfile('%s.pak')" % n)
+	if sim and Time.get_ticks_msec() - int(ax[n]) < 700: return false
+	if _pak(("/tmp/god/web/" if sim else root) + n + ".pak"): paks.append(n); return true
+	return false
 static func open() -> void:
-	_pak("res://assets.pak"); more()
+	for a in OS.get_cmdline_user_args(): if a.begins_with("--sim="): sim = a.substr(6)
+	_pak("res://assets.pak"); if FileAccess.file_exists("res://files.json"): FL = JSON.parse_string(FileAccess.get_file_as_string("res://files.json"))
+	more()
 	V = JSON.parse_string(raw("village.json").get_string_from_utf8())
 	for k in ["Inter-Bold.otf", "LiberationSans-Bold.ttf", "LiberationSans-Regular.ttf", "LiberationSerif-Bold.ttf", "LiberationMono-Bold.ttf", "Inter-Black.otf", "Inter-ExtraBold.otf", "Inter-SemiBold.otf"]:
 		var ff := FontFile.new()
@@ -25,18 +45,29 @@ static func _pak(p: String) -> bool:
 	for k in d: idx[k] = [h, 4 + n + int(d[k][0]), int(d[k][1])]
 	paks.append(p); return true
 const LATE := ["win.pak", "hero.pak", "war.pak", "camp.pak"]
-static func more() -> bool:  # true once all late packs are here
+static func more() -> bool:  # true when nothing that is waited for is still on its way
+	if FL.size(): return want.all(func(i) -> bool: return not FL.has(i + ".webp") or has(i + ".webp"))
 	var all := true
 	for p in LATE: if not (paks.has("res://" + p) or paks.has("/" + p) or _pak("res://" + p) or _pak("/" + p)): all = false
 	return all
 static func here() -> bool: return want.any(func(id): return has(id + ".webp"))  # a waiting picture can be loaded now
-static func has(k: String) -> bool: return idx.has(k)
+static func has(k: String) -> bool:
+	if idx.has(k): return true
+	if not FL.has(k): return false
+	if sim and not k.begins_with("tex/") and not k in ["ui/page.webp", "win/core.webp"]: if not ax.has(k) or Time.get_ticks_msec() - int(ax[k]) < 250: return false
+	var p := (sim if sim else root) + k; if not FileAccess.file_exists(p): return false
+	idx[k] = [null, p]; return true
 static func raw(k: String) -> PackedByteArray:
-	var e: Array = idx[k]; e[0].seek(e[1]); return e[0].get_buffer(e[2])
+	var e: Array = idx[k]; if e[0] == null: return FileAccess.get_file_as_bytes(e[1])
+	e[0].seek(e[1]); return e[0].get_buffer(e[2])
 
 static func tex(k: String) -> Texture2D:
 	if cache.has(k): return cache[k]
+	if FL.size() and not ask(k + ".webp"): return blank()
 	var t := _load(k); cache[k] = t; return t
+static func blank() -> Texture2D:
+	if not cache.has("-"): cache["-"] = ImageTexture.create_from_image(Image.create(8, 8, false, Image.FORMAT_RGBA8))
+	return cache["-"]
 static func pic_raw(k: String, mips := false) -> Texture2D:  # a picture the caller keeps himself (battle, world map)
 	var im := Image.new(); im.load_webp_from_buffer(raw(k + ".webp")); if mips: im.generate_mipmaps()
 	return ImageTexture.create_from_image(im)
@@ -55,11 +86,11 @@ static func at(k: String) -> Array: return GS.D.at[k]
 static func pic(id: String) -> Texture2D:  # null: not here yet, it is on its way
 	if id == "win/core": return tex(id)
 	if pics.has(id): clockn += 1; pics[id][1] = clockn; return pics[id][0]
-	if not want.has(id): want.append(id)
+	if not want.has(id): want.append(id); ask(id + ".webp")
 	return null
 static func now(id: String) -> Texture2D:  # wait for it (backgrounds)
 	if pics.has(id): return pic(id)
-	if not has(id + ".webp"): return null
+	if not ask(id + ".webp"): return null
 	var t := _load(id); clockn += 1; pics[id] = [t, clockn, t.get_width() * t.get_height() * (4e-6 if id.begins_with("win/bg_") else 5.33e-6)]; want.erase(id); return t
 static func next() -> bool:  # loads one waiting picture
 	for id in want: if has(id + ".webp"): now(id); return true
