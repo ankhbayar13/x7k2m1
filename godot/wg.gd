@@ -83,3 +83,45 @@ static func sub(k: String) -> String:
 		"ar": return "Гурван баатраараа тулалд"
 		"cl": return "Кланаараа нэгдэж тулалд"
 	return "Түүхэн аяны 22-р бүлгийн дараа нээгдэнэ"
+
+# ---- marches on the world map. A trip in this sample is FAST times shorter than in the real game.
+static var last := []; static var mar := []; static var seen := {}; static var yam := {}; static var mid := 0; const FAST := 8.0
+const NODE := {wood = ["Модны хаш", 34], meat = ["Ан агнуурын газар", 30], gold = ["Алтны уурхай", 60], grain = ["Тариан талбай", 28]}; const NR := ["wood", "meat", "gold", "grain"]
+const TYN := {heavy = "Хүнд явган", cav = "Морьт", archer = "Харваач", foot = "Явган"}
+static func mmax() -> int: return 2 + GS.lv("ger") / 5
+static func trip(e: Dictionary, c: Dictionary) -> float:  # seconds, one way
+	var d := Vector2(e.x - c.x, e.y - c.y).length(); var s := 40 + minf(1, pow(d / 2300, 1.1)) * 560 if e.t == "kingdom" else d / 55
+	for y in yam: if Vector2(yam[y].x - e.x, yam[y].y - e.y).length() < 700: s *= 0.88; break
+	return maxf(4, s / FAST)
+static func str_of(e: Dictionary) -> float:  # its strength now
+	if e.t == "kingdom": return roundf(e.p * (1 + 0.08 * own.get(e.id, 0)))
+	return maxf(e.p, roundf(power() * 0.02 * e.lv)) if e.t == "camp" else 0.0
+static func send(e: Dictionary, c: Dictionary) -> String:
+	if mar.size() >= mmax(): return "Бүх цуваа гарсан (%d/%d)" % [mar.size(), mmax()]
+	if left(e.id) > 0: return "Одоохондоо боломжгүй"
+	if mar.any(func(m) -> bool: return m.e.id == e.id): return "Энд цуваа очиж байна"
+	if e.t in ["kingdom", "camp"] and army() < 1: return "Цэрэг алга. Хуаранд цэрэг сурга"
+	mid += 1; mar.append({id = mid, e = e, x = e.x, y = e.y, t0 = GS.now(), d = trip(e, c), k = {node = "get", yam = "yam"}.get(e.t, "att"), here = false}); return ""
+static func stay(m: Dictionary) -> bool: var s: float = GS.now() - m.t0; return s >= m.d and (m.k != "get" or s < m.d + 20 / FAST)
+static func back(m: Dictionary) -> bool: return m.k == "get" and GS.now() - m.t0 > m.d + 20 / FAST
+static func along(m: Dictionary) -> float: var s: float = GS.now() - m.t0; return clampf((2 * m.d + 20 / FAST - s) / m.d, 0, 1) if back(m) else clampf(s / m.d, 0, 1)
+static func rest(m: Dictionary) -> float: var s: float = GS.now() - m.t0; return maxf(0, (2 * m.d + 20 / FAST if m.k == "get" else m.d) - s)
+static func tick() -> Dictionary:  # once in a while; returns a march that has just reached its enemy
+	var hit := {}; var keep := []
+	for m in mar:
+		if m.k == "att":
+			keep.append(m); if rest(m) <= 0 and not m.here: m.here = true; hit = m
+		elif rest(m) > 0: keep.append(m)
+		elif m.k == "yam": yam[m.e.id] = m.e; var g := 150 + roundf(minf(2000, power() * 0.05)); GS.add("gold", g); GS.say("Ям нээгдлээ: ойрын зам 12% богиносно, +%s зоос" % GS.f(g)); GS.ver += 1
+		else: var r: String = NR[int(m.e.r)]; var g := roundf(NODE[r][1] * m.e.lv * (1 + minf(2, power() / 1500))); GS.add(r, g); cd[m.e.id] = GS.now() + 240; GS.say("%s: +%s" % [NODE[r][0], GS.f(g)]); GS.ver += 1
+	mar = keep; return hit
+static func gain(e: Dictionary) -> Dictionary: var p := str_of(e); return {gold = roundf(p * (0.6 if e.t == "kingdom" else 0.5)), meat = roundf(p * 0.12), bi = mini(6, int(e.k) / 2 if e.t == "kingdom" and e.k < 12 else 4 if e.t == "kingdom" else int(e.lv))}
+static func battle(main, m: Dictionary, done: Callable) -> bool:
+	var e: Dictionary = m.e; var g := gain(e); var first: bool = e.t == "kingdom" and not own.has(e.id); mar.erase(m)
+	var alt := (6.0 if first else 1.0) if e.t == "kingdom" else 1.0 if e.lv >= 4 else 0.0
+	return fight(main, {n = e.n if e.n else "Дээрэмчид", p = str_of(e), ty = e.ty, kt = e.t, bi = g.bi, g = g.gold + (roundf(e.p) if first else 0.0), m = g.meat, alt = alt}, func(r: Dictionary) -> void:
+		if r.win: cd[e.id] = GS.now() + (6 * 3600.0 if e.t == "kingdom" else 480.0); if e.t == "kingdom": own[e.id] = own.get(e.id, 0) + 1
+		done.call(r))
+static func map(main) -> void:
+	if not here(): main.win.say("Зураг ачаалж байна"); return
+	var h = load("res://m_host.gd").new(); main.start_war(h); h.open(); h.relay()

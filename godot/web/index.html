@@ -25,9 +25,9 @@ h1{font:700 32px/1.1 Georgia,serif;color:#ffd770;margin:0}
   const fail = (m) => { st.textContent = m; st.style.color = '#ff9b85'; };
   // The host serves text and web files only, so the engine (gzip) and the game data
   // are kept as base64 text and unpacked here. Window and hero pictures (LATE) come after the village has opened.
-  const FILES = { 'index.wasm': ['engine.wasm.gz.b64.txt', 12341412], 'index.pck': ['game-v9.pck.b64.txt', 15820416] };
-  const LATE = [['/win.pak', 'win-v6.pak.b64.txt'], ['/hero.pak', 'hero-v8.pak.b64.txt'], ['/war.pak', 'war-v9.pak.b64.txt']];
-  const got = {}, total = 28161828, realFetch = window.fetch.bind(window);
+  const FILES = { 'index.wasm': ['engine.wasm.gz.b64.txt', 12341412], 'index.pck': ['game-v10.pck.b64.txt', 15870368] };
+  const LATE = [['/win.pak', 'win-v6.pak.b64.txt'], ['/hero.pak', 'hero-v8.pak.b64.txt'], ['/war.pak', 'war-v10.pak.b64.txt']];
+  const got = {}, total = 28211780, realFetch = window.fetch.bind(window);
   const show = () => {
     const n = Object.values(got).reduce((a, b) => a + b, 0), p = Math.min(100, Math.round(n / total * 100));
     bar.style.width = p + '%';
@@ -64,7 +64,7 @@ h1{font:700 32px/1.1 Georgia,serif;color:#ffd770;margin:0}
   else if (typeof DecompressionStream === 'undefined') fail('iPhone-оо шинэчилнэ үү. iOS 16.4 ба түүнээс дээш хэрэгтэй.');
   else {
     const engine = new Engine({ args, canvasResizePolicy: 2, emscriptenPoolSize: 8, ensureCrossOriginIsolationHeaders: false, executable: 'index', experimentalVK: false,
-    fileSizes: { 'index.pck': 11865312, 'index.wasm': 38034280 }, focusCanvas: true, gdextensionLibs: [], godotPoolSize: 4, persistentPaths: [] });
+    fileSizes: { 'index.pck': 11902776, 'index.wasm': 38034280 }, focusCanvas: true, gdextensionLibs: [], godotPoolSize: 4, persistentPaths: [] });
     const pictures = async () => {
       for (const [to, name] of LATE) for (let i = 0; i < 6; i++) {
         try { engine.copyToFS(to, await (await unpack(name)).arrayBuffer()); break; }

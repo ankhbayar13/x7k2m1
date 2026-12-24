@@ -22,7 +22,7 @@ func _grid(c: Kit) -> float:
 func _go(k: String) -> void:
 	if WG.locked(k): w.say(WG.sub(k)); return
 	match k:
-		"wm": w.open("wtest", w.key)
+		"wm": WG.map(w.main)
 		_: w.later()
 func _test(c: Kit) -> float:
 	var S := c.size

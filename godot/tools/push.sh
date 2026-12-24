@@ -2,7 +2,7 @@
 # push.sh "message" : copies the working project to the godot branch (worktree /tmp/wt) and the shared folder
 set -e; S=/tmp/god; D=/mnt/project-files/tal-nutgiin-khaan-godot; cd /tmp/wt; git fetch -q origin godot
 for f in $S/project/*.gd $S/project/*.uid $S/project/*.pak $S/project/main.tscn $S/project/project.godot $S/project/export_presets.cfg; do cp "$f" godot/; done
-cp $S/project/test/* godot/test/; cp /home/user/godot-page/index.html godot/web/index.html; cp $S/{gd.sh,shots.sh,stack.py,mon.sh,wt.sh,web.sh,ptest.js,push.sh,g.sh} godot/tools/; mkdir -p godot/tools/war; cp $S/war/* godot/tools/war/; rm -rf godot/tools/war/data; cp -r $S/wdata godot/tools/war/data
+cp $S/project/test/* godot/test/; cp /home/user/godot-page/index.html godot/web/index.html; cp $S/{gd.sh,shots.sh,stack.py,mon.sh,wt.sh,web.sh,ptest.js,push.sh,g.sh} godot/tools/; mkdir -p godot/tools/war; cp -r $S/war/* godot/tools/war/; git rm -rq --cached godot/tools/war/data 2>/dev/null; rm -rf godot/tools/war/data; true
 git add -A; git commit -qm "$1
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"; git pull -q --rebase origin godot; git push -q origin HEAD:godot; git log -1 --oneline; git show --stat --oneline HEAD | tail -1

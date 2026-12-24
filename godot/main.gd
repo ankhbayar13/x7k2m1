@@ -8,7 +8,7 @@ var tr: TextureRect
 var world: Node2D
 var hud: Control
 var layer: CanvasLayer
-var win; var place; var war = null  # war: the battle or the world map, over everything while it is open
+var win; var place; var war_s := 0.0; var war = null  # war: the battle or the world map, over everything while it is open
 var open_at := ""; var war_at := ""
 var touches := {}
 var pd = null
@@ -102,10 +102,10 @@ func resize() -> void:
 func _seat(w) -> void: w.scale = hud.scale; w.dens = hud.dens; w.sl = hud.sl; w.sr = hud.sr; w.sb = hud.sb; w.size = hud.size; w.relay()
 func start_war(w) -> void:  # b_host.gd or the world map takes the whole screen
 	if war: war.queue_free()
-	war = w; w.main = self; layer.add_child(w); touches.clear(); on_win = false; on_hud = false; _seat(w); slept(); win.visible = false
+	GS.note = w.news if w.has_method("news") else win.say; war = w; w.main = self; layer.add_child(w); touches.clear(); on_win = false; on_hud = false; _seat(w); slept(); win.visible = false
 func end_war() -> void:
 	if war: war.queue_free()
-	war = null; touches.clear(); win.visible = true; woke()
+	GS.note = win.say; war = null; touches.clear(); win.visible = true; woke()
 
 # a full-screen window hides the village, so the village is not drawn or moved meanwhile
 func slept() -> void: vp.render_target_update_mode = SubViewport.UPDATE_DISABLED; tr.visible = false; hud.visible = false
@@ -132,6 +132,9 @@ func _process(dt: float) -> void:
 			world.tick(dt)
 			hud.tick(dt)
 		win.tick(dt)
+	war_s += dt
+	if war_s > 0.5 and WG.mar.size():
+		war_s = 0; var hit := WG.tick(); if hit: war.reached(hit) if war and war.has_method("reached") else win.say("Цэрэг хүрлээ. Дэлхийн дайн руу ор")
 	us += Time.get_ticks_usec() - u0
 	frames += 1
 	if fps: _fps(dt)
