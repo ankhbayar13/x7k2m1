@@ -35,6 +35,7 @@ func _ready() -> void:
 		elif a.begins_with("--open="): open_at = a.substr(7)
 		elif a == "--bench": bench = true
 		elif a.begins_with("--monkey="): monkey = load("res://test/monkey.gd").new(); monkey.start(self, int(a.substr(9)))
+		elif a == "--walk": load("res://test/walk.gd").go.call_deferred(self)
 		elif a == "--wtime": monkey = load("res://test/wtime.gd").new(); monkey.m = self
 		elif a.begins_with("--do="): todo = a.substr(5).split(";")
 		elif a == "--car": car = true
@@ -216,6 +217,7 @@ func tapped(q: Vector2) -> void:
 	if place.on(): place.tap(q); return
 	var p: Vector2 = world.cam + q / (world.SC * world.Z); var cv = world.caravan
 	if cv.state == "stay" and Rect2(cv.p.x - 3, cv.p.y - 6, cv.CW + 6, 24).has_point(p): win.open("trade"); return
+	if world.wall.at(p): win.open("herem"); return
 	for k in GS.D.order:
 		if not world.B.has(k): continue
 		var r: Dictionary = world.B[k].r

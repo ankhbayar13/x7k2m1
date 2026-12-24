@@ -11,7 +11,7 @@ var body := RID(); var shd := RID(); var tag := RID(); var icn := RID()
 var pg := ""; var key := ""; var fl := false; var dw := 0.0; var dh := 0.0; var ds := 0.0; var fx := 0.0
 var tag_on := true; var icn_on := true; var icon := -2
 var says := []; var say := ""
-var on := true
+var on := true; var side := 0  # with a wall: 1 lives inside, 2 outside
 
 func setup(world, e: Dictionary, n: int) -> void:
 	w = world; d = e; i = n

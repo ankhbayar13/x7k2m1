@@ -3,7 +3,7 @@ extends Node2D
 const CW := 34.0
 const WHO := [45, 32, 13, 10]
 var w; var state := ""; var t := 0.0; var gone := 444.0  # the first one comes a few seconds after opening
-var p := Vector2(-50, 881.5); var nm := ""; var g := {}
+var p := Vector2(-50, 881.5); var nm := ""; var g := {}; var way := PackedVector2Array()
 
 func step(dt: float) -> void:
 	if state == "":
@@ -16,7 +16,21 @@ func step(dt: float) -> void:
 				if r < 0: g = GX.caravan_in(i); nm = g.n; break
 		return
 	t += dt
-	if state == "in":
+	if w.wall.lv and state in ["in", "out"]:  # with a wall: in through the left gate, out through the right one
+		if way.is_empty():
+			way = w.wall.route(Vector2(349 + 27, 881.5 + 14), state == "in")
+			if state == "in": way.reverse()
+		var d := 16 * dt
+		while way.size() > 1 and d > 0:
+			var l := way[0].distance_to(way[1])
+			if d >= l: d -= l; way.remove_at(0)
+			else: way[0] = way[0].move_toward(way[1], d); d = 0
+		p = way[0] - Vector2(27, 14)
+		if way.size() < 2:
+			way = PackedVector2Array(); t = 0
+			if state == "in": state = "stay"; p = Vector2(349, 881.5)
+			else: state = ""; gone = 0; p.y = 881.5
+	elif state == "in":
 		p.x += 16 * dt
 		if p.x >= 349: p.x = 349; state = "stay"; t = 0
 	elif state == "stay":

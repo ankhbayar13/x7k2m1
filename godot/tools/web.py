@@ -9,11 +9,13 @@ def wr(d,o):
     idx={}; bl=bytearray()
     for k,v in d.items(): idx[k]=[len(bl),len(v)]; bl+=v
     h=json.dumps(idx,separators=(',',':')).encode(); open(o,'wb').write(struct.pack('<I',len(h))+h+bytes(bl))
-A,I,H,C,R=(rd(p) for p in ('assets','win','hero','camp','war')); S={}; BOOT=['tex/ents1.webp','tex/ents2.webp','tex/ents3.webp','ui/page.webp','win/core.webp']; BOOT=[k for k in A if k in BOOT or k.startswith('tex/ents')]
+A,I,H,C,R,Q=(rd(p) for p in ('assets','win','hero','camp','war','deco')); S={}; BOOT=['tex/ents1.webp','tex/ents2.webp','tex/ents3.webp','ui/page.webp','win/core.webp']; BOOT=[k for k in A if k in BOOT or k.startswith('tex/ents')]
 for k in BOOT: S[k]=A.pop(k)
 base=dict(A); BG=[]; FX={}
 for d in (I,H):
     for k,v in d.items(): S[k]=v; BG.append(k)
+base['deco/meta.json']=Q.pop('deco/meta.json')
+for k,v in Q.items(): S[k]=v; BG.append(k)  # decorations and the village wall
 for d in (C,R):
     for k,v in d.items():
         if (k.startswith(('camp/x_','camp/c','camp/rb','camp/rr')) or (k.startswith('camp/f_') and not k.startswith('camp/f_e_b'))) and k.endswith('.webp'): FX[k]=v

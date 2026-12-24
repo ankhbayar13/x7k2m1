@@ -10,12 +10,27 @@ func tick() -> void:
 	n += 1; if n % 2: return
 	var w = m.win
 	if m.war: _war(); return
+	if m.place.on() and m.place.has_method("list"):  # decorating: strokes and buttons
+		var u = m.place; opened["deco " + u.cat] = 1; var Z: Vector2 = m.world.css if m.world.css.x > 600 else Vector2(844, 390)
+		for i in 6:
+			if not u.on(): return
+			var a := Vector2(r.randf_range(0, Z.x), r.randf_range(0, Z.y))
+			if r.randf() < 0.4: var k = [u.L, u.R, u.B.k][r.randi() % 3]; if k.hits.size() and not (k == u.R and r.randf() < 0.7): var h = k.hits[r.randi() % k.hits.size()]; h[1].call() if h[1].is_valid() else null; continue
+			if u.press(a):
+				for j in r.randi() % 5: u.drag(a + Vector2(r.randf_range(-90, 90), r.randf_range(-60, 60)))
+				u.release(a)
+		if r.randf() < 0.03: u.end()
+		return
 	if m.place.on():
 		for i in 1 + r.randi() % 20: m.place.tap(Vector2(r.randf_range(0, m.world.css.x), r.randf_range(0, m.world.css.y))); if m.place.ok: break
 		opened["place"] = 1; if m.place.ok and r.randf() < 0.8: m.place.done()
 		else: m.place.end()
 		return
 	if not w.on() and OS.has_environment("CAMP") and CP.here(): CP.at = r.randi() % 8; m._camp("st", CP.at); return
+	if not w.on() and (OS.has_environment("DECO") or r.randf() < 0.04):
+		if r.randf() < 0.5: w.open("herem")
+		else: w.find("herem").deco()
+		return
 	if not w.on() and OS.has_environment("WARS"): w.open(["dain", "camp", "camp", "tribe", "arena", "clanwar", "fleet"].filter(func(k) -> bool: return w.P.any(func(p) -> bool: return p.has(k)) if "P" in w else true).pick_random()); return
 	if not w.on(): w.open(["menu", "barilga", "res", "market", "bld:ger", "trn:hureo", "gear", "wk", "cehuud", "mal", "bag", "trade", "orders", "hosp", "winter", "seal", "grp:tar", "grp:mod", "hero", "summon", "rbox", "forge", "arm:chinggis:sword", "arm:chinggis:boots", "school", "book"][r.randi() % 26]); return
 	opened[w.skey if w.skey else w.key] = 1
@@ -30,6 +45,9 @@ func tick() -> void:
 		if GX.otor: GX.otor.t1 -= 9e6
 		if GX.heal: GX.heal.end -= 9e6
 		GX.shift += 700; m.world.caravan.gone = 451.0; m.world.caravan.step(0.1); if m.world.caravan.state == "in": m.world.caravan.p.x = 400; m.world.caravan.step(0.1)
+		if r.randf() < 0.5: m.world.wall.hit(0.3, "Дээрэмчид", false)
+		if m.world.wall.fx: m.world.wall.fx.t1 -= 9e6
+		for q in m.world.deco.later: q[0] -= 9e6
 		GS.last -= 5000
 	if w.skey == "info": w.unsheet(); return
 	if w.skey and r.randf() < 0.1: w.press(Vector2(3, 380)); w.release(Vector2(3, 380)); return

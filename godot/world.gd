@@ -45,6 +45,7 @@ var cells := {}
 var shown := Rect2i()
 var slow := 0
 var seas := {}
+var wall; var deco; var tree_at := {}  # wall.gd, deco.gd; tree -> its picture
 
 const TINT := """shader_type canvas_item;
 uniform int sk = 1; uniform float w = 0.5; uniform bool au = true; varying vec4 vc;
@@ -130,12 +131,17 @@ func cull() -> void:
 	var a := Vector2i(((cam - Vector2(16, 8)) / CELL).floor()); var b := Vector2i(((cam + Vector2(W / Z + 16, H / Z + 48)) / CELL).floor())
 	var r := Rect2i(a, b - a + Vector2i.ONE)
 	if r == shown: return
+	if wall: wall.cull(Rect2(Vector2(r.position) * CELL, Vector2(r.size) * CELL))
 	for c in cells:
 		var v := r.has_point(c)
 		if v != shown.has_point(c):
 			for q in cells[c]: RenderingServer.canvas_item_set_visible(q, v)
 	shown = r
 
+func seen_rect() -> Rect2: return Rect2(Vector2(shown.position) * CELL, Vector2(shown.size) * CELL)
+func rid_out(r: RID) -> void:  # this one is gone for good
+	RenderingServer.canvas_item_set_visible(r, false); for c in cells: cells[c].erase(r)
+func uncell(r: RID, p: Vector2) -> void: var c := Vector2i((p / CELL).floor()); if cells.has(c): cells[c].erase(r)
 func celled(r: RID, p: Vector2) -> void:
 	var c := Vector2i((p / CELL).floor())
 	if not cells.has(c): cells[c] = []
@@ -170,10 +176,12 @@ func start() -> void:
 	GX.world = self; GX.placed = B
 	build_ground()
 	build_under()
+	wall = load("res://wall.gd").new(self); deco = load("res://deco.gd").new(self)
 	ysort = layer("ysort"); ysort.y_sort_enabled = true
 	build_static()
 	if lock: build_fence()
 	caravan = load("res://caravan.gd").new(); caravan.w = self; ysort.add_child(caravan)
+	wall.trial(); deco.trial()
 	if lock: fog = layer("fog"); fog.draw.connect(draw_fog)
 	build_marks()
 	var mm := CanvasItemMaterial.new(); mm.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
@@ -252,7 +260,7 @@ func build_static() -> void:
 func set_season(s: int) -> void:
 	season = s
 	for c in cells: cells[c] = cells[c].filter(func(r): return not r in seas)
-	seas.clear()
+	seas.clear(); tree_at.clear()
 	for r in tree_rids: RenderingServer.free_rid(r)
 	tree_rids.clear()
 	for m in tint_mats: m.set_shader_parameter("sk", s)
@@ -277,17 +285,26 @@ func set_season(s: int) -> void:
 		var w: float = 64.0 + ((i * 7) % 3) * 6; var h: float = w * aspect(k)
 		var r := item(ysort, Vector2(p.x + p.w / 2, p.y + p.h), pondm); tree_rids.append(r)
 		img(r, Assets.t(k), Rect2(-w / 2, 5 - h, w, h))
-	var at := Assets.t("trees"); var D: Array = V.disc; var th: float = V.treeH
-	for tr in V.trees:
-		var hh := (im32(int(tr[0]) * 73856093) ^ im32(int(tr[1]) * 19349663)) & 0xffffffff
-		var u := float(hh % 1000) / 1000.0
-		var k := 3 if win else ((4 if u < 0.4 else 5 if u < 0.75 else 2) if s == 2 else ((0 if u < 0.5 else 1) if s == 0 else (1 if u < 0.55 else 0 if u < 0.9 else 2)))
-		var c: Array = V.hg[k]
-		var w: float = 16 * 1.7; var h: float = w * float(c[3]) / float(c[2])
-		var r := item(ysort, Vector2(tr[0] + 8, tr[1] + th), tree_mat); tree_rids.append(r); celled(r, Vector2(tr[0] + 8, tr[1] + th)); seas[r] = true
-		RenderingServer.canvas_item_set_custom_rect(r, true, Rect2(-w / 2 - 8, -h, w + 16, h + 6))
-		RenderingServer.canvas_item_add_texture_rect_region(r, Rect2(-6.4, -3.1333, 12.8, 4.2667), at.get_rid(), Rect2(D[0], D[1], D[2], D[3]), Color(0, 0, 0, 0.3), false, false)
-		img(r, at, Rect2(-w / 2, -h * 0.9, w, h), Rect2(c[0], c[1], c[2], c[3]))
+	for tr in V.trees: grow(tr)
+
+func grow(tr: Array) -> void:  # one tree's picture
+	var at := Assets.t("trees"); var D: Array = V.disc; var th: float = V.treeH; var win := season == 3; var s := season
+	var hh := (im32(int(tr[0]) * 73856093) ^ im32(int(tr[1]) * 19349663)) & 0xffffffff
+	var u := float(hh % 1000) / 1000.0
+	var k := 3 if win else ((4 if u < 0.4 else 5 if u < 0.75 else 2) if s == 2 else ((0 if u < 0.5 else 1) if s == 0 else (1 if u < 0.55 else 0 if u < 0.9 else 2)))
+	var c: Array = V.hg[k]
+	var w: float = 16 * 1.7; var h: float = w * float(c[3]) / float(c[2])
+	var r := item(ysort, Vector2(tr[0] + 8, tr[1] + th), tree_mat); tree_rids.append(r); celled(r, Vector2(tr[0] + 8, tr[1] + th)); seas[r] = true
+	RenderingServer.canvas_item_set_custom_rect(r, true, Rect2(-w / 2 - 8, -h, w + 16, h + 6))
+	RenderingServer.canvas_item_add_texture_rect_region(r, Rect2(-6.4, -3.1333, 12.8, 4.2667), at.get_rid(), Rect2(D[0], D[1], D[2], D[3]), Color(0, 0, 0, 0.3), false, false)
+	img(r, at, Rect2(-w / 2, -h * 0.9, w, h), Rect2(c[0], c[1], c[2], c[3]))
+	tree_at[Vector2(tr[0], tr[1])] = r
+func fell(tr: Array) -> void:
+	var k := Vector2(tr[0], tr[1]); V.trees.erase(tr); if not tree_at.has(k): return
+	var r: RID = tree_at[k]; tree_at.erase(k); uncell(r, k + Vector2(8, V.treeH)); seas.erase(r); tree_rids.erase(r); RenderingServer.free_rid(r)
+func replant() -> void:  # trees, rocks and water drawn anew
+	set_season(season); shown = Rect2i(); for c in cells: for q in cells[c]: RenderingServer.canvas_item_set_visible(q, false)
+	cull()
 
 func out() -> bool:
 	var p := Clk.phase()
@@ -303,8 +320,7 @@ func pen_cell(k: String) -> Rect2:
 func tick(dt: float, move := true) -> void:
 	if ysort == null: return
 	if Clk.si() != season:
-		set_season(Clk.si()); shown = Rect2i(); for c in cells: for q in cells[c]: RenderingServer.canvas_item_set_visible(q, false)
-		cull(); load_day()
+		season = Clk.si(); replant(); load_day()
 	if Z != drawn_z:
 		drawn_z = Z; fit_marks()
 	if not move: return
@@ -321,15 +337,17 @@ func tick(dt: float, move := true) -> void:
 			continue
 		# far ones are only looked at three times a second
 		if not e.visible and e.i % 10 != slow: continue
-		var fg := day.at(3, e.i, i); var p := day.pos(e.i, f) + (pen_off if e.d.kind == "animal" else Vector2.ZERO)
+		var j := day.src(e.i, i); var fg := day.at(3, e.i, j); var p := day.pos(e.i, f) + (pen_off if e.d.kind == "animal" else Vector2.ZERO)
+		if e.side: p = wall.keep(e, p)
 		e.visible = fg & 16 != 0 and view.has_point(p)
 		if not e.visible: continue
-		var sb := day.at(4, e.i, i); var s1 := day.at(4, e.i, mini(i + 1, day.n - 1)); var st := -1.0
+		var sb := day.at(4, e.i, j); var s1 := day.at(4, e.i, day.src(e.i, mini(i + 1, day.n - 1))); var st := -1.0
 		if sb > 0: st = (sb - 1) / 100.0; st += ((s1 - 1) / 100.0 - st) * (f - i) if s1 > sb and s1 - sb < 200 else 0.0
-		e.put(p, day.K[day.at(2, e.i, i)], fg, st, day.at(5, e.i, i), su)
+		e.put(p, day.K[day.at(2, e.i, j)], fg, st, day.at(5, e.i, i), su)
 		e.say = day.said(e.i, i) if e.pf else ""
 		if e.say != "": say_on.append(e)
 	if not frozen: caravan.step(dt)
+	wall.step(dt, view); deco.step(dt)
 	if bars.size() and int(GX.now()) != bar_s:
 		bar_s = int(GX.now()); for q in bars: q[0].queue_redraw(); fade(q[1])
 	caravan.show_in(view)
@@ -352,6 +370,8 @@ func load_day() -> void:
 	for i in src.size():
 		var n = load("res://ent.gd").new()
 		n.setup(self, src[i], i); ysort.add_child(n); ents.append(n)
+	if wall.lv: wall.sides()
+	if home.size(): guide()
 
 # --- closed zones: fence along the border, dark cover with the level that opens them
 func build_fence() -> void:
@@ -560,14 +580,27 @@ func auto_spot(k: String, view: Rect2):  # nearest free place, first inside what
 	return null
 func put_b(k: String, p: Vector2) -> void:
 	if B.has(k):
-		var b: Dictionary = B[k]; var d := p - Vector2(b.r.x, b.r.y); b.r.x = p.x; b.r.y = p.y
+		var b: Dictionary = B[k]; if not home.has(k): home[k] = Rect2(b.r.x, b.r.y, b.r.w, b.r.h)
+		var d := p - Vector2(b.r.x, b.r.y); b.r.x = p.x; b.r.y = p.y
 		for q in b.d: q[6] += d.x; q[7] += d.y
 		for a in V.arrows: if a[0] == k: a[1] += d.x; a[2] += d.y
 		if k == "hashaa": pen_off += d; RenderingServer.canvas_item_set_transform(pen_rid, Transform2D(0, pen_off))
 		raise_b(b)
 	else:
 		var P := look(k, 1); var b := {k = k, lv = GS.lv(k), n = GS.D.bld[k].n, d = [], r = {x = p.x, y = p.y, w = P[0], h = P[1], sh = P[1]}}; V.b.append(b); B[k] = b; raise_b(b)
-	road(); remark()
+	road(); remark(); if home.has(k): guide()
+
+# people go to a moved building's new place. home: where the recorded day has it
+var home := {}; var run := 0
+func guide() -> void:
+	run += 1; var me := run; if frozen: return
+	var M := {}; for k in B: var r: Rect2 = home.get(k, Rect2(B[k].r.x, B[k].r.y, B[k].r.w, B[k].r.h)); M[k] = [r, Vector2(B[k].r.x, B[k].r.y) - r.position]
+	for e in ents:
+		if e.d.kind != "person": continue
+		await get_tree().process_frame
+		if run != me: return
+		await day.lead(e.i, Vector2(e.cx, e.eh), M, get_tree(), func() -> bool: return run == me)
+		if run != me: return
 func remark() -> void:  # labels, stars and signs again, in the same place among the layers
 	var i: int = tops[0].get_index(); for q in tops: remove_child(q); q.queue_free()
 	marks.clear(); build_marks(); for q in tops: move_child(q, i); i += 1
