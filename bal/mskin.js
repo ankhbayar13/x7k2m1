@@ -18,7 +18,7 @@
   M+'#mbody .btn:not(.red):disabled{background-image:'+u('btx')+'!important;color:#f1e4c6!important;text-shadow:0 1px 2px #000!important;opacity:.85}'
   ].join('\n'); document.head.appendChild(css);
   var ok=function(f){ try{ return f(); }catch(e){} };
-  function back(){ var b=document.querySelector('#mbody .bkb'); if(b){ b.click(); return; } /* цонхны өөрийн дотоод «Буцах» (Заавар г.м.) */ if(W().length) return mBk(); if(cur!=='menu'&&MBACK===1){ window.__mret=1; try{ openM('menu'); } finally{ window.__mret=0; } return; } closeM(); }
+  function back(){ var b=document.querySelector('#mbody .bkb:not([onclick*="mBk"])'); if(b){ b.click(); return; } /* цонхны өөрийн дотоод «Буцах» (Заавар г.м.) */ if(W().length) return mBk(); if(cur!=='menu'&&MBACK===1){ window.__mret=1; try{ openM('menu'); } finally{ window.__mret=0; } return; } closeM(); }
   function W(){ return (window.MH||[]).filter(function(k){ return k!=='menu'; }); }
   function set(){ ok(function(){ var on=KY.test(cur||''), bx=document.querySelector('#modal .box'), h=bx.querySelector('.mh'); document.body.classList.toggle('mfs',on); if(!on) return;
     if(!h){ h=document.createElement('div'); h.className='mh'; h.innerHTML='<button type="button" aria-label="Буцах"></button><span></span><em></em>'; h.firstChild.onclick=back; bx.insertBefore(h,bx.firstChild); }
