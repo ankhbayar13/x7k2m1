@@ -24,7 +24,7 @@ static func _pak(p: String) -> bool:
 	var n := h.get_32(); var d: Dictionary = JSON.parse_string(h.get_buffer(n).get_string_from_utf8())
 	for k in d: idx[k] = [h, 4 + n + int(d[k][0]), int(d[k][1])]
 	paks.append(p); return true
-const LATE := ["win.pak", "hero.pak", "war.pak"]
+const LATE := ["win.pak", "hero.pak", "war.pak", "camp.pak"]
 static func more() -> bool:  # true once all late packs are here
 	var all := true
 	for p in LATE: if not (paks.has("res://" + p) or paks.has("/" + p) or _pak("res://" + p) or _pak("/" + p)): all = false

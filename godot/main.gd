@@ -72,6 +72,10 @@ func _ready() -> void:
 	if view.size() == 3: world.Z = view[0]; world.set_cam(Vector2(view[1], view[2]))
 	hud.visible = not nohud
 	if open_at: win.open(open_at)
+	if war_at.begins_with("cm:"): CP.here(); var v := war_at.substr(3).split(","); var y := int(v[0]); for i in y: for j in CP.ns(i): CP.done[0]["%d:%d" % [i, j]] = 3
+	if war_at.begins_with("cm:"): var v := war_at.substr(3).split(","); for j in int(v[1]): CP.done[0]["%d:%d" % [int(v[0]), j]] = 3
+	if war_at.begins_with("cm:"): var v := war_at.substr(3).split(","); CP.camp(self, int(v[0]), int(v[1]), false)
+	if war_at.begins_with("ar:"): CP.here(); CP.arena(self, CP.rivals()[int(war_at.substr(3))])
 	if war_at.ends_with(".json"): var h = load("res://b_host.gd").new(); start_war(h); h.open(JSON.parse_string(FileAccess.get_file_as_string(war_at)), Callable()); h.relay()
 	if fps:
 		fl = Label.new(); fl.position = Vector2(150, 92); fl.add_theme_font_size_override("font_size", 13); layer.add_child(fl)

@@ -15,7 +15,7 @@ func _ready() -> void:
 		var S := shade.size; var a := Color("0a0503a6"); var b := Color("0a050340"); var c := Color("0a050380")
 		for q in [[0.0, S.y * 0.3, a, b], [S.y * 0.3, S.y, b, c]]: shade.draw_polygon(PackedVector2Array([Vector2(0, q[0]), Vector2(S.x, q[0]), Vector2(S.x, q[1]), Vector2(0, q[1])]), PackedColorArray([q[2], q[2], q[3], q[3]])))
 	head.paint = _head; toast.paint = _toast; dim.color = Color(0, 0, 0, 0.62); toast.visible = true
-	GS.note = say; for f in ["w_bld", "w_army", "w_shop", "w_res", "w_store", "w_more", "w_seal", "w_menu", "w_hero", "w_harm", "w_sum", "w_school", "w_war"]:
+	GS.note = say; for f in ["w_bld", "w_army", "w_shop", "w_res", "w_store", "w_more", "w_seal", "w_menu", "w_hero", "w_harm", "w_sum", "w_school", "w_war", "w_camp"]:
 		if ResourceLoader.exists("res://%s.gd" % f): var o = load("res://%s.gd" % f).new(); o.w = self; pages[f] = o
 
 func on() -> bool: return key != "" or skey != ""

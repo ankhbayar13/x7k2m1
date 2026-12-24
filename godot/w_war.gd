@@ -23,6 +23,9 @@ func _go(k: String) -> void:
 	if WG.locked(k): w.say(WG.sub(k)); return
 	match k:
 		"wm": WG.map(w.main)
+		"cm": w.open("camp", w.key)
+		"tr": w.open("tribe", w.key)
+		"ar": w.open("arena", w.key)
 		_: w.later()
 func _test(c: Kit) -> float:
 	var S := c.size

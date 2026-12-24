@@ -9,14 +9,16 @@ func tick() -> void:
 	if n == 0: big()
 	n += 1; if n % 2: return
 	var w = m.win
+	if m.war: _war(); return
 	if m.place.on():
 		for i in 1 + r.randi() % 20: m.place.tap(Vector2(r.randf_range(0, m.world.css.x), r.randf_range(0, m.world.css.y))); if m.place.ok: break
 		opened["place"] = 1; if m.place.ok and r.randf() < 0.8: m.place.done()
 		else: m.place.end()
 		return
+	if not w.on() and OS.has_environment("WARS"): w.open(["dain", "camp", "camp", "tribe", "arena", "clanwar", "fleet"].filter(func(k) -> bool: return w.P.any(func(p) -> bool: return p.has(k)) if "P" in w else true).pick_random()); return
 	if not w.on(): w.open(["menu", "barilga", "res", "market", "bld:ger", "trn:hureo", "gear", "wk", "cehuud", "mal", "bag", "trade", "orders", "hosp", "winter", "seal", "grp:tar", "grp:mod", "hero", "summon", "rbox", "forge", "arm:chinggis:sword", "arm:chinggis:boots", "school", "book"][r.randi() % 26]); return
 	opened[w.skey if w.skey else w.key] = 1
-	if n % 400 == 0: GS.res = {}; GS.load_all(); GS.D.at.merge(HS.D.get("at", {})); GS.res.stn = 4e5; GS.res.alt = 90000.0; GS.res.gold = 9e7; GS.ver += 1
+	if n % 400 == 0: GS.res = {}; GS.load_all(); GS.D.at.merge(HS.D.get("at", {})); GS.D.at.merge(WG.D.get("at", {})); GS.res.stn = 4e5; GS.res.alt = 90000.0; GS.res.gold = 9e7; GS.ver += 1
 	if n % 90 == 0:  # let time pass
 		for k in GS.upg: GS.upg[k].end -= 9e6
 		for q in ["q", "q2"]: if GS.tal[q]: GS.tal[q].end -= 9e6
@@ -51,3 +53,18 @@ func tick() -> void:
 	for k in GS.an: if GS.an[k] < 0: print("MONKEY animals below zero")
 	for k in GS.bld: if GS.bld[k] > 25: print("MONKEY level over ", k)
 	if n >= 5000: print("MONKEY done, windows: ", opened.size(), " ", opened.keys()); m.get_tree().quit()
+
+var wn := 0
+func _war() -> void:  # inside a war: any button, any place
+	var h = m.war; wn += 1; opened[h.get_script().resource_path.get_file()] = 1
+	if not h.has_method("_tog"): if wn > 40: wn = 0; m.end_war()
+	if not m.war or not h.has_method("_tog"): return
+	if wn > 260: wn = 0; m.end_war(); return
+	if not h.ready_ or h.cut: return
+	var K := [h.over, h.top, h.cmd]; if h.tray.visible: K.append(h.tray.k)
+	if r.randf() < 0.3: var p := Vector2(r.randf_range(400, 840), r.randf_range(100, 330)); h.touch(0, p, true); h.touch(0, p, false); return
+	var k = K[r.randi() % K.size()]; if k.hits.is_empty(): if r.randf() < 0.3: h.test("run,4")
+	if k.hits.is_empty(): return
+	var q: Rect2 = k.hits[r.randi() % k.hits.size()][0]; if k == h.top and q.position.x < 60 and r.randf() < 0.8: return
+	var p: Vector2 = q.get_center() + (h.tray.position + h.tray.k.position if k == h.tray.k else Vector2.ZERO); h.touch(0, p, true); if r.randf() < 0.2: h.drag(0, p + Vector2(40, 0))
+	h.touch(0, p, false)
