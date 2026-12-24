@@ -827,7 +827,7 @@ function chGive(k){ var x = CH[k], L = chLv(), c = chS(), roll = Math.random() *
   c.pc++; if(c.pc >= CHP){ var t3 = chRel(4); if(t3){ out.push(chRelI(t3, ' (баталгаа)')); } c.pc = 0; }
   return out; }
 /* шагналын цонх: эможи биш, тоглоомын өөрийн зураг (зураггүй бол хуучин тэмдэг) */
-var RVK = {g: 'gold', m: 'meat', gr: 'grain', alt: 'alt'}, RVX = {stone: 'hf/sq/st_ic.webp?v=1', stn: 'hf/ob/stone.webp?v=1', ls: 'hf/ob/shard.webp?v=1', ch_war: 'hf/ay/ch_s0.webp', ch_conq: 'hf/gh/chest.webp?v=1', ch_base: 'hf/sq/chest.webp', ch_clan: 'hf/ay/ch_b0.webp', ch_leg: 'hf/ob/chest2.webp?v=1'};
+var RVK = {g: 'gold', m: 'meat', gr: 'grain', alt: 'alt'}, RVX = {stone: 'hf/sq/st_ic.webp?v=1', stn: 'hf/ob/stone.webp?v=1', ls: 'hf/it/ls.webp', ch_war: 'hf/it/ch_war.webp', ch_conq: 'hf/it/ch_conq.webp', ch_base: 'hf/it/ch_base.webp', ch_clan: 'hf/it/ch_clan.webp', ch_leg: 'hf/it/ch_leg.webp'};
 function rvPic(it){ var k = String(it.k || ''), im = function(u, c){ return '<img src="' + u + '" alt=""' + (c ? ' class="' + c + '"' : '') + '>'; }, h = '';
   ok(function(){ var m; if(/<(img|svg)/.test(it.e || '')) return; var r = RVK[k] || (/^r_/.test(k) ? k.slice(2) : '');
     if(r && RICON[r]) h = im(RICON[r]); else if(RVX[r || k]) h = im(RVX[r || k]); else if(m = /^rl_(.+)$/.exec(k)) h = im('rts/rl_' + m[1] + '.webp?v=1'); else if(m = /^(he|sh)_(.+)$/.exec(k)) h = (SPRDATA['hp_' + m[2]] ? im(SPRDATA['hp_' + m[2]][0], 'rd') : '') + (m[1] === 'sh' ? '<img class="pz" src="rts/emx_puzzle.webp?v=1" alt="">' : '');
@@ -900,7 +900,7 @@ function tgLv(){ var L = 1; ok(function(){ L = Math.max(1, lv('hureo')); }); ret
 function tgCost(T, n){ var d = TG[T.ty], c = {gold: d.g * tgLv() * n}; for(var k in d.m) c[k] = d.m[k] * n; return c; }
 function tgHas(c){ for(var k in c) if((S.res[k] || 0) < c[k]) return false; return true; }
 function tgTxt(c){ return Object.keys(c).map(function(k){ return f(c[k]) + ' ' + RN[k]; }).join(' · '); }
-function itIco(ic, e, sz){ ic = {it_med: 'emx_jar', it_herb: 'emx_jar'}[ic] || ic; return '<img src="rts/' + ic + '.webp" style="width:' + sz + 'px;height:' + sz + 'px;vertical-align:middle" onerror="this.outerHTML=\'<span style=&quot;font-size:' + Math.round(sz * 0.7) + 'px&quot;>' + e + '</span>\'">'; }
+function itIco(ic, e, sz){ return '<img src="' + (ic === 'it_med' ? 'hf/it/med' : ic === 'it_herb' ? 'rts/emx_jar' : 'rts/' + ic) + '.webp" style="width:' + sz + 'px;height:' + sz + 'px;vertical-align:middle" onerror="this.outerHTML=\'<span style=&quot;font-size:' + Math.round(sz * 0.7) + 'px&quot;>' + e + '</span>\'">'; }
 // хүч: хэрэгсэлтэй хувь × 15%
 ok(function(){ var _tp = trPow; trPow = function(T){ var p = _tp.apply(this, arguments); if(W.balItOff()) return p; return Math.floor(p * (1 + TG.b * tgFr(T))); }; });
 // үхсэн цэргийн хэрэгсэл алга болно (шархтан хэрэгсэлээ хадгална)
