@@ -2879,7 +2879,7 @@ function btStep(dt){
   U.forEach(u=>{ u.tc=0; });
   if(TURNB) turnSched(dt);
   U.forEach(u=>{ if(u.hp<=0) return; if(u.sup){ u.mv=false; return; } u.cd-=dt;
-    if(u.id&&HSK[u.id]&&!u.side&&!(BT.e&&BT.e.hbf)){ u.skc=(u.skc==null?(u.skt=3+Math.random()*3):u.skc)-dt; if(u.skc<=0){ if(!u.side&&skManual()){ u.skc=0; } else { u.skc=(u.side?btArenaCast(u):castSkill(u))?(u.skt=HSK[u.id][3]*(1-Math.min(0.5,rsb('cul_cd')))):1; } } }
+    if(u.id&&HSK[u.id]&&!u.side&&!(BT.e&&BT.e.hbf)){ u.skc=(u.skc==null?(u.skt=3+Math.random()*3):u.skc)-dt; if(u.skc<=0){ if(!u.side&&skManual()){ u.skc=0; } else { u.skc=(u.side?btArenaCast(u):(window.autoCast?autoCast(u):castSkill(u)))?(u.skt=HSK[u.id][3]*(1-Math.min(0.5,rsb('cul_cd')))):1; } } }
     if(TURNB){ turnAct(u,dt); return; }
     let tg=null,bd=1e9,bs=1e9; U.forEach(o=>{ if(o.side!==u.side&&o.hp>0&&!o.sup){ const dd=Math.hypot(o.x-u.x,o.y-u.y), sc=dd+(o.tc||0)*45; if(sc<bs){ bs=sc; bd=dd; tg=o; } } });
     if(tg) tg.tc=(tg.tc||0)+1;
@@ -23154,9 +23154,9 @@ window.STIC='data:image/webp;base64,UklGRtZMAABXRUJQVlA4WAoAAAAQAAAADwIAKwAAQUxQ
     /* өөрийн тал */
     if(sp.a){ let as=[]; if(sp.a==='all') as=al.slice(); else if(sp.a==='self') as=[u]; else as=[al.slice().sort((a,b)=>a.hp/a.max-b.hp/b.max)[0]].filter(Boolean);
       if(sp.rv&&!(sp.r1&&u.rvU)){ const dead=U.filter(x=>!x.side&&x.hp<=0&&!x.sup&&x.id).sort((a,b)=>(b.max||0)-(a.max||0))[0]; if(dead){ dead.hp=dead.max*Math.min(1,sp.rv*Math.min(1.3,k)); dead.dead=null; dead.dot=null; dead.cd=0; as.push(dead); if(sp.r1) u.rvU=1; } }
-      as.forEach(a=>{ if(sp.heal) a.hp=Math.min(a.max,a.hp+a.max*Math.min(sp.hcap||0.9,sp.heal*k)); if(sp.cl){ a.dot=null; a.dots=null; a.wk=0; a.vu=null; }
+      as.forEach(a=>{ if(sp.heal) a.hp=Math.min(a.max,a.hp+a.max*Math.min(sp.hcap||0.9,sp.heal*k*(u.hq||1))); if(sp.cl){ a.dot=null; a.dots=null; a.wk=0; a.vu=null; }
         if(sp.arm){ const p=Math.min(sp.acap||0.75,sp.arm[0]*(1+(k-1)*0.5)); if(!a.arm||a.arm.t<t||a.arm.p<p) a.arm={p:p,t:t+sp.arm[1]}; else a.arm.t=Math.max(a.arm.t,t+sp.arm[1]); }
-        if(sp.atkb){ const mm=1+sp.atkb[0]*(1+(k-1)*0.6); if(!a.bAtk||a.bAtk.t<t||a.bAtk.m<mm) a.bAtk={m:mm,t:t+sp.atkb[1]}; }
+        if(sp.atkb){ const mm=1+sp.atkb[0]*(1+(k-1)*0.6)*(u.hq||1); if(!a.bAtk||a.bAtk.t<t||a.bAtk.m<mm) a.bAtk={m:mm,t:t+sp.atkb[1]}; }
         if(sp.en){ if(BT.e&&BT.e.hbf) a.ep=Math.min(100,(a.ep==null?30:a.ep)+sp.en*20); else a.en=Math.min(5,(a.en==null?1:a.en)+sp.en); }
         if(sp.hs&&!(BT.e&&BT.e.hbf)&&!a.go){ a.cd=0; a.lastGo=-99; }
         if(sp.tn&&a===u) u.tn=t+sp.tn;
@@ -30434,6 +30434,7 @@ html body #wmap #wmsheet:not(.wcard) .btn *{color:inherit!important}
 html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 </style>
 <script src="bal/bal.js?v=36"></script>
+<script src="bal/rk.js?v=1"></script>
 <script src="bal/bag.js?v=4"></script>
 <script src="bal/spd.js?v=3"></script>
 <script src="bal/upw.js?v=4"></script>
