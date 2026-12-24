@@ -796,12 +796,12 @@ var LG = [
 function chCq(){ var n = 0; ok(function(){ var st = S.wm && S.wm.st ? S.wm.st : (typeof wmSt === 'function' ? wmSt().st : {}); for(var k in st) if(/^wk\d+$/.test(k) && st[k] > 0) n++; }); return n; }
 function chS(){ S.bal = S.bal || {}; var c = S.bal.ch = S.bal.ch || {}; c.n = c.n || {}; c.pc = c.pc || 0; c.ls = c.ls || 0; c.g = c.g || {}; return c; }
 function chLv(){ var L = 1; ok(function(){ L = Math.max(1, (S.bld && S.bld.ger) || 1); }); return L; }
-function chIco(k, sz){ var x = CH[k]; return '<img src="rts/' + x.ic + '.webp" style="width:' + sz + 'px;height:' + sz + 'px;vertical-align:middle" onerror="this.outerHTML=\'<span style=&quot;font-size:' + Math.round(sz * 0.7) + 'px&quot;>' + x.e + '</span>\'">'; }
+function chIco(k, sz){ var x = CH[k]; return '<img src="' + RVX['ch_' + k] + '" style="width:' + sz + 'px;height:' + sz + 'px;object-fit:contain;vertical-align:middle" onerror="this.outerHTML=\'<span style=&quot;font-size:' + Math.round(sz * 0.7) + 'px&quot;>' + x.e + '</span>\'">'; }
 var CHN = {g: 'Зоос', r: 'Мах, тариа', it: 'Хурдасгагч', ls: '🧿 Домогт хэлтэрхий', rl: 'сахиус', alt: 'Алт', leg: '★5 сахиус + A хуяг + 10 🧿', hg: 'Баатрын хуяг'};
 function chOdds(k){ return CH[k].t.map(function(r){ return (r[0] === 'rl' ? '★' + r[2] + '+ ' : '') + CHN[r[0]] + (r[0] === 'hg' ? ' (' + (W.balHg2 && W.balHg2() ? ['', 'D', 'C', 'C', 'A'][r[2]] : HG.rn[r[2]]) + ')' : '') + ' ' + r[1] + '%'; }).join(' · '); }
 function chRel(minS){ var P = []; ok(function(){ P = RELICS.filter(function(r){ return r.s >= minS; }); if(!P.length) P = RELICS.filter(function(r){ return r.s >= 3; }); }); var r = P[Math.floor(Math.random() * P.length)]; if(!r) return null; S.relics = S.relics || {}; S.relics[r.id] = (S.relics[r.id] || 0) + 1; return r; }
 var CHC = ['#d8cfc0', '#d8cfc0', '#6db3ff', '#c58cff', '#ffd770'];   // энгийн, энгийн, ховор, эрхэм, домогт
-function chRelI(r, tag){ return {k: 'rl_' + r.id, e: '📿', n: '★' + r.s + ' ' + r.n + (tag || ''), c: CHC[Math.min(4, Math.max(1, r.s - 1))], q: 1}; }
+function chRelI(r, tag){ return {k: 'rl_' + r.id, e: '📿', n: r.n + (tag || ''), c: CHC[Math.min(4, Math.max(1, r.s - 1))], q: 1}; }
 function chHgI(r){ var sl = HG.sl[Math.floor(Math.random() * 4)]; hgAdd(sl[0], r); return {k: 'hg_' + sl[0] + r, e: sl[2], n: HG.rn[r] + ' ' + sl[1].toLowerCase(), c: CHC[r] || CHC[1], q: 1}; }
 // хайрцаг нэмэх (тулааны дараа)
 W.balCh = function(k){ if(W.balChOff() || !CH[k]) return; var c = chS(), d = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);
@@ -826,16 +826,28 @@ function chGive(k){ var x = CH[k], L = chLv(), c = chS(), roll = Math.random() *
     break; } }
   c.pc++; if(c.pc >= CHP){ var t3 = chRel(4); if(t3){ out.push(chRelI(t3, ' (баталгаа)')); } c.pc = 0; }
   return out; }
+/* шагналын цонх: эможи биш, тоглоомын өөрийн зураг (зураггүй бол хуучин тэмдэг) */
+var RVK = {g: 'gold', m: 'meat', gr: 'grain', alt: 'alt'}, RVX = {stone: 'hf/sq/st_ic.webp?v=1', stn: 'hf/ob/stone.webp?v=1', ls: 'hf/ob/shard.webp?v=1', ch_war: 'hf/ay/ch_s0.webp', ch_conq: 'hf/gh/chest.webp?v=1', ch_base: 'hf/sq/chest.webp', ch_clan: 'hf/ay/ch_b0.webp', ch_leg: 'hf/ob/chest2.webp?v=1'};
+function rvPic(it){ var k = String(it.k || ''), im = function(u, c){ return '<img src="' + u + '" alt=""' + (c ? ' class="' + c + '"' : '') + '>'; }, h = '';
+  ok(function(){ var m; if(/<(img|svg)/.test(it.e || '')) return; var r = RVK[k] || (/^r_/.test(k) ? k.slice(2) : '');
+    if(r && RICON[r]) h = im(RICON[r]); else if(RVX[r || k]) h = im(RVX[r || k]); else if(m = /^rl_(.+)$/.exec(k)) h = im('rts/rl_' + m[1] + '.webp?v=1'); else if(m = /^(he|sh)_(.+)$/.exec(k)) h = (SPRDATA['hp_' + m[2]] ? im(SPRDATA['hp_' + m[2]][0], 'rd') : '') + (m[1] === 'sh' ? '<img class="pz" src="rts/emx_puzzle.webp?v=1" alt="">' : '');
+    else if(m = /^hg_(helm|armor|weapon|boots)_?(\d)$/.exec(k)) h = im('rts/it_g5_' + (m[1] === 'weapon' ? 'sword' : m[1]) + '_' + [1, 2, 3, 4, 5][Math.min(4, +m[2])] + '.webp'); });
+  return h || it.e; }
+function rvHead(ic){ var M = {'🎁': 'hf/ob/gift.webp?v=1', '🏅': 'rts/trophy.webp', '👑': 'hf/gh/t_vip.webp?v=1', '⚔': 'rts/it_g5_sword_4.webp', '🎪': 'hf/ob/chest2.webp?v=1'}; ic = String(ic || ''); if(/<img/.test(ic)) return '<span class="rvt">' + ic + '</span>';
+  for(var e in M) if(ic.indexOf(e) >= 0) return '<span class="rvt"><img src="' + M[e] + '" alt=""></span>'; return ic ? '<span class="rvt">' + ic + '</span>' : ''; }
+ok(function(){ var u = function(n){ return 'url(hf/hb/' + n + '.webp?v=1)'; }, st = document.createElement('style'), F = 'Inter,system-ui,sans-serif'; st.textContent =
+  '#chrv.rvw *{box-sizing:border-box}#chrv .rvb{position:relative;z-index:0;width:100%;max-width:392px;max-height:88vh;display:flex;flex-direction:column;padding:26px 20px 20px;color:#fff1cf;filter:drop-shadow(0 12px 30px #000)}#chrv .rvb::before{content:"";position:absolute;inset:0;z-index:-1;border-style:solid;border-width:34px;border-image:' + u('pan') + ' 84 fill/34px;pointer-events:none}'
+  + '#chrv .rvs{overflow-y:auto;min-height:0;scrollbar-width:none}#chrv .rvs::-webkit-scrollbar{display:none}#chrv .rvh{text-align:center}#chrv .rvt{display:block;height:92px}#chrv .rvt img{height:92px!important;width:auto!important;max-width:150px;object-fit:contain;filter:drop-shadow(0 0 16px #ffb84a88) drop-shadow(0 5px 6px #000a)}#chrv .rvh h3{margin:6px 0 2px;padding:0;border:0;border-image:none;background:none;font:700 23px/1.2 Georgia,"Times New Roman",serif;color:#ffdf9a;text-shadow:0 2px 3px #000}#chrv .rvh h3::before,#chrv .rvh h3::after{display:none}#chrv .rvh .sm{font:600 14px/1.3 ' + F + ';color:#dcc79c}'
+  + '#chrv .rvl{display:grid;gap:7px;margin-top:12px}#chrv .rvi{display:flex;align-items:center;gap:11px;padding:6px 14px 6px 8px;border-radius:11px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 22%,#140a05),#140a05e6 45%);box-shadow:inset 0 0 0 1.5px #c99a4a,inset 0 0 0 3px #1a0d06}#chrv .rvp{position:relative;flex:none;width:50px;height:50px;display:flex;align-items:center;justify-content:center;font-size:32px;line-height:1}#chrv .rvp img{width:auto!important;height:auto!important;max-width:50px;max-height:50px;min-height:38px;object-fit:contain;margin:0!important;filter:drop-shadow(0 2px 3px #000a)}#chrv .rvp img.rd{width:46px!important;height:46px!important;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #d9a441;filter:none}#chrv .rvp img.pz{position:absolute;right:-5px;bottom:-3px;width:30px!important;min-height:0}'
+  + '#chrv .rvn{flex:1;min-width:0;font:800 17px/1.2 ' + F + ';color:var(--c)}#chrv .rvq{font:900 19px/1 ' + F + ';color:#ffe9b0;white-space:nowrap;font-variant-numeric:tabular-nums}#chrvok{flex:none;width:100%;height:58px;margin-top:14px;padding:0 0 2px;border:0;background:' + u('btn') + ' center/100% 100% no-repeat;color:#2e1704;font:900 20px/1 ' + F + ';text-shadow:0 1px 0 #ffe9a888;cursor:pointer}#chrvok:active{transform:scale(.97)}'; document.head.appendChild(st); });
 function rvShow(title, icon, items, extra){ var agg = [], idx = {};
   items.forEach(function(it){ if(idx[it.k] != null){ agg[idx[it.k]].q += it.q; } else { idx[it.k] = agg.length; agg.push({k: it.k, e: it.e, n: it.n, c: it.c, q: it.q}); } });
   agg.sort(function(a, b){ return CHC.indexOf(b.c) - CHC.indexOf(a.c); });
   var o = document.getElementById('chrv'); if(o) o.remove(); o = document.createElement('div'); o.id = 'chrv';
   o.style.cssText = 'position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box';
-  var rows = agg.length ? agg.map(function(it){ return '<div style="display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,.05);margin-top:6px;border-left:3px solid ' + it.c + '">'
-    + '<span style="font-size:28px;line-height:1">' + it.e + '</span><b style="flex:1;color:' + it.c + '">' + it.n + '</b><b style="color:#ffe9b0">' + ((it.q >= 1000 || /^(r_|g$|m$|gr$|alt$|stn$|ls$)/.test(it.k)) ? '+' + f(it.q) : '×' + it.q) + '</b></div>'; }).join('') : '<div class="sm" style="margin-top:8px;text-align:center">Шагнал алга</div>';
-  o.innerHTML = '<div style="background:#2b1d12;border:2px solid #c9a24a;border-radius:14px;max-width:380px;width:100%;max-height:86vh;overflow:auto;padding:14px;color:#ffe9b0;box-sizing:border-box">'
-    + '<div style="text-align:center">' + (icon || '') + '<h3 style="margin:6px 0 2px">' + title + '</h3><div class="sm">Таны авсан зүйлс</div></div>' + rows + (extra || '')
-    + '<button class="btn red" id="chrvok" style="width:100%;margin-top:12px">OK</button></div>';
+  o.className = 'rvw';
+  var rows = agg.length ? '<div class="rvl">' + agg.map(function(it){ return '<div class="rvi" style="--c:' + it.c + '"><span class="rvp">' + rvPic(it) + '</span><b class="rvn">' + it.n + '</b><b class="rvq">' + ((it.q >= 1000 || /^(r_|g$|m$|gr$|alt$|stn$|ls$)/.test(it.k)) ? '+' + f(it.q) : '×' + it.q) + '</b></div>'; }).join('') + '</div>' : '<div class="sm" style="margin-top:8px;text-align:center">Шагнал алга</div>';
+  o.innerHTML = '<div class="rvb"><div class="rvs"><div class="rvh">' + rvHead(icon) + '<h3>' + title + '</h3><div class="sm">Таны авсан зүйлс</div></div>' + rows + (extra || '') + '</div><button id="chrvok">Авлаа</button></div>';
   o.onclick = function(e){ if(e.target === o) o.remove(); };
   document.body.appendChild(o); o.querySelector('#chrvok').onclick = function(){ o.remove(); }; }
 W.balRv = rvShow;
@@ -888,7 +900,7 @@ function tgLv(){ var L = 1; ok(function(){ L = Math.max(1, lv('hureo')); }); ret
 function tgCost(T, n){ var d = TG[T.ty], c = {gold: d.g * tgLv() * n}; for(var k in d.m) c[k] = d.m[k] * n; return c; }
 function tgHas(c){ for(var k in c) if((S.res[k] || 0) < c[k]) return false; return true; }
 function tgTxt(c){ return Object.keys(c).map(function(k){ return f(c[k]) + ' ' + RN[k]; }).join(' · '); }
-function itIco(ic, e, sz){ return '<img src="rts/' + ic + '.webp" style="width:' + sz + 'px;height:' + sz + 'px;vertical-align:middle" onerror="this.outerHTML=\'<span style=&quot;font-size:' + Math.round(sz * 0.7) + 'px&quot;>' + e + '</span>\'">'; }
+function itIco(ic, e, sz){ ic = {it_med: 'emx_jar', it_herb: 'emx_jar'}[ic] || ic; return '<img src="rts/' + ic + '.webp" style="width:' + sz + 'px;height:' + sz + 'px;vertical-align:middle" onerror="this.outerHTML=\'<span style=&quot;font-size:' + Math.round(sz * 0.7) + 'px&quot;>' + e + '</span>\'">'; }
 // хүч: хэрэгсэлтэй хувь × 15%
 ok(function(){ var _tp = trPow; trPow = function(T){ var p = _tp.apply(this, arguments); if(W.balItOff()) return p; return Math.floor(p * (1 + TG.b * tgFr(T))); }; });
 // үхсэн цэргийн хэрэгсэл алга болно (шархтан хэрэгсэлээ хадгална)
@@ -1194,7 +1206,7 @@ function rvDiff(a, b){ var out = [], d = function(x, y){ return (+y || 0) - (+x 
     Object.keys(b.res).forEach(function(k){ var q = Math.floor(d(a.res[k], b.res[k])); if(q > 0 && typeof b.res[k] === 'number'){ var n = RVN[k] || ['✨', k]; out.push({k: 'r_' + k, e: n[0], n: n[1], c: CHC[n[2] || 1], q: q}); } });
     var st = d(a.stn, b.stn); if(st > 0) out.push({k: 'stn', e: '🔮', n: 'Ид шидийн чулуу', c: CHC[2], q: st});
     Object.keys(b.it).forEach(function(k){ var q = d(a.it[k], b.it[k]); if(q > 0){ var n = RVI[k] || (/^sd\d+$/.test(k) ? ['🛡', 'Хамгаалалт ' + k.slice(2) + 'ц', 2] : ['🎒', k]); out.push({k: 'i_' + k, e: n[0], n: n[1], c: CHC[n[2] || 1], q: q}); } });
-    Object.keys(b.rl).forEach(function(k){ var q = d(a.rl[k], b.rl[k]); if(q > 0){ var r = (RELICS || []).find(function(x){ return x.id === k; }) || {s: 1, n: k}; out.push({k: 'rl_' + k, e: '📿', n: '★' + r.s + ' ' + r.n, c: CHC[Math.min(4, Math.max(1, r.s - 1))], q: q}); } });
+    Object.keys(b.rl).forEach(function(k){ var q = d(a.rl[k], b.rl[k]); if(q > 0){ var r = (RELICS || []).find(function(x){ return x.id === k; }) || {s: 1, n: k}; out.push({k: 'rl_' + k, e: '📿', n: r.n, c: CHC[Math.min(4, Math.max(1, r.s - 1))], q: q}); } });
     Object.keys(b.he).forEach(function(k){ if(!a.he[k]){ var h = HEROES.find(function(x){ return x.id === k; }) || {n: k, s: 3}; out.push({k: 'he_' + k, e: '🦸', n: h.n + ' (шинэ баатар)', c: CHC[Math.min(4, Math.max(1, h.s - 1))], q: 1}); } });
     Object.keys(b.sh).forEach(function(k){ var q = d(a.sh[k], b.sh[k]); if(q > 0){ var h = HEROES.find(function(x){ return x.id === k; }) || {n: k}; out.push({k: 'sh_' + k, e: '🧩', n: h.n + ' хэлтэрхий', c: CHC[2], q: q}); } });
     var ls = d(a.ls, b.ls); if(ls > 0) out.push({k: 'ls', e: '🧿', n: 'Домогт хэлтэрхий', c: CHC[3], q: ls});
@@ -1207,7 +1219,7 @@ function rvWrap(fn, title, icon, skip){ ok(function(){ var o = W[fn]; if(typeof 
   w.__rv = 1; W[fn] = w; }); }
 function rvIco(k, e){ var h = ''; ok(function(){ h = ico(k, 64) || ''; }); return h || '<span style="font-size:46px">' + e + '</span>'; }
 rvWrap('shopFree', 'Үнэгүй сав', function(){ return rvIco('shop_free', '🎁'); });
-rvWrap('dqBox', 'Өдрийн даалгаврын сав', function(){ return '<span style="font-size:46px">🎁</span>'; });
+rvWrap('dqBox', 'Өдрийн даалгаврын сав', function(){ return '<img src="hf/ob/chest2.webp?v=1" alt="">'; });
 rvWrap('passClaim', 'Pass шагнал', function(){ return '<span style="font-size:46px">🏅</span>'; });
 rvWrap('vipClaim', 'Хааны тэтгэмж', function(){ return '<span style="font-size:46px">👑</span>'; });
 rvWrap('giftClaim', 'Бэлэг', function(){ return '<span style="font-size:46px">🎁</span>'; }, function(id, q){ return !!q; });
