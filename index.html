@@ -691,7 +691,7 @@ function pop(t,h){ let e=$('pop'); if(!e){ e=document.createElement('div'); e.id
 function campStart(ci,s){
   if(!stOpen(ci,s)){ say('Эхлээд өмнөх алхмыг дуусга'); return; }
   if(!Object.keys(S.heroes).length){ say('Эхлээд баатар дууд'); return; }
-  const t=CAMP[ci], p=stepP(ci,s); closeM();
+  const t=CAMP[ci], p=ayNeed(ci,s); closeM();
   startBattle(0,{n:t.n+': '+(s===CSN(ci)-1?'БОСС · '+t.who:stName(ci,s)),fc:t.fc,p:p,g:Math.round(campRwP(ci,s)*0.45),m:Math.round(campRwP(ci,s)*0.12),bi:Math.min(6,Math.floor((ci*4+Math.min(s,3))/4)),cb:()=>campWin(ci,s),back:'cmap:'+ci});
 }
 function campWin(ci,s){
@@ -748,9 +748,9 @@ function cmapHTML(ci){
   let h='<h2>'+t.n+' · '+t.river+'</h2><div class="card sm" style="font-size:13px"><div style="display:flex;gap:8px;align-items:center">'+ico(t.ic,40)+ico(t.ld,40)+'<div>'+t.st+'</div></div></div><div class="card sm" style="font-size:13px"><b>Яагаад дайн болов?</b><br>'+CHST[ci].why+'<br><b style="color:#ffd770">Түүхэн хүн:</b> '+CHST[ci].bio+'</div>'+storyImg(ci)+
    '<div class="mapw" style="aspect-ratio:3/4"><img src="'+m.url+'" class="mapi" style="inset:0;width:100%;height:100%">'+nb+'</div>';
   h+='<div class="card">';
-  for(let s=0;s<CSN(ci);s++){ const p=stepP(ci,s), P=totalPower(), done=!!S.camp.done[ci+':'+s], open=stOpen(ci,s), ratio=P/p, lv=ratio>=1.3?'Амархан':ratio>=0.9?'Тэнцүү':ratio>=0.6?'Хэцүү':'Маш хэцүү';
+  for(let s=0;s<CSN(ci);s++){ const p=ayNeed(ci,s), P=ayPow(), done=!!S.camp.done[ci+':'+s], open=stOpen(ci,s), ratio=P/p, lv=ratio>=1.3?'Амархан':ratio>=0.9?'Тэнцүү':ratio>=0.6?'Хэцүү':'Маш хэцүү';
     h+='<div class="row" style="margin-bottom:6px"><div><b>'+(s+1)+'. '+(s===CSN(ci)-1?'👑 БОСС · '+t.who:stName(ci,s))+(done?' ✓':'')+'</b><div class="sm">Дайсны хүч '+f(p)+' · '+lv+(ratio<0.9?' <b style="color:#ff8a7a">⚠ Хүч дутуу</b>':'')+' · +'+f(Math.round(campRwP(ci,s)*0.45))+' 🪙</div></div><button class="btn red" '+(open?'':'disabled')+' onclick="campStart('+ci+','+s+')">'+(done?'Дахин':open?'Дайрах':'🔒')+'</button></div>'; }
-  { const _nx=Array.from({length:CSN(ci)},(_,q)=>q).find(s=>!S.camp.done[ci+':'+s]&&stOpen(ci,s)); if(_nx!=null){ const _w=weakBox(totalPower(),stepP(ci,_nx)*0.9); if(_w) h+=_w; } }
+  { const _nx=Array.from({length:CSN(ci)},(_,q)=>q).find(s=>!S.camp.done[ci+':'+s]&&stOpen(ci,s)); if(_nx!=null){ const _w=weakBox(ayPow(),ayNeed(ci,_nx)*0.9); if(_w) h+=_w; } }
   h+='<div class="sm">Тэргүүнийг ялбал аймаг нэгдэнэ: +'+f(1000*(ci+1))+' 🪙, +'+(3+ci)+' Алт'+(t.hero?', баатар '+((HEROES.find(x=>x.id===t.hero)||{}).n||''):'')+'.</div></div>';
   if(!op) h+='<div class="card sm">Энэ мап одоохондоо хаалттай. Өмнөх аймгийг нэгтгэ.</div>';
   return h;
@@ -3209,7 +3209,7 @@ function campStart(ci,s,skip){
   if(!Object.keys(S.heroes).length){ say('Эхлээд баатар дууд'); return; }
   if(!skip){ scard(ci,s,()=>campStart(ci,s,1)); return; }
   if(!stmSpend()) return;
-  const t=CAMP[ci], p=stepP(ci,s); closeM();
+  const t=CAMP[ci], p=ayNeed(ci,s); closeM();
   startBattle(0,{n:t.n+': '+(s===CSN(ci)-1?'БОСС · '+t.who:stName(ci,s)),fc:t.fc,p:p,g:Math.round(campRwP(ci,s)*0.45),m:Math.round(campRwP(ci,s)*0.12),bi:Math.min(6,Math.floor((ci*4+Math.min(s,3))/4)),req:s===CSN(ci)-1?t.req:null,hb:cpHb(ci),rep:!!(S.camp&&S.camp.done&&S.camp.done[ci+':'+s]),cb:()=>campWin(ci,s),back:'cmap:'+ci,map:ci===5?5:BIOMAP[t.bio]});
 }
 function btLayout(U,W,H,e){
@@ -16527,7 +16527,7 @@ window.skMul=function(id,i){ return 1+SKLM*(skLv(id,i)-1); };
     const bu=document.createElement('div'); bu.id='bu';
     bu.innerHTML='<div class="bu-in">'
      +'<div class="bu-top">'
-       +'<div class="bu-tb b"><small id="bu-ln">Манай цэрэг</small><b id="bu-lp">0</b><i><u id="bu-lh"></u></i></div>'
+       +'<div class="bu-tb b"><small id="bu-ln">'+((typeof BT!=='undefined'&&BT&&BT.e&&typeof BT.e.back==='string'&&BT.e.back.indexOf('cmap:')===0)?'Манай баг':'Манай цэрэг')+'</small><b id="bu-lp">0</b><i><u id="bu-lh"></u></i></div>'
        +'<div class="bu-vs"><b>5 vs 5</b><small>Тулаан</small></div>'
        +'<div class="bu-tb r"><small id="bu-rn">Дайсны цэрэг</small><b id="bu-rp">0</b><i><u id="bu-rh"></u></i></div>'
        +'<div class="bu-tm" id="bu-tm">⏱ 1:15</div>'
@@ -21208,10 +21208,10 @@ function sbAdminHTML(){ const on=SBX.chat||SBX.dm||SBX.fr;
     const W=BT.W, H=BT.H, pt=H>W, sc=Math.max(W/IW,H/IH), ox=(W-IW*sc)/2, oy=pt?0:-(IH*sc-H)*0.3;
     /* Хоёр талыг ИЖИЛ томьёогоор тооцно: баатар бүрийн хүч p → HP = p*14*hp, цохилт = p*0.5*atk (адил хүчтэй баг тэнцүү тулна) */
     { const mine=BT.units.filter(u=>u.side===0&&u.id&&!u.sup), sum=mine.reduce((a,u)=>a+heroPower(u.id),0)||1, km=Math.max(1,X.teamPow())/sum;
-      mine.forEach(u=>{ if(u.hh) return; u.hh=1; const dd=BTDEF[u.type]||u.d, p=heroPower(u.id)*km, st=stat(cls(u.id),p), mx=st.hp*(typeof ARHP!=='undefined'?ARHP:1); u.hp=mx; u.max=mx; u.atk=st.atk; u.pw0=p; u.sq=null; }); BT.p0=mine.reduce((a,u)=>a+u.max,0); }
+      mine.forEach(u=>{ if(u.hh) return; u.hh=1; const dd=BTDEF[u.type]||u.d, p=heroPower(u.id)*km, st=stat(cls(u.id),p*((window.RKA&&RKA[u.id])||1)), mx=st.hp*(typeof ARHP!=='undefined'?ARHP:1); u.hp=mx; u.max=mx; u.atk=st.atk; u.pw0=p; u.sq=null; }); BT.p0=mine.reduce((a,u)=>a+u.max,0); }
     if(E.eh){ const en=BT.units.filter(u=>u.side===1);
       en.forEach((u,k)=>{ if(u.hh) return; u.hh=1; const h=E.eh[k]; if(!h){ u.hp=0; u.max=0; u.dead=true; return; }
-        const he=HEROES.find(x=>x.id===h.id), t=(typeof htype==='function')?htype(h.id):'cav', dd=BTDEF[t]||BTDEF.cav, st=stat(cls(h.id),h.p), mx=st.hp*(typeof ARHP!=='undefined'?ARHP:1);
+        const he=HEROES.find(x=>x.id===h.id), t=(typeof htype==='function')?htype(h.id):'cav', dd=BTDEF[t]||BTDEF.cav, st=stat(cls(h.id),h.p*((window.RKA&&RKA[h.id])||1)), mx=st.hp*(typeof ARHP!=='undefined'?ARHP:1);
         u.type=t; u.d=dd; u.id=h.id; u.elv=h.lv||1; if(he) u.name=he.n; u.hp=mx; u.max=mx; u.atk=st.atk; u.pw0=h.p; u.cd=Math.random()*dd.cd; u.arn=0;
         if(h.rh){ u.hp*=1+h.rh; u.max*=1+h.rh; } if(h.ra) u.atk*=1+h.ra; if(h.rd) u.rdef=h.rd; u.esl=h.sl||[1,1,1,1];
         try{ const bv=BTV[t]||BTV.cav; u.key=h.id==='chinggis'?'u_general':bv[(h.id.length+k)%bv.length]; }catch(e){} });
@@ -26133,7 +26133,7 @@ function enter(){try{window.DXX_SPLSTOP&&DXX_SPLSTOP();}catch(e){}try{if(window.
   const _d=btDraw; btDraw=function(){ const r=_d.apply(this,arguments); try{ if(isCamp()&&BT.wait&&!BT.vs&&BT.ctx&&!(window.lbOn&&window.lbOn())){ const c=BT.ctx, H=(typeof STDH!=='undefined'?STDH:74); c.save(); c.setTransform(BT.dp||1,0,0,BT.dp||1,0,0);
         BT.units.forEach(u=>{ if(u.hp<=0||u.sup) return; const k=window.uEl(u), m=k&&im(k); if(m&&m.complete&&m.naturalWidth) c.drawImage(m,u.x-11,u.y-H-34,22,22); }); c.restore(); } }catch(e){} return r; };
   /* ---- дахин тоглох түвшин ---- */
-  const LV=[null,{n:'🟢 Сул',m:1,g:0.1},{n:'🟡 Дунд',m:5,g:0.2},{n:'🔴 Хүчтэй',m:10,g:0.3}];
+  const LV=[null,{n:'🟢 Сул',m:1,g:0.1},{n:'🟡 Дунд',m:1.5,g:0.2},{n:'🔴 Хүчтэй',m:2,g:0.3}];
   const rs=()=>{ cpInit(); return S.camp.rs=S.camp.rs||{}; };
   let PICK=0, KEY='';
   window.campRp=function(ci,s,lv,sk){ try{ const o=document.getElementById('askov'); if(o) o.remove(); }catch(e){}
@@ -30774,9 +30774,9 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 .srrar.grk{display:block!important;width:96px!important;height:96px!important;margin:0 auto 2px!important}
 </style>
 <script src="hf/lb/en.js?v=3"></script>
-<script src="hf/lb/lb.js?v=1"></script>
-<script src="hf/lb/bs.js?v=1"></script>
-<script src="hf/lb/aya.js?v=5"></script>
+<script src="hf/lb/lb.js?v=2"></script>
+<script src="hf/lb/bs.js?v=2"></script>
+<script src="hf/lb/aya.js?v=6"></script>
 <script id="vilmus">
 /* Тосгоны хөгжим (bgm.m4a) ЗӨВХӨН тосгонд сонсогдоно: дэлхийн газрын зураг, түүхэн аян, тулаан, арена, наадам, найзын нутаг,
    шатар, карт, далай руу ороход зогсоод, тосгондоо буцаж ирэхэд үргэлжилнэ. Тосгон дээр нээгддэг барилга, цүнх, дэлгүүрийн цонхонд хэвээр явна.

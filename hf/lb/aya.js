@@ -1,15 +1,16 @@
 /* Түүхэн аян (хэвтээ): бүлэг сонгох (hf/ay/ch.html), үеийн шатрын самбар (hf/ay/st.html), авдрын шагнал, Хэцүү горим, бүлгийн хөгжим.
    Ахиц: S.camp.done / join / rs хуучнаараа. Нэмэлт: S.camp.bx = нээгээгүй авдар, S.camp.hd = Хэцүү горимын ахиц {done,rs}. */
 (function(){
-  const VER='3',$i=id=>document.getElementById(id),num=v=>Math.max(0,Math.round(v||0));
+  const VER='4',$i=id=>document.getElementById(id),num=v=>Math.max(0,Math.round(v||0));
   const STL={P:'Хүү',R:'Тэрэг',B:'Тэмээ',Q:'Бэрс',K:'Ноён'};
   const HT={};let CI=0,HD=0,RES=null,scr='';
   const C=()=>{cpInit();S.camp.rs=S.camp.rs||{};S.camp.bx=S.camp.bx||{};return S.camp;};
   const H=()=>{const c=C();return c.hd=c.hd||{done:{},rs:{}};};
   const st=h=>h?H():C(), key=(ci,s)=>ci+':'+s, bk=(ci,s,h)=>(h?'h':'')+key(ci,s);
   const off=ci=>{let o=0;for(let k=0;k<ci;k++)o+=CSN(k);return o;};
-  const hP=(ci,s)=>Math.round(2400000*Math.pow(1.012,off(ci)+s)*(s===CSN(ci)-1?1.5:1));
-  const P=(ci,s,h)=>h?hP(ci,s):stepP(ci,s);
+  /* Хэцүү горимын шагналын суурь (зоос 48 мянга → ~500 мянга); дайсны хүч нь ayNeed */
+  const hP=(ci,s)=>Math.round(400000*Math.pow(10.4,(off(ci)+s)/(off(30)-1))*(s===CSN(ci)-1?1.5:1));
+  const P=(ci,s,h)=>ayNeed(ci,s,h);
   const G=(ci,s,h)=>h?Math.round(hP(ci,s)*.12):Math.round(campRwP(ci,s)*.45), M=(ci,s,h)=>h?Math.round(hP(ci,s)*.03):Math.round(campRwP(ci,s)*.12);
   const doneN=(ci,h)=>{const d=st(h).done;let n=0;while(n<CSN(ci)&&d[key(ci,n)])n++;return n;};
   const tell=t=>{try{say(t);}catch(e){}}, sv=()=>{try{refresh();}catch(e){try{save();}catch(x){}}};
@@ -82,13 +83,13 @@
       try{const dg=num(S.res.gold-g),da=num(S.res.alt-a);S.res.gold-=dg;S.res.alt-=da;put(b,'gold',dg);put(b,'alt',da);h.forEach(o=>{(o.it||[]).forEach(i=>{if(i.k==='relic')b.x.push({ic:'🏺',im:/^data:/.test(i.img||'')?'':i.img||'',n:1,l:i.l||''});});if(o.note)b.t=(b.t?b.t+' ':'')+o.note.replace(/<[^>]+>/g,' ');});if(!Object.keys(b.r).length&&!b.x.length)delete c.bx[bk(ci,s,0)];if(!RES)RES={ci,s,h:0,win:true,first:true};sv();}catch(e){}}return r;};
   function claim(ci,s,h){const c=C(),k=bk(ci,s,h),b=c.bx[k];if(!b)return null;delete c.bx[k];const l=[];['gold','meat','alt'].forEach(q=>{const n=num(b.r[q]);if(n){S.res[q]=(S.res[q]||0)+n;l.push({k:q,n,ic:q==='alt'?'🟡':'',l:q==='alt'?'Алт':''});}});(b.x||[]).forEach(x=>l.push(x));sv();return {l,note:b.t||''};}
   window.LBA={
-    list:()=>CAMP.map((t,i)=>[t.n,String(t.who).replace(/ \(.*/,''),t.river,CSN(i),stepP(i,CSN(i)-1),chOpen(i),chDoneN(i)]),
+    list:()=>CAMP.map((t,i)=>[t.n,String(t.who).replace(/ \(.*/,''),t.river,CSN(i),ayNeed(i,CSN(i)-1),chOpen(i),chDoneN(i)]),
     at:()=>{if(KC>=0){const k=KC;KC=-1;return k;}for(let i=0;i<CAMP.length;i++)if(chOpen(i)&&!C().join[i])return i;return CAMP.length-1;},
     en:()=>stmGet().v+'/'+STM_MAX, mus:mOn, musT:()=>{const o=mOn();try{localStorage.setItem('aymu',o?'0':'1');if(!o&&!MUSV.on)musToggle();}catch(e){}if(o){stopM();}else playM(CI);}, play:ci=>{CI=ci;playM(ci);}, say:tell,
     close:()=>{shut();try{musPlay('village');}catch(e){}}, camp:()=>{RES=null;openCh();}, heroes:toHero, rank:()=>{try{window.cpLbOpen();}catch(e){shut();openM('world');}}, sup,
     enter:ci=>{if(!chOpen(ci)){tell('Өмнөх бүлгийг ялснаар нээгдэнэ');return;}CHI=ci;chsEnter();},
     ci:()=>CI, hd0:()=>HD, res:()=>{const r=RES;RES=null;return r;}, hardOpen:()=>!!C().join[CAMP.length-1]||admOn(),
-    stage:(ci,h)=>{HD=h?1:0;const t=CAMP[ci],n=CSN(ci),d=doneN(ci,h),z=st(h),c=C(),k=(typeof CHST!=='undefined'&&CHST[ci])||{},o={n,q:ci+1,t:t.n,who:String(t.who).replace(/ \(.*/,''),done:d,rs:{},x:{},P:[],G:[],M:[],me:totalPower(),B:h?G(ci,n-1,1):Math.round(1000*(ci+1))};
+    stage:(ci,h)=>{HD=h?1:0;const t=CAMP[ci],n=CSN(ci),d=doneN(ci,h),z=st(h),c=C(),k=(typeof CHST!=='undefined'&&CHST[ci])||{},o={n,q:ci+1,t:t.n,who:String(t.who).replace(/ \(.*/,''),done:d,rs:{},x:{},P:[],G:[],M:[],me:ayPow(),rc:ayRec(ci),B:h?G(ci,n-1,1):Math.round(1000*(ci+1))};
       o.h=t.st+(k.why?'<br><br><b>Яагаад дайн болов?</b><br>'+k.why:'')+(k.bio?'<br><br><b>Түүхэн хүн</b><br>'+k.bio:'');
       for(let s=0;s<n;s++){if(s<d)o.rs[s]=Math.max(1,z.rs[key(ci,s)]||1);const b=c.bx[bk(ci,s,h)];if(b&&s<d&&(num(b.r.gold)+num(b.r.meat)+num(b.r.alt)+(b.x||[]).length))o.x[s]={a:b.a||0};o.P.push(P(ci,s,h));o.G.push(G(ci,s,h));o.M.push(M(ci,s,h));}return o;},
     can:(ci,s,h)=>{if(!admOn()&&stmGet().v<STM_COST){tell('⚡ Тэнхээ хүрэхгүй байна');try{sfx('err');}catch(e){}sup();return false;}if(!Object.keys(S.heroes).length){tell('Эхлээд баатар дууд');return false;}try{sfx('horn');}catch(e){}return true;},
