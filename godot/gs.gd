@@ -19,7 +19,7 @@ static func load_all() -> void:
 	for k in D.animals: an[k] = int(D.animals[k])
 	for k in WS: ws[k] = {m = 0, ready = 0.0, t = 0.0, n = 0, d = 0, b = 0.0}
 	for k in D.wk: wk[k] = int(D.wk[k])
-	for k in ["t_spr", "t_arc", "t_cav"]: tt[k] = [59, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	for k in ["t_spr", "t_arc", "t_cav"]: tt[k] = [{t_spr = 260, t_arc = 190, t_cav = 210}[k], 0, 0, 0, 0, 0, 0, 0, 0, 0]
 	for t in ["cav", "archer", "foot"]: gear[t] = {}
 	tal = {l = {}, q = null, q2 = null, q2u = 0.0, ak = 4}
 	GX.start()

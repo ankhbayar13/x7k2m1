@@ -24,8 +24,8 @@ static func _pak(p: String) -> bool:
 	var n := h.get_32(); var d: Dictionary = JSON.parse_string(h.get_buffer(n).get_string_from_utf8())
 	for k in d: idx[k] = [h, 4 + n + int(d[k][0]), int(d[k][1])]
 	paks.append(p); return true
-const LATE := ["win.pak", "hero.pak"]
-static func more() -> bool:  # true once both late packs are here
+const LATE := ["win.pak", "hero.pak", "war.pak"]
+static func more() -> bool:  # true once all late packs are here
 	var all := true
 	for p in LATE: if not (paks.has("res://" + p) or paks.has("/" + p) or _pak("res://" + p) or _pak("/" + p)): all = false
 	return all
@@ -37,6 +37,9 @@ static func raw(k: String) -> PackedByteArray:
 static func tex(k: String) -> Texture2D:
 	if cache.has(k): return cache[k]
 	var t := _load(k); cache[k] = t; return t
+static func pic_raw(k: String, mips := false) -> Texture2D:  # a picture the caller keeps himself (battle, world map)
+	var im := Image.new(); im.load_webp_from_buffer(raw(k + ".webp")); if mips: im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
 static func _load(k: String) -> Texture2D:
 	var im := Image.new()
 	im.load_webp_from_buffer(raw(k + ".webp"))
@@ -61,6 +64,7 @@ static func now(id: String) -> Texture2D:  # wait for it (backgrounds)
 static func next() -> bool:  # loads one waiting picture
 	for id in want: if has(id + ".webp"): now(id); return true
 	return false
+static func fit_now(L: Array) -> void: for id in L: now(id)
 static func trim(mb := KEEP) -> void:
 	var s := 0.0; for k in pics: s += pics[k][2]
 	while s > mb and pics.size():

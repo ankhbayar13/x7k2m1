@@ -8,8 +8,8 @@ var tr: TextureRect
 var world: Node2D
 var hud: Control
 var layer: CanvasLayer
-var win; var place
-var open_at := ""
+var win; var place; var war = null  # war: the battle or the world map, over everything while it is open
+var open_at := ""; var war_at := ""
 var touches := {}
 var pd = null
 var pinch = null
@@ -40,6 +40,7 @@ func _ready() -> void:
 		elif a == "--car": car = true
 		elif a.begins_with("--shift="): GX.shift = float(a.substr(8))
 		elif a == "--nohud": nohud = true
+		elif a.begins_with("--war="): war_at = a.substr(6)
 		elif a.begins_with("--season="): Clk.force_season = int(a.substr(9))
 		elif a.begins_with("--phase="): set_meta("phase", float(a.substr(8)))
 	Clk.now = Assets.V.now / 1000.0 if frozen else Time.get_unix_time_from_system()
@@ -71,6 +72,7 @@ func _ready() -> void:
 	if view.size() == 3: world.Z = view[0]; world.set_cam(Vector2(view[1], view[2]))
 	hud.visible = not nohud
 	if open_at: win.open(open_at)
+	if war_at.ends_with(".json"): var h = load("res://b_host.gd").new(); start_war(h); h.open(JSON.parse_string(FileAccess.get_file_as_string(war_at)), Callable()); h.relay()
 	if fps:
 		fl = Label.new(); fl.position = Vector2(150, 92); fl.add_theme_font_size_override("font_size", 13); layer.add_child(fl)
 	if car: world.caravan.state = "stay"; world.caravan.t = 40.0; world.caravan.p.x = 349; world.caravan.g = GX.caravan_in(0); world.caravan.nm = world.caravan.g.n; world.tick(0.0)
@@ -93,15 +95,24 @@ func resize() -> void:
 	hud.scale = Vector2(k, k); hud.dens = dpr * k; hud.sl = 8 + safe.x / k; hud.sr = 8 + safe.y / k; hud.sb = 6 + safe.z / k
 	hud.size = css / k; hud.relay()
 	win.scale = hud.scale; win.dens = hud.dens; win.sl = hud.sl; win.sr = hud.sr; win.sb = hud.sb; win.size = hud.size; win.relay()
+	if war: _seat(war)
 	world.resize(css, wsc)
 	if place: place.relay()
+
+func _seat(w) -> void: w.scale = hud.scale; w.dens = hud.dens; w.sl = hud.sl; w.sr = hud.sr; w.sb = hud.sb; w.size = hud.size; w.relay()
+func start_war(w) -> void:  # b_host.gd or the world map takes the whole screen
+	if war: war.queue_free()
+	war = w; w.main = self; layer.add_child(w); touches.clear(); on_win = false; on_hud = false; _seat(w); slept(); win.visible = false
+func end_war() -> void:
+	if war: war.queue_free()
+	war = null; touches.clear(); win.visible = true; woke()
 
 # a full-screen window hides the village, so the village is not drawn or moved meanwhile
 func slept() -> void: vp.render_target_update_mode = SubViewport.UPDATE_DISABLED; tr.visible = false; hud.visible = false
 func went_up(_k: String) -> void: world.relevel()
 func _exit_tree() -> void: GS.changed = Callable(); GS.note = Callable()
 func woke() -> void:
-	if win.full(): return
+	if win.full() or war: return
 	hud.count()
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; tr.visible = true; hud.visible = not nohud and not place.on()
 
@@ -115,21 +126,29 @@ func _process(dt: float) -> void:
 		if shot == "": Clk.now = Time.get_unix_time_from_system()
 		Clk.t += dt
 	var u0 := Time.get_ticks_usec()
-	if not win.full():
-		world.tick(dt)
-		hud.tick(dt)
-	win.tick(dt)
+	if war: war.tick(dt); win.pictures(dt)
+	else:
+		if not win.full():
+			world.tick(dt)
+			hud.tick(dt)
+		win.tick(dt)
 	us += Time.get_ticks_usec() - u0
 	frames += 1
 	if fps: _fps(dt)
 	if monkey: monkey.tick()
-	if todo.size() and frames >= 8 and frames % 6 == 0: _step(todo[0]); todo.remove_at(0); done_at = frames + 60
-	if shot != "" and todo.is_empty() and frames == maxi(done_at, 8 if frozen else 300):
+	if todo.size() and frames >= 8 and (frames % 6 == 0 or war) and (war == null or war.ready_): _step(todo[0]); todo.remove_at(0); done_at = frames + (4 if war else 60)
+	if shot != "" and todo.is_empty() and (war == null or war.ready_) and frames >= maxi(done_at, 8 if frozen else 300):
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(shot)
 		get_tree().quit()
 
 func _input(e: InputEvent) -> void:
+	if war:
+		var k: float = win.scale.x
+		if e is InputEventScreenTouch: war.touch(e.index, pt(e.position) / k, e.pressed)
+		elif e is InputEventScreenDrag: war.drag(e.index, pt(e.position) / k)
+		elif e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: war.wheel(0.9 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1.1)
+		return
 	if e is InputEventScreenTouch:
 		var q: Vector2 = pt(e.position)
 		if win.on() and touches.is_empty() and e.pressed: on_win = true
@@ -229,6 +248,7 @@ func _step(q: String) -> void:
 	if q == "w": return
 	if q.begins_with("k:"): win.ask(q.substr(2)); return
 	if q.begins_with("lv:"): GS.bld[q.get_slice(":", 1)] = int(q.get_slice(":", 2)); win.redraw(); return
+	if q.begins_with("war:"): war.test(q.substr(4)); return
 	if q.begins_with("open:"): win.open(q.substr(5)); return
 	var A := q.split(">"); var P := []; for a in A: var v := a.split_floats(","); P.append(Vector2(v[0], v[1]) * dpr)
 	var d := InputEventScreenTouch.new(); d.pressed = true; d.position = P[0]; _input(d)

@@ -41,7 +41,7 @@ func relay() -> void:
 		var q = chat[i]; var jw: float = g.jw; q.dens = dens; q.px = maxf(9, jw * 0.0305); q.x0 = g.jx + jw * 0.144; q.x1 = q.x0 + jw * 0.804
 		q.cy = g.jy + g.jh * [0.144, 0.479][i] + jw * 0.0221; q.build(jw * 0.024, jw * 0.024)
 
-const OPENS := {m0 = "barilga", m1 = "mal", m2 = "hero", m4 = "agh", menu = "menu"}
+const OPENS := {m0 = "barilga", m1 = "mal", m2 = "hero", m3 = "dain", m4 = "agh", menu = "menu"}
 var tot := ["", ""]
 func main() -> Node: return get_parent().get_parent()
 func count() -> void:  # numbers of the top line and under the portrait
