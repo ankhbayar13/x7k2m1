@@ -26,6 +26,7 @@ button:focus-visible{outline:4px solid #fff}
 #go{overflow:hidden;clip-path:polygon(0 50%,8% 0,92% 0,100% 50%,92% 100%,8% 100%)}
 #go i{position:absolute;top:0;bottom:0;width:90px;left:-120px;background:linear-gradient(90deg,#fff0,#ffffff5c,#fff0);transform:skewX(-20deg);animation:sh 4s infinite}
 @keyframes sh{0%,55%{left:-120px}85%,100%{left:560px}}
+#lk{display:none;pointer-events:none;background:url(n2.webp) center/100% 100%;filter:drop-shadow(0 6px 10px #000)}.my #lk{display:block}.my #en{filter:brightness(0) drop-shadow(0 0 10px #ffd77a88)}
 #go.k{filter:grayscale(1) brightness(.7)}#go.k i{display:none}
 .nd{display:flex;gap:10px}.nd i{flex:0 1 52px;aspect-ratio:1;border-radius:50%;border:3px solid #7a5a30;background:#000a;display:grid;place-items:center;color:#a58557}
 .nd svg{width:62%;fill:currentColor}.nd .d{background:#2f7d34;border-color:#c9f0a0;color:#fff}.nd .n{background:#a8321f;border-color:#ffd27a;color:#fff;animation:pu 1.5s infinite}
@@ -45,7 +46,7 @@ button:focus-visible{outline:4px solid #fff}
 <canvas id="bg" width="1400" height="788"></canvas><div id="rd"></div><canvas id="fx"></canvas>
 <canvas id="fl"></canvas>
 <div id="ew"><div class="a" id="sd"></div><img class="a" id="en" alt=""></div>
-<div id="nb"></div><div id="nf" class="c"></div>
+<div id="lk"></div><div id="nb"></div><div id="nf" class="c"></div>
 <div id="tt"></div><button id="x" aria-label="Хаах"></button>
 <button class="rb" id="ba"></button><button class="rb" id="ra"></button>
 <button class="ar" id="l" aria-label="Өмнөх бүлэг"></button><button class="ar" id="r" aria-label="Дараах бүлэг"></button><div class="c" id="pg"></div>
@@ -59,6 +60,9 @@ const ic=k=>`<svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg>`,fm=n=>String(n)
 const mk=u=>new Promise((o,x)=>{const m=new Image();m.onload=()=>m.decode?m.decode().then(()=>o(m),()=>o(m)):o(m);m.onerror=x;m.src=u});
 const G={},ch=i=>i<0||i>29?Promise.resolve(null):G[i]||(G[i]=Promise.all([mk('e'+(i+1)+'.webp'),mk('f'+(i+1)+'.webp'),mk('b'+(i+1)+'.webp')]).then(([e,F,b])=>({e,F,b,ew:e.naturalWidth,eh:e.naturalHeight})).catch(x=>{delete G[i];throw x}));
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* цаашдын бүлэг: сүүлийн нээлттэй бүлгээс зөвхөн 1 дараагийнх нь сүүдрээр харагдана, түүнээс цааш явахгүй (админд бүгд нээлттэй) */
+const MX=Math.min(29,C.reduce((m,c,i)=>c[5]?i:m,0)+1),LK=i=>!!C[i]&&!C[i][5];
+const shade=m=>{const c=document.createElement('canvas');c.width=m.naturalWidth;c.height=m.naturalHeight;const x=c.getContext('2d');x.drawImage(m,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='#0b0910f2';x.fillRect(0,0,c.width,c.height);return c};
 let hd=0,U={},cur=0,now=null,nex=null,W=1671,dx=0,busy=0,sc=1;
 const at=(e,x,y,w,h)=>{e=typeof e==='string'?$(e):e;e.style.left=x+'px';e.style.top=y+'px';if(w)e.style.width=w+'px';if(h)e.style.height=h+'px'};
 const pic=(id,n)=>$(id).style.background=`url(${U[n]}) center/100% 100% no-repeat`;
@@ -78,8 +82,8 @@ function parts(t){const w=fx.width,q=w/W;fc.setTransform(q,0,0,q,0,0);fc.clearRe
 function hang(m,x,y,w,t,amp){const h=w*m.height/m.width,N=64,sh=m.height/N,dh=h/N;
  for(let i=0;i<N;i++){const k=i/N,o=k*k*amp*(Math.sin(t*1.7-k*3.2)+.4*Math.sin(t*2.900-k*5));lc.drawImage(m,0,i*sh,m.width,sh,x+o,y+i*dh,w,dh+.8)}}
 function flags(t){lc.setTransform(sc,0,0,sc,0,0);lc.clearRect(0,0,FW,FH);if(!now)return;
- if(nex){if(cur<10)lc.drawImage(U.Pole,432,238,140,526);/* 11-р бүлгээс хойш шон байхгүй */hang(nex.F,404,232,196,t+1.300,7)}
- hang(now.F,37,142,431,t,13)}
+ if(nex){if(cur<10)lc.drawImage(U.Pole,432,238,140,526);/* 11-р бүлгээс хойш шон байхгүй */hang(nex.S||nex.F,404,232,196,t+1.300,7)}
+ hang(now.S||now.F,37,142,431,t,13)}
 const MW=260,MH=290;const mo=document.createElement('canvas');mo.className='a';const mc=mo.getContext('2d');
 function moon(t){const m=U.Moon;mc.setTransform(sc,0,0,sc,0,0);mc.clearRect(0,0,MW+30,MH+20);
  /* шонгоос зүүн тийш хол байх тусам их намирна */
@@ -87,7 +91,7 @@ function moon(t){const m=U.Moon;mc.setTransform(sc,0,0,sc,0,0);mc.clearRect(0,0,
 /* арын зураг: CSS background биш, нэг жижиг canvas (iPhone дээр том давхарга санах ой дүүргэж зураг алга болдог байсан) */
 const bg=$('bg'),bx=bg.getContext('2d');
 function back(){if(!now)return;const m=now.b,w=1400,h=Math.round(1400*S.offsetHeight/S.offsetWidth)||788;if(bg.height!==h)bg.height=h;const k=Math.max(w/m.naturalWidth,h/m.naturalHeight),a=m.naturalWidth*k,b=m.naturalHeight*k;
- bx.drawImage(m,(w-a)/2,(h-b)/2,a,b);const g=bx.createLinearGradient(0,0,0,h);[[0,'#0006'],[.24,'#0000'],[.72,'#0000'],[1,'#0007']].forEach(q=>g.addColorStop(q[0],q[1]));bx.fillStyle=g;bx.fillRect(0,0,w,h)}
+ bx.drawImage(m,(w-a)/2,(h-b)/2,a,b);const g=bx.createLinearGradient(0,0,0,h);[[0,'#0006'],[.24,'#0000'],[.72,'#0000'],[1,'#0007']].forEach(q=>g.addColorStop(q[0],q[1]));bx.fillStyle=g;bx.fillRect(0,0,w,h);if(LK(cur)){bx.fillStyle='#07060cc8';bx.fillRect(0,0,w,h)}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)back()});
 let last=0;function loop(ms){requestAnimationFrame(loop);if(ms-last<32||document.hidden)return;last=ms;const t=ms/1000;parts(t);if(now){flags(t);moon(t)}}
 /* iPhone санах ой: transform:scale биш zoom ашиглана. scale үед Safari давхарга бүрийг 1671px хэмжээгээр хадгалж 400–900 МБ иддэг байсан */
@@ -100,20 +104,20 @@ function lay(){let w=innerWidth,h=innerHeight,p=h>w;if(p)[w,h]=[h,w];const s=Mat
  mo.width=(MW+30)*sc;mo.height=(MH+20)*sc;at(mo,108,2,MW+30,MH+20);
  const L=dx*.45;at('tt',24+L*.3,18,754,128);at('x',28+L*.3,24,110,112);
  at('ew',20+L,0);at('rt',1088+dx*1.7,0);
- at('nb',395+dx,772,552,82);at('nf',470+dx,776,402,64);
+ at('lk',617+dx,325,150,150);at('nb',395+dx,772,552,82);at('nf',470+dx,776,402,64);
  at('l',500+dx,852);at('pg',610+dx,852,124,84);at('r',734+dx,852);at('mu',1064+dx,10);at('nx',850+dx,240,190,520);
  at('ba',804+dx,10);at('ra',934+dx,10);if(now){seed();back()}}
 const mic=()=>{$('mu').className=L.mus()?'':'off';$('mu').textContent=L.mus()?'Хөгжим':'Унтраасан'};$('mu').onclick=()=>{L.musT();mic()};mic();
-async function show(i){if(busy||i<0||i>29)return;busy=1;S.classList.add('sw');let a,b;
- try{[a,b]=await Promise.all([ch(i),ch(i+1),new Promise(r=>setTimeout(r,now?230:0))])}catch(e){busy=0;S.classList.remove('sw');L.say('Интернэт удаан байна, дахин оролдоно уу');if(!now)throw e;return}cur=i;now=a;nex=b;L.play(i);
- const c=C[i],lk=!c[5],d=c[6],pw=c[4];S.classList.toggle('hd',!!hd);back();
+async function show(i){if(busy||i<0||i>MX)return;busy=1;S.classList.add('sw');let a,b;
+ try{[a,b]=await Promise.all([ch(i),ch(i<MX?i+1:-1),new Promise(r=>setTimeout(r,now?230:0))])}catch(e){busy=0;S.classList.remove('sw');L.say('Интернэт удаан байна, дахин оролдоно уу');if(!now)throw e;return}for(const [o,k] of [[a,i],[b,i+1]])if(o&&LK(k)&&!o.S)o.S=shade(o.F);cur=i;now=a;nex=b;L.play(i);
+ const c=C[i],lk=!c[5],d=c[6],pw=c[4];S.classList.toggle('hd',!!hd);S.classList.toggle('my',lk);back();
  let eh=745,ew=eh*a.ew/a.eh;if(ew>450){ew=450;eh=ew*a.eh/a.ew}
  const ex=(450-ew)/2;{const o=$('en');if(o!==a.e){o.removeAttribute('id');a.e.id='en';a.e.className='a';a.e.alt='';o.replaceWith(a.e)}}at('en',ex,893-eh,ew,eh);at('sd',ex-10,868,ew+20);
- $('nf').textContent=c[1];$('nf').style.fontSize=(c[1].length>16?33:41)+'px';$('no').textContent=(i+1)+'-р бүлэг';
- const q=c[0]+' · '+c[2];$('rv').textContent=q;$('rv').style.fontSize=Math.min(30,660/q.length)+'px';
- const z=Math.min(52,Math.floor(436/c[3]));$('pn').innerHTML=`<div class="nd" style="top:${82-z/2}px;--z:${z}px;--m:${c[3]<8?6:0}px">`+Array.from({length:c[3]},(_,k)=>{const B=k===c[3]-1;return `<i class="${k<d?'d':B?'b'+(k===d&&!lk?'':' x'):k===d&&!lk?'n':''}"></i>`}).join('')+`</div><div class="r" style="top:128px;padding:0 18px">Дайсны хүч<b>${fm(Math.round(pw))}</b></div><div class="r" style="top:184px;padding:0 18px">Тэнхээ<b id="eng">${L.en()}</b></div>`;
+ const wn=lk?'???':c[1];$('nf').textContent=wn;$('nf').style.fontSize=(wn.length>16?33:41)+'px';$('no').textContent=(i+1)+'-р бүлэг';
+ const q=lk?'???':c[0]+' · '+c[2];$('rv').textContent=q;$('rv').style.fontSize=Math.min(30,660/q.length)+'px';
+ const z=Math.min(52,Math.floor(436/c[3]));$('pn').innerHTML=`<div class="nd" style="top:${82-z/2}px;--z:${z}px;--m:${c[3]<8?6:0}px">`+Array.from({length:c[3]},(_,k)=>{const B=k===c[3]-1;return `<i class="${k<d?'d':B?'b'+(k===d&&!lk?'':' x'):k===d&&!lk?'n':''}"></i>`}).join('')+`</div><div class="r" style="top:128px;padding:0 18px">Дайсны хүч<b>${lk?'???':fm(Math.round(pw))}</b></div><div class="r" style="top:184px;padding:0 18px">Тэнхээ<b id="eng">${L.en()}</b></div>`;
  $('go').className='a c g'+(lk?' k':'');$('gt').textContent=lk?'Цоожтой':d>=c[3]?'Нэгдсэн · орох':'Дарж орно';
- $('pg').textContent=(i+1)+'/30';$('l').disabled=!i;$('r').disabled=i===29;$('nx').hidden=i===29;seed();
+ $('pg').textContent=(i+1)+'/30';$('l').disabled=!i;$('r').disabled=i===MX;$('nx').hidden=i===MX;seed();
  if(calm){parts(0);flags(0);moon(0)}
  S.classList.remove('sw');busy=0;for(const k in G)if(k<i-1||k>i+1){const g=G[k];delete G[k];g.then(o=>{if(o)[o.e,o.F,o.b].forEach(m=>{if(!m.isConnected)m.removeAttribute('src')})},()=>{})}}
 (async()=>{U=await (await fetch('ui.json')).json();[U.Pole,U.Moon]=await Promise.all([mk(U.pole),mk(U.moon)]);

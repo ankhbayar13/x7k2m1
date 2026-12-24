@@ -1,7 +1,7 @@
 /* Түүхэн аян (хэвтээ): бүлэг сонгох (hf/ay/ch.html), үеийн шатрын самбар (hf/ay/st.html), авдрын шагнал, Хэцүү горим, бүлгийн хөгжим.
    Ахиц: S.camp.done / join / rs хуучнаараа. Нэмэлт: S.camp.bx = нээгээгүй авдар, S.camp.hd = Хэцүү горимын ахиц {done,rs}. */
 (function(){
-  const VER='6',$i=id=>document.getElementById(id),num=v=>Math.max(0,Math.round(v||0));
+  const VER='7',$i=id=>document.getElementById(id),num=v=>Math.max(0,Math.round(v||0));
   const STL={P:'Хүү',R:'Тэрэг',B:'Тэмээ',Q:'Бэрс',K:'Ноён'};
   const HT={};let CI=0,HD=0,RES=null,scr='';
   const C=()=>{cpInit();S.camp.rs=S.camp.rs||{};S.camp.bx=S.camp.bx||{};return S.camp;};
