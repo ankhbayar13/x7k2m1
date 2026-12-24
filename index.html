@@ -2672,7 +2672,7 @@ function relBoxOpen(n){ const cost=n===5?Math.round(RBOXC*4.5):RBOXC; if(S.res.a
 function rboxHTML(){ let h='<h2>Сахиусны хайрцаг</h2><div class="card row"><div>'+ico('ui_gem',28)+' <b>'+S.res.alt+' Алт</b></div></div><div class="card" style="text-align:center"><div class="bxbox bxs0">'+BOXSVG+'</div><div class="row" style="margin-top:8px"><button class="btn" '+(S.res.alt<RBOXC?'disabled':'')+' onclick="relBoxOpen(1)">1 удаа · '+RBOXC+' Алт</button><button class="btn" '+(S.res.alt<Math.round(RBOXC*4.5)?'disabled':'')+' onclick="relBoxOpen(5)">5 удаа · '+(Math.round(RBOXC*4.5))+' Алт</button></div><div class="row" style="margin-top:6px"><button class="btn red" onclick="openM(\'shop\')">Алт авах (₮)</button></div></div><div class="card sm">★ 40% · ★★ 30% · ★★★ 20% · ★★★★ 8% · ★★★★★ 2%<br>Нэг сахиус олон удаа унавал өөр өөр баатарт өмсүүлж болно.</div>';
   return h+relicsHTML(); }
 // ================= БААТАР: жагсаалт + баатрын дэлгэц (од, хэлтэрхий) =================
-const DUPSH=3, STC=[3,4,6,8,10,14], /* од ахих хэлтэрхий, зэргээр: C,B 90 · A 135 · S 180 · S+ 225 */ STG={1:[3,6,12,18,23,28],2:[3,6,12,18,23,28],3:[3,9,18,27,36,42],4:[3,12,24,36,48,57],5:[3,15,30,45,60,72]}, /* баярын баатар Есүхэй: хэлтэрхий нь зөвхөн баяраас ирдэг тул хуучин үнэ */ stcOf=(id,s)=>{ if(id==='jamukha') return 50; if(id==='yesukhei') return STC[s]; const h=HEROES.find(x=>x.id===id); return (h&&STG[h.s]||STC)[s]; }, SKB=[0,7,18,32,51,72,98], STMAX=6;
+const DUPSH=3, STC=[3,4,6,8,10,14], /* од ахих хэлтэрхий, зэргээр: C,B 90 · A 135 · S 180 · S+ 225 */ STG={1:[3,6,12,18,23,28],2:[3,6,12,18,23,28],3:[3,9,18,27,36,42],4:[3,12,24,36,48,57],5:[3,15,30,45,60,72]}, /* limit баатар (Есүхэй г.м): шинэ үнэ үйлчлэхгүй, хуучин үнэ */ stcOf=(id,s)=>{ if(id==='jamukha') return 50; const h=HEROES.find(x=>x.id===id); if(id==='yesukhei'||(h&&h.lim)) return STC[s]; return (h&&STG[h.s]||STC)[s]; }, SKB=[0,7,18,32,51,72,98], STMAX=6;
 const RAR={5:{n:'S+',g:'#f8c24b,#b5680f'},4:{n:'S',g:'#b887f5,#6a3aa8'},3:{n:'A',g:'#62aef5,#2b5fa8'},2:{n:'B',g:'#74d37f,#2f7a3a'},1:{n:'C',g:'#bcc3cc,#6b727c'}};
 const CLSI={heavy:'🛡',cav:'🐎',archer:'🏹'};
 const SKI={rally:['📯','Дайчлах'],charge:['🐎','Давшилт'],guard:['🛡','Хамгаалалт'],volley:['🏹','Сумны мөндөр'],heal:['✚','Эдгээх']};
@@ -18393,7 +18393,9 @@ body.sh2fs #modal .box>.x{position:fixed!important;left:10px!important;right:aut
   const sur=id=>{ try{ return starOf(id)>=STMAX?shN(id):0; }catch(e){ return 0; } };
   const gr=id=>{ const h=HEROES.find(x=>x.id===id); return h?h.s:0; };
   window.shSur=sur; window.shRate=id=>({1:1,2:2,3:3,4:5,5:8})[gr(id)]||1;
-  window.shSame=from=>Object.keys(S.heroes).filter(id=>id!==from&&id!=='yesukhei'&&gr(id)===gr(from)&&starOf(id)<STMAX);
+  /* limit баатарт хэлтэрхий шилжүүлэхгүй, түүнээс ч өөр баатарт өгөхгүй (илүү нь зөвхөн чулуу болно) */
+  const lim=id=>{ const h=HEROES.find(x=>x.id===id); return id==='yesukhei'||!!(h&&h.lim); }; window.shLim=lim;
+  window.shSame=from=>lim(from)?[]:Object.keys(S.heroes).filter(id=>id!==from&&!lim(id)&&gr(id)===gr(from)&&starOf(id)<STMAX);
   /* илүү хэлтэрхий → чулуу (нэг чиглэлтэй). Өгсөн чулууны тоог буцаана */
   window.shStone=function(id,n){ n=Math.min(Math.floor(+n||0),sur(id)); if(!(n>0)) return 0; const g=n*shRate(id); S.sh[id]-=n; stnGain(g); try{ sfx('ok'); }catch(e){} msg(nm(id)+' '+n+' хэлтэрхий → +'+g+' Ид шидийн чулуу'); try{ save(); }catch(e){} return g; };
   window.shMove=function(from,to){ const n=Math.floor(sur(from)/10)*10; if(n<10||shSame(from).indexOf(to)<0) return 0; S.sh[from]-=n; S.sh[to]=(S.sh[to]||0)+n/2; const k=starAuto(to);
@@ -18406,7 +18408,7 @@ body.sh2fs #modal .box>.x{position:fixed!important;left:10px!important;right:aut
     const old=document.getElementById('shxo'); if(old) old.remove();
     const d=document.createElement('div'); d.id='shxo'; d.className='shxo';
     const rows=L.length?L.map(id=>{ const c=stcOf(id,starOf(id)); return '<div class="shxr" onclick="shXGo(\''+from+'\',\''+id+'\')">'+hdImg(id,0,'shxi',46)+'<div class="shxm"><b>'+nm(id)+'</b><div>'+stRow(starOf(id),13)+'</div><div class="sm">Хэлтэрхий '+shN(id)+'/'+c+'</div></div><div class="shxg">+'+(n/2)+'</div></div>'; }).join(''):'<div class="sm" style="padding:12px">'+(n?'Ижил зэргийн солих баатар алга':'Баатарт өгөхөд 10 хэлтэрхий хэрэгтэй')+'</div>';
-    d.innerHTML='<div class="shxp"><div class="shxx" onclick="document.getElementById(\'shxo\').remove()">×</div><h3>Илүү хэлтэрхий · '+N+'</h3><button class="btn" style="width:100%;margin-bottom:8px" onclick="shXSt(\''+from+'\')">'+N+' хэлтэрхий → '+N*shRate(from)+' Ид шидийн чулуу</button><div class="sm" style="margin-bottom:8px">Эсвэл ижил зэргийн ('+RAR[gr(from)].n+') баатарт'+(n?': <b>'+n+'</b> → <b>'+(n/2)+'</b>':'')+'</div>'+rows+'</div>';
+    d.innerHTML='<div class="shxp"><div class="shxx" onclick="document.getElementById(\'shxo\').remove()">×</div><h3>Илүү хэлтэрхий · '+N+'</h3><button class="btn" style="width:100%;margin-bottom:8px" onclick="shXSt(\''+from+'\')">'+N+' хэлтэрхий → '+N*shRate(from)+' Ид шидийн чулуу</button>'+(lim(from)?'':'<div class="sm" style="margin-bottom:8px">Эсвэл ижил зэргийн ('+RAR[gr(from)].n+') баатарт'+(n?': <b>'+n+'</b> → <b>'+(n/2)+'</b>':'')+'</div>'+rows)+'</div>';
     d.addEventListener('click',e=>{ if(e.target===d) d.remove(); }); document.body.appendChild(d); };
   window.shXGo=function(from,to){
     const n=Math.floor(sur(from)/10)*10; if(n<10||shSame(from).indexOf(to)<0) return; const g=n/2;

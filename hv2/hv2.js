@@ -240,6 +240,7 @@
   function shxBox(id){ const N=shSur(id), n=Math.floor(N/10)*10, k=shRate(id), L=shSame(id), b=q=>'<button class="hv-btn" data-hv="shst" data-n="'+q+'">'+q+' хэлтэрхий → '+q*k+' '+stoneImg()+'</button>';
     let h='<h3>Илүү хэлтэрхий · '+N+'</h3>'; if(N<1) return h+'<div class="hv-need">Илүү хэлтэрхий алга</div>';
     h+=(N>10?b(10):'')+b(N)+'<div class="hv-stl">'+stoneImg()+' Ид шидийн чулуу: <b>'+stnN()+'</b> · буцаах боломжгүй</div>';
+    if(shLim(id)) return h;
     return h+'<div class="hv-stl" style="margin-top:12px">Эсвэл '+RAR[H(id).s].n+' зэргийн баатарт'+(n&&L.length?': <b>'+n+' → '+n/2+'</b>':'')+'</div>'+(!n?'<div class="hv-need">10 хэлтэрхий хэрэгтэй</div>':!L.length?'<div class="hv-need">Ижил зэргийн баатар алга</div>':
       '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px">'+L.map(q=>'<button data-hv="shmv" data-t="'+q+'" style="border:2px solid #8a6a3a;border-radius:10px;background:#0005;color:#ffe9bd;padding:6px 2px;font:700 14px/1.2 inherit"><img src="'+thumb(q)+'" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:8px;display:block;margin:0 auto 4px">'+H(q).n+'<br>'+shN(q)+'/'+stcOf(q,starOf(q))+'</button>').join('')+'</div>'); }
   function skillBox(id,i){ const x=skL(id)[i]; if(!x) return ''; const o=own(id), op=skOk(id,x), cap=(()=>{ try{ return Math.min(SKMX,skCap(id)); }catch(e){ return SKMX; } })(), mx=x.L>=SKMX, atCap=!mx&&x.L>=cap, c=(()=>{ try{ return skUpCost(id,i); }catch(e){ return 0; } })(), pct=l=>Math.round(SKLM*(l-1)*100);
