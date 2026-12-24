@@ -1,6 +1,6 @@
 extends RefCounted
 # --wtime : opens every window, scrolls it, and prints what it costs the processor (ms). Needs a real renderer (xvfb), not --headless.
-const K := ["menu", "barilga", "bld:ger", "bld:modcex", "trn:yard", "gear", "cehuud", "cex:airag", "agh", "market", "mal", "wk", "fam", "res", "hero", "arm:chinggis:sword", "forge", "summon", "rbox"]
+const K := ["prof", "deco", "vip", "gift", "buy", "soc", "guild", "g:tech", "g:list", "chat", "quests", "menu", "barilga", "bld:ger", "bld:modcex", "trn:yard", "gear", "cehuud", "cex:airag", "agh", "market", "mal", "wk", "fam", "res", "hero", "arm:chinggis:sword", "forge", "summon", "rbox"]
 var m; var i := -1; var n := 0; var t0 := 0; var op := 0.0; var o := []; var dr := 0; var rc := 0.0; var worst := 0.0; var end := false
 func tick() -> void:
 	if m.frames < 30 or end: return

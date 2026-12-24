@@ -19,7 +19,7 @@ func marks(c: Kit, i: int, x: float, y: float, px := 12.5) -> void:  # arena and
 	var p := HC.who(i); var r := HU.rank3(p.er); var kz: int = p.get("kz", HU.rlv()); c.row([["u_rk%d" % r.i, 20], [Kit.B8, r.n, px, Color(r.c)], [Kit.B8, " ", 4, Color.WHITE], ["u_kz%d" % kz, 20], [Kit.B8, HU.D.rk.n[kz], px, Color("ffcf6a")]], x, y, 4, -1)
 func row(c: Kit, y: float, H: float, i: int, n := 0, side := 0.0) -> void:
 	var W := c.size.x; var me := i < 0; var r := Rect2(0, y, W, H); c.tile(r, 1.6 if me else 1.0, Color("ffd24a") if me else Color("c99a4a77"), 10); c.hit(r, see(i)); var x := 12.0; if n: c.tx(Kit.B9, str(n), 20, y + H / 2, 16, Y8, 0); x = 34
-	ava(c, Vector2(x + 27, y + H / 2 + 1), 33, i); x += 62; var p := HC.who(i); var vip: bool = p.get("vip", HU.ps.vip); var X := W - x - side - 14
+	ava(c, Vector2(x + 26, y + H / 2 + 1), 31, i); x += 65; var p := HC.who(i); var vip: bool = p.get("vip", HU.ps.vip); var X := W - x - side - 14
 	c.tx(Kit.B9, p.name, x, y + 17, c.fpx(Kit.B9, p.name, 16, X - 84), Color("ffd24a") if vip else Color.WHITE); c.row([["u_em_sw", 17], [Kit.B9, GS.f(HC.pw(i)), 15.5, Color("ffd770")]], x + X, y + 17, 4, 1)
 	var s := "Lv %d · #%d" % [HC.lvl(i), p.id]; if me: s += " · Би"
 	elif p.f == 1: s += " · Найз"
@@ -28,7 +28,7 @@ func row(c: Kit, y: float, H: float, i: int, n := 0, side := 0.0) -> void:
 func _pod(c: Kit) -> float:
 	var S := c.size; var L := HC.top(); var W := (S.x - 12) / 3; var B := 52.0
 	for j in 3:
-		var i: int = L[[1, 0, 2][j]]; var h: float = (S.y - B - 8) * [0.86, 1.0, 0.8][j]; var r := Rect2(j * (W + 6), S.y - B - 8 - h, W, h); c.panel(r, 18); c.hit(r, see(i)); var cx := r.get_center().x; var d: float = [44.0, 56.0, 41.0][j]; var y := r.position.y + d * 0.5 + 30; ava(c, Vector2(cx, y), d, i); y += d * 0.5 + 27
+		var i: int = L[[1, 0, 2][j]]; var h: float = (S.y - B - 8) * [0.86, 1.0, 0.8][j]; var r := Rect2(j * (W + 6), S.y - B - 8 - h, W, h); c.panel(r, 18); c.hit(r, see(i)); var cx := r.get_center().x; var d: float = [44.0, 56.0, 41.0][j]; var y := r.position.y + d * 0.5 + 30; ava(c, Vector2(cx, y), d - 3, i); y += d * 0.5 + 29
 		var p := HC.who(i); c.tx(Kit.B9, p.name, cx, y, c.fpx(Kit.B9, p.name, 14, W - 24), Color.WHITE, 0); c.row([["u_em_sw", 16], [Kit.B9, GS.f(HC.pw(i)), 14.5, Color("ffd770")]], cx, y + 19, 4); c.tx(Kit.B7, "Lv %d" % HC.lvl(i), cx, y + 36, 12, Kit.CRM, 0); c.fit("u_medal%d" % [2, 1, 3][j], Rect2(cx - 20, r.end.y - 54, 40, 44))
 	c.box(Rect2(0, S.y - B, S.x, B), Color("120804c8"), 1.4, Color("c99a4a"), 12); var n := L.find(-1) + 1; c.tx(Kit.B8, "Таны байр: %d" % n if n <= 20 else "Таны байр: 20-оос доош", 18, S.y - B / 2, 16, Color.WHITE); c.row([["u_em_sw", 20], [Kit.B9, GS.f(HC.pw(-1)), 18, Color("ffd770")]], S.x - 18, S.y - B / 2, 5, 1); return 0
 func _list(c: Kit) -> float:

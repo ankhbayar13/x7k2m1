@@ -7,7 +7,7 @@ const BGS := [["0", "Тал нутаг", ""], ["s1", "Ноосон тэрэгн�
 func has(k: String) -> bool: return k == "deco" or k.get_slice(":", 0) == "prof"
 func title(k: String) -> String: return "Чимэглэл" if k == "deco" else T[t("prof")]
 func bg(_k: String) -> String: return "u_pbg_" + P().bg
-func enter(k: String) -> void: K = k; hs = 0; HU.mine()
+func enter(k: String) -> void: K = k; hs = 0; HC.open(); HU.mine()
 func P() -> Dictionary: return HU.other(int(K.substr(5))) if K.begins_with("prof:") else HU.me
 func mine() -> bool: return not K.begins_with("prof:")
 func header(c: Kit, k: String, r: Rect2) -> void:

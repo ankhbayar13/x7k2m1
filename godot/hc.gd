@@ -29,7 +29,11 @@ static func open() -> void:
 # ---- people
 static func who(i: int) -> Dictionary: return HU.folk[i] if i >= 0 else HU.me
 static func name(i: int) -> String: return HU.folk[i].name if i >= 0 else HU.me.name if i == -1 else "Жишээ Хаан" if i == -3 else nm(my) if i == -4 else "Технологи"
-static func pw(i: int) -> float: return HU.folk[i].pw if i >= 0 else WG.power()
+static var pf := -1; static var pv := 0.0  # the player's own power is counted once a frame: sorting a list asks for it many times
+static func pw(i: int) -> float:
+	if i >= 0: return HU.folk[i].pw
+	if pf != Engine.get_process_frames(): pf = Engine.get_process_frames(); pv = WG.power()
+	return pv
 static func lvl(i: int) -> int: return HU.folk[i].l if i >= 0 else HU.PL
 static func ago(s: float) -> String: return "онлайн" if s < 900 else "%d мин" % (s / 60) if s < 3600 else "%d цаг" % (s / 3600) if s < 86400 else "%d өдөр" % (s / 86400)
 static func friends() -> Array: var L := HU.folk.filter(func(f): return f.f == 1); L.sort_custom(func(x, y): return x.pw > y.pw); return L.map(func(f): return f.i)
