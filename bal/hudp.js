@@ -14,6 +14,8 @@
   P + '.hprow img.emj{display:none!important}',
   P + '#hpherd .hb{display:none!important}',
   'body #pcard,html body #pcard:has(#pname.vipn){left:4px!important}#pcard .pi,#pcard .pi:has(#pname.vipn){transform:none!important;margin-top:-6px!important}#pcard #vipbtn{margin:-4px auto 0!important;width:78px!important;align-self:center}#pcard #vipbtn img{width:100%!important;height:auto!important;min-width:0!important;max-width:100%!important}body #rcol #obb,body #rcol #ofbtn{left:12px!important}',
+  /* VIP-ийн даралтын үл үзэгдэх талбай ~44px: дээш тугны үзүүр хүртэл, доош Баяр товчинд хүрэхгүй */
+  '#pcard #vipbtn::before{content:""!important;display:block!important;position:absolute!important;left:-4px;right:-14px;top:-18px;bottom:-5px;background:none!important;border:0!important;pointer-events:auto!important}',
   'body.hpch #rcol button[onclick="chatOpen()"]{display:none!important}',
   '#jfeed.hpun::after{content:"";position:absolute;left:10.2%;top:12%;width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:#ff3b30;border:2px solid #fff;pointer-events:none}'
   ].join('');
@@ -29,5 +31,11 @@
     var ds = function(i){ var e = document.getElementById(i); return !!e && getComputedStyle(e).display !== 'none'; };
     if(ds('jfeed')) document.body.classList.add('hpch'); else if(!ds('modal') && !ds('chat')) document.body.classList.remove('hpch'); if(jf) jf.classList.toggle('hpun', !!document.querySelector('#rcol button[onclick="chatOpen()"] .chdot.on'));
   }catch(e){} }
+  /* .pi бүхэлдээ «Хүч» нээдэг байсан: одоо зөвхөн нэр дээр. VIP дээр дарахад зөвхөн VIP (мал, хүн амын мөр өөрийн сонсогчтой) */
+  var pc = document.getElementById('pcard'); if(pc) pc.addEventListener('click', function(e){
+    var t = e.target; if(!t || !t.closest || !document.getElementById('hudp') || !t.closest('.pi') || t.closest('#pname')) return;
+    e.stopPropagation(); e.preventDefault();
+    if(t.closest('#vipbtn')){ window.RKV = null; setTimeout(function(){ try{ if(window.vipHub) vipHub(0); else openM('rank'); }catch(x){} }, 30); }
+  }, true);
   run(); setInterval(run, 1500);
 })();
