@@ -31,7 +31,26 @@ var B3V = '10';
 var B3FV = { 'engine.bin': '7', 'game.bin': '10' };
 /* Дэлгэцийн нарийвчлалыг 2x-ээр хязгаарлана (3x утсан дээр 56% цөөн цэг зурна → халах, гацахыг багасгана) */
 try { const dp = window.devicePixelRatio || 1; if (dp > 2) Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => 2 }); } catch (e) {}
-var host = (function(){ try { return (window.parent && window.parent !== window) ? window.parent : null; } catch (e) { return null; } })();
+/* solo: iPhone дээр тусдаа хуудсаар нээгдэнэ (index.html → b3d, goSolo). Үр дүнг localStorage dxx_b3p-д бичээд тоглоом руу буцна. */
+var SOLO = null;
+if (/[?&]solo=1\b/.test(location.search)) {
+  const K = 'dxx_b3p'; try { SOLO = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
+  const out = (st, r) => { if (window.B3OUT) return; window.B3OUT = 1; window.B3BYE = 1; const p = SOLO || {}; if (SOLO) { p.st = st; if (r) p.r = r; delete p.cfg; try { localStorage.setItem(K, JSON.stringify(p)); } catch (e) {} }
+    const l = document.getElementById('load'); if (l) l.style.display = 'flex'; const b = String(p.back || '/'); location.replace(/^\/(?!\/)/.test(b) ? b : '/'); };
+  if (!SOLO || SOLO.st !== 'run' || !SOLO.cfg) { window.B3OUT = 0; location.replace(String((SOLO && SOLO.back) || '/').replace(/^\/\/+/, '/')); }
+  else { SOLO.n = (SOLO.n || 0) + 1; try { localStorage.setItem(K, JSON.stringify(SOLO)); } catch (e) {}
+    window.B3_CFG = SOLO.cfg; window.b3Done = r => out('done', r); window.b3Fail = m => { console.warn('3D:', m); out('fail'); }; window.b3Ready = () => { window.B3RDY = 1; };
+    if (SOLO.n > 2) out('fail');   /* 2 удаа унасан: 2D-ээр үргэлжилнэ */
+    addEventListener('DOMContentLoaded', () => {
+      const st = document.createElement('style'); st.textContent = '#sb{position:fixed;left:0;top:0;transform-origin:0 0;pointer-events:none;z-index:6}#sb button{pointer-events:auto;position:absolute;left:calc(var(--L)*.349);bottom:calc(var(--L)*.0057);width:calc(var(--L)*.066);height:calc(var(--L)*.0275);margin:0;padding:0;box-sizing:border-box;white-space:nowrap;line-height:1;border-radius:calc(var(--L)*.006);background:#3b2815f2;border:max(1px,calc(var(--L)*.0016)) solid #c9972b;color:#ffd770;font:bold calc(var(--L)*.0128) system-ui,sans-serif}#sb button:before{content:"";position:absolute;left:-2px;right:-10px;top:-14px;bottom:-6px}'; document.head.appendChild(st);
+      const b = document.createElement('div'); b.id = 'sb'; b.innerHTML = '<button>✕ Гарах</button>'; document.body.appendChild(b); const x = b.firstChild;
+      x.onclick = () => { if (x.dataset.c !== '1') { x.dataset.c = '1'; x.textContent = 'Гарах?'; setTimeout(() => { x.dataset.c = ''; x.textContent = '✕ Гарах'; }, 2200); return; } out('exit'); };
+      const fit = () => { const r = window.B3ROT && B3ROT(), L = r ? innerHeight : innerWidth, H = r ? innerWidth : innerHeight; b.style.width = L + 'px'; b.style.height = H + 'px'; b.style.setProperty('--L', L + 'px'); b.style.transform = r ? 'translateX(' + innerWidth + 'px) rotate(90deg)' : 'none'; }; fit(); setInterval(fit, 500);
+      if (SOLO.mus > 0) { const a = new Audio('../battle.m4a?v=1'); a.loop = true; a.volume = Math.min(1, SOLO.mus); const pl = () => { if (!document.hidden && a.paused) a.play().catch(() => {}); }; pl(); addEventListener('touchend', pl); addEventListener('click', pl); document.addEventListener('visibilitychange', () => document.hidden ? a.pause() : pl()); }
+    });
+  }
+}
+var host = SOLO ? window : (function(){ try { return (window.parent && window.parent !== window) ? window.parent : null; } catch (e) { return null; } })();
 {
   const realFetch = window.fetch.bind(window);
   const gunzip = async (name, type) => {

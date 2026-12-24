@@ -29409,13 +29409,46 @@ document.head.appendChild(st); })();
    Унтраах: URL-д ?b3=0 (эсвэл localStorage dxx_b3='0'). */
 (function(){
   if(typeof isStart!=='function'||typeof rtsResult!=='function'||typeof rtsEnd!=='function') return;
-  const VER='11', KIND={foot:'inf',cav:'cav',archer:'arch'};
+  const VER='12', KIND={foot:'inf',cav:'cav',archer:'arch'};
   let B=null;
   const off=()=>{ try{ if(/[?&]b3=0\b/.test(location.search)) return true; if(/[?&]b3=1\b/.test(location.search)) return false; return localStorage.getItem('dxx_b3')==='0'; }catch(e){ return false; } };
   const can=()=>{ try{ if(typeof DecompressionStream==='undefined'||typeof WebAssembly!=='object') return false; return !!document.createElement('canvas').getContext('webgl2'); }catch(e){ return false; } };
   const want=E=>!!E&&E.back==='wmap'&&!off()&&can();
   const _is=isStart;
   isStart=function(i,E){ if(want(E)&&!B&&!RT){ try{ return b3Start(i,E); }catch(err){ console.error(err); b3Close(); } } return _is.apply(this,arguments); };
+
+  /* ---- Тусдаа хуудас (solo): iPhone-д газрын зураг + тоглоом + 3D зэрэг ~1.6 ГБ болж Safari хуудсыг хаадаг (дэлгэц цагаараад гардаг) байсан.
+     Тоглоом хадгалаад battle3d/?solo=1 руу шилжинэ (~0.7 ГБ), үр дүнг localStorage dxx_b3p-ээр буцааж, wmBattle-ийг дахин дуудаад шагнал/хохирлыг хуучин журмаар тооцно.
+     iPhone/iPad-д үргэлж; бусад утсанд 3D дээр нэг удаа унасан бол. Шалгах: localStorage dxx_b3s='1' (асаах) / '0' (унтраах). ---- */
+  const PK='dxx_b3p', LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); return true; }catch(e){ return null; } };
+  const ranOff=()=>{ LS('dxx_b3run',null); };
+  { const t=+LS('dxx_b3run')||0; if(t){ if(Date.now()-t<36e5&&LS('dxx_b3s')!=='0') LS('dxx_b3s','1'); ranOff(); } }   /* өмнөх 3D тулаан хаагдалгүй тасарсан = унасан */
+  addEventListener('pagehide',ranOff);
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  const solo=()=>{ const v=LS('dxx_b3s'); return v==='0'?false:(ios||v==='1')&&window.parent===window; };
+  let CX=null, RP=null;
+  function goSolo(E){ const x=CX; if(!x||!x.mm||!x.e||x.e.ew||Date.now()-x.t>6e5) return false;
+    try{ const m=wmSt().m, i=m.findIndex(q=>q.id===x.mm.id); if(i>=0) m.splice(i,1); save();
+      const p={st:'run',n:0,t:Date.now(),cfg:window.B3_CFG,mm:x.mm,tc:x.tc,tid:x.e.id,back:location.pathname+location.search,mus:MUSV.on?MUSV.vol:0};
+      if(!LS(PK,JSON.stringify(p))) { m.push(x.mm); save(); return false; }
+      save=function(){}; try{ acWrite=function(){}; }catch(e){}
+      const c=document.createElement('div'); c.style.cssText='position:fixed;inset:0;z-index:2147483600;background:#0d141c url(battle3d/load.webp?v=1) center/cover no-repeat'; document.body.appendChild(c);
+      setTimeout(()=>location.replace('battle3d/index.html?solo=1&v='+VER),120); return true;
+    }catch(e){ console.error('solo',e); return false; } }
+  /* буцаж ирэх: тоглоомд орсны дараа тулааныг үр дүнтэй нь дуусгана */
+  const boot=()=>{ /* бүх боодлын гадна талд */
+    const _w=wmBattle; wmBattle=function(e,tc,mm){ if(!RP) CX={e:e,tc:tc,mm:mm,t:Date.now()}; return _w.apply(this,arguments); }; window.wmBattle=wmBattle;
+    let p=null; try{ p=JSON.parse(LS(PK)||'null'); }catch(e){} if(!p) return; if(Date.now()-p.t>6*36e5||!p.mm){ LS(PK,null); return; }
+    let t0=0, go=0; const iv=setInterval(()=>{ try{
+      const sp=document.getElementById('splash'), gb=document.getElementById('goBtn'); if(sp&&!sp.classList.contains('off')){ if(!go&&gb&&gb.style.display==='block'){ go=1; gb.click(); } return; }
+      if(sp||document.getElementById('gate')) return; if(!t0) t0=Date.now(); const w=Date.now()-t0; if(w<900||(!(CL.ok&&CL.sync!==0)&&w<8000)) return; if(BT||RT||B) return;
+      clearInterval(iv); LS(PK,null);
+      if(p.st==='run'||p.st==='fail'){ if(p.st==='fail') LS('dxx_b3','0'); /* тусдаа ч ачаалсангүй: энэ утсанд 2D */ else { const m=wmSt().m; if(!m.some(q=>q.id===p.mm.id)) m.push(p.mm); save(); return; } }
+      const e=wmEnt(p.tid)||p.mm.tg; if(!e){ say('Тулааны бай олдсонгүй'); return; }
+      const ask=dxAsk; dxAsk=function(a,b,cb){ cb(); }; if(p.st!=='fail') RP=p; try{ wmBattle(e,p.tc,p.mm); } finally{ dxAsk=ask; setTimeout(()=>{ RP=null; },3000); }
+    }catch(e){ console.error('solo back',e); clearInterval(iv); } },250);
+  };
+  if(document.readyState==='complete') boot(); else addEventListener('load',()=>setTimeout(boot,0));
 
   /* isBuild-тэй ижил аргаар баатар, цэргээ тоолно */
   function b3Army(E){
@@ -29444,8 +29477,12 @@ document.head.appendChild(st); })();
   function b3Start(i,E){
     if(!Object.keys(S.heroes).length){ say('Эхлээд баатар дууд'); return; }
     const A=b3Army(E); if(!A) return _is.call(window,i,E);
+    if(RP){ const p=RP; RP=null; const el=document.createElement('div'); el.id='rts'; el.className='b3'; el.innerHTML='<div id="rres"></div>'; document.body.appendChild(el); B={i:i,E:E,A:A,ready:true};
+      if(p.st==='done'&&p.r) b3Done(p.r); else { try{ if(window.balExitLoss) window.balExitLoss(E); }catch(e){} b3Close(); if(E&&E.back) setTimeout(()=>openM(E.back),60); } return; }
     try{ if(typeof WMV!=='undefined'&&WMV&&WMV.on&&typeof wmShut==='function') wmShut(); }catch(e){}
     window.B3_CFG={map:Math.floor(Math.random()*3),hero:A.hero,lv:A.lv,enemy:String(E.n||'Дайсан').replace(/[<>]/g,''),my:A.my,en:A.en,mypow:A.mypow,enpow:A.enpow,st:A.st,e0:A.e0,hq:A.hq,hatk:A.hatk,sk:A.sk,skb:A.skb,cat:A.cat,dm:A.dm,tmax:A.tmax,siege:(E.kt==='kingdom'?{lv:Math.max(0,Math.min(6,+E.bi||0))}:null)};
+    if(solo()&&goSolo(E)) return;
+    try{ localStorage.setItem('dxx_b3run',String(Date.now())); }catch(e){}
     const el=document.createElement('div'); el.id='rts'; el.className='b3';
     el.innerHTML='<iframe id="b3f" title="3D тулаан" allow="fullscreen" src="battle3d/index.html?v='+VER+'"></iframe><div id="b3b"><button id="b3x" onclick="b3Exit()">✕ Гарах</button></div><div id="rres"></div>';
     document.body.appendChild(el);
@@ -29460,7 +29497,7 @@ document.head.appendChild(st); })();
   function b3Fit(){ const el=document.getElementById('rts'), b=document.getElementById('b3b'); if(!el||!b) return; const w=el.clientWidth, h=el.clientHeight; let r=false; try{ r=matchMedia('(pointer:coarse)').matches&&h>w; }catch(e){}
     const L=r?h:w, H=r?w:h, k=L+'/'+H+'/'+r; if(b._k===k) return; b._k=k; b.style.width=L+'px'; b.style.height=H+'px'; b.style.setProperty('--L',L+'px'); b.style.transform=r?'translateX('+w+'px) rotate(90deg)':'none'; }
   setInterval(b3Fit,500); window.addEventListener('resize',b3Fit);
-  function b3Close(){ const el=document.getElementById('rts'); if(el&&el.classList.contains('b3')){ const f0=document.getElementById('b3f'); if(f0) glFree(f0); el.remove(); } B=null; try{ window.B3_CFG=null; }catch(e){} }
+  function b3Close(){ ranOff(); const el=document.getElementById('rts'); if(el&&el.classList.contains('b3')){ const f0=document.getElementById('b3f'); if(f0) glFree(f0); el.remove(); } B=null; try{ window.B3_CFG=null; }catch(e){} }
 
   window.b3Ready=function(){ if(B) B.ready=true; };
   window.b3Fail=function(msg){ if(!B) return; const b=B; console.warn('3D:',msg); b3Close(); try{ say('3D тулаан ачаалсангүй, хуучин тулаанаар үргэлжилнэ'); }catch(e){} setTimeout(()=>_is.call(window,b.i,b.E),50); };
@@ -29472,7 +29509,7 @@ document.head.appendChild(st); })();
     const E=B.E; try{ if(window.balExitLoss) window.balExitLoss(E); }catch(e){} b3Close(); try{ musPlay('village'); }catch(e){} if(E&&E.back) setTimeout(()=>openM(E.back),60); };
 
   /* 3D-ийн үр дүнг тоглоомын RT бүтэц болгоод хуучин rtsResult-ээр хадгална */
-  window.b3Done=function(r){ if(!B||B.done) return; B.done=1; const b=B, E=b.E, A=b.A;
+  window.b3Done=function(r){ if(!B||B.done) return; ranOff(); B.done=1; const b=B, E=b.E, A=b.A;
     try{
       const G=[], U=[]; const num=v=>{ v=+v; return isFinite(v)?v:0; };
       A.tp.forEach(q=>{ if(q.n<1) return; const k=KIND[q.T.ty], m=(r&&r.my&&r.my[k])||{}, fr=Math.max(0,Math.min(1,num(m.frac))), dd=Math.round(num(r&&r.dd&&r.dd[k]));
