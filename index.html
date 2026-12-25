@@ -10293,8 +10293,8 @@ const GEO=[['Татар',117.6,47.4],['Тайчууд',111,49],['Мэргид',1
 WM_NAMES.length=GEO.length; WM_COL.length=GEO.length; WM_P.length=GEO.length; WM_KPOS.length=0;
 GEO.forEach((g,i)=>{ WM_NAMES[i]=g[0]; WM_KPOS.push([Math.round(G.x(g[1])),Math.round(G.y(g[2]))]); });
 try{ WMD=null; }catch(e){}
-// бүлэг: Хорезмыг хасаад 13 бүлэг. Үнэгүй баатар Мухулай 13-р бүлэгт шилжинэ.
-CAMP.length=13; CAMP.forEach((c,i)=>{ c.hero=({2:'khukhchu',6:'jochi',9:'boorchu',12:'mukhulai'})[i]||''; });
+// бүлэг: Хорезмыг хасаад 13 бүлэг. Үнэгүй баатар: зөвхөн 10 (Борохул), 20 (Бэлгүтэй), 30 (S сонголт); 3/7/13 болиулсан.
+CAMP.length=13; CAMP.forEach((c,i)=>{ c.hero=({9:'boorchu'})[i]||''; });
 joinedN=function(){ return S.camp?Object.keys(S.camp.join).filter(k=>+k<CAMP.length).length:0; };
 })();
 
@@ -27489,7 +27489,7 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   window.cpReload=function(){ LB=null; cpRender(); cpLoad(); };
   let TAB='top';
   window.cpTab=function(t){ TAB=t; cpRender(); };
-  function rwHTML(){ const J=(S.camp&&S.camp.join)||{}, HR={2:'Хөхчү',6:'Жочи',9:'Борохул',12:'Мухулай',19:'Бэлгүтэй'}, HP=[], RL=[13,17,21,25];
+  function rwHTML(){ const J=(S.camp&&S.camp.join)||{}, HR={9:'Борохул',19:'Бэлгүтэй'}, HP=[], RL=[13,17,21,25];
     let h='<div class="cpl-n" style="margin-top:0">Бүлэг бүрийг анх дуусгахад:</div>';
     for(let ci=0;ci<CAMP.length;ci++){ const t=CAMP[ci], ex=[];
       if(HR[ci]) ex.push('🦸 '+HR[ci]); if(HP.includes(ci)) ex.push('🎖 Баатар сонгох'); if(ci<13||RL.includes(ci)) ex.push('🏺 Сахиус');
