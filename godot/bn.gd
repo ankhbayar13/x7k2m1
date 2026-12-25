@@ -17,7 +17,7 @@ static func sell() -> float: return 1 + 0.25 * (1 - exp(-maxf(0, r("eco_sell")) 
 static func cool() -> float: return 1 - minf(0.5, r("cul_cd"))
 
 # ---- laws: points 3 + level / 4
-static func budget() -> int: return 3 + HU.PL / 4
+static func budget() -> int: return 3 + EC.pl / 4
 static func used() -> int:
 	var u := 0; for l in HU.D.law: if law.has(l.id): u += int(l.c)
 	return u
@@ -57,6 +57,10 @@ static func coins(p: Dictionary) -> void: if HU.spend(p.a): GS.res.gold += p.g; 
 # ---- letters
 static var red := {}
 static func unread() -> int: return maxi(0, HU.D.mail.size() - red.size())
+static func letter(t: String, b: String) -> void:  # a new letter on top
+	if HU.D.is_empty(): return
+	HU.D.mail.push_front([t, b]); var o := {}; for i in red: o[i + 1] = 1
+	red = o
 static func read(i := -1) -> void:
 	if i >= 0: red[i] = 1
 	else: for j in HU.D.mail.size(): red[j] = 1
@@ -77,7 +81,7 @@ static func tpay() -> bool:
 	tnew(); if tu.n >= 5 and not HU.spend(5): return false
 	tu.n += 1; return true
 static func tend(won: bool, o: Dictionary) -> String:
-	if won: tu.r += o.pts; tu.w += 1; HU.ps.p += passn(5); return "+%d оноо" % o.pts
+	if won: tu.r += o.pts; tu.w += 1; HQ.did("win"); EC.passed(5); HU.paid("war", 1); return "+%d оноо" % o.pts
 	tu.l += 1; tu.r = maxi(0, tu.r - roundi(o.pts / 2.0)); return "−%d оноо" % roundi(o.pts / 2.0)
 static func passn(n: float) -> int: return roundi(n * (1 + r("cul_pass")))
 
@@ -95,7 +99,7 @@ static func ncost(k: String) -> Dictionary:
 static func ntrain(k: String) -> void:
 	if ntT.get(k, 0.0) > GS.now() or nl(k) >= 10: return
 	var c := ncost(k); if not GS.has(c): GS.say("Нөөц хүрэхгүй байна"); return
-	GS.pay(c); nt[k] = nl(k) + 1; ntT[k] = GS.now() + TRN[k][2] * (1 + nl(k) * 0.3) / (1 + 0.15 * GS.lv("naadamring")); HQ.did("nd"); GS.ver += 1; GS.say("%s: %d-р түвшин" % [TRN[k][0], nl(k)])
+	GS.pay(c); nt[k] = nl(k) + 1; ntT[k] = GS.now() + TRN[k][2] * (1 + nl(k) * 0.3) / (1 + 0.15 * GS.lv("naadamring")); EC.gain(25); GS.ver += 1; GS.say("%s: %d-р түвшин" % [TRN[k][0], nl(k)])
 static func ntitle(g: String) -> String: var t: int = nd[g].t; return "" if t < 0 else HU.D[{a = "art", r = "rat", w = "wrt"}[g]][t]
 static func elig(k: int, d: int) -> bool: return k == 0 or (k == 1 and d % 3 == 0) or (k == 2 and (d + 4) % 7 == 0)
 static func wev(k: int) -> Array:  # [opens at, closes at] of the next festival; from 19 to 23 o'clock

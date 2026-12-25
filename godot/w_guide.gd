@@ -47,7 +47,7 @@ func _done(c: Kit) -> float:
 	return 0
 func take() -> void:
 	if rd.has(ch): return
-	rd[ch] = 1; HU.radd(5); HU.give(HU.ga("once", 3), "Нууц товчоо", "%d-р бүлэг" % ch); w.redraw(); w.head.queue_redraw()
+	rd[ch] = 1; HU.radd(5); EC.gain(40); HU.give(HU.ga("once", 3), "Нууц товчоо", "%d-р бүлэг" % ch); w.redraw(); w.head.queue_redraw()
 func layout(k: String, r: Rect2) -> Array:
 	if not got(): return [[r, _wait]]
 	var W := roundf(r.size.x * {guide = 0.23, help = 0.4, ntb = 0.34}[k]); var a := Rect2(r.position, Vector2(W, r.size.y + 6))

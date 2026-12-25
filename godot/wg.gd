@@ -33,7 +33,7 @@ static func bonus() -> Dictionary:  # one by one, for the power window
 	return {L = L, s = t, r = r, mx = BMAX}
 static func tpow(k: String, L := squad()) -> float:
 	var p := 0.0; for i in GS.tt[k].size(): p += GS.tt[k][i] * TP[i]
-	return floorf(p * (1 + plus(k, L)))
+	return floorf(p * (1 + plus(k, L)) * (0.8 if EC.hungry else 1.0))
 static func acap() -> int: return roundi(100 * pow(maxi(1, GS.lv("hureo")), 1.5))
 static func kinds() -> Array: return [["Морьт цэрэг", men("t_cav"), tpow("t_cav"), "ti_w5"], ["Харваач", men("t_arc"), tpow("t_arc"), "ti_w6"], ["Явган цэрэг", men("t_spr"), tpow("t_spr"), "ti_w4"]]
 # strength of the top list (bal/pw.js): the battle strength and what was built, won, taken and learned
@@ -100,7 +100,7 @@ static func fight(main, E: Dictionary, done: Callable) -> bool:
 static func after(r: Dictionary, E: Dictionary) -> Dictionary:  # once, when the battle is over: the prize and the fallen
 	var L := lose(r.my, r.win); var out := {prize = [], lost = {}}; GS.ver += 1
 	if r.win:
-		HQ.did("win"); var P := {gold = float(E.get("g", 0)), meat = float(E.get("m", 0)), alt = float(E.get("alt", 0)), stn = 3.0 + mini(6, int(E.get("bi", 0)))}
+		HQ.did("win"); var P := {gold = float(E.get("g", 0)), meat = float(E.get("m", 0)), alt = float(E.get("alt", 0)), stn = 3.0 + mini(6, int(E.get("bi", 0)))}; HU.mix(P, "war")
 		for k in P: if P[k] > 0: GS.res[k] = GS.res.get(k, 0.0) + roundf(P[k]); out.prize.append([k, roundf(P[k])])
 	for k in L: out.lost[KIND[K[k]]] = L[k]
 	return out
@@ -146,18 +146,19 @@ static func tick() -> Dictionary:  # once in a while; returns a march that has j
 		if m.k == "att":
 			keep.append(m); if rest(m) <= 0 and not m.here: m.here = true; hit = m
 		elif rest(m) > 0: keep.append(m)
-		elif m.k == "yam": yam[m.e.id] = m.e; var g := 150 + roundf(minf(2000, power() * 0.05)); GS.add("gold", g); GS.say("Ям нээгдлээ: ойрын зам 12% богиносно, +%s зоос" % GS.f(g)); GS.ver += 1
-		else: var r: String = NR[int(m.e.r)]; var g := roundf(NODE[r][1] * m.e.lv * (1 + minf(2, power() / 1500))); GS.add(r, g); cd[m.e.id] = GS.now() + 240; GS.say("%s: +%s" % [NODE[r][0], GS.f(g)]); GS.ver += 1
+		elif m.k == "yam": yam[m.e.id] = m.e; var g := 150 + roundf(minf(2000, power() * 0.05)); GS.add("gold", g); EC.gain(10); GS.say("Ям нээгдлээ: ойрын зам 12% богиносно, +%s зоос" % GS.f(g)); GS.ver += 1
+		else: var r: String = NR[int(m.e.r)]; var g := roundf(NODE[r][1] * m.e.lv * (1 + minf(2, power() / 1500))); GS.add(r, g); EC.gain(8); cd[m.e.id] = GS.now() + 240; GS.say("%s: +%s" % [NODE[r][0], GS.f(g)]); GS.ver += 1
 	mar = keep; return hit
 static func gain(e: Dictionary) -> Dictionary: var p := str_of(e); return {gold = roundf(p * (0.6 if e.t == "kingdom" else 0.5)), meat = roundf(p * 0.12), bi = mini(6, int(e.k) / 2 if e.t == "kingdom" and e.k < 12 else 4 if e.t == "kingdom" else int(e.lv))}
 static func battle(main, m: Dictionary, done: Callable) -> bool:
 	var e: Dictionary = m.e; var g := gain(e); var first: bool = e.t == "kingdom" and not own.has(e.id); mar.erase(m)
 	var alt := (6.0 if first else 1.0) if e.t == "kingdom" else 1.0 if e.lv >= 4 else 0.0
 	return fight(main, {n = e.n if e.n else "Дээрэмчид", p = str_of(e), ty = e.ty, kt = e.t, bi = g.bi, g = g.gold + (roundf(e.p) if first else 0.0), m = g.meat, alt = alt}, func(r: Dictionary) -> void:
-		if r.win: cd[e.id] = GS.now() + (6 * 3600.0 if e.t == "kingdom" else 480.0); if e.t == "kingdom": own[e.id] = own.get(e.id, 0) + 1
+		if r.win: cd[e.id] = GS.now() + (6 * 3600.0 if e.t == "kingdom" else 480.0); EC.gain(40 + 6 * int(e.k) if e.t == "kingdom" else 15 * int(e.lv)); if e.t == "kingdom": own[e.id] = own.get(e.id, 0) + 1
 		done.call(r))
 static var warned := false  # the warning for players without a clan comes first, every time
 static func map(main) -> void:
+	if EC.shut("wm"): main.win.say(EC.why("wm")); return
 	if not here(): main.win.say("Зураг ачаалж байна"); return
 	HC.open()
 	if HC.my < 0 and not warned: warned = true; main.win.ask("nocl"); return

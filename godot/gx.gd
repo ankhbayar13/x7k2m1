@@ -115,12 +115,12 @@ static func winter() -> void:
 	zdone = yr(); var s := sev(); if s < 1: zlog = {sev = 0, lost = 0, saved = 0, q = 0}; GS.say("Хэвийн өвөл боллоо. Зуд болохгүй"); return
 	var q := minf(1, pts() / need()); var l := loss(q); var l0 := loss(0.0); var pr: float = ZB[s] * (0.6 if GS.lv("hashaa") > 0 else 1.0) * (1 - 0.85 * q); for k in GS.an: GS.an[k] -= int(floor(GS.an[k] * pr))
 	var t := "%s. %d мал үхлээ" % [ZN[s], l]
-	if s >= 2 and randf() < (0.15 if GS.lv("ger") >= 3 else 0.35) * (1 - q) and GS.D.pop.t > 2: GS.D.pop.t -= 1; t += ", 1 хүн даарч нас барлаа"
-	if q >= 1: GS.res.alt += 1; t += ". Бэлтгэл бүрэн: +1 Алт"
+	if s >= 2 and randf() < (0.15 if GS.lv("ger") >= 3 else 0.35) * (1 - q) and GS.people().t > 2: GS.dead += 1; t += ", 1 хүн даарч нас барлаа"
+	if q >= 1: EC.gain(60); HU.paid("winter", 1); t += ". Бэлтгэл бүрэн"
 	zlog = {sev = s, lost = l, saved = maxi(0, l0 - l), q = roundi(q * 100)}; upd(); GS.say(t)
 
 # ---- far pasture
-const PM := {meat = 3.37, milk = 4.4, wool = 3.37, gold = 3.37}; const OT := {2: [0.10], 8: [0.25], 24: [0.5]}
+const OT := {2: [0.10], 8: [0.25], 24: [0.5]}
 static func sent() -> Dictionary:
 	var o := {}; for k in GS.an: if GS.an[k] > 0: o[k] = maxi(1, roundi(GS.an[k] * 0.4))
 	return o
@@ -141,26 +141,26 @@ static func ot_rush() -> void:
 static func ot_end() -> void:
 	var O: Dictionary = otor; otor = null; var n := sum(O.sent); var r := randf(); var pw := 0.08 if GS.lv("hureo") > 0 else 0.18; var kind := "wolf" if r < pw else "great" if r < pw + 0.22 else "ok"
 	var fr: float = {wolf = 0.10, great = 0.40, ok = 0.25}[kind]; var lim := roundf((4 * GS.cap() + 600) * {wolf = 0.4, great = 1.0, ok = 0.7}[kind]); var g := {}
-	for x in PM:
-		var v := 0.0; for k in O.sent: v += GS.D.an[k][x] * O.sent[k] * PM[x]
+	var pm := EC.mul()
+	for x in EC.HERD:
+		var v := 0.0; for k in O.sent: v += GS.D.an[k][x] * O.sent[k] * pm
 		g[x] = minf(lim, roundf(v * O.h * 60 * fr)); GS.res[x] += g[x]
 	var born := 0; var lost := 0; var cap1 := int(GS.D.pencap[GS.lv("hashaa")])
 	if kind == "wolf":
 		for i in maxi(1, roundi(n * 0.15)): for k in O.sent: if O.sent[k] > 0 and GS.an[k] > 0: GS.an[k] -= 1; O.sent[k] -= 1; lost += 1; break
 	else:
 		for i in int(n * OT[int(O.h)][0]) + (1 if kind == "great" else 0): for k in GS.an: if GS.an[k] < cap1 and GS.an[k] > 0: GS.an[k] += 1; born += 1; break
-	otlog = {who = O.who, kind = kind, gain = g, born = born, lost = lost}; upd()
+	EC.gain({2: 15, 8: 40, 24: 90}[int(O.h)]); otlog = {who = O.who, kind = kind, gain = g, born = born, lost = lost}; upd()
 	GS.say({wolf = "Чоно дайрч %d мал алдлаа" % lost, great = "Сайхан бэлчээр таарлаа. %d төл" % born, ok = "Отороос ирлээ. %d төл" % born}[kind])
 
 # ---- feast, medicine, hospital
 static func income() -> float:
 	 # gold in an hour
-	var v := 0.0; for k in GS.an: v += GS.an[k] * (GS.D.an[k].meat * PM.meat * GS.price("meat") + GS.D.an[k].milk * PM.milk * GS.price("milk") + GS.D.an[k].wool * PM.wool * GS.price("wool")) * 60 * GS.sell_mult() + GS.an[k] * GS.D.an[k].gold * PM.gold * 60
-	return maxf(1000, v)
+	return EC.income()
 static func fcost() -> Dictionary: var G := maxi(1, GS.lv("ger")); return {gold = roundf(income() * 0.25 * pow(1.2, feasts) / 10) * 10, airag = 10.0 * G, buuz = 5.0 * G}
 static func feast() -> void:
 	if feasts >= 5 or not GS.has(fcost()): return
-	GS.pay(fcost()); feasts += 1; HS.open(); GS.res.stn += 1; GS.say("Найр боллоо. +1 Ид шидийн чулуу")
+	GS.pay(fcost()); feasts += 1; HS.open(); GS.res.stn += 1; EC.gain(30 * maxi(1, GS.lv("ger"))); GS.say("Найр боллоо. +1 Ид шидийн чулуу")
 static func mcost(n: int) -> Dictionary: return {tos = 2.0 * n, gold = 50.0 * n * maxi(1, GS.lv("hureo"))}
 static func make(n: int) -> void: GS.pay(mcost(n)); med += n; GS.say("%d эм хийлээ" % n)
 static func herbs() -> float: return 1 + GS.lv("healer") * 0.5
@@ -267,7 +267,7 @@ static func doplan(j: String) -> void:
 
 static func step(dt: float) -> void:
 	var t := now(); for k in sites.keys(): if t >= sites[k].end: site_done(k)
-	for q in trips.filter(func(x): return t >= x.end): trips.erase(q); GS.res.gold += q.gold; GS.res.alt += q.alt; upd(); GS.say("Захиалга хүрлээ. +%s зоос" % GS.f(q.gold))
+	for q in trips.filter(func(x): return t >= x.end): trips.erase(q); GS.res.gold += q.gold; HU.paid("order", q.alt); upd(); GS.say("Захиалга хүрлээ. +%s зоос" % GS.f(q.gold))
 	while orders.size() < 2: orders.append(new_order())
 	if orders.size() < omax(): ord_t += dt; if ord_t >= 45: ord_t = 0.0; orders.append(new_order()); upd()
 	if otor != null and t >= otor.t1: ot_end()

@@ -422,15 +422,73 @@ func build_marks() -> void:
 		mark(st, "gold" if b.lv >= 10 else "white", [x, y - 3.2], func(n: Node2D) -> void:
 			var l := int(b.lv); stars(n, (1 if l < 15 else 2 if l < 20 else 3) if l >= 10 else clampi(l - 1, 0, 6), l >= 10)); marks[-1].append(b)
 	bobs = layer("bobs"); arrs = layer("arrs"); tops = [lo, lf, st, bobs, arrs]
-	var r: Dictionary = B.hashaa.r; var m: int = V.bub.size(); var D: Array = V.disc; var dr := Rect2(D[0], D[1], D[2], D[3])
+	signs()
+	fit_marks()
+var shopn := {}  # workshop -> [node, number on its bubble]
+func signs() -> void:  # bubbles, red marks and arrows: made again when one of them changes
+	var hk := "hashaa" if B.has("hashaa") else "ger"; var r: Dictionary = B[hk].r; var m: int = V.bub.size(); var D: Array = V.disc; var dr := Rect2(D[0], D[1], D[2], D[3]); shopn.clear()
 	for i in m: mark(bobs, "bub", [r.x + r.w / 2, r.y - 7, i - m / 2.0], func(n: Node2D) -> void: n.draw_texture_rect(Assets.t("b_" + V.bub[i]), Rect2(0, 0, 11, 11 * aspect("b_" + V.bub[i])), false))
+	for q in V.get("shop", []):
+		var b: Dictionary = B[q[0]].r; var n := mark(bobs, "shop", [b.x + b.w / 2, b.y - 6], func(n: Node2D) -> void:
+			var h := 11.0; for i in 2: n.draw_texture_rect_region(Assets.t("trees"), Rect2(-5.5, 0, 11, 11).grow(-0.7 * i), dr, [Color("c9862a"), Color("fff1d0")][i])
+			var t := icon("i_" + q[1]); if t == null: up_ver = -1; sgn = ""; return
+			var z := t.get_size() * 7.4 / maxf(t.get_width(), t.get_height()); n.draw_texture_rect(t, Rect2(Vector2(0, 5.5) - z / 2, z), false)
+			var s := str(int(GS.ws[q[0]].ready)); for k in 2: Assets.text(n.get_canvas_item(), "LiberationSans-Bold", s, 0, h + 1.5, 5.2, Color("ffe9a0") if k else Color(0, 0, 0, 0), 0, 0.0 if k else 0.9, Color(0, 0, 0, 0.85), 1.0, wsc * 3))
+		shopn[q[0]] = [n, int(GS.ws[q[0]].ready)]
 	for q in V.warn:
 		var b: Dictionary = B[q[0]].r; var at := [b.x + b.w / 2, b.y - 6]
 		mark(bobs, "ring", at, func(n: Node2D) -> void: n.draw_texture_rect_region(Assets.t("trees"), Rect2(-1, -1, 2, 2), dr, Color("4a1a10")))
 		mark(bobs, "disc", at, func(n: Node2D) -> void: n.draw_texture_rect_region(Assets.t("trees"), Rect2(-1, -1, 2, 2), dr, Color("e8a820") if q[1] else Color("d9443a")))
 		mark(bobs, "bang", at, func(n: Node2D) -> void: n.draw_texture_rect(Assets.bang(), Rect2(-0.25, -0.75, 0.5, 1.0), false))
 	for a in V.arrows: mark(arrs, "arrow", [a[1], a[2]], func(n: Node2D) -> void: n.draw_texture_rect(arrow(), Rect2(-1.5, -0.9, 9, 9), false))
+func bub_at(p: Vector2) -> String:  # the bubble under the finger
+	var bw := 11 * bsc()
+	for q in marks:
+		if not q[1] in ["bub", "shop"]: continue
+		var o := Vector2(q[2], q[3]) + (Vector2(q[4] * (bw + 1.5) + 0.75, -bw * 1.1) if q[1] == "bub" else Vector2(-bw / 2, -bw * 1.1))
+		if Rect2(o, Vector2(bw, bw * 1.1)).grow(1.5).has_point(p): return V.bub[int(round(q[4] + V.bub.size() / 2.0))] if q[1] == "bub" else V.shop[shopn.values().map(func(z): return z[0]).find(q[0])][0]
+	return ""
+func pick(k: String) -> void:
+	var h := not GS.ws.has(k); var n := EC.take(k) if h else int(GS.wtake(k)); if n < 1: return
+	rise("hashaa" if h else k, "+%d" % n if h else "+%d %s" % [n, GX.nm(GS.wdef(k).out)], {meat = "ff8a7a", milk = "ffffff", wool = "d8c7ff", gold = "ffd770"}.get(k, "ffe9a0"))
+	signs_now()
+# once a second: what stands ready, which shop is idle, what can go up
+var sgn := ""; var up_ver := -1; var up_l := []
+func signs_now() -> void:
+	if frozen or bobs == null: return
+	var bu := EC.HERD.filter(func(x): return EC.pend[x] >= 2) if B.has("hashaa") or B.has("ger") else []; var sh := []; var wn := []; var ar := []
+	for k in GS.WS + ["yard", "stable", "range"]:
+		if GS.lv(k) < 1 or not B.has(k) or GX.sites.has(k): continue
+		if GS.ws.has(k):
+			if GS.ws[k].ready >= 1: sh.append([k, GS.wdef(k).out])
+			elif not GS.ws[k].n: wn.append([k, 0])
+		elif EC.men(EC.TRB[k][0]) >= maxi(60 + 40 * (GS.lv(k) - 1), WG.acap() / 3) or WG.army() >= WG.acap(): wn.append([k, 1])
+		elif EC.TRB[k][1].keys().any(func(x): return GS.res[x] < EC.TRB[k][1][x]): wn.append([k, 0])
+	if up_ver != GS.ver:  # which buildings could go up and for how much: looked at again only after a change
+		up_ver = GS.ver; up_l = []
+		for k in B: if GS.lv(k) > 0 and not GX.sites.has(k) and not GS.upg.has(k) and GS.lv(k) < GS.D.maxb and GS.block(k) == "": up_l.append([k, GS.costs(k).get("gold", 0.0)])
+	for q in up_l: if GS.res.gold >= q[1]: var r: Dictionary = B[q[0]].r; ar.append([q[0], r.x + r.w + 0.5, r.y + r.sh * 0.2])
+	for k in shopn: var n := int(GS.ws[k].ready); if n != shopn[k][1]: shopn[k][1] = n; shopn[k][0].queue_redraw()
+	var s := str([bu, sh, wn, ar]); if s == sgn: return
+	sgn = s; V.bub = bu; V.shop = sh; V.warn = wn; V.arrows = ar
+	for q in marks.duplicate(): if q[1] in ["bub", "shop", "ring", "disc", "bang", "arrow"]: q[0].queue_free(); marks.erase(q)
+	signs(); fit_marks()
+# numbers that rise over a building and fade
+var nums := []; var lk := 0
+func rise(k: String, t: String, col := "ffe9a0") -> void:
+	if not B.has(k) or frozen or nums.size() > 7: return
+	var r: Dictionary = B[k].r; var n := Node2D.new(); add_child(n); n.position = Vector2(r.x + r.w / 2, r.y - 8 - 7 * nums.filter(func(q): return absf(q[0].position.x - r.x - r.w / 2) < 9 and q[1] < 0.6).size()); n.scale = Vector2(tag_s, tag_s)
+	n.draw.connect(func() -> void: for i in 2: Assets.text(n.get_canvas_item(), "LiberationSans-Bold", t, 0, 0, 13, Color(col) if i else Color(0, 0, 0, 0), 0, 0.0 if i else 2.2, Color(0, 0, 0, 0.8), 1.0, wsc)); nums.append([n, 0.0])
+func flow(dt: float) -> void:
+	var s := int(GS.now() + 0.5); if s != lk: lk = s; signs_now()
+	for q in nums.duplicate():
+		q[1] += dt; q[0].position.y -= dt * 7; q[0].modulate.a = maxf(0, 1 - q[1] / 1.8); if q[1] >= 1.8: q[0].queue_free(); nums.erase(q)
 
+static var ics := {}
+static func icon(k: String) -> Texture2D:  # a small picture of its own, kept after the windows let their pages go
+	if ics.has(k): return ics[k]
+	var a := Assets.at(k); var t := Assets.now(a[0]); if t == null: return null
+	var g := t.get_image(); g.decompress(); g = g.get_region(Rect2i(a[1], a[2], a[3], a[4])); g.generate_mipmaps(); ics[k] = ImageTexture.create_from_image(g); return ics[k]
 static var arw: Texture2D
 static func arrow() -> Texture2D:  # the green arrow in its golden ring (HUD pictures)
 	if arw == null: HU.load_all(HU.W); var a := Assets.at("u_arrow"); var g := Assets.now(a[0]).get_image(); g.decompress(); g = g.get_region(Rect2i(a[1], a[2], a[3], a[4])); g.generate_mipmaps(); arw = ImageTexture.create_from_image(g)
@@ -460,6 +518,7 @@ func fit_marks() -> void:
 				if not n.visible: continue
 				k = tag_s / wsc
 			"bub": p += Vector2(q[4] * (bw + 1.5) + 0.75, -bw * 1.1)
+			"shop": p.y -= bw * 1.1
 			"ring", "disc": p.y -= bw * 0.6; k = bw * 0.43 + (0.3 if q[1] == "ring" else -0.3)
 			"bang": k = bw * 0.78; p.y += bw * (-0.6 + 0.04 + 0.78 * 0.345)
 		n.position = p; n.scale = Vector2(k, k)

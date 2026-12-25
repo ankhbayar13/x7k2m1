@@ -28,7 +28,8 @@ func _p0(c: Kit) -> float:
 	if not p.bn: c.box(Rect2(0, 0, 330, 200), Color("160b05b0"), 1.2, Color("c99a4a88"), 14)
 	c.box(Rect2(0, S.y - 114, 330, 54), Color("160b05b0"), 1.2, Color("c99a4a88"), 14)
 	if p.bn: var b := Rect2(0, 0, 366, 104); cut(c, "u_pbn_s1", b, 1.0, 0.2); frame(c, b, 14)
-	ava(c, Vector2(54, 54), 58, p.sp, p.fr); var nx := 112.0; c.tx(Kit.B9, p.name, nx, 20, 21, Color.WHITE); c.tx(Kit.B7, "Lv %d · #%d" % [p.get("l", HU.PL), p.id], nx, 43, 14, Kit.CRM); c.tx(Kit.B7, p.cl, nx, 61, 14, Kit.CRM); c.row([["u_em_sw", 22], [Kit.B9, GS.f(p.get("pw", 0.0) if not mine() else WG.rank()), 22, Color("ffd770")]], nx, 85, 5, -1)
+	ava(c, Vector2(54, 54), 58, p.sp, p.fr); var nx := 112.0; c.tx(Kit.B9, p.name, nx, 20, 21, Color.WHITE); c.tx(Kit.B7, "Lv %d · #%d" % [p.get("l", EC.pl), p.id], nx, 41, 14, Kit.CRM); c.tx(Kit.B7, p.cl, nx, 58 if mine() else 61, 14, Kit.CRM); if mine(): c.bar(Rect2(nx + 118, 37, 92, 9), EC.xp / EC.need()); c.tx(Kit.B7, "%s / %s" % [GS.N(EC.xp), GS.N(EC.need())], nx + 164, 55, 11.5, Kit.CRM, 0)
+	c.row([["u_em_sw", 22], [Kit.B9, GS.f(p.get("pw", 0.0) if not mine() else WG.rank()), 22, Color("ffd770")]], nx, 85, 5, -1)
 	var r := HU.rank3(p.er); var kz: int = p.get("kz", HU.rlv()); badge3(c, 0, 116, 118, "u_rk%d" % r.i, r.n, "Одоогийн цол", Color(r.c)); badge3(c, 124, 116, 118, "u_kz%d" % kz, HU.D.rk.n[kz], "Хааны зэрэг"); var y := S.y - 108
 	for i in F.size():
 		var q := Rect2(4 + i * 52, y, 46, 46); c.dot(q.get_center(), 26, Color("fff0b8") if i == hs else Color("d9a441")); c.im("u_hp_" + F[i][0], q); c.hit(q.grow(4), w.act(func(): hs = i))

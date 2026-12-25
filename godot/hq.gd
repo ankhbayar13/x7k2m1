@@ -6,6 +6,10 @@ static var day := {}; static var wk := {}; static var tg := {}; static var tgn :
 const RES := ["gold", "wood", "grain", "stone", "meat", "alt", "stn"]
 const POOL := [["col", "%s нөөц цуглуул", 200], ["ord", "%s захиалга хүргэ", 3], ["up", "%s барилга сайжруул", 2], ["win", "%s тулалдаанд ял", 3], ["sell", "Бараа %s удаа зар", 3], ["nd", "%s наадмын тоглоом тогло", 2]]
 const WEEK := [["col", "%s нөөц цуглуул", 1500], ["ord", "%s захиалга хүргэ", 12], ["up", "%s барилга сайжруул", 8], ["win", "%s тулалдаанд ял", 12], ["nd", "%s наадмын тоглоом тогло", 8]]
+static func newday() -> void:
+	if D.is_empty(): return
+	var K := Time.get_date_string_from_unix_time(int(GS.now()) + 8 * 3600); var P := POOL.duplicate(); P.sort_custom(func(a, b): return hash(K + a[0]) % 97 < hash(K + b[0]) % 97); day = {c = {}, cl = {}, box = false, pk = P.slice(0, 3), xl = {}, xb = false}
+static func newweek() -> void: if D.size(): wk = {c = {}, cl = {}, box = false}
 static func open() -> void:
 	if D.size(): return
 	HS.open(); D = HU.D.q; c = {tat = 4, win = 23, sell = 12, ord = 7, wsq = 5, col = 1840, nd = 1, wms = 2, ta = 6, heal = 1, won = 3}
@@ -21,6 +25,7 @@ static func open() -> void:
 	for i in chap(): cc[i] = 1
 	cc.erase(chap() - 1); tg = pick_tg()
 static func did(k: String, n := 1) -> void:  # something happened in the village
+	EC.gain(EC.XPG.get(k, 0) * n); if k == "win": EC.passed(10)
 	if D.is_empty(): return
 	c[k] = c.get(k, 0) + n; day.c[k] = day.c.get(k, 0) + n; wk.c[k] = wk.c.get(k, 0) + n
 # ---- what is counted
@@ -154,10 +159,10 @@ static func srw(s: Dictionary, i: int) -> Dictionary:
 	return rw(maxi(int(s.u), ger()), 0.8 + 0.4 * i, x)
 static func crw(i: int) -> Dictionary: return rw(maxi(2, ger()), 1 + 0.08 * i, {t1 = 1 + i / 4})
 static func trw() -> Dictionary: return rw(maxi(2, ger()), 1.2, {t1 = 1})
-static func take() -> void: var q := cur(); if q and val(q) >= q.g: mc[q.id] = 1; HU.give(list(q.r), "Даалгавар биеллээ", q.t)
+static func take() -> void: var q := cur(); if q and val(q) >= q.g: mc[q.id] = 1; EC.gain(15 + 2 * ger()); HU.give(list(q.r), "Даалгавар биеллээ", q.t)
 static func stake(s: Dictionary) -> void:
 	var i: int = sc[s.id]; if i >= s.T.size() or sval(s) < s.T[i]: return
-	sc[s.id] = i + 1; HU.give(list(srw(s, i)), "Даалгавар биеллээ", s.t[i])
+	sc[s.id] = i + 1; EC.gain(10 + ger()); HU.give(list(srw(s, i)), "Даалгавар биеллээ", s.t[i])
 static func side() -> Array:  # [ready, in work, locked, first level that opens more]
 	var a := []; var b := []; var lk := 0; var lo := 99
 	for s in D.S:
@@ -169,7 +174,7 @@ static func ccur() -> int:
 	for i in D.camp.size(): if not cc.has(i): return i
 	return -1
 static func cdone(i: int) -> bool: return i >= 0 and i < chap()
-static func ctake() -> void: var i := ccur(); if cdone(i): cc[i] = 1; HU.give(list(crw(i)), "Түүхэн аян", "%d-р бүлэг" % (i + 1))
+static func ctake() -> void: var i := ccur(); if cdone(i): cc[i] = 1; EC.gain(15 + 2 * i); HU.give(list(crw(i)), "Түүхэн аян", "%d-р бүлэг" % (i + 1))
 # ---- the enemy that fits the player's strength
 static func pick_tg(no := "", mn := 0.0) -> Dictionary:
 	var pw := WG.power(); var E: Array = D.tg.filter(func(e): return e.id != no and WG.left(e.id) <= 0); if E.is_empty(): return {}
@@ -181,20 +186,20 @@ static func pick_tg(no := "", mn := 0.0) -> Dictionary:
 	return {e = pickd, w = WG.own.get(pickd.id, 0), cd = WG.cd.get(pickd.id, 0.0), p = WG.str_of(pickd)}
 static func tname(e: Dictionary) -> String: return e.n + " улс" if e.t == "kingdom" else "Дээрэмчдийн бааз Lv%d" % e.lv
 static func tdone() -> bool: return tg.size() > 0 and (WG.own.get(tg.e.id, 0) > tg.w if tg.e.t == "kingdom" else WG.cd.get(tg.e.id, 0.0) > tg.cd)
-static func ttake() -> void: if tdone(): var e: Dictionary = tg.e; var p: float = tg.p; tgn += 1; tg = pick_tg(e.id, p); HU.give(list(trw()), tname(e), "Ялалтын шагнал")
+static func ttake() -> void: if tdone(): var e: Dictionary = tg.e; var p: float = tg.p; tgn += 1; EC.gain(12 + ger()); tg = pick_tg(e.id, p); HU.give(list(trw()), tname(e), "Ялалтын шагнал")
 # ---- day, week
 static func drw(q: Array) -> Array: return [["gold", q[3] * ger()]] + ([["alt", q[4]]] if q[4] else [])
-static func xrw(week: bool) -> Array: return HU.sum([["gold", 500 * HU.PL + 1000]] + HU.ga("wkq", 2)) if week else [["gold", 60 * HU.PL + 200]]
+static func xrw(week: bool) -> Array: return HU.sum([["gold", 500 * EC.pl + 1000]] + HU.ga("wkq", 2)) if week else [["gold", 60 * EC.pl + 200]]
 static func dgo(k: String, week := false) -> int: return (wk if week else day).c.get(k, 0)
-static func dtake(q: Array) -> void: if not day.cl.has(q[0]) and dgo(q[0]) >= q[2]: day.cl[q[0]] = 1; HU.give(drw(q), "Өдрийн даалгавар", q[1])
-static func dbox() -> void: if day.cl.size() >= D.dq.size() and not day.box: day.box = true; HU.rk.p += 5; HU.give([["gold", 300 * ger()], ["alt", 5], ["stn", 10], ["rel", 1, 1]], "Өдрийн сав")
+static func dtake(q: Array) -> void: if not day.cl.has(q[0]) and dgo(q[0]) >= q[2]: day.cl[q[0]] = 1; EC.gain(10); HU.give(drw(q), "Өдрийн даалгавар", q[1])
+static func dbox() -> void: if day.cl.size() >= D.dq.size() and not day.box: day.box = true; HU.radd(5); EC.gain(40); HU.give([["gold", 300 * ger()], ["alt", 5], ["stn", 10], ["rel", 1, 1]], "Өдрийн сав")
 static func xtake(q: Array, week: bool) -> void:
 	var m: Dictionary = wk.cl if week else day.xl; if m.has(q[0]) or dgo(q[0], week) < q[2]: return
-	m[q[0]] = 1; HU.give(xrw(week), "7 хоногийн даалгавар" if week else "Нэмэлт даалгавар", q[1] % GS.f(q[2]))
-static func xbr(week: bool) -> Array: return HU.sum([["gold", (3000 if week else 250) * HU.PL]] + (HU.ga("wk", 20) if week else HU.ga("dqx", 2)) + [["stn", 40 if week else 10]])
+	m[q[0]] = 1; EC.gain(25 if week else 8); HU.give(xrw(week), "7 хоногийн даалгавар" if week else "Нэмэлт даалгавар", q[1] % GS.f(q[2]))
+static func xbr(week: bool) -> Array: return HU.sum([["gold", (3000 if week else 250) * EC.pl]] + (HU.ga("wk", 20) if week else HU.ga("dqx", 2)) + [["stn", 40 if week else 10]])
 static func xbox(week: bool) -> void:
-	if week and wk.cl.size() >= WEEK.size() and not wk.box: wk.box = true; HU.rk.p += 10; HU.give(xbr(true), "7 хоногийн сав")
-	elif not week and day.xl.size() >= 3 and not day.xb: day.xb = true; HU.give(xbr(false), "Өдрийн нэмэлт сав")
+	if week and wk.cl.size() >= WEEK.size() and not wk.box: wk.box = true; HU.radd(10); EC.gain(150); HU.give(xbr(true), "7 хоногийн сав")
+	elif not week and day.xl.size() >= 3 and not day.xb: day.xb = true; EC.gain(40); HU.give(xbr(false), "Өдрийн нэмэлт сав")
 static func wleft() -> String: var s := CW.left(); return "%d өдөр %d цаг" % [s / 86400, int(s / 3600) % 24]
 # ---- red dots: quests, day, week
 static func dots() -> Array:

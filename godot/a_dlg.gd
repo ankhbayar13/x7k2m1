@@ -49,7 +49,7 @@ func _closing(c: Kit) -> void:
 	if f > 0.4: var q := Rect2(X - 62 + cw * 1.5, S.y - 56, 188, 42); var dn := c.hit(q, _closed); c.box(q, Color("ffe08a") if dn else Color("e9bd5a"), 2, Color("ffd770"), 21); c.tx(Kit.B9, "Үргэлжлүүлэх", q.get_center().x, q.get_center().y, 15, Color("2a1604"), 0, false)
 func _closed() -> void:
 	CP.ended = {}; AY.F.erase("end"); AY.F.erase("ya"); var L := CP.free3(); if L: CP.hpick = {c = 29, o = L}
-	else: GS.res.alt += 100
+	else: HU.paid("once", 100)
 	close()
 func _paint(c: Kit) -> void:
 	if kind == "": return

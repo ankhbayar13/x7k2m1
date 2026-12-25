@@ -39,6 +39,8 @@ func _ready() -> void:
 		elif a.begins_with("--open="): open_at = a.substr(7)
 		elif a == "--bench": bench = true
 		elif a.begins_with("--monkey="): monkey = load("res://test/monkey.gd").new(); monkey.start(self, int(a.substr(9)))
+		elif a == "--ecnew": monkey = load("res://test/ecnew.gd").new(); monkey.start(self)
+		elif a == "--ecsim": monkey = load("res://test/ecsim.gd").new(); monkey.m = self
 		elif a == "--walk": load("res://test/walk.gd").go.call_deferred(self)
 		elif a == "--wtime": monkey = load("res://test/wtime.gd").new(); monkey.m = self
 		elif a.begins_with("--do="): todo = a.substr(5).split(";")
@@ -72,7 +74,7 @@ func _ready() -> void:
 	get_window().size_changed.connect(resize)
 	resize()
 	world.frozen = frozen; world.lock = lock
-	world.start(); GS.changed = went_up
+	world.start(); GS.changed = went_up; EC.fx = world.rise
 	place = load("res://place.gd").new(); place.main = self; place.w = world; world.add_child(place)
 	if view.size() == 3: world.Z = view[0]; world.set_cam(Vector2(view[1], view[2]))
 	hud.visible = not nohud
@@ -123,7 +125,7 @@ func end_war() -> void:
 # a full-screen window hides the village, so the village is not drawn or moved meanwhile
 func slept() -> void: vp.render_target_update_mode = SubViewport.UPDATE_DISABLED; tr.visible = false; hud.visible = false
 func went_up(_k: String) -> void: world.relevel()
-func _exit_tree() -> void: GS.changed = Callable(); GS.note = Callable()
+func _exit_tree() -> void: GS.changed = Callable(); GS.note = Callable(); EC.fx = Callable()
 func woke() -> void:
 	if win.full() or war: return
 	hud.count()
@@ -139,11 +141,11 @@ func _process(dt: float) -> void:
 		if shot == "": Clk.now = Time.get_unix_time_from_system()
 		Clk.t += dt
 	var u0 := Time.get_ticks_usec()
-	if war: war.tick(dt); win.pictures(dt)
+	if war: war.tick(dt); win.pictures(dt); win.beat()
 	else:
 		if not win.full():
 			world.tick(dt)
-			hud.tick(dt)
+			hud.tick(dt); world.flow(dt)
 		win.tick(dt)
 	war_s += dt
 	if war_s > 0.5 and WG.mar.size():
@@ -222,6 +224,7 @@ func tapped(q: Vector2) -> void:
 	if place.on(): place.tap(q); return
 	var p: Vector2 = world.cam + q / (world.SC * world.Z); var cv = world.caravan
 	if cv.state == "stay" and Rect2(cv.p.x - 3, cv.p.y - 6, cv.CW + 6, 24).has_point(p): win.open("trade"); return
+	var bb: String = world.bub_at(p); if bb: world.pick(bb); return
 	if world.wall.at(p): win.open("herem"); return
 	for k in GS.D.order:
 		if not world.B.has(k): continue
@@ -264,6 +267,13 @@ func _bench() -> void:
 func _step(q: String) -> void:
 	if q == "w": return
 	if q.begins_with("k:"): win.ask(q.substr(2)); return
+	if q.begins_with("xp:"): EC.gain(float(q.substr(3))); GS.step(); return
+	if q.begins_with("away:"): EC.away(float(q.substr(5))); GS.step(); return
+	if q == "new": EC.fresh(); hud.count(); return
+	if q == "age": EC.age_seen = 0; GS.step(); return
+	if q == "idle":
+		for k in GS.WS: GS.ws[k].ready = 12.0
+		world.signs_now(); hud.count(); return
 	if q.begins_with("lv:"): GS.bld[q.get_slice(":", 1)] = int(q.get_slice(":", 2)); win.redraw(); return
 	if q.begins_with("war:"): war.test(q.substr(4)); return
 	if q.begins_with("open:"): win.open(q.substr(5)); return

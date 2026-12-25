@@ -7,10 +7,10 @@ func enter(k: String) -> void: if k == "patrol": tab.gift = 4; w.key = "gift"
 func title(_k: String) -> String: return "Бэлэг"
 func bg(_k: String) -> String: return "treasure"
 func dots() -> Array:
-	var g := HU.gf; var l := 0; for q in HU.D.gift.lv: if HU.PL >= q[0] and not g.lv.has(int(q[0])): l += 1
+	var g := HU.gf; var l := 0; for q in HU.D.gift.lv: if EC.pl >= q[0] and not g.lv.has(int(q[0])): l += 1
 	return [1 if g.d7t and g.d7 < 7 else 0, 1 if g.calt else 0, l, 0, 1 if HU.pleft() <= 0 else 0, 0, 0]
 func header(c: Kit, _k: String, r: Rect2) -> void:
-	alt(c, r.end.x, r.position.y + 23); var s: String = ["7 дахь өдөр A баатар сонгож авна", "Энэ сард %d / 28 өдөр нэвтэрсэн" % HU.gf.cal, "Таны түвшин: Lv %d" % HU.PL, "", "", "", ""][t("gift")]; c.tx(Kit.B8, s, r.position.x + 14, r.position.y + 23, c.fpx(Kit.B8, s, 16, r.size.x - 120), Kit.CRM)
+	alt(c, r.end.x, r.position.y + 23); var s: String = ["7 дахь өдөр A баатар сонгож авна", "Энэ сард %d / 28 өдөр нэвтэрсэн" % HU.gf.cal, "Таны түвшин: Lv %d" % EC.pl, "", "", "", ""][t("gift")]; c.tx(Kit.B8, s, r.position.x + 14, r.position.y + 23, c.fpx(Kit.B8, s, 16, r.size.x - 120), Kit.CRM)
 func layout(k: String, r: Rect2) -> Array:
 	if k == "pickhero": return [[Rect2(r.get_center() - Vector2(260, 145), Vector2(520, 290)), _pick]]
 	var a := 162.0; return [[Rect2(r.position, Vector2(a, r.size.y)), func(c): rail(c, "gift", N, dots(), 0, I); return 0], [Rect2(r.position.x + a + 7, r.position.y, r.size.x - a - 7, r.size.y + 6), [_d7, _cal, _lv, _dq, _wh, _fr, _vip][t("gift")]]]
@@ -53,7 +53,7 @@ func _lv(c: Kit) -> float:
 	var S := c.size; var W := (S.x - 14) / 3; var H := (S.y - 6 - 7) / 2; var i := 0
 	for q in HU.D.gift.lv:
 		var l := int(q[0]); var L := HU.gl(q[1]); var got: bool = HU.gf.lv.has(l)
-		box(c, Rect2((i % 3) * (W + 7), (i / 3) * (H + 7), W, H), "Түвшин %d" % l, L, 0 if got else 1 if HU.PL >= l else 2, func():
+		box(c, Rect2((i % 3) * (W + 7), (i / 3) * (H + 7), W, H), "Түвшин %d" % l, L, 0 if got else 1 if EC.pl >= l else 2, func():
 			if not HU.gf.lv.has(l): HU.gf.lv[l] = 1; HU.give(L, "Түвшний шагнал", "Lv %d" % l), "Lv %d хүр" % l); i += 1
 	return 3 * (H + 7) - 1
 func card(c: Kit, p: String, a: String, b: String, L: Array, s: String, cb: Callable) -> float:

@@ -31,7 +31,7 @@ func _gifts(dt: float) -> void:  # after a won chapter, when the board is quiet:
 	gt += dt; if gt < 1.5: return
 	gt = 0; if CP.word: say(CP.word); CP.word = ""
 	elif CP.ended: dlg.open("end")
-	elif not CP.hpick.o.any(func(q) -> bool: return not HS.has(q)): CP.hpick = {}; GS.res.alt += 30; say("Бүх баатар танд байна. +30 Алт")
+	elif not CP.hpick.o.any(func(q) -> bool: return not HS.has(q)): CP.hpick = {}; say("Бүх баатар танд байна. +%d Алт" % HU.paid("once", 30))
 	else: dlg.open("pick")
 func say(m: String) -> void: msg = m; msg_t = 2.2; toast.queue_redraw()
 func news(m: String) -> void: say(m)

@@ -19,7 +19,7 @@ var news; var chat := []; var sec := -1; var ph_was := ""; var msg_was := false
 # Three layers: "still" is drawn once, "clock" once a second, "live" every frame (snow, red dot).
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for k in ["still", "clock", "live", "bar", "msg"]:
+	for k in ["still", "top", "clock", "live", "bar", "msg"]:
 		var c := Control.new(); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		add_child(c); part[k] = c; hots[k] = []; c.draw.connect(_part.bind(k))
 	var M = load("res://marquee.gd")
@@ -51,7 +51,12 @@ func count() -> void:  # numbers of the top line and under the portrait
 	if HU.D.is_empty(): return
 	HQ.open(); var c := HQ.cur(); var z := []
 	if c: var v := HQ.val(c); z = [c.t, "Шагнал авах" if v >= c.g else "%s / %s" % [GS.f(v), GS.f(c.g)], v >= c.g]
-	if r != res or t != tot or z != qst: res = r; tot = t; qst = z; still()
+	if r != res: res = r; part.top.queue_redraw()
+	var al: int = EC.ready_().size(); if al < 2: al = 0
+	if t != tot or z != qst or EC.pl != pl or al != alln: tot = t; qst = z; pl = EC.pl; alln = al; still()
+var pl := 0; var alln := 0
+func slot(i: int) -> Vector2: return Vector2(xs[i], 21) if i < xs.size() else Vector2(size.x / 2, 21)  # where a resource stands in the top line
+var xs := []
 func world_frozen() -> bool: return main().frozen
 
 func tick(dt: float) -> void:
@@ -70,7 +75,7 @@ func still() -> void: part.still.queue_redraw()
 func _part(k: String) -> void:
 	cv = part[k]; hots[k] = []; cur = k
 	Assets.hold(); call("_" + k); Assets.flush()
-	hot = hots.still + hots.clock + (hots.bar if tick_on else [])
+	hot = hots.still + hots.top + hots.clock + (hots.bar if tick_on else [])
 
 func press(q: Vector2) -> bool:
 	pressed = ""
@@ -82,6 +87,7 @@ func release(q: Vector2) -> void:
 	for h in hot:
 		if h[0] == pressed and h[1].has_point(q):
 			if pressed == "tickx": tick_on = false
+			elif pressed == "all": EC.take_all(); main().world.signs_now(); count()
 			elif OPENS.has(pressed): main().win.open(OPENS[pressed])
 			elif pressed == "night": Clk.off = not Clk.off; msg = "Шөнийн харанхуй хаалттай" if Clk.off else "Шөнийн харанхуй нээлттэй"; msg_t = 2.0
 			elif pressed != "none": msg = "Энэ цонх дараагийн алхамд нээгдэнэ"; msg_t = 2.2
@@ -141,8 +147,7 @@ func places() -> void:
 	g = {bw = bw, bh = bh, mx = W - sr - 5 * bw - 8, my = H - sb - bh, jw = minf(480, W - sl - sr - 5 * bw - 8 - 12), rx = (W - 378) / 2, c = W - sr - 33, L = sl + 39}
 	g.jh = g.jw * 206 / 1180; g.jx = sl; g.jy = H - sb - g.jh; g.ny = 41.0; g.nx = W / 2 - 199
 
-func _still() -> void:
-	var W := size.x; var H := size.y
+func _top() -> void:
 	# --- resources: top, middle
 	var R := Rect2(g.rx, 4, 378, 34)
 	hots[cur].append(["none", R])
@@ -157,15 +162,18 @@ func _still() -> void:
 	var used := 0.0
 	for w in ws: used += (20 + w) * k + k
 	var gap := maxf(0, (av - used) / (res.size() - 1)); var x: float = R.position.x + 40.0
+	xs = []
 	for i in res.size():
 		im("r" + str(i), Rect2(x, 21 - 9 * k, 18 * k, 18 * k))
-		tx(IB, res[i], x + 20 * k, 21, 10.5 * k, Color.WHITE, -1, 0)
+		xs.append(x + 9 * k); tx(IB, res[i], x + 20 * k, 21, 10.5 * k, Color.WHITE, -1, 0)
 		x += (20 + ws[i]) * k + k + gap
+func _still() -> void:
+	var W := size.x; var H := size.y
 	# --- left: portrait, name, VIP, then the first gift
 	var o := Vector2(g.L - 43, -37)
 	for h in [["prof", 42, 77], ["pwr", 119, 32], ["herd", 151, 19], ["ppl", 170, 40], ["vip", 206, 50]]: hots[cur].append([h[0], Rect2(o + Vector2(4, h[1]), Vector2(78, h[2]))])
 	im("avi_c", Rect2(o + Vector2(21, 54), Vector2(44, 44))); im("avf", Rect2(o + Vector2(7.72, 41.35), Vector2(71.37, 69.88)))
-	tx(LB, "18", o.x + 65, o.y + 98.0, 10, Color("ffe9a8"), 0, 2)
+	tx(LB, str(EC.pl), o.x + 65, o.y + 98.0, 10, Color("ffe9a8"), 0, 2)
 	im("hudp", Rect2(o + Vector2(4, 109), Vector2(78, 106.05)), Color(0, 0, 0, 0.4)); im("hudp", Rect2(o + Vector2(4, 107), Vector2(78, 106.05)))
 	tx(LB, me, o.x + 43, o.y + 136.13, 11, Color("ffe08a"), 0, 2)
 	tx(LB, tot[0], o.x + 51.7, o.y + 161.03, 11.5, Color("fff3cf"), 0, 2); tx(LB, tot[1], o.x + 51.7, o.y + 179.03, 11.5, Color("fff3cf"), 0, 2)
@@ -179,11 +187,12 @@ func _still() -> void:
 	var c: float = g.c; var y := 6.0
 	_btn("menu", "bt_menu", Rect2(c - 20.34, y, 40.69, 42), c, ["Цэс"], y + 48.66); y += 65
 	_btn("clan", "bt_clan", Rect2(c - 12.67, y, 25.33, 38), c, ["Клан"], y + 44.66); y += 61.3
-	_btn("fr", "bt_fr", Rect2(c - 18.7, y, 37.41, 42), c, ["Найз"], y + 48.66); y += 65
-	_btn("shop", "bt_shop", Rect2(c - 19.2, y, 38.39, 42), c, ["Дэлгүүр"], y + 48.66)
+	if not EC.shut("fr"): _btn("fr", "bt_fr", Rect2(c - 18.7, y, 37.41, 42), c, ["Найз"], y + 48.66); y += 65
+	if not EC.shut("shop"): _btn("shop", "bt_shop", Rect2(c - 19.2, y, 38.39, 42), c, ["Дэлгүүр"], y + 48.66)
 	c -= 74; y = 6
 	_btn("gift", "bt_gift", Rect2(c - 19, y + 2, 38, 38), c, ["Бэлэг"], y + 48.66); if HU.gcount(): badge(c + 14, y - 2, str(HU.gcount())); y += 65
 	_btn("box", "bt_box", Rect2(c - 20.07, y - 2, 40.14, 42), c, ["Баатрын", "хайрцаг"], y + 45.78)
+	if alln: var A := Rect2(W - sr - 160, g.my - 40, 156, 32); var hc := hit("all", A); box(A, Color("e0a92e") * hc, 2, Color("f6e3a0"), 11); tx(LB, "Бүгдийг авах", A.position.x + 66, A.position.y + 16, 14, Color("3b2200"), 0, 0); badge(A.end.x - 26, A.position.y + 7, str(alln))
 	# --- below: chat on the left, the five big buttons on the right
 	_quest(); var J := Rect2(g.jx, g.jy, g.jw, g.jh); im("chat", J); hots[cur].append(["chat", J])
 	var N := ["Барилга", "Мал", "Баатар", "Дайн", "Зарах"]

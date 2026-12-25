@@ -34,7 +34,7 @@ static func pw(i: int) -> float:
 	if i >= 0: return HU.folk[i].pw
 	if pf != Engine.get_process_frames(): pf = Engine.get_process_frames(); pv = WG.rank()
 	return pv
-static func lvl(i: int) -> int: return HU.folk[i].l if i >= 0 else HU.PL
+static func lvl(i: int) -> int: return HU.folk[i].l if i >= 0 else EC.pl
 static func ago(s: float) -> String: return "онлайн" if s < 900 else "%d мин" % (s / 60) if s < 3600 else "%d цаг" % (s / 3600) if s < 86400 else "%d өдөр" % (s / 86400)
 static func friends() -> Array: var L := HU.folk.filter(func(f): return f.f == 1); L.sort_custom(func(x, y): return x.pw > y.pw); return L.map(func(f): return f.i)
 static func asked() -> Array: return HU.folk.filter(func(f): return f.f == 3).map(func(f): return f.i)
@@ -130,7 +130,7 @@ static func sbuy(q: Array) -> void:
 static func propose(i: int) -> void: hr.v = {i = i, t = GS.now(), y = 1, n = 0, me = 1}; GS.say("Зарлиг санал болголоо")
 static func vote(y: bool) -> void:
 	var v: Dictionary = hr.v; v.me = int(y); v["y" if y else "n"] += 1
-	HU.give([["gold", 80]]); GS.say("Санал бүртгэгдлээ · +80 зоос")
+	EC.gain(5); HU.give([["gold", 80]]); GS.say("Санал бүртгэгдлээ · +80 зоос")
 static func council() -> void:  # clan mates vote one after another; more than half of the members decides
 	if not hr.has("v"): return
 	var v: Dictionary = hr.v; var m := cnt(my); var k := mini(m - 1, int((GS.now() - v.t) / 8)); while v.y + v.n < k + int(v.me >= 0):

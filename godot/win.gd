@@ -16,7 +16,7 @@ func _ready() -> void:
 		for q in [[0.0, S.y * 0.3, a, b], [S.y * 0.3, S.y, b, c]]: shade.draw_polygon(PackedVector2Array([Vector2(0, q[0]), Vector2(S.x, q[0]), Vector2(S.x, q[1]), Vector2(0, q[1])]), PackedColorArray([q[2], q[2], q[3], q[3]])))
 	head.paint = _head; toast.paint = _toast; dim.color = Color(0, 0, 0, 0.62); toast.visible = true
 	GS.note = say; HU.load_all(self)
-	for f in ["w_rw", "w_pow", "w_input", "w_prof", "w_vip", "w_gift", "w_buy", "w_soc", "w_guild", "w_chat", "w_hmenu", "w_quest", "w_naad", "w_guide", "w_bld", "w_army", "w_shop", "w_res", "w_store", "w_more", "w_seal", "w_hero", "w_harm", "w_sum", "w_school", "w_war", "w_camp", "w_clan"]:
+	for f in ["w_rw", "w_pow", "w_input", "w_prof", "w_vip", "w_gift", "w_buy", "w_soc", "w_guild", "w_chat", "w_hmenu", "w_quest", "w_naad", "w_guide", "w_bld", "w_army", "w_shop", "w_res", "w_store", "w_more", "w_seal", "w_hero", "w_harm", "w_sum", "w_school", "w_war", "w_camp", "w_clan", "w_lvl"]:
 		if ResourceLoader.exists("res://%s.gd" % f): var o = load("res://%s.gd" % f).new(); o.w = self; pages[f] = o
 
 func on() -> bool: return key != "" or skey != ""
@@ -28,6 +28,8 @@ func find(k: String):
 	for f in pages: if pages[f].has(k): return pages[f]
 	return null
 func open(k: String, from := "") -> void:
+	var gk: String = {buy = "shop", soc = "fr", chat = "chat", patrol = "gift", zasag = "zasag", herem = "herem"}.get(k.get_slice(":", 0), "")
+	if gk and EC.shut(gk): say(EC.why(gk)); return
 	if k == "camp": var a: Array = main.camp_at; main.camp_at = []; back.clear(); main.go_camp(a); return  # the campaign has screens of its own
 	var p = find(k); if p == null: later(); return
 	if p.has_method("small") and p.small(k): ask(k); return  # it is only a sheet
@@ -100,7 +102,19 @@ func pictures(dt: float) -> void:  # one waiting picture in a frame, then the la
 			if k.miss.size() and k.miss.keys().all(func(id): return Assets.pics.has(id)): k.queue_redraw()
 	elif idle < 6.0:
 		idle += dt; if idle >= (6.0 if key == "" else 1.0): Assets.trim(0.0 if key == "" else Assets.KEEP); idle = 6.0
+func beat() -> bool:  # the village's work, once a second, also while a battle is on
+	var s := int(GS.now()); if s == sec: return false
+	sec = s; GS.step(); return true
+var flies: Array = []
+func fly(L: Array) -> void:  # prizes fly up to the line of resources: [[picture, from, place in the line], ..]
+	for q in L:
+		var t := TextureRect.new(); var a := Assets.at(q[0]); var x := AtlasTexture.new(); x.atlas = Assets.now(a[0]); x.region = Rect2(a[1], a[2], a[3], a[4]); t.texture = x; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.mouse_filter = MOUSE_FILTER_IGNORE; t.size = Vector2(44, 44); t.position = q[1] - t.size / 2; add_child(t); flies.append([t, q[1], main.hud.slot(q[2]), -0.14 * flies.size()])
 func tick(dt: float) -> void:
+	for q in flies.duplicate():
+		q[3] += dt; var f := clampf(q[3] / 0.75, 0, 1); var e := 2 * f * f if f < 0.5 else 1 - pow(-2 * f + 2, 2) / 2; var u := 1 - e; var m := Vector2((q[1].x + q[2].x) / 2, minf(q[1].y, q[2].y) - 90)
+		q[0].scale = Vector2.ONE * (1 - 0.55 * e); q[0].position = u * u * q[1] + 2 * u * e * m + e * e * q[2] - Vector2(22, 22) * q[0].scale.x
+		if f >= 1: q[0].queue_free(); flies.erase(q)
 	pictures(dt)
 	while slow.size():
 		var k = slow.pop_front()
@@ -109,9 +123,7 @@ func tick(dt: float) -> void:
 	if wait > 0: wait -= dt; if wait <= 0 and tk and not moved: tk.down = ti; tk.queue_redraw()
 	for p in panes: p.step(dt)
 	for p in spanes: p.step(dt)
-	var s := int(GS.now())
-	if s != sec:
-		sec = s; GS.step()
+	if beat():
 		if GS.ver != ver: redraw()
 		elif skey and find(skey).live(skey): redraw()
 		elif key and page.live(key):

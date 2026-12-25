@@ -26,7 +26,14 @@ func layout(k: String, r: Rect2) -> Array:
 	var W := (r.size.x - 14) / 3; return [[Rect2(r.position, Vector2(W, r.size.y)), _swap], [Rect2(r.position + Vector2(W + 7, 0), Vector2(W, r.size.y)), _deal], [Rect2(r.position + Vector2(2 * W + 14, 0), Vector2(W, r.size.y)), _buy]]
 
 # ---- store
-func keep(k: String) -> float: return INF if k in ["grain", "wood", "aaruul", "esgii"] else 36.0 if k == "meat" else 20.0 if k == "tos" else 0.0
+func keep(k: String) -> float:  # «sell everything» leaves what the village needs: food for 12 hours, felt for the gers, butter for medicine
+	match k:
+		"grain", "wood": return INF
+		"aaruul": return ceilf(EC.foodh() * 1.2)
+		"meat": return ceilf(EC.foodh() * 12)
+		"tos": return 40.0
+		"esgii": var s := 0.0; for g in GS.GERS: s += GS.costs(g).get("esgii", 0.0) if GS.lv(g) > 0 else 0.0; return s
+	return 0.0
 func goods() -> Array: return ["meat", "milk", "wool", "grain", "wood", "stone"] + ["airag", "aaruul", "tos", "esgii", "buuz", "arkhi", "eezgii", "boortsog", "shirdeg", "guril"].filter(func(k): return GS.res[k] >= 1)
 func total() -> float:
 	var s := 0.0
@@ -61,7 +68,9 @@ func _sell(c: Kit) -> float:
 func slide(p: Vector2) -> void: n = roundf(floorf(GS.res[item]) * clampf((p.x - sr.position.x) / sr.size.x, 0, 1)); w.spanes[0].k.queue_redraw()
 
 # ---- market
-func loss() -> float: return GS.D.brlim[1]
+func loss() -> float: return maxf(0.1, 0.3 - 0.015 * (maxi(1, GS.lv("market")) - 1))
+func blim() -> float: return 15000.0 + 6000 * (maxi(1, GS.lv("market")) - 1)
+func buylim() -> float: return 20000.0 + 5000 * (maxi(1, GS.lv("market")) - 1)
 func get_for(a: float) -> float: return floorf(a * GS.price(fr) * (1 - loss()) / GS.price(to))
 func _swap(c: Kit) -> float:
 	var S := c.size; var H := S.y - 55; c.panel(Rect2(0, 0, S.x, H)); var g := 6.0; var W := (S.x - 36 - 2 * g) / 3; var h := (H - 84 - 2 * g - 6) / 4
@@ -75,7 +84,7 @@ func set_br(j: int, k: String) -> void:
 	if j == 0: fr = k; to = to if to != k else ("wood" if k != "wood" else "meat")
 	else: to = k; fr = fr if fr != k else ("meat" if k != "meat" else "wood")
 func _deal(c: Kit) -> float:
-	var S := c.size; c.panel(Rect2(0, 0, S.x, S.y)); var hv := floorf(GS.res[fr]); var lim: float = GS.D.brlim[0]; var left := lim - GS.brd; var h := (S.y - 100) / 3; var room: float = GS.cap_of(to) - GS.res[to]
+	var S := c.size; c.panel(Rect2(0, 0, S.x, S.y)); var hv := floorf(GS.res[fr]); var lim := blim(); var left := lim - GS.brd; var h := (S.y - 100) / 3; var room: float = GS.cap_of(to) - GS.res[to]
 	c.row([["i_" + fr, 34], [Kit.B9, "➜", 22, Color("ffd770")], ["i_" + to, 34]], S.x / 2, 34, 12)
 	for i in 3:
 		var a: float = minf([10.0, 50.0, hv][i], left); var g := get_for(a); c.btn(Rect2(18, 60 + i * h, S.x - 36, minf(62, h - 7)), "%s ➜ %s" % [GS.N(a), GS.N(minf(g, room))], w.act(trade.bind(a)), 0, 19, "" if i < 2 else "Бүгд", a < 1 or a > hv or g < 1 or room < 1)
@@ -87,14 +96,14 @@ func _buy(c: Kit) -> float:
 	var S := c.size; var H := S.y - 55; c.panel(Rect2(0, 0, S.x, H)); c.tx(Kit.TI, "Зоосоор авах", S.x / 2, 30, 20, Kit.GLD, 0); var h := (H - 84) / 3; var W := (S.x - 36 - 44 - 7) / 2
 	for i in 3:
 		var k: String = ["wood", "stone", "grain"][i]; var y := 52 + i * h; c.fit("i_" + k, Rect2(16, y, 40, h - 8))
-		for j in 2: var a: int = [1000, 10000][j]; var p := ceilf(a * GS.price(k) * 5.4); c.btn(Rect2(62 + j * (W + 7), y, W, minf(56, h - 7)), "+" + GS.f(a), w.act(func(): GS.res.gold -= p; GS.res[k] += a; GS.buyd += a), 0, 15, GS.f(p), GS.res.gold < p or GS.buyd + a > 45000 or GS.res[k] + a > GS.cap(), "", "i_gold")
-	c.tx(Kit.B7, "Өнөөдөр %s / 45K" % GS.cn(GS.buyd), S.x / 2, H - 22, 13, Kit.SM, 0); c.btn(Rect2(0, S.y - 48, S.x, 46), "Найр, эм", go("feast"), 1, 16); return 0
+		for j in 2: var a: int = [1000, 10000][j]; var p := ceilf(a * GS.price(k) * GS.sell_mult() * 4); c.btn(Rect2(62 + j * (W + 7), y, W, minf(56, h - 7)), "+" + GS.f(a), w.act(func(): GS.res.gold -= p; GS.res[k] += a; GS.buyd += a), 0, 15, GS.f(p), GS.res.gold < p or GS.buyd + a > buylim() or GS.res[k] + a > GS.cap(), "", "i_gold")
+	c.tx(Kit.B7, "Өнөөдөр %s / %s" % [GS.cn(GS.buyd), GS.cn(buylim())], S.x / 2, H - 22, 13, Kit.SM, 0); c.btn(Rect2(0, S.y - 48, S.x, 46), "Найр, эм", go("feast"), 1, 16); return 0
 
 # ---- animals
 func cap1() -> int: return int(GS.D.pencap[GS.lv("hashaa")])
 func cost(k: String, m: int) -> float:
 	var s := 0.0
-	for i in m: s += floorf(GS.D.an[k].cost * (1 + (GS.an[k] + i) * 0.1))
+	for i in m: s += EC.herd_cost(k, GS.an[k] + i)
 	return s
 func _pen(c: Kit) -> float:
 	var S := c.size; var H := S.y - 55; c.panel(Rect2(0, 0, S.x, H)); c.fit("cp0_1", Rect2(24, 14, S.x - 48, H - 94)); var t := 0; for k in AN: t += GS.an[k]
@@ -115,9 +124,9 @@ func _herd(c: Kit) -> float:
 		for j in 2: c.btn(Rect2(bx + j * (BW - 46), y, 46, 29 if lo else 32), ["−", "+"][j], w.act(func(): q[k] = clampi(q[k] + [-1, 1][j], 1, room)), 1, 20)
 		c.tx(Kit.B9, str(q[k]), bx + BW / 2, y + 15, 19, Color.WHITE, 0); c.btn(Rect2(bx, y + (30 if lo else 34), BW, 34 if lo else 36), "Авах " + GS.N(p), w.act(func(): GS.res.gold -= p; GS.an[k] += q[k]; GS.say("+%d %s" % [q[k], a.n]); q[k] = 1), 0, 15, "", GS.res.gold < p, "i_gold")
 	var z := Rect2(2 * (W + 7), H + 7, W, H); c.panel(z, 18); c.tx(Kit.TI, "Минутад", z.get_center().x, z.position.y + 26, 18, Kit.GLD, 0); var n := 0
-	for u in [["meat", 3.37], ["milk", 4.4], ["wool", 3.37], ["gold", 3.37]]:
-		var s := 0.0; for k in AN: s += GS.an[k] * GS.D.an[k][u[0]]
-		var o := z.position + Vector2(18 + (n % 2) * (W - 28) / 2, 44 + (n / 2) * (H - 56) / 2); var iw := minf(34, W * 0.16); c.fit("i_" + u[0], Rect2(o, Vector2(iw, (H - 60) / 2))); c.tx(Kit.B9, "+%d" % roundi(s * u[1]), o.x + iw + 4, o.y + (H - 60) / 4, minf(15, W * 0.082), Kit.GRN); n += 1
+	var R := EC.rate()
+	for u in EC.HERD:
+		var o := z.position + Vector2(18 + (n % 2) * (W - 28) / 2, 44 + (n / 2) * (H - 56) / 2); var iw := minf(34, W * 0.16); c.fit("i_" + u, Rect2(o, Vector2(iw, (H - 60) / 2))); c.tx(Kit.B9, "+%d" % roundi(R[u]), o.x + iw + 4, o.y + (H - 60) / 4, minf(15, W * 0.082), Kit.GRN); n += 1
 	return 0
 
 # ---- workers, guards, family
@@ -126,11 +135,11 @@ func _ppl(c: Kit) -> float:
 	for i in P.t: var r: int = i / 6; c.face(i, Rect2(cx - fw * 3 + (i % 6) * fw + 2, 92 + r * (fw + 2), fw - 4, fw - 4), i >= P.w)
 	var work := 0; for k in GS.wk: work += GS.wk[k]
 	var fr2: int = P.w - work; c.tx(Kit.B8, "%d хүн сул" % fr2 if fr2 > 0 else "Бүгд ажилтай", cx, S.y - 80, 16, Kit.GRN if fr2 > 0 else Kit.CRM, 0); c.btn(Rect2(18, S.y - 62, S.x - 36, 46), "Гэр бүл", go("fam"), 1, 16); return 0
-func auto() -> void: for k in WKS: GS.wk[k] = int(GS.D.wk[k])
+func auto() -> void: GS.wauto = true; GS.staff()
 func adj(k: String, d: int) -> void:
 	var s := 0; for x in GS.wk: s += GS.wk[x]
 	if d > 0 and s >= GS.people().w: GS.say("Сул хүн алга"); return
-	GS.wk[k] = clampi(GS.wk[k] + d, 0, GS.wslots(k))
+	GS.wauto = false; GS.wk[k] = clampi(GS.wk[k] + d, 0, GS.wslots(k))
 func _jobs(c: Kit) -> float:
 	var S := c.size; var W := (S.x - 7) / 2; var H := (S.y - 6 - 14) / 3; var si := 0
 	for i in 6:
@@ -144,7 +153,7 @@ func _jobs(c: Kit) -> float:
 func _guard(c: Kit) -> float:
 	var S := c.size; var P := GS.people(); c.panel(Rect2(0, 0, S.x, S.y - 6)); c.tx(Kit.TI, "Харуулын байр", S.x / 2, 36, 22, Kit.GLD, 0); c.tx(Kit.B9, "%d / %d" % [P.g, P.P], S.x / 2, 82, 32, Color.WHITE, 0)
 	for i in P.P: c.face(i, Rect2(S.x / 2 - P.P * 27 + i * 54 + 3, 112, 48, 48), true, i >= P.g)
-	for j in 2: c.btn(Rect2(S.x / 2 - 74 + j * 78, 180, 70, 54), ["−", "+"][j], w.act(func(): GS.guards = clampi(GS.guards + [-1, 1][j], 0, P.P)), 0, 28, "", P.g < 1 if j == 0 else P.g >= P.P)
+	for j in 2: c.btn(Rect2(S.x / 2 - 74 + j * 78, 180, 70, 54), ["−", "+"][j], w.act(func(): GS.guards = clampi(P.g + [-1, 1][j], 0, P.P)), 0, 28, "", P.g < 1 if j == 0 else P.g >= P.P)
 	return 0
 func _fam(c: Kit) -> float:
 	var S := c.size; var P := GS.people(); var N := 4; var W := (S.x - 21) / N; var H := 92.0

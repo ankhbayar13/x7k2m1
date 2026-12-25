@@ -32,7 +32,7 @@ func tick() -> void:
 		else: w.find("herem").deco()
 		return
 	if not w.on() and OS.has_environment("WARS"): w.open(["dain", "camp", "camp", "tribe", "arena", "clanwar", "fleet"].filter(func(k) -> bool: return w.P.any(func(p) -> bool: return p.has(k)) if "P" in w else true).pick_random()); return
-	if not w.on(): w.open(["menu", "season", "zasag", "hural", "sup", "mail", "tour", "naadam", "nd:a", "nd:r", "nd:w", "nd:ti", "guide", "guide", "help", "ntb", "quests", "soc", "guild", "chat", "prof", "vip", "gift", "new", "buy", "g:list", "chat:clan", "barilga", "res", "market", "bld:ger", "trn:hureo", "gear", "wk", "cehuud", "mal", "bag", "trade", "orders", "hosp", "winter", "seal", "grp:tar", "grp:mod", "hero", "summon", "rbox", "forge", "arm:chinggis:sword", "arm:chinggis:boots", "school", "book"][r.randi() % 26]); return
+	if not w.on(): w.open(["menu", "season", "zasag", "hural", "sup", "mail", "tour", "naadam", "nd:a", "nd:r", "nd:w", "nd:ti", "guide", "butch", "agh", "market", "guide", "help", "ntb", "quests", "soc", "guild", "chat", "prof", "vip", "gift", "new", "buy", "g:list", "chat:clan", "barilga", "res", "market", "bld:ger", "trn:hureo", "gear", "wk", "cehuud", "mal", "bag", "trade", "orders", "hosp", "winter", "seal", "grp:tar", "grp:mod", "hero", "summon", "rbox", "forge", "arm:chinggis:sword", "arm:chinggis:boots", "school", "book"][r.randi() % 26]); return
 	opened[w.skey if w.skey else w.key] = 1
 	if n % 400 == 0: GS.res = {}; GS.load_all(); GS.D.at.merge(HS.D.get("at", {})); GS.D.at.merge(WG.D.get("at", {})); GS.D.at.merge(HU.D.at); GS.res.stn = 4e5; GS.res.alt = 90000.0; GS.res.gold = 9e7; GS.ver += 1
 	if n % 90 == 0:  # let time pass
@@ -48,7 +48,7 @@ func tick() -> void:
 		if r.randf() < 0.5: m.world.wall.hit(0.3, "Дээрэмчид", false)
 		if m.world.wall.fx: m.world.wall.fx.t1 -= 9e6
 		for q in m.world.deco.later: q[0] -= 9e6
-		GS.last -= 5000
+		GS.last -= [5000, 40000][r.randi() % 2]; EC.gain(r.randf() * 4000)
 	if w.skey == "info": w.unsheet(); return
 	if w.skey and r.randf() < 0.1: w.press(Vector2(3, 380)); w.release(Vector2(3, 380)); return
 	var L := []; var A: Array = (w.spanes if w.skey else w.panes).duplicate(); if w.skey == "": A.append(null)

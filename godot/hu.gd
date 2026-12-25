@@ -111,9 +111,8 @@ static func lclaim() -> void:
 # ---- red dots
 static func gcount() -> int:
 	var n := (1 if gf.d7t and gf.d7 < 7 else 0) + (1 if gf.calt and gf.cal < 28 else 0)
-	for q in D.gift.lv: if PL >= q[0] and not gf.lv.has(int(q[0])): n += 1
+	for q in D.gift.lv: if EC.pl >= q[0] and not gf.lv.has(int(q[0])): n += 1
 	return n
-const PL := 18  # the player's level
 static func vdots() -> Array: return [false, pcan(), not lg.got, rlv() >= 1 and not rk.got]
 
 # ---- the player's card (sample numbers)
@@ -140,7 +139,13 @@ static func friend(p: Dictionary) -> void:
 		3: p.f = 1; GS.say("Найз боллоо")
 	GS.ver += 1
 # Gold (Алт) is rare: most rewards keep a share of it and pay the rest in coins (balGA in bal/bal.js)
-const GA := {wk = 0.5, once = 0.5, wheel = 0.5, camp = 0.5, dqx = 0.0, wkq = 0.0, gift = 0.0}
+static func paid(src: String, n: float) -> float:  # handed over at once; returns the gold bars that were kept
+	var a := 0.0; for r in ga(src, n): GS.res[r[0]] += r[1]; if r[0] == "alt": a = r[1]
+	return a
+static func mix(P: Dictionary, src: String) -> Dictionary:  # a prize {gold, alt, ..}: the bars that are not kept become coins
+	if P.get("alt", 0.0) > 0: var a: float = P.alt; P.alt = 0.0; for r in ga(src, a): P[r[0]] = P.get(r[0], 0.0) + r[1]
+	return P
+const GA := {war = 0.0, order = 0.0, winter = 0.0, cw = 0.0, wk = 0.5, once = 0.5, wheel = 0.5, camp = 0.5, dqx = 0.0, wkq = 0.0, gift = 0.0}
 static func ga(src: String, n: float) -> Array:
 	var k := 0.0 if GA[src] == 0 else minf(n, maxf(1, roundf(n * GA[src]))); return ([["alt", k]] if k > 0 else []) + ([["gold", (n - k) * 300 * maxi(1, GS.lv("ger"))]] if n > k else [])
 static func sum(L: Array) -> Array:  # the same thing twice becomes one

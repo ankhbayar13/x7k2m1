@@ -4,7 +4,7 @@ class_name GS
 static var D := {}
 static var res := {}; static var bld := {}; static var upg := {}; static var an := {}; static var it := {}
 static var ws := {}; static var tt := {}; static var trj = null; static var uj = null; static var gear := {}; static var tal := {}
-static var sold := 0.0; static var brd := 0; static var buyd := 0; static var wk := {}; static var guards := 6; static var ver := 0
+static var sold := 0.0; static var brd := 0; static var buyd := 0; static var wk := {}; static var guards := 99; static var dead := 0; static var dead_t := 0.0; static var wauto := true; static var ver := 0
 static var note: Callable   # shows a short message
 static var changed: Callable  # a building got a new level
 const GERS := ["ger", "ger2", "ger3", "ger4", "ger5"]; const WS := ["airag", "aaruul", "tos", "esgii", "buuz"]; const SUB := ["yard", "stable", "range"]
@@ -22,9 +22,10 @@ static func load_all() -> void:
 	for k in ["t_spr", "t_arc", "t_cav"]: tt[k] = [{t_spr = 260, t_arc = 190, t_cav = 210}[k], 0, 0, 0, 0, 0, 0, 0, 0, 0]
 	for t in ["cav", "archer", "foot"]: gear[t] = {}
 	tal = {l = {}, q = null, q2 = null, q2u = 0.0, ak = 4}
-	GX.start()
+	dead = 0; dead_t = 0.0; guards = 99; wauto = true; EC.reset(); GX.start()
 
-static func now() -> float: return Time.get_unix_time_from_system()
+static var warp := 0.0  # tests move the clock forward
+static func now() -> float: return Time.get_unix_time_from_system() + warp
 static func lv(k: String) -> int: return bld.get(k, 0)
 static func say(s: String) -> void:
 	if note.is_valid(): note.call(s)
@@ -59,7 +60,7 @@ static func pay(c: Dictionary) -> void: for k in c: res[k] -= c[k]
 static func add(k: String, n: float) -> void: res[k] = minf(maxf(cap_of(k), res.get(k, 0.0)), res.get(k, 0.0) + n)
 static func price(k: String) -> float: return D.items[k][1]
 static func sell_mult() -> float: return D.sell[lv("market")] * BN.sell()
-static func quota() -> float: return 488680.0
+static func quota() -> float: return EC.quota()
 static func sell(k: String, n: float) -> void:
 	n = minf(floor(n), floor(res[k])); if n < 1: return
 	var g := floorf(n * price(k) * sell_mult()); var left := maxf(0, quota() - sold)
@@ -68,15 +69,20 @@ static func sell(k: String, n: float) -> void:
 
 # ---- buildings
 static func upq() -> int: return 1 + (1 if lv("ger") >= 3 else 0) + (1 if lv("ger") >= 5 else 0)
+static func bonus() -> float: var m := EC.mul(); return clampf(m / maxf(0.1, EC.mul_no_b()), 1, 1.6)  # the price of buildings follows the lasting bonuses of the income
 static func costs(k: String) -> Dictionary:
 	var L := lv(k); var b: Dictionary = D.bld[k]; var c := {}
 	for q in [["gold", b.c], ["wood", b.w], ["stone", b.s], ["grain", b.get("g", [])], ["esgii", b.e]]:
 		if q[1].size() > L and q[1][L] > 0: c[q[0]] = float(q[1][L])
+	if lv("ger") < 6: c.erase("esgii")
+	var g := mates(k); if k != "hureo" and (g.size() > 1 or not k in ["ger", k.rstrip("2345")] or k in ["modcex", "tarialan"]):  # fields, wood shops and small gers are raised together: the more there are, the dearer
+		var o: float = (1 + 0.5 * (g.size() - 1)) / (2.5 if k == "ger5" else 2.0 if k.begins_with("ger") else 1.5 if k[-1] in "2345" else 1.0); if o != 1: for x in c: c[x] = roundf(c[x] * o)
+	if c.has("gold") and L >= 4: c.gold = roundf(c.gold * bonus() / 10) * 10
 	return c
 static func up_time(k: String) -> float: return D.bld[k].t[lv(k)] / (1 + BN.r("bld_spd"))
 static func low() -> Array:  # buildings below the main ger, lowest first; the three yards rise with the barracks, so they do not count
 	var L := lv("ger"); var o := []
-	for k in D.gerlow: if lv(k) < L and not k in SUB: o.append(k)
+	for k in D.gerlow: if lv(k) > 0 and lv(k) < L and not k in SUB: o.append(k)
 	o.sort_custom(func(a, b): return [upg.has(a), lv(a), D.gerlow.find(a)] < [upg.has(b), lv(b), D.gerlow.find(b)])
 	return o
 static func block(k: String) -> String:
@@ -123,7 +129,25 @@ static func eff(k: String, L: int) -> Array:  # [[name, value]]
 static func hm(k: String, L: int) -> int: return int(D.hm[0 if k == "ger" else 1][L])
 static func people() -> Dictionary:
 	var M := 0; for k in GERS: if lv(k) > 0: M += hm(k, lv(k))
-	M += int(BN.r("cul_pop")); var t := mini(M, int(D.pop.t)); return {t = t, m = M, g = guards, P = int(D.pop.P), w = t - guards - (1 if GX.otor != null else 0)}
+	M = maxi(2, M + int(BN.r("cul_pop"))); var t := maxi(1, M - dead); var P := posts(); var g := clampi(mini(P, guards), 0, t - 1); return {t = t, m = M, g = g, P = P, w = maxi(1, t - g) - (1 if GX.otor != null else 0)}
+static func posts() -> int:  # places for guards: the herds and every wood shop
+	var ty := 0; for k in an: ty += int(an[k] > 0)
+	var n := clampi(maxi(1 + lv("ger") / 3, ty), 1, 7); for k in EC.WOODS: if lv(k) > 0 and not GX.sites.has(k): n += 1
+	return n
+const WKS := ["modcex", "airag", "aaruul", "tos", "esgii", "buuz"]
+static func staff() -> void:  # the free people go to the shop that is emptiest; with fewer people the fullest shop gives one back
+	var L := WKS.filter(func(k): return lv(k) > 0 and not GX.sites.has(k)); var w: int = people().w; var s := 0
+	for k in WKS:
+		if wauto or not k in L: wk[k] = 0
+		wk[k] = mini(int(wk.get(k, 0)), wslots(k)); s += wk[k]
+	while s > w:
+		var b := ""; for k in L: if wk[k] > 0 and (b == "" or wk[k] > wk[b]): b = k
+		if b == "": break
+		wk[b] -= 1; s -= 1
+	while wauto and s < w:
+		var b := ""; for k in L: if wk[k] < wslots(k) and (b == "" or wk[k] / float(wslots(k)) < wk[b] / float(wslots(b))): b = k
+		if b == "": break
+		wk[b] += 1; s += 1
 static func pic(k: String) -> String: return D.bld[k].p[clampi(lv(k), 0, 25)]
 
 # ---- workshops
@@ -131,8 +155,9 @@ static func wdef(k: String, m := -1) -> Dictionary:
 	if m < 0: m = ws[k].m
 	var d: Dictionary = D.ws[k]; return {inp = d.alt["in"], out = d.alt.id, t = float(d.alt.t)} if m else {inp = d["in"], out = d.out, t = float(d.t)}
 static func wper(k: String) -> float: return wdef(k).t / (1 + 0.1 * (lv(k) - 1)) / (1 + BN.r("eco_proc")) / maxf(0.3, wspeed(k))
+static func wbase(k: String) -> float: return 1.0 + (1 if lv(k) >= 6 else 0) + (1 if lv(k) >= 12 else 0)  # people for the full speed
 static func wspeed(k: String) -> float:
-	var bs := 2.0 if k == "modcex" else 1.0; var n: float = wk.get(k, 0); return maxf(0.3, minf(1, n / bs)) + 0.12 * maxf(0, n - bs)
+	var bs := wbase(k); var n: float = wk.get(k, 0); return maxf(0.3, minf(1, n / bs)) + 0.12 * maxf(0, n - bs)
 static func wslots(k: String) -> int: return 3 + (1 if lv(k) >= 6 else 0) + (1 if lv(k) >= 12 else 0)
 static func wcost(k: String, n: float, m := -1) -> Dictionary:
 	var u: Dictionary = wdef(k, m).inp; var o := {}; for x in u: o[x] = ceil(u[x] * n * (0.75 if lv(k) >= 15 else 1.0))
@@ -140,7 +165,7 @@ static func wcost(k: String, n: float, m := -1) -> Dictionary:
 static func wleft(k: String) -> float: var s: Dictionary = ws[k]; return maxf(0, (s.n - s.d) * wper(k) - s.t) if s.n else 0.0
 static func wmax(k: String) -> int:
 	var s: Dictionary = ws[k]; var u := wcost(k, 1); var n := INF
-	for x in u: n = minf(n, floor(res[x] / u[x]))
+	for x in u: n = minf(n, floor(maxf(0, res[x] - (EC.foodh() * 12 if k == "buuz" and x in ["grain", "meat"] else 0.0)) / u[x]))  # dumplings leave the army its food
 	var used: float = floor(s.ready) + s.n - s.d; n = minf(n, 250 * lv(k) - used); n = minf(n, cap_of(wdef(k).out) - res[wdef(k).out] - used)
 	var h := 12 if lv(k) >= 10 else 10 if lv(k) >= 5 else 8
 	return int(maxf(0, minf(n, floor((h * 3600 - wleft(k)) / wper(k)))))
@@ -172,7 +197,7 @@ static func wstep(k: String, dt: float) -> void:
 	if s.d >= s.n: s.n = 0; s.d = 0; s.t = 0.0; say("%s: захиалга бэлэн" % D.bld[k].n); ver += 1
 
 # ---- time
-static var last := 0.0
+static var last := 0.0; static var sv := -1
 static func step() -> void:
 	var t := now(); var dt := t - last if last else 0.0; last = t
 	for k in upg.keys():
@@ -183,7 +208,9 @@ static func step() -> void:
 	if trj != null and t >= trj.end: tt[trj.k][0] += trj.n; say("Сургалт дууслаа: +%d" % trj.n); trj = null; ver += 1
 	if uj != null and t >= uj.end: tt[uj.k][uj.i] += uj.n; say("%d цэрэг ахилаа" % uj.n); uj = null; ver += 1
 	for q in ["q", "q2"]: if tal[q] != null and t >= tal[q].end: tdone(q)
-	GX.step(dt)
+	if dead: dead_t += dt; if dead_t > 600: dead_t = 0.0; dead -= 1; ver += 1; say("Гэр бүлийн нэг хүн эргэн нэгдлээ")
+	if sv != ver: sv = ver; staff()
+	GX.step(dt); EC.step(dt)
 
 # ---- research. A node: 5 levels; the Kharkhorum ones are single steps of a building
 const WDB := {hk = "khk", ls = "lsm", hs = "hsm"}
@@ -229,12 +256,12 @@ static func tnow(q: String) -> void:
 	res.alt -= c; tal[q].end = 0.0; step()
 static func tdone(q: String) -> void:
 	var id: String = tal[q].id; tal[q] = null; ver += 1
-	if id == "ak": tal.ak += 1; say("Академи Lv %d боллоо" % tal.ak); return
-	tal.l[id] = int(tal.l.get(id, 0)) + 1; say("%s %d/5" % [tnode(id).n, tal.l[id]])
+	if id == "ak": tal.ak += 1; EC.passed(10); say("Академи Lv %d боллоо" % tal.ak); return
+	tal.l[id] = int(tal.l.get(id, 0)) + 1; EC.gain(5); EC.passed(5); say("%s %d/5" % [tnode(id).n, tal.l[id]])
 static func tbuild(n: Dictionary) -> void:
 	var c: Dictionary = n.c[0]; if twhy(n) != "" or tlv(n): return
 	if not has(c): say("Нөөц хүрэхгүй байна"); return
-	pay(c); var k: String = WDB[n.wd]; bld[k] = lv(k) + 1; ver += 1; say("%s %d/5" % [n.nm, bld[k]]); if changed.is_valid(): changed.call(k)
+	pay(c); var k: String = WDB[n.wd]; bld[k] = lv(k) + 1; ver += 1; EC.passed(25); say("%s %d/5" % [n.nm, bld[k]]); if changed.is_valid(): changed.call(k)
 static func tnext(b: String):  # first study that can start now
 	for n in D.tal.n[b]: if tlv(n) < 5 and twhy(n) == "" and tbusy(n.id) == "": return n
 	return null

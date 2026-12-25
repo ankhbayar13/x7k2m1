@@ -35,7 +35,10 @@ func header(c: Kit, k: String, r: Rect2) -> void:
 		for s in SL[gt]:
 			var l: int = GS.gear[gt].get(s[0], 0); var v: int = GV[l - 1] if l else 0; a += v if s[2] == "a" else 0; h += v if s[2] == "h" else 0
 		c.row([[Kit.B8, "Цохилт", 13, Kit.CRM], [Kit.B9, "+%d%%" % a, 16, Kit.GRN], [Kit.B8, "Бие", 13, Kit.CRM], [Kit.B9, "+%d%%" % h, 16, Kit.GRN]], (x + r.end.x - 104) / 2, r.position.y + 23)
-	else: c.row([["i_grain", 25], [Kit.B9, GS.cn(GS.res.grain), 16, Color.WHITE], ["i_wood", 25], [Kit.B9, GS.cn(GS.res.wood), 16, Color.WHITE]], r.end.x - 126, r.position.y + 23, 7, 1)
+	else:
+		var U := [[Kit.B8, "Арми цагт", 13, Kit.CRM], ["i_meat", 20], [Kit.B9, GS.N(EC.foodh()), 14, Color.WHITE], ["i_grain", 20], [Kit.B9, GS.N(EC.foodh()), 14, Color.WHITE]]; if EC.payh() > 0: U += [["i_gold", 20], [Kit.B9, GS.N(EC.payh()), 14, Color.WHITE]]
+		if r.size.x > 520: c.row(U, r.position.x + 8, r.position.y + 23, 5, -1)
+		c.row([["i_grain", 25], [Kit.B9, GS.cn(GS.res.grain), 16, Color.WHITE], ["i_wood", 25], [Kit.B9, GS.cn(GS.res.wood), 16, Color.WHITE]], r.end.x - 126, r.position.y + 23, 7, 1)
 	var b := "smith" if k == "gear" else "hureo"; c.btn(Rect2(r.end.x - 100, r.position.y + 3, 100, 40), "Lv %d ▲" % GS.lv(b), go("bld:" + b), 0, 15)
 func layout(k: String, r: Rect2) -> Array:
 	if k == "gear": return [[Rect2(r.position, r.size + Vector2(0, 6)), _gear]]
@@ -71,6 +74,7 @@ func _box(c: Kit) -> float:
 	if J[0] != null: job(c, J[0], S.y - 116, "%s цэрэг %s" % [GS.N(J[0].n), J[1]], w.act(skip.bind(J[2]))); c.btn(Rect2(22, S.y - 74, S.x - 44, 54), "Хурдасгагч", w.find("spd").speed.bind("t:" + J[2]), 1, 18); return 0
 	if sel >= tier(): c.tx(Kit.B8, "Хуаран Lv %d-д нээгдэнэ" % sel, S.x / 2, S.y * 0.6, 18, Kit.ORG, 0); c.btn(Rect2(x, S.y - 80, W, 60), "Хуаран ахиулах", go("bld:hureo"), 0, 20); return 0
 	if sel and most() < 1: c.tx(Kit.B8, "%d-р шатны цэрэг алга" % sel, S.x / 2, S.y * 0.6, 18, Kit.ORG, 0); c.btn(Rect2(x, S.y - 80, W, 60), "%d-р шат сургах" % sel, w.act(pick.bind(t, sel - 1)), 0, 20); return 0
+	if sel == 0 and EC.hungry: c.tx(Kit.B8, "Тариа дууссан тул сургахгүй", S.x / 2, S.y * 0.6, 17, Kit.ORG, 0); c.btn(Rect2(x, S.y - 80, W, 60), "Зах", go("market"), 0, 20); return 0
 	if sel == 0 and WG.army() >= WG.acap(): c.tx(Kit.B8, "Арми дүүрсэн: %s" % GS.N(WG.acap()), S.x / 2, S.y * 0.6, 18, Kit.ORG, 0); c.btn(Rect2(x, S.y - 80, W, 60), "Хуаран ахиулах", go("bld:hureo"), 0, 20); return 0
 	n = clampi(n, 0, most()); var q := calc(); var ok: bool = n > 0 and GS.has(q.c); var g := maxi(1, ceili(q.s / 300))
 	c.tx(Kit.B9, str(n), x + 30, y + 21, 27, Color.WHITE, 0); sr = Rect2(x + 78, y, W - 78 - 92, 42); slider(c, sr, float(n) / maxf(1, most()), slide); c.btn(Rect2(x + W - 82, y, 82, 42), "Бүгд", w.act(func(): n = most()), 1, 15)

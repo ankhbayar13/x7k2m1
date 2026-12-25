@@ -29,9 +29,9 @@ static func attack(main, e: Dictionary, t: int) -> void:
 	if WG.left(e.id) > 0: GS.say("%s дараа" % GS.tm(WG.left(e.id))); return
 	var q := pts(e, t); var P := prize(e, t)
 	WG.fight(main, {n = e.n, p = might(e, t), ty = e.ty, kt = "clan", bi = 3, g = P[0][1], m = P[1][1], alt = 1}, func(r: Dictionary) -> void:
-		if r.win: own += q; WG.cd[e.id] = GS.now() + 1800
+		if r.win: own += q; EC.gain(30); EC.passed(8); WG.cd[e.id] = GS.now() + 1800
 		main.win.open("clanwar"); GS.say("+%d оноо" % q if r.win else "Ялагдлаа. Оноо аваагүй"))
 static func won_last() -> bool: return LAST.a > LAST.b and LAST.own > 0
 static func claim() -> void:
 	if got or not won_last(): return
-	got = true; var g := roundf(maxf(500, WG.power()) * 0.8); GS.add("gold", g); GS.res.alt += 8; GS.ver += 1; GS.say("+%s зоос, +8 Алт" % GS.f(g))
+	got = true; var g := roundf(maxf(500, WG.power()) * 0.8); g += 8 * 300 * maxi(1, GS.lv("ger")); EC.passed(30); GS.add("gold", g); GS.ver += 1; GS.say("+%s зоос" % GS.f(g))

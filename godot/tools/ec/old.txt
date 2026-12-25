@@ -1,0 +1,13 @@
+const ST=JSON.parse(require('fs').readFileSync('/tmp/cmp/states.json','utf8')); const out=[]; const V0=a.g.vt; const T0=Math.ceil(V0/7200e3)*7200e3+600e3; a.w.__sea=function(q){ a.g.vt=T0+q*1800e3; };
+ev(`window.__say=[]; window.__SS=JSON.stringify(S); say=function(t){ __say.push(String(t)); };`);
+for(const s of ST){ a.w.__st=JSON.stringify(s);
+ out.push(ev(`(function(){ var s=JSON.parse(__st), o={n:s.n}; window.setS=function(s){ S.bld=Object.assign({},s.bld); S.sites={}; S.upg={}; S.pos=S.pos||{}; for(var k in S.bld) if(S.bld[k]>0&&!S.pos[k]) S.pos[k]={x:120,y:300};
+  S.animals=Object.assign({},s.an); Object.assign(S.res,s.res); S.pl=s.pl; S.xp=0; S.rk=S.rk||{}; S.rk.p=0; if(S.vip) S.vip.end=0; S.tal={}; S.law={}; S.pend={meat:0,milk:0,wool:0,gold:0}; S.dead=[]; S.bal={}; S.eco={}; S.pop=null;
+  TR.forEach(function(T){ S.tt=S.tt||{}; S.tt[T.k]=s.tt[T.k].slice(); S.res[T.k]=s.tt[T.k].reduce(function(a,b){return a+b},0); }); S.proc={}; try{ S.ord=null; }catch(e){} S.last=Date.now(); }; setS(s);
+  o.rsb=rsb('eco_prod'); o.jn=joinedN(); o.rk=rkProd(); o.mul=prodMul(); o.rate={}; [0,1,2,3].forEach(function(q){ __sea(q); o.rate[gSeasonK()]=rate(); });
+  o.wood=ecoWoodRate(); o.stone=stoneRate(); o.farm=farmTot(); o.cap=cap(); o.food=upkeepPerH(); o.meat=ecoMeatH(); o.wage=ecoWageH(); o.acap=armyCap(); o.pop=popCap(); o.work=window.popWorkers?popWorkers():0; 
+  __sea(0); o.quota=ecoSellInfo().quota; o.sm=sellMult(); o.trc=['yard','stable','range'].map(trCap); o.need=xpNeed(S.pl);
+  o.cost={}; for(var k in S.bld) if(S.bld[k]>0&&S.bld[k]<25){ try{ o.cost[k]=upCost(k); }catch(e){} }
+  __sea(0); o.beast=['honi','yamaa','uher','aduu','temee'].map(k=>bqCost1(k,S.animals[k]||0)); try{ o.feast=ecoFeastCost?ecoFeastCost().gold:0; }catch(e){ o.feast=null; } S.wk={m:0,a:{}}; S.pop=null; o.wk=wrkAlloc(); o.post=gPostList?gPostList().length:0; o.off={}; [0.5,2,8,24].forEach(function(h){ __sea(0); setS(s); var b=JSON.parse(JSON.stringify(S.res)); tick(Math.min(h*3600,rkOffS())); var d={}; for(var k in S.res){ var x=S.res[k]-(b[k]||0); if(Math.abs(x)>0.01&&k.indexOf('t_')!==0) d[k]=x; } for(var k in S.pend) d['p_'+k]=S.pend[k]; TR.forEach(function(T){ d['n_'+T.k]=S.res[T.k]-b[T.k]; }); o.off[h]=d; });
+ setS(s); o.xp=[]; for(var i=0;i<40;i++){ addXP(100); o.xp.push([S.pl,S.xp]); } return JSON.stringify(o); })()`)); }
+a.g.vt=V0; return out;

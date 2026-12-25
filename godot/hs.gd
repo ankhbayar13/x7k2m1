@@ -102,10 +102,10 @@ static func pay(c: Dictionary) -> bool:
 	GS.pay(c); return true
 static func level(id: String) -> void:
 	if lv(id) >= 30 or not pay(lvcost(id)): return
-	lvl[id] = lv(id) + 1; GS.say("%s Lv %d боллоо" % [H[id].n, lv(id)])
+	lvl[id] = lv(id) + 1; EC.gain(3); GS.say("%s Lv %d боллоо" % [H[id].n, lv(id)])
 static func star_up(id: String) -> void:
 	if not can_star(id): return
-	sh[id] = shn(id) - stc(id); own[id] = star(id) + 2; GS.say("%s %d одтой боллоо" % [H[id].n, star(id)])
+	EC.gain(20 * (star(id) + 1)); sh[id] = shn(id) - stc(id); own[id] = star(id) + 2; GS.say("%s %d одтой боллоо" % [H[id].n, star(id)])
 static func skill_up(id: String, i: int) -> void:
 	if not skopen(id, i) or skl(id, i) >= mini(10, skcap(id)) or not pay({stn = float(skcost(id, i))}): return
 	if not sl.has(id): sl[id] = [1, 1, 1, 1]
@@ -172,9 +172,9 @@ static func fuse(L: Array, s: String) -> Dictionary:  # {x = new piece, back = s
 static func price(n: int, one: float) -> int: return roundi(one * 4.5) if n == 5 else int(one * n)
 static func give(id: String) -> Dictionary:
 	var g := {id = id, s = int(H[id].s), nw = false, up = 0, st = 0}
-	if not has(id): own[id] = 1; g.nw = true; newh[id] = 1
+	if not has(id): own[id] = 1; g.nw = true; newh[id] = 1; EC.gain({5: 80, 4: 40, 3: 20}.get(g.s, 20))
 	else:
-		sh[id] = shn(id) + int(D.K.dup); while can_star(id): star_up_quiet(id); g.up += 1
+		sh[id] = shn(id) + int(D.K.dup); while can_star(id): EC.gain(20 * (star(id) + 1)); star_up_quiet(id); g.up += 1
 	g.st = star(id); return g
 static func star_up_quiet(id: String) -> void: sh[id] = shn(id) - stc(id); own[id] = star(id) + 2
 static func pool(s: int) -> Array: return ids.filter(func(i): return H[i].s == s and not H[i].lim)
@@ -197,7 +197,7 @@ static func summon(n: int, free := false) -> Array:
 		if H[id].s >= 5: sp = 0
 		elif sp >= int(D.K.pity): id = pool(5).pick_random(); sp = 0
 		o.append(give(id))
-	o.sort_custom(func(a, b): return a.s > b.s); return o
+	EC.passed(2 * n); o.sort_custom(func(a, b): return a.s > b.s); return o
 static func rbox(n: int) -> Array:
 	var c := price(n, D.K.rb); if GS.res.alt < c: GS.say("Алт хүрэхгүй байна"); return []
 	GS.res.alt -= c; var o := []
@@ -207,7 +207,7 @@ static func rbox(n: int) -> Array:
 			if x < D.K.rw[str(q)]: s = q; break
 			x -= D.K.rw[str(q)]
 		var P: Array = D.R.filter(func(r): return r.s == s); var r: Dictionary = P.pick_random(); rel[r.id] = int(rel.get(r.id, 0)) + 1; o.append(r)
-	o.sort_custom(func(a, b): return a.s > b.s); return o
+	EC.passed(5 * n); o.sort_custom(func(a, b): return a.s > b.s); return o
 
 # ---- hero school: 24 hours for a level; seats by the school's level
 const DAY := 86400.0

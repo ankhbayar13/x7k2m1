@@ -93,7 +93,8 @@ static func give(P: Dictionary) -> Array:
 static func win(c: int, s: int, h: bool, F) -> Dictionary:
 	HQ.did("win"); var n := stars(F); var o := st(c, s, h); var b := base(c, s, h); var k := (1.0 if o == 0 else 0.0) + (0.2 if o < 2 and n > 1 else 0.0) + (0.3 if o < 3 and n > 2 else 0.0); if k == 0: k = 0.1
 	var P := {gold = b[0] * k, meat = b[1] * k, stn = 3.0 + (6 if h else mini(6, (c * 4 + mini(s, 3)) / 4)), alt = 0.0}; var boss := s == ns(c) - 1; var R := {n = n, first = o == 0, end = boss and o == 0 and not h, note = ""}
-	if boss and o == 0 and not h: P.gold += 1000 * (c + 1); P.alt = 3.0 + c
+	if boss and o == 0 and not h: P.gold += 1000 * (c + 1); P.alt = 3.0 + c; HU.mix(P, "camp"); EC.gain(80)
+	if o == 0 and not h: EC.gain(15 + 5 * s)
 	var rl := {}; if R.end: rl = _end(c, R)
 	R.o = o; var B := _box(c, s, h); var stn: float = P.stn; P.erase("stn"); _put(B, P); if stn: GS.res.stn = GS.res.get("stn", 0.0) + stn; B.x.append(["stn", stn, ""])
 	if rl: B.x.append(["hrl_" + rl.id, 1.0, " " + rl.n + " " + "★".repeat(int(rl.s))])
@@ -125,7 +126,7 @@ static func _end(c: int, R: Dictionary) -> Dictionary:
 	elif c >= 13:
 		var L := crew().filter(func(q) -> bool: return HS.star(q) < 6)
 		if L: var q: String = L.pick_random(); var k := 3 + (c - 13) / 3; var up := gift(q, k); word = "%s: +%d хэлтэрхий%s" % [HS.H[q].n, k, " · од нэмэгдлээ!" if up else ""]
-	if c == 29: GS.res.alt = GS.res.get("alt", 0.0) + 500; ended = {r = charm(5)}
+	if c == 29: HU.paid("once", 500); ended = {r = charm(5)}
 	return charm(1) if c < 13 or c in [17, 21, 25] else {}
 static func sweep(c: int, s: int, h: bool) -> bool:  # three stars: the prize without a fight
 	if st(c, s, h) < 3 or not spend(): return false
@@ -161,7 +162,8 @@ static func _raid_end(F: HB, e: Dictionary) -> Dictionary:
 	var hp := 0.0; for u in F.live(0): hp += u.hp
 	var fr := hp / maxf(1, F.p0); var my := {inf = {frac = fr}, cav = {frac = fr}, arch = {frac = fr}}; var L := WG.lose(my, F.won); var n := 0
 	for k in L: n += L[k]
-	return {prize = give({gold = e.g, meat = e.m, stn = 3.0 + e.bi}) if F.won else [], note = "Цэрэг алдсан: %s" % GS.f(n) if n else ""}
+	if F.won: HQ.did("win"); EC.gain(40); if HQ.c.size(): HQ.c.won = HQ.c.get("won", 0) + 1
+	return {prize = give(HU.mix({gold = float(e.g), meat = float(e.m), stn = 3.0 + e.bi, alt = 1.0}, "war")) if F.won else [], note = "Цэрэг алдсан: %s" % GS.f(n) if n else ""}
 
 # ---- «Тэмцээн» of the menu: three opponents a day, fought like a raid but without losses
 static func tour(main, o: Dictionary) -> void:
@@ -220,6 +222,6 @@ static func _apay() -> bool:
 static func _aend(F: HB, o: Dictionary) -> Dictionary:
 	var q := apts(o); er = maxi(0, er + (q[0] if F.won else -q[1])); opp = []; HU.me.er = er; BN.best = maxi(BN.best, er); var P := {}
 	if F.won:
-		HQ.did("win"); aw += 1; P.alt = 1.0; if not afw: afw = true; P.gold = maxf(200, o.tp * 0.3); P.alt = 3.0
+		HQ.did("win"); aw += 1; P.alt = 1.0; if not afw: afw = true; P.gold = maxf(200, o.tp * 0.3); P.alt = 3.0; EC.passed(10)
 	else: al += 1
-	return {prize = give(P), note = ("+%d оноо" % q[0] if F.won else "−%d оноо" % q[1]) + " · Нийт %d" % er}
+	return {prize = give(HU.mix(P, "war")), note = ("+%d оноо" % q[0] if F.won else "−%d оноо" % q[1]) + " · Нийт %d" % er}
