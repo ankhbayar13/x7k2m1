@@ -346,7 +346,7 @@ function relMig(){ if(!S.heq) S.heq={}; if(S.equip&&S.equip.length){ const b=Obj
 function relicMul(hid){ relMig(); let a=0,h=0; (hid&&S.heq[hid]||[]).forEach(id=>{ const r=RELICS.find(x=>x.id===id); if(r){ if(r.st==='atk') a+=r.v/100; else h+=r.v/100; } }); const gm=gearMul(); return {a:1+a+gm.a+rsb('mil_atk')+hxA(hid)+0.03*(S.bld.temple||0),h:1+h+gm.h+rsb('mil_hp')+hxH(hid)+0.04*(S.bld.healer||0)}; }
 const ZTILE=['mp_grass','mp_forest','mp_desert','mp_snow'];
 const STAGEZ=[{n:'Ногоон тал',e:'🌿',from:0,to:1},{n:'Хангайн ой',e:'🌲',from:2,to:3},{n:'Говийн цөл',e:'🏜️',from:4,to:5},{n:'Алтайн нуруу',e:'🏔️',from:6,to:6}];
-const RATES = [[5,2],[4,6],[3,14],[2,28],[1,50]];
+const RATES = [[5,1],[4,5],[3,15],[2,29],[1,50]];
 const SUMMON_COST = 200;
 const sumAlt=n=>n===5?Math.round(SUMMON_COST*4.5):SUMMON_COST*n;
 const ENEMIES = [
@@ -654,7 +654,7 @@ function shopBadge(){ payInit(); return (S.shopT<=Date.now())?1:0; }
 const CAMP=[
  {n:'Жалайр',ic:'f_arrow',who:'Гүн Уа (Мухулайн эцэг)',req:'chinggis',bio:'steppe',river:'Хэрлэн гол',hero:'mukhulai',st:'Хэрлэн голын Жалайр овог. Боржигоны удамшлын албат байсан. 1197 оны орчим тэдний ахмад Гүн Уа хүү Мухулайг Тэмүжинд өгчээ.',en:'Мухулай Тэмүжинд үнэнч нөхөр болж нэгдлээ. Хожим тэр Дөрвөн хүлгийн нэг болно.'},
  {n:'Тайчууд',ic:'f_hawk',who:'Таргутай Хирилтуг',req:'jelme',bio:'forest',river:'Онон гол',hero:'zev',st:'Онон голын Тайчууд. Таргутай Хирилтуг залуу Тэмүжинг барьж, дөнгө зүүсэн. Тэмүжин Сорхан-Ширагийн тусламжтай оргосон.',en:'Тайчууд ялагдлаа (1200-1201 он). Тайчуудын талд байсан Бэсүд овгийн Жиргоодай (1201 онд) Тэмүжинд зүтгэж, "Зэв" нэрийг авав.'},
- {n:'Хатагин',ic:'f_sky',who:'Хатагийн тэргүүн',req:'borchi',bio:'mountain',river:'Хэнтий уул',hero:'khukhchu',st:'Хатагин аймаг 1200-1201 онд Тэмүжиний эсрэг эвсэлд оролцсон. (Яг нутаг нь тодорхойгүй тул тоглоомд Хэнтий орчим гэж үзүүлэв.)',en:'Хатагин аймаг ялагдлаа. Хөхчү бөө (Тэб Тэнгэр) таны нэгэн болов. Тэр 1206 онд Тэмүжинг Чингис хаан хэмээн өргөмжилсөн.'},
+ {n:'Хатагин',ic:'f_sky',who:'Хатагийн тэргүүн',req:'borchi',bio:'mountain',river:'Хэнтий уул',hero:'khukhchu',st:'Хатагин аймаг 1200-1201 онд Тэмүжиний эсрэг эвсэлд оролцсон. (Яг нутаг нь тодорхойгүй тул тоглоомд Хэнтий орчим гэж үзүүлэв.)',en:'Хатагин аймаг ялагдлаа. Хөхчү бөө (Тэб Тэнгэр) 1206 онд Тэмүжинг Чингис хаан хэмээн өргөмжилсөн.'},
  {n:'Салжиуд',ic:'f_altan',who:'Салжиудын тэргүүн',req:'khasar',bio:'steppe',river:'Хэрлэн, Онон орчим',hero:'belgutei',st:'Салжиуд аймаг 1201 онд Жамуха "Гурхан" болоход Тэмүжиний эсрэг эвсэлд нэгдсэн. (Яг нутаг нь тодорхойгүй.)',en:'Салжиуд ялагдлаа. Хагас дүү Бэлгүтэй дайны замд хамт болов.'},
  {n:'Хонгирад',ic:'f_kereid',who:'Дэй сэцэн',req:'chinggis',bio:'lake',river:'Буйр нуур',hero:'borte',st:'Бөртийн овог Хонгирад. Тэмүжин 9 настайдаа Дэй сэцэний охин Бөртэд сүй тавьсан. Түүхэнд Хонгирад Монголын итгэлт хүргэний аймаг байв. Энд хүчээ үзүүлж нэгдэнэ.',en:'Хонгирад овгийн хамт Бөртэ хатан танд нэгдлээ.'},
  {n:'Мэргид',ic:'f_wolf',who:'Тохтоа бэхи',req:'borchi',bio:'forest',river:'Сэлэнгэ мөрөн',hero:'boorchu',st:'Мэргидүүд Бөртийг хулгайлсан (1177 орчим). Есүхэй Мэргидээс Өэлүнг булаасных нь өшөө байв. Сэлэнгийн хавьд очиж Бөртийг ав.',en:'Бөртийг аварлаа! Мэргидүүд тарж, 1205 онд бүрмөсөн ялагдсан.'},
@@ -2614,7 +2614,7 @@ function sellAll(){
 function roll(){
   let x=Math.random()*100, acc=0, star=1;
   for(const [s,p] of RATES){ acc+=p; if(x<acc){ star=s; break; } }
-  const pool=HEROES.filter(h=>h.s===star);
+  const pool=HEROES.filter(h=>h.s===star&&!h.lim);   /* limit баатар энд орохгүй: зарласан магадлал яг таарна */
   return pool[Math.floor(Math.random()*pool.length)];
 }
 function summon(n,fr){
@@ -2693,7 +2693,7 @@ function hdImg(id,dim,cls,px){ const d=SPRDATA['hp_'+id]; if(!d) return ''; cons
 function heroListHTML(){ heroMig(); if(!S.fsGot){ S.fsGot=1; S.fsum=(S.fsum||0)+2; mailAdd('Тавтай морилно уу','2 удаа үнэгүй баатар дуудах эрх өглөө!'); } return '<h2>Баатар</h2>'; }
 function summonHTML(){
   return '<h2>Баатар дуудах</h2><button class="btn" onclick="openM(\'baatar\')">‹ Баатар</button><div class="card" style="margin-top:8px"><h3>Баатар дуудах</h3>'+
-    '<div class="sm">S+ 2% · S 6% · A 14% · B 28% · C 50%. Давхцсан баатар од нэмнэ (хэлтэрхий хүрмэгц автоматаар).</div><div class="sm" style="color:#ffd35a">Баталгаат S+: '+sumPity()+' дуудлагад</div>'+
+    '<div class="sm">S+ 1% · S 5% · A 15% · B 29% · C 50%. Давхцсан баатар од нэмнэ (хэлтэрхий хүрмэгц автоматаар).</div><div class="sm" style="color:#ffd35a">Баталгаат S+: '+sumPity()+' дуудлагад</div>'+
     (S.fsum>0?'<div class="card" style="border-color:#7fe08a"><div class="row"><div><b>🎁 Үнэгүй дуудлага: '+S.fsum+' үлдсэн</b><div class="sm">Бэлэг. 1-р дуудлага: B баатар. 2-р дуудлага: Сүбээдэй, Хубилай, Хасар, Мухулай-ийн нэг.</div></div><button class="btn" style="background:#3aa83a" onclick="summon(1,1)">Үнэгүй дуудах</button></div></div>':'')+
     '<div style="margin-top:8px" class="row"><button class="btn" '+(S.res.alt<sumAlt(1)?'disabled':'')+' onclick="summon(1)">1 удаа · '+sumAlt(1)+' '+ico('ui_gem',20)+'</button><button class="btn" '+(S.res.alt<sumAlt(5)?'disabled':'')+' onclick="summon(5)">5 удаа · '+sumAlt(5)+' '+ico('ui_gem',20)+'</button></div></div>'; }
 /* баатрын цонх нээх: hv2/hv2.js үүнийг орлоно */
@@ -17989,6 +17989,13 @@ body:has(#alv) #ckov{z-index:88!important}
   const _ag=bagHTML;
   bagHTML=function(){ const r=_ag.apply(this,arguments); const i=r.indexOf('</h2>'); let it=''; try{ it=agItems(); }catch(e){ it=''; } return i<0?it+r:r.slice(0,i+5)+it+r.slice(i+5); };
 
+  /* ---- Баатар: S баатрыг шууд Алтаар (S+ болон limit баатар орохгүй, зөвхөн байхгүй баатрыг) ---- */
+  const SHP=4000;
+  const sHeroes=()=>HEROES.filter(h=>h.s===4&&!h.lim);
+  window.sh2Hero=function(id){ const h=sHeroes().find(x=>x.id===id); if(!h) return; if(S.heroes[id]){ say('Аль хэдийн байна'); return; }
+    buyAsk(h.n+' · S баатар',SHP,()=>{ if(S.heroes[id]) return false; giveHero(id); }); };
+  window.sHeroApi={p:SHP,list:sHeroes};   /* харагдац: bal/shp2.js → Баатар таб */
+
   const TABS=[['main','nd_alt','Нүүр'],['sp','q_bolt','Хурдасгагч'],['pr','ic_power','Хамгаалалт'],['pk','ui2_chest','Багц'],['dl','vf_star','Хямдрал']];
   window.sh2Tab=function(k){ S.shTab=k; try{ fillM(); }catch(e){} try{ const m=document.getElementById('mbody'); if(m) m.scrollTop=0; }catch(e){} };
   const _sh=shopHTML;
@@ -25141,7 +25148,7 @@ function enter(){try{window.DXX_SPLSTOP&&DXX_SPLSTOP();}catch(e){}try{if(window.
       '<div class="pty" style="'+P(466,1255,58,48)+'">'+sumPity()+'</div>'+
       '<button class="hs'+(a1?'':' off')+'" style="'+P(78,1365,385,140)+'" '+(a1?'onclick="summon(1)"':'')+' aria-label="1 удаа авах"></button>'+
       '<button class="hs'+(a5?'':' off')+'" style="'+P(478,1365,385,140)+'" '+(a5?'onclick="summon(5)"':'')+' aria-label="5 удаа авах"></button>'+
-      '<div class="sinfo" onclick="sumInfo(0)"><b>Гарах магадлал</b><br>S+ 2% · S 6% · A 14% · B 28% · C 50%.<br>Давхцсан баатар од нэмнэ (хэлтэрхий хүрмэгц автоматаар).<br><span style="color:#ffd35a">Баталгаат S+: '+sumPity()+' дуудлагад</span><br><span style="opacity:.7;font-size:11px">Дарж хаана</span></div>'+
+      '<div class="sinfo" onclick="sumInfo(0)"><b>Гарах магадлал</b><br>S+ 1% · S 5% · A 15% · B 29% · C 50%.<br>Давхцсан баатар од нэмнэ (хэлтэрхий хүрмэгц автоматаар).<br><span style="color:#ffd35a">Баталгаат S+: '+sumPity()+' дуудлагад</span><br><span style="opacity:.7;font-size:11px">Дарж хаана</span></div>'+
     '</div>';
   };
 })();
@@ -30803,7 +30810,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 #chat .kM.kx .kN .kzt img{width:17px!important;height:17px!important}
 </style>
 <script src="bal/vh.js?v=5"></script>
-<script src="bal/shp2.js?v=4"></script>
+<script src="bal/shp2.js?v=5"></script>
 <script src="bal/frh.js?v=3"></script>
 <script src="bal/bagh.js?v=1"></script>
 <script src="bal/warh.js?v=1"></script>
