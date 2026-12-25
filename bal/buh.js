@@ -3,7 +3,7 @@
    iPhone/iPad: санах ой хүрэлцэхгүй тул тусдаа хуудсаар (battle3d-ийн solo шиг), бусад утсанд iframe. Унтраах: localStorage dxx_buoff='1' */
 (function(){
   if(typeof openM !== 'function' || typeof isAdm !== 'function') return;
-  var VER = '1', W = window, LS = function(k, v){ try{ if(v === undefined) return localStorage.getItem(k); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; }catch(e){ return null; } };
+  var VER = '2', W = window, LS = function(k, v){ try{ if(v === undefined) return localStorage.getItem(k); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; }catch(e){ return null; } };
   var adm = function(){ try{ return !!isAdm() && LS('dxx_buoff') !== '1'; }catch(e){ return false; } };
   var can = function(){ try{ return typeof DecompressionStream !== 'undefined' && typeof WebAssembly === 'object' && !!document.createElement('canvas').getContext('webgl2'); }catch(e){ return false; } };
   var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), busy = 0;
