@@ -24,7 +24,10 @@ for d in (C,R):
         else: base[k]=v
 for f in sorted(os.listdir(J+'/ay')):
     if f.endswith('.webp'): (base if f[0]=='s' else S)['ay/'+f]=open(J+'/ay/'+f,'rb').read()
-for i in range(1,31): S[f'ay/m{i}.mp3']=open(f'/tmp/god/mp3/m{i}.mp3','rb').read()
+for i in range(1,31): S[f'ay/m{i}.mp3']=open(f'/home/claude/x7k2m1/hf/ay/m{i}.mp3','rb').read()
+V='/tmp/god/bgm.mp3'  # the village's tune: ffmpeg -i bgm.m4a -codec:a libmp3lame -b:a 96k bgm.mp3
+if not os.path.exists(V): subprocess.run(['ffmpeg','-v','error','-y','-i','/home/claude/x7k2m1/bgm.m4a','-codec:a','libmp3lame','-b:a','96k',V],check=True)
+S['ay/v.mp3']=open(V,'rb').read()
 wr(FX,'/tmp/god/web/fx.pak'); wr(base,X+'/assets.pak'); shutil.copy(J+'/hero_data.pak',X); shutil.copy(J+'/hud0.pak',X); shutil.copy(J+'/hud.pak','/tmp/god/web/'); wr({k:v for k,v in R.items() if k.startswith('war/') and not k.endswith('.webp')},'/tmp/god/web/fight.pak'); wr({k:v for k,v in R.items() if k.startswith('map/') and not k.endswith('.webp')},'/tmp/god/web/land.pak')
 json.dump({k:len(v) for k,v in S.items()},open(X+'/files.json','w'),separators=(',',':'))
 ch=[]; old=set()

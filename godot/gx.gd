@@ -174,7 +174,7 @@ static func su(a: Array) -> int:
 static func hsum() -> int:
 	var s := 0; for k in hurt: s += su(hurt[k])
 	return s
-static func hroom() -> int: return 100 + 300 * GS.lv("healer")
+static func hroom() -> int: return maxi(100 + 300 * GS.lv("healer"), roundi(0.3 * WG.acap()))
 static func cure() -> void:
 	var tot := hsum(); if med < 1: return
 	if tot < 1: GS.say("Шархтан алга"); return
@@ -198,7 +198,7 @@ static func hgo() -> void:
 		var tw := su(hurt[k]); var want: int = pick.get(k, 0); A[k] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 		for i in 10: var x := mini(mini(hurt[k][i], want), ceili(float(pick.get(k, 0)) * hurt[k][i] / maxi(1, tw))); A[k][i] = x; hurt[k][i] -= x; want -= x
 	GS.pay(q.c); heal = {arr = A, n = q.n, start = now(), end = now() + q.t}; pick = {}; upd()
-static func hskip() -> int: return maxi(10, ceili((heal.end - now()) / 60) * 10)
+static func hskip() -> int: return maxi(1, ceili((heal.end - now()) / 300))
 static func hnow() -> void:
 	var c := hskip(); if GS.res.alt < c: GS.say("Алт хүрэхгүй байна"); return
 	GS.res.alt -= c; heal.end = 0.0; step(0.0)

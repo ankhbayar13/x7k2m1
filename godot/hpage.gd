@@ -11,12 +11,15 @@ func tabs(c: Kit, k: String, r: Rect2, N: Array, dots := [], room := 0.0, px := 
 	for i in n:
 		var q := Rect2(r.position.x + 10 + i * (W + g), r.position.y + 3, W, 41); c.btn(q, N[i], pick(k, i), 0 if t(k) == i else 1, px)
 		if i < dots.size() and dots[i]: dot(c, Vector2(q.end.x - 8, q.position.y + 5))
-func rail(c: Kit, k: String, N: Array, dots := [], hh := 0.0) -> float:  # tabs one under another
+func rail(c: Kit, k: String, N: Array, dots := [], hh := 0.0, I := []) -> float:  # tabs one under another
 	var S := c.size; var n := N.size(); var H := minf(52, (S.y - 6.0 * (n - 1)) / n) if hh == 0 else hh
 	for i in n:
-		var q := Rect2(0, i * (H + 6) + (2 if i == 0 else 0), S.x - 8, H - (2 if i == 0 else 0)); c.btn(q, N[i], pick(k, i), 0 if t(k) == i else 1, 15)
+		var q := Rect2(0, i * (H + 6) + (2 if i == 0 else 0), S.x - 8, H - (2 if i == 0 else 0)); _rl(c, q, N[i], pick(k, i), t(k) == i, I[i] if I.size() else "")
 		if i < dots.size() and dots[i]: badge(c, Vector2(q.end.x - 2, q.position.y + 8), dots[i])
 	return n * (H + 6) - 6
+func _rl(c: Kit, q: Rect2, s: String, f: Callable, on: bool, ic: String) -> void:  # tab with a picture on its left
+	if ic == "": c.btn(q, s, f, 0 if on else 1, 15); return
+	c.btn(q, "", f, 0 if on else 1); var h := minf(30, q.size.y - 12); c.fit(ic, Rect2(q.position.x + 12, q.get_center().y - h / 2, h * 1.15, h)); var x := q.position.x + 16 + h * 1.15; c.tx(Kit.B9, s, x, q.get_center().y, c.fpx(Kit.B9, s, 14.5, q.end.x - x - 12), Kit.DK if on else Kit.WH, -1, not on)
 func dot(c: Kit, p: Vector2) -> void: c.dot(p, 7, Color.WHITE); c.dot(p, 5.4, Color("e8261a"))
 func badge(c: Kit, p: Vector2, n) -> void:
 	if n is bool: dot(c, p); return

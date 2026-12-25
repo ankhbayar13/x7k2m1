@@ -98,7 +98,7 @@ static func upgrade(k: String) -> bool:
 	var w := lack(k)
 	if w != "" or upg.has(k): say(w if w != "max" else "Дээд түвшинд хүрсэн"); return false
 	pay(costs(k)); var t := now(); upg[k] = {start = t, end = t + up_time(k)}; ver += 1; return true
-static func rush_cost(sec: float) -> int: return 0 if sec <= 180 else int(ceil(sec / 240))
+static func rush_cost(sec: float) -> int: return 0 if sec <= 180 else int(ceil(sec / 300))
 static func rush(k: String) -> bool:
 	if not upg.has(k): return false
 	var c := rush_cost(upg[k].end - now())

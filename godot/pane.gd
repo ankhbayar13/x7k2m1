@@ -4,6 +4,7 @@ extends Control
 var k := Kit.new(); var off := 0.0; var v := 0.0; var side := false; var held := false
 func _init() -> void: clip_contents = true; mouse_filter = MOUSE_FILTER_IGNORE; add_child(k)
 func put(r: Rect2, dens: float, paint: Callable, sideways := false) -> void:
+	if k.get_child_count() and str(k.paint) != str(paint): for n in k.get_children(): n.visible = false
 	position = r.position; size = r.size; side = sideways; k.dens = dens; k.paint = paint; k.size = r.size; k.queue_redraw()
 func room() -> float: return maxf(0, k.h - (size.x if side else size.y))
 func move(d: float) -> void:  # finger moved by d

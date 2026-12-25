@@ -43,6 +43,7 @@ static func pic(r: Array) -> String:
 		"fsum": return "u_g_hbox"
 		"hero": return "u_hp_boorchu"
 	return "i_" + r[0]
+static var hold = null  # "take everything": the prizes are gathered here and shown once
 static func give(L: Array, t := "", s := "") -> void:
 	for r in L:
 		if GS.res.has(r[0]): GS.res[r[0]] += float(r[1])
@@ -54,7 +55,20 @@ static func give(L: Array, t := "", s := "") -> void:
 		elif r[0] == "fsum": HS.fsum += int(r[1])
 		elif x.has(r[0]): x[r[0]] += int(r[1])
 	GS.ver += 1
-	if t: W.find("rw").show(t, s, L)
+	if hold != null: hold.append_array(L)
+	elif t: W.find("rw").show(t, s, L)
+static var vic := {}  # titles of the studies window that were taken
+static var pt := {t = 0.0, last = []}  # the wheel: once in 24 hours (p32/patrol.js)
+const WL := [[14, ["grain", 1500]], [12, ["alt", 30]], [14, ["wood", 1500]], [14, ["milk", 1500]], [8, ["fsum", 1]], [12, ["gold", 1500]], [21, ["gold", 700]], [5, ["alt", 100]]]
+static func T2(s: float) -> String: var m := ceili(s / 60); return ("%d цаг " % (m / 60) if m >= 60 else "") + "%d мин" % (m % 60)
+static func pleft() -> float: return maxf(0, pt.t + 86400 - GS.now())
+static func spin() -> int:  # which part wins; the prize is handed over when the wheel stands still
+	var r := randf() * 100; var i := 0; while i < 7 and r >= WL[i][0]: r -= WL[i][0]; i += 1
+	pt.t = GS.now(); return i
+static func won(i: int) -> void:
+	var q: Array = WL[i][1]; var L := ga("wheel", q[1]) if q[0] == "alt" else [q.duplicate()]
+	if not q[0] in ["alt", "gold", "fsum"]: var b: float = GS.res[q[0]]; L[0][1] = maxf(0, minf(maxf(b, GS.cap_of(q[0])), b + 1500) - b)
+	pt.last = L; give(L, "Өдрийн бэлэг", "Эргүүлгийн шагнал")
 static func dict(d: Dictionary) -> Array:  # {gold: 5, res: {..}, relic: 3} -> rewards
 	var o := []; if d.get("alt", 0): o.append(["alt", d.alt])
 	if d.get("gold", 0): o.append(["gold", d.gold])

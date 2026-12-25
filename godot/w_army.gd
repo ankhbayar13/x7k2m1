@@ -24,10 +24,10 @@ func tname() -> String: return NM[t][sel] if sel < 7 else NM[t][6] + " " + RN[se
 func arr() -> Array: return [1, 0, 0, 0, 0, 0, 0] if t == 3 else GS.tt[TY[t][1]]
 func most() -> int:
 	if t == 3: return 0
-	return int(arr()[sel - 1]) if sel else int(clampf(minf(GS.res.grain / 6, GS.res.wood / 4), 0, 1000))
+	return int(arr()[sel - 1]) if sel else int(clampf(minf(minf(GS.res.grain / 6, GS.res.wood / 4), WG.acap() - WG.army()), 0, 1000))
 func calc() -> Dictionary:
 	var c := maxi(1, n); if sel == 0: return {c = {grain = 6.0 * c, wood = 4.0 * c}, s = maxf(5, 3 * c)}
-	var f := float(sel); return {c = {"gold": ceilf(30 * f * c), ("wood" if t == 1 else "meat"): ceilf(3 * f * c)}, s = maxf(1, ceilf(1.5 * f * c / (1 + 0.1 * (GS.lv(TY[t][3]) - 1))))}
+	var f := float(sel); return {c = {"gold": ceilf(30 * f * c), ("wood" if t == 1 else "meat"): ceilf(3 * f * c), "wool": float(sel * c)}, s = maxf(1, ceilf(1.5 * f * c / (1 + 0.1 * (GS.lv(TY[t][3]) - 1))))}
 func header(c: Kit, k: String, r: Rect2) -> void:
 	if k == "gear":
 		var x := r.position.x + 6; var tw := minf(100, (r.size.x - 290) / 3); for g in GT: c.btn(Rect2(x, r.position.y + 3, tw, 40), g[1], w.act(func(): gt = g[0]), 0 if gt == g[0] else 1, 15); x += tw + 3
@@ -71,6 +71,7 @@ func _box(c: Kit) -> float:
 	if J[0] != null: job(c, J[0], S.y - 116, "%s цэрэг %s" % [GS.N(J[0].n), J[1]], w.act(skip.bind(J[2]))); c.btn(Rect2(22, S.y - 74, S.x - 44, 54), "Хурдасгагч", w.find("spd").speed.bind("t:" + J[2]), 1, 18); return 0
 	if sel >= tier(): c.tx(Kit.B8, "Хуаран Lv %d-д нээгдэнэ" % sel, S.x / 2, S.y * 0.6, 18, Kit.ORG, 0); c.btn(Rect2(x, S.y - 80, W, 60), "Хуаран ахиулах", go("bld:hureo"), 0, 20); return 0
 	if sel and most() < 1: c.tx(Kit.B8, "%d-р шатны цэрэг алга" % sel, S.x / 2, S.y * 0.6, 18, Kit.ORG, 0); c.btn(Rect2(x, S.y - 80, W, 60), "%d-р шат сургах" % sel, w.act(pick.bind(t, sel - 1)), 0, 20); return 0
+	if sel == 0 and WG.army() >= WG.acap(): c.tx(Kit.B8, "Арми дүүрсэн: %s" % GS.N(WG.acap()), S.x / 2, S.y * 0.6, 18, Kit.ORG, 0); c.btn(Rect2(x, S.y - 80, W, 60), "Хуаран ахиулах", go("bld:hureo"), 0, 20); return 0
 	n = clampi(n, 0, most()); var q := calc(); var ok: bool = n > 0 and GS.has(q.c); var g := maxi(1, ceili(q.s / 300))
 	c.tx(Kit.B9, str(n), x + 30, y + 21, 27, Color.WHITE, 0); sr = Rect2(x + 78, y, W - 78 - 92, 42); slider(c, sr, float(n) / maxf(1, most()), slide); c.btn(Rect2(x + W - 82, y, 82, 42), "Бүгд", w.act(func(): n = most()), 1, 15)
 	var P := []; for k in q.c: P += [["i_" + k, 27], [Kit.B9, GS.N(q.c[k]), 18, Color.WHITE if GS.res[k] >= q.c[k] else Kit.RED]]

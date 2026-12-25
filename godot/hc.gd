@@ -8,7 +8,7 @@ const BUY := 3000; const SL0 := 20; const SLP := 10; const SLC := 1000; const MA
 const NM := ["Арслан", "Бүргэд", "Барс", "Ирвэс", "Шонхор", "Тайга", "Салхи", "Хулан", "Буга", "Тэнгэр", "Начин", "Чоно", "Аянга", "Манан", "Гал", "Мөрөн", "Хад", "Нар", "Сар", "Цас", "Талын", "Дөл", "Зээрд", "Бор"]
 static func open() -> void:
 	if X.size(): return
-	HS.open(); X = HU.D.clan; my = CW.my; var R := RandomNumberGenerator.new(); R.seed = 77; var H: Array = HU.D.hero.map(func(h): return h[0]); var P := WG.power(); HU.folk = []
+	HS.open(); X = HU.D.clan; my = CW.my; var R := RandomNumberGenerator.new(); R.seed = 77; var H: Array = HU.D.hero.map(func(h): return h[0]); var P := WG.rank(); HU.folk = []
 	for i in NM.size():
 		var l := R.randi_range(9, 34); var hs := H.duplicate(); for j in hs.size(): var z := R.randi_range(j, hs.size() - 1); var q = hs[j]; hs[j] = hs[z]; hs[z] = q
 		hs = hs.slice(0, R.randi_range(6, 18)); var pw := roundf(P * (0.35 + R.randf() * 1.5) / 10) * 10; var b := R.randi_range(40, 900); var ta := R.randi_range(12, 90); var cp := R.randi_range(10, 120)
@@ -32,7 +32,7 @@ static func name(i: int) -> String: return HU.folk[i].name if i >= 0 else HU.me.
 static var pf := -1; static var pv := 0.0  # the player's own power is counted once a frame: sorting a list asks for it many times
 static func pw(i: int) -> float:
 	if i >= 0: return HU.folk[i].pw
-	if pf != Engine.get_process_frames(): pf = Engine.get_process_frames(); pv = WG.power()
+	if pf != Engine.get_process_frames(): pf = Engine.get_process_frames(); pv = WG.rank()
 	return pv
 static func lvl(i: int) -> int: return HU.folk[i].l if i >= 0 else HU.PL
 static func ago(s: float) -> String: return "онлайн" if s < 900 else "%d мин" % (s / 60) if s < 3600 else "%d цаг" % (s / 3600) if s < 86400 else "%d өдөр" % (s / 86400)

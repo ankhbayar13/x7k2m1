@@ -86,16 +86,19 @@ h1{font:700 32px/1.1 Georgia,serif;color:#ffd770;margin:0}
     // music of the campaign: 30 chapters, each its own tune; the files have 0.25 s more at both ends, so they turn round without a gap
     let ac = null, cur = null, wantM = 0; const LEN = [0, 57.4, 56.2, 57.4, 57.4, 57.4, 57.4, 55.2, 56.4, 48.6, 55.85, 57.4, 57.4, 57.4, 57.35, 57.35, 57.4, 57.35, 57.4, 57.4, 57.4, 57.4, 57.4, 57.25, 57.4, 53.45, 57.4, 57.4, 54.4, 57.4, 57.4];
     const stopM = () => { if (!cur) return; const c = cur, t = ac.currentTime; cur = null; c.g.gain.cancelScheduledValues(t); c.g.gain.setValueAtTime(c.g.gain.value, t); c.g.gain.linearRampToValueAtTime(0, t + 0.5); c.s.stop(t + 0.55); };
-    window.gmus = async (k) => {
+    let vv = 0.05;   // 'v' = the village's tune, quiet as in the current game; the others are the campaign's
+    window.gvol = (v) => { vv = v; if (cur && cur.k === 'v') cur.g.gain.setTargetAtTime(v, ac.currentTime, 0.05); };
+    window.gmus = async (k, v) => {
+      if (k === 'v' && v !== undefined) window.gvol(v);
       wantM = k; if (cur && cur.k === k) return; stopM(); if (!k) return;
       try {
         if (!ac) { const A = window.AudioContext || window.webkitAudioContext; try { ac = new A({ sampleRate: 32000 }); } catch (e) { ac = new A(); } }
         if (ac.state !== 'running') await ac.resume();
         await wait(650); if (wantM !== k) return;
-        const r = await realFetch('w/ay/m' + k + '.mp3'); if (!r.ok) return;
+        const r = await realFetch(k === 'v' ? 'w/ay/v.mp3' : 'w/ay/m' + k + '.mp3'); if (!r.ok) return;
         const b = await ac.decodeAudioData(await r.arrayBuffer()); if (wantM !== k || cur) return;
-        const s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime; s.buffer = b; s.loop = true; s.loopStart = 0.25; s.loopEnd = 0.25 + LEN[k];
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.48, t + 0.9); s.connect(g).connect(ac.destination); s.start(t, 0.25); cur = { s, g, k };
+        const s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime; s.buffer = b; s.loop = true; if (k !== 'v') { s.loopStart = 0.25; s.loopEnd = 0.25 + LEN[k]; }
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(k === 'v' ? vv : 0.48, t + 0.9); s.connect(g).connect(ac.destination); s.start(t, k === 'v' ? 0 : 0.25); cur = { s, g, k };
       } catch (e) { console.error(e); }
     };
     const wake = () => { if (ac && ac.state !== 'running' && !document.hidden) ac.resume(); };

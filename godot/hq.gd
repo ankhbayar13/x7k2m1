@@ -81,6 +81,48 @@ static func hint(q: Dictionary) -> String:  # what stands in the way
 	if GS.upg.has(q.k if q.ty == "b" else "ger"): return "Сайжирч байна"
 	if q.ty == "g": var l := GS.low(); if l.size(): return "Эхлээд %d барилгыг Lv%d болго" % [l.size(), ger()]
 	return ""
+const WH := {met = "Тосгонд явж буй Мөнлиг өвгөнийг дар", honi5 = "Мал цонхонд хонин дээрх зоосны товчийг дар", hro = "Баатар дуудах цонхонд нэг баатар дууд", tat = "Дайн цонхны «Аймгийн дайн»-д дайр", win = "Дайн цонхны аль нэг тулаанд ял", sell = "Зарах цонхонд бараагаа зар", ord = "Захиалгын самбарт бараагаа хүргэ", trp = "Цэргийн хуаранд цэрэг сурга", tup1 = "Цэргийн зэргийг сонгоод «Сайжруулах» дар", gear = "Дархны газарт зэвсэг, хуягаа сайжруул", wsq = "Цех рүүгээ ороод захиалга өг", rs = "Судалгааны цонхонд нэгийг сонгоод эхлүүл", nd = "Наадмын аль нэг тоглоомыг тогло", hlv = "Баатрын сургуульд баатраа суулга", heal1 = "Эмчийн гэрт «Эдгээх» дар", clan1 = "Клан сонгоод элсэх хүсэлт явуул", ta = "3v3 аренд орж тулалд", wm = "Дэлхийн зурагт дайснаа сонгоод цуваа илгээ", wk = "Дэлхийн зурагт улс сонгоод дайр", herem1 = "Хэрмийн цонхонд «Барих» дар", hst = "Баатар цонхонд одыг нь нэм", camp = "Түүхэн аяны бүлгээ дуусга", herd = "Мал цонхонд мал худалдаж ав", col = "Барилга, мал дээр гарсан бөмбөлгийг дар", up = "Аль нэг барилгаа сайжруул"}
+const WM := {hero1 = "hro", tat1 = "tat", won = "tat", sell1 = "sell", ord1 = "ord", trp20 = "trp", trp100 = "trp", trp300 = "trp", gear1 = "gear", wsq1 = "wsq", res1 = "rs", nd1 = "nd", sch1 = "hlv", hlv5 = "hlv", hlv10 = "hlv", ta1 = "ta", wm1 = "wm"}
+static func how(id: String) -> String: return WH.get(id, WH.get(WM.get(id, ""), ""))
+static func bn(k: String) -> String: return "Гол гэр" if k == "ger" else GS.D.bld[k].sn
+static func steps(q: Dictionary) -> Array:  # what to do, one after another
+	var end := "Дуусмагц энд ирж шагналаа ав"
+	if q.ty == "g" or (q.ty == "b" and GS.lv(q.k) >= 1 and GS.lv(q.k) >= ger() and ger() < q.g):
+		if GS.upg.has("ger"): return ["Гол гэр сайжирч байна. Дуусахыг хүлээ", end]
+		var l := GS.low()
+		if l.size(): l.sort_custom(func(a, b): return GS.lv(a) < GS.lv(b)); return ["Эхлээд %s Lv %d болго" % [", ".join(l.slice(0, 3).map(bn)) + (" гэх мэт %d барилгыг" % l.size() if l.size() > 3 else "-г"), ger()], "Дараа нь Гол гэрээ сайжруул", "Энд ирж шагналаа ав"]
+		return ["Доорх товчийг дар, Гол гэр нээгдэнэ", "«Сайжруулах» товчийг дар", end]
+	if q.ty == "b":
+		var n: String = bn(q.k)
+		if GS.lv(q.k) < 1:
+			if ger() < GX.breq(q.k): return ["Эхлээд Гол гэрээ Lv %d болго" % GX.breq(q.k), "Дараа нь %s барина" % n]
+			if GX.sites.has(q.k): return ["Ажилчин %s барьж байна. Түр хүлээ" % n, end]
+			return ["Доорх товчийг дараад «Барих» дар", "Газраа сонгоод «Тавих» дар", "Баригдмагц энд ирж шагналаа ав"]
+		if GS.upg.has(q.k): return ["%s сайжирч байна. Дуусахыг хүлээ" % n, end]
+		return ["Доорх товчийг дар, %s нээгдэнэ" % n, "«Сайжруулах» товчийг дар", end]
+	return ["Доорх товчийг дар", how(q.id) if how(q.id) else "Даалгавраа биелүүл", "Энд ирж шагналаа ав"]
+# everything that can be taken on one page (0 quests, 1 day, 2 week)
+static func bag(p: int) -> Array:
+	var o := []; var q := cur()
+	if p == 0:
+		if q and val(q) >= q.g: o.append(take)
+		if cdone(ccur()): o.append(ctake)
+		if tdone(): o.append(ttake)
+		for s in side()[0]: o.append(stake.bind(s))
+	elif p == 1:
+		for x in D.dq: if not day.cl.has(x[0]) and dgo(x[0]) >= x[2]: o.append(dtake.bind(x))
+		for x in day.pk: if not day.xl.has(x[0]) and dgo(x[0]) >= x[2]: o.append(xtake.bind(x, false))
+		if day.cl.size() >= D.dq.size() and not day.box: o.append(dbox)
+		if day.xl.size() >= 3 and not day.xb: o.append(xbox.bind(false))
+	else:
+		for x in WEEK: if not wk.cl.has(x[0]) and dgo(x[0], true) >= x[2]: o.append(xtake.bind(x, true))
+		if wk.cl.size() >= WEEK.size() and not wk.box: o.append(xbox.bind(true))
+	return o
+static func all(p: int) -> void:
+	HU.hold = []; for i in 60:
+		var b := bag(p); if b.is_empty(): break
+		b[0].call()
+	var L := HU.sum(HU.hold); HU.hold = null; HU.give([], "Даалгаврын шагнал") if L.is_empty() else HU.W.find("rw").show("Даалгаврын шагнал", "", L)
 static func sval(s: Dictionary) -> int:
 	match s.id:
 		"won": return c.won

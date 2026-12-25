@@ -80,7 +80,8 @@ func _info(c: Kit) -> void:
 	c.tx(Kit.B9, "MAX" if mx else "%d/%d" % [n, need] if need else str(n), S.x - 20, y - 14, 17, Kit.GRN if mx or (need and n >= need) else Color.WHITE, 1)
 	c.bar(Rect2(x + 68, y + 4, W - 70, 11), 1.0 if mx else float(n) / need if need else 0.0, Color("7ed957") if need and n >= need else Color("eeb33f"))
 	var b := Rect2(x - 2, S.y - 70, W + 4, 54)
-	if mx: c.btn(b, "Дээд од", Callable(), 0, 20, "", true)
+	if mx and HS.extra(id): c.btn(b, "Илүү хэлтэрхий · %d" % n, w.ask.bind("h:shx"), 0, 19)
+	elif mx: c.btn(b, "Дээд од", Callable(), 0, 20, "", true)
 	elif not o and id == "yesukhei": c.btn(b, "Аяны 30-р бүлгээс", func() -> void: w.main.camp_at = ["ch", 29]; w.open("camp"), 0, 18)
 	elif not o: c.btn(b, "Дуудах", go("summon"), 0, 21)
 	elif n >= need: c.btn(b, "Од нэмэх", w.act(HS.star_up.bind(id)), 0, 21, "", false, "st1")
@@ -96,14 +97,26 @@ func icon(c: Kit, i: int, r: Rect2, col := Color.WHITE) -> void: c.im("hs_%s%d" 
 
 # ---- sheets
 func sheet(k: String, S: Vector2) -> Array:
-	var z: Vector2 = {"h:stat": Vector2(640 if HS.has(id) else 330, 330), "h:gear": Vector2(706, 340), "h:w": Vector2(430, 336), "h:r": Vector2(620, 344), "h:bio": Vector2(620, 336)}.get(k, Vector2(470, 322)); var r := Rect2((S - z) / 2, z)
+	var z: Vector2 = {"h:stat": Vector2(640 if HS.has(id) else 330, 330), "h:gear": Vector2(706, 340), "h:w": Vector2(430, 336), "h:r": Vector2(620, 344), "h:bio": Vector2(620, 336), "h:shx": Vector2(560, 336)}.get(k, Vector2(470, 322)); var r := Rect2((S - z) / 2, z)
 	if k == "h:r": return [[r, _charms], [Rect2(r.position + Vector2(16, 120), z - Vector2(32, 194)), _clist]]
 	if k == "h:bio": return [[r, _bio], [Rect2(r.position + Vector2(24, 82), z - Vector2(48, 104)), _btext]]
-	return [[r, {"h:stat": _stat, "h:gear": _gear, "h:w": _wup}.get(k, _skill)]]
+	return [[r, {"h:stat": _stat, "h:gear": _gear, "h:w": _wup, "h:shx": _shx}.get(k, _skill)]]
 func frame(c: Kit, t: String, back := "") -> void:
 	c.panel(Rect2(Vector2.ZERO, c.size)); if t: c.tx(Kit.TI, t, c.size.x / 2, 30, 22, Kit.GLD, 0)
 	var x := Vector2(c.size.x - 30, 30); c.hit(Rect2(x - Vector2(28, 28), Vector2(56, 56)), w.unsheet); c.box(Rect2(x - Vector2(15, 15), Vector2(30, 30)), Color("2a1709"), 2, Color("c9973a"), 15); c.tx(Kit.B9, "×", x.x, x.y - 1, 22, Kit.CRM, 0)
 	if back: c.im("h_back", Rect2(12, 10, 40, 40)); c.hit(Rect2(4, 2, 60, 56), w.ask.bind(back))
+func _shx(c: Kit) -> void:  # shards a six star hero no longer needs
+	var S := c.size; var n := HS.extra(id); var k: int = HS.D.K.sx[HS.H[id].s - 1]; frame(c, "Илүү хэлтэрхий · %d" % n); var y := 62.0
+	if n < 1: c.tx(Kit.B8, "Илүү хэлтэрхий алга", S.x / 2, S.y / 2, 17, Kit.CRM, 0); return
+	var B := [10, n] if n > 10 else [n]; var W := (S.x - 44 - 10 * (B.size() - 1)) / B.size()
+	for i in B.size(): var q: int = B[i]; c.btn(Rect2(22 + i * (W + 10), y, W, 50), "%d → %d" % [q, q * k], w.act(HS.to_stone.bind(id, q)), 0, 19, "i_stn")
+	c.tx(Kit.B7, "Ид шидийн чулуу болговол буцаах боломжгүй", S.x / 2, y + 66, 13.5, Kit.CRM, 0); y += 88
+	if HS.limited(id): return
+	var L := HS.same(id); var m := n / 10 * 10; c.flat(Rect2(24, y, S.x - 48, 1), Color("c99a4a66")); y += 20
+	c.tx(Kit.B8, "Эсвэл %s зэргийн баатарт" % HS.D.RN[HS.H[id].s - 1] + (": %d → %d" % [m, m / 2] if m else ""), S.x / 2, y, 16, Kit.GLD, 0); y += 18
+	if m < 10 or L.is_empty(): c.tx(Kit.B7, "10 хэлтэрхий хэрэгтэй" if m < 10 else "Ижил зэргийн баатар алга", S.x / 2, y + 34, 15, Kit.CRM, 0); return
+	var w1 := minf(92, (S.x - 44) / L.size()); var x := S.x / 2 - w1 * L.size() / 2
+	for i in L: var r := Rect2(x + 3, y, w1 - 6, 112); c.panel(r, 14); c.im("hd_" + i, Rect2(r.get_center().x - 28, y + 10, 56, 56)); c.tx(Kit.B8, HS.H[i].n, r.get_center().x, y + 78, c.fpx(Kit.B8, HS.H[i].n, 13, w1 - 18), Color.WHITE, 0); c.tx(Kit.B9, "%d/%d" % [HS.shn(i), HS.stc(i)], r.get_center().x, y + 95, 13, Kit.GLD, 0); c.hit(r, w.act(HS.to_hero.bind(id, i))); x += w1
 func arrow(c: Kit, a: String, b: String, cx: float, cy: float, px := 18.0, n := "") -> void: c.row(([[Kit.B7, n, px * 0.8, Kit.CRM]] if n else []) + [[Kit.B9, a, px, Color.WHITE], [Kit.B8, "→", px, Kit.GLD], [Kit.B9, b, px, Kit.GRN]], cx, cy, 6)
 func up(c: Kit, cost: Dictionary, x: float, y: float, W: float, th: float, s: String, cb: Callable) -> void:  # price tiles, button, and a way to get stones when short
 	var lack: bool = HS.stn() < cost.stn; c.coststile(cost, Rect2(x, y, W, th))

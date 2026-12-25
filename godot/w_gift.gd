@@ -1,17 +1,19 @@
 extends HPage
 # Gift centre: new player's 7 days, every day, level gifts, and doors to the other gifts.
-const N := ["Шинэ тоглогч", "Өдөр бүр", "Түвшин", "Даалгавар", "Өдрийн хүрд", "Найз", "VIP"]
-func has(k: String) -> bool: return k == "gift" or k == "pickhero"
+const N := ["7 хоног", "Нэвтрэх", "Түвшин", "Даалгавар", "Хүрд", "Найз", "VIP"]; const I := ["u_gt_d7", "u_gt_cal", "u_gt_lv", "u_gt_dq", "u_gt_wh", "u_gt_fr", "u_gt_vip"]
+var rot := 0.0; var busy := false; var lab := ""
+func has(k: String) -> bool: return k in ["gift", "pickhero", "patrol"]
+func enter(k: String) -> void: if k == "patrol": tab.gift = 4; w.key = "gift"
 func title(_k: String) -> String: return "Бэлэг"
 func bg(_k: String) -> String: return "treasure"
 func dots() -> Array:
 	var g := HU.gf; var l := 0; for q in HU.D.gift.lv: if HU.PL >= q[0] and not g.lv.has(int(q[0])): l += 1
-	return [1 if g.d7t and g.d7 < 7 else 0, 1 if g.calt else 0, l, 0, 0, 0, 0]
+	return [1 if g.d7t and g.d7 < 7 else 0, 1 if g.calt else 0, l, 0, 1 if HU.pleft() <= 0 else 0, 0, 0]
 func header(c: Kit, _k: String, r: Rect2) -> void:
-	alt(c, r.end.x, r.position.y + 23); var s: String = ["7 дахь өдөр A баатар сонгож авна", "7, 14, 21, 28 дахь өдөр том бэлэг", "Таны түвшин: Lv %d" % HU.PL, "", "", "", ""][t("gift")]; c.tx(Kit.B8, s, r.position.x + 14, r.position.y + 23, c.fpx(Kit.B8, s, 16, r.size.x - 120), Kit.CRM)
+	alt(c, r.end.x, r.position.y + 23); var s: String = ["7 дахь өдөр A баатар сонгож авна", "Энэ сард %d / 28 өдөр нэвтэрсэн" % HU.gf.cal, "Таны түвшин: Lv %d" % HU.PL, "", "", "", ""][t("gift")]; c.tx(Kit.B8, s, r.position.x + 14, r.position.y + 23, c.fpx(Kit.B8, s, 16, r.size.x - 120), Kit.CRM)
 func layout(k: String, r: Rect2) -> Array:
 	if k == "pickhero": return [[Rect2(r.get_center() - Vector2(260, 145), Vector2(520, 290)), _pick]]
-	var a := 162.0; return [[Rect2(r.position, Vector2(a, r.size.y)), func(c): rail(c, "gift", N, dots()); return 0], [Rect2(r.position.x + a + 7, r.position.y, r.size.x - a - 7, r.size.y + 6), [_d7, _cal, _lv, _dq, _wh, _fr, _vip][t("gift")]]]
+	var a := 162.0; return [[Rect2(r.position, Vector2(a, r.size.y)), func(c): rail(c, "gift", N, dots(), 0, I); return 0], [Rect2(r.position.x + a + 7, r.position.y, r.size.x - a - 7, r.size.y + 6), [_d7, _cal, _lv, _dq, _wh, _fr, _vip][t("gift")]]]
 func box(c: Kit, r: Rect2, s: String, L: Array, st: int, cb: Callable, no: String) -> void:  # st: 0 taken 1 now 2 later
 	c.panel(r, 18); if st == 1: c.ring(r.grow(-1), 3, Color("ffe08a"), 9)
 	c.tx(Kit.TI, s, r.get_center().x, r.position.y + 21, c.fpx(Kit.TI, s, 16, r.size.x - 24), Kit.GLD, 0); items(c, L, Rect2(r.position.x + 11, r.position.y + 35, r.size.x - 22, r.size.y - 82), 5, 74, 13, r.size.y > 150, st == 0)
@@ -38,15 +40,15 @@ func _pick(c: Kit) -> float:
 func calr(d: int) -> Array:
 	var o := {7: [["a", 30], ["r", 1, 1]], 14: [["a", 50], ["it", 1, "b8"]], 21: [["a", 60], ["r", 2, 1]], 28: [["a", 100], ["r", 1, 2]]}; return HU.gl(o[d] if o.has(d) else [[["g", 2000]], [["w", 1500]], [["a", 5]], [["m", 1500]], [["it", 1, "b1"]], [["g", 3000]]][d % 7 - 1])
 func _cal(c: Kit) -> float:
-	var S := c.size; var g := HU.gf; var gp := 5.0; var W := (S.x - 6 * gp) / 7; var H := (S.y - 6 - 3 * gp) / 4
+	var S := c.size; var g := HU.gf; var gp := 5.0; var W := (S.x - 6 * gp) / 7; var H := (S.y - 6 - 3 * gp - 48) / 4
 	for i in 28:
 		var r := Rect2((i % 7) * (W + gp), (i / 7) * (H + gp), W, H); var got: bool = i < g.cal; var now: bool = i == g.cal and g.calt; var big := i % 7 == 6; var L := calr(i + 1)
 		c.ring(r, 3 if now else 1.5, Color("ffe08a") if now or big else Color("c99a4a88"), 9, Color("6b4413f0") if now else Color("4a0f0aee") if big else Color("1c0f08ee")); c.tx(Kit.B8, str(i + 1), r.position.x + 8, r.position.y + 13, 12.5, Kit.GLD); var m := Color(1, 1, 1, 0.35 if got else 1.0); var n := L.size(); var ww := (W - 12) / n
 		for j in n: spic(c, L[j], Rect2(r.position.x + (22 if n == 1 else 6) + j * ww, r.position.y + (7 if n == 1 else 17), ww - (18 if n == 1 else 0), H - (30 if n == 1 else 40)), m); c.tx(Kit.B9, "%d★" % L[j][2] if L[j][0] == "rel" else "×1" if L[j][0] == "it" else HU.K(L[j][1]), r.position.x + 6 + (j + 0.5) * ww, r.end.y - 13, 13, Color(1, 1, 1, m.a), 0)
 		if got: c.im("e_ok", Rect2(r.get_center() - Vector2(13, 13), Vector2(26, 26)))
-		if now: c.hit(r, func():
-			if g.calt: g.calt = false; g.cal += 1; HU.give(L, "%d-р өдөр" % (i + 1)))
-	return 0
+		if now: c.hit(r, cal)
+	c.btn(Rect2(S.x / 2 - 170, S.y - 50, 340, 46), "Өнөөдрийн бэлгээ авах" if g.calt else "Энэ сарын бэлгээ бүгдийг авсан" if g.cal >= 28 else "Авсан. Маргааш ороорой", cal, 0 if g.calt else 1, 17, "", not g.calt); return 0
+func cal() -> void: var g := HU.gf; if g.calt and g.cal < 28: g.calt = false; g.cal += 1; HU.give(calr(g.cal), "Нэвтрэлтийн бэлэг", "%d-р өдөр" % g.cal); w.redraw()
 func _lv(c: Kit) -> float:
 	var S := c.size; var W := (S.x - 14) / 3; var H := (S.y - 6 - 7) / 2; var i := 0
 	for q in HU.D.gift.lv:
@@ -59,7 +61,33 @@ func card(c: Kit, p: String, a: String, b: String, L: Array, s: String, cb: Call
 	if L.size(): items(c, L, Rect2(x, y + 10, W, 84), 7, 88)
 	c.btn(Rect2(x, H - 76, W, 52), s, cb, 0, 19); return 0
 func _dq(c: Kit) -> float: return card(c, "u_em_scr", "Өдрийн даалгавар", "Өдөр бүр 5 даалгавар биелүүлээд хайрцаг ав", [["gold", 300], ["alt", 5], ["rel", 1, 3]], "Нээх", func(): w.open("quests", "gift"))
-func _wh(c: Kit) -> float: return card(c, "u_em_wheel", "Өдрийн хүрд", "Өдөрт 1 удаа үнэгүй эргүүлнэ", [], "Эргүүлэх", go("patrol"))
+func _wh(c: Kit) -> float:  # the wheel turns right here
+	var S := c.size; var H := S.y - 6; var D := H - 34; c.panel(Rect2(0, 0, S.x, H)); var o := Vector2(26 + D / 2, H / 2 + 8); var x := D + 50; var W := S.x - x - 20
+	while c.get_child_count() < 9: c.add_child(Kit.new())
+	var k: Kit = c.get_child(0); k.visible = true; k.z_index = 0; k.dens = c.dens; k.size = Vector2(D, D); k.pivot_offset = k.size / 2; k.position = o - k.size / 2; k.rotation = rot; k.paint = func(q): q.im("u_pt_wheel", Rect2(0, 0, D, D)); return 0
+	for i in 8: _lab(c.get_child(i + 1), o, D, i, c.dens)
+	var p: Kit = null
+	if c.get_child_count() < 10: c.add_child(Kit.new())
+	p = c.get_child(9); p.visible = true; p.dens = c.dens; p.size = Vector2(40, 60); p.position = Vector2(o.x - 20, o.y - D / 2 - 20); p.paint = func(q): q.fit("u_pt_ptr", Rect2(0, 0, 40, 56)); return 0
+	for n in c.get_children(): n.queue_redraw()
+	var lf := HU.pleft(); var done := lf > 0; c.tx(Kit.TI, "Өдрийн хүрд", x, 32, 22, Kit.GLD); var y := 60.0; var R := HU.WL.duplicate(); R.sort_custom(func(a, b): return a[0] > b[0])
+	var step := minf(24, (H - 60 - 96 - (22 if HU.pt.last else 0)) / 8)
+	for q in R:
+		c.fit(HU.pic(q[1]), Rect2(x, y - 10, 20, 20)); var nm: String = "Баатар дуудах" if q[1][0] == "fsum" else "%s %s" % [GS.f(q[1][1]), HU.nm(q[1])]; c.tx(Kit.B7, nm, x + 28, y, c.fpx(Kit.B7, nm, 13.5, W - 66), Kit.CRM); c.tx(Kit.B9, "%d%%" % q[0], x + W, y, 13.5, Color.WHITE, 1); y += step
+	if HU.pt.last and not busy: c.row([[Kit.B7, "Сүүлд:", 13, Kit.SM]] + chips(HU.pt.last, 18, 13.5), x, y + 4, 5, -1)
+	var s := "Амжилт хүсье!" if busy else "Дараагийнх: %s" % HU.T2(lf) if done else "24 цагт 1 удаа үнэгүй"; c.tx(Kit.B7, s, x + W / 2, H - 74, 13.5, Kit.CRM, 0)
+	c.btn(Rect2(x, H - 62, W, 48), "Эргэж байна" if busy else "Эргүүлсэн" if done else "Эргүүлэх", spin, 0, 18, "", busy or done); return 0
+func _lab(k: Kit, o: Vector2, D: float, i: int, dens: float) -> void:
+	k.visible = true; k.dens = dens; k.size = Vector2(64, D); k.pivot_offset = k.size / 2; k.position = o - k.size / 2; k.rotation = rot + i * PI / 4; var q: Array = HU.WL[i][1]
+	k.paint = func(z): z.fit(HU.pic(q), Rect2(18, D * 0.095, 28, 28)); z.tx(Kit.B9, GS.f(q[1]), 32, D * 0.095 + 38, 14, Color.WHITE, 0); return 0
+func turn(v: float) -> void:
+	rot = v; if w.key != "gift" or t("gift") != 4 or w.panes.size() < 2: return
+	var c: Kit = w.panes[1].k; if c.get_child_count() < 9: return
+	c.get_child(0).rotation = v; for i in 8: c.get_child(i + 1).rotation = v + i * PI / 4
+func spin() -> void:
+	if busy or HU.pleft() > 0: return
+	var i := HU.spin(); busy = true; rot = fposmod(rot, TAU); var tw: Tween = w.create_tween(); tw.tween_method(turn, rot, TAU * 6 - deg_to_rad(45 * i + randf_range(-12, 12)), 4.2).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.2); tw.tween_callback(func(): busy = false; HU.won(i); w.redraw()); w.redraw()
 func _fr(c: Kit) -> float:
 	var S := c.size; var H := (S.y - 13) / 2; var i := 0
 	for q in [["u_em_cloud", "Бүртгүүлэх", "Имэйл эсвэл Google-ээр", [["alt", 100]], "Бүртгүүлэх", func(): w.open("cloud", "gift")], ["u_em_fr", "Найзаа урь", "Найз бүрт. Найз чинь 5-р түвшинд хүрнэ", [["alt", 50], ["wood", 5000]], "Урих", func(): w.open("invite", "gift")]]:

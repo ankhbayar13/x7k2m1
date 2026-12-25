@@ -5,7 +5,7 @@ static var D := {}
 static var cd := {}; static var own := {}; static var raids := 0; static var day := -1; static var stars := {}; static var won := 0
 const K := {t_spr = "foot", t_arc = "archer", t_cav = "cav"}; const KIND := {foot = "inf", heavy = "inf", archer = "arch", cav = "cav"}
 const RT := {archer = [0.8, 1.1, 1.3], cav = [1.0, 1.0, 0.9], heavy = [1.7, 0.9, 1.3], foot = [1.1, 0.9, 1.0]}
-const EB := 1.0326086956521738; const PER := 18.3; const DAY := 3; const SKB := [0, 7, 18, 32, 51, 72, 98]; const SEA := 22
+const EB := 1.0326086956521738; const DAY := 3; const SKB := [0, 7, 18, 32, 51, 72, 98]; const SEA := 22
 const FACS := [["chinggis", "khasar", "belgutei", "oelun", "ogodei", "tolui", "jochi", "chagadai", "yesukhei"], ["mukhulai", "borchi", "boorchu"], ["jelme", "subeedei", "zev", "khubilai"], ["borte", "khukhchu", "arav", "harvaach"], ["sorkh", "hulan", "yelu", "haiyun"]]
 static func open() -> void:
 	Assets.more()
@@ -16,17 +16,53 @@ static func men(k: String) -> int:
 	for x in GS.tt[k]: n += x
 	return int(n)
 static func army() -> int: return men("t_spr") + men("t_arc") + men("t_cav")
-static func tpow(k: String) -> float:  # a rank is worth a third more than the one below
-	var p := 0.0; for i in GS.tt[k].size(): p += GS.tt[k][i] * PER * pow(1.3, i)
-	return p
+# what adds to the soldiers' strength (bal/bal.js balB, same names as bal/pwh.js): at most 150%
+const TP := [10.0, 15.0, 21.0, 28.0, 36.0, 45.0, 55.0, 67.0, 80.0, 95.0]; const YARD := {t_spr = "yard", t_arc = "range", t_cav = "stable"}; const BMAX := 1.5
+static func study(k: String) -> float:
+	var i: int = {t_spr = 1, t_cav = 2, t_arc = 3}[k]; var v := 0.0; var R: Dictionary = HU.D.get("rsb", {}); for id in GS.tal.l: if R.has(id): v += (R[id][0] + R[id][i]) * int(GS.tal.l[id])
+	return clampf(v, 0, 0.6)
+static func smith() -> float:
+	var v := 0.0; var A := load("res://w_army.gd"); for ty in A.SL: for s in A.SL[ty]: var l := int(GS.gear[ty].get(s[0], 0)); if l: v += A.GV[l - 1] / 100.0
+	return clampf(v / 6, 0, 0.2)
+static func lead(L: Array) -> float:
+	var v := 0.0; for h in L: v += 0.04 * (HS.star(h) + 1)
+	return minf(0.4, v)
+static func plus(k: String, L := squad()) -> float: return clampf(0.02 * maxf(0, GS.lv("hureo") - 1) + 0.02 * maxf(0, GS.lv(YARD[k]) - 1) + 0.01 * GS.lv("hushuu") + 0.03 * GS.lv("temple") + study(k) + lead(L) + smith() + bond(L) - 1, 0, BMAX)
+static func bonus() -> Dictionary:  # one by one, for the power window
+	var q := squad(); var y := 0.0; var s := 0.0; var r := 0.0; for k in K: y += 0.02 * maxf(0, GS.lv(YARD[k]) - 1) / 3; s += study(k) / 3; r += plus(k, q) / 3
+	var L := [["Цэргийн хуаран Lv %d" % GS.lv("hureo"), 0.02 * maxf(0, GS.lv("hureo") - 1)], ["Цэргийн барилгууд", y], ["Хөшөө Lv %d" % GS.lv("hushuu"), 0.01 * GS.lv("hushuu")], ["Сүм Lv %d" % GS.lv("temple"), 0.03 * GS.lv("temple")], ["Судалгаа", s], ["Баатрын од", lead(q)], ["Хуяг", smith()], ["Овгийн нэгдэл", bond(q) - 1]]
+	var t := 0.0; for x in L: t += x[1]
+	return {L = L, s = t, r = r, mx = BMAX}
+static func tpow(k: String, L := squad()) -> float:
+	var p := 0.0; for i in GS.tt[k].size(): p += GS.tt[k][i] * TP[i]
+	return floorf(p * (1 + plus(k, L)))
+static func acap() -> int: return roundi(100 * pow(maxi(1, GS.lv("hureo")), 1.5))
+static func kinds() -> Array: return [["Морьт цэрэг", men("t_cav"), tpow("t_cav"), "ti_w5"], ["Харваач", men("t_arc"), tpow("t_arc"), "ti_w6"], ["Явган цэрэг", men("t_spr"), tpow("t_spr"), "ti_w4"]]
+# strength of the top list (bal/pw.js): the battle strength and what was built, won, taken and learned
+static func fame() -> Array:
+	var b := 0.0; for x in GS.bld: b += 30.0 * GS.lv(x) * GS.lv(x)
+	var q := 0.0; for id in own: if str(id).substr(1).is_valid_int() and str(id)[0] == "k" and own[id] > 0: q += 20 * KP[int(str(id).substr(1))]
+	var r := 0.0; for x in HU.D.get("tech", []): if int(GS.tal.l.get(x[0], 0)) >= 5: r += 1000.0 * (x[2] + 1) * (x[2] + 1)
+	return [["Барилга", b], ["Түүхэн аян", 2.0 * CP.points() if CP.here() else 0.0], ["Эзэлсэн улс", q], ["Судалгаа", r]]
+const KP := [150, 300, 500, 800, 1200, 1700, 2300, 3000, 4000, 5200, 6800, 9500]
+static func rank() -> float:
+	var v := power(); for x in fame(): v += x[1]
+	return floorf(v)
 static func squad(n := 5) -> Array:
 	HS.open(); var L := []
 	for id in HS.own: L.append(id)
-	L.sort_custom(func(a, b) -> bool: return HS.power(a) > HS.power(b)); return L.slice(0, n)
+	var w := {}; for id in L: w[id] = HS.power(id)
+	L.sort_custom(func(a, b) -> bool: return w[a] > w[b]); var o := []  # two in the back row, three in front
+	for id in L: if o.size() < mini(n, seats()) and place_(o, id): o.append(id)
+	return o
+static func seats() -> int: return 5 if GS.lv("ger") >= 2 else 3
+static func place_(T: Array, id: String) -> bool:
+	var n := {h = 0, c = 0, b = 0}; for x in T + [id]: var k: String = HS.H[x].c; n["h" if k == "heavy" else "c" if k == "cav" else "b"] += 1
+	var c: String = HS.H[id].c; return not (n.b > 2 and c != "heavy" and c != "cav" or n.h > 2 and c == "heavy" or n.c > 2 and c == "cav" or n.h + n.c > 3 and c in ["heavy", "cav"])
 static func power() -> float:
 	var p := 0.0
-	for id in squad(): p += HS.power(id)
-	for k in K: p += tpow(k)
+	var L := squad(); for id in L: p += HS.power(id)
+	for k in K: p += tpow(k, L)
 	return floorf(p)
 static func bond(L: Array) -> float:  # heroes of one clan together
 	var m := 1.0
@@ -122,6 +158,9 @@ static func battle(main, m: Dictionary, done: Callable) -> bool:
 	return fight(main, {n = e.n if e.n else "Дээрэмчид", p = str_of(e), ty = e.ty, kt = e.t, bi = g.bi, g = g.gold + (roundf(e.p) if first else 0.0), m = g.meat, alt = alt}, func(r: Dictionary) -> void:
 		if r.win: cd[e.id] = GS.now() + (6 * 3600.0 if e.t == "kingdom" else 480.0); if e.t == "kingdom": own[e.id] = own.get(e.id, 0) + 1
 		done.call(r))
+static var warned := false  # the warning for players without a clan comes first, every time
 static func map(main) -> void:
 	if not here(): main.win.say("Зураг ачаалж байна"); return
-	var h = load("res://m_host.gd").new(); main.start_war(h); h.open(); h.relay()
+	HC.open()
+	if HC.my < 0 and not warned: warned = true; main.win.ask("nocl"); return
+	warned = false; var h = load("res://m_host.gd").new(); main.start_war(h); h.open(); h.relay()

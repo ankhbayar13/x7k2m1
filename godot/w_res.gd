@@ -2,18 +2,20 @@ extends Page
 # Research. The tree lies on its side: time runs to the right, every branch is on screen. It is drawn in pieces, so what is off screen costs nothing.
 const CW := 124.0; const X0 := 92.0; const BIT := 4  # one column; where the first one starts; columns in one piece
 var tab := "m"; var cur := ""; var bits := []; var pos := {}; var ln := 0.0
-func has(k: String) -> bool: return k == "res" or k == "study"
+func has(k: String) -> bool: return k in ["res", "study", "vic"]
 func title(_k: String) -> String: return "Судалгаа"
 func bg(_k: String) -> String: return "quest"
 func live(k: String) -> bool: return k == "res" and (GS.tal.q != null or GS.tal.q2 != null)
 func parts() -> Array: return [0]  # only the left side changes every second
 func enter(_k: String) -> void: bits = []
 func header(c: Kit, _k: String, r: Rect2) -> void:
-	var W := minf(134, (r.size.x - 8) / 4 - 5); var x := r.end.x - 4 * (W + 5) + 5
+	var W := minf(118, (r.size.x - 8) / 5 - 5); var x := r.end.x - 5 * (W + 5) + 5; c.btn(Rect2(x + 4 * (W + 5), r.position.y + 2, W, 42), "Ялалт", go("vic"), 1, 14.5)
+	if _k == "vic": return
 	for i in 4:
 		var t: Dictionary = GS.D.tal.tabs[i]; var q := Rect2(x + i * (W + 5), r.position.y + 2, W, 42); var on: bool = t.b == tab
 		c.btn(q, t.n, w.act(func(): tab = t.b; w.panes[1].off = 0.0; w.panes[1].v = 0.0; w.panes[1].place()), 0 if on else 1, 14.5)
 func layout(k: String, r: Rect2) -> Array:
+	if k == "vic": return [[r, _vic]]
 	if k == "study": var h := 268.0; var z := Rect2(r.get_center() - Vector2(235, h / 2), Vector2(470, h)); return [[z, _study]]
 	var a := clampf(r.size.x * 0.25, 190, 214); return [[Rect2(r.position, Vector2(a, r.size.y)), _side], [Rect2(r.position.x + a + 7, r.position.y, r.size.x - a - 7 + w.sr, r.size.y), _tree, true]]
 
@@ -86,6 +88,25 @@ func _bit(c: Kit, i: int) -> float:
 		if g.size() > 1 and H < 316: g = PackedStringArray([n.n]); px = c.fpx(Kit.B8, n.n, 11.5, CW - 4)
 		for j in g.size(): c.tx(Kit.B8, g[j], p.x, o.y + R + 11 + j * 13, px, Color(Kit.SM, 0.8) if lk else Kit.WH, 0)
 	return 0
+
+# ---- three ways to win the world (vicProg): a title and 300 Алт each
+static func done5(b := "") -> int: return HU.D.tech.filter(func(x): return (b == "" or x[1] == b) and int(GS.tal.l.get(x[0], 0)) >= 5).size()
+func vics() -> Array:
+	var won := 0; for ch in CP.at if CP.here() else 0: won += CP.ns(ch)
+	if CP.here(): won += CP.cleared(CP.at)
+	var hk := 0; for n in GS.D.tal.n.w: if n.get("wd", false) and str(n.id).begins_with("w_hk"): hk += mini(1, GS.tlv(n))
+	return [["m", "Дэлхийн байлдан дагуулагч", "Аян дайны 224 тулалдаан", won, 224, "u_it_conq" if GS.D.at.has("u_it_conq") else "u_it_ch_conq"], ["e", "Их эдийн засагч", "Хархорумын 5 шат, 13 эдийн засгийн судалгаа", hk + done5("e"), 18, "u_it_ch_base"], ["c", "Мэргэн хаан", "Бүх 38 судалгаа", done5(), 38, "u_it_ch_leg"]]
+func _vic(c: Kit) -> float:
+	var S := c.size; var V := vics(); var W := (S.x - 14) / 3; var H := S.y - 6
+	for i in 3:
+		var q: Array = V[i]; var r := Rect2(i * (W + 7), 0, W, H); var ok: bool = q[3] >= q[4]; var got: bool = HU.vic.has(q[0]); c.panel(r); if ok and not got: c.ring(r.grow(-1), 3, Color("ffe08a"), 9)
+		c.fit(q[5], Rect2(r.position + Vector2(20, 16), Vector2(W - 40, H - 222))); var y := H - 196; y = c.para(Kit.TI, q[1], r.position.x + 14, y, 19, W - 28, Kit.GLD, 0, 1.1); y = c.para(Kit.B7, q[2], r.position.x + 14, y + 5, 13.5, W - 28, Kit.CRM, 0)
+		c.bar(Rect2(r.position.x + 20, H - 92, W - 40, 13), minf(1, q[3] / float(q[4]))); c.tx(Kit.B9, "%d / %d" % [q[3], q[4]], r.get_center().x, H - 85.5, 12, Color.WHITE, 0); var L := HU.ga("once", 300); var b := Rect2(r.position.x + 16, H - 66, W - 32, 48)
+		if got: c.row([["e_ok", 22], [Kit.B9, "Авсан", 17, Kit.GRN]], b.get_center().x, b.get_center().y, 6)
+		elif ok: c.btn(b, "Авах", vget.bind(q), 0, 18)
+		else: c.row([[HU.pic(L[0]), 21], [Kit.B9, HU.K(L[0][1]), 15, Color.WHITE]] + ([[HU.pic(L[1]), 21], [Kit.B9, HU.K(L[1][1]), 15, Color.WHITE]] if L.size() > 1 else []), b.get_center().x, b.get_center().y, 6)
+	return 0
+func vget(q: Array) -> void: HU.vic[q[0]] = 1; HU.give(HU.ga("once", 300), q[1], "Цол авлаа")
 
 # ---- one study
 func _study(c: Kit) -> float:

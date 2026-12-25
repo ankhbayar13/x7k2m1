@@ -24,7 +24,21 @@ static func has(id: String) -> bool: return own.get(id, 0) > 0
 static func lv(id: String) -> int: return int(lvl.get(id, 1))
 static func star(id: String) -> int: return clampi(int(own.get(id, 1)) - 1, 0, 6)
 static func shn(id: String) -> int: return int(sh.get(id, 0))
-static func stc(id: String) -> int: return int(D.K.jam if id == "jamukha" else D.K.stc[star(id)])
+static func stc(id: String) -> int:  # shards for the next star: by the hero's class; a limited hero keeps the old price
+	if id == "jamukha": return int(D.K.jam)
+	return int((D.K.stc if limited(id) else D.K.stg[H[id].s - 1])[star(id)])
+static func limited(id: String) -> bool: return id == "yesukhei" or bool(H[id].lim)
+# more shards than a six star hero needs: magic stones, or half of them to a hero of the same class
+static func extra(id: String) -> int: return shn(id) if has(id) and star(id) >= int(D.K.stm) else 0
+static func same(id: String) -> Array: return [] if limited(id) else own.keys().filter(func(i): return i != id and has(i) and not limited(i) and H[i].s == H[id].s and star(i) < int(D.K.stm))
+static func to_stone(id: String, n: int) -> void:
+	n = mini(n, extra(id)); if n < 1: return
+	var g: int = n * int(D.K.sx[H[id].s - 1]); sh[id] = shn(id) - n; GS.res.stn += g; GS.say("%s %d хэлтэрхий → +%d Ид шидийн чулуу" % [H[id].n, n, g])
+static func to_hero(id: String, to: String) -> void:
+	var n := extra(id) / 10 * 10; if n < 10 or not same(id).has(to): return
+	sh[id] = shn(id) - n; sh[to] = shn(to) + n / 2; var k := 0
+	while can_star(to): star_up_quiet(to); k += 1
+	GS.say("%s %d → %s +%d хэлтэрхий" % [H[id].n, n, H[to].n, n / 2] + (" · %d одтой боллоо!" % star(to) if k else ""))
 static func can_star(id: String) -> bool: return has(id) and star(id) < 6 and shn(id) >= stc(id)
 static func skl(id: String, i: int) -> int: return clampi(int(sl[id][i]), 1, 10) if sl.has(id) else 1
 static func skcap(id: String) -> int: return int(D.K.cap[star(id)])
@@ -70,8 +84,9 @@ static func mul(id: String) -> Array:  # [attack, life]
 	return o
 static func hxp(id: String) -> float: return (hx(id, "a") + hx(id, "h")) / 2
 static func power0(id: String) -> float:
-	var r: float = 0.5 + 0.1 * H[id].s; if not has(id): return floorf(D.K.base * r)
-	return floorf(D.K.base * r * (1 + 0.15 * (lv(id) - 1)) * (1 + 0.2 * star(id)) * (1 + clampf(hxp(id), 0, 0.5)))
+	var r: float = 0.5 + 0.1 * H[id].s; var k: float = D.K.rk[H[id].s - 1] / r  # bal/rk.js: the class counts more than before
+	if not has(id): return floorf(floorf(D.K.base * r) * k)
+	return floorf(floorf(D.K.base * r * (1 + 0.15 * (lv(id) - 1)) * (1 + 0.2 * star(id)) * (1 + clampf(hxp(id), 0, 0.5))) * k)
 static func power(id: String) -> float:
 	if not has(id): return power0(id)
 	var m := mul(id); return floorf(power0(id) / (1 + hxp(id)) * ((m[0] + m[1]) / 2))

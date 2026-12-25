@@ -16,7 +16,7 @@ func header(c: Kit, k: String, r: Rect2) -> void:
 func layout(k: String, r: Rect2) -> Array:
 	if k == "deco": return [[Rect2(r.position, r.size + Vector2(0, 6)), [_d0, _d1, _d2, _d3][t(k)]]]
 	var a := 146.0; var R := Rect2(r.position.x + a + 8, r.position.y, r.size.x - a - 8, r.size.y + 6); var hid: bool = not mine() and P().pvt
-	return [[Rect2(r.position, Vector2(a, r.size.y)), func(c): rail(c, "prof", T, [], 46); return 0], [R, _lock if hid and t("prof") else [_p0, _p1, _p2, _p3, _p4][t("prof")]]]
+	return [[Rect2(r.position, Vector2(a, r.size.y)), func(c): rail(c, "prof", T, [], 46, ["u_pi_me", "u_pi_st", "u_pi_hr", "u_pi_se", "u_pi_ti"]); return 0], [R, _lock if hid and t("prof") else [_p0, _p1, _p2, _p3, _p4][t("prof")]]]
 func ava(c: Kit, o: Vector2, d: float, sp: String, fr := "0") -> void:  # round picture of width d with its frame, middle at o
 	c.im("o_f_n" + sp.substr(3) if sp.begins_with("npc") else "u_hp_" + sp, Rect2(o - Vector2(d, d) / 2, Vector2(d, d)))
 	for f in HU.D.fr: if f[0] == fr: var q: float = d / f[7]; c.im("u_pf_" + fr, Rect2(o.x - (f[5] + f[7] / 2) * q, o.y - (f[6] + f[7] / 2) * q, f[3] * q, f[4] * q))
@@ -28,7 +28,7 @@ func _p0(c: Kit) -> float:
 	if not p.bn: c.box(Rect2(0, 0, 330, 200), Color("160b05b0"), 1.2, Color("c99a4a88"), 14)
 	c.box(Rect2(0, S.y - 114, 330, 54), Color("160b05b0"), 1.2, Color("c99a4a88"), 14)
 	if p.bn: var b := Rect2(0, 0, 366, 104); cut(c, "u_pbn_s1", b, 1.0, 0.2); frame(c, b, 14)
-	ava(c, Vector2(54, 54), 58, p.sp, p.fr); var nx := 112.0; c.tx(Kit.B9, p.name, nx, 20, 21, Color.WHITE); c.tx(Kit.B7, "Lv %d · #%d" % [p.get("l", HU.PL), p.id], nx, 43, 14, Kit.CRM); c.tx(Kit.B7, p.cl, nx, 61, 14, Kit.CRM); c.row([["u_em_sw", 22], [Kit.B9, GS.f(p.get("pw", HU.D.pow)), 22, Color("ffd770")]], nx, 85, 5, -1)
+	ava(c, Vector2(54, 54), 58, p.sp, p.fr); var nx := 112.0; c.tx(Kit.B9, p.name, nx, 20, 21, Color.WHITE); c.tx(Kit.B7, "Lv %d · #%d" % [p.get("l", HU.PL), p.id], nx, 43, 14, Kit.CRM); c.tx(Kit.B7, p.cl, nx, 61, 14, Kit.CRM); c.row([["u_em_sw", 22], [Kit.B9, GS.f(p.get("pw", 0.0) if not mine() else WG.rank()), 22, Color("ffd770")]], nx, 85, 5, -1)
 	var r := HU.rank3(p.er); var kz: int = p.get("kz", HU.rlv()); badge3(c, 0, 116, 118, "u_rk%d" % r.i, r.n, "Одоогийн цол", Color(r.c)); badge3(c, 124, 116, 118, "u_kz%d" % kz, HU.D.rk.n[kz], "Хааны зэрэг"); var y := S.y - 108
 	for i in F.size():
 		var q := Rect2(4 + i * 52, y, 46, 46); c.dot(q.get_center(), 26, Color("fff0b8") if i == hs else Color("d9a441")); c.im("u_hp_" + F[i][0], q); c.hit(q.grow(4), w.act(func(): hs = i))
@@ -39,27 +39,52 @@ func _p0(c: Kit) -> float:
 	else:
 		var f: int = p.get("f", 0); c.btn(Rect2(0, by, 150, 46), "3v3 тулах", war, 1, 15)
 		c.btn(Rect2(156, by, 168, 46), ["Найз болох", "Найзаас хасах", "Хүсэлт явсан", "Зөвшөөрөх"][f], w.act(HU.friend.bind(p)), 0 if f != 1 else 1, 15, "", f == 2)
-	var B := []; if mine(): B = [["Нуулттай" if p.pvt else "Нээлттэй", "u_em_lock" if p.pvt else "u_em_eye", w.act(func(): p.pvt = not p.pvt; GS.say("Зөвхөн найзууд харна" if p.pvt else "Бүгдэд харагдана"))]]
+	var B := []; if mine(): B = [["Нуулттай" if p.pvt else "Нээлттэй", "u_pb_lk" if p.pvt else "u_pb_0", w.act(func(): p.pvt = not p.pvt; GS.say("Зөвхөн найзууд харна" if p.pvt else "Бүгдэд харагдана"))]]
 	elif p.get("f", 0) == 1: B = [["Захидал", "u_em_msg", func(): w.open("chat:dm:%d" % p.i, w.key)]]
-	for i in B.size(): var q := Rect2(S.x - 74, S.y - 92 - i * 84, 66, 66); c.dot(q.get_center(), 27, Color("c99a4a")); c.dot(q.get_center(), 25, Color("1a0d06")); c.fit(B[i][1], q.grow(-17)); c.hit(q.grow(6), B[i][2]); c.tx(Kit.B8, B[i][0], q.get_center().x, q.end.y + 6, 13, Kit.CRM, 0)
+	for i in B.size(): var q := Rect2(S.x - 74, S.y - 92 - i * 84, 66, 66); c.fit(B[i][1], q.grow(-5)); c.hit(q.grow(6), B[i][2]); c.tx(Kit.B8, B[i][0], q.get_center().x, q.end.y + 6, 13, Kit.CRM, 0)
 	return 0
 func war() -> void: GS.say("Дайны алхамд нээгдэнэ")
 func line(c: Kit, x: float, y: float, W: float, a: String, b: String) -> void: c.tx(Kit.B7, a, x, y, 14.5, Kit.CRM); c.tx(Kit.B9, b, x + W, y, 16, Color.WHITE, 1); c.flat(Rect2(x, y + 13, W, 1), Color("c99a4a33"))
+const GR := [[0.9, "S+"], [0.8, "S"], [0.65, "A"], [0.45, "B"], [0.0, "C"]]; var beat := false
+func live(k: String) -> bool: return k != "deco" and mine() and t("prof") == 1
+func parts() -> Array: return [1]
+func power6() -> Array:  # six corners: name, picture, 0..1, window that raises it
+	var p := P(); var pc := func(a, b): return float(a) / b if b else 0.0
+	var av := 0.0; var n := 0; var st := 0.28; var ar := 0.31
+	if mine():
+		for k in GS.bld: av += GS.lv(k); n += int(GS.lv(k) > 0)
+		av /= maxf(1, n) * 25; ar = WG.army() / float(WG.acap()); st = HU.D.tech.filter(func(x): return int(GS.tal.l.get(x[0], 0)) >= 5).size() / 38.0
+	var R: Array = p.get("rad", [p.hc / 27.0, ar, av, pc.call(p.cp[1], p.cp[0]), st, (p.er - 800) / 1400.0]); if p.has("rad"): R = [R[0], R[1], R[2], R[3], R[4], R[5]]
+	return [["Баатар", "u_rs_m5", R[0], "hero"], ["Цэрэг", "u_rs_m2", R[1], "bld:hureo"], ["Барилга", "u_rs_e10", R[2], "barilga"], ["Аян", "u_rs_mA", R[3], "camp"], ["Судалгаа", "u_rs_c1", R[4], "res"], ["Арена", "u_rs_mB", R[5], "arena"]].map(func(q): q[2] = clampf(q[2], 0, 1); return q)
 func _p1(c: Kit) -> float:
-	var S := c.size; var p := P(); var W := S.x * 0.5; var pc := func(a, b): return roundi(100.0 * a / b) if b else 0
+	var S := c.size; var p := P(); var W := S.x * 0.52; var pc := func(a, b): return roundi(100.0 * a / b) if b else 0
+	dark(c); var w3 := W / 3; var ci := c.get_canvas_item(); var arcs := []
+	var M := [["u_ob_war", Color("ffc84a"), 1.0, GS.f(p.b), "Тулаан"], ["u_rs_c5", Color("7ddb6a"), pc.call(p.w, p.b) / 100.0, "%d%%" % pc.call(p.w, p.b), "Ялалт"], ["u_pi_se", Color("ff8a5a"), minf(1, p.ms / 20.0), str(p.ms), "Дээд цуврал"]]
 	for i in 3:
-		var q := Rect2(i * (W / 3), 0, W / 3 - 6, 84); var L: Array = [[GS.f(p.b), "Тулаан", Color("ffc84a")], ["%d%%" % pc.call(p.w, p.b), "Ялалт", Color("7ddb6a")], [str(p.ms), "Дараалсан", Color("ff8a5a")]][i]; c.panel(q, 16); c.tx(Kit.B9, L[0], q.get_center().x, 33, 24, L[2], 0); c.tx(Kit.B7, L[1], q.get_center().x, 60, 13, Kit.CRM, 0)
-	var H := S.y - 6 - 91; c.panel(Rect2(0, 91, W - 6, H)); var bl: Dictionary = HU.D.snap.b; var L := [["Арена ялалт", "%d / %d" % [p.ta[1], p.ta[0]]], ["Түүхэн аян ялалт", "%d / %d" % [p.cp[1], p.cp[0]]], ["Баатар", str(p.hc)], ["Гол гэр", "Lv %d" % p.get("ger", GS.lv("ger"))], ["Барилга", str(p.get("bn2", bl.size()))], ["Нээсэн газар", str(int(p.get("z", HU.D.snap.z)))]]; var dy := (H - 30) / 6
-	for i in 6: line(c, 22, 91 + 17 + dy * (i + 0.45), W - 50, L[i][0], L[i][1])
-	var R := Rect2(W + 1, 0, S.x - W - 1, S.y - 6); c.panel(R); var o := R.get_center() + Vector2(0, 4); var rr := minf(R.size.x / 2 - 72, R.size.y / 2 - 52); var pt := func(i, k): var a: float = -PI / 2 + i * PI / 3; return o + Vector2(cos(a), sin(a)) * rr * k
-	var ci := c.get_canvas_item(); var V: Array = p.get("rad", [p.hc / 27.0, 0.62, 0.31, pc.call(p.cp[1], p.cp[0]) / 100.0, 0.28, (p.er - 800) / 1400.0]).map(func(v): return clampf(v, 0.08, 1)); var ph := func(f):
+		var o := Vector2((i + 0.5) * w3, 52); var m: Array = M[i]; c.dot(o, 47, Color("3a2412")); c.dot(o, 42.5, Color("2a0f08")); c.hoop(o, 41, 2, Color("d9a441")); arcs.append([o, m[2], m[1]]); c.fit(m[0], Rect2(o.x - 21, o.y - 36, 42, 42)); c.tx(Kit.B9, m[3], o.x, o.y + 18, c.fpx(Kit.B9, m[3], 18, 74), Color.WHITE, 0); c.tx(Kit.B8, m[4], o.x, 110, 13.5, Kit.CRM, 0)
+	var bn: int = p.get("bn2", GS.bld.keys().filter(func(k): return GS.lv(k) > 0).size()); var y := 124.0; var h := (S.y - 6 - y - 14) / 3
+	var L := [["u_rs_mB", GS.f(p.ta[1]), "Арена ялалт", pc.call(p.ta[1], p.ta[0])], ["u_rs_mA", "%d / %d" % [p.cp[1], p.cp[0]], "Аян ялалт", pc.call(p.cp[1], p.cp[0])], ["u_pi_me", str(p.hc), "Баатар", -1], ["u_pb_vl", "Lv %d" % p.get("ger", GS.lv("ger")), "Гол гэр", -1], ["u_rs_c4", str(bn), "Барилга", -1], ["u_ob_map", str(int(p.get("z", HU.D.snap.z))), "Нээсэн газар", -1]]
+	for i in 6:
+		var r := Rect2(6 + (i % 2) * (W / 2 - 1), y + (i / 2) * (h + 5), W / 2 - 7, h); c.panel(r, 14); c.fit(L[i][0], Rect2(r.position.x + 10, r.get_center().y - 20, 40, 40)); var x := r.position.x + 58; var bar: bool = L[i][3] >= 0
+		c.tx(Kit.B9, L[i][1], x, r.get_center().y - (13 if bar else 8), c.fpx(Kit.B9, L[i][1], 17, r.end.x - x - 10), Color.WHITE); c.tx(Kit.B7, L[i][2], x, r.get_center().y + (4 if bar else 11), c.fpx(Kit.B7, L[i][2], 12.5, r.end.x - x - 8), Kit.CRM); if bar: c.bar(Rect2(x, r.get_center().y + 14, r.end.x - x - 14, 6), L[i][3] / 100.0)
+	var V := power6(); var o := Vector2(W + (S.x - W) / 2, S.y / 2 - 1); var rr := minf((S.x - W) / 2 - 62, S.y / 2 - 60); var pt := func(i, k): var a: float = -PI / 2 + i * PI / 3; return o + Vector2(cos(a), sin(a)) * rr * k
+	c.fit("u_rs_w2", Rect2(o - Vector2(rr, rr) * 1.42, Vector2(rr, rr) * 2.84), Color(0.75, 0.75, 0.75)); var sum := 0.0; var lo := 0
+	for i in 6: sum += V[i][2] / 6; if V[i][2] < V[lo][2]: lo = i
+	var ph := func(f):
 		var a := PackedVector2Array(); for i in 7: a.append(pt.call(i % 6, f.call(i % 6)))
 		return a
 	c.after = func():
-		RenderingServer.canvas_item_add_polygon(ci, ph.call(func(_i): return 1.0).slice(0, 6), PackedColorArray([Color("0d0704aa")]))
-		for k in [1.0, 0.75, 0.5, 0.25]: RenderingServer.canvas_item_add_polyline(ci, ph.call(func(_i): return k), PackedColorArray([Color(Color("c99a4a"), 0.9 if k == 1.0 else 0.35)]), 1.3, true)
-		RenderingServer.canvas_item_add_polygon(ci, ph.call(func(i): return V[i]).slice(0, 6), PackedColorArray([Color("ffc84a80")])); RenderingServer.canvas_item_add_polyline(ci, ph.call(func(i): return V[i]), PackedColorArray([Color("ffe08a")]), 2.4, true)
-	var N := ["Баатар", "Цэрэг", "Барилга", "Аян", "Судалгаа", "Арена"]; for i in 6: var q: Vector2 = pt.call(i, 1.0); c.tx(Kit.B8, N[i], q.x + [0, 8, 8, 0, -8, -8][i], q.y + [-15, 0, 0, 17, 0, 0][i], 14.5, Kit.CRM, [0, -1, -1, 0, 1, 1][i])
+		for q in arcs: if q[1] > 0: RenderingServer.canvas_item_add_polyline(ci, PackedVector2Array(range(33).map(func(j): return q[0] + Vector2.from_angle(-PI / 2 + TAU * q[1] * j / 32.0) * 45)), PackedColorArray([q[2]]), 4, true)
+		RenderingServer.canvas_item_add_polygon(ci, ph.call(func(_i): return 1.0).slice(0, 6), PackedColorArray([Color("0d0704b0")]))
+		for k in [1.0, 0.66, 0.33]: RenderingServer.canvas_item_add_polyline(ci, ph.call(func(_i): return k), PackedColorArray([Color(Color("ffd98a"), 0.9 if k == 1.0 else 0.35)]), 2.0 if k == 1.0 else 1.0, true)
+		for i in 6: RenderingServer.canvas_item_add_line(ci, o, pt.call(i, 1.0), Color(Color("ffd98a"), 0.3), 1, true)
+		RenderingServer.canvas_item_add_polygon(ci, ph.call(func(i): return maxf(0.08, V[i][2])).slice(0, 6), PackedColorArray([Color("ffc04ab0")])); RenderingServer.canvas_item_add_polyline(ci, ph.call(func(i): return maxf(0.08, V[i][2])), PackedColorArray([Color("fff0b0")]), 2.5, true)
+	var g: String = GR.filter(func(q): return sum >= q[0])[0][1]; c.tx(Kit.TI, g, o.x, o.y, rr * 0.72, Color("fff3c4"), 0); beat = not beat
+	for i in 6:
+		var q: Vector2 = o + ((pt.call(i, 1.0) - o) as Vector2).normalized() * (rr + 36); if i % 3: q.y += 4
+		var low: bool = mine() and i == lo and V[i][2] < 0.9; if low: c.dot(q + Vector2(0, -13), 21, Color("ff4a2a", 0.55 if beat else 0.25))
+		c.fit(V[i][1], Rect2(q.x - 18, q.y - 31, 36, 36)); c.tx(Kit.B9, "%d%%" % roundi(100 * V[i][2]), q.x, q.y + 10, 14.5, Color("ff8063") if low else Color("ffe08a"), 0); c.tx(Kit.B8, V[i][0], q.x, q.y + 24, 11.5, Color.WHITE, 0)
+		if mine(): c.hit(Rect2(q.x - 32, q.y - 32, 64, 64), go(V[i][3]))
 	return 0
 func _p2(c: Kit) -> float:
 	var S := c.size; var p := P(); var W := (S.x - 7) / 2; var w3 := (W - 14) / 3; dark(c, 240 + ceilf(p.hs.size() / floorf(S.x / 62)) * 62)

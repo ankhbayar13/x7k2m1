@@ -163,7 +163,7 @@ func _still() -> void:
 		x += (20 + ws[i]) * k + k + gap
 	# --- left: portrait, name, VIP, then the first gift
 	var o := Vector2(g.L - 43, -37)
-	for h in [["prof", 42, 77], ["pwr", 119, 32], ["herd", 151, 19], ["ppl", 170, 40], ["vip", 210, 32]]: hots[cur].append([h[0], Rect2(o + Vector2(4, h[1]), Vector2(78, h[2]))])
+	for h in [["prof", 42, 77], ["pwr", 119, 32], ["herd", 151, 19], ["ppl", 170, 40], ["vip", 206, 50]]: hots[cur].append([h[0], Rect2(o + Vector2(4, h[1]), Vector2(78, h[2]))])
 	im("avi_c", Rect2(o + Vector2(21, 54), Vector2(44, 44))); im("avf", Rect2(o + Vector2(7.72, 41.35), Vector2(71.37, 69.88)))
 	tx(LB, "18", o.x + 65, o.y + 98.0, 10, Color("ffe9a8"), 0, 2)
 	im("hudp", Rect2(o + Vector2(4, 109), Vector2(78, 106.05)), Color(0, 0, 0, 0.4)); im("hudp", Rect2(o + Vector2(4, 107), Vector2(78, 106.05)))

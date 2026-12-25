@@ -429,8 +429,12 @@ func build_marks() -> void:
 		mark(bobs, "ring", at, func(n: Node2D) -> void: n.draw_texture_rect_region(Assets.t("trees"), Rect2(-1, -1, 2, 2), dr, Color("4a1a10")))
 		mark(bobs, "disc", at, func(n: Node2D) -> void: n.draw_texture_rect_region(Assets.t("trees"), Rect2(-1, -1, 2, 2), dr, Color("e8a820") if q[1] else Color("d9443a")))
 		mark(bobs, "bang", at, func(n: Node2D) -> void: n.draw_texture_rect(Assets.bang(), Rect2(-0.25, -0.75, 0.5, 1.0), false))
-	for a in V.arrows: mark(arrs, "arrow", [a[1], a[2]], func(n: Node2D) -> void: n.draw_texture_rect(Assets.t("arrow"), Rect2(0, 0, 6, 7.2), false))
+	for a in V.arrows: mark(arrs, "arrow", [a[1], a[2]], func(n: Node2D) -> void: n.draw_texture_rect(arrow(), Rect2(-1.5, -0.9, 9, 9), false))
 
+static var arw: Texture2D
+static func arrow() -> Texture2D:  # the green arrow in its golden ring (HUD pictures)
+	if arw == null: HU.load_all(HU.W); var a := Assets.at("u_arrow"); var g := Assets.now(a[0]).get_image(); g.decompress(); g = g.get_region(Rect2i(a[1], a[2], a[3], a[4])); g.generate_mipmaps(); arw = ImageTexture.create_from_image(g)
+	return arw
 # a building went up: new number and stars
 func relevel() -> void:
 	for b in V.b:
