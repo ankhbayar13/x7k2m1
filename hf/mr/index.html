@@ -30,12 +30,12 @@ h1{font:700 30px/1.1 Georgia,serif;color:#ffd770;margin:0}
 }
 </script>
 <script>try { const d = Math.min(2, window.devicePixelRatio || 1); Object.defineProperty(window, 'devicePixelRatio', { get: () => d }); } catch (e) {}</script>
-<script src="index.js?v=1"></script>
+<script src="index.js?v=2"></script>
 <script>
 {
   const st = document.getElementById('st'), bar = document.querySelector('#bar i'), load = document.getElementById('load');
   const fail = (m) => { st.textContent = m; st.style.color = '#ff9b85'; document.getElementById('bk').style.display = 'block'; };
-  const FILES = { w: '../../battle3d/engine.bin?v=7', p: 'game.bin?v=1' }, total = 9256048 + 14343870, got = {}, early = {}, realFetch = window.fetch.bind(window);
+  const FILES = { w: '../../battle3d/engine.bin?v=7', p: 'game.bin?v=2' }, total = 9256048 + 14347711, got = {}, early = {}, realFetch = window.fetch.bind(window);
   const show = () => { const p = Math.min(100, Math.round(Object.values(got).reduce((a, b) => a + b, 0) / total * 100)); bar.style.width = p + '%'; st.textContent = p < 100 ? 'Ачаалж байна ' + p + '%' : 'Нээж байна'; };
   const unpack = async (name) => {
     const res = await realFetch(name); if (!res.ok) throw new Error(name + ' ' + res.status); got[name] = 0;
@@ -55,7 +55,7 @@ h1{font:700 30px/1.1 Georgia,serif;color:#ffd770;margin:0}
   else if (typeof DecompressionStream === 'undefined') fail('iPhone-оо шинэчилнэ үү. iOS 16.4 ба түүнээс дээш хэрэгтэй.');
   else {
     early.w = unpack(FILES.w); early.p = unpack(FILES.p); early.w.catch(() => {}); early.p.catch(() => {});
-    new Engine({ args, canvasResizePolicy: 2, emscriptenPoolSize: 8, ensureCrossOriginIsolationHeaders: false, executable: 'index', experimentalVK: false, fileSizes: { 'index.pck': 16267624, 'index.wasm': 38034280 }, focusCanvas: true, gdextensionLibs: [], godotPoolSize: 4, persistentPaths: [] })
+    new Engine({ args, canvasResizePolicy: 2, emscriptenPoolSize: 8, ensureCrossOriginIsolationHeaders: false, executable: 'index', experimentalVK: false, fileSizes: { 'index.pck': 16271928, 'index.wasm': 38034280 }, focusCanvas: true, gdextensionLibs: [], godotPoolSize: 4, persistentPaths: [] })
       .startGame().then(() => { load.style.display = 'none'; }).catch((e) => { console.error(e); fail('Ачаалж чадсангүй: ' + (e && e.message ? e.message : e)); });
   }
 }
