@@ -25,7 +25,9 @@ static func fresh() -> void:  # a new player's village (fresh() of the current g
 
 # ---- how much in a minute
 static func season() -> int: return int(floor(GX.ct() / GX.SL)) % 4  # 0 spring .. 3 winter
-static func joined() -> int: return CP.first() if CP.D.size() else HQ.chap()
+static func joined() -> int:  # tribes united: the finished chapters, all 30 at the very end
+	if CP.D.is_empty(): return HQ.chap()
+	var c := CP.first(); return c + 1 if CP.cleared(c) >= CP.ns(c) else c
 static func mul_no_b() -> float: return 1 + 0.2 * (GS.lv("ger") - 1) + 0.04 * GS.lv("ovoo") + 0.03 * GS.lv("well") + 0.03 * njoin()
 static func bon() -> float: return BN.r("eco_prod") + (0.1 if HU.ps.get("vip", false) else 0.0) + (0.02 * HU.rlv() if HU.D.size() else 0.0)
 static func mul() -> float: return mul_no_b() + bon()

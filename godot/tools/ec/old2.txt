@@ -1,0 +1,10 @@
+const fs=require('fs'); const s=JSON.parse(fs.readFileSync('/tmp/cmp/states.json','utf8'))[2]; const A=JSON.parse(fs.readFileSync('/tmp/cmp/app2.json','utf8'));
+a.w.__st=JSON.stringify(s); a.w.__nm=JSON.stringify(Object.keys(A));
+return ev(`(function(){ var s=JSON.parse(__st), nm=JSON.parse(__nm), out={}; var K2=["eco_prod","eco_sell","eco_cap","eco_herd","eco_farm","eco_proc","cul_xp","cul_cd","cul_pass","mil_all","mil_atk","mil_hp","mil_def","mil_hunt","mil_troop","tr_foot","tr_cav","tr_archer","tal_spd","bld_spd"];
+ S.bld=Object.assign({},s.bld); S.camp=S.camp||{}; S.rs=S.rs||{}; S.wdx={ls:0,hs:0};
+ nm.forEach(function(n){ var p=n.split(' '); S.tal={l:{},q:null}; S.law={}; S.zs=S.zs||{}; S.hk=0; S.wdx={ls:0,hs:0}; S.rk={p:0}; S.vip={end:0}; S.camp.join={}; S.rs.done={};
+  try{ if(S.zsg) S.zsg.on={}; if(window.zsOff) zsOff(); }catch(e){}
+  if(p[0]=='tal') S.tal.l[p[1]]=+p[2]; if(p[0]=='law'&&window.__law) __law(p[1]); if(p[0]=='won'){ if(p[1]=='khk') S.hk=+p[2]; else S.wdx[p[1]=='lsm'?'ls':'hs']=+p[2]; }
+  if(p[0]=='rank') S.rk.p=rkTH()[+p[1]]; if(p[0]=='vip') S.vip.end=Date.now()+1e9; if(p[0]=='join') for(var i=0;i<+p[1];i++) S.camp.join[i]=1;
+  out[n]={mul:prodMul(), r:K2.map(function(k){ return rsb(k); })}; });
+ return JSON.stringify(out); })()`);

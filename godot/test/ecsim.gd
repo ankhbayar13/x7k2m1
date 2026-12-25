@@ -29,6 +29,17 @@ func tick() -> void:
 		for i in 40: EC.gain(100); o.xp.append([EC.pl, EC.xp])
 		out.append(o)
 	var f := FileAccess.open("/tmp/cmp/app1.json", FileAccess.WRITE); f.store_string(JSON.stringify(out)); f.close()
+	# every part of the common multiplier by itself -> /tmp/cmp/app2.json
+	var base: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("/tmp/cmp/states.json"))[2]; var K2 := ["eco_prod", "eco_sell", "eco_cap", "eco_herd", "eco_farm", "eco_proc", "cul_xp", "cul_cd", "cul_pass", "mil_all", "mil_atk", "mil_hp", "mil_def", "mil_hunt", "mil_troop", "tr_foot", "tr_cav", "tr_archer", "tal_spd", "bld_spd"]
+	var o2 := {}; var put := func(n: String): GS.ver += 1; o2[n] = {mul = EC.mul(), r = K2.map(func(k): return BN.r(k))}
+	setup(base); put.call("base")
+	for id in HU.D.ef: for l in [1, 5]: GS.tal.l = {id: l}; put.call("tal %s %d" % [id, l])
+	GS.tal.l = {}; for l in HU.D.law: BN.law = {l.id: 1}; put.call("law " + l.id)
+	BN.law = {}; for w in ["khk", "lsm", "hsm"]: for i in range(1, 6): GS.bld[w] = i; put.call("won %s %d" % [w, i]); if i == 5: GS.bld[w] = 0
+	for i in HU.D.rk.th.size(): HU.rk.p = HU.D.rk.th[i]; put.call("rank %d" % i)
+	HU.rk.p = 0; HU.ps.vip = true; put.call("vip"); HU.ps.vip = false
+	for i in 31: EC.jn = i; put.call("join %d" % i)
+	var f2 := FileAccess.open("/tmp/cmp/app2.json", FileAccess.WRITE); f2.store_string(JSON.stringify(o2)); f2.close()
 	GS.load_all(); GS.last = GS.now(); for q in [["GS.step", func(): GS.warp += 1; GS.step()], ["EC.step", func(): EC.step(1.0)], ["staff", GS.staff], ["signs", m.world.signs_now], ["count", m.hud.count]]:
 		var u := Time.get_ticks_usec(); for i in 300: q[1].call()
 		print("ECSIM %s %d us" % [q[0], (Time.get_ticks_usec() - u) / 300])
