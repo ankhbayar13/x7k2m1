@@ -73,3 +73,10 @@ iPhone дээрх үсэг SF, Godot-д Inter (SF-ийг багцалж боло
 - `EC.fresh()`: шинэ тоглогчийн эхлэл (хадгалалтын алхамд хэрэгтэй). Тосгоны зураг одоохондоо жишээ хэвээр.
 - Тулгалт: `tools/ec/states.py` (6 тосгон) → хуучин тоглоом `oldv.js` + `old.txt`, апп `--ecsim` → `cmp.py`. Шинэ тоглогчийн бот: `--ecnew`.
 - `GS.warp`, `EC.jn`, `GX.shift` нь зөвхөн туршилтад.
+
+## Ачаалагч (`tools/page.html`)
+
+- Эхлэх файлууд хэсэгчилсэн (`engine-*.1..4.txt`, `game-vN.1..4.txt`, `web.py cut`). Холболт тасарвал эсвэл 12 секунд чимээгүй болвол `grab` тасарсан байтаас нь үргэлжлүүлнэ; сервер Range дэмжихгүй бол зөвхөн тэр хэсгийг дахин татна.
+- 4 удаа бүтэхгүй бол «Дахин оролдох» товч; 404 мэт жинхэнэ алдаа шууд гарна.
+- Туршилт: `node tools/loadtest.js drop` (clean, drop, dropnorange, badrange, short, stall, hanghead, offline, longoff, press, starthang, missing, missjs, e503, big, old, slowseq).
+- Холбоост одоо 502 файл (дээд тал нь 512).

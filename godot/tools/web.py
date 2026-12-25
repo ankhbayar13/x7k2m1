@@ -54,11 +54,17 @@ def b64(src,name):
     if o and open(o[0],'rb').read()==t: return os.path.basename(o[0])
     for f in o: os.remove(f)
     f=f'{name}-v{N}.b64.txt'; open(P+'/'+f,'wb').write(t); return f
-u=b64(J+'/hud.pak','hud'); x=b64('/tmp/god/web/fx.pak','fx'); g,f,l=b64('/tmp/god/web/index.pck','game'),b64('/tmp/god/web/fight.pak','fight'),b64('/tmp/god/web/land.pak','land'); z=lambda n:os.path.getsize(P+'/'+n)
+def cut(t,name,v,n=4):  # a start-up file in n parts, so a lost connection never costs all of it (page.html grab)
+    k=-(-len(t)//n//4)*4; T=[t[i:i+k] for i in range(0,len(t),k)]; m=[[q for q,w in LK.items() if q.startswith(name+'-') and w[0]==hashlib.sha256(p).hexdigest()] for p in T]
+    F=[q[0] for q in m] if all(m) else [f'{name}-{v}.{i+1}.txt' for i in range(len(T))]
+    for o in glob.glob(f'{P}/{name}-*.txt'): os.remove(o)
+    for q,p in zip(F,T): open(P+'/'+q,'wb').write(p)
+    return F
+u=b64(J+'/hud.pak','hud'); x=b64('/tmp/god/web/fx.pak','fx'); g=cut(base64.b64encode(open('/tmp/god/web/index.pck','rb').read()),'game','v'+N); e=cut(open('/mnt/project-files/tal-nutgiin-khaan-godot/web/engine.wasm.gz.b64.txt','rb').read(),'engine','4.5.1'); f,l=b64('/tmp/god/web/fight.pak','fight'),b64('/tmp/god/web/land.pak','land'); z=lambda n:os.path.getsize(P+'/'+n)
 NF={k:b64(f'/tmp/god/web/nd_{k}.gz','nd_'+k) for k in sorted(ND)}
-E=12341412; bs=sum(len(S[k]) for k in BOOT); s=open('/tmp/god/page.html').read()
-for a,b in {'@GAME@':g,'@GAMEZ@':z(g),'@PCK@':os.path.getsize('/tmp/god/web/index.pck'),'@TOTAL@':E+z(g)+bs,'@BOOT@':json.dumps(BOOT),'@BG@':json.dumps(sorted(BG,key=lambda k:(not k.startswith('win/v'),not k.startswith('win/bg'),not k.startswith('win/'),k)),separators=(',',':')),'@FIGHT@':f,'@LAND@':l,'@FX@':x,'@HUD@':u,'@ND@':json.dumps({f'nd_{k}.pck':[f,z(f)] for k,f in NF.items()},separators=(',',':'))}.items(): s=s.replace(a,str(b))
+E=sum(z(q) for q in e); G=sum(z(q) for q in g); bs=sum(len(S[k]) for k in BOOT); s=open('/tmp/god/page.html').read()
+for a,b in {'@GAME@':json.dumps(g),'@ENGINE@':json.dumps(e),'@SIZE@':json.dumps({**{q:z(q) for q in e+g+[f,l,x,u]+list(NF.values())},**{'w/'+k:len(S[k]) for k in BOOT}},separators=(',',':')),'@PCK@':os.path.getsize('/tmp/god/web/index.pck'),'@TOTAL@':E+G+bs,'@BOOT@':json.dumps(BOOT),'@BG@':json.dumps(sorted(BG,key=lambda k:(not k.startswith('win/v'),not k.startswith('win/bg'),not k.startswith('win/'),k)),separators=(',',':')),'@FIGHT@':f,'@LAND@':l,'@FX@':x,'@HUD@':u,'@ND@':json.dumps({f'nd_{k}.pck':[f,z(f)] for k,f in NF.items()},separators=(',',':'))}.items(): s=s.replace(a,str(b))
 open(P+'/index.html','w').write(s); json.dump(ch,open('/tmp/god/changed.json','w'))
 sz=lambda f:sum(len(v) for k,v in S.items() if f(k))/1e6
-print(f'before play {(E+z(g)+bs)/1e6:.1f} MB, then quietly {sum(len(S[k]) for k in BG)/1e6:.1f}; battle {z(f)/1e6:.1f}, land {z(l)/1e6:.1f}, effects {z(x)/1e6:.1f}, HUD windows {z(u)/1e6:.1f}; one by one: campaign {sz(lambda k:k.startswith("ay/") and not k.endswith("mp3")):.1f}, music {sz(lambda k:k.endswith("mp3")):.1f}, fights {sz(lambda k:k.startswith("camp/")):.1f}; files {len(S)}, changed {len(ch)}')
+print(f'before play {(E+G+bs)/1e6:.1f} MB, then quietly {sum(len(S[k]) for k in BG)/1e6:.1f}; battle {z(f)/1e6:.1f}, land {z(l)/1e6:.1f}, effects {z(x)/1e6:.1f}, HUD windows {z(u)/1e6:.1f}; one by one: campaign {sz(lambda k:k.startswith("ay/") and not k.endswith("mp3")):.1f}, music {sz(lambda k:k.endswith("mp3")):.1f}, fights {sz(lambda k:k.startswith("camp/")):.1f}; files {len(S)}, changed {len(ch)}')
 print('Naadam games, MB on the way:',{k:round(z(f)/1e6,2) for k,f in NF.items()})
