@@ -16,7 +16,7 @@ func _ready() -> void:
 		for q in [[0.0, S.y * 0.3, a, b], [S.y * 0.3, S.y, b, c]]: shade.draw_polygon(PackedVector2Array([Vector2(0, q[0]), Vector2(S.x, q[0]), Vector2(S.x, q[1]), Vector2(0, q[1])]), PackedColorArray([q[2], q[2], q[3], q[3]])))
 	head.paint = _head; toast.paint = _toast; dim.color = Color(0, 0, 0, 0.62); toast.visible = true
 	GS.note = say; HU.load_all(self)
-	for f in ["w_rw", "w_pow", "w_input", "w_prof", "w_vip", "w_gift", "w_buy", "w_soc", "w_guild", "w_chat", "w_hmenu", "w_quest", "w_naad", "w_guide", "w_bld", "w_army", "w_shop", "w_res", "w_store", "w_more", "w_seal", "w_menu", "w_hero", "w_harm", "w_sum", "w_school", "w_war", "w_camp", "w_clan"]:
+	for f in ["w_rw", "w_pow", "w_input", "w_prof", "w_vip", "w_gift", "w_buy", "w_soc", "w_guild", "w_chat", "w_hmenu", "w_quest", "w_naad", "w_guide", "w_bld", "w_army", "w_shop", "w_res", "w_store", "w_more", "w_seal", "w_hero", "w_harm", "w_sum", "w_school", "w_war", "w_camp", "w_clan"]:
 		if ResourceLoader.exists("res://%s.gd" % f): var o = load("res://%s.gd" % f).new(); o.w = self; pages[f] = o
 
 func on() -> bool: return key != "" or skey != ""
@@ -30,6 +30,7 @@ func find(k: String):
 func open(k: String, from := "") -> void:
 	if k == "camp": var a: Array = main.camp_at; main.camp_at = []; back.clear(); main.go_camp(a); return  # the campaign has screens of its own
 	var p = find(k); if p == null: later(); return
+	if p.has_method("small") and p.small(k): ask(k); return  # it is only a sheet
 	if k != key:
 		if from: back.append(from)
 		else: back.clear()

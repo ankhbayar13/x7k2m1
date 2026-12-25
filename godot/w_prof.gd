@@ -143,12 +143,14 @@ func _d2(c: Kit) -> float:
 func _d3(c: Kit) -> float:
 	var S := c.size; var W := (S.x - 7) / 2; var m := HU.me; c.panel(Rect2(0, 0, W, 200)); c.tx(Kit.TI, "Нэр", 24, 32, 21, Kit.GLD); var r := Rect2(22, 54, W - 44, 48); c.box(r, Color("120804"), 2, Color("c99a4a"), 10); c.tx(Kit.B8, m.name, 38, 78, 20, Color.WHITE); c.fit("u_em_pen", Rect2(r.end.x - 42, 62, 32, 32))
 	var f := func(): w.find("input").ask("Нэр", m.name, 14, rename)
-	c.hit(r, f); c.tx(Kit.B7, "Эхний удаа үнэгүй. Дараа нь 200 Алт", 24, 122, 13.5, Kit.CRM); c.btn(Rect2(22, 142, W - 44, 46), "Нэр солих", f, 0, 17)
+	c.hit(r, f); c.tx(Kit.B7, "Дараагийн нэр солилт: %d хоногийн дараа" % nleft() if nleft() else "200 Алт, 7 хоногт 1 удаа" if m.nset else "Эхний удаа үнэгүй. Дараа нь 200 Алт", 24, 122, 13.5, Kit.CRM); c.btn(Rect2(22, 142, W - 44, 46), "Нэр солих", f, 0, 17)
 	var o := Vector2(W + 7, 0); c.panel(Rect2(o, Vector2(W, 96))); c.tx(Kit.TI, "Хүйс", o.x + 24, 27, 19, Kit.GLD)
 	for i in 2: c.btn(Rect2(o.x + 18 + i * (W - 30) / 2, 43, (W - 42) / 2, 42), ["Эрэгтэй", "Эмэгтэй"][i], w.act(func(): m.g = ["m", "f"][i]), 0 if m.g == ["m", "f"][i] else 1, 16)
 	c.panel(Rect2(o + Vector2(0, 103), Vector2(W, 97))); c.tx(Kit.TI, "Миний мэдээлэл", o.x + 24, 130, 19, Kit.GLD); c.btn(Rect2(o.x + 18, 146, W - 36, 42), "Нуулттай: зөвхөн найзууд" if m.pvt else "Нээлттэй: бүгд харна", w.act(func(): m.pvt = not m.pvt), 1, 15)
 	c.btn(Rect2(0, 210, S.x, 46), "Бүртгэл, бусад", go("cloud"), 1, 16); return 0
+func nleft() -> int: return maxi(0, ceili((HU.me.get("nt", -INF) + 7 * 86400 - GS.now()) / 86400)) if HU.me.has("nt") else 0  # days until the next change
 func rename(s: String) -> void:
 	s = s.strip_edges(); if s == "" or s == HU.me.name: return
+	if nleft() > 0: GS.say("Нэрийг 7 хоногт 1 удаа солино"); return
 	if HU.me.nset and not HU.spend(200): return
-	HU.me.name = s; HU.me.nset = true; load("res://hud.gd").me = s; GS.say("Нэр солигдлоо"); w.redraw()
+	HU.me.name = s; HU.me.nset = true; HU.me.nt = GS.now(); load("res://hud.gd").me = s; GS.say("Нэр солигдлоо"); w.redraw()

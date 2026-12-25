@@ -163,10 +163,15 @@ static func _raid_end(F: HB, e: Dictionary) -> Dictionary:
 	for k in L: n += L[k]
 	return {prize = give({gold = e.g, meat = e.m, stn = 3.0 + e.bi}) if F.won else [], note = "Цэрэг алдсан: %s" % GS.f(n) if n else ""}
 
+# ---- «Тэмцээн» of the menu: three opponents a day, fought like a raid but without losses
+static func tour(main, o: Dictionary) -> void:
+	if WG.army() < 1: GS.say("Цэрэг алга. Хуаранд цэрэг сурга"); return
+	_open(main, {k = "to", bg = "camp/hb_" + D.C[o.c].bg, name = o.n, sub = "Тэмцээн", need = o.p, boss = false, team = best(), req = "", n = 5, army = true, make = func(L: Array) -> HB: return _raid(o, L), pay = BN.tpay,
+		end = func(F: HB) -> Dictionary: var s := BN.tend(F.won, o); return {prize = give({gold = o.g, meat = o.m, alt = 1.0}) if F.won else [], note = s + " · Нийт %d" % BN.tu.r}})
 # ---- 3v3 arena: points (Elo), five free fights and five for gold a day; the opponents are samples
 const LG := [["Дайчин", 0, "a8916b"], ["Аравтын дарга", 1100, "c58b4a"], ["Зуутын дарга", 1300, "c9d3dc"], ["Мянгатын дарга", 1500, "ffd24a"], ["Түмэнтийн ноён", 1700, "7fe3d4"], ["Баатар", 1900, "7fb4ff"], ["Их Хаан", 2100, "ff8a5a"]]
 const NICK := ["Мөнхбаяр", "Тэмүүлэн", "Хүслэн", "Билгүүн", "Анударь", "Хулгана нь", "Өнөрбаяр", "Сансар", "Энхжин", "Баатарсайхан", "Номин", "Тал нутаг"]
-static var er := 1180; static var aw := 7; static var al := 4; static var an := 0; static var ad := -1; static var afw := false; static var trio := []; static var opp := []
+static var er := 1180; static var sn := 6; static var aw := 7; static var al := 4; static var an := 0; static var ad := -1; static var afw := false; static var trio := []; static var opp := []
 static func ali() -> int:
 	var i := 0; while i < 6 and er >= LG[i + 1][1]: i += 1
 	return i
@@ -211,9 +216,9 @@ static func arena(main, o: Dictionary) -> void:
 		pay = _apay, end = _aend.bind(o)})
 static func _apay() -> bool:
 	if an >= 5: GS.res.alt -= 20
-	an += 1; HQ.did("ta"); return true
+	an += 1; sn += 1; HQ.did("ta"); return true
 static func _aend(F: HB, o: Dictionary) -> Dictionary:
-	var q := apts(o); er = maxi(0, er + (q[0] if F.won else -q[1])); opp = []; var P := {}
+	var q := apts(o); er = maxi(0, er + (q[0] if F.won else -q[1])); opp = []; HU.me.er = er; BN.best = maxi(BN.best, er); var P := {}
 	if F.won:
 		HQ.did("win"); aw += 1; P.alt = 1.0; if not afw: afw = true; P.gold = maxf(200, o.tp * 0.3); P.alt = 3.0
 	else: al += 1

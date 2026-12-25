@@ -267,7 +267,7 @@ func _tap(p: Vector2) -> void:
 func news(s: String) -> void: text = s; text_t = 1.8; over.queue_redraw()
 func _quit() -> void:
 	if phase == "fight" and not F.over and text != "Дахин дарж гар": news("Дахин дарж гар"); return
-	var k: String = E.k; main.end_war(); main.win.open({cm = "camp", tr = "tribe", ar = "arena"}[k])
+	var k: String = E.k; main.end_war(); main.win.open({cm = "camp", tr = "tribe", ar = "arena", to = "tour"}[k])
 func _retry() -> void:
 	if F.won:
 		if E.s + 1 >= CP.ns(E.c): _quit()

@@ -48,7 +48,7 @@ static func tm(s: float) -> String:
 	return "%dц %dм %dс" % [h, m, c] if h else ("%dм %dс" % [m, c] if m else "%dс" % c)
 
 # ---- store
-static func cap() -> float: return D.cap[lv("horgo")]
+static func cap() -> float: return roundf(D.cap[lv("horgo")] + BN.r("eco_cap"))
 static func cap_of(k: String) -> float:
 	if k in ["meat", "milk", "wool", "grain", "wood", "stone"]: return cap()
 	return INF if k in ["gold", "alt"] else round(cap() / 10)
@@ -58,7 +58,7 @@ static func has(c: Dictionary) -> bool:
 static func pay(c: Dictionary) -> void: for k in c: res[k] -= c[k]
 static func add(k: String, n: float) -> void: res[k] = minf(maxf(cap_of(k), res.get(k, 0.0)), res.get(k, 0.0) + n)
 static func price(k: String) -> float: return D.items[k][1]
-static func sell_mult() -> float: return D.sell[lv("market")]
+static func sell_mult() -> float: return D.sell[lv("market")] * BN.sell()
 static func quota() -> float: return 488680.0
 static func sell(k: String, n: float) -> void:
 	n = minf(floor(n), floor(res[k])); if n < 1: return
@@ -73,7 +73,7 @@ static func costs(k: String) -> Dictionary:
 	for q in [["gold", b.c], ["wood", b.w], ["stone", b.s], ["grain", b.get("g", [])], ["esgii", b.e]]:
 		if q[1].size() > L and q[1][L] > 0: c[q[0]] = float(q[1][L])
 	return c
-static func up_time(k: String) -> float: return D.bld[k].t[lv(k)]
+static func up_time(k: String) -> float: return D.bld[k].t[lv(k)] / (1 + BN.r("bld_spd"))
 static func low() -> Array:  # buildings below the main ger, lowest first; the three yards rise with the barracks, so they do not count
 	var L := lv("ger"); var o := []
 	for k in D.gerlow: if lv(k) < L and not k in SUB: o.append(k)
@@ -123,14 +123,14 @@ static func eff(k: String, L: int) -> Array:  # [[name, value]]
 static func hm(k: String, L: int) -> int: return int(D.hm[0 if k == "ger" else 1][L])
 static func people() -> Dictionary:
 	var M := 0; for k in GERS: if lv(k) > 0: M += hm(k, lv(k))
-	var t := mini(M, int(D.pop.t)); return {t = t, m = M, g = guards, P = int(D.pop.P), w = t - guards - (1 if GX.otor != null else 0)}
+	M += int(BN.r("cul_pop")); var t := mini(M, int(D.pop.t)); return {t = t, m = M, g = guards, P = int(D.pop.P), w = t - guards - (1 if GX.otor != null else 0)}
 static func pic(k: String) -> String: return D.bld[k].p[clampi(lv(k), 0, 25)]
 
 # ---- workshops
 static func wdef(k: String, m := -1) -> Dictionary:
 	if m < 0: m = ws[k].m
 	var d: Dictionary = D.ws[k]; return {inp = d.alt["in"], out = d.alt.id, t = float(d.alt.t)} if m else {inp = d["in"], out = d.out, t = float(d.t)}
-static func wper(k: String) -> float: return wdef(k).t / (1 + 0.1 * (lv(k) - 1)) / maxf(0.3, wspeed(k))
+static func wper(k: String) -> float: return wdef(k).t / (1 + 0.1 * (lv(k) - 1)) / (1 + BN.r("eco_proc")) / maxf(0.3, wspeed(k))
 static func wspeed(k: String) -> float:
 	var bs := 2.0 if k == "modcex" else 1.0; var n: float = wk.get(k, 0); return maxf(0.3, minf(1, n / bs)) + 0.12 * maxf(0, n - bs)
 static func wslots(k: String) -> int: return 3 + (1 if lv(k) >= 6 else 0) + (1 if lv(k) >= 12 else 0)

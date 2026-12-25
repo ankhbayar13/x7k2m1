@@ -305,7 +305,7 @@ func step(dt: float) -> void:
 	for u in U:
 		u.hit = maxf(0, u.hit - dt); u.at = maxf(0, u.at - dt); u.hurt = maxf(0, u.hurt - dt); if u.hp <= 0: continue
 		if not pick: u.cd -= dt
-		if u.side == 0 and not ar and not manual: u.skc -= dt; if u.skc <= 0: u.skc = 14.0 if _free(u) else 1.0
+		if u.side == 0 and not ar and not manual: u.skc -= dt; if u.skc <= 0: u.skc = 14.0 * BN.cool() if _free(u) else 1.0
 		_move(u, dt)
 	if bi >= 0: _chief(dt)
 	var a := live(0); var b := live(1)
@@ -325,7 +325,7 @@ func _free(u: Un) -> bool:  # chapters on "auto": besides the turns each hero us
 		var sp: Dictionary = K[j]; if sp.has("heal") and not sp.has("e") and not sp.has("atkb") and not sp.has("arm") and not hurts and not (sp.has("rv") and dead): continue
 		var lo: Un = null; if sp.has("ex"): for e in live(1): if e.hp <= e.mx * sp.ex[0] and (lo == null or e.hp > lo.hp): lo = e
 		if cast(u, j, lo): u.ski = (j + 1) % 4; return true
-	return false
+	return open_(u, 0) and cast(u, 0, null)  # as in the current game: nothing fitted, so the first one
 
 # ---- the chief of a chapter: a gift of his own, two skills in turn every 10 s, and the great one at half life (hard: again at a fifth)
 func _bhurt(B: Un, o: Un, f: float) -> void:

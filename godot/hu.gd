@@ -68,7 +68,9 @@ static func spin() -> int:  # which part wins; the prize is handed over when the
 static func won(i: int) -> void:
 	var q: Array = WL[i][1]; var L := ga("wheel", q[1]) if q[0] == "alt" else [q.duplicate()]
 	if not q[0] in ["alt", "gold", "fsum"]: var b: float = GS.res[q[0]]; L[0][1] = maxf(0, minf(maxf(b, GS.cap_of(q[0])), b + 1500) - b)
-	pt.last = L; give(L, "Өдрийн бэлэг", "Эргүүлгийн шагнал")
+	pt.last = L
+	if q[0] == "fsum": give(L); W.open("summon", W.key); GS.say("Үнэгүй дуудлага авлаа"); return
+	give(L, "Өдрийн бэлэг", "Эргүүлгийн шагнал")
 static func dict(d: Dictionary) -> Array:  # {gold: 5, res: {..}, relic: 3} -> rewards
 	var o := []; if d.get("alt", 0): o.append(["alt", d.alt])
 	if d.get("gold", 0): o.append(["gold", d.gold])
@@ -105,7 +107,7 @@ static func pclaim() -> void:
 	give(o.values(), "Хааны шагнал", "%d-р шат хүртэл" % n)
 static func lclaim() -> void:
 	if lg.got: return
-	lg.got = true; var d: Dictionary = D.log[lg.i]; ps.p += 20; give(dict(d), "%d-р өдрийн шагнал" % (lg.i + 1))
+	lg.got = true; var d: Dictionary = D.log[lg.i]; ps.p += BN.passn(20); give(dict(d), "%d-р өдрийн шагнал" % (lg.i + 1))
 # ---- red dots
 static func gcount() -> int:
 	var n := (1 if gf.d7t and gf.d7 < 7 else 0) + (1 if gf.calt and gf.cal < 28 else 0)
@@ -119,7 +121,7 @@ static var me := {}
 static func sample() -> void:
 	me = {id = 100001, sp = "npc1", fr = "0", bg = "0", bn = false, g = "m", name = "Тоглогч", nset = false, pvt = true, ti = "r0", b = 214, w = 139, ms = 4, ta = [46, 27], cp = [38, 33], er = 1240, hc = 16, md = {0: 1, 2: 1, 3: 1}, cl = "Туршилт клан", wr = 2, at = 1, rt = 0, tp = [["chinggis", 92, 61], ["mukhulai", 57, 35], ["khasar", 41, 26]], sg = [], hs = []}; mine()
 static func mine() -> void:  # own heroes as they are now
-	me.hs = HS.order().filter(func(h): return HS.has(h)); me.hc = me.hs.size(); var L: Array = me.hs.duplicate(); L.sort_custom(func(a, b): return HS.power(a) > HS.power(b)); me.sg = L.slice(0, 3).map(func(h): return [h, roundi(HS.power(h))])
+	me.hs = HS.order().filter(func(h): return HS.has(h)); me.hc = me.hs.size(); me.er = CP.er; var L: Array = me.hs.duplicate(); L.sort_custom(func(a, b): return HS.power(a) > HS.power(b)); me.sg = L.slice(0, 3).map(func(h): return [h, roundi(HS.power(h))])
 static func hn(id: String) -> String:
 	for h in D.hero: if h[0] == id: return h[1]
 	return ""

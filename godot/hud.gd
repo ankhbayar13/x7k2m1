@@ -24,7 +24,7 @@ func _ready() -> void:
 		add_child(c); part[k] = c; hots[k] = []; c.draw.connect(_part.bind(k))
 	var M = load("res://marquee.gd")
 	news = M.new(); part.bar.add_child(news)
-	news.parts = [["trophy", 14.8, 13.8, -6.4], [LR, " 1-р улирал дуусахад ", Color("fff3cf")], [LB, "40 өдөр", Color("ffd770")], [LR, " · ", Color("fff3cf")], ["swords", 14.8, 13.8, -6.4], [LR, " 3 vs 3 Багийн арена", Color("fff3cf")]]
+	news.parts = [["trophy", 14.8, 13.8, -6.4], [LR, " 1-р улирал дуусахад ", Color("fff3cf")], [LB, BN.days(BN.sleft()), Color("ffd770")], [LR, " · ", Color("fff3cf")], ["swords", 14.8, 13.8, -6.4], [LR, " 3 vs 3 Багийн арена", Color("fff3cf")]]
 	for i in 2: var q = M.new(); add_child(q); chat.append(q); q.shadow = 1.0; q.hold = 1.6; q.x = 4.0
 	var A := Color("ffd770"); var R := Color("fff3cf")
 	chat[0].parts = [["e_chat", 14.9, 12.95, -6.5], [LB, " Энд дарж бүх тоглогчтой чатлаарай", Color.WHITE]]

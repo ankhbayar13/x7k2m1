@@ -42,7 +42,7 @@ static func bwhy(k: String) -> String:
 static func black(k: String) -> String:
 	var c := bcost(k); for q in c: if GS.res[q] < c[q]: return nm(q) + " дутуу"
 	return ""
-static func btime(k: String) -> float: return roundf(20 + GS.D.bld[k].base * 0.5)
+static func btime(k: String) -> float: return roundf((20 + GS.D.bld[k].base * 0.5) / (1 + BN.r("bld_spd")))
 static func put(k: String) -> void:
 	GS.pay(bcost(k)); sites[k] = {start = now(), end = now() + btime(k)}; upd(); GS.say("Ажилчин барьж эхэллээ")
 static func site_rush(k: String) -> void:

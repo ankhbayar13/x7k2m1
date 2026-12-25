@@ -78,8 +78,7 @@ static func mul(id: String) -> Array:  # [attack, life]
 	for t in ["a", "h"]:
 		var r := 0.0; for q in heq.get(id, []): if (R[q].st == "atk") == (t == "a"): r += R[q].v / 100.0
 		var g := 0.0; for s in A.SL[ty]: var l: int = GS.gear[ty].get(s[0], 0); if l and s[2] == t: g += A.GV[l - 1] / 100.0
-		var u := 0.0; for n in GS.tal.l: if D.rs.has(n): u += D.rs[n][0 if t == "a" else 1] * int(GS.tal.l[n])
-		if t == "h" and GS.lv("hsm") >= 2: u += 0.03
+		var u := BN.r("mil_atk" if t == "a" else "mil_hp")
 		o.append(1 + soft(r) + g + u + hx(id, t) + (0.03 * GS.lv("temple") if t == "a" else 0.04 * GS.lv("healer")))
 	return o
 static func hxp(id: String) -> float: return (hx(id, "a") + hx(id, "h")) / 2

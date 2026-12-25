@@ -44,6 +44,7 @@ def pack(name,K):
     idx={}; blob=bytearray()
     for k in K: idx[k]=[len(blob),len(F[k])]; blob+=F[k]
     h=json.dumps(idx,separators=(',',':')).encode(); open(O+'/'+name,'wb').write(struct.pack('<I',len(h))+h+bytes(blob)); print(name,len(idx),len(blob)//1000,'kB')
+for f in sorted(glob.glob(J+'x/*.json')): F['tx/'+os.path.basename(f)]=open(f,'rb').read()  # long texts of the guide and the old book
 D['at']=at; F['hud.json']=json.dumps(D,ensure_ascii=False,separators=(',',':')).encode()
 E=[k for k in F if k=='hud.json' or k.startswith('win/u_hud')]; pack('hud0.pak',E); pack('hud.pak',[k for k in F if k not in E])
 print({k[4:-5]:len(v)//1000 for k,v in F.items() if len(v)>60000})

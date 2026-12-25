@@ -18,9 +18,7 @@ static func men(k: String) -> int:
 static func army() -> int: return men("t_spr") + men("t_arc") + men("t_cav")
 # what adds to the soldiers' strength (bal/bal.js balB, same names as bal/pwh.js): at most 150%
 const TP := [10.0, 15.0, 21.0, 28.0, 36.0, 45.0, 55.0, 67.0, 80.0, 95.0]; const YARD := {t_spr = "yard", t_arc = "range", t_cav = "stable"}; const BMAX := 1.5
-static func study(k: String) -> float:
-	var i: int = {t_spr = 1, t_cav = 2, t_arc = 3}[k]; var v := 0.0; var R: Dictionary = HU.D.get("rsb", {}); for id in GS.tal.l: if R.has(id): v += (R[id][0] + R[id][i]) * int(GS.tal.l[id])
-	return clampf(v, 0, 0.6)
+static func study(k: String) -> float: return clampf(BN.r("mil_troop") + BN.r("mil_all") + BN.r({t_spr = "tr_foot", t_cav = "tr_cav", t_arc = "tr_archer"}[k]) + (BN.r("mil_atk") + BN.r("mil_hp")) / 2, 0, 0.6)
 static func smith() -> float:
 	var v := 0.0; var A := load("res://w_army.gd"); for ty in A.SL: for s in A.SL[ty]: var l := int(GS.gear[ty].get(s[0], 0)); if l: v += A.GV[l - 1] / 100.0
 	return clampf(v / 6, 0, 0.2)
