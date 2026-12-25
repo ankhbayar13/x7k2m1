@@ -70,7 +70,7 @@
   function tHero(){ var h = '', A = api();
     if((S.fsum || 0) > 0) h += '<div class="cd li">' + L('<img src="hf/herobox.webp?v=4">', 'Үнэгүй дуудлага', S.fsum + ' үлдсэн', B('Дуудах', 'shopSum(1,1)', 0, 'g')) + '</div>';
     h += '<div class="shd"><span>Баатар дуудах</span></div><div class="cd li">' + [1, 5].map(function(n){ var c = sumAlt(n); return L('<img src="hf/herobox.webp?v=4">', n + ' удаа', n === 5 ? 'Хямдралтай' : 'Санамсаргүй баатар', B(c + ' Алт', 'shopSum(' + n + ')', (S.res.alt || 0) < c)); }).join('') + '</div>';
-    var SH = window.sHeroApi;   /* S баатар: 4000 Алт, зөвхөн байхгүйг нь */
+    var SH = window.sHeroApi;   /* S баатар: үнэ index.html SHP, зөвхөн байхгүйг нь */
     if(SH){ var al = S.res.alt || 0; h += '<div class="shd"><span>S баатар сонгох</span><small>өөрөө сонгоно</small></div><div class="lg l3">' + SH.list().map(function(x){ var o = !!S.heroes[x.id]; return '<div' + (o ? ' class="own"' : '') + '>' + hero(x.id) + '<div class="f"><b>' + x.n + '</b>' + B(o ? 'Байгаа ✓' : f(SH.p) + ' Алт', "sh2Hero('" + x.id + "')", o || al < SH.p) + '</div></div>'; }).join('') + '</div>'; }
     if(A && !balShopOff()){ var cd = A.legCd(), P = HEROES.filter(function(x){ return x.s === 5 && (!A.mnt() || A.P['leg_' + x.id]); });
       if(P.length) h += '<div class="shd"><span>Домогт баатар сонгох</span><small>' + (cd ? cd + ' хоногийн дараа' : '30 хоногт 1 удаа') + '</small></div><div class="lg">' + P.map(function(x){ return '<div>' + hero(x.id) + '<div class="f"><b>' + x.n + (S.heroes[x.id] ? ' ✓' : '') + '</b>' + B(A.pr('leg_' + x.id, A.leg), "balLeg('" + x.id + "')", !!cd) + '</div></div>'; }).join('') + '</div>'; }

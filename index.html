@@ -11052,7 +11052,7 @@ function actHTML(){
 /* p32/updfix.js — «Шинэ хувилбар гарлаа» цонх давтан гарах асуудал:
    өмнө нь index.html-ийн ETag-ийг HEAD-ээр харьцуулдаг байсан (CDN-ийн өөр өөр зангилаа өөр ETag өгч, шинэчилсний дараа ч дахин гардаг).
    Одоо хуудас өөрийн хувилбарын дугаарыг (UPDB) агуулж, ver.txt-тэй харьцуулна. Ижил хувилбарт 2 удаа шинэчилсэний дараа дахин асуухгүй. */
-var UPDB='d96298a5e7';
+var UPDB='0254cff8b4';
 (function(){
   const K='updTry';
   const _go=updGo;
@@ -17990,7 +17990,7 @@ body:has(#alv) #ckov{z-index:88!important}
   bagHTML=function(){ const r=_ag.apply(this,arguments); const i=r.indexOf('</h2>'); let it=''; try{ it=agItems(); }catch(e){ it=''; } return i<0?it+r:r.slice(0,i+5)+it+r.slice(i+5); };
 
   /* ---- Баатар: S баатрыг шууд Алтаар (S+ болон limit баатар орохгүй, зөвхөн байхгүй баатрыг) ---- */
-  const SHP=4000;
+  const SHP=3000;
   const sHeroes=()=>HEROES.filter(h=>h.s===4&&!h.lim);
   window.sh2Hero=function(id){ const h=sHeroes().find(x=>x.id===id); if(!h) return; if(S.heroes[id]){ say('Аль хэдийн байна'); return; }
     buyAsk(h.n+' · S баатар',SHP,()=>{ if(S.heroes[id]) return false; giveHero(id); }); };
@@ -30810,7 +30810,7 @@ html body #wmap #wmsheet:not(.wcard) .btn:disabled{opacity:.5}
 #chat .kM.kx .kN .kzt img{width:17px!important;height:17px!important}
 </style>
 <script src="bal/vh.js?v=5"></script>
-<script src="bal/shp2.js?v=5"></script>
+<script src="bal/shp2.js?v=6"></script>
 <script src="bal/frh.js?v=3"></script>
 <script src="bal/bagh.js?v=1"></script>
 <script src="bal/warh.js?v=1"></script>
