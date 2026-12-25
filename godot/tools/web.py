@@ -36,8 +36,16 @@ for k,v in S.items():
     p=W+'/'+k; os.makedirs(os.path.dirname(p),exist_ok=True)
     if not os.path.exists(p) or open(p,'rb').read()!=v: open(p,'wb').write(v); ch.append(k)
 for k in old-set(S): os.remove(W+'/'+k)
-q=open(X+'/export_presets.cfg').read().replace('include_filter="*.pak"','include_filter="*.pak,files.json"').replace(',win.pak,hero.pak,war.pak,camp.pak',''); open(X+'/export_presets.cfg','w').write(q)
+q=open(X+'/export_presets.cfg').read().replace('include_filter="*.pak,','include_filter="*.pak,files.json,').replace(',win.pak,hero.pak,war.pak,camp.pak',''); open(X+'/export_presets.cfg','w').write(q)
 r=subprocess.run(['timeout','90','/tmp/gd/Godot_v4.5.1-stable_linux.x86_64','--headless','--path',X,'--export-pack','Web','/tmp/god/web/index.pck'],capture_output=True,text=True); print([l for l in (r.stdout+r.stderr).split('\n') if 'rror' in l][:5])
+# ---- the Naadam games leave the game pack and become packs of their own (ndg.gd NDG.have): what each needs is brought when it is opened
+import gzip; sys.path.insert(0,'/tmp/god/nd'); import pck
+hd,FI=pck.load('/tmp/god/web/index.pck'); ND={}; AG=['daaga','shudlen','hyazaalan','soyolon','ihnas','azarga']
+for k in [k for k in FI if k.startswith('nd/') and k!='nd/map.json']:
+    d,r=k[3:].split('/',1); m=re.match(r'm/(r_)?(\w+?)_(hi|lo)\.',r) if d=='mr' else None
+    ND.setdefault('mr%d'%AG.index(m[2]) if m and not (m[2]=='ihnas' and m[3]=='lo') else d,{})[k]=FI.pop(k)
+pck.save('/tmp/god/web/index.pck',FI)
+for k,v in ND.items(): pck.save(f'/tmp/god/web/nd_{k}.pck',v); open(f'/tmp/god/web/nd_{k}.gz','wb').write(gzip.compress(open(f'/tmp/god/web/nd_{k}.pck','rb').read(),9,mtime=0))
 LK=json.load(open('/tmp/god/link.json')) if os.path.exists('/tmp/god/link.json') else {}  # what the link holds now: path -> [sha256, size]
 def b64(src,name):
     t=base64.b64encode(open(src,'rb').read()); m=[k for k,v in LK.items() if v[0]==hashlib.sha256(t).hexdigest()]
@@ -47,8 +55,10 @@ def b64(src,name):
     for f in o: os.remove(f)
     f=f'{name}-v{N}.b64.txt'; open(P+'/'+f,'wb').write(t); return f
 u=b64(J+'/hud.pak','hud'); x=b64('/tmp/god/web/fx.pak','fx'); g,f,l=b64('/tmp/god/web/index.pck','game'),b64('/tmp/god/web/fight.pak','fight'),b64('/tmp/god/web/land.pak','land'); z=lambda n:os.path.getsize(P+'/'+n)
+NF={k:b64(f'/tmp/god/web/nd_{k}.gz','nd_'+k) for k in sorted(ND)}
 E=12341412; bs=sum(len(S[k]) for k in BOOT); s=open('/tmp/god/page.html').read()
-for a,b in {'@GAME@':g,'@GAMEZ@':z(g),'@PCK@':os.path.getsize('/tmp/god/web/index.pck'),'@TOTAL@':E+z(g)+bs,'@BOOT@':json.dumps(BOOT),'@BG@':json.dumps(sorted(BG,key=lambda k:(not k.startswith('win/v'),not k.startswith('win/bg'),not k.startswith('win/'),k)),separators=(',',':')),'@FIGHT@':f,'@LAND@':l,'@FX@':x,'@HUD@':u}.items(): s=s.replace(a,str(b))
+for a,b in {'@GAME@':g,'@GAMEZ@':z(g),'@PCK@':os.path.getsize('/tmp/god/web/index.pck'),'@TOTAL@':E+z(g)+bs,'@BOOT@':json.dumps(BOOT),'@BG@':json.dumps(sorted(BG,key=lambda k:(not k.startswith('win/v'),not k.startswith('win/bg'),not k.startswith('win/'),k)),separators=(',',':')),'@FIGHT@':f,'@LAND@':l,'@FX@':x,'@HUD@':u,'@ND@':json.dumps({f'nd_{k}.pck':[f,z(f)] for k,f in NF.items()},separators=(',',':'))}.items(): s=s.replace(a,str(b))
 open(P+'/index.html','w').write(s); json.dump(ch,open('/tmp/god/changed.json','w'))
 sz=lambda f:sum(len(v) for k,v in S.items() if f(k))/1e6
 print(f'before play {(E+z(g)+bs)/1e6:.1f} MB, then quietly {sum(len(S[k]) for k in BG)/1e6:.1f}; battle {z(f)/1e6:.1f}, land {z(l)/1e6:.1f}, effects {z(x)/1e6:.1f}, HUD windows {z(u)/1e6:.1f}; one by one: campaign {sz(lambda k:k.startswith("ay/") and not k.endswith("mp3")):.1f}, music {sz(lambda k:k.endswith("mp3")):.1f}, fights {sz(lambda k:k.startswith("camp/")):.1f}; files {len(S)}, changed {len(ch)}')
+print('Naadam games, MB on the way:',{k:round(z(f)/1e6,2) for k,f in NF.items()})

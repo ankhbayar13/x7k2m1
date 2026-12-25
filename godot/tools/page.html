@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Тал нутгийн хаан · Godot тосгон</title>
-<meta name="claude:search" content="The village screen of a Mongolian steppe strategy game, rebuilt in the Godot engine. The player drags to look around a map of gers, pens, workshops, forest and lakes, and pinches to zoom. Seasons, day and night change by themselves, and people and animals walk about. Tapping a building opens its window: building levels, soldiers, research tree, workshops, storage, market, animals and workers; the heroes have their own windows with armour, charms, a summoning chest and a school, with test numbers that are not saved. A landscape phone game in a hand-painted style: when the phone is held upright, the picture is turned sideways.">
+<meta name="claude:search" content="The village screen of a Mongolian steppe strategy game, rebuilt in the Godot engine. The player drags to look around a map of gers, pens, workshops, forest and lakes, and pinches to zoom. Seasons, day and night change by themselves, and people and animals walk about. Tapping a building opens its window: building levels, soldiers, research tree, workshops, storage, market, animals and workers; the heroes have their own windows with armour, charms, a summoning chest and a school, with test numbers that are not saved. The Naadam window opens three games: wrestling, archery and a horse race. A landscape phone game in a hand-painted style: when the phone is held upright, the picture is turned sideways.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <style>
 html,body{margin:0;height:100%;background:#2b1d12;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -27,6 +27,7 @@ h1{font:700 32px/1.1 Georgia,serif;color:#ffd770;margin:0}
   // Pictures are files of their own: BOOT before the village opens, BG quietly after it, all others when the game asks (gfile).
   const FILES = { 'index.wasm': ['engine.wasm.gz.b64.txt', 12341412], 'index.pck': ['@GAME@', @GAMEZ@] };
   const PACKS = { 'fight.pak': '@FIGHT@', 'land.pak': '@LAND@', 'fx.pak': '@FX@', 'hud.pak': '@HUD@' };
+  const ND = @ND@;   // the Naadam games: pack -> [file, size]; gzip inside base64
   const BOOT = @BOOT@, BG = @BG@;
   const early = {}, got = {}, total = @TOTAL@, realFetch = window.fetch.bind(window);
   const show = () => {
@@ -73,6 +74,7 @@ h1{font:700 32px/1.1 Georgia,serif;color:#ffd770;margin:0}
       const p = (async () => {
         for (let i = 0; ; i++) {
           try {
+            if (ND[name]) { engine.copyToFS('/w/' + name, await new Response((await unpack(ND[name][0])).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); return; }
             if (PACKS[name]) { engine.copyToFS('/w/' + name, await (await unpack(PACKS[name])).arrayBuffer()); return; }
             const r = await realFetch('w/' + name); if (!r.ok) throw new Error(name + ' ' + r.status);
             engine.copyToFS('/w/' + name, await r.arrayBuffer()); return;
@@ -82,6 +84,8 @@ h1{font:700 32px/1.1 Georgia,serif;color:#ffd770;margin:0}
       asked.set(name, p); return p;
     };
     window.gfile = (name) => { bring(name); };
+    window.gdrop = (name) => { asked.delete(name); if (ND[name]) got[ND[name][0]] = 0; };   // the game took it out of its folder: bring it again next time
+    window.gpart = (names) => { let a = 0, b = 0; for (const n of names.split(',')) { const [f, z] = ND[n]; a += Math.min(got[f] || 0, z); b += z; } return a / b; };
     const quietly = async () => { await wait(1500); let i = 0; const one = async () => { while (i < BG.length) await bring(BG[i++]); }; await Promise.all([one(), one(), one()]); };
     // music of the campaign: 30 chapters, each its own tune; the files have 0.25 s more at both ends, so they turn round without a gap
     let ac = null, cur = null, wantM = 0; const LEN = [0, 57.4, 56.2, 57.4, 57.4, 57.4, 57.4, 55.2, 56.4, 48.6, 55.85, 57.4, 57.4, 57.4, 57.35, 57.35, 57.4, 57.35, 57.4, 57.4, 57.4, 57.4, 57.4, 57.25, 57.4, 53.45, 57.4, 57.4, 54.4, 57.4, 57.4];

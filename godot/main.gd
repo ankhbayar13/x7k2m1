@@ -32,6 +32,10 @@ func _ready() -> void:
 		elif a == "--lock": lock = true
 		elif a.begins_with("--safe="): var q := a.substr(7).split_floats(","); safe = Vector3(q[0], q[1], q[2])
 		elif a == "--fps": fps = true
+		elif a.begins_with("--nd="): nd_at = a.substr(5)
+		elif a.begins_with("--ndcheck="): monkey = load("res://test/ndc.gd").new(); monkey.m = self; monkey.ph = int(a.substr(10))
+		elif a.begins_with("--ndloop="): monkey = load("res://test/ndt.gd").new(); monkey.m = self; monkey.L = a.substr(9).split(",")
+		elif a.begins_with("--nda="): nd_args = a.substr(6).split("|")
 		elif a.begins_with("--open="): open_at = a.substr(7)
 		elif a == "--bench": bench = true
 		elif a.begins_with("--monkey="): monkey = load("res://test/monkey.gd").new(); monkey.start(self, int(a.substr(9)))
@@ -83,6 +87,7 @@ func _ready() -> void:
 	if war_at.ends_with(".json"): var h = load("res://b_host.gd").new(); start_war(h); h.open(JSON.parse_string(FileAccess.get_file_as_string(war_at)), Callable()); h.relay()
 	if fps:
 		fl = Label.new(); fl.position = Vector2(150, 92); fl.add_theme_font_size_override("font_size", 13); layer.add_child(fl)
+	if nd_at: go_nd(nd_at, nd_args)
 	if car: world.caravan.state = "stay"; world.caravan.t = 40.0; world.caravan.p.x = 349; world.caravan.g = GX.caravan_in(0); world.caravan.nm = world.caravan.g.n; world.tick(0.0)
 
 # Always landscape. If the window is upright (phone held upright in a browser) the whole picture is turned a quarter
@@ -271,6 +276,8 @@ func _step(q: String) -> void:
 func _sea(v: int) -> void:
 	if v < 0: NV.drill(self)
 	else: NV.start(self, 22 + v / 100, v % 100)
+var nd_at := ""; var nd_args := PackedStringArray()
+func go_nd(k: String, extra := PackedStringArray()) -> void: var h = load("res://nd_host.gd").new(); start_war(h); h.open(k, extra)  # a Naadam game: bu, su, mr
 var camp_at := []  # the campaign screen to come back to from the heroes
 func go_camp(a: Array) -> void:
 	if CP.here(): CP.at = a[1] if a else CP.first()

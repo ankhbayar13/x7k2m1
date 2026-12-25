@@ -1,5 +1,8 @@
 extends HPage
-# Наадам (bal/ndh.js): three games, one page each: attempts, record, title, festivals of the wrestlers, training. The games themselves come later.
+# Наадам (bal/ndh.js): «Орох» opens the three new games at once, as for the admin of the current game (nd_host.gd, ndg.gd). The pages of the old small games
+# (attempts, record, title, festivals of the wrestlers, training) stay below but nothing leads to them: the new games have their own training, titles and prizes.
+const NEW := {a = "su", r = "mr", w = "bu"}
+func start(k: String) -> void: w.main.go_nd(NEW[k])
 const PIC := {horseS = "u_em_horse", horseL = "u_em_horse", wrest = "u_em_wr", arch = "u_em_bow"}
 func has(k: String) -> bool: return k == "naadam" or k.get_slice(":", 0) == "nd"
 func title(k: String) -> String: return "Наадам" if k == "naadam" else "Бөхийн цол" if k == "nd:ti" else BN.GM[k[3]][0]
@@ -12,17 +15,19 @@ func layout(k: String, r: Rect2) -> Array:
 	var W := roundf(r.size.x * 0.4); return [[Rect2(r.position, Vector2(W, r.size.y)), _me], [Rect2(r.position.x + W + 7, r.position.y, r.size.x - W - 7, r.size.y + 6), _more]]
 var gk := "a"
 func g() -> String: return gk
-func enter(k: String) -> void: if k in ["nd:a", "nd:r", "nd:w"]: gk = k[3]
+func enter(k: String) -> void:
+	if k == "naadam" and not NDG.early: NDG.early = true; NDG.all(["c", "d"])  # what two or three of the games share comes while the player is still choosing
+	if k in ["nd:a", "nd:r", "nd:w"]: gk = k[3]
 func dots(c: Kit, x: float, y: float, n: int, h := 8.0) -> void:
 	for i in 3: c.dot(Vector2(x + h + i * (h * 2 + 6), y), h, Color("8a6a3a")); c.dot(Vector2(x + h + i * (h * 2 + 6), y), h - 2, Color("f0b53c") if i < n else Color("0a0503"))
 func pic(c: Kit, k: String, r: Rect2) -> void: cut(c, "u_ndb_" + k, r, 0.5, 0.5)
 func _hub(c: Kit) -> float:
 	var S := c.size; var W := (S.x - 14) / 3
 	for i in 3:
-		var k: String = ["a", "r", "w"][i]; var r := Rect2(i * (W + 7), 0, W, S.y); var dn := c.hit(r, go("nd:" + k)); pic(c, k, r.grow(-4)); if dn: c.flat(r.grow(-4), Color(1, 1, 1, 0.1))
+		var k: String = ["a", "r", "w"][i]; var r := Rect2(i * (W + 7), 0, W, S.y); var dn := c.hit(r, start.bind(k)); pic(c, k, r.grow(-4)); if dn: c.flat(r.grow(-4), Color(1, 1, 1, 0.1))
 		shade(c, Rect2(r.position.x + 4, S.y * 0.4, W - 8, S.y * 0.6 - 4), 0.88); c.nine("h_frm", r, 50.4, 18, false); var x := r.position.x + 20; var y := S.y - 126
-		c.tx(Kit.TI, BN.GM[k][0], x, y, c.fpx(Kit.TI, BN.GM[k][0], 25, W - 40), Kit.GLD); dots(c, x, y + 30, 3 - BN.nd[k].n); var t := BN.ntitle(k); if t: c.tx(Kit.B8, t, x + 76, y + 30, c.fpx(Kit.B8, t, 13.5, W - 112), Kit.CRM)
-		c.btn(Rect2(x - 4, S.y - 66, W - 32, 48), "Орох", go("nd:" + k), 0, 19)
+		c.tx(Kit.TI, BN.GM[k][0], x, y, c.fpx(Kit.TI, BN.GM[k][0], 25, W - 40), Kit.GLD); var t: String = NDG.title[k]; c.tx(Kit.B8, t, x, y + 30, c.fpx(Kit.B8, t, 14, W - 40), Kit.CRM)
+		c.btn(Rect2(x - 4, S.y - 66, W - 32, 48), "Орох", start.bind(k), 0, 19)
 	return 0
 func val(k: String) -> String: var v: float = BN.nd[k].best; return "—" if v <= 0 else GS.f(v) + " оноо" if k == "a" else "%.1f сек" % (v / 10) if k == "r" else GS.f(v) + " ялалт"
 func _me(c: Kit) -> float:
