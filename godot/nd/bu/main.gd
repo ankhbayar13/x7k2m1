@@ -379,6 +379,7 @@ func _ready() -> void:
 		if a.begins_with("--K="): var q:= a.substr(4).split_floats(","); KP = q[0]; KA = q[1]; KT = q[2]; KL = q[3]; LB = q[4]
 		if a == "--nadv": nv ={"k": 2, "r": 5, "s": 5}
 		if a == "--nxt": nxt = true
+		if a == "--auto": auto = true; nxt = true
 		if a == "--live": live = true
 		if a == "--lite": lite = true
 		if a.begins_with("--safe="): var q:= a.substr(7).split_floats(","); if q.size() == 2: safe = Vector2(clampf(q[0], 0, 300), clampf(q[1], 0, 300))
@@ -467,13 +468,13 @@ func scene() -> void:
 	var dm:= StandardMaterial3D.new(); dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; dm.vertex_color_use_as_albedo = true; dm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED; dm.billboard_keep_scale = true
 	var gt2:= GradientTexture2D.new(); gt2.fill = GradientTexture2D.FILL_RADIAL; gt2.fill_from = Vector2(0.5, 0.5); gt2.fill_to = Vector2(1.0, 0.5); var gg:= Gradient.new(); gg.set_color(0, Color.WHITE); gg.set_color(1, Color(1, 1, 1, 0)); gt2.gradient = gg; gt2.width = 64; gt2.height = 64
 	dm.albedo_texture = gt2; dustmi.material_override = dm; dustmi.custom_aabb = AABB(Vector3(-9, -1, -9), Vector3(18, 5, 18)); add_child(dustmi)
-var bm: ShaderMaterial; var gm_: ShaderMaterial; var natv:= -1; var live:= false; var lite:= false; var tagv:= ""; var safe:= Vector2.ZERO; var nxt:= false; var nett:= ""
+var bm: ShaderMaterial; var gm_: ShaderMaterial; var natv:= -1; var live:= false; var lite:= false; var tagv:= ""; var safe:= Vector2.ZERO; var nxt:= false; var auto:= false; var aut:= 0.0; var nett:= ""
 func scene_bg() -> void:
 	if live:
 		var g:= ("nad" if mode == "nad" and prac < 0 else "prac" if prac >= 0 else "find") + ":" + st + (":" + scr if st == "menu" and scr != "" else "")
 		if g != tagv: tagv = g; NDG.stage = g
 	var ar:= scr == "nad" if st == "menu" else (mode == "nad" and prac < 0 and st not in ["make", "gym"]); var n:= 0 if ar or simming else 1
-	if snd.has("crowd"): snd.crowd.stream_paused = n == 1
+	if snd.has("crowd") and snd.crowd.stream_paused != (n == 1): snd.crowd.stream_paused = n == 1
 	if n == natv: return
 	natv = n; bm.set_shader_parameter("nat", float(n)); gm_.set_shader_parameter("nat", float(n))
 	for q in stat: q.visible = n == 0
@@ -717,6 +718,15 @@ func _process(rd: float) -> void:
 	if uim != "" and st == "grip": jv = Vector2(0.8, 0.15); inp = jv.x; if gript > 1.2: act("throw")
 	if uim in ["tap", "swipe", "mash"] and not qt.is_empty(): qt.seq[qt.i][0] = uim
 	scene_bg(); q_step(dt0)
+	if auto:
+		aut -= dt0
+		if st == "menu" and gt > 2.0:
+			mode = "nad"; nad_go(0); nad_prep(); scr = ""; score = [0, 0]; prac = -1; intro()
+		if st in ["free", "grip"] and aut < 0.0:
+			aut = 0.35; inp = 1.0; jv = Vector2(1.0, 0.0)
+			if st == "free": act("grip")
+			elif chance(0) > 0.3: act("throw")
+		if st == "throw": q_auto(1.0, 1.0)
 	if nxt and edone(): print("END win ", winner, " next ", nadnext(), " r ", nv.r, " k ", nv.k, " ", nres); act("next" if nadnext() else "menu"); print("  -> ", st, " scr[", scr, "] opp ", ONM, " rk ", rk)
 	if not edone() or simming: step(dt)
 	for q in w: q.show(dt)
