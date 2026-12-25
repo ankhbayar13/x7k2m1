@@ -10294,7 +10294,7 @@ WM_NAMES.length=GEO.length; WM_COL.length=GEO.length; WM_P.length=GEO.length; WM
 GEO.forEach((g,i)=>{ WM_NAMES[i]=g[0]; WM_KPOS.push([Math.round(G.x(g[1])),Math.round(G.y(g[2]))]); });
 try{ WMD=null; }catch(e){}
 // бүлэг: Хорезмыг хасаад 13 бүлэг. Үнэгүй баатар Мухулай 13-р бүлэгт шилжинэ.
-CAMP.length=13; CAMP.forEach((c,i)=>{ c.hero=({2:'khukhchu',6:'jochi',9:'belgutei',12:'mukhulai'})[i]||''; });
+CAMP.length=13; CAMP.forEach((c,i)=>{ c.hero=({2:'khukhchu',6:'jochi',9:'boorchu',12:'mukhulai'})[i]||''; });
 joinedN=function(){ return S.camp?Object.keys(S.camp.join).filter(k=>+k<CAMP.length).length:0; };
 })();
 
@@ -13179,7 +13179,7 @@ SPRDATA['em30']=['data:image/webp;base64,UklGRiI3AABXRUJQVlA4WAoAAAAQAAAAvwAAvwA
     bio2:'Төмөр Ленг. Тамерлан (1336-1405). Самарканд нийслэл. Алтан Орд, Дели, Османыг ялсан Төв Азийн байлдан дагуулагч.'}
   ];
   NEW.forEach((x,k)=>{ const i=CAMP.length;
-    CAMP.push({n:x.n,ic:pick('em'+x.e,'em12','em1'),who:x.who,req:x.req,bio:x.bio,river:x.river,hero:'',st:x.st,en:x.en,ns:x.ns});
+    CAMP.push({n:x.n,ic:pick('em'+x.e,'em12','em1'),who:x.who,req:x.req,bio:x.bio,river:x.river,hero:i===19?'belgutei':'',st:x.st,en:x.en,ns:x.ns});
     const t=CAMP[i]; t.ld=pick('ld'+x.e,'ld12','ld1'); t.fc=[2,3,4,3,2,3,4,3,2,3,4,3,2,3,4,3,2][k]; if(typeof CHST!=='undefined') CHST[i]={why:x.why,bio:x.bio2};
   });
   try{ delete CSTORY[13]; }catch(e){}   // хуучин Хорезмын түүхэн зураг шинэ бүлэгт давхцахгүй
@@ -13208,27 +13208,28 @@ SPRDATA['em30']=['data:image/webp;base64,UklGRiI3AABXRUJQVlA4WAoAAAAQAAAAvwAAvwA
     }catch(e){ return _st.apply(this,arguments); }
   };
 
-  /* баатар сонгох: 16, 20, 25-р бүлэг (ci 15, 19, 24) */
-  const HPICK=[15,19,24];
+  /* үнэгүй баатар: 10-р бүлэг Борохул, 20-р бүлэг Бэлгүтэй (CAMP.hero), 30-р бүлэг S баатраас сонгоно (cpEndClose → S.hpick, s:1).
+     Хуучин 16/20/25-ын сонголт болиулсан; аль хэдийн авсан, сонгоогүй үлдсэн S.hpick хэвээр ажиллана */
+  const HPICK=[];
   function ownable(){ return HEROES.filter(h=>!S.heroes[h.id]&&h.id!=='jamukha'&&!(typeof SUPP!=='undefined'&&SUPP[h.id])); }
   function hpOpen(){
     try{
       const P=S.hpick; if(!P||document.getElementById('hpk')) return;
-      const opts=(P.o||[]).map(id=>HEROES.find(h=>h.id===id)).filter(Boolean).filter(h=>!S.heroes[h.id]);
+      const opts=(P.o||[]).map(id=>HEROES.find(h=>h.id===id)).filter(Boolean).filter(h=>P.s||!S.heroes[h.id]);
       if(!opts.length){ S.hpick=null; S.res.alt=(S.res.alt||0)+(window.balGA?balGA('once',30):30); say('Бүх баатар танд байна. +30 Алт'); return; }
       const o=document.createElement('div'); o.id='hpk';
       o.style.cssText='position:fixed;inset:0;z-index:60;background:#000d;display:flex;align-items:center;justify-content:center;padding:12px';
-      o.innerHTML='<div style="background:#2b1d12;border:3px solid #c9972b;border-radius:14px;padding:12px;max-width:420px;width:100%;color:#fff;text-align:center"><h3 style="margin:0 0 6px;color:#ffd770">🎖 Шинэ баатар сонго</h3><div class="sm" style="margin-bottom:8px">'+(P.ci+1)+'-р бүлгийн шагнал. Нэг баатрыг сонго, үлдсэн нь танд ирэхгүй.</div><div style="display:flex;gap:8px;justify-content:center">'+
-        opts.map(h=>'<div class="card" style="flex:1;min-width:0;padding:6px;cursor:pointer" onclick="hpPick(\''+h.id+'\')">'+hpi(h.id,64)+'<div style="font-weight:bold;font-size:13px;margin-top:4px">'+h.n+'</div><div class="sm">'+'⭐'.repeat(h.s)+'</div></div>').join('')+'</div></div>';
+      o.innerHTML='<div style="background:#2b1d12;border:3px solid #c9972b;border-radius:14px;padding:12px;max-width:420px;width:100%;max-height:92vh;overflow:auto;color:#fff;text-align:center"><h3 style="margin:0 0 6px;color:#ffd770">🎖 '+(P.s?'S баатраа сонго':'Шинэ баатар сонго')+'</h3><div class="sm" style="margin-bottom:8px">'+(P.ci+1)+'-р бүлгийн шагнал. '+(P.s?'Нэгийг сонго. Байгаа баатар бол хэлтэрхий болно.':'Нэг баатрыг сонго, үлдсэн нь танд ирэхгүй.')+'</div><div style="display:'+(P.s?'grid;grid-template-columns:repeat(3,1fr)':'flex')+';gap:8px;justify-content:center">'+
+        opts.map(h=>'<div class="card" style="flex:1;min-width:0;padding:6px;cursor:pointer" onclick="hpPick(\''+h.id+'\')">'+hpi(h.id,64)+'<div style="font-weight:bold;font-size:13px;margin-top:4px">'+h.n+'</div><div class="sm">'+(P.s?(S.heroes[h.id]?'Байгаа · хэлтэрхий':'Шинэ'):'⭐'.repeat(h.s))+'</div></div>').join('')+'</div></div>';
       document.body.appendChild(o);
     }catch(e){ console.log('hpOpen',e); }
   }
   window.hpPick=function(id){
     try{
       const P=S.hpick; if(!P||!(P.o||[]).includes(id)) return;
-      S.hpick=null; const h=HEROES.find(x=>x.id===id); giveHero(id);
+      S.hpick=null; const h=HEROES.find(x=>x.id===id), had=!!S.heroes[id]; giveHero(id);
       const o=document.getElementById('hpk'); if(o) o.remove();
-      say('🎖 '+(h?h.n:'Баатар')+' танд нэгдлээ!'); try{ sfx('win'); }catch(e){}
+      say('🎖 '+(h?h.n:'Баатар')+(had?': хэлтэрхий нэмэгдлээ!':' танд нэгдлээ!')); try{ sfx('win'); }catch(e){}
       refresh(); save();
     }catch(e){ console.log('hpPick',e); }
   };
@@ -27488,11 +27489,11 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
   window.cpReload=function(){ LB=null; cpRender(); cpLoad(); };
   let TAB='top';
   window.cpTab=function(t){ TAB=t; cpRender(); };
-  function rwHTML(){ const J=(S.camp&&S.camp.join)||{}, HR={2:'Хөхчү',6:'Жочи',9:'Бэлгүтэй',12:'Мухулай'}, HP=[15,19,24], RL=[13,17,21,25];
+  function rwHTML(){ const J=(S.camp&&S.camp.join)||{}, HR={2:'Хөхчү',6:'Жочи',9:'Борохул',12:'Мухулай',19:'Бэлгүтэй'}, HP=[], RL=[13,17,21,25];
     let h='<div class="cpl-n" style="margin-top:0">Бүлэг бүрийг анх дуусгахад:</div>';
     for(let ci=0;ci<CAMP.length;ci++){ const t=CAMP[ci], ex=[];
       if(HR[ci]) ex.push('🦸 '+HR[ci]); if(HP.includes(ci)) ex.push('🎖 Баатар сонгох'); if(ci<13||RL.includes(ci)) ex.push('🏺 Сахиус');
-      if(ci===CAMP.length-1) ex.push('🖼 Их Хааны аян хүрээ','💎 500 Алт','🏺 5★ сахиус','🎖 Баатар сонгох');
+      if(ci===CAMP.length-1) ex.push('🖼 Их Хааны аян хүрээ','💎 500 Алт','🏺 5★ сахиус','🎖 S баатар сонгох');
       h+='<div class="cpl-r'+(J[ci]?' dn':'')+(ci===CAMP.length-1?' fin':'')+'"><i>'+(J[ci]?'✓':(ci+1))+'</i><span style="white-space:normal"><b style="color:#f3e2bf">'+esc(t.n)+'</b><small>'+fN(1000*(ci+1))+' 🪙 · '+(3+ci)+' Алт · '+fN((CSN(ci)-1)*campBase(ci,0)+campBase(ci,CSN(ci)-1))+' оноо'+(ex.length?'<br>'+ex.join(' · '):'')+'</small></span></div>'; }
     return h; }
   function cpRender(){ const o=document.getElementById('cplb'); if(!o) return; const me=campPts(), ri=LB&&CL.uid?LB.findIndex(x=>x.id===CL.uid):-1;
@@ -27555,7 +27556,8 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
     try{ const c=S.chf||(S.chf={}); c.ya={n:3,u:Date.now()+3650*864e5,p:1}; S.pfx='ya'; }catch(e){}
     try{ save(); }catch(e){} try{ if(typeof clPushL==='function') clPushL(true); }catch(e){}
     return rl; }
-  function heroPool(){ try{ return HEROES.filter(h=>!S.heroes[h.id]&&h.id!=='jamukha'&&!(typeof SUPP!=='undefined'&&SUPP[h.id])).sort((a,b)=>(b.s||0)-(a.s||0)).slice(0,6).sort(()=>Math.random()-0.5).slice(0,3).map(h=>h.id); }catch(e){ return []; } }
+  /* 30-р бүлэг: бүх S баатар (S+ болон limit баатар орохгүй) */
+  function heroPool(){ try{ return HEROES.filter(h=>h.s===4&&!h.lim).map(h=>h.id); }catch(e){ return []; } }
   window.cpEndShow=function(rl){ let o=document.getElementById('cpend'); if(o) o.remove(); o=document.createElement('div'); o.id='cpend';
     const ic=k=>{ try{ return (SPRDATA[k]||[])[0]||''; }catch(e){ return ''; } };
     o.innerHTML='<div class="ce-bg"></div><div class="ce-v"></div><div class="ce-in">'+
@@ -27566,12 +27568,12 @@ img[src*="pfc_kh."]{animation:khglowb 2.4s ease-in-out infinite!important}
       '<div class="ce-rw"><div class="ce-c fr"><img src="hf/pfc_ya.webp?v=1"><b>Их Хааны аян</b><small>Үүрдийн хүрээ</small></div>'+
       '<div class="ce-c"><span>💎</span><b>500 Алт</b></div>'+
       (rl?'<div class="ce-c"><img src="'+ic(rl.ic)+'" style="width:46px;height:46px"><b>'+esc(rl.n)+'</b><small>★★★★★</small></div>':'')+
-      '<div class="ce-c"><span>🎖</span><b>Баатар сонгох</b></div></div>'+
+      '<div class="ce-c"><span>🎖</span><b>S баатар сонгох</b></div></div>'+
       '<div class="ce-cont">Үргэлжлэл тун удахгүй…</div>'+
       '<button class="ce-ok" onclick="cpEndClose()">Үргэлжлүүлэх</button></div>';
     document.body.appendChild(o); try{ sfx('win'); musPlay&&0; }catch(e){} };
   window.cpEndClose=function(){ const o=document.getElementById('cpend'); if(o) o.remove();
-    try{ if(!S.cpEndH){ S.cpEndH=1; const pool=heroPool(); if(pool.length) S.hpick={ci:LAST(),o:pool}; else S.res.alt=(S.res.alt||0)+(window.balGA?balGA('once',100):100); save(); } }catch(e){}
+    try{ if(!S.cpEndH){ S.cpEndH=1; const pool=heroPool(); if(pool.length) S.hpick={ci:LAST(),o:pool,s:1}; else S.res.alt=(S.res.alt||0)+(window.balGA?balGA('once',100):100); save(); } }catch(e){}
     try{ refresh(); }catch(e){} };
   const st2=document.createElement('style'); st2.textContent=
    '#cpend{position:fixed;inset:0;z-index:250;display:flex;align-items:center;justify-content:center;overflow:auto;color:#f6e7c4;animation:cef 1.2s ease}@keyframes cef{from{opacity:0}to{opacity:1}}'+
