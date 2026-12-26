@@ -8,6 +8,9 @@ const TOP := 1.9                     # хадан тавцангийн өндө�
 const BOX := Rect2(-3.7, -7.6, 5.4, 3.4)   # тавцан: x, z
 const FACE := -4.2                   # авирах хананы z
 const SPOT := [["ladder", -2.7], ["holds", -1.0], ["rope", 0.7]]
+# боссын талбайн төв, жижиг мангасуудын үүр (x, z). Тулааны код эндээс уншина
+const BOSS_SPOT := Vector2(0.0, -41.0)
+const MOB_SPOTS: Array[Vector2] = [Vector2(-3.6, 1.2), Vector2(-5.6, -5.6), Vector2(6.0, -9.6), Vector2(11.5, -17.5), Vector2(-7.6, -19.6), Vector2(-10.5, -30.0), Vector2(9.8, -27.5), Vector2(5.6, -36.0)]
 var mats: Array[ShaderMaterial] = []
 var solid: Array = []                # [төв, радиус, дээд өндөр]
 var shade: Array = []                # модны сүүдэр: [төв, радиус, хүч]
