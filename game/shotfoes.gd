@@ -3,7 +3,7 @@
 extends "res://shotfield.gd"
 var i := 0; var seen := {}
 func _initialize() -> void:
-	var a := OS.get_cmdline_user_args(); var pic := a.size() < 4; seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 4); D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(6); D.peace = 0.0
+	var a := OS.get_cmdline_user_args(); var pic := a.size() < 4; seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 4); D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(6); D.peace = 0.0; RenderingServer.render_loop_enabled = false
 	for f in D.foes.all: if f.kind == a[1]: D.mob = f; break
 	D.shift(D._enter.bind(false)); await wait(34); if OS.has_environment("HP"): D.mhp *= float(OS.get_environment("HP"))
 	if pic: await shoot(a, "start")
@@ -44,3 +44,5 @@ func _initialize() -> void:
 			if not seen.has(key) and m.t > at: seen[key] = 1; await shoot(a, key)
 	print(a[1], " ", a[2], ": ", "%.1f" % (n / 60.0), " s, hp ", D.hp, ", foe ", D.mhp, ", hits ", hits, ", acts ", acts.keys(), " on ", D.mob.on, " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)); quit()
 func shoot(a: Array, key: String) -> void: await snap("%s/%s_%02d.png" % [a[0], a[1], i]); print("%02d %s hp%d foe%d" % [i, key, D.hp, D.mhp]); i += 1
+func snap(f: String) -> void:   # зөвхөн зураг авахдаа зурна: хурдан
+	RenderingServer.render_loop_enabled = true; await process_frame; await super(f); RenderingServer.render_loop_enabled = false
