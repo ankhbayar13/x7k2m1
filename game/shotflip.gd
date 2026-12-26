@@ -2,7 +2,7 @@
 extends "res://shotfield.gd"
 func go(x: float, z: float) -> void: D.joy_id = 0; D.joy = Vector2(x, z)
 func _initialize() -> void:
-	var a := OS.get_cmdline_user_args(); var o := a[0]; D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(6); D.peace = 999.0; var i := 0; var m := a[1]
+	var a := OS.get_cmdline_user_args(); var o := a[0]; D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(6); D.peace = 999.0; D.hero.look = OS.get_environment("LOOK") if OS.has_environment("LOOK") else "deel"; var i := 0; var m := a[1]
 	if m == "fight": put(-1.2, 1.4, 90); D.shift(D._enter.bind(false)); await wait(70); D.cool = 99.0; D.hero.armed = true; go(1, 0); await wait(8); D.do("jump")
 	elif m == "check": await check(); quit(); return
 	elif m == "dodge": await dodge(); quit(); return

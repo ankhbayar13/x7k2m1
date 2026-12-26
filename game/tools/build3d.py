@@ -221,6 +221,9 @@ def lock(P, w, th, nrm, m=12, n=8, prof=None):
     return loft(C, X, Z, w * p, th * p, th * p, n)
 def mirror(V): return V * A([-1, 1, 1])
 
+def pipe(C, r, col, bone, n=5, mesh=None, shade=1.0):
+    C = A(C, float); T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); ref = A([0.13, .3, 1.]); X = np.cross(T, ref); X /= np.linalg.norm(X, axis=1, keepdims=True); Z = np.cross(X, T); r = np.full(len(C), r) if np.isscalar(r) else r
+    V, F, _, _ = loft(C, X, Z, r, r, r, n); add(V, F, col, bone, mesh, shade=shade, out=None)
 # ---------- толгой (зургийн пикселээр хэмжээд хувиргана)
 U = 1.08e-3; CH = .748   # 1 пиксел, эрүүний өндөр
 hp = lambda x, y, z: np.stack([np.asarray(x) * U, CH + np.asarray(y) * U, np.asarray(z) * U - .012], -1)
@@ -241,7 +244,12 @@ def head():
     j = np.arange(n); F = np.r_[F, np.c_[(len(yy) - 1) * n + j, (len(yy) - 1) * n + (j + 1) % n, np.full(n, o + 1)], np.c_[(j + 1) % n, j, np.full(n, o)]]
     px, py = P[:, 0] + 156, 253 - P[:, 1]; u = (px - FBOX[0]) / (FBOX[2] - FBOX[0]); v = (py - FBOX[1]) / (FBOX[3] - FBOX[1])
     SNH = (P - A([0, 78, -30])) * A([1., .55, 1.05]) + A([0, 34, 26]); neck = smooth(-P[:, 1], -16, 2)[:, None]; uv = uvr('face', u, v); fr = (P[F][:, :, 2] > 14).all(1)
-    add(hp(*P.T), F[fr], 1., 'head', uv=uv, shade=.42, out=hp(0, 100, 0), skin=1, sn=SNH); add(hp(*P.T), F[~fr], SKIN * (1 - neck) + SKIN2 * neck, 'head', shade=.42, out=hp(0, 100, 0), skin=1, sn=SNH, ol=1. * (P[:, 1] > 1))
+    add(hp(*P.T), F[fr], 1., 'head', uv=uv, shade=.42, out=hp(0, 100, 0), skin=1, sn=SNH, ol=1. * (P[:, 1] > 5)); add(hp(*P.T), F[~fr], SKIN * (1 - neck) + SKIN2 * neck, 'head', shade=.42, out=hp(0, 100, 0), skin=1, sn=SNH, ol=1. * (P[:, 1] > 5))
+    # эрүүний тасралтгүй хар зураас: чихний доороос эрүү хүртэл (зургийнх шиг)
+    L_ = []
+    for q in np.linspace(0, 1, 21):
+        y = 46 * (1 - q) ** 2.7 - 1.8; c0 = min(20., (zf(y) + zb(y)) / 2 + 8); g = -.10 + 1.10 * q ** 1.7; ex = 2.12; L_.append(hp(wx(y) * max(0, 1 - abs(g) ** ex) ** (1 / ex) * 1.005, y, c0 + (zf(y) - c0) * g))
+    L_ = A(L_); L_ = np.r_[L_, mirror(L_[:-1])[::-1]]; kk = np.linspace(0, 1, len(L_)); pipe(L_, .0004 + .0013 * smooth(np.minimum(kk, 1 - kk), 0, .18), A((.13, .07, .06)), 'head'); M[CUR][-1][7][:, 0] = 0
     for s in (1, -1):  # чих
         a = np.radians(24) * s; rot = A([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]]); 
         V, F = ball((0, 0, 0), (9, 30, 20), 26, 18, rot); V[:, 1] *= 1 + .1 * np.sign(V[:, 1]); add(hp(V[:, 0] + 76 * s, V[:, 1] + 72, V[:, 2] - 14), F, SKIN, 'head', shade=.7, out=hp(76 * s, 72, -14), skin=1)
@@ -281,15 +289,15 @@ def hair():
         g = [SH(sd * a0, min(y + 88 * up, 221), .99), SH(sd * (a0 + sw * .38), min(y + 50 * up, 210), 1.10), SH(sd * (a0 + sw * .74), y + 4 * up, 1.17)]; d = e - g[-1]; g += [g[-1] + d * .50 - A([0, dip * .55, 0]), e]
         strand([hp(*q) for q in g], w * 1.14 * U, 'head', ctr, tex=tex, c=c, th=.46, m=14, n=8, ol=(.35, 1.0), soft=.62, prof=pr)
     for sd in (1, -1):
-        for az, y, R, w in [(120, 14, 104, 24), (146, 2, 112, 26), (170, -6, 100, 26)]: sweep(sd, az, y, R, w, 26, 8, up=.8)
-        for az, y, R, w in [(110, 58, 134, 27), (128, 48, 152, 31), (155, 40, 172, 32), (177, 26, 140, 28)]: sweep(sd, az, y, R, w, 44, 20)
-        for az, y, R, w in [(94, 118, 152, 31), (116, 114, 172, 35), (142, 104, 190, 37), (166, 92, 184, 34)]: sweep(sd, az, y, R, w, 62, 26, c=1.10)
+        for az, y, R, w in [(128, 14, 106, 24), (146, 2, 112, 26), (170, -6, 100, 26)]: sweep(sd, az, y, R, w, 20 if az < 130 else 26, 8, up=.8)
+        for az, y, R, w in [(118, 60, 140, 27), (128, 48, 152, 31), (155, 40, 172, 32), (177, 26, 140, 28)]: sweep(sd, az, y, R, w, 24 if az < 120 else 44, 20)
+        for az, y, R, w in [(96, 130, 152, 30), (116, 114, 172, 35), (142, 104, 190, 37), (166, 92, 184, 34)]: sweep(sd, az, y, R, w, 62, 26, c=1.10)
         for az, y, R, w in [(158, 164, 182, 35), (128, 186, 186, 38), (90, 184, 156, 35)]: sweep(sd, az, y, R, w, 74, 30, 'hair')
         a_ = lambda q: sd * q
         for az, y, R, w in [(118, 252, 158, 33), (84, 250, 128, 31)]: horn((a_(az - 64), 58), [(a_(az - 34), 58, 1.13)], (a_(az), y, R), 12, w, th=.5)
         # чихний дээгүүрх дотоод давхарга
-        sweep(sd, 112, 140, 128, 30, 78, 12, 'hair', .97)
-        strand([hp(*q) for q in [(sd * 66, 146, 40), (sd * 77, 116, 38), (sd * 76, 90, 30), (sd * 69, 58, 22)]], 15 * U, 'head', ctr, nr=(sd, 0, .3), tex='hair2', th=.35, m=8, n=8, ol=(.3, .9), prof=pr)
+        sweep(sd, 114, 152, 128, 29, 78, 12, 'hair', .97)
+        strand([hp(*q) for q in [(sd * 70, 146, 28), (sd * 78, 116, 30), (sd * 76, 88, 25), (sd * 70, 56, 20)]], 15 * U, 'head', ctr, nr=(sd, 0, .3), tex='hair2', th=.35, m=8, n=8, ol=(.3, .9), prof=pr)
     # духны үс: эргүүлэг (түүний зүүн тал руу бага зэрэг) дээрээс зүүн тийш том долгио, баруун тийш хоёр
     horn((12, 54), [(-22, 46, 1.20), (-50, 30, 1.22)], (-78, 112, 116), 8, 35); horn((12, 52), [(-12, 38, 1.20), (-30, 22, 1.19)], (-45, 106, 116), 5, 32); horn((10, 50), [(-3, 34, 1.19), (-11, 18, 1.17)], (-19, 114, 116), 3, 24)
     horn((12, 54), [(38, 45, 1.20), (62, 30, 1.22)], (84, 108, 116), 8, 33); horn((12, 52), [(28, 38, 1.19), (42, 22, 1.19)], (54, 108, 116), 5, 28)
@@ -307,7 +315,7 @@ def ponytail():
     pr = lambda k: (.40 + .60 * np.sin(np.clip(k / .92, 0, 1) * np.pi)) * np.clip(1 - k ** 2.4, 0, 1) ** .9 + .003
     # уях цагирагнаас дээш задарсан богино үс
     for x, y, z, w, tx in [(-.104, .044, -.018, .030, 'hair2'), (.104, .040, -.022, .030, 'hair2'), (-.084, .088, -.060, .032, 'hair'), (.086, .082, -.064, .032, 'hair'), (-.036, .100, -.106, .034, 'hair'), (.040, .094, -.112, .034, 'hair'), (-.052, .112, .006, .030, 'hair'), (.050, .118, .000, .030, 'hair'), (.0, .104, .044, .028, 'hair')]:
-        a = A((x, y, z)); dr = a * A([1, 0, 1]); dr = dr / (np.linalg.norm(dr) + 1e-6); strand([o - ax * .012, o + ax * .022 + a * A((.42, .28, .42)), o + a * A((.80, .62, .80)) + dr * .004, o + a * A((1.0, .96, 1.0))], w, up_, ctr, tex=tx, prof=pr, th=.50, m=11, n=8, ol=(.45, 1.))
+        a = A((x, y, z)); dr = a * A([1, 0, 1]); dr = dr / (np.linalg.norm(dr) + 1e-6); strand([o - ax * .012, o + ax * .022 + a * A((.42, .28, .42)), o + a * A((.80, .62, .80)) + dr * .004, o + a * A((1.0, .96, 1.0))], w, up_, ctr, tex=tx, prof=lambda k: (.45 + .55 * np.sin(np.clip(k / .62, 0, 1) * np.pi / 2)) * np.clip(1 - k ** 2.7, 0, 1) ** .85 + .003, th=.50, m=12, n=8, ol=(.45, 1.))
     # унжсан урт гэзэг
     for x, y, z, w, tx, L2 in [(0, -.225, -.100, .034, 'hair2', .118), (-.046, -.170, -.108, .029, 'hair2', .12), (.046, -.182, -.110, .029, 'hair2', .12), (-.022, -.196, -.150, .031, 'hair', .150), (.024, -.206, -.146, .031, 'hair', .148), (.0, -.150, -.172, .030, 'hair', .162), (-.066, -.112, -.128, .022, 'hair', .13), (.066, -.120, -.126, .022, 'hair', .13)]:
         strand([o + ax * .004, o + ax * .040 + A((x * .5, 0, -.022)), t + A((x * 1.15, -.030, -L2)), t + A((x * 1.2, y * .58, -L2 - .002)), t + A((x * 1.45, y - .012, z - .040))], w * 1.42, dn_, ctr, tex=tx, prof=pr, th=.50, m=13, n=8, ol=(.4, .9))
@@ -340,9 +348,6 @@ def torso():
 def closed(C, rr, rh):   # битүү цагираг: хажуу тийш rr, дээш rh зузаан
     n = len(C); k = 6; c = C.mean(0); o = (C - c) * A([1, 0, 1]); o /= np.linalg.norm(o, axis=1, keepdims=True); t = np.arange(k) / k * 2 * np.pi; V = (C[:, None] + o[:, None] * (np.cos(t) * rr)[None, :, None] + A([0, 1, 0]) * (np.sin(t) * rh)[None, :, None]).reshape(-1, 3)
     i, j = np.meshgrid(np.arange(n), np.arange(k), indexing='ij'); i, j = i.ravel(), j.ravel(); a, b, c_, d = i * k + j, i * k + (j + 1) % k, (i + 1) % n * k + j, (i + 1) % n * k + (j + 1) % k; return V, np.r_[np.c_[a, b, c_], np.c_[b, d, c_]], None, None
-def pipe(C, r, col, bone, n=5, mesh=None, shade=1.0):
-    C = A(C, float); T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); ref = A([0.13, .3, 1.]); X = np.cross(T, ref); X /= np.linalg.norm(X, axis=1, keepdims=True); Z = np.cross(X, T); r = np.full(len(C), r) if np.isscalar(r) else r
-    V, F, _, _ = loft(C, X, Z, r, r, r, n); add(V, F, col, bone, mesh, shade=shade, out=None)
 torso()
 def arm(s):
     S_ = 'L' if s > 0 else 'R'; m = A([s, 1, 1]); a, b, c = [J[x + 'L'] * 1. for x in ('uarm', 'farm', 'hand')]; d = (b - a) / np.linalg.norm(b - a); ref = (0, 0, 1)
