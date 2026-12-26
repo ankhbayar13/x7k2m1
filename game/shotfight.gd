@@ -1,7 +1,7 @@
 # Тулааныг эхнээс нь дуустал ажиллуулж шалгах: -- хавтас win|lose [зураггүй бол none]
 extends "res://shotfield.gd"
 func _initialize() -> void:
-	var a := OS.get_cmdline_user_args(); var o := a[0]; var pic := a.size() < 3; seed(4); D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(6); D.peace = 0.0; var i := 0
+	var a := OS.get_cmdline_user_args(); var o := a[0]; var pic := a.size() < 3; seed(4); D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(6); D.hero.look = OS.get_environment("LOOK") if OS.has_environment("LOOK") else "deel"; D.peace = 0.0; var i := 0
 	put(-1.2, 1.4, -90); var n := 0
 	if pic: await wait(16); await snap(o + "/w%02d.png" % i); i += 1
 	while D.trans < 0.0 and n < 600:

@@ -1,7 +1,7 @@
 # Шинэ хөдөлгөөнүүдийг зургаар шалгах: godot --fixed-fps 60 --resolution 1000x520 -s shotmove.gd -- хавтас move|climb
 extends "res://shotfield.gd"
 func _initialize() -> void:
-	var a := OS.get_cmdline_user_args(); var o := a[0]; D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(6); D.peace = 999.0; D.knob = {"tilt": 22.0, "dist": 4.0}; var k: float = D.u(); var j := Vector2(120 * k, D.size.y - 100 * k); var i := 0
+	var a := OS.get_cmdline_user_args(); var o := a[0]; D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(6); D.hero.look = OS.get_environment("LOOK") if OS.has_environment("LOOK") else "deel"; D.peace = 999.0; D.knob = {"tilt": 22.0, "dist": 4.0}; var k: float = D.u(); var j := Vector2(120 * k, D.size.y - 100 * k); var i := 0
 	if a[1] == "move":
 		put(0.2, 0.2, 70); D.do("jump"); await wait(4)
 		for n in 4: await wait(9); await snap(o + "/m%d.png" % i); i += 1

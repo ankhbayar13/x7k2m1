@@ -6,7 +6,7 @@ func _initialize() -> void:
 	var ts := a[4].split(","); var s := root.size; var cam := Camera3D.new(); cam.projection = Camera3D.PROJECTION_ORTHOGONAL; cam.size = 1.45; root.add_child(cam); cam.position = Vector3(0, 0.6, 5); cam.current = true
 	var J: GDScript = load("res://d3/jangar3d.gd"); var W := 1.45 * s.x / s.y
 	for i in ts.size():
-		var n: Node3D = J.new(); root.add_child(n); n.set_process(false); n.position.x = ((i + .5) / ts.size() - .5) * W; n.rotation_degrees.y = float(a[3]); n.anim = a[1]; n.armed = a[2] == "1"
+		var n: Node3D = J.new(); root.add_child(n); n.set_process(false); n.look = OS.get_environment("LOOK") if OS.has_environment("LOOK") else "deel"; n.position.x = ((i + .5) / ts.size() - .5) * W; n.rotation_degrees.y = float(a[3]); n.anim = a[1]; n.armed = a[2] == "1"
 		var L: float = n.LEN.get(a[1], 1.0); var t0 := float(ts[i]) - 1.0   # пүршийг урьдчилж хөдөлгөнө
 		if a[1] in ["walk", "run", "idle"]:
 			for k in 40: n.t = t0 + (k + 1) / 40.0; n.pose(1.0 / 60.0)

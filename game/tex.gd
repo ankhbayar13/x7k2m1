@@ -9,8 +9,11 @@ static func get_tex() -> ImageTexture:
 	return tex
 static func again() -> void: get_tex().update(img)   # дахин ачаалах: програм руу эргэж ороход
 const FACE := Rect2(1300, 700, 160, 160)
-const ITEMS := ["malgai", "muruvch", "deel", "bugui", "bus", "gutal", "gutal2", "tulhuur", "tsunh"]   # tools/build_icons.py-ийн дараалал
-static func item(n: String) -> Rect2: var i := ITEMS.find(n); return Rect2(1102, 772, 126, 126) if i == 8 else Rect2(1538 + i % 4 * 127, 769 + i / 4 * 127, 126, 126)
+const ITEMS := ["malgai", "muruvch", "deel", "bugui", "bus", "gutal", "gutal2", "tulhuur", "tsunh", "har"]   # tools/build_icons.py-ийн дараалал
+static func item(n: String) -> Rect2:
+	var i := ITEMS.find(n)
+	if i > 7: return Rect2([Vector2(1102, 772), Vector2(1800, 520)][i - 8], Vector2(126, 126))
+	return Rect2(1538 + i % 4 * 127, 769 + i / 4 * 127, 126, 126)
 const HEAD := "uniform sampler2D tex: filter_linear, repeat_disable;
 float tex_ok(){ return step(.5, textureLod(tex, vec2(1062. / 2048., 832. / 1024.), 0.).g); }
 float lod_of(vec2 p){ vec2 d = max(abs(dFdx(p)), abs(dFdy(p))); return log2(max(max(d.x, d.y), 1e-4)); }

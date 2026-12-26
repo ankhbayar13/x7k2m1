@@ -33,6 +33,7 @@ var act_name := ""
 var act_t := 0.0
 var hand := [0, 0]   # зүүн, баруун
 var armed := false: set = _arm
+var look := "deel": set = _wear   # өмссөн төрх: build3d.py-ийн deel эсвэл har тор
 var sk: Skeleton3D
 var part := {}
 var rest := {}
@@ -60,9 +61,12 @@ func _init() -> void:
 	var ol := ShaderMaterial.new(); ol.shader = Shader.new(); ol.shader.code = LINE; ol.set_shader_parameter("tex", Tex.get_tex())
 	var lined: ShaderMaterial = mat.duplicate(); lined.next_pass = ol
 	for m in g.find_children("*", "MeshInstance3D", true, false): m.material_override = lined; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.extra_cull_margin = 1.0; part[String(m.name)] = m
-	part.body.material_override = mat; part.body_l.material_override = ol   # биеийн хүрээ тусдаа, хөнгөн тор
+	for k in ['body', 'deel', 'har']: part[k].material_override = mat; part[k + '_l'].material_override = ol   # биеийн хүрээ тусдаа, хөнгөн тор
 	for i in sk.get_bone_count(): rest[sk.get_bone_name(i)] = i
-	_arm(false); pose()
+	look = look; _arm(false); pose()
+func _wear(v: String) -> void:   # хувцасны бүтэн төрх солих: "deel" цэнхэр, "har" хар сүүдэр
+	look = v; if part.is_empty(): return
+	for k in ["deel", "har"]: part[k].visible = k == v; part[k + "_l"].visible = k == v
 func _arm(v: bool) -> void:
 	armed = v; if part.is_empty(): return
 	part.sword.visible = v; part.hilt.visible = not v; hand[1] = 1 if v else 0; hands()
@@ -104,6 +108,7 @@ func pose(d := 0.0) -> void:
 	elif lift > 0.01: _mix(_jump, clampf(lift * 9.0, 0.0, 1.0))
 	if act_name != "": _action()
 	var f: Vector3 = P.get("uarmR", Vector3.ZERO); q("fur", clampf(f.x * 0.34, -46.0, 16.0), clampf(f.y * 0.22, -16.0, 14.0), clampf(f.z * 0.4, -14.0, 6.0))   # үслэг мөрөвч гарыг хагас дагана
+	_cape()
 	if d > 0.0: _springs(d)
 	for b in rest:
 		var e: Vector3 = P.get(b, Vector3.ZERO)
@@ -112,6 +117,12 @@ func pose(d := 0.0) -> void:
 	if climb != "" or act_name == "vault": sk.set_bone_pose_position(rest.pelvis, sk.get_bone_rest(rest.pelvis).origin + O); return
 	if land.is_valid() and lift < 0.05 and not act_name in ["roll", "down"]: _slope()
 	_ground()
+# мөрний нөмрөг: хоёр тал нь гараа, ар нь биеийн бөхийлтийг дагана
+func _cape() -> void:
+	for k in ["L", "R"]:
+		var a: Vector3 = P.get("uarm" + k, Vector3.ZERO); var m := 1.0 if k == "L" else -1.0
+		q("cap" + k, clampf(a.x * 0.80, -140.0, 45.0), a.y * 0.6, clampf(a.z * m, -10.0, 90.0) * 0.8 * m)
+	var bend: float = P.get("chest", Vector3.ZERO).x + P.get("belly", Vector3.ZERO).x + P.get("pelvis", Vector3.ZERO).x; q("capB", clampf(-bend * 0.35, -30.0, 12.0))
 func _mix(f: Callable, w: float) -> void:
 	var A := P.duplicate(); var o := O; var a := air; P = {}; O = Vector3.ZERO; air = 0.0; f.call()
 	for b in A: P[b] = (A[b] as Vector3).lerp(P.get(b, Vector3.ZERO), w)
@@ -294,6 +305,7 @@ func _springs(d: float) -> void:
 	var v := clampf(vel, -2.5, 3.2); var k := clampf(turn, -500.0, 500.0); var gust := sin(t * 7.0) * v * 1.6
 	for w in [["tail1", v * 11.0 - vy * 16.0, -k * 0.05, 120.0, 9.0], ["tail2", v * 9.0 - vy * 22.0 + gust, -k * 0.07, 80.0, 6.5], ["tail3", v * 6.0 - vy * 26.0 + gust * 1.6, -k * 0.08, 55.0, 5.0],
 			["rib1", v * 15.0 - vy * 18.0 + gust, -k * 0.07, 95.0, 6.5], ["rib2", v * 7.0 - vy * 26.0 - gust * 2.4, -k * 0.09, 60.0, 4.5], ["sash1", -v * 3.0 + vy * 8.0 + minf(0.0, float(P.get("skF", Vector3.ZERO).x)) * 0.75, -k * 0.05, 90.0, 8.0], ["sash2", v * 9.0 - vy * 16.0 + gust, -k * 0.08, 60.0, 5.0],
+			["capB", v * 5.0 - vy * 9.0 + gust * 0.8, -k * 0.03, 90.0, 7.0], ["capL", v * 2.0 - vy * 3.0, -k * 0.02, 110.0, 9.0], ["capR", v * 2.0 - vy * 3.0, -k * 0.02, 110.0, 9.0],
 			["skF", vy * 4.0, -k * 0.02, 110.0, 10.0], ["skB", v * 3.0 - vy * 9.0 + gust * 0.5, -k * 0.03, 90.0, 8.0], ["skL", v * 1.5, -k * 0.02, 100.0, 9.0], ["skR", v * 1.5, -k * 0.02, 100.0, 9.0]]:
 		if not spr.has(w[0]): spr[w[0]] = [Vector3.ZERO, Vector3.ZERO]
 		var s: Array = spr[w[0]]; var n := 2 if d > 0.02 else 1; var h := d / n

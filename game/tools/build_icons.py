@@ -68,7 +68,9 @@ def tulhuur():
 def tsunh():
     p = Pic(); p.add([(34, 30), (28, 12), (42, 17), (50, 10), (58, 17), (72, 12), (66, 30)], (164, 106, 58)); p.add([(36, 30), (64, 30), (84, 56), (86, 78), (68, 93), (32, 93), (14, 78), (16, 56)], BROWN); p.line([(33, 31), (67, 31)], 8); p.line([(33, 31), (67, 31)], 4.5, GOLD)
     p.add([(57, 33), (66, 36), (72, 54), (64, 56)], GOLD, False, 2.2, 3); p.line([(34, 44), (28, 58)], 2, DARK); p.line([(50, 44), (50, 56)], 2, DARK); return p
-L = [malgai(), muruvch(), deel(), bugui(), bus(), boots(BROWN, False), boots(GREEN, True), tulhuur(), tsunh()]
+def har():   # эзний зургийн дээлийг жижигрүүлнэ (art/har_suudriin/biye.png, толгойгүй бие)
+    a = Image.open(G + '/../art/har_suudriin/biye.png').convert('RGBA').crop((0, 0, 362, 500)); q = np.asarray(a).astype(float); q[..., :3] = np.clip(255 * (q[..., :3] / 255) ** .62 * 1.05, 0, 255); a = Image.fromarray(q.astype('uint8')); a.thumbnail((N - 6, N - 6), Image.LANCZOS); im = Image.new('RGBA', (N, N), INK + (0,)); im.paste(a, ((N - a.width) // 2, (N - a.height) // 2)); return im
+L = [malgai(), muruvch(), deel(), bugui(), bus(), boots(BROWN, False), boots(GREEN, True), tulhuur(), tsunh(), har()]
 im = Image.new('RGBA', (N * len(L), N))
-for i, p in enumerate(L): im.paste(p.out(), (i * N, 0))
+for i, p in enumerate(L): im.paste(p if isinstance(p, Image.Image) else p.out(), (i * N, 0))
 im.save(G + '/env/items.png', optimize=True); print(im.size)

@@ -1,5 +1,5 @@
 # Цүнх, өмсөх нүд, үзүүлэлт, газар дээрх зүйл. Нэр, тоо нь items.gd. D = demo.gd
-# Самбарт тоглоом зогсоно: ойг нууж, хажууд нь тусдаа Жангарыг (doll) урдаас нь харуулна. Өмссөн зүйл түүн дээр харагдахгүй.
+# Самбарт тоглоом зогсоно: ойг нууж, хажууд нь тусдаа Жангарыг (doll) урдаас нь харуулна. Зөвхөн хар хувцас (items.gd-д төрхтэй зүйл) дүр дээр харагдана.
 extends Node3D
 const I := preload("res://items.gd")
 const J := preload("res://d3/jangar3d.gd")
@@ -12,6 +12,10 @@ const YELLOW := Color(1.0, 0.85, 0.47)
 const PICK := "shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; " + Tex.HEAD + "uniform vec2 at; uniform float when = 0.;
 void fragment(){ vec2 q = (UV - .5) * 1.75; vec4 c = textureLod(tex, (at + clamp(q + .5, .01, .99) * 126.) / vec2(2048., 1024.), 0.); c.a *= step(max(abs(q.x), abs(q.y)), .5); if (tex_ok() < .5) c = vec4(.93, .62, .16, step(abs(q.x) + abs(q.y), .42));
 	float r = length(UV - .5) * 2.; float g = smoothstep(1., .1, r) * (.62 + .16 * sin(when * 3.5)); ALBEDO = mix(vec3(1., .80, .32), pow(c.rgb, vec3(2.2)), c.a); ALPHA = max(c.a, g * g * 1.3); }"
+static func full(n: String) -> String: return I.ITEM[n][3] if I.ITEM[n].size() > 3 else I.ITEM[n][0]
+func dress() -> void:   # бүтэн хувцас өмссөн бол Жангарын төрхийг солино (ой, тулаан, самбар дахь дүр)
+	var b: Array = I.ITEM[worn.body] if worn.has("body") else []; var l: String = b[4] if b.size() > 4 else "deel"
+	for h in [D.hero, doll]: if h.look != l: h.look = l
 static var pick_shader: Shader
 var D: Node
 var open := false
@@ -64,7 +68,7 @@ func step(d: float) -> void:
 	for w in lying.duplicate():
 		w[2] += d; var q: MeshInstance3D = w[1]; q.position = w[3] + Vector3(0, 0.36 + 0.04 * sin(clock * 2.6 + w[3].x) + 0.5 * maxf(0.0, sin(minf(w[2] * 2.2, 1.0) * PI)), 0); q.rotation.x = -deg_to_rad(D.tilt); q.material_override.set_shader_parameter("when", clock)
 		var o: Vector3 = h - w[3]
-		if w[2] > 0.6 and Vector2(o.x, o.z).length() < 0.48 and o.y > -0.3 and o.y < 0.7: lying.erase(w); q.queue_free(); have[w[0]] = have.get(w[0], 0) + 1; fresh += 1; say(w[0], "%s цүнхэнд орлоо" % I.ITEM[w[0]][0])
+		if w[2] > 0.6 and Vector2(o.x, o.z).length() < 0.48 and o.y > -0.3 and o.y < 0.7: lying.erase(w); q.queue_free(); have[w[0]] = have.get(w[0], 0) + 1; fresh += 1; say(w[0], "%s цүнхэнд орлоо" % full(w[0]))
 
 # ---- самбар нээх, хаах
 func show_panel(on: bool) -> void:
@@ -83,7 +87,7 @@ func un() -> float: return minf(D.size.y / 390.0, D.size.x / (784.0 if D.size.x 
 func px(p: Vector2) -> Vector2: return D.size / 2 + (p - Vector2(382, 183)) * un()
 func area(r: Rect2) -> Rect2: return Rect2(px(r.position), r.size * un())
 func slot_at(i: int) -> Rect2: return Rect2(Vector2(0 if i < 3 else 94 + 166, 42 + (i % 3) * 98), CELL)
-func cell_at(i: int) -> Rect2: return Rect2(Vector2(370 + (i % 4) * 100, 127 + (i / 4) * 95), Vector2(94, 88))
+func cell_at(i: int) -> Rect2: return Rect2(Vector2(370 + (i % 4) * 100, 124 + (i / 4) * 74), Vector2(94, 70))
 const CLOSE := Rect2(726, -4, 44, 44)
 func list() -> Array: return I.ITEM.keys().filter(func(n): return have.get(n, 0) > 0)
 func tap(p: Vector2) -> void:
@@ -102,20 +106,24 @@ func put_on(n: String) -> void:
 	_change(func():
 		_give(n, -1); if worn.has(s): _give(worn[s], 1)
 		worn[s] = n)
-	note = "%s өмслөө." % I.ITEM[n][0]
+	note = "%s өмслөө." % full(n); dress()
 func take_off(s: String) -> void:
 	if not worn.has(s): note = "%s: цүнхнээсээ дарж өмсөнө." % I.SLOT[s][0]; D.ui.queue_redraw(); return
-	note = "%s тайллаа." % I.ITEM[worn[s]][0]; _change(func(): _give(worn[s], 1); worn.erase(s))
+	var n: String = worn[s]; note = "%s тайллаа." % full(n)
+	_change(func():
+		_give(n, 1); worn.erase(s)
+		if n == "har" and have.has("deel"): _give("deel", -1); worn[s] = "deel"; note = "Хар хувцсаа тайлж, цэнхэр дээлээ өмслөө.")
+	dress()
 
 # ---- зурах
 func _t(s: String, p: Vector2, z: float, c := Color(1, 0.97, 0.9)) -> void: D._text(s, px(p), z * un() / D.u(), c)
 func _box(ui: Control, r: Rect2, fill: Color, edge: Color, w := 1.5) -> void: box.bg_color = fill; box.border_color = edge; box.set_border_width_all(maxi(1, roundi(w * un()))); box.set_corner_radius_all(roundi(9 * un())); box.anti_aliasing = true; ui.draw_style_box(box, area(r))
 func _icon(ui: Control, n: String, r: Rect2, c := Color.WHITE) -> void: ui.draw_texture_rect_region(Tex.get_tex(), r, Tex.item(n), c)
 func _cell(ui: Control, r: Rect2, n: String, count: int, on: bool) -> void:
-	_box(ui, r, Color(0.33, 0.31, 0.30) if on else Color(0.13, 0.145, 0.18), YELLOW if on else Color(0.55, 0.52, 0.48)); var m := r.get_center().x; _icon(ui, n, area(Rect2(m - 26, r.position.y + 3, 52, 52))); _t(I.ITEM[n][0], Vector2(m, r.position.y + 62), 12); _t(effect(n), Vector2(m, r.position.y + 77), 11, Color(0.72, 0.90, 0.62) if I.ITEM[n][1] != "" else Color(0.78, 0.76, 0.72))
+	_box(ui, r, Color(0.33, 0.31, 0.30) if on else Color(0.13, 0.145, 0.18), YELLOW if on else Color(0.55, 0.52, 0.48)); var m := r.get_center().x; var h := r.size.y; var z := h * 0.59; _icon(ui, n, area(Rect2(m - z / 2, r.position.y + 2, z, z))); _t(I.ITEM[n][0], Vector2(m, r.position.y + h * 0.70), 12); _t(effect(n), Vector2(m, r.position.y + h * 0.88), 11, Color(0.72, 0.90, 0.62) if I.ITEM[n][1] != "" else Color(0.78, 0.76, 0.72))
 	if count > 1: _t("x%d" % count, Vector2(r.end.x - 14, r.position.y + 12), 13, YELLOW)
 func draw(ui: Control) -> void:
-	_t("Хувцас", Vector2(177, 20), 20, YELLOW); _t("Үзүүлэлт", Vector2(545, 20), 20, YELLOW); _t("Цүнх", Vector2(565, 113), 17, YELLOW)
+	_t("Хувцас", Vector2(177, 20), 20, YELLOW); _t("Үзүүлэлт", Vector2(545, 20), 20, YELLOW); _t("Цүнх", Vector2(565, 111), 16, YELLOW)
 	var k: Array = I.SLOT.keys()
 	for i in k.size():
 		var r := slot_at(i)
@@ -126,10 +134,10 @@ func draw(ui: Control) -> void:
 		var r := Rect2(370 + j * 100, 42, 94, 56); j += 1; _box(ui, r, Color(0.16, 0.18, 0.225), Color(0.36, 0.38, 0.44)); var m := r.get_center().x; _t(I.STAT[s], Vector2(m, 55), 12.5, Color(0.82, 0.81, 0.78)); _t("%d" % stat(s), Vector2(m, 78), 21)
 		if diff.has(s): _t("%+d" % diff[s], Vector2(m + 32, 78), 13, Color(0.55, 0.92, 0.50) if diff[s] > 0 else Color(1, 0.50, 0.40))
 	var L := list()
-	for i in 8:
+	for i in 12:
 		if i < L.size(): _cell(ui, cell_at(i), L[i], have[L[i]], false)
 		else: _box(ui, cell_at(i), Color(0.13, 0.145, 0.18, 0.55), Color(0.34, 0.35, 0.40))
-	_t(note, Vector2(565, 330), 13.5, Color(0.92, 0.89, 0.82))
+	_t(note, Vector2(565, 354), 13.5, Color(0.92, 0.89, 0.82))
 	var c := px(CLOSE.get_center()); ui.draw_circle(c, 19 * un(), Color(0.70, 0.20, 0.15)); ui.draw_arc(c, 19 * un(), 0, TAU, 40, YELLOW, 2.5 * un(), true)
 	for s in [-1, 1]: ui.draw_line(c + Vector2(-7, -7 * s) * un(), c + Vector2(7, 7 * s) * un(), Color(1, 0.97, 0.9), 3.5 * un(), true)
 func draw_button(ui: Control, p: Vector2, r: float) -> void:
