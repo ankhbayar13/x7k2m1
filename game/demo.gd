@@ -5,7 +5,7 @@ extends Node3D
 const J := preload("res://d3/jangar3d.gd")
 const Field := preload("res://field.gd")
 const Arena := preload("res://arena.gd")
-const Mob := preload("res://mob.gd")
+const Foes := preload("res://foes.gd")
 const Bag := preload("res://bag.gd")
 # дэлгэцийн дээд талын тохируулга: [нэр, бага, их, алхам, бичих хэлбэр]
 const KNOB := {"tilt": ["Камерын өнцөг", 15.0, 80.0, 1.0, "%d°"], "dist": ["Камерын зай", 3.0, 10.0, 0.1, "%.1f"]}
@@ -15,9 +15,7 @@ const GRAV := 9.6
 const JUMP := 3.7             # 0.7 биеийн өндөр
 const FLIP := 4.00              # эргэж давах үсрэлт арай өндөр
 const SHEATH := 10.0          # ингэж удаан цохихгүй бол сэлмээ хийнэ
-const MOB_HP := 64.0
 const DMG := {"draw": 9, "hit1": 8, "hit2": 9, "hit3": 15}
-const HOME := Vector3(-3.0, 0, 1.6)   # мангасын үүр
 var hero: Node3D
 var bag: Node3D               # цүнх, хувцас, газар дээрх зүйл (bag.gd)
 var fell := Vector3.ZERO      # мангастай тулгарсан газар
@@ -54,20 +52,13 @@ var font: Font
 var spot: Array = []          # [төрөл, x]
 var vault := Vector3.ZERO     # ирмэг давах эхлэл
 # мангас, тулаан
-var mob: Node3D
-var mob_on := true
-var mob_wait := 0.0           # дахин гарч ирэх хугацаа
-var mob_v := Vector3.ZERO
-var mob_yaw := 90.0
-var mob_goal := HOME
+var foes: Node3D              # бүх дайсан, тулааны ухаан (foes.gd)
+var mob: Node3D               # тулалдаж буй (эсвэл сүүлийн) дайсан
 var peace := 2.0              # хэсэг хугацаанд дайрахгүй
 var fight := false
 var hp := 100.0
-var mhp := MOB_HP
-var cool := 1.0
-var mvx := 0.0
+var mhp := 1.0
 var struck := false           # энэ цохилт аль хэдийн оносон
-var row := 0                  # дараалан авсан цохилт
 var back := Vector3.ZERO      # тулааны өмнө зогсож байсан газар
 var back_yaw := 0.0
 var over := 0.0               # тулаан дууссанаас хойш
@@ -82,7 +73,7 @@ func _ready() -> void:
 	get_tree().root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	var e := WorldEnvironment.new(); e.environment = env; env.background_mode = Environment.BG_COLOR; env.background_color = Field.FOG; add_child(e)
 	field = Field.new(); add_child(field); arena = Arena.new(); add_child(arena); hero = J.new(); add_child(hero); hero.set_process(false); hero.land = Field.height; hero.position = field.solve(Vector3(0.9, 0, -0.7))
-	mob = Mob.new(); add_child(mob); mob.position = field.solve(HOME)
+	foes = Foes.new(); foes.D = self; add_child(foes); mob = foes.all[0]
 	bag = Bag.new(); bag.D = self; add_child(bag)
 	trail = MeshInstance3D.new(); trail.mesh = ImmediateMesh.new(); trail.material_override = _mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; void fragment(){ ALBEDO = mix(vec3(.70, .88, 1.), vec3(1.), UV.y); ALPHA = COLOR.a * smoothstep(0., .55, UV.y) * smoothstep(0., .3, UV.x) * .85; }"); trail.custom_aabb = AABB(Vector3(-60, -5, -60), Vector3(120, 10, 120)); add_child(trail)
 	cam.fov = FOV; cam.near = 0.3; cam.far = 60.0; add_child(cam); cam.current = true
@@ -187,7 +178,7 @@ func do(b: String) -> void:
 			elif hero.act_name != "sheath": hero.act_name = ""
 		"hit":
 			low = false
-			if fight and absf(mob.position.x - hero.position.x) < 1.7 and mhp > 0.0: yaw = 90.0 if mob.position.x > hero.position.x else -90.0
+			if fight and absf(mob.position.x - hero.position.x) < (2.1 if mob.kind == "boss" else 1.7) and mhp > 0.0: yaw = 90.0 if mob.position.x > hero.position.x else -90.0
 			elif on: yaw = rad_to_deg(atan2(s.x, s.y))
 			struck = false
 			if not hero.armed: hero.act("draw"); combo = 0; dash = ahead() * 0.9
@@ -216,7 +207,7 @@ func _process(d: float) -> void:
 		elif hero.act_name == "vault": _vault(d)
 		else: _walk(d)
 		if fight: _battle(d)
-		else: _roam(d); bag.step(d)
+		else: peace = maxf(0.0, peace - d); foes.roam(d); bag.step(d)
 	_camera(1.0 - exp(-d * (7.0 if not fight else 9.0))); _trail(d)
 	if Engine.get_process_frames() % 20 == 0 or fight or trans >= 0.0 or not nums.is_empty() or peace > 0.0: ui.queue_redraw()
 
@@ -248,7 +239,7 @@ func _walk(d: float) -> void:
 	_turn(d)
 	# өгсөхдөө удаан, уруудахдаа арай хурдан; мод чулууг тойрч гулгана, хаднаас бууж үсэрнэ
 	var from := hero.position; var dir := v.normalized(); var feet: float = from.y + hero.lift
-	if fight: hero.position.x = clampf(from.x + v.x * d, -Arena.HALF, Arena.HALF)
+	if fight: hero.position.x = clampf(from.x + v.x * d, -foes.half, foes.half)
 	else:
 		var up: float = (Field.base(from.x + dir.x * .15, from.z + dir.z * .15) - Field.base(from.x - dir.x * .15, from.z - dir.z * .15)) / .3; hero.position = field.move(from + v * d * clampf(1.0 - up * 0.45, 0.72, 1.12), feet)
 	var real := (hero.position - from) * Vector3(1, 0, 1) / maxf(d, 0.001)
@@ -295,101 +286,34 @@ func _shift(d: float) -> void:
 func _enter(first: bool) -> void:
 	if not spot.is_empty(): _let_go(0.0)
 	back = hero.position; back_yaw = yaw; fell = mob.position; fight = true; field.visible = false; arena.visible = true; env.background_color = arena.fog; hero.land = Arena.flat; hero.position = Vector3(-1.35, 0, 0); hero.rotation_degrees.y = 90.0; yaw = 90.0; hero.act_name = ""; hero.lift = 0.0; hero.duck = 0.0; hero.spr.clear(); low = false; v = Vector3.ZERO; jv = 0.0; combo = 0; calm = 5.0
-	mob.position = Vector3(1.05, 0, 0); mob.rotation_degrees.y = -90.0; mob_yaw = -90.0; mob.lift = 0.0; mob.play("idle"); mhp = MOB_HP; cool = 1.1; mvx = 0.0; row = 0; over = 0.0; hp = bag.stat("hp"); nums.clear()
+	over = 0.0; hp = bag.stat("hp"); nums.clear(); foes.begin()
 	if first: _hurt_mob(hit(10), 1.0)
 	look = Vector3.ZERO; _camera(1.0)
 func _leave() -> void:
 	var won := mhp <= 0.0; fight = false; field.visible = true; arena.visible = false; env.background_color = Field.FOG; hero.land = Field.height; hero.position = back; yaw = back_yaw; hero.rotation_degrees.y = yaw; hero.act_name = ""; hero.lift = 0.0; hero.spr.clear(); v = Vector3.ZERO; over = 0.0; nums.clear(); peace = 3.5; calm = minf(calm, 5.0)
-	mob_on = not won; mob_wait = 12.0; mob.visible = mob_on; mob.position = field.solve(HOME); mob.lift = 0.0; mob.play("idle"); mob_goal = HOME; look = hero.position; _camera(1.0)
+	foes.finish(won); look = hero.position; _camera(1.0)
 	if won: bag.drop(fell)
 
-# ---- мангас газрын зураг дээр: тэнүүчилнэ, харвал хөөнө
-func _roam(d: float) -> void:
-	peace = maxf(0.0, peace - d)
-	if not mob_on:
-		mob_wait -= d; if mob_wait <= 0.0 and hero.position.distance_to(field.solve(HOME)) > 1.6: mob_on = true; mob.visible = true; mob.play("alert"); peace = maxf(peace, 1.0)
-		return
-	if trans >= 0.0: mob.step(d); return
-	var to := hero.position - mob.position; to.y = 0.0; var far := to.length(); var reach: bool = peace <= 0.0 and spot.is_empty() and hero.act_name != "vault" and hero.position.y < Field.TOP - 0.3; var see := 1.7 if low else 3.1; var tv := Vector3.ZERO
-	match mob.act:
-		"alert": if mob.t > 0.5: mob.play("run")
-		"run":
-			if not reach or far > 4.6: mob.play("idle"); mob_goal = HOME
-			else: tv = to.normalized() * 1.5
-		_:
-			if reach and far < see: mob.play("alert"); nums.append([mob.position + Vector3(0, 0.95, 0), "!", 0.0, Color(1, 0.35, 0.2)])
-			else:
-				var g := mob_goal - mob.position; g.y = 0.0
-				if g.length() < 0.25:
-					if mob.act != "idle": mob.play("idle")
-				elif mob.act != "walk": mob.play("walk")
-				if mob.act == "walk": tv = g.normalized() * 0.5
-				if mob.act == "idle" and mob.t > 1.6 or mob.t > 6.0: mob_goal = HOME + Vector3(randf_range(-1.3, 1.3), 0, randf_range(-1.1, 1.1)); mob.t = 0.0
-	mob_v = mob_v.move_toward(tv, d * 7.0); var q := mob.position; mob.position = field.move(q + mob_v * d, 0.0); mob.vel = mob_v.length()
-	if mob_v.length() > 0.1 or mob.act == "alert": var a := atan2(mob_v.x, mob_v.z) if mob.act != "alert" else atan2(to.x, to.z); mob.rotation.y = lerp_angle(mob.rotation.y, a, 1.0 - exp(-d * 10.0))
-	mob.step(d)
-	if peace > 0.0 or not spot.is_empty() or absf(hero.position.y + hero.lift - mob.position.y) > 0.6: return
-	var f: float = hero.act_t / hero.LEN[hero.act_name] if hero.busy() else 0.0
-	if DMG.has(hero.act_name) and f > 0.3 and f < 0.6 and far < 1.05 and hero.global_basis.z.dot(to.normalized()) > 0.3: mob.flash = 1.0; sparks.append([mob.position + Vector3(0, 0.4, 0), 0.0]); shift(_enter.bind(true))   # түрүүлж цохивол давуутай эхэлнэ
-	elif far < 0.52: shift(_enter.bind(false))
-
 # ---- тулаан
-func _hurt_mob(n: int, push: float) -> void:
-	mhp = maxf(0.0, mhp - n); mob.flash = 1.0; row += 1; var s := signf(mob.position.x - hero.position.x); mvx = push * (s if s != 0.0 else 1.0); nums.append([mob.position + Vector3(0, 0.85 + mob.lift, 0), str(n), 0.0, YELLOW]); sparks.append([mob.position + Vector3(-s * 0.12, 0.38 + mob.lift, 0.2), 0.0])
-	if mhp <= 0.0: mob.play("die"); mvx *= 1.6; over = 0.01; low = false; want = ""
-	elif not mob.act in ["leap", "sweep"]: mob.play("hurt")
+func _hurt_mob(n: int, push: float) -> void: foes.hurt_mob(n, push)
 func hit(n: int) -> int: return roundi(n * bag.stat("atk") / 10.0)   # довтолгоо 10 бол DMG хэвээрээ
 func _hurt_hero(n: int) -> void:
 	n = maxi(2, n - int(bag.stat("def"))); hp = maxf(0.0, hp - n); var s := signf(hero.position.x - mob.position.x); if s == 0.0: s = -1.0
 	yaw = -90.0 * s; dash = Vector3(s * 2.0, 0, 0); hero.act("hurt" if hp > 0.0 else "down"); low = false; want = ""; nums.append([hero.position + Vector3(0, 1.15 + hero.lift, 0), str(n), 0.0, Color(1, 0.36, 0.26)]); sparks.append([hero.position + Vector3(0, 0.55 + hero.lift, 0.2), 0.0]); punch = 0.6; stop = 0.05; struck = true
 	if hp <= 0.0: over = 0.01; hero.lift = 0.0; jv = 0.0
 func _battle(d: float) -> void:
-	if trans >= 0.0 and trans < 0.7: mob.step(d); return
-	if over > 0.0:
+	if over > 0.0 and not (trans >= 0.0 and trans < 0.7):
 		over += d
 		if mhp <= 0.0 and over > 0.75 and hero.lift < 0.02 and not hero.busy(): hero.act("win"); hero.armed = true
-		if over > 2.5 and trans < 0.0: shift(_leave)
-	var dx := hero.position.x - mob.position.x; var ad := absf(dx); var s := signf(dx)
-	# Жангарын цохилт
-	if hero.busy() and DMG.has(hero.act_name) and not struck and mhp > 0.0:
-		var f: float = hero.act_t / hero.LEN[hero.act_name]; var w := [0.44, 0.62] if hero.act_name == "hit3" else [0.32, 0.58]
-		if f > w[0] and f < w[1] and ad < 1.08 and -s * hero.global_basis.z.x > 0.2 and absf(hero.lift - mob.lift) < 0.75: struck = true; _hurt_mob(hit(DMG[hero.act_name]), 3.4 if hero.act_name == "hit3" else 1.7); stop = 0.075 if hero.act_name == "hit3" else 0.05; punch = 1.0 if hero.act_name == "hit3" else 0.6
-	# мангас
-	cool -= d; mob.vel = 0.0; var safe: bool = hero.act_name in ["roll", "hop"] and hero.act_t < hero.LEN[hero.act_name] * 0.75 or hero.act_name in ["hurt", "down"]; var tv := 0.0
-	match mob.act:
-		"die": pass
-		"hurt":
-			if mob.t > 0.32:
-				if row >= 3: row = 0; mob.play("run"); cool = 0.7; mvx = -s * 4.6   # гурав дараалан цохиулбал ухарна
-				else: mob.play("run"); cool = minf(cool, 0.45)
-		"wind_leap": if mob.t > 0.60: mob.play("leap"); mvx = clampf(dx + s * 0.45, -2.3, 2.3) / 0.46
-		"leap":
-			mob.lift = maxf(0.0, sin(clampf(mob.t / 0.46, 0.0, 1.0) * PI) * 0.62)
-			if ad < 0.42 and not safe and not (hero.duck > 0.6) and hero.lift < mob.lift + 0.55: _hurt_hero(15); mvx *= -0.4
-			if mob.t > 0.46: mob.lift = 0.0; mvx = 0.0; mob.play("rest"); row = 0
-		"wind_sweep": if mob.t > 0.55: mob.play("sweep"); mvx = s * 2.9
-		"sweep":
-			if ad < 0.58 and not safe and hero.lift < 0.24: _hurt_hero(11)
-			if mob.t > 0.42: mvx = 0.0; mob.play("rest"); row = 0
-		"rest": if mob.t > 0.75: mob.play("run"); cool = randf_range(0.5, 1.2)
-		_:
-			if over > 0.0:
-				if mob.act != "idle": mob.play("idle")
-			else:
-				if mob.act != "run": mob.play("run")
-				tv = s * 1.15 if ad > 1.35 else (-s * 0.7 if ad < 0.8 else 0.0)
-				if cool <= 0.0 and ad < 1.9: mob.play("wind_leap" if randf() < 0.55 else "wind_sweep"); mob.rotation_degrees.y = 90.0 * s
-	mvx = move_toward(mvx, 0.0, d * (0.0 if mob.act in ["leap", "sweep"] else 9.0)); mob.position.x = clampf(mob.position.x + (tv + mvx) * d, -Arena.HALF - 0.3, Arena.HALF + 0.3); mob.vel = tv
-	if not mob.act in ["leap", "sweep", "die"] and s != 0.0: mob.rotation.y = lerp_angle(mob.rotation.y, PI / 2 * s, 1.0 - exp(-d * 14.0))
-	if not mob.act in ["leap", "die"] and not hero.act_name in ["roll", "down"] and hero.lift < 0.45 and ad < 0.44 and mhp > 0.0: var p := (0.44 - ad) * (s if s != 0.0 else -1.0); hero.position.x = clampf(hero.position.x + p * 0.5, -Arena.HALF, Arena.HALF); mob.position.x -= p * 0.5
-	mob.step(d)
+		if over > (3.6 if mob.kind == "boss" and mhp <= 0.0 else 2.5) and trans < 0.0: shift(_leave)
+	foes.battle(d)
 
 # ---- камер
 var look := Vector3.ZERO
 func _camera(k: float) -> void:
 	if fight:   # хажуугаас, жаахан дээрээс; хоёулаа багтахаар ойртож, холдоно
-		var a := hero.position.x; var b := mob.position.x; var mid := clampf((a + b) / 2, -2.6, 1.8); look = look.lerp(Vector3(mid, hero.lift * 0.62, 0), k); dist = lerpf(dist, clampf(absf(a - b) * 0.75 + 3.7, 4.5, 6.4) - punch * 0.35, k) if k < 1.0 else 4.7
-		var n := Basis(Vector3.RIGHT, deg_to_rad(-13.0)); cam.position = look + Vector3(0.32, 0.46, 0) + n.z * dist; cam.basis = n * Basis(Vector3.BACK, PI / 2) if side else n; tilt = 13.0; arena.follow(hero.position + Vector3(0, 0.5 + hero.lift, 0), cam.position); return
+		var a := hero.position.x; var b := mob.position.x; var mid := clampf((a + b) / 2, -2.6, 1.8); var w: Array = foes.view(); look = look.lerp(Vector3(mid, hero.lift * 0.62, 0), k); dist = lerpf(dist, clampf(absf(a - b) * w[3] + w[4], w[1], w[2]) - punch * 0.35, k) if k < 1.0 else w[1] + 0.2
+		var n := Basis(Vector3.RIGHT, deg_to_rad(-13.0)); cam.position = look + Vector3(0.32, w[0], 0) + foes.jolt() + n.z * dist; cam.basis = n * Basis(Vector3.BACK, PI / 2) if side else n; tilt = 13.0; arena.follow(hero.position + Vector3(0, 0.5 + hero.lift, 0), cam.position); return
 	look = look.lerp(hero.position + Vector3(0, hero.lift * 0.5, 0) + v * 0.12 + Vector3(0, 0, 0.15), k); dist = lerpf(dist, knob.dist, minf(1.0, k * 2.0)); var c := look + Vector3(0, 0.50, 0); var t: float = knob.tilt
 	# дов дүрийг халхалбал камер өөрөө арай дээш гарна
 	while t < 70.0:
@@ -423,9 +347,7 @@ func _draw_ui() -> void:
 		var p := at(s[0]); var f: float = s[1] / 0.22; var r := 46.0 * k * (0.5 + f)
 		for i in 8: var a := Vector2.from_angle(i * TAU / 8 + 0.3) * r * (1.0 if i % 2 == 0 else 0.62); ui.draw_line(p + a * (0.25 + 0.6 * f), p + a, Color(1, 0.97, 0.8, 1.0 - f), 5 * k * (1.0 - f) + 1.0, true)
 	if not hide:
-		if fight and mhp > 0.0:
-			var p := at(mob.position + Vector3(0, 0.86 + mob.lift * 0.6, 0)); _gauge(Rect2(p - Vector2(34 * k, 6 * k), Vector2(68 * k, 7 * k)), mhp / MOB_HP, Color(0.86, 0.30, 0.22))
-			if mob.act.begins_with("wind") and over <= 0.0: _text("Суу!" if mob.act == "wind_leap" else "Үсэр!", p - Vector2(0, 20 * k), 19, Color(1, 0.55, 0.3))
+		foes.draw(ui)
 		for n in nums: _text(n[1], at(n[0]) - Vector2(0, 46 * k * n[2]), 26 if n[1] != "!" else 34, Color(n[3], 1.0 - smoothstep(0.55, 0.9, n[2])))
 		if over > 0.5 and trans < 0.45: _text("Яллаа!" if mhp <= 0.0 else "Ялагдлаа", Vector2(size.x / 2, 92 * k), 40, YELLOW if mhp <= 0.0 else Color(0.85, 0.80, 0.95))
 	if trans < 0.0 and not fight and spot.is_empty() and hero.act_name != "vault" and not Field.spot(hero.position).is_empty(): _text("Дээш түлхэж авирна", at(hero.position + Vector3(0, 1.3, 0)), 15)
@@ -446,6 +368,6 @@ func _draw_ui() -> void:
 			ui.draw_line(Vector2(b.position.x, m), Vector2(b.end.x, m), Color(0.07, 0.10, 0.12, 0.55), 8 * k); ui.draw_line(Vector2(b.position.x, m), Vector2(x, m), YELLOW, 5 * k); ui.draw_circle(Vector2(x, m), 11 * k, Color(1, 0.97, 0.9)); ui.draw_arc(Vector2(x, m), 11 * k, 0, TAU, 32, Color(0.35, 0.20, 0.08), 2.5 * k, true)
 			_text("%s  %s" % [w[0], w[4] % knob[n]], Vector2(b.get_center().x, 14 * k), 14)
 	if not fight: bag.draw_toast(ui)
-	_text("%d FPS" % roundi(fps), Vector2(size.x * 0.5, 14 * k if fight else size.y - 16 * k), 13)
+	_text("%d FPS" % roundi(fps), Vector2(size.x * 0.5, 14 * k) if fight and mob.kind != "boss" else Vector2(size.x * 0.5 if not fight else 40 * k, size.y - 16 * k), 13)
 func _text(s: String, p: Vector2, z: float, c := Color(1, 0.97, 0.9)) -> void:
 	var f := int(z * u()); var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, f).x; var q := p + Vector2(-w / 2, f * 0.35); ui.draw_string_outline(font, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, f, int(z * 0.24 * u()), Color(0.12, 0.07, 0.06, c.a)); ui.draw_string(font, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, f, c)

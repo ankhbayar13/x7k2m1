@@ -3,7 +3,7 @@ extends "res://shotfield.gd"
 func go(x: float, z: float) -> void: D.joy_id = 0; D.joy = Vector2(x, z)
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args(); var o := a[0]; D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(6); D.peace = 999.0; D.hero.look = OS.get_environment("LOOK") if OS.has_environment("LOOK") else "deel"; var i := 0; var m := a[1]
-	if m == "fight": put(-1.2, 1.4, 90); D.shift(D._enter.bind(false)); await wait(70); D.cool = 99.0; D.hero.armed = true; go(1, 0); await wait(8); D.do("jump")
+	if m == "fight": put(-1.2, 1.4, 90); D.shift(D._enter.bind(false)); await wait(70); D.foes.cool = 99.0; D.hero.armed = true; go(1, 0); await wait(8); D.do("jump")
 	elif m == "check": await check(); quit(); return
 	elif m == "dodge": await dodge(); quit(); return
 	else:
@@ -31,6 +31,6 @@ func check() -> void:
 func dodge() -> void:   # мангас шүүрэх («Үсэр!») үед урагш давахад цохиулахгүй, мангасын цаана бууна
 	put(-1.2, 1.4, 90); D.shift(D._enter.bind(false)); await wait(70)
 	for w in [["flip", 1.0], ["flip back", -1.0], ["still", 0.0], ["nothing", 9.0]]:
-		D.hp = 100.0; D.hero.position.x = 0.0; D.mob.position.x = 1.2; D.cool = 99.0; D.mob.play("wind_sweep"); await wait(27); go(w[1] if w[1] < 9.0 else 0.0, 0); await wait(4)
+		D.hp = 100.0; D.hero.position.x = 0.0; D.mob.position.x = 1.2; D.foes.cool = 99.0; D.mob.play("wind_sweep"); await wait(27); go(w[1] if w[1] < 9.0 else 0.0, 0); await wait(4)
 		if w[1] < 9.0: D.do("jump")
 		var a: String = D.hero.act_name; await wait(70); print(w[0], ": act '", a, "' hp ", D.hp, " hero x ", snappedf(D.hero.position.x, .01), " mob x ", snappedf(D.mob.position.x, .01), " yaw ", roundi(D.yaw)); D.joy = Vector2.ZERO; await wait(50)

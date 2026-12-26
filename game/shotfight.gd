@@ -22,5 +22,5 @@ func _initialize() -> void:
 			if m.act.begins_with("wind") or m.act in ["leap", "sweep"]: joy_to(0.0)
 		var key: String = m.act + ("_" + D.hero.act_name if D.hero.act_name in ["hit3", "hurt", "down", "win"] else "") + ("_t" if D.trans >= 0.0 else "")
 		if pic and not seen.has(key) and (m.t > 0.16 or m.act == "hurt") and i < 24: seen[key] = 1; await snap(o + "/w%02d.png" % i); i += 1; print(i - 1, " ", key)
-	joy_to(0.0); await wait(60); print("end n=", n, " mob on ", D.mob_on, " back ", D.hero.position.distance_to(was), " hp ", D.hp, " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)); quit()
+	joy_to(0.0); await wait(60); print("end n=", n, " mob on ", D.mob.on, " back ", D.hero.position.distance_to(was), " hp ", D.hp, " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)); quit()
 func joy_to(x: float) -> void: D.joy = Vector2(x, 0)

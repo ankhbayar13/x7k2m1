@@ -72,7 +72,7 @@ func step(d: float) -> void:
 
 # ---- самбар нээх, хаах
 func show_panel(on: bool) -> void:
-	open = on; doll.visible = on; disc.visible = on; D.field.visible = not on; D.hero.visible = not on; D.trail.visible = not on; D.mob.visible = D.mob_on and not on
+	open = on; doll.visible = on; disc.visible = on; D.field.visible = not on; D.hero.visible = not on; D.trail.visible = not on; D.foes.show_all(not on)
 	D.joy_id = -1; D.joy = Vector2.ZERO; D.press.clear(); D.grab.clear(); D.want = ""; D.ui.queue_redraw()
 	if on: env_was = D.env.background_color; D.env.background_color = BG; D.cam.fov = LENS; note = "Дарж өмсөнө. Өмссөнийг дарж тайлна."; diff = {}; toast = []; idle(0.0)
 	else: D.env.background_color = env_was; D.cam.fov = D.FOV; fresh = 0; D._camera(1.0)

@@ -42,7 +42,7 @@ func _initialize() -> void:
 	# тулаан: хувцастай, хувцасгүй
 	var got := []; for w in [true, false]:
 		if not w: for s in B.worn.keys(): B.take_off(s)
-		put(-1.2, 1.4, -90); D.shift(D._enter.bind(false)); await wait(66); D.cool = 99.0; var h: float = D.hp; D._hurt_hero(15); await wait(40); var a: float = h - D.hp; D.hero.position.x = 0.0; D.mob.position.x = 0.85; D.mob.play("idle"); D.mvx = 0.0; var m: float = D.mhp; D.hero.armed = true; D.calm = 5.0; D.do("hit"); await wait(30); got.append([h, a, m - D.mhp])
+		put(-1.2, 1.4, -90); D.shift(D._enter.bind(false)); await wait(66); D.foes.cool = 99.0; var h: float = D.hp; D._hurt_hero(15); await wait(40); var a: float = h - D.hp; D.hero.position.x = 0.0; D.mob.position.x = 0.85; D.mob.play("idle"); D.mvx = 0.0; var m: float = D.mhp; D.hero.armed = true; D.calm = 5.0; D.do("hit"); await wait(30); got.append([h, a, m - D.mhp])
 		if w: await snap(o + "/g0.png"); ok(not D.buttons().has("bag"), "no bag in fight")
 		D._hurt_mob(99, 1.0); n = 0
 		while D.fight and n < 400: await wait(1); n += 1

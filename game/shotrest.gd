@@ -6,8 +6,8 @@ func _initialize() -> void:
 		"edge":
 			D.peace = 0.0; put(-2.7, 1.6, -90); D.shift(D._enter.bind(false)); await wait(66)
 			for x in [-1.0, 1.0]:
-				D.cool = 99.0; D.hero.position.x = 3.1 * x; D.mob.position.x = 2.4 * x; D.mob.play("idle"); await wait(50); await snap(o + "/e%d.png" % i); i += 1
-			D.hero.position.x = -1.0; D.mob.position.x = 0.0; D.hp = 5; D.cool = 99.0; await wait(20); D._hurt_hero(3)
+				D.foes.cool = 99.0; D.hero.position.x = 3.1 * x; D.mob.position.x = 2.4 * x; D.mob.play("idle"); await wait(50); await snap(o + "/e%d.png" % i); i += 1
+			D.hero.position.x = -1.0; D.mob.position.x = 0.0; D.hp = 5; D.foes.cool = 99.0; await wait(20); D._hurt_hero(3)
 			for n in 2: await wait(7); await snap(o + "/e%d.png" % i); i += 1
 			await wait(30); D._hurt_hero(9)
 			for n in 3: await wait(12); await snap(o + "/e%d.png" % i); i += 1
@@ -20,8 +20,8 @@ func _initialize() -> void:
 		"again":
 			D.peace = 0.0; put(-1.2, 1.4, 0); D.shift(D._enter.bind(false)); await wait(70); D._hurt_mob(99, 1.0); var n := 0
 			while D.fight: await wait(1); n += 1
-			print("left after ", n, " mob ", D.mob_on, " pos ", D.hero.position); n = 0; put(3.0, -1.0, 0)
-			while not D.mob_on and n < 900: await wait(1); n += 1
+			print("left after ", n, " mob ", D.mob.on, " pos ", D.hero.position); n = 0; put(3.0, -1.0, 0)
+			while not D.mob.on and n < 900: await wait(1); n += 1
 			print("respawn after ", n / 60.0, " s, visible ", D.mob.visible); await wait(120); print("trans ", D.trans, " fight ", D.fight)
 			put(-2.0, 1.6, -90); D.peace = 0.0; n = 0
 			while not D.fight and n < 400: await wait(1); n += 1
