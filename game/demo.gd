@@ -6,6 +6,7 @@ const J := preload("res://d3/jangar3d.gd")
 const Field := preload("res://field.gd")
 const Arena := preload("res://arena.gd")
 const Mob := preload("res://mob.gd")
+const Bag := preload("res://bag.gd")
 # дэлгэцийн дээд талын тохируулга: [нэр, бага, их, алхам, бичих хэлбэр]
 const KNOB := {"tilt": ["Камерын өнцөг", 15.0, 80.0, 1.0, "%d°"], "dist": ["Камерын зай", 3.0, 10.0, 0.1, "%.1f"]}
 const FOV := 24.0
@@ -13,11 +14,12 @@ const YELLOW := Color(1.0, 0.85, 0.47)
 const GRAV := 9.6
 const JUMP := 3.7             # 0.7 биеийн өндөр
 const SHEATH := 10.0          # ингэж удаан цохихгүй бол сэлмээ хийнэ
-const HP := 100.0
 const MOB_HP := 64.0
 const DMG := {"draw": 9, "hit1": 8, "hit2": 9, "hit3": 15}
 const HOME := Vector3(-3.0, 0, 1.6)   # мангасын үүр
 var hero: Node3D
+var bag: Node3D               # цүнх, хувцас, газар дээрх зүйл (bag.gd)
+var fell := Vector3.ZERO      # мангастай тулгарсан газар
 var cam := Camera3D.new()
 var env := Environment.new()
 var ui: Control
@@ -59,7 +61,7 @@ var mob_yaw := 90.0
 var mob_goal := HOME
 var peace := 2.0              # хэсэг хугацаанд дайрахгүй
 var fight := false
-var hp := HP
+var hp := 100.0
 var mhp := MOB_HP
 var cool := 1.0
 var mvx := 0.0
@@ -80,6 +82,7 @@ func _ready() -> void:
 	var e := WorldEnvironment.new(); e.environment = env; env.background_mode = Environment.BG_COLOR; env.background_color = Field.FOG; add_child(e)
 	field = Field.new(); add_child(field); arena = Arena.new(); add_child(arena); hero = J.new(); add_child(hero); hero.set_process(false); hero.land = Field.height; hero.position = field.solve(Vector3(0.9, 0, -0.7))
 	mob = Mob.new(); add_child(mob); mob.position = field.solve(HOME)
+	bag = Bag.new(); bag.D = self; add_child(bag)
 	trail = MeshInstance3D.new(); trail.mesh = ImmediateMesh.new(); trail.material_override = _mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; void fragment(){ ALBEDO = mix(vec3(.70, .88, 1.), vec3(1.), UV.y); ALPHA = COLOR.a * smoothstep(0., .55, UV.y) * smoothstep(0., .3, UV.x) * .85; }"); trail.custom_aabb = AABB(Vector3(-60, -5, -60), Vector3(120, 10, 120)); add_child(trail)
 	cam.fov = FOV; cam.near = 0.3; cam.far = 60.0; add_child(cam); cam.current = true
 	font = ThemeDB.fallback_font
@@ -106,7 +109,7 @@ func _notification(w: int) -> void:   # өөр програмаас эргэж �
 func _mat(code: String) -> ShaderMaterial: var m := ShaderMaterial.new(); m.shader = Shader.new(); m.shader.code = code; return m
 # эхний кадруудад бүх материалыг нэг удаа зурж, дараа нь гацахаас сэргийлнэ
 func _warm() -> void:
-	fog.visible = true; fog.material.set_shader_parameter("p", 0.0); hist = [[Vector3.ZERO, Vector3.UP * .01, 1.0], [Vector3.RIGHT * .01, Vector3.UP * .01, 1.0], [Vector3.RIGHT * .01, Vector3.UP * .02, 1.0]]; await get_tree().process_frame; await get_tree().process_frame; await get_tree().process_frame; arena.visible = false; if trans < 0.0: fog.visible = false
+	fog.visible = true; fog.material.set_shader_parameter("p", 0.0); hist = [[Vector3.ZERO, Vector3.UP * .01, 1.0], [Vector3.RIGHT * .01, Vector3.UP * .01, 1.0], [Vector3.RIGHT * .01, Vector3.UP * .02, 1.0]]; await get_tree().process_frame; await get_tree().process_frame; await get_tree().process_frame; arena.visible = false; bag.warm(); if trans < 0.0: fog.visible = false
 
 # ---- дэлгэц: L нь хэвтээ зургийн цэг, S нь жинхэнэ дэлгэцийн цэг
 func _fit() -> void:
@@ -115,14 +118,21 @@ func _fit() -> void:
 	fog.material.set_shader_parameter("ar", size.x / size.y); cam.keep_aspect = Camera3D.KEEP_WIDTH if side else Camera3D.KEEP_HEIGHT; ui.queue_redraw()
 func to_l(p: Vector2) -> Vector2: return Vector2(p.y, size.y - p.x) if side else p
 func u() -> float: return size.y / 390.0        # 1 нэгж = iPhone-ы 1 pt орчим
-const NAME := {"hit": "Цохих", "dodge": "Бултах", "duck": "Суух", "jump": "Үсрэх"}
+const NAME := {"bag": "", "hit": "Цохих", "dodge": "Бултах", "duck": "Суух", "jump": "Үсрэх"}
 func buttons() -> Dictionary:
 	var c := func(x: float, y: float) -> Vector2: return Vector2(size.x - x * u(), size.y - y * u())
-	return {"hit": [c.call(96, 86), 46.0 * u()], "dodge": [c.call(200, 54), 34.0 * u()], "duck": [c.call(184, 138), 34.0 * u()], "jump": [c.call(98, 188), 36.0 * u()]}
+	var all := {"hit": [c.call(96, 86), 46.0 * u()], "dodge": [c.call(200, 54), 34.0 * u()], "duck": [c.call(184, 138), 34.0 * u()], "jump": [c.call(98, 188), 36.0 * u()]}
+	if not fight: all["bag"] = [Vector2(size.x - 80 * u(), (50 if size.x > 660 * u() else 104) * u()), 31.0 * u()]
+	return all
 func bar(n: String) -> Rect2: var w := 168 * u(); return Rect2(size.x * 0.5 + (-w - 26 * u() if n == "tilt" else 26 * u()), 34 * u(), w, 8 * u())
 func tune(n: String, x: float) -> void: var b := bar(n); var k: Array = KNOB[n]; knob[n] = snappedf(lerpf(k[1], k[2], clampf((x - b.position.x) / b.size.x, 0.0, 1.0)), k[3]); ui.queue_redraw()
 
 func _input(ev: InputEvent) -> void:
+	if bag.open:
+		if ev is InputEventScreenTouch and ev.pressed: bag.tap(to_l(ev.position))
+		elif ev is InputEventScreenTouch: press.erase(ev.index); grab.erase(ev.index)
+		elif ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode in [KEY_B, KEY_ESCAPE]: bag.show_panel(false)
+		return
 	if ev is InputEventScreenTouch:
 		var p := to_l(ev.position)
 		if ev.pressed:
@@ -148,6 +158,7 @@ func _input(ev: InputEvent) -> void:
 			KEY_K, KEY_SHIFT: do("dodge")
 			KEY_SPACE: do("jump")
 			KEY_C, KEY_L: do("duck")
+			KEY_B: do("bag")
 func stick() -> Vector2:
 	var k := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down")).limit_length(1.0); if k == Vector2.ZERO: k = joy
 	return Vector2(k.x, 0.0) if fight and absf(k.x) > 0.12 else (Vector2.ZERO if fight else k)
@@ -155,6 +166,9 @@ func free_at() -> float: return {"roll": 0.8, "hurt": 0.9, "vault": 1.0, "down":
 func ahead() -> Vector3: return Vector3(sin(deg_to_rad(yaw)), 0, cos(deg_to_rad(yaw)))
 func do(b: String) -> void:
 	if trans >= 0.0 or over > 0.0: return
+	if b == "bag":
+		if not fight: bag.show_panel(true)
+		return
 	if not spot.is_empty():   # авирч байхад үсрэх, бултах товч = тавьж үсрэх
 		if b in ["jump", "dodge"]: _let_go(1.3)
 		return
@@ -182,7 +196,9 @@ func do(b: String) -> void:
 func _process(d: float) -> void:
 	fps = lerpf(fps, 1.0 / maxf(d, 0.001), 0.06); slow = slow + d if fps < 40.0 else 0.0
 	if slow > 4.0 and get_viewport().scaling_3d_scale > 0.9: get_viewport().scaling_3d_scale = 0.75   # удаан утсанд 3D зургийн нягтыг нэг удаа багасгана
-	d = minf(d, 0.05); _shift(d); punch = maxf(0.0, punch - d * 4.0); stop -= d
+	d = minf(d, 0.05)
+	if bag.open: bag.idle(d); return   # самбар нээлттэй үед тоглоом зогсоно
+	_shift(d); punch = maxf(0.0, punch - d * 4.0); stop -= d
 	for n in nums: n[2] += d
 	nums = nums.filter(func(n): return n[2] < 0.9)
 	for s in sparks: s[1] += d
@@ -194,7 +210,7 @@ func _process(d: float) -> void:
 		elif hero.act_name == "vault": _vault(d)
 		else: _walk(d)
 		if fight: _battle(d)
-		else: _roam(d)
+		else: _roam(d); bag.step(d)
 	_camera(1.0 - exp(-d * (7.0 if not fight else 9.0))); _trail(d)
 	if Engine.get_process_frames() % 20 == 0 or fight or trans >= 0.0 or not nums.is_empty() or peace > 0.0: ui.queue_redraw()
 
@@ -214,7 +230,7 @@ func _walk(d: float) -> void:
 	else:
 		if s.length() > 0.12:
 			# бага зэрэг түлхвэл алхана, бүтэн түлхвэл гүйнэ, суусан бол мөлхөнө
-			var a := s.length(); var sp: float = lerpf(0.45, J.WALK, smoothstep(0.12, 0.45, a)) if a < 0.6 else lerpf(J.WALK, J.RUN, smoothstep(0.6, 0.92, a)); tv = Vector3(s.x, 0, s.y).normalized() * (sp if not low else minf(sp, 0.6))
+			var a := s.length(); var sp: float = lerpf(0.45, J.WALK, smoothstep(0.12, 0.45, a)) if a < 0.6 else lerpf(J.WALK, J.RUN, smoothstep(0.6, 0.92, a)); tv = Vector3(s.x, 0, s.y).normalized() * bag.stat("spd") / 10.0 * (sp if not low else minf(sp, 0.6))
 		v = v.move_toward(tv, d * (9.0 if tv != Vector3.ZERO else 11.0) * (1.0 if hero.lift < 0.02 else 0.35))
 		if want != "": do(want)
 	if want != "" and hero.busy() and hero.act_t >= hero.LEN[hero.act_name] * free_at(): do(want)
@@ -266,13 +282,14 @@ func _shift(d: float) -> void:
 	if trans >= 1.0: trans = -1.0; fog.visible = false
 func _enter(first: bool) -> void:
 	if not spot.is_empty(): _let_go(0.0)
-	back = hero.position; back_yaw = yaw; fight = true; field.visible = false; arena.visible = true; env.background_color = arena.fog; hero.land = Arena.flat; hero.position = Vector3(-1.35, 0, 0); hero.rotation_degrees.y = 90.0; yaw = 90.0; hero.act_name = ""; hero.lift = 0.0; hero.duck = 0.0; hero.spr.clear(); low = false; v = Vector3.ZERO; jv = 0.0; combo = 0; calm = 5.0
-	mob.position = Vector3(1.05, 0, 0); mob.rotation_degrees.y = -90.0; mob_yaw = -90.0; mob.lift = 0.0; mob.play("idle"); mhp = MOB_HP; cool = 1.1; mvx = 0.0; row = 0; over = 0.0; nums.clear()
-	if first: _hurt_mob(10, 1.0)
+	back = hero.position; back_yaw = yaw; fell = mob.position; fight = true; field.visible = false; arena.visible = true; env.background_color = arena.fog; hero.land = Arena.flat; hero.position = Vector3(-1.35, 0, 0); hero.rotation_degrees.y = 90.0; yaw = 90.0; hero.act_name = ""; hero.lift = 0.0; hero.duck = 0.0; hero.spr.clear(); low = false; v = Vector3.ZERO; jv = 0.0; combo = 0; calm = 5.0
+	mob.position = Vector3(1.05, 0, 0); mob.rotation_degrees.y = -90.0; mob_yaw = -90.0; mob.lift = 0.0; mob.play("idle"); mhp = MOB_HP; cool = 1.1; mvx = 0.0; row = 0; over = 0.0; hp = bag.stat("hp"); nums.clear()
+	if first: _hurt_mob(hit(10), 1.0)
 	look = Vector3.ZERO; _camera(1.0)
 func _leave() -> void:
-	var won := mhp <= 0.0; fight = false; field.visible = true; arena.visible = false; env.background_color = Field.FOG; hero.land = Field.height; hero.position = back; yaw = back_yaw; hero.rotation_degrees.y = yaw; hero.act_name = ""; hero.lift = 0.0; hero.spr.clear(); v = Vector3.ZERO; over = 0.0; hp = HP; nums.clear(); peace = 3.5; calm = minf(calm, 5.0)
+	var won := mhp <= 0.0; fight = false; field.visible = true; arena.visible = false; env.background_color = Field.FOG; hero.land = Field.height; hero.position = back; yaw = back_yaw; hero.rotation_degrees.y = yaw; hero.act_name = ""; hero.lift = 0.0; hero.spr.clear(); v = Vector3.ZERO; over = 0.0; nums.clear(); peace = 3.5; calm = minf(calm, 5.0)
 	mob_on = not won; mob_wait = 12.0; mob.visible = mob_on; mob.position = field.solve(HOME); mob.lift = 0.0; mob.play("idle"); mob_goal = HOME; look = hero.position; _camera(1.0)
+	if won: bag.drop(fell)
 
 # ---- мангас газрын зураг дээр: тэнүүчилнэ, харвал хөөнө
 func _roam(d: float) -> void:
@@ -309,8 +326,9 @@ func _hurt_mob(n: int, push: float) -> void:
 	mhp = maxf(0.0, mhp - n); mob.flash = 1.0; row += 1; var s := signf(mob.position.x - hero.position.x); mvx = push * (s if s != 0.0 else 1.0); nums.append([mob.position + Vector3(0, 0.85 + mob.lift, 0), str(n), 0.0, YELLOW]); sparks.append([mob.position + Vector3(-s * 0.12, 0.38 + mob.lift, 0.2), 0.0])
 	if mhp <= 0.0: mob.play("die"); mvx *= 1.6; over = 0.01; low = false; want = ""
 	elif not mob.act in ["leap", "sweep"]: mob.play("hurt")
+func hit(n: int) -> int: return roundi(n * bag.stat("atk") / 10.0)   # довтолгоо 10 бол DMG хэвээрээ
 func _hurt_hero(n: int) -> void:
-	hp = maxf(0.0, hp - n); var s := signf(hero.position.x - mob.position.x); if s == 0.0: s = -1.0
+	n = maxi(2, n - int(bag.stat("def"))); hp = maxf(0.0, hp - n); var s := signf(hero.position.x - mob.position.x); if s == 0.0: s = -1.0
 	yaw = -90.0 * s; dash = Vector3(s * 2.0, 0, 0); hero.act("hurt" if hp > 0.0 else "down"); low = false; want = ""; nums.append([hero.position + Vector3(0, 1.15 + hero.lift, 0), str(n), 0.0, Color(1, 0.36, 0.26)]); sparks.append([hero.position + Vector3(0, 0.55 + hero.lift, 0.2), 0.0]); punch = 0.6; stop = 0.05; struck = true
 	if hp <= 0.0: over = 0.01; hero.lift = 0.0; jv = 0.0
 func _battle(d: float) -> void:
@@ -323,7 +341,7 @@ func _battle(d: float) -> void:
 	# Жангарын цохилт
 	if hero.busy() and DMG.has(hero.act_name) and not struck and mhp > 0.0:
 		var f: float = hero.act_t / hero.LEN[hero.act_name]; var w := [0.44, 0.62] if hero.act_name == "hit3" else [0.32, 0.58]
-		if f > w[0] and f < w[1] and ad < 1.08 and -s * hero.global_basis.z.x > 0.2 and absf(hero.lift - mob.lift) < 0.75: struck = true; _hurt_mob(DMG[hero.act_name], 3.4 if hero.act_name == "hit3" else 1.7); stop = 0.075 if hero.act_name == "hit3" else 0.05; punch = 1.0 if hero.act_name == "hit3" else 0.6
+		if f > w[0] and f < w[1] and ad < 1.08 and -s * hero.global_basis.z.x > 0.2 and absf(hero.lift - mob.lift) < 0.75: struck = true; _hurt_mob(hit(DMG[hero.act_name]), 3.4 if hero.act_name == "hit3" else 1.7); stop = 0.075 if hero.act_name == "hit3" else 0.05; punch = 1.0 if hero.act_name == "hit3" else 0.6
 	# мангас
 	cool -= d; mob.vel = 0.0; var safe: bool = hero.act_name in ["roll", "hop"] and hero.act_t < hero.LEN[hero.act_name] * 0.75 or hero.act_name in ["hurt", "down"]; var tv := 0.0
 	match mob.act:
@@ -387,6 +405,7 @@ func at(p: Vector3) -> Vector2: return to_l(cam.unproject_position(p))
 func _gauge(r: Rect2, f: float, c: Color) -> void:
 	var k := u(); ui.draw_rect(r.grow(2.5 * k), Color(0.12, 0.07, 0.06, 0.9)); ui.draw_rect(r, Color(0.28, 0.22, 0.22)); ui.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(f, 0.0, 1.0), r.size.y)), c); ui.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(f, 0.0, 1.0), r.size.y * 0.35)), Color(1, 1, 1, 0.22))
 func _draw_ui() -> void:
+	if bag.open: bag.draw(ui); return
 	var k := u(); var hide := trans >= 0.25 and trans < 0.75
 	for s in sparks:
 		var p := at(s[0]); var f: float = s[1] / 0.22; var r := 46.0 * k * (0.5 + f)
@@ -403,16 +422,18 @@ func _draw_ui() -> void:
 	ui.draw_circle(o, 25 * k, Color(YELLOW, 0.95)); ui.draw_arc(o, 25 * k, 0, TAU, 40, Color(0.35, 0.20, 0.08), 2.5 * k, true)
 	for b in buttons():
 		var p: Vector2 = buttons()[b][0]; var r: float = buttons()[b][1]; var on: bool = press.values().has(b) or (b == "duck" and low)
-		ui.draw_circle(p, r, {"hit": Color(0.76, 0.20, 0.13, 0.95), "dodge": Color(0.15, 0.30, 0.66, 0.95), "duck": Color(0.42, 0.28, 0.17, 0.95), "jump": Color(0.16, 0.45, 0.24, 0.95)}[b]); if on: ui.draw_circle(p, r, Color(1, 1, 1, 0.25))
+		ui.draw_circle(p, r, {"hit": Color(0.76, 0.20, 0.13, 0.95), "dodge": Color(0.15, 0.30, 0.66, 0.95), "duck": Color(0.42, 0.28, 0.17, 0.95), "jump": Color(0.16, 0.45, 0.24, 0.95), "bag": Color(0.13, 0.16, 0.22, 0.88)}[b]); if on: ui.draw_circle(p, r, Color(1, 1, 1, 0.25))
 		ui.draw_arc(p, r, 0, TAU, 56, YELLOW, 3 * k, true); _text(NAME[b], p, 18 if b == "hit" else 14)
+		if b == "bag": bag.draw_button(ui, p, r)
 	if fight:
-		var w := 190 * k; var q := Vector2(size.x / 2 - w / 2 + 12 * k, size.y - 34 * k); _gauge(Rect2(q, Vector2(w, 12 * k)), hp / HP, Color(0.36, 0.72, 0.30) if hp > 30 else Color(0.90, 0.55, 0.18)); _text("Жангар  %d" % roundi(hp), q + Vector2(w / 2 + 6 * k, -11 * k), 13)
+		var w := 190 * k; var q := Vector2(size.x / 2 - w / 2 + 12 * k, size.y - 34 * k); _gauge(Rect2(q, Vector2(w, 12 * k)), hp / bag.stat("hp"), Color(0.36, 0.72, 0.30) if hp > 30 else Color(0.90, 0.55, 0.18)); _text("Жангар  %d" % roundi(hp), q + Vector2(w / 2 + 6 * k, -11 * k), 13)
 		var f := q + Vector2(-20 * k, -2 * k); ui.draw_circle(f, 27 * k, Color(0.16, 0.30, 0.52)); ui.draw_texture_rect_region(Field.Tex.get_tex(), Rect2(f - Vector2(25, 26) * k, Vector2(50, 50) * k), Field.Tex.FACE); ui.draw_arc(f, 27 * k, 0, TAU, 48, YELLOW, 3 * k, true)
 	else:
 		for n in KNOB:
 			var w: Array = KNOB[n]; var b := bar(n); var x: float = b.position.x + b.size.x * (knob[n] - w[1]) / (w[2] - w[1]); var m := b.position.y + b.size.y / 2
 			ui.draw_line(Vector2(b.position.x, m), Vector2(b.end.x, m), Color(0.07, 0.10, 0.12, 0.55), 8 * k); ui.draw_line(Vector2(b.position.x, m), Vector2(x, m), YELLOW, 5 * k); ui.draw_circle(Vector2(x, m), 11 * k, Color(1, 0.97, 0.9)); ui.draw_arc(Vector2(x, m), 11 * k, 0, TAU, 32, Color(0.35, 0.20, 0.08), 2.5 * k, true)
 			_text("%s  %s" % [w[0], w[4] % knob[n]], Vector2(b.get_center().x, 14 * k), 14)
+	if not fight: bag.draw_toast(ui)
 	_text("%d FPS" % roundi(fps), Vector2(size.x * 0.5, 14 * k if fight else size.y - 16 * k), 13)
 func _text(s: String, p: Vector2, z: float, c := Color(1, 0.97, 0.9)) -> void:
 	var f := int(z * u()); var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, f).x; var q := p + Vector2(-w / 2, f * 0.35); ui.draw_string_outline(font, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, f, int(z * 0.24 * u()), Color(0.12, 0.07, 0.06, c.a)); ui.draw_string(font, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, f, c)

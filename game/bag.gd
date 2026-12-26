@@ -1,0 +1,141 @@
+# Цүнх, өмсөх нүд, үзүүлэлт, газар дээрх зүйл. Нэр, тоо нь items.gd. D = demo.gd
+# Самбарт тоглоом зогсоно: ойг нууж, хажууд нь тусдаа Жангарыг (doll) урдаас нь харуулна. Өмссөн зүйл түүн дээр харагдахгүй.
+extends Node3D
+const I := preload("res://items.gd")
+const J := preload("res://d3/jangar3d.gd")
+const Tex := preload("res://tex.gd")
+const AT := Vector3(60, 0, 0)          # doll зогсох газар
+const BG := Color(0.215, 0.235, 0.285)
+const CELL := Vector2(94, 88)
+const LENS := 7.6                      # холоос, нарийн өнцгөөр: дүр гажихгүй
+const YELLOW := Color(1.0, 0.85, 0.47)
+const PICK := "shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; " + Tex.HEAD + "uniform vec2 at; uniform float when = 0.;
+void fragment(){ vec2 q = (UV - .5) * 1.75; vec4 c = textureLod(tex, (at + clamp(q + .5, .01, .99) * 126.) / vec2(2048., 1024.), 0.); c.a *= step(max(abs(q.x), abs(q.y)), .5); if (tex_ok() < .5) c = vec4(.93, .62, .16, step(abs(q.x) + abs(q.y), .42));
+	float r = length(UV - .5) * 2.; float g = smoothstep(1., .1, r) * (.62 + .16 * sin(when * 3.5)); ALBEDO = mix(vec3(1., .80, .32), pow(c.rgb, vec3(2.2)), c.a); ALPHA = max(c.a, g * g * 1.3); }"
+static var pick_shader: Shader
+var D: Node
+var open := false
+var worn := {}                 # нүд -> зүйл
+var have := {}                 # цүнхэнд: зүйл -> тоо
+var fresh := 0                 # хараагүй шинэ зүйл
+var lying: Array = []          # газар дээр: [зүйл, node, хугацаа]
+var kills := 0
+var toast: Array = []          # [зураг, бичвэр, хугацаа]
+var note := ""
+var diff := {}                 # сүүлийн солилтоор үзүүлэлт хэд өөрчлөгдсөн
+var diff_t := 0.0
+var clock := 0.0
+var doll: Node3D
+var disc := MeshInstance3D.new()
+var box := StyleBoxFlat.new()
+var env_was := Color.BLACK
+
+func _ready() -> void:
+	for n in I.START: worn[I.ITEM[n][1]] = n
+	doll = J.new(); add_child(doll); doll.set_process(false); doll.position = AT
+	for m in doll.part: var a: ShaderMaterial = doll.part[m].material_override; var b: ShaderMaterial = D.hero.part[m].material_override; a.shader = b.shader; if a.next_pass: a.next_pass.shader = b.next_pass.shader   # шэйдэрийг дахин хөрвүүлэхгүй
+	var c := CylinderMesh.new(); c.top_radius = 0.27; c.bottom_radius = 0.27; c.height = 0.02; c.radial_segments = 48; disc.mesh = c; disc.position = AT - Vector3(0, 0.012, 0); disc.material_override = D._mat("shader_type spatial; render_mode unshaded; void fragment(){ ALBEDO = vec3(.022, .026, .038); }"); add_child(disc)
+	for g in I.GROUND: _lay(g[0], D.field.solve(Vector3(g[1], D.Field.height(g[1], g[2]), g[2])))
+	doll.position = D.hero.position; doll.visible = true   # warm() хүртэл нэг удаа зурагдана
+func warm() -> void: doll.position = AT; doll.visible = open; disc.visible = open
+func stat(k: String) -> float:
+	var s: float = I.BASE[k]
+	for w in worn: s += I.ITEM[worn[w]][2].get(k, 0)
+	return s
+func effect(n: String) -> String:
+	for k in I.ITEM[n][2]: return "%s +%d" % [I.STAT[k], I.ITEM[n][2][k]]
+	return "Өмсөхгүй"
+
+# ---- газар дээрх зүйл
+func _lay(n: String, p: Vector3) -> void:
+	if pick_shader == null: pick_shader = Shader.new(); pick_shader.code = PICK
+	var m := ShaderMaterial.new(); m.shader = pick_shader; m.set_shader_parameter("tex", Tex.get_tex()); m.set_shader_parameter("at", Tex.item(n).position)
+	var q := MeshInstance3D.new(); var mesh := QuadMesh.new(); mesh.size = Vector2(0.62, 0.62); q.mesh = mesh; q.material_override = m; q.position = p; D.field.add_child(q); lying.append([n, q, 0.0, p])
+func drop(p: Vector3) -> void:   # мангас ялсны дараа
+	var n: String = I.DROP[kills] if kills < I.DROP.size() else I.DROP[randi() % I.DROP.size()]; kills += 1
+	var h: Vector3 = D.hero.position; var to := p - h; to.y = 0.0; if to.length() < 0.05: to = Vector3.LEFT
+	var best := h; for i in 8:   # Жангараас 0.9 зайд, саадгүй газар
+		var q: Vector3 = D.field.solve(h + to.normalized().rotated(Vector3.UP, i * PI / 4) * 0.9); best = q; if q.distance_to(h) > 0.7 and absf(q.y - h.y) < 0.5: break
+	_lay(n, best); say(n, "Мангасаас %s уналаа" % I.ITEM[n][0].to_lower())
+func say(n: String, s: String) -> void: toast = [n, s, 2.6]
+func step(d: float) -> void:
+	clock += d; if not toast.is_empty(): toast[2] -= d; D.ui.queue_redraw(); if toast[2] <= 0.0: toast = []
+	var h: Vector3 = D.hero.position + Vector3(0, D.hero.lift, 0)
+	for w in lying.duplicate():
+		w[2] += d; var q: MeshInstance3D = w[1]; q.position = w[3] + Vector3(0, 0.36 + 0.04 * sin(clock * 2.6 + w[3].x) + 0.5 * maxf(0.0, sin(minf(w[2] * 2.2, 1.0) * PI)), 0); q.rotation.x = -deg_to_rad(D.tilt); q.material_override.set_shader_parameter("when", clock)
+		var o: Vector3 = h - w[3]
+		if w[2] > 0.6 and Vector2(o.x, o.z).length() < 0.48 and o.y > -0.3 and o.y < 0.7: lying.erase(w); q.queue_free(); have[w[0]] = have.get(w[0], 0) + 1; fresh += 1; say(w[0], "%s цүнхэнд орлоо" % I.ITEM[w[0]][0])
+
+# ---- самбар нээх, хаах
+func show_panel(on: bool) -> void:
+	open = on; doll.visible = on; disc.visible = on; D.field.visible = not on; D.hero.visible = not on; D.trail.visible = not on; D.mob.visible = D.mob_on and not on
+	D.joy_id = -1; D.joy = Vector2.ZERO; D.press.clear(); D.grab.clear(); D.want = ""; D.ui.queue_redraw()
+	if on: env_was = D.env.background_color; D.env.background_color = BG; D.cam.fov = LENS; note = "Дарж өмсөнө. Өмссөнийг дарж тайлна."; diff = {}; toast = []; idle(0.0)
+	else: D.env.background_color = env_was; D.cam.fov = D.FOV; fresh = 0; D._camera(1.0)
+func idle(d: float) -> void:   # зогссон үед зөвхөн энэ ажиллана
+	var x: float = 94 + 10 + 73; var far: float = 12.0 * D.size.y / 390.0 / un(); var w: float = 2.0 * far * tan(deg_to_rad(LENS) / 2) / D.size.y; var side: float = (D.size.x / 2 - px(Vector2(x, 0)).x) * w; doll.rotation.y = atan2(side, far) * 0.8; doll.step(d)
+	var cam: Camera3D = D.cam; var y: float = (px(Vector2(0, 330)).y - D.size.y / 2) * w; cam.position = AT + Vector3(side, y, far); cam.basis = Basis(Vector3.BACK, PI / 2) if D.side else Basis.IDENTITY
+	if diff_t > 0.0: diff_t -= d; D.ui.queue_redraw()
+	elif not diff.is_empty(): diff = {}; D.ui.queue_redraw()
+
+# ---- байрлал: 764 x 366 нэгжийн самбар дэлгэцийн голд
+func un() -> float: return minf(D.size.y / 390.0, D.size.x / (784.0 if D.size.x < D.size.y * 2.0 else 864.0))   # урт дэлгэцэнд камерын хонхороос зай авна
+func px(p: Vector2) -> Vector2: return D.size / 2 + (p - Vector2(382, 183)) * un()
+func area(r: Rect2) -> Rect2: return Rect2(px(r.position), r.size * un())
+func slot_at(i: int) -> Rect2: return Rect2(Vector2(0 if i < 3 else 94 + 166, 42 + (i % 3) * 98), CELL)
+func cell_at(i: int) -> Rect2: return Rect2(Vector2(370 + (i % 4) * 100, 127 + (i / 4) * 95), Vector2(94, 88))
+const CLOSE := Rect2(726, -4, 44, 44)
+func list() -> Array: return I.ITEM.keys().filter(func(n): return have.get(n, 0) > 0)
+func tap(p: Vector2) -> void:
+	if area(CLOSE).grow(6 * un()).has_point(p): show_panel(false); return
+	var k: Array = I.SLOT.keys()
+	for i in k.size(): if area(slot_at(i)).grow(3 * un()).has_point(p): take_off(k[i]); return
+	var L: Array = list(); for i in L.size(): if area(cell_at(i)).grow(3 * un()).has_point(p): put_on(L[i]); return
+func _change(f: Callable) -> void:
+	var was := {}; for k in I.STAT: was[k] = stat(k)
+	f.call(); diff = {}; for k in I.STAT: if stat(k) != was[k]: diff[k] = int(stat(k) - was[k])
+	diff_t = 2.5; D.ui.queue_redraw()
+func _give(n: String, c: int) -> void: have[n] = have.get(n, 0) + c; if have[n] <= 0: have.erase(n)
+func put_on(n: String) -> void:
+	var s: String = I.ITEM[n][1]
+	if s == "": note = "%s: онгойлгох зүйл одоохондоо алга." % I.ITEM[n][0]; D.ui.queue_redraw(); return
+	_change(func():
+		_give(n, -1); if worn.has(s): _give(worn[s], 1)
+		worn[s] = n)
+	note = "%s өмслөө." % I.ITEM[n][0]
+func take_off(s: String) -> void:
+	if not worn.has(s): note = "%s: цүнхнээсээ дарж өмсөнө." % I.SLOT[s][0]; D.ui.queue_redraw(); return
+	note = "%s тайллаа." % I.ITEM[worn[s]][0]; _change(func(): _give(worn[s], 1); worn.erase(s))
+
+# ---- зурах
+func _t(s: String, p: Vector2, z: float, c := Color(1, 0.97, 0.9)) -> void: D._text(s, px(p), z * un() / D.u(), c)
+func _box(ui: Control, r: Rect2, fill: Color, edge: Color, w := 1.5) -> void: box.bg_color = fill; box.border_color = edge; box.set_border_width_all(maxi(1, roundi(w * un()))); box.set_corner_radius_all(roundi(9 * un())); box.anti_aliasing = true; ui.draw_style_box(box, area(r))
+func _icon(ui: Control, n: String, r: Rect2, c := Color.WHITE) -> void: ui.draw_texture_rect_region(Tex.get_tex(), r, Tex.item(n), c)
+func _cell(ui: Control, r: Rect2, n: String, count: int, on: bool) -> void:
+	_box(ui, r, Color(0.33, 0.31, 0.30) if on else Color(0.13, 0.145, 0.18), YELLOW if on else Color(0.55, 0.52, 0.48)); var m := r.get_center().x; _icon(ui, n, area(Rect2(m - 26, r.position.y + 3, 52, 52))); _t(I.ITEM[n][0], Vector2(m, r.position.y + 62), 12); _t(effect(n), Vector2(m, r.position.y + 77), 11, Color(0.72, 0.90, 0.62) if I.ITEM[n][1] != "" else Color(0.78, 0.76, 0.72))
+	if count > 1: _t("x%d" % count, Vector2(r.end.x - 14, r.position.y + 12), 13, YELLOW)
+func draw(ui: Control) -> void:
+	_t("Хувцас", Vector2(177, 20), 20, YELLOW); _t("Үзүүлэлт", Vector2(545, 20), 20, YELLOW); _t("Цүнх", Vector2(565, 113), 17, YELLOW)
+	var k: Array = I.SLOT.keys()
+	for i in k.size():
+		var r := slot_at(i)
+		if worn.has(k[i]): _cell(ui, r, worn[k[i]], 1, true)
+		else: _box(ui, r, Color(0.13, 0.145, 0.18, 0.75), Color(0.42, 0.42, 0.44)); _icon(ui, I.SLOT[k[i]][1], area(Rect2(r.get_center().x - 26, r.position.y + 3, 52, 52)), Color(0.5, 0.5, 0.55, 0.28)); _t(I.SLOT[k[i]][0], Vector2(r.get_center().x, r.position.y + 68), 12, Color(0.72, 0.71, 0.70))
+	var j := 0
+	for s in I.STAT:
+		var r := Rect2(370 + j * 100, 42, 94, 56); j += 1; _box(ui, r, Color(0.16, 0.18, 0.225), Color(0.36, 0.38, 0.44)); var m := r.get_center().x; _t(I.STAT[s], Vector2(m, 55), 12.5, Color(0.82, 0.81, 0.78)); _t("%d" % stat(s), Vector2(m, 78), 21)
+		if diff.has(s): _t("%+d" % diff[s], Vector2(m + 32, 78), 13, Color(0.55, 0.92, 0.50) if diff[s] > 0 else Color(1, 0.50, 0.40))
+	var L := list()
+	for i in 8:
+		if i < L.size(): _cell(ui, cell_at(i), L[i], have[L[i]], false)
+		else: _box(ui, cell_at(i), Color(0.13, 0.145, 0.18, 0.55), Color(0.34, 0.35, 0.40))
+	_t(note, Vector2(565, 330), 13.5, Color(0.92, 0.89, 0.82))
+	var c := px(CLOSE.get_center()); ui.draw_circle(c, 19 * un(), Color(0.70, 0.20, 0.15)); ui.draw_arc(c, 19 * un(), 0, TAU, 40, YELLOW, 2.5 * un(), true)
+	for s in [-1, 1]: ui.draw_line(c + Vector2(-7, -7 * s) * un(), c + Vector2(7, 7 * s) * un(), Color(1, 0.97, 0.9), 3.5 * un(), true)
+func draw_button(ui: Control, p: Vector2, r: float) -> void:
+	var k: float = D.u(); _icon(ui, "tsunh", Rect2(p - Vector2(24, 25) * k, Vector2(48, 48) * k)); D._text("Цүнх", p + Vector2(0, r + 10 * k), 13)
+	if fresh > 0: var q := p + Vector2(23, -21) * k; ui.draw_circle(q, 11 * k, Color(0.82, 0.20, 0.14)); D._text(str(fresh), q, 13)
+func draw_toast(ui: Control) -> void:
+	if toast.is_empty(): return
+	var k: float = D.u(); var a := clampf(toast[2] / 0.4, 0.0, 1.0); var w: float = D.font.get_string_size(toast[1], HORIZONTAL_ALIGNMENT_LEFT, -1, int(16 * k)).x; var c := Vector2(D.size.x / 2, 78 * k); box.bg_color = Color(0.10, 0.11, 0.14, 0.82 * a); box.border_color = Color(YELLOW, 0.8 * a); box.set_border_width_all(maxi(1, int(1.5 * k))); box.set_corner_radius_all(int(20 * k)); ui.draw_style_box(box, Rect2(c.x - w / 2 - 34 * k, c.y - 21 * k, w + 60 * k, 42 * k))
+	_icon(ui, toast[0], Rect2(c.x - w / 2 - 26 * k, c.y - 18 * k, 36 * k, 36 * k), Color(1, 1, 1, a)); D._text(toast[1], c + Vector2(14 * k, 0), 16, Color(1, 0.97, 0.9, a))
