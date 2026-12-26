@@ -39,7 +39,7 @@ var rest := {}
 var mat: ShaderMaterial
 const WALK := 0.85
 const RUN := 2.3
-const LEN := {"hit1": 0.44, "hit2": 0.42, "hit3": 0.62, "roll": 0.56, "hop": 0.42, "draw": 0.52, "sheath": 0.95, "hurt": 0.36, "down": 1.1, "win": 1.5, "vault": 0.85}
+const LEN := {"hit1": 0.44, "hit2": 0.42, "hit3": 0.62, "roll": 0.56, "hop": 0.42, "draw": 0.52, "sheath": 0.95, "hurt": 0.36, "down": 1.1, "win": 1.5, "vault": 0.85, "flip": 0.90}
 const UPPER := ["sheath"]   # зөвхөн дээд бие: хөл нь алхсаар байна
 var lift := 0.0         # үсрэхэд газраас дээш өндөр
 var rise := 0.0         # босоо хурд (үсрэлтийн позод)
@@ -144,7 +144,11 @@ func _ground() -> void:
 		for p in [Vector3(0, -0.055, -0.05), Vector3(0, -0.055, 0.125)]: lo = minf(lo, _low(g * p))
 	if act_name in ["roll", "down"]:   # өнхрөх, унахад толгой, нуруу, суудал ч газарт хүрнэ
 		for w in [["head", Vector3(0, 0.25, -0.04)], ["head", Vector3(0, 0.16, -0.13)], ["chest", Vector3(0, 0.10, -0.09)], ["chest", Vector3(0, 0.0, -0.09)], ["pelvis", Vector3(0, 0.0, -0.09)], ["farmL", Vector3(0, -0.05, 0)], ["farmR", Vector3(0, -0.05, 0)]]: lo = minf(lo, _low(sk.get_bone_global_pose(rest[w[0]]) * (w[1] as Vector3)))
-	sk.set_bone_pose_position(b, base + O + Vector3(0, air - lo + lift, 0))
+	var to := base + O + Vector3(0, air - lo + lift, 0)
+	if act_name == "flip":   # агаарт хөлөөр биш, биеийн төвөөр (аарцгаас дээш) эргэнэ
+		var f := act_t / LEN.flip; var c := Vector3(0, 0.12, 0.05); var mid := base + O + Vector3(0, lift, 0) + c - Quaternion.from_euler(Vector3(deg_to_rad((P.pelvis as Vector3).x), 0, 0)) * c
+		to = to.lerp(mid, smoothstep(0.04, 0.20, f) * (1.0 - smoothstep(0.74, 0.90, f)))
+	sk.set_bone_pose_position(b, to)
 
 # ---- зогсох, алхах, гүйх
 func _idle() -> void:
@@ -172,7 +176,7 @@ func _jump() -> void:
 	var f := clampf(rise / 3.4, -1.0, 1.0); var up := maxf(0.0, f); var dn := maxf(0.0, -f)
 	q("pelvis", 6 + dn * 6); q("chest", 2 - up * 8); q("head", -6 + up * 4 - dn * 10)
 	q("thighL", -52 + dn * 22, 0, 4); q("shinL", 62 - dn * 30); q("footL", 20 - dn * 14); q("thighR", -4 - dn * 18, 0, -4); q("shinR", 46 - dn * 6); q("footR", 28 - dn * 24)
-	q("uarmL", -70 * up + 10, 0, 30 + dn * 50); q("farmL", -40); q("uarmR", -60 * up + 10, 0, -30 - dn * 50); q("farmR", -40); if armed: q("handR", 40)
+	q("uarmL", -70 * up + 10, 0, 30 + dn * 50); q("farmL", -40); q("uarmR", -60 * up + 10, 0, -30 - dn * 50); q("farmR", -40); if armed: q("handR", 40, -40)
 	q("skF", -26 - dn * 22); q("skB", 16 + dn * 26); q("skL", 0, 0, 10 + dn * 14); q("skR", 0, 0, -10 - dn * 14)
 # авирах: гар хөлөө ээлжлэн зөөнө. cy замаас үе нь гарна
 func _climb() -> void:
@@ -250,6 +254,13 @@ const ACT := {
 		[0.30, {"a": Vector3(0, 0.09, 0), "pelvis": Vector3(16, 0, 0), "belly": Vector3(8, 0, 0), "chest": Vector3(12, 0, 0), "head": Vector3(-26, 0, 0), "uarmR": Vector3(-34, 0, -26), "farmR": Vector3(-50, 0, 0), "uarmL": Vector3(-50, 0, 26), "farmL": Vector3(-70, 0, 0), "thighL": Vector3(-58, 0, 6), "shinL": Vector3(56, 0, 0), "footL": Vector3(18, 0, 0), "thighR": Vector3(-24, 0, -6), "shinR": Vector3(50, 0, 0), "footR": Vector3(22, 0, 0)}],
 		[0.66, {"pelvis": Vector3(20, 0, 0), "belly": Vector3(10, 0, 0), "chest": Vector3(12, 0, 0), "head": Vector3(-34, 0, 0), "uarmR": Vector3(-20, 0, -30), "farmR": Vector3(-44, 0, 0), "uarmL": Vector3(-44, 0, 26), "farmL": Vector3(-70, 0, 0), "thighL": Vector3(-72, 0, 8), "shinL": Vector3(66, 0, 0), "footL": Vector3(-14, 0, 0), "thighR": Vector3(-34, 0, -10), "shinR": Vector3(78, 0, 0), "footR": Vector3(-64, 0, 0)}],
 		[1.0, {}]],
+	"flip": [   # агаарт урагш нэг эргэнэ: суниаж хөөрөөд, хумигдаж эргээд, дэлгэж бууна. Эргэлт, төвийг _action, _ground нэмнэ
+		[0.0, {}],
+		[0.15, {"pelvis": Vector3(4, 0, 0), "belly": Vector3(-4, 0, 0), "chest": Vector3(-8, 0, 0), "head": Vector3(-4, 0, 0), "uarmR": Vector3(-128, 0, -22), "farmR": Vector3(-34, 0, 0), "handR": Vector3(20, 0, 0), "uarmL": Vector3(-150, 0, 16), "farmL": Vector3(-30, 0, 0), "thighL": Vector3(-46, 0, 4), "shinL": Vector3(58, 0, 0), "footL": Vector3(26, 0, 0), "thighR": Vector3(10, 0, -4), "shinR": Vector3(22, 0, 0), "footR": Vector3(34, 0, 0)}],
+		[0.34, {"pelvis": Vector3(8, 0, 0), "belly": Vector3(26, 0, 0), "chest": Vector3(28, 0, 0), "head": Vector3(26, 0, 0), "uarmR": Vector3(-34, 0, -58), "farmR": Vector3(-52, 0, 0), "handR": Vector3(30, -45, 0), "uarmL": Vector3(-62, 0, 16), "farmL": Vector3(-64, 0, 0), "thighL": Vector3(-104, 0, 7), "shinL": Vector3(112, 0, 0), "footL": Vector3(24, 0, 0), "thighR": Vector3(-94, 0, -7), "shinR": Vector3(108, 0, 0), "footR": Vector3(26, 0, 0)}],
+		[0.60, {"pelvis": Vector3(6, 0, 0), "belly": Vector3(24, 0, 0), "chest": Vector3(24, 0, 0), "head": Vector3(18, 0, 0), "uarmR": Vector3(-34, 0, -60), "farmR": Vector3(-52, 0, 0), "handR": Vector3(30, -45, 0), "uarmL": Vector3(-60, 0, 18), "farmL": Vector3(-62, 0, 0), "thighL": Vector3(-102, 0, 7), "shinL": Vector3(108, 0, 0), "footL": Vector3(20, 0, 0), "thighR": Vector3(-88, 0, -7), "shinR": Vector3(102, 0, 0), "footR": Vector3(24, 0, 0)}],
+		[0.82, {"pelvis": Vector3(8, 0, 0), "belly": Vector3(4, 0, 0), "chest": Vector3(6, 0, 0), "head": Vector3(-14, 0, 0), "uarmR": Vector3(-20, 0, -52), "farmR": Vector3(-34, 0, 0), "handR": Vector3(30, -45, 0), "uarmL": Vector3(-26, 0, 56), "farmL": Vector3(-34, 0, 0), "thighL": Vector3(-44, 0, 5), "shinL": Vector3(42, 0, 0), "footL": Vector3(6, 0, 0), "thighR": Vector3(-6, 0, -5), "shinR": Vector3(38, 0, 0), "footR": Vector3(10, 0, 0)}],
+		[1.0, {}]],
 	"roll": [   # урагш эргэж өнхрөх; бүтэн эргэлтийг _action нэмнэ
 		[0.0, {}],
 		[0.20, {"pelvis": Vector3(30, 0, 0), "belly": Vector3(26, 0, 0), "chest": Vector3(30, 0, 0), "head": Vector3(30, 0, 0), "uarmR": Vector3(-86, 0, -10), "farmR": Vector3(-60, 0, 0), "uarmL": Vector3(-86, 0, 10), "farmL": Vector3(-60, 0, 0), "thighL": Vector3(-96, 0, 4), "shinL": Vector3(104, 0, 0), "footL": Vector3(16, 0, 0), "thighR": Vector3(-88, 0, -4), "shinR": Vector3(110, 0, 0), "footR": Vector3(16, 0, 0)}],
@@ -269,6 +280,9 @@ func _action() -> void:
 		var e := smoothstep(0.08, 0.86, f); P.pelvis.x += e * 360.0
 		var tuck := smoothstep(0.0, 0.2, f) * (1.0 - smoothstep(0.76, 1.0, f)); P.head.x += 14.0 * tuck; P.uarmR += Vector3(30, -30, -22) * tuck
 		q("skF", -78.0 * tuck); q("skB", -30.0 * tuck); q("skL", -40.0 * tuck, 0, 4); q("skR", -40.0 * tuck, 0, -4); return
+	if act_name == "flip":
+		P.pelvis.x += smoothstep(0.08, 0.80, f) * 360.0; var tk := smoothstep(0.12, 0.34, f) * (1.0 - smoothstep(0.58, 0.84, f)); var lo := minf(P.thighL.x, P.thighR.x); var hi := maxf(P.thighL.x, P.thighR.x)
+		q("skF", minf(0.0, lo * lerpf(0.62, 0.80, tk))); q("skB", lerpf(maxf(0.0, hi) * 0.9 + 6.0, -34.0, tk)); q("skL", clampf(P.thighL.x * 0.5, -46, 20), 0, 10); q("skR", clampf(P.thighR.x * 0.5, -46, 20), 0, -10); return
 	# хормой: урагш гарсан хөлөө дагана
 	var a: float = minf(P.thighL.x, P.thighR.x); var z: float = maxf(P.thighL.x, P.thighR.x)
 	q("skF", minf(0.0, a + 4.0)); q("skB", maxf(0.0, z) * 0.9 + 6.0); q("skL", clampf(P.thighL.x * 0.6, -46, 20), 0, 10); q("skR", clampf(P.thighR.x * 0.6, -46, 20), 0, -10)
@@ -276,7 +290,7 @@ func _key(D: Dictionary, b: String, L: Dictionary) -> Vector3: return L.get(b, V
 
 # ---- пүрш: гэзэг, тууз, бүс, хормой
 func _springs(d: float) -> void:
-	var y := sk.get_bone_global_pose(rest.head).origin.y; var vy := clampf((y - last_y) / maxf(d, 0.001), -2.5, 2.5); last_y = y; if act_name in ["roll", "vault"] or climb != "": vy = 0.0
+	var y := sk.get_bone_global_pose(rest.head).origin.y; var vy := clampf((y - last_y) / maxf(d, 0.001), -2.5, 2.5); last_y = y; if act_name in ["roll", "vault", "flip"] or climb != "": vy = 0.0
 	var v := clampf(vel, -2.5, 3.2); var k := clampf(turn, -500.0, 500.0); var gust := sin(t * 7.0) * v * 1.6
 	for w in [["tail1", v * 11.0 - vy * 16.0, -k * 0.05, 120.0, 9.0], ["tail2", v * 9.0 - vy * 22.0 + gust, -k * 0.07, 80.0, 6.5], ["tail3", v * 6.0 - vy * 26.0 + gust * 1.6, -k * 0.08, 55.0, 5.0],
 			["rib1", v * 15.0 - vy * 18.0 + gust, -k * 0.07, 95.0, 6.5], ["rib2", v * 7.0 - vy * 26.0 - gust * 2.4, -k * 0.09, 60.0, 4.5], ["sash1", -v * 3.0 + vy * 8.0 + minf(0.0, float(P.get("skF", Vector3.ZERO).x)) * 0.75, -k * 0.05, 90.0, 8.0], ["sash2", v * 9.0 - vy * 16.0 + gust, -k * 0.08, 60.0, 5.0],

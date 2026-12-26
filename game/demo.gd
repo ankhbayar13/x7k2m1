@@ -13,6 +13,7 @@ const FOV := 24.0
 const YELLOW := Color(1.0, 0.85, 0.47)
 const GRAV := 9.6
 const JUMP := 3.7             # 0.7 биеийн өндөр
+const FLIP := 4.00              # эргэж давах үсрэлт арай өндөр
 const SHEATH := 10.0          # ингэж удаан цохихгүй бол сэлмээ хийнэ
 const MOB_HP := 64.0
 const DMG := {"draw": 9, "hit1": 8, "hit2": 9, "hit3": 15}
@@ -162,7 +163,7 @@ func _input(ev: InputEvent) -> void:
 func stick() -> Vector2:
 	var k := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down")).limit_length(1.0); if k == Vector2.ZERO: k = joy
 	return Vector2(k.x, 0.0) if fight and absf(k.x) > 0.12 else (Vector2.ZERO if fight else k)
-func free_at() -> float: return {"roll": 0.8, "hurt": 0.9, "vault": 1.0, "down": 9.0, "win": 9.0, "sheath": 0.0}.get(hero.act_name, 0.62)
+func free_at() -> float: return {"roll": 0.8, "flip": 0.94, "hurt": 0.9, "vault": 1.0, "down": 9.0, "win": 9.0, "sheath": 0.0}.get(hero.act_name, 0.62)
 func ahead() -> Vector3: return Vector3(sin(deg_to_rad(yaw)), 0, cos(deg_to_rad(yaw)))
 func do(b: String) -> void:
 	if trans >= 0.0 or over > 0.0: return
@@ -178,7 +179,12 @@ func do(b: String) -> void:
 	want = ""; var s := stick(); var on := s.length() > 0.2
 	match b:
 		"duck": if hero.lift < 0.02: low = not low
-		"jump": if hero.lift < 0.02: low = false; jv = JUMP; hero.lift = 0.021; if hero.act_name != "sheath": hero.act_name = ""
+		"jump":
+			if hero.lift > 0.02: return
+			low = false; jv = JUMP; hero.lift = 0.021
+			if on:   # явж байвал агаарт урагш эргэж давна
+				yaw = rad_to_deg(atan2(s.x, s.y)); jv = FLIP; hero.act("flip"); dash = ahead() * clampf(v.length() * 1.05, 1.25, 2.4)
+			elif hero.act_name != "sheath": hero.act_name = ""
 		"hit":
 			low = false
 			if fight and absf(mob.position.x - hero.position.x) < 1.7 and mhp > 0.0: yaw = 90.0 if mob.position.x > hero.position.x else -90.0
@@ -224,6 +230,9 @@ func _walk(d: float) -> void:
 			"hurt": k = 1.0 - smoothstep(0.1, 0.8, f)
 			"down": k = 1.0 - smoothstep(0.1, 0.5, f)
 			"win": k = 0.0
+			"flip":   # агаарт бага зэрэг жолооддог, буугаад гүйлтийн хурдандаа шилжинэ
+				k = 1.0
+				if s.length() > 0.12: yaw += clampf(rad_to_deg(angle_difference(deg_to_rad(yaw), atan2(s.x, s.y))), -110.0 * d, 110.0 * d); dash = ahead() * dash.length()
 			_: k = smoothstep(0.2, 0.32, f) * (1.0 - smoothstep(0.5, 0.66, f))
 		tv = dash * k; if hero.lift > 0.02 and hero.act_name.begins_with("hit"): tv = v.lerp(tv, 0.2)
 		v = tv
@@ -246,10 +255,13 @@ func _walk(d: float) -> void:
 	if hero.lift > 0.02 or from.y - hero.position.y > 0.3:
 		if hero.lift <= 0.02: jv = 0.0
 		jv -= GRAV * d; hero.lift = feet + jv * d - hero.position.y; hero.rise = jv
-		if hero.lift <= 0.0: hero.lift = 0.0; jv = 0.0; if hero.act_name == "" and not lock: v *= 0.6
+		if hero.lift <= 0.0:
+			hero.lift = 0.0; jv = 0.0
+			if hero.act_name == "" and not lock: v *= 0.6
+			elif hero.act_name == "flip": hero.act_t = maxf(hero.act_t, hero.LEN.flip * 0.84)   # өгсүүрт эрт буувал эргэлтээ дуусгасан байна
 	else: hero.lift = 0.0; jv = 0.0
 	hero.duck = move_toward(hero.duck, 1.0 if low else 0.0, d * 7.0)
-	var fw := v.dot(hero.global_basis.z); hero.vel = fw * 0.6 if lock else clampf(real.length(), minf(v.length(), 0.35), v.length())   # саадад тулбал алхаа нь ч удааширна
+	var fw := v.dot(hero.global_basis.z); hero.vel = fw if hero.act_name == "flip" else fw * 0.6 if lock else clampf(real.length(), minf(v.length(), 0.35), v.length())   # саадад тулбал алхаа нь ч удааширна
 	if hero.armed and calm > SHEATH and not hero.busy() and not fight and hero.lift < 0.02: hero.act("sheath")
 	hero.step(d)
 	if not fight and over <= 0.0 and trans < 0.0 and not lock and s.y < -0.5 and absf(s.x) < 0.75:
@@ -376,7 +388,7 @@ func _battle(d: float) -> void:
 var look := Vector3.ZERO
 func _camera(k: float) -> void:
 	if fight:   # хажуугаас, жаахан дээрээс; хоёулаа багтахаар ойртож, холдоно
-		var a := hero.position.x; var b := mob.position.x; var mid := clampf((a + b) / 2, -2.6, 1.8); look = look.lerp(Vector3(mid, hero.lift * 0.4, 0), k); dist = lerpf(dist, clampf(absf(a - b) * 0.75 + 3.7, 4.5, 6.4) - punch * 0.35, k) if k < 1.0 else 4.7
+		var a := hero.position.x; var b := mob.position.x; var mid := clampf((a + b) / 2, -2.6, 1.8); look = look.lerp(Vector3(mid, hero.lift * 0.62, 0), k); dist = lerpf(dist, clampf(absf(a - b) * 0.75 + 3.7, 4.5, 6.4) - punch * 0.35, k) if k < 1.0 else 4.7
 		var n := Basis(Vector3.RIGHT, deg_to_rad(-13.0)); cam.position = look + Vector3(0.32, 0.46, 0) + n.z * dist; cam.basis = n * Basis(Vector3.BACK, PI / 2) if side else n; tilt = 13.0; arena.follow(hero.position + Vector3(0, 0.5 + hero.lift, 0), cam.position); return
 	look = look.lerp(hero.position + Vector3(0, hero.lift * 0.5, 0) + v * 0.12 + Vector3(0, 0, 0.15), k); dist = lerpf(dist, knob.dist, minf(1.0, k * 2.0)); var c := look + Vector3(0, 0.50, 0); var t: float = knob.tilt
 	# дов дүрийг халхалбал камер өөрөө арай дээш гарна
