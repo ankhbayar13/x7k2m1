@@ -2,15 +2,20 @@
 # Утас босоо байвал зургийг өөрөө 90 хэм эргүүлнэ (зарим апп дэлгэц эргүүлдэггүй).
 extends Node3D
 const J := preload("res://d3/jangar3d.gd")
-const TILT := 24.0            # камер хэдэн хэм дээрээс харах
-const DIST := 4.5
+const Field := preload("res://field.gd")
+# дэлгэцийн дээд талын тохируулга: [нэр, бага, их, алхам, бичих хэлбэр]
+const KNOB := {"tilt": ["Камерын өнцөг", 15.0, 80.0, 1.0, "%d°"], "dist": ["Камерын зай", 3.0, 10.0, 0.1, "%.1f"]}
 const FOV := 24.0
 const YELLOW := Color(1.0, 0.85, 0.47)
 var hero: Node3D
 var cam := Camera3D.new()
 var ui: Control
 var trail: MeshInstance3D
-var shadow: MeshInstance3D
+var field: Node3D
+var knob := {"tilt": 48.0, "dist": 5.6}   # камер хэдэн хэм дээрээс, хэр холоос харах
+var grab := {}                # хуруу -> тохируулагч
+var tilt := 48.0
+var dist := 5.6
 var hist: Array = []          # сэлмийн ирний сүүлийн байрлалууд
 var side := false             # утас босоо, зураг эргэсэн
 var size := Vector2.ZERO      # хэвтээ дэлгэцийн хэмжээ
@@ -18,7 +23,7 @@ var joy_id := -1
 var joy_at := Vector2.ZERO
 var joy := Vector2.ZERO       # -1..1
 var press := {}               # хуруу -> товч
-var yaw := 35.0
+var yaw := 50.0
 var v := Vector3.ZERO
 var combo := 0
 var want := ""                # дарааллаар хийх үйлдэл
@@ -30,22 +35,14 @@ var font: Font
 
 func _ready() -> void:
 	get_tree().root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
-	var e := WorldEnvironment.new(); e.environment = Environment.new(); e.environment.background_mode = Environment.BG_COLOR; e.environment.background_color = Color(0.60, 0.74, 0.72); add_child(e)
-	_ground(); hero = J.new(); add_child(hero); hero.set_process(false)
-	shadow = MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(0.62, 0.62); shadow.mesh = pm; shadow.material_override = _mat("shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; void fragment(){ float d = length(UV - .5) * 2.; ALBEDO = vec3(.10, .13, .12); ALPHA = .42 * (1. - smoothstep(.45, 1., d)); }"); add_child(shadow)
+	var e := WorldEnvironment.new(); e.environment = Environment.new(); e.environment.background_mode = Environment.BG_COLOR; e.environment.background_color = Field.FOG; add_child(e)
+	field = Field.new(); add_child(field); hero = J.new(); add_child(hero); hero.set_process(false); hero.land = Field.height; hero.position = field.solve(Vector3(0.9, 0, -0.7))
 	trail = MeshInstance3D.new(); trail.mesh = ImmediateMesh.new(); trail.material_override = _mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; void fragment(){ ALBEDO = mix(vec3(.70, .88, 1.), vec3(1.), UV.y); ALPHA = COLOR.a * smoothstep(0., .55, UV.y) * smoothstep(0., .3, UV.x) * .85; }"); trail.custom_aabb = AABB(Vector3(-60, -5, -60), Vector3(120, 10, 120)); add_child(trail)
 	cam.fov = FOV; cam.near = 0.3; cam.far = 60.0; add_child(cam); cam.current = true
 	font = ThemeDB.fallback_font
 	var cl := CanvasLayer.new(); add_child(cl); ui = Control.new(); ui.mouse_filter = Control.MOUSE_FILTER_IGNORE; cl.add_child(ui); ui.draw.connect(_draw_ui)
 	get_viewport().size_changed.connect(_fit); _fit(); _camera(1.0)
 func _mat(code: String) -> ShaderMaterial: var m := ShaderMaterial.new(); m.shader = Shader.new(); m.shader.code = code; return m
-func _ground() -> void:
-	# энгийн ногоон талбай, хөдөлгөөн мэдрэгдэх бүдэг дөрвөлжин хээтэй
-	var g := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(60, 60); g.mesh = pm
-	g.material_override = _mat("shader_type spatial; render_mode unshaded; varying vec3 w; void vertex(){ w = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; }
-void fragment(){ vec2 p = w.xz / .9; vec2 f = floor(p); float c = mod(f.x + f.y, 2.); vec3 a = mix(vec3(.235, .385, .165), vec3(.262, .420, .185), c); float d = length(w.xz); a = mix(a, vec3(.50, .42, .24), .8 * (1. - smoothstep(.02, .05, abs(d - 3.2)))); float z = length(w - CAMERA_POSITION_WORLD); ALBEDO = mix(a, vec3(.318, .507, .477), smoothstep(9., 26., z)); }")
-	add_child(g)
-
 # ---- дэлгэц: L нь хэвтээ зургийн цэг, S нь жинхэнэ дэлгэцийн цэг
 func _fit() -> void:
 	var s := Vector2(get_viewport().get_visible_rect().size); side = s.y > s.x; size = Vector2(maxf(s.x, s.y), minf(s.x, s.y))
@@ -55,17 +52,23 @@ func to_l(p: Vector2) -> Vector2: return Vector2(p.y, size.y - p.x) if side else
 func u() -> float: return size.y / 390.0        # 1 нэгж = iPhone-ы 1 pt орчим
 func buttons() -> Dictionary: return {"hit": [Vector2(size.x - 104 * u(), size.y - 92 * u()), 50.0 * u()], "dodge": [Vector2(size.x - 214 * u(), size.y - 66 * u()), 38.0 * u()]}
 
+func bar(n: String) -> Rect2: var w := 168 * u(); return Rect2(size.x * 0.5 + (-w - 26 * u() if n == "tilt" else 26 * u()), 34 * u(), w, 8 * u())
+func tune(n: String, x: float) -> void: var b := bar(n); var k: Array = KNOB[n]; knob[n] = snappedf(lerpf(k[1], k[2], clampf((x - b.position.x) / b.size.x, 0.0, 1.0)), k[3]); ui.queue_redraw()
+
 func _input(ev: InputEvent) -> void:
 	if ev is InputEventScreenTouch:
 		var p := to_l(ev.position)
 		if ev.pressed:
+			for n in KNOB:
+				var q := bar(n); if p.y < q.end.y + 16 * u() and p.x > q.position.x - 22 * u() and p.x < q.end.x + 22 * u(): grab[ev.index] = n; tune(n, p.x); return
 			for b in buttons():
 				if p.distance_to(buttons()[b][0]) < buttons()[b][1] * 1.25: press[ev.index] = b; do(b); ui.queue_redraw(); return
 			if joy_id < 0 and p.x < size.x * 0.5: joy_id = ev.index; joy_at = p; joy = Vector2.ZERO
 		else:
-			press.erase(ev.index)
+			press.erase(ev.index); grab.erase(ev.index)
 			if ev.index == joy_id: joy_id = -1; joy = Vector2.ZERO
 		ui.queue_redraw()
+	elif ev is InputEventScreenDrag and grab.has(ev.index): tune(grab[ev.index], to_l(ev.position).x)
 	elif ev is InputEventScreenDrag and ev.index == joy_id:
 		var r := 56.0 * u(); var o := to_l(ev.position) - joy_at; joy = (o / r).limit_length(1.0)
 		if o.length() > r * 1.35: joy_at += o.normalized() * (o.length() - r * 1.35)   # хуруу хол явбал joystick дагана
@@ -104,12 +107,13 @@ func _process(d: float) -> void:
 	if want != "" and hero.busy() and hero.act_t >= hero.LEN[hero.act_name] * (0.62 if hero.act_name != "roll" else 0.8): do(want)
 	if not hero.busy() and v.length() > 0.05: yaw = rad_to_deg(lerp_angle(deg_to_rad(yaw), atan2(v.x, v.z), 1.0 - exp(-d * 13.0)))
 	var old: float = hero.rotation_degrees.y; hero.rotation.y = lerp_angle(hero.rotation.y, deg_to_rad(yaw), 1.0 - exp(-d * 20.0)); hero.turn = wrapf(hero.rotation_degrees.y - old, -180.0, 180.0) / maxf(d, 0.001)
-	hero.position += v * d; var r := Vector2(hero.position.x, hero.position.z)
-	if r.length() > 24.0: r = r.normalized() * 24.0; hero.position.x = r.x; hero.position.z = r.y
+	# өгсөхдөө удаан, уруудахдаа арай хурдан; мод чулууг тойрч гулгана
+	var from := hero.position; var dir := v.normalized(); var up: float = (Field.height(from.x + dir.x * .15, from.z + dir.z * .15) - Field.height(from.x - dir.x * .15, from.z - dir.z * .15)) / .3
+	hero.position = field.solve(from + v * d * clampf(1.0 - up * 0.45, 0.72, 1.12)); var real := (hero.position - from) * Vector3(1, 0, 1) / maxf(d, 0.001)
 	var fw := v.dot(hero.global_basis.z); hero.vel = fw if not hero.busy() else fw * 0.6
-	if not hero.busy(): hero.vel = v.length()
+	if not hero.busy(): hero.vel = clampf(real.length(), minf(v.length(), 0.35), v.length())   # саадад тулбал алхаа нь ч удааширна
 	if hero.armed and calm > 5.0 and not hero.busy(): hero.armed = false
-	hero.step(d); shadow.position = hero.position + Vector3(0, 0.004, 0); var h: float = hero.air; shadow.scale = Vector3.ONE * (1.0 - h * 1.6)
+	hero.step(d)
 	_camera(1.0 - exp(-d * 7.0)); _trail(d)
 	# удаан утсанд 3D зургийн нягтыг нэг удаа багасгана
 	slow = slow + d if fps < 40.0 else 0.0
@@ -117,7 +121,14 @@ func _process(d: float) -> void:
 	if Engine.get_process_frames() % 20 == 0: ui.queue_redraw()
 var look := Vector3.ZERO
 func _camera(k: float) -> void:
-	look = look.lerp(hero.position + v * 0.12, k); var b := Basis(Vector3.RIGHT, deg_to_rad(-TILT)); cam.position = look + Vector3(0, 0.50, 0) + b.z * DIST
+	look = look.lerp(hero.position + v * 0.12 + Vector3(0, 0, 0.15), k); dist = lerpf(dist, knob.dist, minf(1.0, k * 2.0)); var c := look + Vector3(0, 0.50, 0); var t: float = knob.tilt
+	# дов дүрийг халхалбал камер өөрөө арай дээш гарна
+	while t < 70.0:
+		var z := Basis(Vector3.RIGHT, deg_to_rad(-t)).z; var ok := true
+		for i in range(1, 9): var p: Vector3 = c + z * dist * i / 8.0; ok = ok and p.y > Field.height(p.x, p.z) + 0.25
+		if ok: break
+		t += 2.0
+	tilt = lerpf(tilt, t, minf(1.0, k * 2.0)); var b := Basis(Vector3.RIGHT, deg_to_rad(-tilt)); cam.position = c + b.z * dist; field.follow(hero.position + Vector3(0, 0.5 + hero.air, 0), cam.position)
 	cam.basis = b * Basis(Vector3.BACK, PI / 2) if side else b
 func _trail(d: float) -> void:
 	for h in hist: h[2] -= d / 0.13
@@ -141,6 +152,10 @@ func _draw_ui() -> void:
 		var p: Vector2 = buttons()[b][0]; var r: float = buttons()[b][1]; var on: bool = press.values().has(b)
 		ui.draw_circle(p, r, Color(0.76, 0.20, 0.13, 0.95) if b == "hit" else Color(0.15, 0.30, 0.66, 0.95)); if on: ui.draw_circle(p, r, Color(1, 1, 1, 0.25))
 		ui.draw_arc(p, r, 0, TAU, 56, YELLOW, 3 * k, true); _text("Цохих" if b == "hit" else "Бултах", p, 19 if b == "hit" else 15)
-	_text("%d FPS" % roundi(fps), Vector2(size.x * 0.5, 18 * k), 13)
+	for n2 in KNOB:
+		var w: Array = KNOB[n2]; var b := bar(n2); var x: float = b.position.x + b.size.x * (knob[n2] - w[1]) / (w[2] - w[1]); var m := b.position.y + b.size.y / 2
+		ui.draw_line(Vector2(b.position.x, m), Vector2(b.end.x, m), Color(0.07, 0.10, 0.12, 0.55), 8 * k); ui.draw_line(Vector2(b.position.x, m), Vector2(x, m), YELLOW, 5 * k); ui.draw_circle(Vector2(x, m), 11 * k, Color(1, 0.97, 0.9)); ui.draw_arc(Vector2(x, m), 11 * k, 0, TAU, 32, Color(0.35, 0.20, 0.08), 2.5 * k, true)
+		_text("%s  %s" % [w[0], w[4] % knob[n2]], Vector2(b.get_center().x, 14 * k), 14)
+	_text("%d FPS" % roundi(fps), Vector2(size.x * 0.5, size.y - 16 * k), 13)
 func _text(s: String, p: Vector2, z: float) -> void:
 	var f := int(z * u()); var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, f).x; var q := p + Vector2(-w / 2, f * 0.35); ui.draw_string_outline(font, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, f, int(4 * u()), Color(0.12, 0.07, 0.06)); ui.draw_string(font, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, f, Color(1, 0.97, 0.9))

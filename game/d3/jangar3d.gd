@@ -39,6 +39,7 @@ var O := Vector3.ZERO   # аарцгийн шилжилт
 var air := 0.0          # газраас хөндийрсөн өндөр
 var spr := {}           # пүрш: нэр -> [өнцөг, хурд]
 var last_y := 0.0
+var land := Callable()   # land.call(x, z) -> газрын өндөр; өгвөл хөл налууг дагана. Дүрийн position.y нь голын доорх газрын өндөр байна
 
 func _init() -> void:
 	var g: Node3D = load("res://d3/jangar.glb").instantiate(); add_child(g)
@@ -85,20 +86,38 @@ func pose(d := 0.0) -> void:
 		var e: Vector3 = P.get(b, Vector3.ZERO)
 		if spr.has(b): e += spr[b][0]
 		sk.set_bone_pose_rotation(rest[b], Quaternion.from_euler(e * (PI / 180.0)))
+	if land.is_valid() and act_name != "roll": _slope()
 	_ground()
 func _mix(f: Callable, w: float) -> void:
 	var A := P.duplicate(); var o := O; var a := air; P = {}; O = Vector3.ZERO; air = 0.0; f.call()
 	for b in A: P[b] = (A[b] as Vector3).lerp(P.get(b, Vector3.ZERO), w)
 	for b in P: if not A.has(b): P[b] = (P[b] as Vector3) * w
 	O = o.lerp(O, w); air = lerpf(a, air, w)
+# налуу дээр: дээд талын хөлийг нугалж, улыг налуугийн өнцгөөр тавина
+func _slope() -> void:
+	var f := global_basis.z; f.y = 0.0; f = f.normalized(); var c := global_position; var h0: float = land.call(c.x, c.z); var gy := []; var W := []
+	for s in ["footL", "footR"]:
+		var p := sk.global_transform * sk.get_bone_global_pose(rest[s]).origin; W.append(p); gy.append(land.call(p.x, p.z) - h0)
+	var lo := minf(gy[0], gy[1]); var am := 0.0; var hi := 0.0
+	for i in 2:
+		var k: String = ["L", "R"][i]; var p: Vector3 = W[i]; var up := rad_to_deg(atan((land.call(p.x + f.x * 0.08, p.z + f.z * 0.08) - land.call(p.x - f.x * 0.08, p.z - f.z * 0.08)) / 0.16))
+		var a := rad_to_deg(acos(clampf(1.0 - (gy[i] - lo) / 0.34, 0.3, 1.0))); am = maxf(am, a); hi = minf(hi, (P.get("thigh" + k, Vector3.ZERO) as Vector3).x - a); var on: float = 1.0 - clampf((p.y - minf(W[0].y, W[1].y)) / 0.10, 0.0, 1.0) * 0.6
+		for w in [["thigh" + k, -a], ["shin" + k, a * 2.0], ["foot" + k, -a - up * on]]:
+			var e: Vector3 = P.get(w[0], Vector3.ZERO) + Vector3(w[1], 0, 0); sk.set_bone_pose_rotation(rest[w[0]], Quaternion.from_euler(e * (PI / 180.0)))
+	# нугарсан өвдөг хормойгоор цухуйхгүй: урд хормой хамгийн өндөр гуяыг дагана
+	var e: Vector3 = P.get("skF", Vector3.ZERO) + (spr.skF[0] if spr.has("skF") else Vector3.ZERO); if am > 2.0: e.x = clampf(minf(e.x, (hi + 3.0) * 0.85), -62.0, 40.0)
+	sk.set_bone_pose_rotation(rest.skF, Quaternion.from_euler(e * (PI / 180.0)))
+func _low(p: Vector3) -> float:   # цэгийн газраас дээших өндөр
+	if not land.is_valid(): return p.y
+	var w := sk.global_transform * p; return w.y - land.call(w.x, w.z)
 # хамгийн доод хөлийн улыг газарт хүргэнэ: хөл газраас хөндийрөхгүй, шигдэхгүй
 func _ground() -> void:
 	var b: int = rest.pelvis; var base := sk.get_bone_rest(b).origin; sk.set_bone_pose_position(b, base + O); var lo := 9.0
 	for s in ["footL", "footR"]:
 		var g := sk.get_bone_global_pose(rest[s])
-		for p in [Vector3(0, -0.055, -0.05), Vector3(0, -0.055, 0.125)]: lo = minf(lo, (g * p).y)
+		for p in [Vector3(0, -0.055, -0.05), Vector3(0, -0.055, 0.125)]: lo = minf(lo, _low(g * p))
 	if act_name == "roll":   # өнхрөхөд толгой, нуруу, суудал ч газарт хүрнэ
-		for w in [["head", Vector3(0, 0.25, -0.04)], ["head", Vector3(0, 0.16, -0.13)], ["chest", Vector3(0, 0.10, -0.09)], ["chest", Vector3(0, 0.0, -0.09)], ["pelvis", Vector3(0, 0.0, -0.09)]]: lo = minf(lo, (sk.get_bone_global_pose(rest[w[0]]) * (w[1] as Vector3)).y)
+		for w in [["head", Vector3(0, 0.25, -0.04)], ["head", Vector3(0, 0.16, -0.13)], ["chest", Vector3(0, 0.10, -0.09)], ["chest", Vector3(0, 0.0, -0.09)], ["pelvis", Vector3(0, 0.0, -0.09)]]: lo = minf(lo, _low(sk.get_bone_global_pose(rest[w[0]]) * (w[1] as Vector3)))
 	sk.set_bone_pose_position(b, base + O + Vector3(0, air - lo, 0))
 
 # ---- зогсох, алхах, гүйх
