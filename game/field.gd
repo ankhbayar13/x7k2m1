@@ -1,16 +1,22 @@
-# Турших жижиг талбай: давж гарах дов, зам, мод, чулуу, бут, өвс. height(x, z) газрын өндөр (тавцангийн дээд талтай), move() мод, чулуу, хананд мөргөх, ирмэгээс гарахгүй.
-# Хойд талд нь шат, хад, олсоор авирах хадан тавцан бий (SPOT).
+# Ойн том талбай: зам, дов, горхи, гүүр, мод, хадан тавцан, авдар, хамгийн цаана боссын газар. height(x, z) газрын өндөр (тавцан, гүүртэй), move() мод, чулуу, хананд мөргөх, ирмэгээс гарахгүй.
+# Газрын зураг env/forest.bin, загвар env/forest.glb: хоёуланг нь tools/build_forest.py үүсгэнэ. Зөвхөн ойрын, камерт харагдах ургамлыг зурна (_cull).
+# arena.gd үүнээс удамшина: TREE, GROUND, _multi, _mat, meshes-ийг тэнд ч хэрэглэдэг.
 extends Node3D
-const R := 7.0                       # явж болох талбайн радиус
-const HILL := Vector2(3.0, -0.4)     # довын төв
-const FOG := Color(0.62, 0.76, 0.74)
+const MID := Vector2(0.0, -19.5)     # явж болох талбай: төв, хагас хэмжээ, булангийн дугуй (tools/build_forest.py edge()-тэй ижил)
+const HALF_ := Vector2(15.5, 26.7)
+const ROUND := 9.0
+const DECK := 0.03                   # гүүрний банзны өндөр
+const FOG := Color(0.34, 0.50, 0.60)
 const TOP := 1.9                     # хадан тавцангийн өндөр
-const BOX := Rect2(-3.7, -7.6, 5.4, 3.4)   # тавцан: x, z
-const FACE := -4.2                   # авирах хананы z
-const SPOT := [["ladder", -2.7], ["holds", -1.0], ["rope", 0.7]]
+const BOX := Rect2(-12.6, -13.9, 6.8, 4.5)   # тавцан: x, z
+const FACE := -9.4                   # авирах хананы z
+const SPOT := [["ladder", -10.9], ["holds", -9.2], ["rope", -7.5]]
+const CHEST := Vector2(-9.0, -24.0)      # авдар
+const ANCIENT := Vector2(-10.9, -26.3)   # өвөг мод
+const BRIDGE := Vector2(-2.6, -17.0)     # гүүрний төв, урт нь z дагуу
 # боссын талбайн төв, жижиг мангасуудын үүр (x, z). Тулааны код эндээс уншина
 const BOSS_SPOT := Vector2(0.0, -41.0)
-const MOB_SPOTS: Array[Vector2] = [Vector2(-3.6, 1.2), Vector2(-5.6, -5.6), Vector2(6.0, -9.6), Vector2(11.5, -17.5), Vector2(-7.6, -19.6), Vector2(-10.5, -30.0), Vector2(9.8, -27.5), Vector2(5.6, -36.0)]
+const MOB_SPOTS: Array[Vector2] = [Vector2(-3.6, 1.2), Vector2(-6.2, -2.9), Vector2(6.0, -9.6), Vector2(12.4, -20.0), Vector2(-7.6, -19.6), Vector2(-10.5, -30.0), Vector2(9.8, -27.5), Vector2(5.6, -36.0)]
 var mats: Array[ShaderMaterial] = []
 var solid: Array = []                # [төв, радиус, дээд өндөр]
 var shade: Array = []                # модны сүүдэр: [төв, радиус, хүч]
@@ -40,47 +46,115 @@ void fragment(){
 # тавцангийн ирмэг хүртэлх зай (дотор талд сөрөг)
 static func rim(x: float, z: float) -> float:
 	var c := BOX.get_center(); var h := BOX.size * 0.5 - Vector2(0.5, 0.5); var q := Vector2(absf(x - c.x), absf(z - c.y)) - h; return Vector2(maxf(q.x, 0), maxf(q.y, 0)).length() + minf(maxf(q.x, q.y), 0.0) - 0.5
-static func height(x: float, z: float) -> float: return TOP if rim(x, z) < 0.0 else base(x, z)
-static func base(x: float, z: float) -> float:
-	var a := (x - HILL.x) / 1.45; var b := (z - HILL.y) / 2.0; var h := 1.6 * exp(-0.5 * (a * a + b * b))
-	h += 0.05 * sin(x * 0.9 + 1.0) * cos(z * 0.8) ; var r := sqrt(x * x + z * z); return h + 0.9 * smoothstep(7.6, 13.0, r)
-static func normal(x: float, z: float) -> Vector3: var e := 0.08; return Vector3(base(x - e, z) - base(x + e, z), 2.0 * e, base(x, z - e) - base(x, z + e)).normalized()
-static func path(x: float) -> float: return 0.9 + 0.55 * sin(x * 0.55 + 0.4) - 0.9 * smoothstep(0.5, 3.5, x)   # замын z
+static func on_bridge(x: float, z: float) -> bool: return absf(x - BRIDGE.x) < 0.66 and absf(z - BRIDGE.y) < 1.86
+static func height(x: float, z: float) -> float:
+	if rim(x, z) < 0.0: return TOP
+	return maxf(DECK, base(x, z)) if on_bridge(x, z) else base(x, z)
+# талбайн ирмэг хүртэлх зай (дотор талд сөрөг)
+static func edge(q: Vector2) -> float: var d := (q - MID).abs() - HALF_ + Vector2(ROUND, ROUND); return Vector2(maxf(d.x, 0), maxf(d.y, 0)).length() + minf(maxf(d.x, d.y), 0.0) - ROUND
+# env/forest.bin: газрын өндрийн тор, өнгө, саад, горхи, ургамлын байрлал
+static var map := {}
+static func _map() -> Dictionary:
+	var f := FileAccess.open("res://env/forest.bin", FileAccess.READ); var m := {"nx": f.get_32(), "nz": f.get_32(), "x": f.get_float(), "z": f.get_float(), "s": f.get_float()}; var n: int = m.nx * m.nz
+	m.h = f.get_buffer(n * 4).to_float32_array(); m.c = f.get_buffer(n * 4); m.solid = f.get_buffer(f.get_32() * 20).to_float32_array(); m.stream = f.get_buffer(f.get_32() * 8).to_float32_array(); m.kind = {}
+	for i in f.get_32(): var k := f.get_buffer(f.get_32()).get_string_from_utf8(); var c := f.get_32(); m.kind[k] = [f.get_buffer((CX * CZ + 1) * 4).to_int32_array(), f.get_buffer(c * 48).to_float32_array()]
+	return m
+static func base(x: float, z: float) -> float:   # торны гурвалжин дээр яг: хөл газарт шигдэхгүй
+	if map.is_empty(): map = _map()
+	var h: PackedFloat32Array = map.h; var nx: int = map.nx; var u: float = (x - map.x) / map.s; var v: float = (z - map.z) / map.s; var i := clampi(int(u), 0, nx - 2); var j := clampi(int(v), 0, map.nz - 2); u = clampf(u - i, 0.0, 1.0); v = clampf(v - j, 0.0, 1.0); var a := j * nx + i
+	if u + v < 1.0: return h[a] + u * (h[a + 1] - h[a]) + v * (h[a + nx] - h[a])
+	return h[a + nx + 1] + (1.0 - u) * (h[a + nx] - h[a + nx + 1]) + (1.0 - v) * (h[a + 1] - h[a + nx + 1])
+static func normal(x: float, z: float) -> Vector3: var e := 0.25; return Vector3(base(x - e, z) - base(x + e, z), 2.0 * e, base(x, z - e) - base(x, z + e)).normalized()
 
 var fog := FOG
 func _ready() -> void: build()
 func meshes() -> Dictionary:
-	var g: Node3D = load("res://env/env.glb").instantiate(); var mesh := {}
-	for m in g.find_children("*", "MeshInstance3D", true, false): mesh[String(m.name)] = m.mesh
-	g.free(); return mesh
+	var mesh := {}
+	for f in ["env", "forest"]:   # forest.glb-ийн pine, birch, rock, bush нь хуучныг орлоно
+		var g: Node3D = load("res://env/%s.glb" % f).instantiate()
+		for m in g.find_children("*", "MeshInstance3D", true, false): mesh[String(m.name)] = m.mesh
+		g.free()
+	return mesh
+
+# ---- ой
+const CELL := 4.0                    # ургамлыг 4 м-ийн нүдээр хуваасан: CX x CZ нүд, (-28, -60)-аас
+const CX := 14
+const CZ := 20
+const FAR := "smoothstep(9., 17., length(wp.xz - hero.xz))"
+const OLD := "smoothstep(9.5, 16., length(wp.xz))"
+const DUSK := "clamp((-wp.z - 8.) / 30., 0., 1.)"   # боссын зүг улам бүрий
+# төрөл: [найгах, нэвт харагдах өндөр, өргөн, гэрэлтэх]
+const KIND := {"pine": [.035, 3.3, .35, 0.0], "scots": [.03, 3.7, .35, 0.0], "larchy": [.035, 3.1, .35, 0.0], "larchg": [.035, 3.2, .35, 0.0], "birch": [.035, 2.9, .35, 0.0], "ancient": [.03, 4.2, 1.9, 0.0], "rock": [0.0, .5, 0.0, 0.0], "step": [0.0, -50.0, 0.0, 0.0], "bush": [.03, .7, 0.0, 0.0],
+	"shroom": [0.0, .1, 0.0, 1.0], "menhir": [0.0, 1.4, 0.0, 1.0], "deerstone": [0.0, 1.7, 0.0, 0.0], "ovoo": [.05, -50.0, 0.0, 0.0], "log": [0.0, .3, .8, 0.0], "grass": [.03, -50.0, 0.0, 0.0], "fern": [.03, -50.0, 0.0, 0.0], "flower": [.03, -50.0, 0.0, 0.0]}
+const SMALL := ["grass", "fern", "flower"]
+static var shaders := {}
+var shared := {}
+var veg: Array = []                  # [төрөл, нүдний эхлэл, байрлалууд, ойрын MultiMesh, холын MultiMesh | null]
+var chest: Node3D
+var lid: Node3D
+var opened := -1.0                   # авдар: -1 түгжээтэй, 0..1 нээгдэж байна
+var told := 0.0
+var seen := [Vector3.INF, Basis()]
+var grid := {}                       # саадыг 2 м-ийн нүдээр: move() хурдан
 func build() -> void:
-	var mesh := meshes()
-	var put := {"pine": [], "birch": [], "rock": [], "bush": [], "grass": [], "flower": [], "pine_far": [], "birch_far": [], "bush_far": [], "rock_far": []}; var rng := RandomNumberGenerator.new(); rng.seed = 11
-	# талбай доторх хэдэн мод, чулуу
-	for w in [["pine", -4.7, -4.0, 1.0], ["birch", -4.9, -0.9, 1.0], ["pine", 3.0, -5.6, 1.1], ["birch", 2.4, -4.5, .92], ["birch", 5.6, 2.4, 1.0], ["pine", 5.6, -3.4, 1.05], ["birch", -3.4, 3.7, .9], ["pine", -5.4, 2.3, .85],
-			["rock", -1.7, 2.9, 1.1], ["rock", 4.3, -2.6, 1.0], ["rock", 1.6, 2.4, .8], ["rock", -5.4, -2.6, 1.35], ["bush", -4.0, -3.0, 1.0], ["bush", 5.0, 3.1, 1.1], ["bush", 0.0, 4.3, 1.0], ["bush", 1.9, -3.7, .8]]: _put(put, w[0], w[1], w[2], w[3], rng, true)
-	# тойрсон ой: урд тал (камер талд) нам бут, чулуу, бусад талд мод
-	for i in 46:
-		var a := i / 46.0 * TAU + rng.randf_range(-0.05, 0.05); var front := sin(a) > 0.45; var r := rng.randf_range(7.7, 8.6) if i % 2 == 0 else rng.randf_range(9.2, 10.8)
-		var k: String = (["bush", "bush", "rock"][i % 3] if front else ["pine", "pine", "birch", "pine", "bush"][i % 5]); _put(put, k + ("_far" if r > 9.0 else ""), cos(a) * r, sin(a) * r, rng.randf_range(.9, 1.3), rng, false)
-	# тавцан дээрх өвс, чулуу
-	for i in 46: _put(put, "flower" if i % 9 == 0 else "grass", rng.randf_range(-3.4, 1.4), rng.randf_range(-7.2, -4.6), rng.randf_range(.8, 1.4), rng, false)
-	_put(put, "rock", -3.2, -6.7, .9, rng, true); _put(put, "bush", 1.0, -6.9, .9, rng, true)
-	for i in 34:
-		var a := PI * 0.9 + i / 34.0 * PI * 1.2 + rng.randf_range(-0.05, 0.05); var r := rng.randf_range(11.5, 14.0); _put(put, "pine_far", cos(a) * r, sin(a) * r, rng.randf_range(1.2, 1.7), rng, false)
-	for i in 620:
-		var p := Vector2.from_angle(rng.randf() * TAU) * 8.4 * sqrt(rng.randf()); if absf(p.y - path(p.x)) < 0.62: continue
-		var c := false
-		for s in solid: c = c or p.distance_to(s[0]) < s[1] * 0.8
-		if not c: _put(put, "flower" if i % 14 == 0 else "grass", p.x, p.y, rng.randf_range(.8, 1.5), rng, false)
-	for k in put: if not put[k].is_empty(): _multi(mesh[k.trim_suffix("_far")], put[k], k)
-	_soil(); _cliff(); for s in SPOT: _single(mesh[s[0]], Vector3(s[1], base(s[1], FACE + .2) - 0.02, FACE))
-func _put(put: Dictionary, k: String, x: float, z: float, s: float, rng: RandomNumberGenerator, hard: bool) -> void:
-	var y := height(x, z); if rim(x, z) < 0.6 and rim(x, z) > -0.02 and k != "grass": return
-	put[k].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(.94, 1.08), s)), Vector3(x, y - 0.02, z)))
-	if hard: solid.append([Vector2(x, z), {"pine": .34, "birch": .28, "rock": .58, "bush": .42}[k] * s, y + ({"rock": .42, "bush": .5}.get(k, 9.0) as float) * s])
-	if k in ["pine", "birch"]: shade.append([Vector2(x + .42 * s, z - .66 * s), .95 * s, .62])
-	elif k in ["rock", "bush"]: shade.append([Vector2(x + .08, z - .12), .62 * s, .55])
+	base(0, 0); var mesh := meshes(); var S: PackedFloat32Array = map.solid
+	for i in range(0, S.size(), 5): _block(Vector2(S[i], S[i + 1]), S[i + 2], S[i + 3], S[i + 4] > 0.5)
+	for s in [-1, 1]: for i in 18: _block(BRIDGE + Vector2(s * 0.60, -1.7 + i * 0.2), 0.05, 0.45, false)   # гүүрний хашлага
+	_block(CHEST + Vector2(-.2, 0), .26, 9.0, false); _block(CHEST + Vector2(.2, 0), .26, 9.0, false)
+	for k in map.kind:
+		var small: bool = k in SMALL; var v: Array = [k, map.kind[k][0], map.kind[k][1], _grow(mesh[k], _plant(k, "small" if small else "tree"), null if small else _plant(k, "line")), null]
+		if mesh.has(k + "_lo"): v[4] = _grow(mesh[k + "_lo"], _plant(k, "tree"), null)
+		veg.append(v)
+	_soil(); _water(); _cliff(); _flies(); _prop(mesh.bridge, Vector3(BRIDGE.x, DECK, BRIDGE.y), "log", self)
+	for s in SPOT: _single(mesh[s[0]], Vector3(s[1], base(s[1], FACE + .2) - 0.02, FACE))
+	chest = Node3D.new(); chest.position = Vector3(CHEST.x, base(CHEST.x, CHEST.y), CHEST.y); add_child(chest); _prop(mesh.chest, Vector3.ZERO, "step", chest); lid = _prop(mesh.lid, Vector3(0, .345, -.22), "step", chest)
+func _block(c: Vector2, r: float, top: float, up: bool) -> void:
+	var s := [c, r, top, up]; solid.append(s); var a := ((c - Vector2(r + .2, r + .2)) / 2.0).floor(); var b := ((c + Vector2(r + .2, r + .2)) / 2.0).floor()
+	for x in range(int(a.x), int(b.x) + 1): for y in range(int(a.y), int(b.y) + 1): grid.get_or_add(Vector2i(x, y), []).append(s)
+# ойн манан: Жангараас хэмжинэ, өнгө нь тэнгэртэйгээ яг ижил
+func _haze(c: String) -> String: return c.replace(OLD, FAR).replace("FOGC", "vec3(%f, %f, %f)" % [fog.r, fog.g, fog.b])
+# бүх ургамал 3 шэйдэр хуваана (утсан дээр хурдан эхэлнэ), ялгаа нь тохируулгаараа
+func _plant(k: String, how: String) -> ShaderMaterial:
+	var w: Array = KIND[k]; var key := str(how, w); if shared.has(key): return shared[key]
+	if not shaders.has(how):
+		var c: String = _haze((TLINE if how == "line" else TREE) % FADE); var q := "smoothstep(1.6, .9, abs(o.x - hero.x))"; assert(c.contains(q))
+		c = c.replace(q, "(1. - smoothstep(1. + wide, 1.8 + wide, abs(o.x - hero.x) - 1.4 * clamp(dz / max(eye.z - hero.z, .3) - .1, 0., .9)))").replace("vis = 1. - .80 * cover(o);", "vis = 1. - mix(.82, 1., smoothstep(.12, .45, (o.z - hero.z) / max(eye.z - hero.z, .3))) * cover(o);").replace("smoothstep(.8, 1.8, length(wp - eye))", "smoothstep(1.2, 2.8, length(wp - eye))").replace("length(wp - eye) < 1.8", "length(wp - eye) < 2.8").replace("SWAY", "sway").replace("TALL", "tall").replace("shader_type spatial;", "shader_type spatial; uniform float sway; uniform float tall; uniform float wide; uniform float glow;")
+		if how != "line": c = c.replace("ALBEDO = mix(c", "c *= mix(vec3(1.02, 1.0, .96), vec3(.70, .84, 1.08), %s); c = mix(c, vc.rgb * (1.25 + .2 * sin(TIME * 1.8 + wp.x * 2. + wp.z)), glow * vc.a); ALBEDO = mix(c" % DUSK)
+		if how == "small": c = c.replace("render_mode unshaded;", "render_mode unshaded, cull_disabled;").replace("void vertex(){ vec3 o = MODEL_MATRIX[3].xyz;", "void vertex(){ vec3 o = MODEL_MATRIX[3].xyz; VERTEX *= 1. - smoothstep(8.5, 10.5, min(length(o.xz - hero.xz), length(o.xz - eye.xz)));")
+		var sh := Shader.new(); sh.code = c; shaders[how] = sh
+	var m := ShaderMaterial.new(); m.shader = shaders[how]; m.set_shader_parameter("sway", w[0]); m.set_shader_parameter("tall", w[1]); m.set_shader_parameter("wide", w[2]); m.set_shader_parameter("glow", w[3])
+	if how != "line": m.set_shader_parameter("tex", Tex.get_tex())
+	mats.append(m); shared[key] = m; return m
+func _grow(mesh: Mesh, mat: Material, line: Material) -> MultiMesh:
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = mesh; mm.instance_count = 8; mm.visible_instance_count = 0
+	for m in [mat, line]:   # хүрээ нь тусдаа node: материалаа хуваана
+		if m == null: continue
+		var n := MultiMeshInstance3D.new(); n.multimesh = mm; n.material_override = m; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.custom_aabb = AABB(Vector3(-40, -5, -70), Vector3(80, 20, 100)); add_child(n)
+	return mm
+func _prop(mesh: Mesh, p: Vector3, k: String, to: Node3D) -> MeshInstance3D:
+	var n := MeshInstance3D.new(); n.mesh = mesh; n.position = p; n.material_override = _plant(k, "tree"); to.add_child(n); var o := MeshInstance3D.new(); o.mesh = mesh; o.material_override = _plant(k, "line"); n.add_child(o); return n
+# камерт харагдах, ойрын нүднүүдийн ургамлыг л MultiMesh-д хийнэ
+func _cull(hero: Vector3, eye: Vector3, cam: Camera3D) -> void:
+	if eye.distance_to(seen[0]) < 0.5 and cam.global_basis.z.dot(seen[1].z) > 0.9995 and cam.global_basis.x.dot(seen[1].x) > 0.9: return
+	seen = [eye, cam.global_basis]; var P := cam.get_frustum(); var near := []; var far := []; var low := []; var h := Vector2(hero.x, hero.z); var e := Vector2(eye.x, eye.z)
+	for j in CZ:
+		for i in CX:
+			var c := Vector2(-28 + (i + .5) * CELL, -60 + (j + .5) * CELL); var a := minf(c.distance_to(h), c.distance_to(e)); if a > 19.5: continue
+			var ok := true; for p in P: if p.distance_to(Vector3(c.x, 2.4, c.y)) - (absf(p.normal.x) + absf(p.normal.z)) * 3.9 - absf(p.normal.y) * 3.2 > 0.0: ok = false; break
+			if not ok: continue
+			if a < 10.0: near.append(i + j * CX)
+			else: far.append(i + j * CX)
+			if a < 13.0: low.append(i + j * CX)
+	for v in veg:
+		if v[0] in SMALL: _fill(v, v[3], low)
+		elif v[4] == null: _fill(v, v[3], near + far)
+		else: _fill(v, v[3], near); _fill(v, v[4], far)
+func _fill(v: Array, mm: MultiMesh, cells: Array) -> void:
+	var b := PackedFloat32Array(); var off: PackedInt32Array = v[1]; var all: PackedFloat32Array = v[2]
+	for c in cells: if off[c + 1] > off[c]: b.append_array(all.slice(off[c] * 12, off[c + 1] * 12))
+	var n := b.size() / 12; if n == 0 and mm.visible_instance_count == 0: return
+	if n > mm.instance_count: mm.instance_count = n + n / 3
+	b.resize(mm.instance_count * 12); mm.buffer = b; mm.visible_instance_count = n
 func _mat(code: String, sway := 0.0, tall := 0.0) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = Shader.new(); m.shader.code = code.replace("SWAY", "%.4f" % sway).replace("TALL", "%.2f" % tall).replace("FOGC", "vec3(%f, %f, %f)" % [fog.srgb_to_linear().r, fog.srgb_to_linear().g, fog.srgb_to_linear().b]); mats.append(m); return m
 func _multi(mesh: Mesh, L: Array, k: String) -> void:
@@ -91,21 +165,57 @@ func _multi(mesh: Mesh, L: Array, k: String) -> void:
 	if small: n.material_override.shader.code = n.material_override.shader.code.replace("render_mode unshaded;", "render_mode unshaded, cull_disabled;")
 	elif not k.ends_with("_far"): n.material_override.next_pass = _mat(TLINE % FADE, 0.035, tall)   # холын модонд хүрээгүй: хөнгөн
 	n.custom_aabb = AABB(Vector3(-18, -2, -18), Vector3(36, 12, 36)); add_child(n)
+func _soil_mat(both := false) -> ShaderMaterial:   # COLOR: r зам, g сүүдэр, b горхины ёроол, a мөөгний гэрэл
+	var c := _haze(GROUND); if both: c = c.replace("render_mode unshaded;", "render_mode unshaded, cull_disabled;")
+	c = c.replace("c *= mix(vec3(1.), vec3(.32, .40, .54), s);", "c = mix(c, mix(vec3(.16, .20, .19), vec3(.44, .47, .42), smoothstep(.42, .60, a)), smoothstep(.3, .7, COLOR.b + (a - .5) * .5)); c *= mix(vec3(1.), vec3(.34, .42, .58), s); c *= mix(vec3(1.04, 1.0, .95), mix(vec3(.66, .84, 1.10), vec3(.92, .95, 1.06), e), %s); c += vec3(.02, .30, .34) * COLOR.a * COLOR.a * (.8 + .5 * a);" % DUSK); var m := _mat(c); m.set_shader_parameter("tex", Tex.get_tex()); return m
 func _soil() -> void:
-	# голдоо нягт, захдаа сийрэг тор. COLOR.r зам, COLOR.g модны сүүдэр
-	var n := 84; var V := PackedVector3Array(); var N := PackedVector3Array(); var C := PackedColorArray(); var I := PackedInt32Array(); var f := func(i: int) -> float: var u := i * 2.0 / n - 1.0; return 9.0 * u * (1.0 + 1.2 * pow(absf(u), 5.0))
-	for j in n + 1:
-		for i in n + 1:
-			var x: float = f.call(i); var z: float = f.call(j); V.append(Vector3(x, base(x, z), z)); N.append(normal(x, z)); var s := 0.0
-			for w in shade: s = maxf(s, w[2] * (1.0 - smoothstep(0.35, 1.0, Vector2(x, z).distance_to(w[0]) / w[1])))
-			C.append(Color(1.0 - smoothstep(0.18, 0.62, absf(z - path(x))), s, 0))
-			if i < n and j < n: var a := j * (n + 1) + i; I.append_array([a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1])
-	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_NORMAL] = N; A[Mesh.ARRAY_COLOR] = C; A[Mesh.ARRAY_INDEX] = I; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
-	var g := MeshInstance3D.new(); g.mesh = m; g.material_override = _mat(GROUND); g.material_override.set_shader_parameter("tex", Tex.get_tex()); add_child(g)
+	var nx: int = map.nx; var nz: int = map.nz; var H: PackedFloat32Array = map.h; var K: PackedByteArray = map.c; var st: float = map.s; var mat := _soil_mat(); var Q := 18
+	for cj in range(0, nz - 1, Q):
+		for ci in range(0, nx - 1, Q):   # 9 м-ийн хэсгүүд: харагдахгүй нь зурагдахгүй
+			var w := mini(Q, nx - 1 - ci); var l := mini(Q, nz - 1 - cj); var V := PackedVector3Array(); var N := PackedVector3Array(); var C := PackedColorArray(); var I := PackedInt32Array()
+			for j in range(cj, cj + l + 1):
+				for i in range(ci, ci + w + 1):
+					var a := j * nx + i; V.append(Vector3(map.x + i * st, H[a], map.z + j * st)); N.append(Vector3(H[a - (1 if i > 0 else 0)] - H[a + (1 if i < nx - 1 else 0)], 2.0 * st, H[a - (nx if j > 0 else 0)] - H[a + (nx if j < nz - 1 else 0)]).normalized()); C.append(Color8(K[a * 4], K[a * 4 + 1], K[a * 4 + 2], K[a * 4 + 3]))
+					if i < ci + w and j < cj + l: var q := V.size() - 1; I.append_array([q, q + 1, q + w + 1, q + 1, q + w + 2, q + w + 1])
+			var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_NORMAL] = N; A[Mesh.ARRAY_COLOR] = C; A[Mesh.ARRAY_INDEX] = I; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
+			var g := MeshInstance3D.new(); g.mesh = m; g.material_override = mat; add_child(g)
+# горхи: ус урсана, эрэг дагуу хөөс
+func _water() -> void:
+	var s: PackedFloat32Array = map.stream; var n := s.size() / 2; var V := PackedVector3Array(); var U := PackedVector2Array(); var I := PackedInt32Array(); var run := 0.0
+	for i in n:
+		var p := Vector2(s[i * 2], s[i * 2 + 1]); var a := maxi(i - 1, 0); var b := mini(i + 1, n - 1); var t := (Vector2(s[b * 2], s[b * 2 + 1]) - Vector2(s[a * 2], s[a * 2 + 1])).normalized(); if i > 0: run += p.distance_to(Vector2(s[a * 2], s[a * 2 + 1]))
+		for k in 5: var f := k / 2.0 - 1.0; var q := p + Vector2(-t.y, t.x) * f * 1.12; V.append(Vector3(q.x, -0.19, q.y)); U.append(Vector2(f, run))
+		if i > 0: for k in 4: var o := (i - 1) * 5 + k; I.append_array([o, o + 5, o + 1, o + 1, o + 5, o + 6])
+	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_TEX_UV] = U; A[Mesh.ARRAY_INDEX] = I; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); var g := MeshInstance3D.new(); g.mesh = m
+	g.material_override = _mat(_haze("shader_type spatial; render_mode unshaded, cull_disabled; " + Tex.GRASS + "uniform vec3 hero = vec3(0.); varying vec3 wp; void vertex(){ wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; }
+void fragment(){ vec2 q = vec2(UV.x * 1.12, UV.y); float a = hee(vec2(q.x * .55, q.y * .16 - TIME * .10)); float b = hee(vec2(q.x * .40 + .4, q.y * .11 - TIME * .065)); float w = a + b - 1.; float e = abs(UV.x);
+	vec3 c = mix(vec3(.030, .20, .30), vec3(.09, .42, .50), clamp(e * .8 + w * 1.6, 0., 1.)); c = mix(c, vec3(.62, .88, .92), smoothstep(.13, .20, w)); c = mix(c, vec3(.72, .92, .92), smoothstep(.70, .82, e + w * .45));
+	float r = length(wp.xz - hero.xz); float rp = (1. - smoothstep(.20, .85, r)) * smoothstep(.55, .9, sin(r * 20. - TIME * 7.)) * step(hero.y, .55); c = mix(c, vec3(.80, .95, .96), rp * .8); c *= mix(vec3(1.), vec3(.80, .90, 1.05), %s); ALBEDO = mix(c, FOGC, %s); }" % [DUSK, FAR])); g.material_override.set_shader_parameter("tex", Tex.get_tex()); add_child(g)
+# нисдэг гэрэл: Жангарыг тойрсон 44 цэг, боссын зүг олширно
+func _flies() -> void:
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; var q := QuadMesh.new(); q.size = Vector2(.11, .11); mm.mesh = q; mm.instance_count = 44; var r := RandomNumberGenerator.new(); r.seed = 3
+	for i in 44: mm.set_instance_transform(i, Transform3D(Basis(), Vector3(r.randf() * 12, r.randf(), r.randf() * 12)))
+	var n := MultiMeshInstance3D.new(); n.multimesh = mm; n.custom_aabb = AABB(Vector3(-40, -5, -70), Vector3(80, 20, 100)); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.material_override = _mat("shader_type spatial; render_mode unshaded, blend_add, depth_draw_never, cull_disabled; uniform vec3 hero = vec3(0.); varying float k; varying float hue;
+void vertex(){ vec3 o = MODEL_MATRIX[3].xyz; float id = o.x * 7.1 + o.z * 3.3; vec3 p = o + vec3(sin(TIME * .31 + id), 0., cos(TIME * .27 + id * 1.7)) * .9; p.xz = hero.xz + mod(p.xz - hero.xz, 12.) - 6.; p.y = hero.y - .1 + o.y * 1.7 + .18 * sin(TIME * .8 + id);
+	k = (.45 + .55 * sin(TIME * 1.6 + id * 2.)) * step(fract(id * .37), .25 + .75 * clamp((-p.z - 6.) / 26., 0., 1.)) * (1. - smoothstep(4.5, 6., length(p.xz - hero.xz))); hue = fract(id); POSITION = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(p, 1.) + vec4(VERTEX.xy, 0., 0.)); }
+void fragment(){ float r = length(UV - .5) * 2.; float g = max(0., 1. - r); ALBEDO = mix(vec3(.35, .95, .85), vec3(1., .85, .35), step(.6, hue)) * (g * g * .9 + smoothstep(.35, .15, r)) * max(k, 0.); }"); add_child(n)
+# авдар: түлхүүртэй очиход онгойно, доторх нь (items.gd CHEST) урд нь унана. bag.gd step() дуудна
+func chest_step(bag: Node, h: Vector3, d: float) -> void:
+	told = maxf(0.0, told - d); var by := Vector2(h.x, h.z).distance_to(CHEST) < 1.05 and h.y < 1.0
+	if opened < 0.0:
+		if by and bag.have.has("tulhuur"): opened = 0.0; bag._give("tulhuur", -1); bag.say("tulhuur", "Авдар онгойлоо!")
+		elif by and told <= 0.0: told = 6.0; bag.say("tulhuur", "Түгжээтэй. Түлхүүр нь хадан дээр бий")
+	elif opened < 1.0:
+		var was := opened; opened = minf(1.0, opened + d / 0.7); lid.rotation.x = -1.95 * (1.0 - pow(1.0 - opened, 3.0)) - 0.12 * sin(opened * PI)
+		if was < 0.6 and opened >= 0.6: var L: Array = bag.I.CHEST; for i in L.size(): bag._lay(L[i], solve(Vector3(CHEST.x + (i - (L.size() - 1) / 2.0) * 0.8, 0, CHEST.y + 0.95)))
 func follow(hero: Vector3, eye: Vector3) -> void:
+	if not veg.is_empty(): var cam := get_viewport().get_camera_3d(); if cam: _cull(hero, eye, cam)
 	for m in mats: m.set_shader_parameter("hero", hero); m.set_shader_parameter("eye", eye)
 func _single(mesh: Mesh, p: Vector3) -> void:
 	var n := MeshInstance3D.new(); n.mesh = mesh; n.position = p; n.material_override = _mat(TREE % FADE, 0.0, -50.0); n.material_override.set_shader_parameter("tex", Tex.get_tex()); n.material_override.next_pass = _mat(TLINE % FADE, 0.0, -50.0); add_child(n)
+# тавцангийн ард орвол Жангарыг халхалсан хэсэг нь нэвт харагдана (цэг бүрээр)
+const CUT := "{ float cx = 1. - cover(vec3(wp.x, 0., wp.z)) * smoothstep(.1, .5, wp.z - hero.z); float a = min(cx,"
 # хадан тавцан: хажуу нь чулуу, дээд тал нь өвс
 func _cliff() -> void:
 	var rng := RandomNumberGenerator.new(); rng.seed = 5; var L: Array[Vector2] = []; var c := BOX.get_center(); var hs := BOX.size * 0.5; var n := 84
@@ -132,30 +242,30 @@ func _cliff() -> void:
 				var nn: Vector3 = (t[2] - t[0]).cross(t[1] - t[0]).normalized(); if nn.dot(Vector3(t[0].x - c.x, 0, t[0].z - c.y)) < 0.0: nn = -nn; t = [t[0], t[2], t[1]]
 				for v: Vector3 in t: V.append(v); N.append(nn); var g := clampf((v.y - TOP + 0.36) / 0.3, 0.0, 1.0); var k := Color(0.60, 0.57, 0.52).lerp(Color(0.36, 0.52, 0.22), g * 0.8) * tint * (0.78 + 0.22 * clampf(v.y / 1.2, 0.0, 1.0)); k.a = 0.0; C.append(k)
 	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_NORMAL] = N; A[Mesh.ARRAY_COLOR] = C; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
-	var q := MeshInstance3D.new(); q.mesh = m; q.material_override = _mat(TREE.replace("render_mode unshaded;", "render_mode unshaded, cull_disabled;") % FADE, 0.0, -50.0); q.material_override.set_shader_parameter("tex", Tex.get_tex()); add_child(q)
+	var q := MeshInstance3D.new(); q.mesh = m; q.material_override = _mat(_haze(TREE.replace("render_mode unshaded;", "render_mode unshaded, cull_disabled;") % FADE).replace("{ float a = min(vis,", CUT), 0.0, 1.5); q.material_override.set_shader_parameter("tex", Tex.get_tex()); add_child(q)
 	V = PackedVector3Array(); N = PackedVector3Array(); C = PackedColorArray(); var ring := [0.0, 0.45, 0.8, 1.0]
 	for r in 3:
 		for i in n:
 			var j := (i + 1) % n; var P := [L[i], L[j]]; var w := []
 			for f in [ring[r], ring[r + 1]]: for p: Vector2 in P: var x := c + (p - c) * float(f); w.append(Vector3(x.x, TOP, x.y))
-			for k in [0, 1, 2, 1, 3, 2]: V.append(w[k]); N.append(Vector3.UP); C.append(Color(0.22 if r == 2 and k > 1 else 0.0, 0, 0))
+			for k in [0, 1, 2, 1, 3, 2]: V.append(w[k]); N.append(Vector3.UP); C.append(Color(0.22 if r == 2 and k > 1 else 0.0, 0, 0, 0))
 	A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_NORMAL] = N; A[Mesh.ARRAY_COLOR] = C; m = ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
-	var t := MeshInstance3D.new(); t.mesh = m; t.material_override = _mat(GROUND.replace("render_mode unshaded;", "render_mode unshaded, cull_disabled;")); t.material_override.set_shader_parameter("tex", Tex.get_tex()); add_child(t)
+	var t := MeshInstance3D.new(); t.mesh = m; t.material_override = _soil_mat(true); var g: ShaderMaterial = t.material_override; g.shader.code = g.shader.code.replace("void fragment(){", FADE.replace("uniform vec3 hero = vec3(0.); ", "").replace("TALL", "1.5") + " void fragment(){ float cv = 1. - cover(vec3(wp.x, 0., wp.z)) * smoothstep(.1, .5, wp.z - hero.z); if (cv < .99 && cv < dith(FRAGCOORD.xy)) discard;"); add_child(t)
 # мод, чулуу, хананаас түлхэж гаргана, талбайн ирмэгээр хязгаарлана. feet: хөлийн өндөр (дээгүүр нь үсэрч болно)
 func move(to: Vector3, feet := 0.0) -> Vector3:
 	var q := Vector2(to.x, to.z)
 	for k in 3:
-		for s in solid:
-			if feet > s[2] or s[2] - feet > 9.5 + 2.0 or (feet < 1.0 and height(s[0].x, s[0].y) > 1.5): continue
+		for s in grid.get(Vector2i((q / 2.0).floor()), []):
+			if feet > s[2] or (s[3] and feet < TOP - 0.25): continue
 			var d: Vector2 = q - s[0]; var r: float = s[1] + 0.17
 			if d.length() < r: q = s[0] + (d.normalized() if d.length() > 0.001 else Vector2.RIGHT) * r
 		if feet < TOP - 0.25:
 			var e := rim(q.x, q.y); if e < 0.2: q += Vector2(rim(q.x + .02, q.y) - rim(q.x - .02, q.y), rim(q.x, q.y + .02) - rim(q.x, q.y - .02)).normalized() * (0.2 - e)
-		if q.length() > R: q = q.normalized() * R
+		var o := edge(q); if o > 0.0: q -= Vector2(edge(q + Vector2(.02, 0)) - edge(q - Vector2(.02, 0)), edge(q + Vector2(0, .02)) - edge(q - Vector2(0, .02))).normalized() * o
 	return Vector3(q.x, height(q.x, q.y), q.y)
 func solve(p: Vector3) -> Vector3: return move(p, height(p.x, p.z))
 # ойрхон авирах газар: [төрөл, x] эсвэл []
 static func spot(p: Vector3) -> Array:
-	if p.y > 1.0 or p.z < FACE or p.z > FACE + 0.62: return []
+	if p.y > 1.0 or rim(p.x, p.z) > 1.2 or p.z < FACE or p.z > FACE + 0.62: return []
 	for s in SPOT: if absf(p.x - s[1]) < 0.42: return s
 	return []

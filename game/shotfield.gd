@@ -9,9 +9,9 @@ func _initialize() -> void:
 	if OS.get_cmdline_user_args().size() > 1: await roam(j, k); return   # 2 дахь аргумент: зураггүй, мөргөлдөх шалгалт
 	put(1.2, 0.0, 90); tap(0, j, true); drag(0, j + Vector2(26, 0) * k); await wait(40); await snap(o + "/f1.png")
 	tap(0, j, false); await wait(30); await snap(o + "/f2.png")
-	await slide("tilt", 20.0); await slide("dist", 4.0); await snap(o + "/f3.png"); put(3.0, -3.0, 0); await wait(60); await snap(o + "/f4.png")
+	await slide("tilt", 20.0); await slide("dist", 4.0); await snap(o + "/f3.png"); put(3.4, -3.0, 0); await wait(60); await snap(o + "/f4.png")
 	await slide("tilt", 75.0); await slide("dist", 9.0); await snap(o + "/f5.png")
-	await slide("tilt", 45.0); await slide("dist", 5.0); put(-2.7, -3.7, 60); await wait(40); await snap(o + "/f6.png")
+	await slide("tilt", 45.0); await slide("dist", 5.0); put(-10.9, -8.9, 60); await wait(40); await snap(o + "/f6.png")
 	quit()
 func roam(j: Vector2, k: float) -> void:
 	# зах руу, мод руу гүйлгэж шалгах

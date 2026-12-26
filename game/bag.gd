@@ -64,7 +64,7 @@ func drop(p: Vector3) -> void:   # мангас ялсны дараа
 func say(n: String, s: String) -> void: toast = [n, s, 2.6]
 func step(d: float) -> void:
 	clock += d; if not toast.is_empty(): toast[2] -= d; D.ui.queue_redraw(); if toast[2] <= 0.0: toast = []
-	var h: Vector3 = D.hero.position + Vector3(0, D.hero.lift, 0)
+	var h: Vector3 = D.hero.position + Vector3(0, D.hero.lift, 0); D.field.chest_step(self, h, d)
 	for w in lying.duplicate():
 		w[2] += d; var q: MeshInstance3D = w[1]; q.position = w[3] + Vector3(0, 0.36 + 0.04 * sin(clock * 2.6 + w[3].x) + 0.5 * maxf(0.0, sin(minf(w[2] * 2.2, 1.0) * PI)), 0); q.rotation.x = -deg_to_rad(D.tilt); q.material_override.set_shader_parameter("when", clock)
 		var o: Vector3 = h - w[3]
@@ -102,7 +102,7 @@ func _change(f: Callable) -> void:
 func _give(n: String, c: int) -> void: have[n] = have.get(n, 0) + c; if have[n] <= 0: have.erase(n)
 func put_on(n: String) -> void:
 	var s: String = I.ITEM[n][1]
-	if s == "": note = "%s: онгойлгох зүйл одоохондоо алга." % I.ITEM[n][0]; D.ui.queue_redraw(); return
+	if s == "": note = "%s: өвөг модны дэргэдэх авдрыг онгойлгоно." % I.ITEM[n][0]; D.ui.queue_redraw(); return
 	_change(func():
 		_give(n, -1); if worn.has(s): _give(worn[s], 1)
 		worn[s] = n)
