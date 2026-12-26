@@ -61,7 +61,22 @@ for i in range(7):   # өвсний зүйдэл
 for i, (x, z, h, c) in enumerate([(0, 0, .17, rgb(250, 236, 120)), (.08, .05, .13, rgb(246, 246, 240)), (-.06, .07, .15, rgb(250, 236, 120))]):
     b = A([x, 0, z]); add('flower', [b - A([.006, 0, 0]), b + A([.006, 0, 0]), b + A([0, h, 0])], [(0, 1, 2)], rgb(96, 146, 56), sway=A([0, 0, .8]), N=np.tile([0, 1., 0], (3, 1))); a = np.arange(10) / 10 * 6.283; R = np.where(np.arange(10) % 2, .012, .034)
     add('flower', np.r_[[b + A([0, h + .012, 0])], b + np.c_[np.cos(a) * R, np.full(10, h), np.sin(a) * R]], [(0, j + 1, (j + 1) % 10 + 1) for j in range(10)], np.r_[[rgb(240, 180, 60)], np.tile(c, (10, 1))], sway=.8, N=np.tile([0, 1., 0], (11, 1)))
-def write(path):
+# ---- авирах зүйлс: +z тал руу харсан хананд наалдана, өндөр нь 1.9 хананд тааруулсан
+def sweep(m, P, R, col, n=6, sway=0., ctr=None):
+    P = A(P, float); k = len(P); R = np.broadcast_to(A(R, float), (k,)); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); ref = A([.13, .2, 1.]) if abs(T[0][2]) < .9 else A([1., .1, 0]); X = np.cross(T, ref); X /= np.linalg.norm(X, axis=1, keepdims=True); Z = np.cross(X, T); a = np.arange(n) / n * 2 * np.pi
+    V = (P[:, None] + (np.cos(a)[None, :, None] * X[:, None] + np.sin(a)[None, :, None] * Z[:, None]) * R[:, None, None]).reshape(-1, 3); N = V - np.repeat(P, n, 0); i, j = np.meshgrid(np.arange(k - 1), np.arange(n), indexing='ij'); i, j = i.ravel(), j.ravel(); q = (j + 1) % n; F = np.r_[np.c_[i * n + j, i * n + n + j, i * n + q], np.c_[i * n + q, i * n + n + j, i * n + n + q]]
+    V = np.r_[V, [P[0], P[-1]]]; N = np.r_[N, [-T[0] * .01, T[-1] * .01]]; j = np.arange(n); q = (j + 1) % n; F = np.r_[F, np.c_[j, q, np.full(n, k * n)], np.c_[(k - 1) * n + q, (k - 1) * n + j, np.full(n, k * n + 1)]]
+    f = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); d = (f * N[F].sum(1)).sum(1) < 0; F = np.where(d[:, None], F[:, ::-1], F); c = A(col, float); c = np.r_[np.repeat(c, n, 0), [c[0], c[-1]]] if c.ndim == 2 else c; add(m, V, F, c, sway=sway, N=N)
+W1, W2 = rgb(150, 104, 62), rgb(112, 74, 44); r = np.random.RandomState(12)
+for x in (-.17, .17): sweep('ladder', [(x, -.1, .16), (x * .97, 1., .12), (x * .94, 2.12, .08)], [.028, .026, .024], W2)
+for i in range(9): y = .14 + i * .225; sweep('ladder', [(-.21, y + r.uniform(-.012, .012), .165 - .038 * y), (.21, y + r.uniform(-.012, .012), .165 - .038 * y)], .019, W1 * r.uniform(.9, 1.1))
+sweep('rope', [(0, 2.02, -.42), (.01, 1.99, -.12), (0, 1.94, .05), (.012, 1.7, .10), (-.01, 1.2, .11), (.01, .7, .12), (-.008, .3, .13), (.02, .10, .15)], .020, rgb(214, 180, 116))
+for y in np.arange(.32, 1.75, .28): blob('rope', (0, y, .115), (.036, .034, .036), 3, rgb(180, 144, 84), rgb(226, 194, 130), sway=0, sub=0, rough=.05)
+sweep('rope', [(0, 1.8, -.42), (0, 2.12, -.44)], [.055, .045], W2, n=7); blob('rope', (0, 2.0, -.43), (.075, .05, .07), 3, rgb(180, 144, 84), rgb(226, 194, 130), sway=0, sub=0)
+for i in range(13):   # хад: гар, хөлийн түшиц чулуу, мөөг, ороонго
+    y = .16 + i * .135; x = (.13 if i % 2 else -.13) + r.uniform(-.05, .05); V, F = ico(1); P = V * (1 + r.uniform(-.15, .15, len(V)))[:, None] * A([.10, .055, .09]) + A([x, y, .035]); add('holds', P, F, rgb(182, 176, 160) * (.8 + .25 * np.clip(V[:, 1:2], 0, 1)), ctr=(x, y, .035), flat=True)
+for x0 in (-.42, .40): sweep('holds', [(x0 + .03 * np.sin(y * 6), y, .05) for y in np.linspace(1.98, .35, 9)], np.linspace(.018, .008, 9), rgb(70, 110, 50)); [blob('holds', (x0 + .03 * np.sin(y * 6) + s_ * .05, y, .07), (.055, .035, .03), 7, rgb(56, 112, 44), rgb(120, 172, 70), sway=0, sub=0) for y in np.linspace(1.9, .5, 6) for s_ in (-1, 1)]
+def write(path, piv={}):
     buf = bytearray(); views = []; acc = []; nodes = []; meshes = []
     def ac(a, ct, ty, mm=False):
         while len(buf) % 4: buf.append(0)
@@ -71,7 +86,7 @@ def write(path):
     for n, L in M.items():
         o = 0; F = []
         for x in L: F.append(x[3] + o); o += len(x[0])
-        V, N, C = [np.concatenate([x[i] for x in L]).astype('<f4') for i in range(3)]; F = np.concatenate(F)[:, ::1]; at = dict(POSITION=ac(V, 5126, 'VEC3', True), NORMAL=ac(N, 5126, 'VEC3'), COLOR_0=ac(C, 5126, 'VEC4')); meshes.append(dict(name=n, primitives=[dict(attributes=at, indices=ac(F.astype('<u4').reshape(-1, 1), 5125, 'SCALAR'))])); nodes.append(dict(name=n, mesh=len(meshes) - 1)); print(n, len(F))
+        V, N, C = [np.concatenate([x[i] for x in L]).astype('<f4') for i in range(3)]; F = np.concatenate(F)[:, ::1]; at = dict(POSITION=ac(V, 5126, 'VEC3', True), NORMAL=ac(N, 5126, 'VEC3'), COLOR_0=ac(C, 5126, 'VEC4')); meshes.append(dict(name=n, primitives=[dict(attributes=at, indices=ac(F.astype('<u4').reshape(-1, 1), 5125, 'SCALAR'))])); nodes.append(dict(name=n, mesh=len(meshes) - 1, translation=[float(q) for q in piv.get(n, (0, 0, 0))])); print(n, len(F))
     g = dict(asset=dict(version='2.0'), scene=0, scenes=[dict(nodes=list(range(len(nodes))))], nodes=nodes, meshes=meshes, accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(buf))]); js = json.dumps(g).encode(); js += b' ' * (-len(js) % 4); buf += b'\0' * (-len(buf) % 4)
     open(path, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(js) + len(buf)) + struct.pack('<I4s', len(js), b'JSON') + js + struct.pack('<I4s', len(buf), b'BIN\0') + bytes(buf))
 def grass_tex(S=512):   # давтагддаг өвсөн хээ, дундаж нь 0.5 саарал
@@ -83,4 +98,24 @@ def grass_tex(S=512):   # давтагддаг өвсөн хээ, дундаж �
                 if -30 < x + ox < S + 30 and -30 < y + oy < S + 30: d.polygon([(x + ox - 2, y + oy), (x + ox + 2, y + oy), (x + ox + w, y + oy - l)], fill=c)
     from scipy import ndimage as nd
     im = Image.fromarray(np.clip(nd.gaussian_filter(np.asarray(im).astype(float), .7, mode='wrap'), 0, 255).astype('uint8')); im.save(OUT + 'grass.png', optimize=True)
-if __name__ == '__main__': write(OUT + 'env.glb'); grass_tex()
+# ---- жижиг мангас (түр загвар): холтос биетэй, мөчир эвэртэй, навчин дэлтэй ойн амьтан. COLOR.a = гэрэлтэх. Хэсэг бүр өөрийн тэнхлэгээс эхэлнэ
+PIV = dict(body=(0, .30, 0), armL=(.20, .36, .03), armR=(-.20, .36, .03), legL=(.10, .16, 0), legR=(-.10, .16, 0))
+def mob():
+    global M; keep = M; M = {}; r = np.random.RandomState(4); D, L_, B = rgb(74, 52, 88), rgb(128, 98, 134), rgb(196, 170, 160)
+    V, F = ico(2); y = V[:, 1]; w = 1.05 - .22 * y; P = np.c_[V[:, 0] * .225 * w, V[:, 1] * .235, V[:, 2] * .20 * w]; belly = np.clip((V[:, 2] - .35) * 2.2, 0, 1) * np.clip(1 - np.abs(y + .28) * 1.6, 0, 1); c = D[None] * (1 - (y[:, None] + 1) / 2) + L_[None] * (y[:, None] + 1) / 2; bark = 1 - .16 * (np.sin(V[:, 0] * 16 + np.sin(y * 7) * 1.5) > .55); add('body', P * (1 + r.uniform(-.02, .02, len(V)))[:, None], F, c * bark[:, None] * (1 - belly[:, None]) + B * belly[:, None], ctr=(0, 0, 0))
+    G0, G1 = rgb(26, 84, 78), rgb(74, 158, 118)
+    for a, e, l in [(0, 78, .15), (40, 66, .14), (-40, 66, .14), (100, 58, .13), (-100, 58, .13), (150, 50, .15), (-150, 50, .15), (180, 74, .16), (180, 32, .17), (140, 14, .14), (-140, 14, .14), (180, -4, .15), (70, 40, .10), (-70, 40, .10)]:   # навчин дэл
+        a_, e_ = np.radians(a), np.radians(e); d = A([np.sin(a_) * np.cos(e_), np.sin(e_), np.cos(a_) * np.cos(e_)]); p = d * A([.215, .225, .19]); t = p + d * l * .7 + A([0, .02, -.07]) * (l / .15); sweep('body', [p - d * .03, p * .5 + t * .5 + A([0, .018, 0]), t], [.036, .032, .003], [G0, (G0 + G1) / 2, G1], n=5)
+    for s in (1, -1):   # эвэр, нүд, хөмсөг, соёо
+        sweep('body', [(s * .10, .17, .02), (s * .17, .27, .02), (s * .175, .36, -.01), (s * .13, .43, -.02)], [.030, .024, .017, .004], [rgb(70, 50, 40), rgb(96, 70, 52), rgb(140, 108, 78), rgb(210, 186, 150)]); sweep('body', [(s * .172, .29, .01), (s * .235, .335, .03), (s * .25, .375, .03)], [.014, .010, .002], rgb(150, 116, 84), n=5)
+        V, F = ico(1); add('body', V * A([.060, .050, .026]) + A([s * .088, .055, .182]), F, rgb(255, 176, 40), sway=1., ctr=(s * .088, .055, .182)); add('body', V * A([.013, .034, .012]) + A([s * .080, .052, .206]), F, rgb(40, 10, 16), ctr=(s * .080, .052, .206)); sweep('body', [(s * .028, .078, .212), (s * .09, .108, .205), (s * .155, .135, .165)], [.018, .021, .008], rgb(44, 28, 54), n=5)
+        for x, h in ((.030, .034), (.085, .046)): sweep('body', [(s * x, -.052 + x * .15, .197 - x * .16), (s * x, -.052 - h + x * .15, .206 - x * .16)], [.014, .002], rgb(250, 244, 226), n=5)
+    a = np.linspace(-1, 1, 9); sweep('body', [(x * .125, -.055 + .035 * x * x, .196 - .05 * x * x) for x in a], .020 * (1 - .8 * np.abs(a) ** 3) + .002, rgb(48, 14, 30), n=6)
+    sweep('body', [(0, -.14, -.15), (0, -.15, -.27), (0, -.06, -.35), (0, .02, -.34)], [.045, .032, .024, .010], [D, D, L_, G1])
+    for n_, s in (('armL', 1), ('armR', -1)):
+        sweep(n_, [(0, 0, 0), (s * .07, -.06, .02), (s * .085, -.15, .06)], [.045, .038, .046], [L_, D * 1.1, D]); blob(n_, (s * .085, -.175, .075), (.058, .052, .056), 5, D * .9, L_, sway=0, sub=1, rough=.05)
+        for q in (-1, 0, 1): sweep(n_, [(s * .085 + q * .032, -.19, .115), (s * .085 + q * .040, -.225, .155), (s * .085 + q * .040, -.262, .150)], [.016, .011, .002], rgb(236, 214, 170), n=5)
+    for n_ in ('legL', 'legR'): sweep(n_, [(0, .03, 0), (0, -.08, 0), (0, -.13, .01)], [.070, .055, .058], [D, D, D * .8]); blob(n_, (0, -.128, .035), (.070, .038, .092), 6, D * .7, D * 1.2, sway=0, sub=1, rough=.04)
+    for k in M: M[k] = [(V, N, C, F) for V, N, C, F in M[k]]
+    write(OUT + 'mob.glb', PIV); M = keep
+if __name__ == '__main__': write(OUT + 'env.glb'); mob(); grass_tex()

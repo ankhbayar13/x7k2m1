@@ -15,7 +15,7 @@ func _initialize() -> void:
 	quit()
 func roam(j: Vector2, k: float) -> void:
 	# зах руу, мод руу гүйлгэж шалгах
-	var bad := 0; var mx := 0.0; var rng := RandomNumberGenerator.new(); rng.seed = 3
+	D.peace = 999.0; var bad := 0; var mx := 0.0; var rng := RandomNumberGenerator.new(); rng.seed = 3
 	for t in 40:
 		tap(0, j, true); drag(0, j + Vector2.from_angle(rng.randf() * TAU) * 60 * k); await wait(12)
 		if t % 3 == 0: D.do("dodge")
