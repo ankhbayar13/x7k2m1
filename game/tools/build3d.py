@@ -480,9 +480,9 @@ def har_torso():
 har_torso()
 def har_arm(s):
     S_ = 'L' if s > 0 else 'R'; m = A([s, 1, 1]); a, b, c = [J[x + 'L'] * 1. for x in ('uarm', 'farm', 'hand')]; d = (b - a) / np.linalg.norm(b - a); ref = (0, 0, 1); top = a - d * .030; L_ = np.linalg.norm(b - a) + .030 + .020; bot = top + d * L_
-    pr = curve([0, .1, .25, .5, .72, .88, 1], [.012, .036, .047, .049, .054, .051, .040]); V, F, t, k = tube(top, bot, 0, 0, 28, 14, pr, ref, .95); w = smooth(k, .0, .28); f = smooth(k, .82, .99); fold = np.exp(-((k - .90 - .03 * np.sin(t * 3)) / .035) ** 2) + .8 * np.exp(-((k - .62 - .05 * np.sin(t * 2 + 1)) / .03) ** 2) * (np.sin(t * 2) > 0)
+    pr = curve([0, .1, .25, .5, .72, .88, 1], [.012, .035, .0445, .0455, .050, .0475, .038]); V, F, t, k = tube(top, bot, 0, 0, 28, 14, pr, ref, .95); w = smooth(k, .0, .28); f = smooth(k, .82, .99); fold = np.exp(-((k - .90 - .03 * np.sin(t * 3)) / .035) ** 2) + .8 * np.exp(-((k - .62 - .05 * np.sin(t * 2 + 1)) / .03) ** 2) * (np.sin(t * 2) > 0)
     add(V * m, F, BLK * (1 - .30 * fold)[:, None], [('uarm' + S_, (.02 + .98 * w) * (1 - f) + 1e-6), ('chest', 1 - w + 1e-6), ('farm' + S_, f)], out=(top + bot) / 2 * m)
-    e = (c - b) / np.linalg.norm(c - b); b0 = b + e * .004; L2 = np.linalg.norm(c - b0); ro = curve([0, .04, .10, .13, .45, .50, .55, .80, .84, .92, 1.], [.0500, .0515, .0505, .0465, .0425, .0440, .0400, .0370, .0385, .0385, .0365]); V, F, t, k = tube(b0, c, 0, 0, 26, 17, ro, ref, .98)
+    e = (c - b) / np.linalg.norm(c - b); b0 = b + e * .004; L2 = np.linalg.norm(c - b0); ro = curve([0, .04, .10, .13, .45, .50, .55, .80, .84, .92, 1.], [.0465, .0478, .0468, .0430, .0395, .0410, .0374, .0348, .0364, .0364, .0345]); V, F, t, k = tube(b0, c, 0, 0, 26, 17, ro, ref, .98)
     add(V * m, F, np.where(((k < .11) | (k > .82))[:, None], LEA3 * .92, LEA) * (1 - .34 * (np.exp(-((k - .125) / .02) ** 2) + np.exp(-((k - .53) / .025) ** 2) + np.exp(-((k - .815) / .02) ** 2)))[:, None], 'farm' + S_)
     x = np.cross(e, A(ref, float)); x /= np.linalg.norm(x); z = np.cross(x, e)
     for q, an in ((.29, 35), (.29, 100), (.29, 165), (.68, 60), (.68, 135)):   # мөнгөн хадаас
@@ -509,11 +509,11 @@ def har_skirt():
     def panel(ac, wt, wb, bone, rt, rb, z1, tex, y0, sag=.012, n=10, tilt=0., push=0.):
         v = np.linspace(0, 1, m); u = np.linspace(0, 1, n); V = np.zeros((m, n, 3))
         for i, q in enumerate(v): a = ac + np.radians(wt + (wb - wt) * q) * (1 - 2 * u); r = rt + (rb - rt) * q ** 1.12 + push * q; z2 = .72 + (z1 - .72) * smooth(q, 0, .5); w = .0035 * np.sin(u * np.pi * (5 if tex == 'hback' else 3)) * q; V[i] = np.stack([np.cos(a) * (r + w), y1 + (y0 + tilt * (2 * u - 1) - y1) * q + sag * q * (2 * u - 1) ** 2, np.sin(a) * (r * z2 + w) - .004], -1)
-        vv, uu = np.meshgrid(v, u, indexing='ij'); q = np.repeat(smooth(v, 0, .35), n); two(V.reshape(-1, 3), m, n, [(bone, q + 1e-6), ('pelvis', 1 - q)], uv=uvr(tex, 1 - uu.ravel(), vv.ravel()))
+        vv, uu = np.meshgrid(v, u, indexing='ij'); q = np.repeat(smooth(v, 0, .35), n); two(V.reshape(-1, 3), m, n, [(bone, q + 1e-6), ('pelvis', 1 - q)], uv=uvr(tex, 1 - uu.ravel(), vv.ravel()), inner=UMD * .55)
     pi = np.pi
-    panel(-pi / 2, 66, 54, 'skB', .099, .180, .86, 'hback', .205, n=16); panel(0, 50, 42, 'skL', .100, .172, .88, 'hflap', .222); panel(pi, 50, 42, 'skR', .100, .172, .88, 'hflap', .222)
+    panel(-pi / 2, 66, 54, 'skB', .099, .186, .86, 'hback', .172, n=16); panel(0, 50, 42, 'skL', .100, .172, .88, 'hflap', .198); panel(pi, 50, 42, 'skR', .100, .172, .88, 'hflap', .198)
     # урд хоёр хавтас: голоороо онгорхой, доош тэлнэ
-    panel(np.radians(58), 32, 26, 'skF', .100, .182, .86, 'hflap', .246, tilt=-.006, push=.003); panel(np.radians(124), 34, 24, 'skF', .100, .182, .86, 'hflap', .246, tilt=.006, push=.003)
+    panel(np.radians(59), 31, 29, 'skF', .100, .182, .86, 'hflap', .222, tilt=-.006, push=.003); panel(np.radians(122), 32, 28, 'skF', .100, .182, .86, 'hflap', .222, tilt=.006, push=.003)
 har_skirt()
 def har_leg(s):
     S_ = 'L' if s > 0 else 'R'; m = A([s, 1, 1]); a, b, c = J['thighL'], J['shinL'], J['footL']; X = lambda n: np.tile(A([1., 0, 0]), (n, 1)); Z = lambda n: np.tile(A([0, 0, 1.]), (n, 1)); ax = lambda h: np.interp(h, [c[1], b[1], a[1]], [c[0], b[0], a[0]]); az = lambda h: np.interp(h, [c[1], b[1], a[1]], [c[2], b[2], a[2]])
