@@ -25,7 +25,6 @@ var fog: ColorRect
 var trail: MeshInstance3D
 var field: Node3D
 var arena: Node3D
-var face: Texture2D
 var knob := {"tilt": 48.0, "dist": 5.6}   # камер хэдэн хэм дээрээс, хэр холоос харах
 var grab := {}                # хуруу -> тохируулагч
 var tilt := 48.0
@@ -83,7 +82,7 @@ func _ready() -> void:
 	mob = Mob.new(); add_child(mob); mob.position = field.solve(HOME)
 	trail = MeshInstance3D.new(); trail.mesh = ImmediateMesh.new(); trail.material_override = _mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; void fragment(){ ALBEDO = mix(vec3(.70, .88, 1.), vec3(1.), UV.y); ALPHA = COLOR.a * smoothstep(0., .55, UV.y) * smoothstep(0., .3, UV.x) * .85; }"); trail.custom_aabb = AABB(Vector3(-60, -5, -60), Vector3(120, 10, 120)); add_child(trail)
 	cam.fov = FOV; cam.near = 0.3; cam.far = 60.0; add_child(cam); cam.current = true
-	font = ThemeDB.fallback_font; face = load("res://env/face.png")
+	font = ThemeDB.fallback_font
 	var cl := CanvasLayer.new(); add_child(cl)
 	# хар манан: захаас бүрхэж, дараа нь шил шиг хагарч унана. p 0..0.45 бүрхэх, 0.45..1 хагарах
 	fog = ColorRect.new(); fog.mouse_filter = Control.MOUSE_FILTER_IGNORE; fog.visible = false; var m := ShaderMaterial.new(); cl.add_child(fog); var sh := Shader.new()
@@ -102,6 +101,8 @@ void fragment(){
 	m.shader = sh; fog.material = m
 	ui = Control.new(); ui.mouse_filter = Control.MOUSE_FILTER_IGNORE; cl.add_child(ui); ui.draw.connect(_draw_ui)
 	get_viewport().size_changed.connect(_fit); _fit(); _camera(1.0); _warm()
+func _notification(w: int) -> void:   # өөр програмаас эргэж ороход зургийг дахин ачаална
+	if w == NOTIFICATION_APPLICATION_FOCUS_IN and is_inside_tree(): Field.Tex.again()
 func _mat(code: String) -> ShaderMaterial: var m := ShaderMaterial.new(); m.shader = Shader.new(); m.shader.code = code; return m
 # эхний кадруудад бүх материалыг нэг удаа зурж, дараа нь гацахаас сэргийлнэ
 func _warm() -> void:
@@ -406,7 +407,7 @@ func _draw_ui() -> void:
 		ui.draw_arc(p, r, 0, TAU, 56, YELLOW, 3 * k, true); _text(NAME[b], p, 18 if b == "hit" else 14)
 	if fight:
 		var w := 190 * k; var q := Vector2(size.x / 2 - w / 2 + 12 * k, size.y - 34 * k); _gauge(Rect2(q, Vector2(w, 12 * k)), hp / HP, Color(0.36, 0.72, 0.30) if hp > 30 else Color(0.90, 0.55, 0.18)); _text("Жангар  %d" % roundi(hp), q + Vector2(w / 2 + 6 * k, -11 * k), 13)
-		var f := q + Vector2(-20 * k, -2 * k); ui.draw_circle(f, 27 * k, Color(0.16, 0.30, 0.52)); ui.draw_texture_rect(face, Rect2(f - Vector2(25, 26) * k, Vector2(50, 50) * k), false); ui.draw_arc(f, 27 * k, 0, TAU, 48, YELLOW, 3 * k, true)
+		var f := q + Vector2(-20 * k, -2 * k); ui.draw_circle(f, 27 * k, Color(0.16, 0.30, 0.52)); ui.draw_texture_rect_region(Field.Tex.get_tex(), Rect2(f - Vector2(25, 26) * k, Vector2(50, 50) * k), Field.Tex.FACE); ui.draw_arc(f, 27 * k, 0, TAU, 48, YELLOW, 3 * k, true)
 	else:
 		for n in KNOB:
 			var w: Array = KNOB[n]; var b := bar(n); var x: float = b.position.x + b.size.x * (knob[n] - w[1]) / (w[2] - w[1]); var m := b.position.y + b.size.y / 2

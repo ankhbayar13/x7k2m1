@@ -1,0 +1,20 @@
+# Бүх зураг нэг дор: env/tex.png (tools/pack_tex.py). iPhone дээр mipmap-тай зургууд хар гарсан тул mipmap-гүй, RGBA, ажиллах үедээ үүсгэнэ.
+# Зураг огт ачаалагдахгүй бол шэйдэр цагаан цэгийг хараад мэдэж, нөөц өнгө (d3/pal.gd), тооцоолсон хээгээр зурна: хар гарахгүй.
+extends RefCounted
+static var img: Image
+static var tex: ImageTexture
+static func get_tex() -> ImageTexture:
+	if tex == null: img = load("res://env/tex.png"); if img.get_format() != Image.FORMAT_RGBA8: img.convert(Image.FORMAT_RGBA8)
+	if tex == null: tex = ImageTexture.create_from_image(img)
+	return tex
+static func again() -> void: get_tex().update(img)   # дахин ачаалах: програм руу эргэж ороход
+const FACE := Rect2(1300, 700, 160, 160)
+const HEAD := "uniform sampler2D tex: filter_linear, repeat_disable;
+float tex_ok(){ return step(.5, textureLod(tex, vec2(1062. / 2048., 832. / 1024.), 0.).g); }
+float lod_of(vec2 p){ vec2 d = max(abs(dFdx(p)), abs(dFdy(p))); return log2(max(max(d.x, d.y), 1e-4)); }
+"
+# өвсөн хээ: p-ийн 1 нэгж = нэг давталт
+const GRASS := HEAD + "float gh(vec2 q){ q = mod(q, 24.); return fract(sin(dot(q, vec2(12.71, 31.17))) * 437.585); }
+float gn(vec2 q){ vec2 i = floor(q); vec2 f = q - i; f = f * f * (3. - 2. * f); return mix(mix(gh(i), gh(i + vec2(1., 0.)), f.x), mix(gh(i + vec2(0., 1.)), gh(i + vec2(1.)), f.x), f.y); }
+float hee(vec2 p){ float l = clamp(lod_of(p * 508.) - .3, 0., 1.); if (tex_ok() < .5) return .5 + (gn(p * 24.) - .5) * .30 + (gn(p * 8.) - .5) * .22; vec2 f = fract(p); return mix(textureLod(tex, (vec2(1538., 2.) + f * 508.) / vec2(2048., 1024.), 0.).r, textureLod(tex, (vec2(1538., 514.) + f * 252.) / vec2(2048., 1024.), 0.).r, l); }
+"

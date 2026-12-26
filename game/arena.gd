@@ -17,6 +17,6 @@ func build() -> void:
 			var x := lerpf(-14, 14, i / float(nx)); var z := lerpf(-14, 5, j / float(nz)); V.append(Vector3(x, 0, z)); N.append(Vector3.UP); var s := 0.55 * smoothstep(-1.6, -3.2, z); C.append(Color(1.0 - smoothstep(0.35, 0.95, absf(z + 0.12 * sin(x * 1.3))), s, 0))
 			if i < nx and j < nz: var a := j * (nx + 1) + i; I.append_array([a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1])
 	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_NORMAL] = N; A[Mesh.ARRAY_COLOR] = C; A[Mesh.ARRAY_INDEX] = I; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
-	var g := MeshInstance3D.new(); g.mesh = m; g.material_override = _mat(GROUND.replace("smoothstep(9.5, 16., length(wp.xz))", "smoothstep(4., 9.5, length(wp.xz * vec2(.5, 1.)))")); g.material_override.set_shader_parameter("tex", load("res://env/grass.png")); add_child(g)
+	var g := MeshInstance3D.new(); g.mesh = m; g.material_override = _mat(GROUND.replace("smoothstep(9.5, 16., length(wp.xz))", "smoothstep(4., 9.5, length(wp.xz * vec2(.5, 1.)))")); g.material_override.set_shader_parameter("tex", Tex.get_tex()); add_child(g)
 	for q in mats: q.shader.code = q.shader.code.replace("smoothstep(9.5, 16., length(wp.xz))", "smoothstep(3.2, 9.0, -wp.z)")
 func _at(put: Dictionary, k: String, x: float, z: float, s: float, rng: RandomNumberGenerator) -> void: put[k].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)), Vector3(x, -0.02, z)))

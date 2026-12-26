@@ -15,18 +15,19 @@ var shade: Array = []                # модны сүүдэр: [төв, рад�
 const FADE := "uniform vec3 hero = vec3(0.); uniform vec3 eye = vec3(0., 5., 5.); varying float vis;
 float cover(vec3 o){ float dz = o.z - hero.z; float ray = hero.y + dz * (eye.y - hero.y) / max(eye.z - hero.z, .3) - o.y; return smoothstep(1.6, .9, abs(o.x - hero.x)) * smoothstep(-1.3, -.6, dz) * (1. - smoothstep(TALL, TALL + .7, ray)); }
 float dith(vec2 f){ return fract(52.9829189 * fract(dot(floor(f), vec2(.06711056, .00583715)))); }"
-const TREE := "shader_type spatial; render_mode unshaded; uniform sampler2D tex: filter_linear_mipmap, repeat_enable; varying vec3 wp; varying vec3 wn; varying vec4 vc; %s
+const Tex := preload("res://tex.gd")
+const TREE := "shader_type spatial; render_mode unshaded; " + Tex.GRASS + "varying vec3 wp; varying vec3 wn; varying vec4 vc; %s
 void vertex(){ vec3 o = MODEL_MATRIX[3].xyz; VERTEX.x += sin(TIME * 1.7 + o.x * 2. + o.z + VERTEX.y) * COLOR.a * SWAY; wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; wn = (MODEL_MATRIX * vec4(NORMAL, 0.)).xyz; vis = 1. - .80 * cover(o); vc = COLOR; }
 void fragment(){ float a = min(vis, smoothstep(.8, 1.8, length(wp - eye))); if (a < .99 && a < dith(FRAGCOORD.xy)) discard;
-	vec3 n = normalize(wn); float l = dot(n, normalize(vec3(-.42, .62, .66))); vec3 c = pow(vc.rgb, vec3(1.45)); float t = texture(tex, (abs(n.y) > .6 ? wp.xz : wp.xy + wp.zz * .7) * .75).r - .5; l += t * 1.1; c *= 1. + t * 1.5;
+	vec3 n = normalize(wn); float l = dot(n, normalize(vec3(-.42, .62, .66))); vec3 c = pow(vc.rgb, vec3(1.45)); float t = hee((abs(n.y) > .6 ? wp.xz : wp.xy + wp.zz * .7) * .75) - .5; l += t * 1.1; c *= 1. + t * 1.5;
 	c *= mix(vec3(.50, .56, .70), vec3(1.), smoothstep(-.12, .16, l)) * (1. + .22 * smoothstep(.50, .75, l)); ALBEDO = mix(c, FOGC, smoothstep(9.5, 16., length(wp.xz))); }"
 const TLINE := "shader_type spatial; render_mode unshaded, cull_front; varying vec3 wp; %s
 void vertex(){ vec3 o = MODEL_MATRIX[3].xyz; VERTEX.x += sin(TIME * 1.7 + o.x * 2. + o.z + VERTEX.y) * COLOR.a * SWAY; VERTEX += NORMAL * .012; wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; vis = 1. - cover(o); }
 void fragment(){ if (vis < .97 || length(wp - eye) < 1.8) discard; ALBEDO = vec3(.030, .038, .026); }"
-const GROUND := "shader_type spatial; render_mode unshaded; uniform sampler2D tex: filter_linear_mipmap, repeat_enable; uniform vec3 hero = vec3(0.); varying vec3 wp; varying vec3 wn;
+const GROUND := "shader_type spatial; render_mode unshaded; " + Tex.GRASS + "uniform vec3 hero = vec3(0.); varying vec3 wp; varying vec3 wn;
 void vertex(){ wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; wn = NORMAL; }
 void fragment(){
-	float a = texture(tex, wp.xz * .42).r; float b = texture(tex, wp.zx * .11 + .3).r; vec3 n = normalize(wn); float dirt = COLOR.r + .75 * smoothstep(.885, .82, n.y);   // эгц хажууд шороо ил гарна
+	float a = hee(wp.xz * .42); float b = hee(wp.zx * .11 + .3); vec3 n = normalize(wn); float dirt = COLOR.r + .75 * smoothstep(.885, .82, n.y);   // эгц хажууд шороо ил гарна
 	
 	float e = smoothstep(.35, .65, dirt + (a - .5) * .9); vec3 g = mix(vec3(.130, .250, .055), vec3(.360, .500, .130), clamp((a - .5) * 1.9 + .5 + (b - .5) * 2.2, 0., 1.)); vec3 d = mix(vec3(.36, .235, .125), vec3(.58, .42, .245), clamp((a - .5) * 1.3 + .5, 0., 1.));
 	vec3 c = mix(g, d, e); float l = dot(n, normalize(vec3(-.42, .62, .66))); c *= mix(vec3(.42, .50, .68), vec3(1.15, 1.10, 1.), smoothstep(.20, .82, l));
@@ -83,7 +84,7 @@ func _multi(mesh: Mesh, L: Array, k: String) -> void:
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = mesh; mm.instance_count = L.size()
 	for i in L.size(): mm.set_instance_transform(i, L[i])
 	var n := MultiMeshInstance3D.new(); n.multimesh = mm; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var small := k in ["grass", "flower"]
-	var tall: float = {"pine": 3.0, "birch": 2.7, "bush": .7, "rock": .5}.get(k.trim_suffix("_far"), -50.0); n.material_override = _mat(TREE % FADE, 0.03 if small else 0.035, tall); n.material_override.set_shader_parameter("tex", load("res://env/grass.png"))
+	var tall: float = {"pine": 3.0, "birch": 2.7, "bush": .7, "rock": .5}.get(k.trim_suffix("_far"), -50.0); n.material_override = _mat(TREE % FADE, 0.03 if small else 0.035, tall); n.material_override.set_shader_parameter("tex", Tex.get_tex())
 	if small: n.material_override.shader.code = n.material_override.shader.code.replace("render_mode unshaded;", "render_mode unshaded, cull_disabled;")
 	elif not k.ends_with("_far"): n.material_override.next_pass = _mat(TLINE % FADE, 0.035, tall)   # холын модонд хүрээгүй: хөнгөн
 	n.custom_aabb = AABB(Vector3(-18, -2, -18), Vector3(36, 12, 36)); add_child(n)
@@ -97,11 +98,11 @@ func _soil() -> void:
 			C.append(Color(1.0 - smoothstep(0.18, 0.62, absf(z - path(x))), s, 0))
 			if i < n and j < n: var a := j * (n + 1) + i; I.append_array([a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1])
 	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_NORMAL] = N; A[Mesh.ARRAY_COLOR] = C; A[Mesh.ARRAY_INDEX] = I; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
-	var g := MeshInstance3D.new(); g.mesh = m; g.material_override = _mat(GROUND); g.material_override.set_shader_parameter("tex", load("res://env/grass.png")); add_child(g)
+	var g := MeshInstance3D.new(); g.mesh = m; g.material_override = _mat(GROUND); g.material_override.set_shader_parameter("tex", Tex.get_tex()); add_child(g)
 func follow(hero: Vector3, eye: Vector3) -> void:
 	for m in mats: m.set_shader_parameter("hero", hero); m.set_shader_parameter("eye", eye)
 func _single(mesh: Mesh, p: Vector3) -> void:
-	var n := MeshInstance3D.new(); n.mesh = mesh; n.position = p; n.material_override = _mat(TREE % FADE, 0.0, -50.0); n.material_override.set_shader_parameter("tex", load("res://env/grass.png")); n.material_override.next_pass = _mat(TLINE % FADE, 0.0, -50.0); add_child(n)
+	var n := MeshInstance3D.new(); n.mesh = mesh; n.position = p; n.material_override = _mat(TREE % FADE, 0.0, -50.0); n.material_override.set_shader_parameter("tex", Tex.get_tex()); n.material_override.next_pass = _mat(TLINE % FADE, 0.0, -50.0); add_child(n)
 # хадан тавцан: хажуу нь чулуу, дээд тал нь өвс
 func _cliff() -> void:
 	var rng := RandomNumberGenerator.new(); rng.seed = 5; var L: Array[Vector2] = []; var c := BOX.get_center(); var hs := BOX.size * 0.5; var n := 84
@@ -128,7 +129,7 @@ func _cliff() -> void:
 				var nn: Vector3 = (t[2] - t[0]).cross(t[1] - t[0]).normalized(); if nn.dot(Vector3(t[0].x - c.x, 0, t[0].z - c.y)) < 0.0: nn = -nn; t = [t[0], t[2], t[1]]
 				for v: Vector3 in t: V.append(v); N.append(nn); var g := clampf((v.y - TOP + 0.36) / 0.3, 0.0, 1.0); var k := Color(0.60, 0.57, 0.52).lerp(Color(0.36, 0.52, 0.22), g * 0.8) * tint * (0.78 + 0.22 * clampf(v.y / 1.2, 0.0, 1.0)); k.a = 0.0; C.append(k)
 	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_NORMAL] = N; A[Mesh.ARRAY_COLOR] = C; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
-	var q := MeshInstance3D.new(); q.mesh = m; q.material_override = _mat(TREE.replace("render_mode unshaded;", "render_mode unshaded, cull_disabled;") % FADE, 0.0, -50.0); q.material_override.set_shader_parameter("tex", load("res://env/grass.png")); add_child(q)
+	var q := MeshInstance3D.new(); q.mesh = m; q.material_override = _mat(TREE.replace("render_mode unshaded;", "render_mode unshaded, cull_disabled;") % FADE, 0.0, -50.0); q.material_override.set_shader_parameter("tex", Tex.get_tex()); add_child(q)
 	V = PackedVector3Array(); N = PackedVector3Array(); C = PackedColorArray(); var ring := [0.0, 0.45, 0.8, 1.0]
 	for r in 3:
 		for i in n:
@@ -136,7 +137,7 @@ func _cliff() -> void:
 			for f in [ring[r], ring[r + 1]]: for p: Vector2 in P: var x := c + (p - c) * float(f); w.append(Vector3(x.x, TOP, x.y))
 			for k in [0, 1, 2, 1, 3, 2]: V.append(w[k]); N.append(Vector3.UP); C.append(Color(0.22 if r == 2 and k > 1 else 0.0, 0, 0))
 	A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_NORMAL] = N; A[Mesh.ARRAY_COLOR] = C; m = ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
-	var t := MeshInstance3D.new(); t.mesh = m; t.material_override = _mat(GROUND.replace("render_mode unshaded;", "render_mode unshaded, cull_disabled;")); t.material_override.set_shader_parameter("tex", load("res://env/grass.png")); add_child(t)
+	var t := MeshInstance3D.new(); t.mesh = m; t.material_override = _mat(GROUND.replace("render_mode unshaded;", "render_mode unshaded, cull_disabled;")); t.material_override.set_shader_parameter("tex", Tex.get_tex()); add_child(t)
 # мод, чулуу, хананаас түлхэж гаргана, талбайн ирмэгээр хязгаарлана. feet: хөлийн өндөр (дээгүүр нь үсэрч болно)
 func move(to: Vector3, feet := 0.0) -> Vector3:
 	var q := Vector2(to.x, to.z)

@@ -408,6 +408,16 @@ def sword():
     hilt(o, -d, up, 'handR', 'sword')
 sword()
 
+# ---------- нөөц өнгө: зураг ачаалагдахгүй бол шэйдэр UV2.y дахь дугаараар энэ палитраас өнгө авна (UV2.y = 2 * дугаар + арьс)
+def palette(n=24):
+    from scipy.cluster.vq import kmeans2
+    px = np.asarray(atlas.convert('RGB'), float); at = lambda U: px[np.clip((U[:, 1] * S).astype(int), 0, S - 1), np.clip((U[:, 0] * S).astype(int), 0, S - 1)]
+    al = np.concatenate([at(x[3]) for L_ in M.values() for x in L_]); wt = (al > 250).all(1); np.random.seed(1); K = kmeans2(al[~wt], n - 1, minit='++', seed=1)[0]; K = np.r_[[[255., 255., 255.]], K]
+    for L_ in M.values():
+        for x in L_: i = ((at(x[3])[:, None] - K[None]) ** 2).sum(2).argmin(1); x[7][:, 1] = 2 * i + x[7][:, 1]
+    k = K / 255
+    open(OUT + 'pal.gd', 'w').write('# tools/build3d.py үүсгэсэн нөөц өнгөнүүд\nconst PAL := "const vec3 PAL[%d] = vec3[](%s);"\n' % (n, ', '.join('vec3(%.3f, %.3f, %.3f)' % tuple(c) for c in k)))
+
 # ---------- GLB бичих
 def write(path):
     buf = bytearray(); views = []; acc = []
@@ -426,6 +436,7 @@ def write(path):
     for x in nodes:
         if not x['children']: del x['children']
     ib = np.tile(np.eye(4, dtype='f4'), (len(BN), 1, 1)); ib[:, 3, :3] = -A([J[n] for n in BN]); ibm = ac(ib.reshape(-1, 16).astype('<f4'), 5126, 'MAT4'); top = [0]; tot = 0
+    palette()
     M['body_l'] = [x[:6] + (x[6][x[7][x[6], 0].max(1) > .01],) + x[7:] for x in M['body']]   # хар хүрээ тусдаа тор: жинхэнэ нормалиар тэлнэ, хүрээгүй хэсэггүй
     for name, L_ in M.items():
         o = 0; Fs = []; 
@@ -436,4 +447,4 @@ def write(path):
     g = dict(asset=dict(version='2.0'), scene=0, scenes=[dict(nodes=top)], nodes=nodes, meshes=meshes, skins=[dict(joints=list(range(len(BN))), inverseBindMatrices=ibm, skeleton=0)], accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(buf))])
     js = json.dumps(g).encode(); js += b' ' * (-len(js) % 4); buf += b'\0' * (-len(buf) % 4)
     open(path, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(js) + len(buf)) + struct.pack('<I4s', len(js), b'JSON') + js + struct.pack('<I4s', len(buf), b'BIN\0') + bytes(buf)); print('гурвалжин', tot)
-if __name__ == '__main__': write(OUT + 'jangar.glb'); atlas.save(OUT + 'atlas.png', optimize=True)
+if __name__ == '__main__': write(OUT + 'jangar.glb'); atlas.save(OUT + 'atlas.png', optimize=True); import runpy; runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pack_tex.py'))

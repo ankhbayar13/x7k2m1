@@ -3,20 +3,26 @@
 # Хөдөлгөөн: move(хурд) -> зогсох, алхах, гүйх хооронд гөлгөр шилжинэ. act("hit1|hit2|hit3|roll|hop") нэг удаагийн үйлдэл.
 # Гэзэг, тууз, бүс, хормой нь пүрштэй: биеийн хурд, эргэлтийг дагаж хоцорч хийсэнэ. Өнцөг бүгд градусаар.
 extends Node3D
-const TOON := "shader_type spatial; render_mode unshaded;
-uniform sampler2D atlas: source_color, filter_linear_mipmap; uniform vec3 sun = vec3(-.42, .62, .66); uniform vec3 shade: source_color = vec3(.60, .53, .72); uniform vec3 warm: source_color = vec3(.95, .80, .72);
+const Tex := preload("res://tex.gd")
+# Будгийг tex.png-ээс авна; жижигрүүлсэн хувилбарыг өөрөө сонгоно. Зураггүй бол PAL-аас (UV2.y = 2 * дугаар + арьс)
+const PAINT := Tex.HEAD + preload("res://d3/pal.gd").PAL + "varying vec3 spare;
+vec3 at(vec2 uv, float i){ vec3 k = i < .5 ? vec3(0., 0., 1024.) : (i < 1.5 ? vec3(1024., 0., 512.) : (i < 2.5 ? vec3(1024., 512., 256.) : vec3(1280., 512., 128.))); return textureLod(tex, (k.xy + clamp(uv * k.z, .5, k.z - .5)) / vec2(2048., 1024.), 0.).rgb; }
+vec3 paint(vec2 uv){ float l = clamp(lod_of(uv * 1024.), 0., 3.); float a = floor(l); if (tex_ok() < .5) return spare; return mix(at(uv, a), at(uv, min(a + 1., 3.)), l - a); }
+"
+const TOON := "shader_type spatial; render_mode unshaded; " + PAINT + "
+uniform vec3 sun = vec3(-.42, .62, .66); uniform vec3 shade: source_color = vec3(.60, .53, .72); uniform vec3 warm: source_color = vec3(.95, .80, .72);
 varying vec3 wn; varying vec4 vc; varying float sk;
-void vertex(){ wn = (MODEL_MATRIX * vec4(NORMAL, 0.)).xyz; vc = COLOR; sk = UV2.y; }
+void vertex(){ wn = (MODEL_MATRIX * vec4(NORMAL, 0.)).xyz; vc = COLOR; int i = int(UV2.y * .5 + .01); spare = PAL[i]; sk = UV2.y - 2. * float(i); }
 void fragment(){
-	vec3 c = texture(atlas, UV).rgb * vc.rgb; vec3 n = normalize(wn); float l = dot(n, normalize(sun));
+	vec3 c = paint(UV) * vc.rgb; vec3 n = normalize(wn); float l = dot(n, normalize(sun));
 	float s = smoothstep(-.03, .08, l - mix(-.45, .06, vc.a)); float r = pow(1. - max(dot(normalize(NORMAL), VIEW), 0.), 3.) * smoothstep(.1, .6, l) * .35;
 	ALBEDO = c * mix(mix(shade, warm, sk) * mix(1.18, 1., vc.a), vec3(1.), s) * (1. + .10 * smoothstep(.72, .80, l) * (1. - sk)) + c * r * (1. - sk);
 }"
 # Хар хүрээ: зузаан нь цэг бүрт өөр (UV2.x), өнгө нь доорх өнгөнөөсөө бага зэрэг авна
-const LINE := "shader_type spatial; render_mode unshaded, cull_front; uniform sampler2D atlas: source_color, filter_linear_mipmap; uniform float w = .0034; uniform vec3 ink: source_color = vec3(.09, .05, .06);
+const LINE := "shader_type spatial; render_mode unshaded, cull_front; " + PAINT + "uniform float w = .0034; uniform vec3 ink: source_color = vec3(.09, .05, .06);
 varying vec4 vc;
-void vertex(){ VERTEX += NORMAL * w * UV2.x; vc = COLOR; }
-void fragment(){ ALBEDO = mix(ink, texture(atlas, UV).rgb * vc.rgb * .30, .45); }"
+void vertex(){ VERTEX += NORMAL * w * UV2.x; vc = COLOR; spare = PAL[int(UV2.y * .5 + .01)]; }
+void fragment(){ ALBEDO = mix(ink, (tex_ok() < .5 ? spare : at(UV, 2.)) * vc.rgb * .30, .45); }"
 var anim := "move"      # "move", эсвэл зураг авахад: idle walk run rest hit1 hit2 hit3 roll hop
 var speed := 1.0
 var t := 0.0
@@ -50,8 +56,8 @@ var land := Callable()   # land.call(x, z) -> газрын өндөр; өгвө�
 func _init() -> void:
 	var g: Node3D = load("res://d3/jangar.glb").instantiate(); add_child(g)
 	sk = g.find_children("*", "Skeleton3D", true, false)[0]
-	mat = ShaderMaterial.new(); mat.shader = Shader.new(); mat.shader.code = TOON; mat.set_shader_parameter("atlas", load("res://d3/atlas.png"))
-	var ol := ShaderMaterial.new(); ol.shader = Shader.new(); ol.shader.code = LINE; ol.set_shader_parameter("atlas", load("res://d3/atlas.png"))
+	mat = ShaderMaterial.new(); mat.shader = Shader.new(); mat.shader.code = TOON; mat.set_shader_parameter("tex", Tex.get_tex())
+	var ol := ShaderMaterial.new(); ol.shader = Shader.new(); ol.shader.code = LINE; ol.set_shader_parameter("tex", Tex.get_tex())
 	var lined: ShaderMaterial = mat.duplicate(); lined.next_pass = ol
 	for m in g.find_children("*", "MeshInstance3D", true, false): m.material_override = lined; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.extra_cull_margin = 1.0; part[String(m.name)] = m
 	part.body.material_override = mat; part.body_l.material_override = ol   # биеийн хүрээ тусдаа, хөнгөн тор

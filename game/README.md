@@ -29,6 +29,13 @@ Godot 4.5.1, Compatibility. 3D дүр бөхийн `body.gd`-тэй ижил н�
 - Тоонууд `demo.gd` эхэнд: `HP`, `MOB_HP`, `DMG`
 - Шалгах: `shotmove.gd` (`move`, `climb`), `shotfight.gd` (`win`, `lose`), `shotrest.gd` (`edge`, `sheath`, `again`, `view`), `shotfog.gd`
 
+## Зураг (iPhone)
+
+- Жинхэнэ iPhone дээр mipmap-тай `atlas.png`, `grass.png` хар уншигдаж, дүр хар сүүдэр болсон (2026-12-26). Шалтгааныг утсан дээр баталгаажуулаагүй, компьютер дээр зургийг хар болгоход яг ижил дүрс гарсан
+- Тиймээс `tools/pack_tex.py` бүгдийг нэг `env/tex.png` болгоно, `tex.gd` түүнийг mipmap-гүй RGBA-аар үүсгэнэ, жижигрүүлсэн хувилбарыг шэйдэр өөрөө сонгоно
+- Зураг огт уншигдахгүй бол шэйдэр өөрөө мэдэж `d3/pal.gd` нөөц өнгө, тооцоолсон хээгээр зурна. Шалгах: `shotnotex.gd` (`on`, `off`)
+- `atlas.png`, `grass.png`, `face.png` засвал `pack_tex.py` дахин ажиллуулна (`build3d.py` өөрөө дууддаг)
+
 ## 3D дүр хэрхэн хөдөлдөг вэ
 
 - `jangar3d.gd`: `vel` (хурд), `turn` (эргэлт) өгөөд `step(d)` дуудна. `act("hit1|hit2|hit3|roll|hop")` нэг удаагийн үйлдэл, позууд нь `ACT` хүснэгтэд
