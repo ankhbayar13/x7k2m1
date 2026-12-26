@@ -176,7 +176,7 @@ def ground(p):
     for a, b, k, sx, sz in HILLS: h = h + k * np.exp(-.5 * (((x - a) / sx) ** 2 + ((z - b) / sz) ** 2))
     flat = np.minimum(1, ss(3.6, 6.2, np.hypot(x - BOSS[0], z - BOSS[1]))) * ss(.3, 2.4, rim(p)) * ss(1.2, 3.2, np.hypot(x - CHEST[0], z - CHEST[1])) * ss(1.2, 2.6, np.hypot(x - DEER[0], z - DEER[1])); h = h * flat
     s = dist(p, stream); h = h * ss(.8, 2.8, s) + .02; h = h - .42 * (1 - ss(.45, 1.35, s)); br = np.maximum(np.abs(x - BRIDGE[0]) - .8, np.abs(z - BRIDGE[1]) - 2.6); h = np.where((br < 0) & (s > 1.2), np.minimum(h, .05), h)
-    return h + 1.1 * ss(.4, 6.5, edge(p))
+    return h + 1.1 * ss(.4, 6.5, edge(p)) * ss(1.1, 3.4, s)   # горхи ойгоос цааш ч урссаар
 ST_, X0, Z0, NX, NZ = .5, -27., -58., 109, 157; gx, gz = np.meshgrid(X0 + ST_ * np.arange(NX), Z0 + ST_ * np.arange(NZ)); GP = np.stack([gx, gz], -1); HH = ground(GP)
 def hsample(p):   # field.gd base()-тэй ижил
     u = (p[..., 0] - X0) / ST_; v = (p[..., 1] - Z0) / ST_; i = np.clip(u.astype(int), 0, NX - 2); j = np.clip(v.astype(int), 0, NZ - 2); u = u - i; v = v - j; a, b, c, d = HH[j, i], HH[j, i + 1], HH[j + 1, i], HH[j + 1, i + 1]; return np.where(u + v < 1, a + u * (b - a) + v * (c - a), d + (1 - u) * (c - d) + (1 - v) * (b - d))
