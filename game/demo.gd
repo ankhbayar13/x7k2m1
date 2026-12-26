@@ -1,5 +1,5 @@
 # Утсан дээр турших тоглоом: хэсэх (дээрээс), авирах, мангаст хүрэхэд хар манан хагарч хажуугаас тулалдах.
-# Дүр d3/jangar3d.gd, талбай field.gd, тулааны талбар arena.gd, мангас mob.gd.
+# Дүр d3/jangar3d.gd, талбай field.gd, тулааны талбар arena.gd, дайсан foes.gd, foe_*.gd.
 # Утас босоо байвал зургийг өөрөө 90 хэм эргүүлнэ (зарим апп дэлгэц эргүүлдэггүй).
 extends Node3D
 const J := preload("res://d3/jangar3d.gd")
@@ -314,7 +314,7 @@ func _camera(k: float) -> void:
 	if fight:   # хажуугаас, жаахан дээрээс; хоёулаа багтахаар ойртож, холдоно
 		var a := hero.position.x; var b := mob.position.x; var mid := clampf((a + b) / 2, -2.6, 1.8); var w: Array = foes.view(); look = look.lerp(Vector3(mid, hero.lift * 0.62, 0), k); dist = lerpf(dist, clampf(absf(a - b) * w[3] + w[4], w[1], w[2]) - punch * 0.35, k) if k < 1.0 else w[1] + 0.2
 		var n := Basis(Vector3.RIGHT, deg_to_rad(-13.0)); cam.position = look + Vector3(0.32, w[0], 0) + foes.jolt() + n.z * dist; cam.basis = n * Basis(Vector3.BACK, PI / 2) if side else n; tilt = 13.0; arena.follow(hero.position + Vector3(0, 0.5 + hero.lift, 0), cam.position); return
-	look = look.lerp(hero.position + Vector3(0, hero.lift * 0.5, 0) + v * 0.12 + Vector3(0, 0, 0.15), k); dist = lerpf(dist, knob.dist, minf(1.0, k * 2.0)); var c := look + Vector3(0, 0.50, 0); var t: float = knob.tilt
+	look = look.lerp(hero.position + Vector3(0, hero.lift * 0.5, 0) + v * 0.12 + Vector3(0, 0, 0.15) + foes.pull() * 0.38, k); var bn: float = foes.boss_near(); dist = lerpf(dist, lerpf(knob.dist, maxf(knob.dist, 9.5), bn), minf(1.0, k * (2.0 - bn))); var c := look + Vector3(0, 0.50, 0); var t: float = lerpf(knob.tilt, minf(knob.tilt, 29.0), bn)
 	# дов дүрийг халхалбал камер өөрөө арай дээш гарна
 	while t < 70.0:
 		var z := Basis(Vector3.RIGHT, deg_to_rad(-t)).z; var ok := true
@@ -363,7 +363,7 @@ func _draw_ui() -> void:
 		var w := 190 * k; var q := Vector2(size.x / 2 - w / 2 + 12 * k, size.y - 34 * k); _gauge(Rect2(q, Vector2(w, 12 * k)), hp / bag.stat("hp"), Color(0.36, 0.72, 0.30) if hp > 30 else Color(0.90, 0.55, 0.18)); _text("Жангар  %d" % roundi(hp), q + Vector2(w / 2 + 6 * k, -11 * k), 13)
 		var f := q + Vector2(-20 * k, -2 * k); ui.draw_circle(f, 27 * k, Color(0.16, 0.30, 0.52)); ui.draw_texture_rect_region(Field.Tex.get_tex(), Rect2(f - Vector2(25, 26) * k, Vector2(50, 50) * k), Field.Tex.FACE); ui.draw_arc(f, 27 * k, 0, TAU, 48, YELLOW, 3 * k, true)
 	else:
-		for n in KNOB:
+		for n in (KNOB if foes.boss_near() < 0.6 else {}):
 			var w: Array = KNOB[n]; var b := bar(n); var x: float = b.position.x + b.size.x * (knob[n] - w[1]) / (w[2] - w[1]); var m := b.position.y + b.size.y / 2
 			ui.draw_line(Vector2(b.position.x, m), Vector2(b.end.x, m), Color(0.07, 0.10, 0.12, 0.55), 8 * k); ui.draw_line(Vector2(b.position.x, m), Vector2(x, m), YELLOW, 5 * k); ui.draw_circle(Vector2(x, m), 11 * k, Color(1, 0.97, 0.9)); ui.draw_arc(Vector2(x, m), 11 * k, 0, TAU, 32, Color(0.35, 0.20, 0.08), 2.5 * k, true)
 			_text("%s  %s" % [w[0], w[4] % knob[n]], Vector2(b.get_center().x, 14 * k), 14)

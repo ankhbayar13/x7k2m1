@@ -163,6 +163,9 @@ func _sweep(d: float, m: Node3D) -> void:   # шийдмийн мөр
 	q.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	for i in tip.size(): for z in 2: q.surface_set_color(Color(1, 1, 1, tip[i][2])); q.surface_set_uv(Vector2(i / float(tip.size()), z)); q.surface_add_vertex(tip[i][z])
 	q.surface_end()
+# босс руу ойртоход камер холдож, доошилж, хоёуланг нь багтаана: 0 хол .. 1 дэргэд
+func boss_near() -> float: var b := boss(); return 1.0 - smoothstep(4.5, 8.0, (b.position - D.hero.position).length()) if b.on else 0.0
+func pull() -> Vector3: return ((boss().position - D.hero.position) * Vector3(1, 0, 1) + Vector3(0, 1.5, 0)) * boss_near()
 func view() -> Array: return [1.16, 8.7, 9.6, 0.5, 7.6] if D.fight and D.mob.kind == "boss" else [0.46, 4.5, 6.4, 0.75, 3.7]   # камер: харах өндөр, хамгийн ойр, хол, зайн үржүүлэгч, суурь
 
 # ---- самбар
@@ -179,4 +182,4 @@ func draw(ui: Control) -> void:
 			var good: bool = m.hint().begins_with("Одоо"); D._text(m.hint(), D.at(D.hero.position + Vector3(0, 1.32 + D.hero.lift, 0)) if m.kind == "boss" else D.at(m.position + Vector3(0, W.tall + m.lift * 0.6, 0)) - Vector2(0, 20 * k), 24 if m.kind == "boss" else 19, Color(0.70, 0.95, 0.50) if good else Color(1, 0.55, 0.3))
 		if call[1] < 1.9 and D.mhp > 0.0: D._text(call[0], Vector2(D.size.x / 2, 62 * k), 21, Color(1, 0.42, 0.30, 1.0 - smoothstep(1.4, 1.9, call[1])))
 	else:
-		var b := boss(); if b.on and b.visible and D.trans < 0.0 and b.position.distance_to(D.hero.position) < 9.0 and not D.cam.is_position_behind(b.position): var p: Vector2 = D.at(b.position + Vector3(0, 2.75, 0)); p.y = maxf(p.y, 76 * k); D._text("БОСС", p - Vector2(0, 19 * k), 15, Color(1, 0.36, 0.26)); D._text(DATA.boss.name, p, 19, Color(1, 0.90, 0.80))
+		var b := boss(); if b.on and b.visible and D.trans < 0.0 and b.position.distance_to(D.hero.position) < 9.0 and not D.cam.is_position_behind(b.position): var p: Vector2 = D.at(b.position + Vector3(0, 2.75, 0)); p.y = maxf(p.y, 96 * k); D._text("БОСС", p - Vector2(0, 19 * k), 15, Color(1, 0.36, 0.26)); D._text(DATA.boss.name, p, 19, Color(1, 0.90, 0.80))

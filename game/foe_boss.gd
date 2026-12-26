@@ -100,7 +100,7 @@ func pose() -> void:
 	for n in cur: _r(n, cur[n].x, cur[n].y, cur[n].z)
 	# үс, сахал, нөмрөг, банзал биеийг хоцорч дагана
 	var q: Vector3 = cur.torso + cur.head; lag = lag.lerp(q, 1.0 - exp(-dt * 7.0)) if dt > 0.0 else q; var o := (lag - q).limit_length(40.0)
-	_r("mane", clampf(-q.x * 0.45 + o.x * 0.5, -40.0, 24.0) + sin(clock * 1.7) * 1.5, o.y * 0.4, 0); _r("beard", clampf(-q.x * 0.7 + o.x * 0.5 - cur.jaw.x * 0.6, -52.0, 34.0) + sin(clock * 1.9 + 1.0) * 1.5, o.y * 0.4, 0)
+	_r("mane", clampf(-q.x * 0.45 + o.x * 0.5, -40.0, 24.0) + sin(clock * 1.7) * 1.5, o.y * 0.4, 0); _r("beard", clampf(-q.x * 0.8 + o.x * 0.4 - cur.jaw.x, -62.0, 34.0) + sin(clock * 1.9 + 1.0) * 1.5, o.y * 0.4, 0)
 	for s in ["L", "R"]: var a: Vector3 = cur["uarm" + s]; var m := 1.0 if s == "L" else -1.0; _r("cape" + s, clampf(a.x * 0.45, -76.0, 14.0), 0, clampf(a.z * m, 0.0, 80.0) * 0.45 * m); _r("sk" + s, cur["thigh" + s].x * 0.4, 0, clampf(cur["thigh" + s].z * m, 0.0, 30.0) * m)
 	var hi := minf(cur.thighL.x, cur.thighR.x); _r("skF", clampf(hi * 0.9 + 8.0, -84.0, 6.0) + sin(clock * 1.8) * 1.5); _r("skB", clampf(maxf(cur.thighL.x, cur.thighR.x) + 6.0, 2.0, 26.0))
 	# аль доод улыг газарт хүргэнэ

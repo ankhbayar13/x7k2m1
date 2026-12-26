@@ -3,14 +3,16 @@ extends "res://foe.gd"
 var way := 1.0; var twice := false; var spin := 0.0; var hitted := false
 func _init() -> void: kind = "yast"; rig("yast", {"head": "shell", "tail": "shell", "body": "shell", "legFL": "shell", "legFR": "shell", "legBL": "shell", "legBR": "shell"})
 func hint() -> String: return "Үсэр!" if act == "wind_roll" else ("Одоо цохь!" if act == "dizzy" and t < 1.2 else "")
-func soft() -> float: return 1.5 if act == "dizzy" else 0.3
+func soft() -> float: return 1.5 if act == "dizzy" else 0.2
 func reached(h: float) -> bool: return h < 0.65 and act != "roll"
 func solid() -> bool: return act != "roll"
 func hurt(_n: int) -> void: if act in ["idle", "walk", "run"]: play("tuck")
 func ai(_d: float, F: Node) -> void:
 	var W: Dictionary = F.data(kind); F.tv = 0.0; F.glide = act == "roll"
 	match act:
-		"tuck": if t > 0.45: play("run"); F.cool = minf(F.cool, 0.2)
+		"tuck":
+			if t < 0.1: F.vx = -F.s * 3.4   # цохиулбал хумигдаж ухраад, шууд өнхөрнө: зүгээр цохиод байж болохгүй
+			if t > 0.45: way = F.s; twice = false; play("wind_roll")
 		"wind_roll":
 			F.mark(position.x + way * 0.3, position.x + way * 3.4, t / W.wind[0])
 			if t > W.wind[0]: play("roll"); hitted = false; F.vx = way * W.fast
@@ -20,9 +22,9 @@ func ai(_d: float, F: Node) -> void:
 			var edge: bool = way * position.x > F.half - 0.15
 			if t > 0.85 or edge:
 				F.vx = -way * 0.8 if edge else 0.0; if edge: F.shake(0.5)
-				if F.left() < 0.5 and not twice and not hitted: twice = true; way = signf(F.dx) if F.dx != 0.0 else 1.0; play("wind_roll"); t = W.wind[0] * 0.35
+				if F.left() < 0.5 and not twice and not hitted: twice = true; way = signf(F.dx) if F.dx != 0.0 else 1.0; play("wind_roll"); t = W.wind[0] * 0.2
 				else: twice = false; play("run" if hitted else "dizzy"); F.cool = 1.2
-		"dizzy": if t > W.rest: play("tuck"); F.cool = 0.9
+		"dizzy": if t > W.rest: play("run"); F.cool = 0.9
 		_:
 			if act != "run": play("run")
 			F.tv = F.s * 0.55 if F.ad > 2.0 else (-F.s * 0.8 if F.ad < 1.45 else 0.0)
