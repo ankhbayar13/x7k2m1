@@ -6,6 +6,7 @@
 extends Control
 var LIST := [
 	{"id": "munkh", "say": "Мөнхийг ол", "tall": 1.28, "at": func(): return D.munkh.body.position, "done": func(): return D.munkh.state == "follow"},
+	{"id": "tseej", "say": "Алтанцээжтэй уулз", "tall": 1.45, "has": func(): return D.get("tseej") != null, "at": func(): return D.tseej.body.position, "done": func(): return D.tseej.done},   # demo.gd-д tseej (tseej.gd: body, on, done) орж ирмэгц өөрөө асна
 	{"id": "boss", "say": "Урт цагаан мангасыг ял", "tall": 3.0, "at": func(): return D.foes.all[-2].home, "done": func(): return won.has("boss")},
 	{"id": "avarga", "say": "Ойн аваргыг ол", "tall": 4.0, "at": func(): return D.foes.avarga().home, "done": func(): return won.has("avarga")}]
 const YELLOW := Color(1.0, 0.85, 0.47)
@@ -37,7 +38,7 @@ func _first() -> int:
 	if _is_done(LIST[-1]): return LIST.size()
 	for i in LIST.size(): if (not LIST[i].has("has") or LIST[i].has.call()) and not _is_done(LIST[i]): return i
 	return LIST.size()
-func free_() -> bool: return not (D.fight or D.trans >= 0.0 or D.over > 0.0 or D.bag.open or D.flee.on or D.saga.on or D.munkh.talking())   # зөвхөн чөлөөтэй хэсэх үед харагдана
+func free_() -> bool: return not (D.fight or D.trans >= 0.0 or D.over > 0.0 or D.bag.open or D.flee.on or D.saga.on or D.munkh.talking() or D.get("tseej") != null and D.tseej.on)   # зөвхөн чөлөөтэй хэсэх үед харагдана
 
 func _process(d: float) -> void:
 	visible = free_(); if not visible: pin = Vector2.INF; return

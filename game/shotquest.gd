@@ -49,10 +49,14 @@ func order() -> void:
 	await chase("boss", 3600); await talk(); await win(); await wait(120); ok(now() == "avarga", "after the boss: " + now()); put(0.6, -32.6, 0); await wait(60 * 42); ok(D.foes.all[-2].on and now() == "avarga", "boss is back after 40 s, quest stays done")
 	D.foes.all[-2].on = false; D.foes.all[-2].wait = 1e9; await chase("avarga", 3600); await talk(); await win(); await wait(30); ok(now() == "end" and Q.said == "Ойн аваргыг ол", "last one ticked"); await wait(100); ok(Q.line() == "Бүх даалгавар дууслаа", "all done line"); await shoot("end"); await wait(420); ok(Q.line() == "", "then nothing")
 func skip() -> void:
-	var Q: Control = D.quest; Q.won["boss"] = true; await wait(10); ok(now() == "munkh", "boss first: still Munkh"); D.munkh.state = "follow"; await wait(3); ok(now() == "avarga", "then the boss is skipped: " + now()); await wait(200); ok(Q.line() == "Ойн аваргыг ол", Q.line())
+	var Q: Control = D.quest
+	if D.get("tseej") == null:   # Алтанцээж тоглоомд ороогүй байхад ч дундах даалгаврыг шалгана
+		var T := {"has": false, "done": false}; Q.LIST[1].has = func(): return T.has; Q.LIST[1].done = func(): return T.done; Q.LIST[1].at = func(): return Vector3(-3, 0, -29); D.munkh.state = "follow"; await wait(3); ok(now() == "boss", "no Altantseej: " + now()); T.has = true; await wait(3); ok(now() == "tseej" and Q.said == "", "he comes in: " + now()); await wait(20); ok(Q.pin != Vector2.INF, "arrow to him"); T.done = true; await wait(3); ok(now() == "boss" and Q.said == "Алтанцээжтэй уулз", "then " + now()); T.has = false; D.munkh.state = "hide"; await wait(3); ok(now() == "munkh", "back to " + now())
+	else: D.tseej.done = true
+	Q.won["boss"] = true; await wait(10); ok(now() == "munkh", "boss first: still Munkh"); D.munkh.state = "follow"; await wait(3); ok(now() == "avarga", "then the boss is skipped: " + now()); await wait(200); ok(Q.line() == "Ойн аваргыг ол", Q.line())
 	put(-9.0, -11.5, 0); D.hero.position.y = D.Field.TOP; await wait(40); ok(Q.path.size() > 20 and Q.pin != Vector2.INF, "works on the cliff top, %d steps" % (Q.left / Q.STEP)); await shoot("cliff"); done.emit()
 func arrow() -> void:
-	var Q: Control = D.quest; var F: Dictionary = {"p": Vector3.ZERO}; Q.LIST[0].at = func(): return F.p; D.munkh.state = "off"
+	var Q: Control = D.quest; var F: Dictionary = {"p": Vector3.ZERO}; Q.LIST[1].has = func(): return false; Q.LIST[0].at = func(): return F.p; D.munkh.state = "off"
 	for z in [[1688, 780], [2532, 1170], [1500, 800], [1200, 900], [780, 1688]]:
 		root.size = Vector2i(z[0], z[1]); await wait(4); put(0.5, -22.5, 0); await wait(30); var k: float = D.u(); var worst := 0.0; var close := INF; var hits := 0
 		for n in 24:
