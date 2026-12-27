@@ -11,7 +11,7 @@ func inside(q: Vector2) -> bool:
 	for s in D.field.solid: if s[2] - D.Field.base(q.x, q.y) > 0.3 and not (s[3] and D.Field.rim(q.x, q.y) > 0.0) and q.distance_to(s[0]) < s[1] + 0.12: return false
 	return D.Field.rim(q.x, q.y) < 0.0 or D.Field.rim(q.x, q.y) > 0.15
 func _initialize() -> void:
-	var a: String = OS.get_cmdline_user_args()[0]; root.size = Vector2i(1688, 780); D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(20); D.peace = 1e9; var k: float = D.u(); var j := Vector2(130 * k, D.size.y - 110 * k); var F: Node = D.field
+	var a: String = OS.get_cmdline_user_args()[0]; root.size = Vector2i(1688, 780); D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(20); D.peace = 1e9; D.munkh.state = "off"; var k: float = D.u(); var j := Vector2(130 * k, D.size.y - 110 * k); var F: Node = D.field
 	if a == "way":
 		for n in WAY:
 			var w: Array = WAY[n]; put(w[0][0], w[0][1], 180); await wait(3); tap(0, j, true); var t := 0; var i := 1; var still := 0

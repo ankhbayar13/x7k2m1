@@ -7,6 +7,7 @@ const Field := preload("res://field.gd")
 const Arena := preload("res://arena.gd")
 const Foes := preload("res://foes.gd")
 const Bag := preload("res://bag.gd")
+const Munkh := preload("res://munkh.gd")
 # дэлгэцийн дээд талын тохируулга: [нэр, бага, их, алхам, бичих хэлбэр]
 const KNOB := {"tilt": ["Камерын өнцөг", 15.0, 80.0, 1.0, "%d°"], "dist": ["Камерын зай", 3.0, 10.0, 0.1, "%.1f"]}
 const FOV := 24.0
@@ -18,6 +19,7 @@ const SHEATH := 10.0          # ингэж удаан цохихгүй бол с
 const DMG := {"draw": 9, "hit1": 8, "hit2": 9, "hit3": 15}
 var hero: Node3D
 var bag: Node3D               # цүнх, хувцас, газар дээрх зүйл (bag.gd)
+var munkh: Node3D             # Мөнх: анх танилцах яриа, дагаж явах (munkh.gd)
 var fell := Vector3.ZERO      # мангастай тулгарсан газар
 var cam := Camera3D.new()
 var env := Environment.new()
@@ -74,7 +76,7 @@ func _ready() -> void:
 	var e := WorldEnvironment.new(); e.environment = env; env.background_mode = Environment.BG_COLOR; env.background_color = Field.FOG; add_child(e)
 	field = Field.new(); add_child(field); arena = Arena.new(); add_child(arena); hero = J.new(); add_child(hero); hero.set_process(false); hero.land = Field.height; hero.position = field.solve(Vector3(0.9, 0, -0.7))
 	foes = Foes.new(); foes.D = self; add_child(foes); mob = foes.all[0]
-	bag = Bag.new(); bag.D = self; add_child(bag)
+	bag = Bag.new(); bag.D = self; add_child(bag); munkh = Munkh.new(); munkh.D = self; add_child(munkh)
 	trail = MeshInstance3D.new(); trail.mesh = ImmediateMesh.new(); trail.material_override = _mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; void fragment(){ ALBEDO = mix(vec3(.70, .88, 1.), vec3(1.), UV.y); ALPHA = COLOR.a * smoothstep(0., .55, UV.y) * smoothstep(0., .3, UV.x) * .85; }"); trail.custom_aabb = AABB(Vector3(-60, -5, -60), Vector3(120, 10, 120)); add_child(trail)
 	cam.fov = FOV; cam.near = 0.3; cam.far = 60.0; add_child(cam); cam.current = true
 	font = ThemeDB.fallback_font
@@ -101,7 +103,9 @@ func _notification(w: int) -> void:   # өөр програмаас эргэж �
 func _mat(code: String) -> ShaderMaterial: var m := ShaderMaterial.new(); m.shader = Shader.new(); m.shader.code = code; return m
 # эхний кадруудад бүх материалыг нэг удаа зурж, дараа нь гацахаас сэргийлнэ
 func _warm() -> void:
-	fog.visible = true; fog.material.set_shader_parameter("p", 0.0); hist = [[Vector3.ZERO, Vector3.UP * .01, 1.0], [Vector3.RIGHT * .01, Vector3.UP * .01, 1.0], [Vector3.RIGHT * .01, Vector3.UP * .02, 1.0]]; await get_tree().process_frame; await get_tree().process_frame; await get_tree().process_frame; arena.visible = false; bag.warm(); if trans < 0.0: fog.visible = false
+	fog.visible = true; fog.material.set_shader_parameter("p", 0.0); hist = [[Vector3.ZERO, Vector3.UP * .01, 1.0], [Vector3.RIGHT * .01, Vector3.UP * .01, 1.0], [Vector3.RIGHT * .01, Vector3.UP * .02, 1.0]]; await get_tree().process_frame; await get_tree().process_frame; await get_tree().process_frame; arena.visible = false; bag.warm()
+	for g in field.nook: g.extra_cull_margin = 0.0
+	if trans < 0.0: fog.visible = false
 
 # ---- дэлгэц: L нь хэвтээ зургийн цэг, S нь жинхэнэ дэлгэцийн цэг
 func _fit() -> void:
@@ -120,6 +124,10 @@ func bar(n: String) -> Rect2: var w := 168 * u(); return Rect2(size.x * 0.5 + (-
 func tune(n: String, x: float) -> void: var b := bar(n); var k: Array = KNOB[n]; knob[n] = snappedf(lerpf(k[1], k[2], clampf((x - b.position.x) / b.size.x, 0.0, 1.0)), k[3]); ui.queue_redraw()
 
 func _input(ev: InputEvent) -> void:
+	if munkh.talking():
+		if ev is InputEventScreenTouch and ev.pressed: munkh.tap(to_l(ev.position))
+		elif ev is InputEventKey and ev.pressed and not ev.echo: munkh.tap(Vector2.ZERO if ev.keycode != KEY_ESCAPE else munkh.skip_box().get_center())
+		return
 	if bag.open:
 		if ev is InputEventScreenTouch and ev.pressed: bag.tap(to_l(ev.position))
 		elif ev is InputEventScreenTouch: press.erase(ev.index); grab.erase(ev.index)
@@ -195,6 +203,7 @@ func _process(d: float) -> void:
 	if slow > 4.0 and get_viewport().scaling_3d_scale > 0.9: get_viewport().scaling_3d_scale = 0.75   # удаан утсанд 3D зургийн нягтыг нэг удаа багасгана
 	d = minf(d, 0.05)
 	if bag.open: bag.idle(d); return   # самбар нээлттэй үед тоглоом зогсоно
+	if munkh.talking(): munkh.act(d); return   # ярианы үед ч
 	_shift(d); punch = maxf(0.0, punch - d * 4.0); stop -= d
 	for n in nums: n[2] += d
 	nums = nums.filter(func(n): return n[2] < 0.9)
@@ -207,7 +216,7 @@ func _process(d: float) -> void:
 		elif hero.act_name == "vault": _vault(d)
 		else: _walk(d)
 		if fight: _battle(d)
-		else: peace = maxf(0.0, peace - d); foes.roam(d); bag.step(d)
+		else: peace = maxf(0.0, peace - d); foes.roam(d); bag.step(d); munkh.step(d)
 	_camera(1.0 - exp(-d * (7.0 if not fight else 9.0))); _trail(d)
 	if Engine.get_process_frames() % 20 == 0 or fight or trans >= 0.0 or not nums.is_empty() or peace > 0.0: ui.queue_redraw()
 
@@ -285,12 +294,12 @@ func _shift(d: float) -> void:
 	if trans >= 1.0: trans = -1.0; fog.visible = false
 func _enter(first: bool) -> void:
 	if not spot.is_empty(): _let_go(0.0)
-	back = hero.position; back_yaw = yaw; fell = mob.position; fight = true; field.visible = false; arena.visible = true; env.background_color = arena.fog; hero.land = Arena.flat; hero.position = Vector3(-1.35, 0, 0); hero.rotation_degrees.y = 90.0; yaw = 90.0; hero.act_name = ""; hero.lift = 0.0; hero.duck = 0.0; hero.spr.clear(); low = false; v = Vector3.ZERO; jv = 0.0; combo = 0; calm = 5.0
+	back = hero.position; back_yaw = yaw; fell = mob.position; fight = true; field.visible = false; munkh.visible = false; arena.visible = true; env.background_color = arena.fog; hero.land = Arena.flat; hero.position = Vector3(-1.35, 0, 0); hero.rotation_degrees.y = 90.0; yaw = 90.0; hero.act_name = ""; hero.lift = 0.0; hero.duck = 0.0; hero.spr.clear(); low = false; v = Vector3.ZERO; jv = 0.0; combo = 0; calm = 5.0
 	over = 0.0; hp = bag.stat("hp"); nums.clear(); foes.begin()
 	if first: _hurt_mob(hit(10), 1.0)
 	look = Vector3.ZERO; _camera(1.0)
 func _leave() -> void:
-	var won := mhp <= 0.0; fight = false; field.visible = true; arena.visible = false; env.background_color = Field.FOG; hero.land = Field.height; hero.position = back; yaw = back_yaw; hero.rotation_degrees.y = yaw; hero.act_name = ""; hero.lift = 0.0; hero.spr.clear(); v = Vector3.ZERO; over = 0.0; nums.clear(); peace = 3.5; calm = minf(calm, 5.0)
+	var won := mhp <= 0.0; fight = false; field.visible = true; munkh.visible = true; arena.visible = false; env.background_color = Field.FOG; hero.land = Field.height; hero.position = back; yaw = back_yaw; hero.rotation_degrees.y = yaw; hero.act_name = ""; hero.lift = 0.0; hero.spr.clear(); v = Vector3.ZERO; over = 0.0; nums.clear(); peace = 3.5; calm = minf(calm, 5.0)
 	foes.finish(won); look = hero.position; _camera(1.0)
 	if won: bag.drop(fell)
 
@@ -342,12 +351,13 @@ func _gauge(r: Rect2, f: float, c: Color) -> void:
 	var k := u(); ui.draw_rect(r.grow(2.5 * k), Color(0.12, 0.07, 0.06, 0.9)); ui.draw_rect(r, Color(0.28, 0.22, 0.22)); ui.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(f, 0.0, 1.0), r.size.y)), c); ui.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(f, 0.0, 1.0), r.size.y * 0.35)), Color(1, 1, 1, 0.22))
 func _draw_ui() -> void:
 	if bag.open: bag.draw(ui); return
+	if munkh.talking(): munkh.draw(ui); return
 	var k := u(); var hide := trans >= 0.25 and trans < 0.75
 	for s in sparks:
 		var p := at(s[0]); var f: float = s[1] / 0.22; var r := 46.0 * k * (0.5 + f)
 		for i in 8: var a := Vector2.from_angle(i * TAU / 8 + 0.3) * r * (1.0 if i % 2 == 0 else 0.62); ui.draw_line(p + a * (0.25 + 0.6 * f), p + a, Color(1, 0.97, 0.8, 1.0 - f), 5 * k * (1.0 - f) + 1.0, true)
 	if not hide:
-		foes.draw(ui)
+		foes.draw(ui); if not fight: munkh.mark()
 		for n in nums: _text(n[1], at(n[0]) - Vector2(0, 46 * k * n[2]), 26 if n[1] != "!" else 34, Color(n[3], 1.0 - smoothstep(0.55, 0.9, n[2])))
 		if over > 0.5 and trans < 0.45: _text("Яллаа!" if mhp <= 0.0 else "Ялагдлаа", Vector2(size.x / 2, 92 * k), 40, YELLOW if mhp <= 0.0 else Color(0.85, 0.80, 0.95))
 	if trans < 0.0 and not fight and spot.is_empty() and hero.act_name != "vault" and not Field.spot(hero.position).is_empty(): _text("Дээш түлхэж авирна", at(hero.position + Vector3(0, 1.3, 0)), 15)

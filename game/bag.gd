@@ -72,7 +72,7 @@ func step(d: float) -> void:
 
 # ---- самбар нээх, хаах
 func show_panel(on: bool) -> void:
-	open = on; doll.visible = on; disc.visible = on; D.field.visible = not on; D.hero.visible = not on; D.trail.visible = not on; D.foes.show_all(not on)
+	open = on; doll.visible = on; disc.visible = on; D.field.visible = not on; D.hero.visible = not on; D.munkh.visible = not on; D.trail.visible = not on; D.foes.show_all(not on)
 	D.joy_id = -1; D.joy = Vector2.ZERO; D.press.clear(); D.grab.clear(); D.want = ""; D.ui.queue_redraw()
 	if on: env_was = D.env.background_color; D.env.background_color = BG; D.cam.fov = LENS; note = "Дарж өмсөнө. Өмссөнийг дарж тайлна."; diff = {}; toast = []; idle(0.0)
 	else: D.env.background_color = env_was; D.cam.fov = D.FOV; fresh = 0; D._camera(1.0)
@@ -146,4 +146,5 @@ func draw_button(ui: Control, p: Vector2, r: float) -> void:
 func draw_toast(ui: Control) -> void:
 	if toast.is_empty(): return
 	var k: float = D.u(); var a := clampf(toast[2] / 0.4, 0.0, 1.0); var w: float = D.font.get_string_size(toast[1], HORIZONTAL_ALIGNMENT_LEFT, -1, int(16 * k)).x; var c := Vector2(D.size.x / 2, 78 * k); box.bg_color = Color(0.10, 0.11, 0.14, 0.82 * a); box.border_color = Color(YELLOW, 0.8 * a); box.set_border_width_all(maxi(1, int(1.5 * k))); box.set_corner_radius_all(int(20 * k)); ui.draw_style_box(box, Rect2(c.x - w / 2 - 34 * k, c.y - 21 * k, w + 60 * k, 42 * k))
+	if toast[0] == "": D._text(toast[1], c, 16, Color(1, 0.97, 0.9, a)); return
 	_icon(ui, toast[0], Rect2(c.x - w / 2 - 26 * k, c.y - 18 * k, 36 * k, 36 * k), Color(1, 1, 1, a)); D._text(toast[1], c + Vector2(14 * k, 0), 16, Color(1, 0.97, 0.9, a))
