@@ -161,6 +161,7 @@ src = open(OUT + '../field.gd').read(); vec = lambda s: [tuple(map(float, x)) fo
 line = lambda n: next(l for l in src.splitlines() if l.startswith('const ' + n + ' ') or l.startswith('const ' + n + ':'))
 BOSS = vec(line('BOSS_SPOT'))[0]; MOBS = vec(line('MOB_SPOTS')); BOX = [float(x) for x in re.search(r'Rect2\((.*?)\)', line('BOX')).group(1).split(',')]; CHEST = vec(line('CHEST'))[0]; TREE_AT = vec(line('ANCIENT'))[0]; BRIDGE = vec(line('BRIDGE'))[0]
 MAIN = [(.3, 4.2), (.9, -.7), (2.6, -5), (1.0, -9.5), (-2.2, -13), (BRIDGE[0], BRIDGE[1] + 1.9), (BRIDGE[0], BRIDGE[1] - 1.9), (.2, -21.5), (4.2, -24.8), (4.0, -29.3), (.6, -32.6), (-.8, -36.2), BOSS]
+SEER, DOOR, MIRR, FIRE_, SIT_ = vec(line('SEER'))[0], vec(line('DOOR'))[0], vec(line('MIRROR')), vec(line('FIRE'))[0], vec(line('SEER_SPOT'))[0]   # Алтанцээжийн чөлөө
 SIDE = [[(.9, -.9), (-2.6, -3.6), (-7, -5.8), (-9.1, -8.4)],                              # хад руу
         [(2.6, -5), (6.8, -6.4), (10.4, -9.4), (11.2, -13), (10.4, -16.6), (9.2, -20.4), (6.6, -23.2), (4.2, -24.8)],   # буган чулуу, гарам
         [(-.6, -20.6), (-4.6, -22.6), (CHEST[0] + .6, CHEST[1] + .9), (-11.4, -28.6), (-7.6, -32.2), (-3.2, -32.0), (.6, -32.6)],   # өвөг мод
@@ -185,6 +186,7 @@ def ground(p):
     x, z = p[..., 0], p[..., 1]; h = .05 * np.sin(x * .9 + 1) * np.cos(z * .8) + .10 * np.sin(x * .31 + z * .23) + .02
     for a, b, k, sx, sz in HILLS: h = h + k * np.exp(-.5 * (((x - a) / sx) ** 2 + ((z - b) / sz) ** 2))
     flat = np.minimum(1, ss(3.6, 6.2, np.hypot(x - BOSS[0], z - BOSS[1]))) * ss(.3, 2.4, rim(p)) * ss(1.2, 3.2, np.hypot(x - CHEST[0], z - CHEST[1])) * ss(1.2, 2.6, np.hypot(x - DEER[0], z - DEER[1])); h = h * flat
+    h = h * ss(3.6, 6.0, np.hypot(x - SEER[0], (z - SEER[1] + .8) * .92))   # Алтанцээжийн чөлөө тэгш
     s = dist(p, stream); h = h * ss(.8, 2.8, s) + .02; h = h - .42 * (1 - ss(.45, 1.35, s)); br = np.maximum(np.abs(x - BRIDGE[0]) - .8, np.abs(z - BRIDGE[1]) - 2.6); h = np.where((br < 0) & (s > 1.2), np.minimum(h, .05), h)
     h = h * ss(3.0, 7.0, np.hypot(x - DEEP[0], z - DEEP[1])); return h + 1.1 * ss(.4, 6.5, edge2(p)) * ss(1.1, 3.4, s)   # горхи ойгоос цааш ч урссаар
 ST_, X0, Z0, NX, NZ = .5, -27., -74., 109, 189; gx, gz = np.meshgrid(X0 + ST_ * np.arange(NX), Z0 + ST_ * np.arange(NZ)); GP = np.stack([gx, gz], -1); HH = ground(GP)
@@ -269,8 +271,21 @@ main = np.concatenate([main, curve([BOSS, (.9, -47.5), (.4, -51.5), DEEP], 260)]
 for it in range(900):
     p = A([rng.uniform(-8, 10), rng.uniform(-66, -46)]); e = float(edge2(p))
     if lobe(p) < 1.5 and dist(p, main) > .7 and np.hypot(*(p - A(DEEP))) > 3.6 and not near_solid(p): put('grass' if rng.rand() < .8 else 'fern', *p, rng.uniform(.7, 1.2))
+# ---- Алтанцээжийн чөлөө: бусад ойн байрлалыг хөдөлгөхгүйгээр дундаас нь арилгаж, хадны ард хэдэн мод нэмнэ
+rng = np.random.RandomState(41); spath = np.concatenate([curve([(-.6, -20.6), (-1.5, -22.6), (-1.9, -25.0), (-1.2, -26.6)], 200), curve([(DOOR[0], DOOR[1] + .6), (DOOR[0], DOOR[1] - 1.2), (DOOR[0] + .1, -32.2)], 120)])
+def glade(x, z, m): return min(np.hypot(x - SEER[0], z - SEER[1] - .1) - 3.9, np.hypot(x - SEER[0], z - SEER[1] - 1.6) - 3.3, max(abs(x - DOOR[0]) - 3.9, abs(z - DOOR[1] + .6) - 1.0), float(dist(A([x, z]), spath)) - .55, max(abs(x + .8) - 4.6, abs(z + 23.9) - 2.5)) < m
+soft = ('grass', 'fern', 'flower'); clear = lambda x, z: float(dist(A([x, z]), spath)) < .5 or abs(x - DOOR[0]) < 3.5 and -31.4 < z < -30.0 or min(np.hypot(x - q[0], z - q[1]) for q in MIRR + [FIRE_, SIT_]) < .62
+for k in inst: inst[k] = [q for q in inst[k] if not (clear(q[0], q[2]) if k in soft else glade(q[0], q[2], .25))]
+solid = [q for q in solid if not (glade(q[0], q[1], .25) and q[3] < 99) and not (q[3] >= 99 and glade(q[0], q[1], .25))]; shade = [q for q in shade if not glade(q[0], q[1], .5)]; glow = [q for q in glow if not glade(q[0], q[1], .3)]
+for x, z, k in [(-5.7, -31.6, 'pine'), (-4.6, -31.75, 'scots'), (1.0, -31.6, 'pine'), (2.0, -30.9, 'scots'), (-6.3, -30.2, 'pine')]: put(k, x, z, rng.uniform(1.0, 1.2), KIND[k])
+for x, z in [(-5.9, -28.9), (1.9, -29.2), (2.2, -27.0), (-5.9, -26.0), (3.2, -24.6)]: put('bush', x, z, rng.uniform(.8, 1.1), .40, .5)
+for x, z in [(-5.3, -29.6), (1.25, -29.7), (-4.9, -29.75), (1.55, -28.3), (-5.6, -27.4)]: put('shroom', x, z, rng.uniform(.8, 1.1))
+for it in range(260):
+    p = A([rng.uniform(-6.4, 2.4), rng.uniform(-30, -23)]); q = np.hypot(p[0] - SEER[0], p[1] - SEER[1])
+    if 1.2 < q < 4.2 and not clear(*p) and not near_solid(p) and dist(p, main) > .7 and dist(p, side) > .6: put('grass' if rng.rand() < .86 else 'flower', *p, rng.uniform(.6, 1.0))
+shade.append((SIT_[0] + .1, SIT_[1] - .15, .55, .5)); side = np.concatenate([side, spath])
 # газрын өнгө: r зам, g сүүдэр, b горхины ёроол, a мөөгний гэрэл
-COL = np.zeros((NZ, NX, 4)); dm, ds, dw = dist(GP, main), dist(GP, side), dist(GP, stream); COL[..., 0] = np.maximum(1 - ss(.30, .85, dm), .92 * (1 - ss(.22, .70, ds))); COL[..., 0] = np.maximum(COL[..., 0], .80 * (1 - ss(2.4, 4.4, np.hypot(gx - BOSS[0], gz - BOSS[1])))); COL[..., 0] = np.maximum(COL[..., 0], .85 * (1 - ss(2.8, 5.6, np.hypot(gx - DEEP[0], gz - DEEP[1])))); COL[..., 2] = 1 - ss(.75, 1.25, dw)
+COL = np.zeros((NZ, NX, 4)); dm, ds, dw = dist(GP, main), dist(GP, side), dist(GP, stream); COL[..., 0] = np.maximum(1 - ss(.30, .85, dm), .92 * (1 - ss(.22, .70, ds))); COL[..., 0] = np.maximum(COL[..., 0], .80 * (1 - ss(2.4, 4.4, np.hypot(gx - BOSS[0], gz - BOSS[1])))); COL[..., 0] = np.maximum(COL[..., 0], .85 * (1 - ss(2.8, 5.6, np.hypot(gx - DEEP[0], gz - DEEP[1])))); COL[..., 0] = np.maximum(COL[..., 0], .55 * (1 - ss(.5, 1.7, np.hypot(gx + .3, gz + 27.3)))); COL[..., 2] = 1 - ss(.75, 1.25, dw)
 for L_, ch in ((shade, 1), (glow, 3)):
     for x, z, q, k in L_: d = np.hypot(gx - x, gz - z) / q; COL[..., ch] = np.maximum(COL[..., ch], k * (1 - ss(.30, 1.05, d)))
 COL[..., 1] = np.maximum(COL[..., 1], .35 * ss(.2, 2.5, edge2(GP))); COL = (np.clip(COL, 0, 1) * 255).round().astype('u1')

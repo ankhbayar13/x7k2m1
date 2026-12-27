@@ -25,6 +25,15 @@ const NOOK := Vector2(3.72, -7.46)       # хөндий гуалингийн т�
 const MUNKH_SPOT := Vector2(3.02, -7.92)
 const TALK_J := Vector2(2.02, -7.66)
 const TALK_M := Vector2(2.62, -7.72)
+# Алтанцээж, сүүдрийн оньсого (tseej.gd): чөлөө газрын төв, хаалгатай хад (урд талынх нь гол), толин чулуу 1-3, хөшөө [хүн, шувуу, хүн], гал, суух газар, ярих үеийн хоёрын байр
+const SEER := Vector2(-2.2, -27.0)
+const DOOR := Vector2(-2.2, -30.2)
+const MIRROR: Array[Vector2] = [Vector2(-2.9, -23.9), Vector2(1.3, -25.2), Vector2(-4.08, -26.77)]
+const STONES: Array[Vector2] = [Vector2(-3.37, -29.2), Vector2(-3.41, -28.0), Vector2(-2.46, -28.6)]
+const FIRE := Vector2(0.05, -27.75)
+const SEER_SPOT := Vector2(0.62, -28.45)
+const SEER_J := Vector2(-0.80, -27.35)
+const SEER_M := Vector2(-0.20, -26.85)
 const MOB_SPOTS: Array[Vector2] = [Vector2(-3.6, 1.2), Vector2(-6.2, -2.9), Vector2(6.0, -9.6), Vector2(12.4, -20.0), Vector2(-7.6, -19.6), Vector2(-10.5, -30.0), Vector2(9.8, -27.5), Vector2(5.6, -36.0)]
 var mats: Array[ShaderMaterial] = []
 var solid: Array = []                # [төв, радиус, дээд өндөр]

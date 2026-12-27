@@ -7,7 +7,7 @@ const SIT := {"uarmL": Vector3(-8.6, -66.4, 23.8), "farmL": Vector3(-41, 0, 0), 
 const HOLD := {"uarmR": Vector3(-8, 0, -14), "farmR": Vector3(-86, 0, 0)}   # зогсохдоо таягаа тулна
 const POSE := {   # дохио (gesture): зогсож заах, таягаа өргөх; сууж байхад баруун гараараа
 	"point": {"uarmR": Vector3(-8, 0, -14), "farmR": Vector3(-86, 0, 0), "uarmL": Vector3(-88, 34, 0), "farmL": Vector3(-4, 0, 0), "chest": Vector3(0, -8, 0)},
-	"raise": {"uarmR": Vector3(-148, 0, -26), "farmR": Vector3(-26, 0, 0), "handR": Vector3(66, 0, 0), "uarmL": Vector3(-28, 0, 46), "farmL": Vector3(-34, 0, 0), "chest": Vector3(-8, 0, 0)}}
+	"raise": {"uarmR": Vector3(-148, 0, -26), "farmR": Vector3(-26, 0, 0), "handR": Vector3(66, 0, 0), "uarmL": Vector3(-6, 0, 66), "farmL": Vector3(-16, 0, 0), "handL": Vector3(0, 0, 14), "chest": Vector3(-8, 0, 0)}}
 var seat := false: set = _sit
 func _init() -> void: super(); scale = Vector3.ONE * SIZE; zoom = SIZE; seat = false
 func _file() -> String: return "res://d3/tseej.glb"
