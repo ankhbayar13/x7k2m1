@@ -3,7 +3,8 @@
 Өндөр 1.0 (хөлөөс оройн үс хүртэл), +z урагш, +x түүний зүүн тал. Хэмжээ, хээг art/jangar_parts-аас авсан.
 Ясны нэр, дараалал нь бөхийн body.gd-тэй ижил 16 яс, дээр нь хормой, гэзэг, тууз, бүсний яс нэмсэн.
 python3 game/tools/build3d.py   (numpy, scipy, pillow, scikit-image)"""
-import numpy as np, json, struct, os
+import numpy as np, json, struct, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 from skimage import measure
@@ -42,46 +43,10 @@ def trim(im, cx):  # мөрний алтан хөвөөг авна (ханцуй
     a = np.asarray(im).copy(); y, x = np.mgrid[:a.shape[0], :a.shape[1]]; m = (np.abs(x - cx) > 88) & (y > 50) & (y < 215); a[m, 3] = 0
     if cx > 130: a[(x - cx > 78) & (y > 40) & (y < 215)] = [38, 66, 158, 255]
     return Image.fromarray(a)
-def face_tex():
-    """нүүр: эзний 2026-12-26-ны зургаас (урд царай) цэгээр нь хуулж, том хэмжээгээр цэвэр зурсан. Цэгүүд 1120x1000 томруулсан зургийн координатаар, зүүн тал; баруун нь толин тусгал"""
-    from scipy.interpolate import splprep, splev
-    K = 4; W, H = 480 * K, 360 * K; f = 3 * K; T = lambda P: [(((x - 562) * .164 + 80) * f, (133 - (930 - y) * .164) * f) for x, y in P]
-    def sm(P, k=60, close=True):   # булангуудыг (давхардсан цэг) хэвээр үлдээж гөлгөрүүлнэ
-        P = A(P + [P[0]] if close else P, float); q, _ = splprep(P.T, s=len(P) * 2, per=close, k=3); return list(zip(*splev(np.linspace(0, 1, k * 3), q)))
-    sk = tuple((SKIN * 255).astype(int)); im = Image.new('RGB', (W, H), sk)
-    def rnd(P):   # зөөлөн өнцгийг муруй болгож, хурц өнцгийг (сормуус, хөмсөгний үзүүр) хэвээр үлдээнэ
-        P = [A(p, float) for p in P]
-        for _ in range(3):
-            Q = []
-            for i, p in enumerate(P):
-                a, b = P[i - 1], P[(i + 1) % len(P)]; u, v = a - p, b - p; c = (u @ v) / (np.linalg.norm(u) * np.linalg.norm(v) + 1e-9); Q += [p] if c > -.45 else [p + u * .25, p + v * .25]
-            P = Q
-        return [tuple(p) for p in P]
-    def soft(P, col, blur, al):
-        m = Image.new('L', (W, H)); d = ImageDraw.Draw(m); d.polygon(T(P), fill=int(255 * al)); m = Image.fromarray(nd.gaussian_filter(np.asarray(m), blur * K)); im.paste(Image.new('RGB', (W, H), col), (0, 0), m); im.paste(Image.new('RGB', (W, H), col), (0, 0), Image.fromarray(np.asarray(m)[:, ::-1]))
-    def poly(P, col): P = rnd(P); d = ImageDraw.Draw(im); q = T(P); d.polygon(q, fill=col); d.polygon([(W - x, y) for x, y in q], fill=col)
-    ell = lambda cx, cy, rx, ry, n=80: [(cx + rx * np.cos(t), cy + ry * np.sin(t)) for t in np.linspace(0, 2 * np.pi, n)]
-    soft([(200, 300), (330, 296), (440, 340), (500, 330), (515, 385), (455, 412), (400, 330), (230, 330)], (236, 140, 84), 2.2, .55)       # нүдний дээд сүүдэр
-    soft([(250, 432), (350, 452), (430, 428), (350, 462)], (232, 146, 92), 1.2, .5)                                                          # доод зовхи
-    soft(ell(562, 585, 58, 34), (238, 150, 98), 2.2, .55)
-    soft(ell(300, 560, 80, 40), (255, 160, 108), 7, .35)                                                                                        # хацар
-    poly([(250, 330), (300, 318), (390, 330), (428, 366), (445, 402), (424, 424), (380, 438), (325, 438), (278, 426), (248, 402), (234, 366)], (250, 250, 252))
-    m0 = im.copy(); poly(ell(352, 368, 60, 67), (26, 14, 13)); poly(ell(352, 370, 52, 59), (92, 48, 32)); poly(ell(352, 392, 40, 34), (134, 74, 46)); poly(ell(351, 366, 31, 34), (16, 9, 9)); poly(ell(367, 356, 15, 16), (255, 255, 255))
-    # дээд сормуус: зузаан, гадна буланд үзүүртэй
-    poly([(184, 322), (232, 308), (292, 301), (352, 303), (402, 316), (432, 340), (447, 372), (457, 405), (441, 396), (424, 368), (396, 346), (352, 335), (300, 333), (252, 340), (240, 352), (238, 372), (250, 410), (228, 388), (206, 352)], (18, 10, 11))
-    d = ImageDraw.Draw(im)
-    for q in (T(sm([(250, 408), (290, 430), (350, 441), (408, 433), (440, 408)], close=False)),):
-        d.line(q, fill=(150, 84, 58), width=int(1.0 * f)); d.line([(W - x, y) for x, y in q], fill=(150, 84, 58), width=int(1.0 * f))
-    poly([(166, 262), (184, 234), (214, 200), (254, 171), (272, 174), (332, 206), (402, 243), (452, 274), (489, 303), (500, 291), (507, 318), (501, 346), (486, 352), (450, 345), (400, 320), (340, 286), (282, 259), (242, 247), (206, 248), (182, 255)], (24, 14, 15))
-    soft([(250, 190), (330, 226), (440, 290), (420, 296), (320, 250), (240, 215)], (52, 32, 30), .8, .8)
-    # хамар, ам
-    poly([(506, 566), (520, 554), (562, 562), (562, 622), (540, 606), (516, 588)], (231, 142, 92)); poly(ell(530, 579, 13, 6), (140, 66, 44)); poly([(544, 556), (562, 550), (562, 566)], (250, 178, 122))
-    M_ = sm([(406, 666), (424, 680), (452, 688), (562, 690), (672, 688), (702, 680), (734, 660)], close=False); q = T(M_); d.line(q, fill=(98, 40, 28), width=int(2.1 * f), joint='curve')
-    for x, y in (q[0], q[-1]): r = 1.35 * f; d.ellipse((x - r, y - r, x + r, y + r), fill=(98, 40, 28))
-    soft([(505, 744), (562, 738), (562, 776), (532, 768)], (226, 134, 92), .9, .85)
-    return im.resize((480, 360), Image.LANCZOS)
 FBOX = (76, 120, 236, 240)
-put('face', face_tex(), 0, 0)
+# царай нь тусдаа: tools/build_face.py -> env/tsarai.png, d3/tsarai.gd шэйдэр. (0..480, 0..360) хэсэгт Мөнхийн хувцасны зургууд
+from munkh_art import ART as MUNKH
+for n_, (im_, x_, y_) in MUNKH.items(): put(n_, im_, x_, y_)
 tf = Image.new('RGBA', ART('f_torso').size); tf.alpha_composite(ART('f_collar')); tf.alpha_composite(ART('f_torso')); put('tf', filled(trim(tf, 134)), 484, 0); put('tb', filled(trim(ART('b_torso'), 120)), 756, 0)
 sk = ART('f_skf').convert('RGB'); put('skirt', sk.transform((300, 330), Image.QUAD, (39, 6, 5, 219, 211, 219, 175, 6), 3), 0, 364)
 put('medal', filled(ART('f_fur')).crop((241, 59, 324, 142)).resize((128, 128), 3), 304, 364)
@@ -231,6 +196,7 @@ ys = A([-3, 2, 8, 16, 28, 43, 62, 88, 113, 143, 165, 185, 203, 214, 219.])
 wx = curve(ys, [11, 20, 29.5, 39.5, 51, 60, 66, 68.5, 69.5, 70, 68, 61, 45, 25, 2])
 zf = curve(ys, [74, 84, 89, 91, 91, 95, 97, 95, 98, 100, 96, 84, 60, 34, 2])
 zb = curve(ys, [56, 46, 32, 16, -6, -38, -66, -80, -87, -90, -86, -74, -54, -30, -6])
+NOSE = 17; EAR = 1.
 def head():
     yy = np.unique(np.r_[[-3, 0, 4, 9, 15], np.linspace(22, 50, 6), np.linspace(50, 104, 14), np.linspace(114, 219, 8)]); n = 44; V = []
     t = np.arange(n) / n * 2 * np.pi
@@ -238,13 +204,13 @@ def head():
         c0 = min(20., (zf(y) + zb(y)) / 2 + 8); ex = 2.12 + .25 * np.exp(-((y - 88) / 26) ** 2) if y < 170 else 2.0
         c, s = np.cos(t), np.sin(t); x = np.sign(c) * abs(c) ** (2 / ex) * wx(y); z = np.sign(s) * abs(s) ** (2 / ex); z = c0 + np.where(z > 0, z * (zf(y) - c0), z * (c0 - zb(y)))
         if y > 0:  # хамар, уруул, нүдний хонхор
-            f = np.where(s > 0, 1, 0); z = z + f * (17 * np.exp(-(x / 9.5) ** 2 - ((y - 60) / np.where(y > 60, 15, 7)) ** 2) + 5 * np.exp(-(x / 8) ** 2 - ((y - 82) / 14) ** 2) + 4 * np.exp(-(x / 20) ** 2 - ((y - 40) / 7) ** 2) + 3 * np.exp(-(x / 40) ** 2 - ((y - 116) / 10) ** 2) - 4 * np.exp(-((abs(x) - 34) / 18) ** 2 - ((y - 88) / 12) ** 2))
+            f = np.where(s > 0, 1, 0); z = z + f * (NOSE * np.exp(-(x / 9.5) ** 2 - ((y - 60) / np.where(y > 60, 15, 7)) ** 2) + 5 * np.exp(-(x / 8) ** 2 - ((y - 82) / 14) ** 2) + 4 * np.exp(-(x / 20) ** 2 - ((y - 40) / 7) ** 2) + 3 * np.exp(-(x / 40) ** 2 - ((y - 116) / 10) ** 2) - 4 * np.exp(-((abs(x) - 34) / 18) ** 2 - ((y - 88) / 12) ** 2))
         V.append(np.stack([x, np.full(n, y), z], -1))
     P = np.concatenate(V); F = grid(len(yy), n); o = len(P); P = np.r_[P, [[0, -3.2, 66], [0, 220, 4]]]
     j = np.arange(n); F = np.r_[F, np.c_[(len(yy) - 1) * n + j, (len(yy) - 1) * n + (j + 1) % n, np.full(n, o + 1)], np.c_[(j + 1) % n, j, np.full(n, o)]]
     px, py = P[:, 0] + 156, 253 - P[:, 1]; u = (px - FBOX[0]) / (FBOX[2] - FBOX[0]); v = (py - FBOX[1]) / (FBOX[3] - FBOX[1])
-    SNH = (P - A([0, 78, -30])) * A([1., .55, 1.05]) + A([0, 34, 26]); neck = smooth(-P[:, 1], -16, 2)[:, None]; uv = uvr('face', u, v); fr = (P[F][:, :, 2] > 14).all(1)
-    add(hp(*P.T), F[fr], 1., 'head', uv=uv, shade=.42, out=hp(0, 100, 0), skin=1, sn=SNH, ol=1. * (P[:, 1] > 5)); add(hp(*P.T), F[~fr], SKIN * (1 - neck) + SKIN2 * neck, 'head', shade=.42, out=hp(0, 100, 0), skin=1, sn=SNH, ol=1. * (P[:, 1] > 5))
+    SNH = (P - A([0, 78, -30])) * A([1., .55, 1.05]) + A([0, 34, 26]); neck = smooth(-P[:, 1], -16, 2)[:, None]; uv = np.stack([u, v], -1); fr = (P[F][:, :, 2] > 14).all(1)   # нүүрний UV: 0..1 = FBOX, build_face.py-ийн суурь зураг
+    add(hp(*P.T), F[fr], SKIN, 'head', mesh='face', uv=uv, shade=.42, out=hp(0, 100, 0), skin=1, sn=SNH, ol=1. * (P[:, 1] > 5)); add(hp(*P.T), F[~fr], SKIN * (1 - neck) + SKIN2 * neck, 'head', shade=.42, out=hp(0, 100, 0), skin=1, sn=SNH, ol=1. * (P[:, 1] > 5))
     # эрүүний тасралтгүй хар зураас: чихний доороос эрүү хүртэл (зургийнх шиг)
     L_ = []
     for q in np.linspace(0, 1, 21):
@@ -252,7 +218,7 @@ def head():
     L_ = A(L_); L_ = np.r_[L_, mirror(L_[:-1])[::-1]]; kk = np.linspace(0, 1, len(L_)); pipe(L_, .0004 + .0013 * smooth(np.minimum(kk, 1 - kk), 0, .18), A((.13, .07, .06)), 'head'); M[CUR][-1][7][:, 0] = 0
     for s in (1, -1):  # чих
         a = np.radians(24) * s; rot = A([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]]); 
-        V, F = ball((0, 0, 0), (9, 30, 20), 26, 18, rot); V[:, 1] *= 1 + .1 * np.sign(V[:, 1]); add(hp(V[:, 0] + 76 * s, V[:, 1] + 72, V[:, 2] - 14), F, SKIN, 'head', shade=.7, out=hp(76 * s, 72, -14), skin=1)
+        V, F = ball((0, 0, 0), (9, 30 * EAR, 20 * EAR), 26, 18, rot); V[:, 1] *= 1 + .1 * np.sign(V[:, 1]); add(hp(V[:, 0] + 76 * s, V[:, 1] + 72, V[:, 2] - 14), F, SKIN, 'head', shade=.7, out=hp(76 * s, 72, -14), skin=1)
         V, F = ball((0, 0, 0), (6.5, 20, 12), 18, 13, rot); add(hp(V[:, 0] + 80.5 * s, V[:, 1] + 75, V[:, 2] - 11), F, SKIN2 * .93, 'head', shade=.7, out=hp(80.5 * s, 75, -11), skin=1, ol=0)
         V, F = ball((0, 0, 0), (6, 9, 6), 12, 9, rot); add(hp(V[:, 0] + 82.5 * s, V[:, 1] + 70, V[:, 2] - 8), F, SKIN * .97, 'head', shade=.7, out=hp(82.5 * s, 70, -8), skin=1, ol=0)
     V, F, _, k = tube((0, .69, -.012), (0, .79, -.006), .047, .043, 20, 6); add(V, F, np.where(k[:, None] > .4, SKIN2, SKIN * .95), 'head', shade=.6, skin=1)
@@ -371,9 +337,9 @@ for s in (1, -1): arm(s)
 def cap_sdf(P, a, b, r0, r1=None):
     r1 = r1 or r0; a, b = A(a, float), A(b, float); ab = b - a; t = np.clip(((P - a) @ ab) / (ab @ ab), 0, 1); return np.linalg.norm(P - a - t[..., None] * ab, axis=-1) - (r0 + (r1 - r0) * t)
 def smin(a, b, k): h = np.clip(.5 + .5 * (b - a) / k, 0, 1); return b + (a - b) * h - k * h * (1 - h)
-def hand(form):
+def hand(form, st=5.0):
     # орон нутгийн тэнхлэг: -y хурууны зүг, +x эрхий хуруу руу (урагш), +z гарын ар
-    g = np.arange(-56, 57, 5.0); h = np.arange(-112, 26, 5.0); X, Y, Z = np.meshgrid(g, h, g, indexing='ij'); P = np.stack([X, Y, Z], -1)
+    g = np.arange(-56, 57, st); h = np.arange(-112, 26, st); X, Y, Z = np.meshgrid(g, h, g, indexing='ij'); P = np.stack([X, Y, Z], -1)
     q = np.abs(P - A([0, -30, 0])) - A([17, 16, 6]); D = np.linalg.norm(np.maximum(q, 0), axis=-1) + np.minimum(q.max(-1), 0) - 11; D = smin(D, cap_sdf(P, (0, 6, 0), (0, -14, 0), 20, 22), 12)
     fx = [20, 7, -6.5, -19]; ln = [1, 1.08, 1.02, .84]
     for x, l in zip(fx, ln):
@@ -385,7 +351,7 @@ def hand(form):
     elif form == 0: f = smin(cap_sdf(P, (20, -18, -6), (30, -36, -16), 9.5, 8.8), cap_sdf(P, (30, -36, -16), (15, -50, -30), 8.8, 7.6), 3)
     else: f = smin(cap_sdf(P, (20, -18, -6), (33, -32, -20), 9.5, 8.8), cap_sdf(P, (33, -32, -20), (22, -42, -38), 8.8, 7.4), 3)
     D = smin(D, f, 4); V, F, _, _ = measure.marching_cubes(D, 0); G = np.stack([nd.map_coordinates(q, V.T, order=1) for q in np.gradient(nd.gaussian_filter(D, .6))], -1); G /= np.linalg.norm(G, axis=1, keepdims=True)
-    V = V * 5.0 + A([-56, -112, -56]); x = V[:, 0] / np.interp(V[:, 1], [-95, -50], [1.7, 1]) if form == 2 else V[:, 0]
+    V = V * st + A([-56, -112, -56]); x = V[:, 0] / np.interp(V[:, 1], [-95, -50], [1.7, 1]) if form == 2 else V[:, 0]
     cr = np.max([np.exp(-((x - g) / 2.2) ** 2) for g in (13.5, .2, -12.7)], 0) * smooth(-V[:, 1], 44, 52); return V, F[:, ::-1], G, SKIN + (SKIN2 * .8 - SKIN) * (cr * .85)[:, None]
 for form in range(3):
     V0, F0, G0, C0 = hand(form)
@@ -579,17 +545,20 @@ def sword():
 sword()
 
 # ---------- нөөц өнгө: зураг ачаалагдахгүй бол шэйдэр UV2.y дахь дугаараар энэ палитраас өнгө авна (UV2.y = 2 * дугаар + арьс)
-def palette(n=32):
+def palette(n=32, own=True):
     from scipy.cluster.vq import kmeans2
     px = np.asarray(atlas.convert('RGB'), float); at = lambda U: px[np.clip((U[:, 1] * S).astype(int), 0, S - 1), np.clip((U[:, 0] * S).astype(int), 0, S - 1)]
-    al = np.concatenate([at(x[3]) for L_ in M.values() for x in L_]); wt = (al > 250).all(1); np.random.seed(1); K = kmeans2(al[~wt], n - 1, minit='++', seed=1)[0]; K = np.r_[[[255., 255., 255.]], K]
+    al = np.concatenate([at(x[3]) for k, L_ in M.items() if k != 'face' for x in L_]); wt = (al > 250).all(1)
+    if own: K = kmeans2(al[~wt], n - 1, minit='++', seed=1)[0]; K = np.r_[[[255., 255., 255.]], K]
+    else: import re; K = A([[float(v) for v in q.split(',')] for q in re.findall(r'vec3\(([\d., ]+)\)', open(OUT + 'pal.gd').read())]) * 255
     for L_ in M.values():
-        for x in L_: i = ((at(x[3])[:, None] - K[None]) ** 2).sum(2).argmin(1); x[7][:, 1] = 2 * i + x[7][:, 1]
+        for x in L_: i = ((at(x[3])[:, None] - K[None]) ** 2).sum(2).argmin(1) if L_ is not M.get('face') else 0; x[7][:, 1] = 2 * i + x[7][:, 1]
+    if not own: return
     k = K / 255
     open(OUT + 'pal.gd', 'w').write('# tools/build3d.py үүсгэсэн нөөц өнгөнүүд\nconst PAL := "const vec3 PAL[%d] = vec3[](%s);"\n' % (n, ', '.join('vec3(%.3f, %.3f, %.3f)' % tuple(c) for c in k)))
 
 # ---------- GLB бичих
-def write(path):
+def write(path, whole=('body', 'deel', 'har'), own=True):   # whole: хар хүрээ нь тусдаа тортой хэсгүүд, own: нөөц өнгийг шинээр бодох эсэх (үгүй бол pal.gd-ээс)
     buf = bytearray(); views = []; acc = []
     def ac(a, ct, ty, tgt=None, mm=False):
         while len(buf) % 4: buf.append(0)
@@ -606,8 +575,8 @@ def write(path):
     for x in nodes:
         if not x['children']: del x['children']
     ib = np.tile(np.eye(4, dtype='f4'), (len(BN), 1, 1)); ib[:, 3, :3] = -A([J[n] for n in BN]); ibm = ac(ib.reshape(-1, 16).astype('<f4'), 5126, 'MAT4'); top = [0]; tot = 0
-    palette()
-    for k in ('body', 'deel', 'har'): M[k + '_l'] = [x[:6] + (x[6][x[7][x[6], 0].max(1) > .01],) + x[7:] for x in M[k]]   # хар хүрээ тусдаа тор: жинхэнэ нормалиар тэлнэ, хүрээгүй хэсэггүй
+    palette(own=own)
+    for k in whole: M[k + '_l'] = [x[:6] + (x[6][x[7][x[6], 0].max(1) > .01],) + x[7:] for x in M[k] + (M['face'] if k == 'body' else [])]   # хар хүрээ тусдаа тор: жинхэнэ нормалиар тэлнэ, хүрээгүй хэсэггүй
     for name, L_ in M.items():
         o = 0; Fs = []; 
         for x in L_: Fs.append(x[6] + o); o += len(x[0])
@@ -617,4 +586,4 @@ def write(path):
     g = dict(asset=dict(version='2.0'), scene=0, scenes=[dict(nodes=top)], nodes=nodes, meshes=meshes, skins=[dict(joints=list(range(len(BN))), inverseBindMatrices=ibm, skeleton=0)], accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(buf))])
     js = json.dumps(g).encode(); js += b' ' * (-len(js) % 4); buf += b'\0' * (-len(buf) % 4)
     open(path, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(js) + len(buf)) + struct.pack('<I4s', len(js), b'JSON') + js + struct.pack('<I4s', len(buf), b'BIN\0') + bytes(buf)); print('гурвалжин', tot)
-if __name__ == '__main__': write(OUT + 'jangar.glb'); atlas.save(OUT + 'atlas.png', optimize=True); import runpy; runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pack_tex.py'))
+if __name__ == '__main__': write(OUT + 'jangar.glb'); atlas.save(OUT + 'atlas.png', optimize=True); import build_munkh; build_munkh.main(); import runpy; runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pack_tex.py'))

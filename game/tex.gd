@@ -7,7 +7,13 @@ static func get_tex() -> ImageTexture:
 	if tex == null: img = load("res://env/tex.png"); if img.get_format() != Image.FORMAT_RGBA8: img.convert(Image.FORMAT_RGBA8)
 	if tex == null: tex = ImageTexture.create_from_image(img)
 	return tex
-static func again() -> void: get_tex().update(img)   # дахин ачаалах: програм руу эргэж ороход
+static var fimg: Image
+static var ftex: ImageTexture
+static func get_face() -> ImageTexture:   # царайны SDF зураг (tools/build_face.py): мөн mipmap-гүй RGBA
+	if ftex == null: fimg = load("res://env/tsarai.png"); if fimg.get_format() != Image.FORMAT_RGBA8: fimg.convert(Image.FORMAT_RGBA8)
+	if ftex == null: ftex = ImageTexture.create_from_image(fimg)
+	return ftex
+static func again() -> void: get_face().update(fimg); get_tex().update(img)   # дахин ачаалах: програм руу эргэж ороход
 const FACE := Rect2(1300, 700, 160, 160)
 const ITEMS := ["malgai", "muruvch", "deel", "bugui", "bus", "gutal", "gutal2", "tulhuur", "tsunh", "har"]   # tools/build_icons.py-ийн дараалал
 static func item(n: String) -> Rect2:

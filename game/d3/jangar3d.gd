@@ -4,6 +4,7 @@
 # Гэзэг, тууз, бүс, хормой нь пүрштэй: биеийн хурд, эргэлтийг дагаж хоцорч хийсэнэ. Өнцөг бүгд градусаар.
 extends Node3D
 const Tex := preload("res://tex.gd")
+const Face := preload("res://d3/face.gd")
 # Будгийг tex.png-ээс авна; жижигрүүлсэн хувилбарыг өөрөө сонгоно. Зураггүй бол PAL-аас (UV2.y = 2 * дугаар + арьс)
 const PAINT := Tex.HEAD + preload("res://d3/pal.gd").PAL + "varying vec3 spare;
 vec3 at(vec2 uv, float i){ vec3 k = i < .5 ? vec3(0., 0., 1024.) : (i < 1.5 ? vec3(1024., 0., 512.) : (i < 2.5 ? vec3(1024., 512., 256.) : vec3(1280., 512., 128.))); return textureLod(tex, (k.xy + clamp(uv * k.z, .5, k.z - .5)) / vec2(2048., 1024.), 0.).rgb; }
@@ -52,16 +53,25 @@ var O := Vector3.ZERO   # аарцгийн шилжилт
 var air := 0.0          # газраас хөндийрсөн өндөр
 var spr := {}           # пүрш: нэр -> [өнцөг, хурд]
 var last_y := 0.0
+var face: Face              # царай: face.mood, face.speak(бичвэр)
+var hold := {}              # ярианы дохио: яс -> өнцөг (GEST), hold_w жингээр холино
+var hold_w := 0.0
+var hold_on := false
+var tip := Vector3.ZERO     # толгойн нэмэлт эргэлт: ярианд харах зүг, дохих
 var land := Callable()   # land.call(x, z) -> газрын өндөр; өгвөл хөл налууг дагана. Дүрийн position.y нь голын доорх газрын өндөр байна
 
+func _file() -> String: return "res://d3/jangar.glb"   # munkh3d.gd эдгээрийг өөрчилнө
+func _who() -> String: return "jangar"
+func _whole() -> Array: return ["body", "deel", "har"]
 func _init() -> void:
-	var g: Node3D = load("res://d3/jangar.glb").instantiate(); add_child(g)
+	var g: Node3D = load(_file()).instantiate(); add_child(g)
 	sk = g.find_children("*", "Skeleton3D", true, false)[0]
 	mat = ShaderMaterial.new(); mat.shader = Shader.new(); mat.shader.code = TOON; mat.set_shader_parameter("tex", Tex.get_tex())
 	var ol := ShaderMaterial.new(); ol.shader = Shader.new(); ol.shader.code = LINE; ol.set_shader_parameter("tex", Tex.get_tex())
 	var lined: ShaderMaterial = mat.duplicate(); lined.next_pass = ol
 	for m in g.find_children("*", "MeshInstance3D", true, false): m.material_override = lined; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.extra_cull_margin = 1.0; part[String(m.name)] = m
-	for k in ['body', 'deel', 'har']: part[k].material_override = mat; part[k + '_l'].material_override = ol   # биеийн хүрээ тусдаа, хөнгөн тор
+	for k in _whole(): part[k].material_override = mat; part[k + '_l'].material_override = ol   # биеийн хүрээ тусдаа, хөнгөн тор
+	face = Face.new(_who(), TOON); part.face.material_override = face.mat
 	for i in sk.get_bone_count(): rest[sk.get_bone_name(i)] = i
 	look = look; _arm(false); pose()
 func _wear(v: String) -> void:   # хувцасны бүтэн төрх солих: "deel" цэнхэр, "har" хар сүүдэр
@@ -72,12 +82,14 @@ func _arm(v: bool) -> void:
 	part.sword.visible = v; part.hilt.visible = not v; hand[1] = 1 if v else 0; hands()
 func hands() -> void:
 	for f in 3: part["handL%d" % f].visible = hand[0] == f; part["handR%d" % f].visible = hand[1] == f
+func gesture(g: Dictionary) -> void:   # {} бол гараа буулгана
+	hold_on = not g.is_empty(); if hold_on: hold = g
 func act(n: String) -> void: act_name = n; act_t = 0.0
 func busy() -> bool: return act_name != ""
 func _process(d: float) -> void: step(minf(d, 0.05) * speed)
 func step(d: float) -> void:
 	t += d; var hz := lerpf(1.15, 1.62, clampf((vel - WALK) / (RUN - WALK), 0.0, 1.0)) * clampf(vel / WALK, 0.55, 1.0); ph = fposmod(ph + d * hz, 1.0) if vel > 0.02 else ph
-	_act(d)
+	_act(d); face.step(d); hold_w = move_toward(hold_w, 1.0 if hold_on else 0.0, d * 4.5)
 	pose(d)
 
 # ---- хувиргалт
@@ -107,6 +119,10 @@ func pose(d := 0.0) -> void:
 	if climb != "": _climb()
 	elif lift > 0.01: _mix(_jump, clampf(lift * 9.0, 0.0, 1.0))
 	if act_name != "": _action()
+	if hold_w > 0.0:
+		var hw := smoothstep(0.0, 1.0, hold_w)
+		for b in hold: P[b] = (P.get(b, Vector3.ZERO) as Vector3).lerp(hold[b], hw)
+	if tip != Vector3.ZERO: P.head = (P.get("head", Vector3.ZERO) as Vector3) + tip
 	var f: Vector3 = P.get("uarmR", Vector3.ZERO); q("fur", clampf(f.x * 0.34, -46.0, 16.0), clampf(f.y * 0.22, -16.0, 14.0), clampf(f.z * 0.4, -14.0, 6.0))   # үслэг мөрөвч гарыг хагас дагана
 	_cape()
 	if d > 0.0: _springs(d)
@@ -132,7 +148,7 @@ func _mix(f: Callable, w: float) -> void:
 func _slope() -> void:
 	var f := global_basis.z; f.y = 0.0; f = f.normalized(); var c := global_position; var h0: float = land.call(c.x, c.z); land0 = h0; var gy := []; var W := []
 	for s in ["footL", "footR"]:
-		var p := sk.global_transform * sk.get_bone_global_pose(rest[s]).origin; W.append(p); gy.append(_land(p.x, p.z) - h0)
+		var p := sk.global_transform * sk.get_bone_global_pose(rest[s]).origin; W.append(p); gy.append((_land(p.x, p.z) - h0) / zoom)
 	var lo := minf(gy[0], gy[1]); var am := 0.0; var hi := 0.0
 	for i in 2:
 		var k: String = ["L", "R"][i]; var p: Vector3 = W[i]; var up := rad_to_deg(atan((_land(p.x + f.x * 0.08, p.z + f.z * 0.08) - _land(p.x - f.x * 0.08, p.z - f.z * 0.08)) / 0.16))
@@ -144,8 +160,9 @@ func _slope() -> void:
 	sk.set_bone_pose_rotation(rest.skF, Quaternion.from_euler(e * (PI / 180.0)))
 func _low(p: Vector3) -> float:   # цэгийн газраас дээших өндөр
 	if not land.is_valid(): return p.y
-	var w := sk.global_transform * p; land0 = land.call(global_position.x, global_position.z); return w.y - _land(w.x, w.z)
+	var w := sk.global_transform * p; land0 = land.call(global_position.x, global_position.z); return (w.y - _land(w.x, w.z)) / zoom
 var land0 := 0.0
+var zoom := 1.0             # дүрийн хэмжээ (Мөнх 0.74): хөлийн өндрийг дэлхийн хэмжээнээс буцаан бодно
 func _land(x: float, z: float) -> float: var g: float = land.call(x, z); return g if absf(g - land0) < 0.45 else land0   # хадны ирмэгийг тооцохгүй
 # хамгийн доод хөлийн улыг газарт хүргэнэ: хөл газраас хөндийрөхгүй, шигдэхгүй
 func _ground() -> void:

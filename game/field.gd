@@ -16,6 +16,11 @@ const ANCIENT := Vector2(-10.9, -26.3)   # өвөг мод
 const BRIDGE := Vector2(-2.6, -17.0)     # гүүрний төв, урт нь z дагуу
 # боссын талбайн төв, жижиг мангасуудын үүр (x, z). Тулааны код эндээс уншина
 const BOSS_SPOT := Vector2(0.0, -41.0)
+# Мөнхийн нуугдсан газар (гуалингийн цаана), ярих үеийн хоёрын байр (munkh.gd)
+const NOOK := Vector2(3.72, -7.46)       # хөндий гуалингийн төв
+const MUNKH_SPOT := Vector2(3.02, -7.92)
+const TALK_J := Vector2(2.02, -7.66)
+const TALK_M := Vector2(2.62, -7.72)
 const MOB_SPOTS: Array[Vector2] = [Vector2(-3.6, 1.2), Vector2(-6.2, -2.9), Vector2(6.0, -9.6), Vector2(12.4, -20.0), Vector2(-7.6, -19.6), Vector2(-10.5, -30.0), Vector2(9.8, -27.5), Vector2(5.6, -36.0)]
 var mats: Array[ShaderMaterial] = []
 var solid: Array = []                # [төв, радиус, дээд өндөр]
@@ -91,6 +96,7 @@ static var shaders := {}
 var shared := {}
 var veg: Array = []                  # [төрөл, нүдний эхлэл, байрлалууд, ойрын MultiMesh, холын MultiMesh | null]
 var chest: Node3D
+var nook: Array = []
 var lid: Node3D
 var opened := -1.0                   # авдар: -1 түгжээтэй, 0..1 нээгдэж байна
 var told := 0.0
@@ -107,6 +113,10 @@ func build() -> void:
 		veg.append(v)
 	_soil(); _water(); _cliff(); _flies(); _prop(mesh.bridge, Vector3(BRIDGE.x, DECK, BRIDGE.y), "log", self)
 	for s in SPOT: _single(mesh[s[0]], Vector3(s[1], base(s[1], FACE + .2) - 0.02, FACE))
+	var lg := _prop(mesh.log, Vector3(NOOK.x, base(NOOK.x, NOOK.y) - 0.03, NOOK.y), "step", self); lg.scale = Vector3(0.80, 0.95, 0.90); lg.rotation.y = -0.06
+	for g in [lg, lg.get_child(0)]:   # ярианы камер ойртоход замхрахгүй
+		var m: ShaderMaterial = g.material_override.duplicate(); m.shader = Shader.new(); m.shader.code = g.material_override.shader.code.replace("smoothstep(1.2, 2.8, length(wp - eye))", "1.").replace("length(wp - eye) < 2.8", "length(wp - eye) < .1"); g.material_override = m; mats.append(m); g.extra_cull_margin = 9999.0; nook.append(g)   # эхний кадрт шэйдэрээ бэлдэнэ (demo.gd _warm)
+	for i in 8: _block(NOOK + Vector2(-0.88 + i * 0.25, 0.0), 0.17, base(NOOK.x, NOOK.y) + 0.36, false)
 	chest = Node3D.new(); chest.position = Vector3(CHEST.x, base(CHEST.x, CHEST.y), CHEST.y); add_child(chest); _prop(mesh.chest, Vector3.ZERO, "step", chest); lid = _prop(mesh.lid, Vector3(0, .345, -.22), "step", chest)
 func _block(c: Vector2, r: float, top: float, up: bool) -> void:
 	var s := [c, r, top, up]; solid.append(s); var a := ((c - Vector2(r + .2, r + .2)) / 2.0).floor(); var b := ((c + Vector2(r + .2, r + .2)) / 2.0).floor()
@@ -117,7 +127,7 @@ func _haze(c: String) -> String: return c.replace(OLD, FAR).replace("FOGC", "vec
 func _plant(k: String, how: String) -> ShaderMaterial:
 	var w: Array = KIND[k]; var key := str(how, w); if shared.has(key): return shared[key]
 	if not shaders.has(how):
-		var c: String = _haze((TLINE if how == "line" else TREE) % FADE); var q := "smoothstep(1.6, .9, abs(o.x - hero.x))"; assert(c.contains(q))
+		var c: String = _haze((TLINE.replace("ALBEDO = vec3(.030, .038, .026);", "ALBEDO = mix(vec3(.030, .038, .026), FOGC, %s);" % OLD) if how == "line" else TREE) % FADE); var q := "smoothstep(1.6, .9, abs(o.x - hero.x))"; assert(c.contains(q))
 		c = c.replace(q, "(1. - smoothstep(1. + wide, 1.8 + wide, abs(o.x - hero.x) - 1.4 * clamp(dz / max(eye.z - hero.z, .3) - .1, 0., .9)))").replace("vis = 1. - .80 * cover(o);", "vis = 1. - mix(.82, 1., smoothstep(.12, .45, (o.z - hero.z) / max(eye.z - hero.z, .3))) * cover(o);").replace("smoothstep(.8, 1.8, length(wp - eye))", "smoothstep(1.2, 2.8, length(wp - eye))").replace("length(wp - eye) < 1.8", "length(wp - eye) < 2.8").replace("SWAY", "sway").replace("TALL", "tall").replace("shader_type spatial;", "shader_type spatial; uniform float sway; uniform float tall; uniform float wide; uniform float glow;")
 		if how != "line": c = c.replace("ALBEDO = mix(c", "c *= mix(vec3(1.02, 1.0, .96), vec3(.70, .84, 1.08), %s); c = mix(c, vc.rgb * (1.25 + .2 * sin(TIME * 1.8 + wp.x * 2. + wp.z)), glow * vc.a); ALBEDO = mix(c" % DUSK)
 		if how == "small": c = c.replace("render_mode unshaded;", "render_mode unshaded, cull_disabled;").replace("void vertex(){ vec3 o = MODEL_MATRIX[3].xyz;", "void vertex(){ vec3 o = MODEL_MATRIX[3].xyz; VERTEX *= 1. - smoothstep(8.5, 10.5, min(length(o.xz - hero.xz), length(o.xz - eye.xz)));")
