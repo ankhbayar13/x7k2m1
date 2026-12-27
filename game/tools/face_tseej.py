@@ -17,11 +17,11 @@ EYE = {   # [ангал, сормуус, солонго]
     'laugh': (None, band([(14.5, 86), (22, 94), (31, 97.5), (40, 95), (48, 87.5)], [.6, 1.8, 2.3, 1.9, .5]), None),
     'sleep': (None, band([(15.5, 91), (23, 87), (31, 85.6), (39, 87), (48, 92)], [.5, 1.5, 2.0, 1.8, .6]), None)}
 BROW = {'calm': [(13, 111), (24, 117.5), (38, 119), (54, 111)], 'happy': [(13, 113), (24, 120), (38, 121.5), (54, 113)], 'laugh': [(12, 116), (23, 125), (38, 126), (54, 115)], 'angry': [(11, 101), (22, 107), (38, 117.5), (54, 114)], 'wow': [(13, 121), (24, 129), (38, 130), (54, 121)], 'sleep': [(13, 110), (24, 115), (38, 116.5), (54, 110)]}
-def cells(UC, PX, UY1, UY0, Z, sdf, pack):
+def cells(UC, PX, UY1, UY0, Z, sdf, pack, EYE=EYE, BROW=BROW, FACES=FACES, W_=(3.2, 5.0, 5.2, 4.0, .8)):   # face_hongor.py ч хэрэглэнэ
     out = []; ir = []; W, H = 72 * Z, (UY1 - UY0) * Z; X, Y = np.meshgrid((np.arange(UC[0]) + .5) / PX, (np.arange(UC[1]) + .5) / PX)
     for k in FACES:
         o, l, i = EYE[k]; ch = []
-        for P in (o, l, band(BROW[k], [3.2, 5.0, 5.2, 4.0, .8])):
+        for P in (o, l, band(BROW[k], W_)):
             if P is None: ch.append(np.zeros((UC[1], UC[0]), 'uint8')); continue
             g = Image.new('L', (W, H)); ImageDraw.Draw(g).polygon([(x * Z, (UY1 - y) * Z) for x, y in P], fill=255); ch.append(pack(sdf(np.asarray(g) > 0), 1., X, Y))
         out.append(np.stack(ch, -1)); ir.append(i or [38, 88, 1., 1.])

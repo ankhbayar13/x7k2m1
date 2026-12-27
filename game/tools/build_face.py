@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Жангар, Мөнх хоёрын хувирдаг царай: эзний зургаас (art/tsarai) нүд, хөмсөг, амыг тус тусад нь салгаж, ирмэг хүртэлх зай (SDF) болгон game/env/tsarai.png-д хийнэ.
 SDF тул ойроос ч хурц харагдана, хоёр хэлбэрийн хооронд зөөлөн хувирна. Нэгж: build3d.py-ийн толгойн пиксел (x голоос, y эрүүнээс дээш).
-Зураг 2048x1024:  дээд талын 2 эгнээ нүд+хөмсөг (R нүдний ангал, G сормуус, B хөмсөг; тольдож хоёр нүдэнд), дараагийн 3 эгнээ ам (R гадна хэлбэр, G шүд, B хэл), доор нь суурь арьс (хамар, хацар, сэвх), Алтанцээжийн 6 нүд x=1152, арьс x=1300 (face_tseej.py), x=2000,y=1000 цагаан шалгах цэг.
+Зураг 2048x1024:  дээд талын 2 эгнээ нүд+хөмсөг (R нүдний ангал, G сормуус, B хөмсөг; тольдож хоёр нүдэнд), дараагийн 3 эгнээ ам (R гадна хэлбэр, G шүд, B хэл), доор нь суурь арьс (хамар, хацар, сэвх), Алтанцээжийн 6 нүд x=1152, арьс x=1300 (face_tseej.py), Хонгорын 6 нүд x=1152, y=156 (face_hongor.py), x=2000,y=1000 цагаан шалгах цэг.
 python3 game/tools/build_face.py [шалгах зургийн хавтас]"""
 import os, sys, json
 import numpy as np
@@ -122,10 +122,12 @@ def build():
     for i, n in enumerate(names): x, y = i % 11 * MC[0], 2 * UC[1] + i // 11 * MC[1]; T[y:y + MC[1], x:x + MC[0], :3] = shapes[n]
     import face_tseej as TS; C_, irises['tseej'] = TS.cells(UC, PX, UY1, UY0, Z, sdf, pack); b = TS.skin(); T[664:1024, 1300:1780, :3] = np.asarray(b); T[664:784, 1784:1944, :3] = np.asarray(b.resize((160, 120), Image.BOX))   # Алтанцээж: баруун талын сул зайд
     for i, c in enumerate(C_): T[:UC[1], 1152 + i * UC[0]:1152 + (i + 1) * UC[0], :3] = c
+    import face_hongor as HG; C_, irises['hongor'] = TS.cells(UC, PX, UY1, UY0, Z, sdf, pack, HG.EYE, HG.BROW, HG.FACES, HG.WIDE)   # Хонгор: Мөнхийн нүдний баруун талын сул зайд
+    for i, c in enumerate(C_): T[UC[1]:2 * UC[1], 1152 + i * UC[0]:1152 + (i + 1) * UC[0], :3] = c
     T[984:1016, 1984:2016] = 255
     Image.fromarray(T).save(R + '/game/env/tsarai.png', optimize=True); print('tsarai.png', os.path.getsize(R + '/game/env/tsarai.png'), 2 * UC[1] + 3 * MC[1])
     g = '# tools/build_face.py үүсгэсэн: царай бүрийн солонго [x, y, rx, ry] нэгжээр\nconst FACES := %s\nconst TALK := %s\nconst IRIS := %s\n' % (json.dumps(FACES), json.dumps(TALK), json.dumps({k: v for k, v in irises.items()}))
-    g += 'const OWN := %s   # өөрийн царайтай дүр: дараалал\n' % json.dumps({'tseej': TS.FACES})
+    g += 'const OWN := %s   # өөрийн царайтай дүр: дараалал\n' % json.dumps({'tseej': TS.FACES, 'hongor': HG.FACES})
     open(R + '/game/d3/tsarai.gd', 'w').write(g); return T, irises
 def preview(T, irises, out):   # шэйдэртэй ижил аргаар зурж шалгана: дээр эх зураг, доор нь энэ
     k = 3; O = Image.new('RGB', (8 * 160 * 2, 4 * 380));

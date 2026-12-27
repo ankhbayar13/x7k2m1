@@ -5,7 +5,7 @@
 python3 game/tools/build3d.py   (numpy, scipy, pillow, scikit-image)"""
 import numpy as np, json, struct, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as nd
 from skimage import measure
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -111,7 +111,18 @@ def flap(w, h, kind):   # хормойн хавтас x2 хэмжээтэй зу
     if kind == 'back': stamp(im, W_ * .5, y1, 190, h=62); w2, h2 = MOT.size; stamp(im, W_ * .20, y1, 100, part=(0, 0, w2 // 2, h2), h=62); stamp(im, W_ * .80, y1, 100, part=(w2 // 2, 0, w2, h2), h=62)
     else: stamp(im, W_ * .5, y1, W_ * .76)
     return im.resize((w, h), Image.LANCZOS)
-tseej_hem(); put('hflap', flap(130, 226, 'side'), 306, 502); put('hback', flap(236, 138, 'back'), 448, 594)
+def hongor_strips():   # Хонгор: улаан дээр алтан үүлэн хээ (энгэр, ханцуй), цайвар дээлийн хормойн зах, арслан товруу (эзний зургаас)
+    R_, Y_, C_ = (170, 44, 46), (250, 186, 46), (244, 224, 200); w, h, n = 322, 42, 6; im = Image.new('RGB', (w * 3, h * 3), R_); s = w * 3 / n
+    for i in range(n): m = MOT.resize((int(s * 1.02), 74), 3); im.paste(Image.new('RGB', m.size, Y_), (int(i * s), 26), m)
+    d = ImageDraw.Draw(im)
+    for y in (0, h * 3): d.line([(0, y), (w * 3, y)], fill=Y_, width=24)
+    put('hgm', im.resize((w, h), Image.LANCZOS), 696, 689); w, h, n = 292, 40, 4; im = Image.new('RGB', (w * 4, h * 4), C_); d = ImageDraw.Draw(im); s = w * 4 / n; H = h * 4
+    for i in range(n): m = MOT.resize((int(s * .90), 78), 3); g = m.point(lambda v: 255 if v > 60 else 0).filter(ImageFilter.MaxFilter(21)); x = int(i * s + s * .05); im.paste(Image.new('RGB', m.size, R_), (x, H - 46 - 84), g)
+    d.rectangle((0, H - 72, w * 4, H), fill=R_)
+    for i in range(n): m = MOT.resize((int(s * .90), 78), 3); im.paste(Image.new('RGB', m.size, Y_), (int(i * s + s * .05), H - 46 - 80), m)
+    d.rectangle((0, H - 34, w * 4, H - 12), fill=Y_); put('hgh', im.resize((w, h), Image.LANCZOS), 4, 697)
+    put('lion', Image.open(f'{R}/art/tsarai/hongor.png').convert('RGB').crop((206, 226, 288, 308)).resize((64, 64), Image.LANCZOS), 374, 220)
+tseej_hem(); hongor_strips(); put('hflap', flap(130, 226, 'side'), 306, 502); put('hback', flap(236, 138, 'back'), 448, 594)
 def hem(w, h):   # нөмрөгийн доод зах: алтан тууз, дээгүүр нь үүлэн хээ
     W_, H_ = w * 2, h * 2; im = cloth(W_, H_); d = ImageDraw.Draw(im); d.rectangle((0, H_ - 44, W_, H_ - 20), fill=G3); n = 7; s = W_ / n
     for i in range(n): stamp(im, s * (i + .5), H_ - 54, s * .56); stamp(im, s * i, H_ - 54, s * .34, part=(int(MOT.width * .27), 0, int(MOT.width * .73), int(MOT.height * .55))); stamp(im, s * n, H_ - 54, s * .34, part=(int(MOT.width * .27), 0, int(MOT.width * .73), int(MOT.height * .55)))
@@ -642,4 +653,4 @@ def write(path, whole=('body', 'deel', 'har'), own=True):   # whole: хар хү
     g = dict(asset=dict(version='2.0'), scene=0, scenes=[dict(nodes=top)], nodes=nodes, meshes=meshes, skins=[dict(joints=list(range(len(BN))), inverseBindMatrices=ibm, skeleton=0)], accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(buf))])
     js = json.dumps(g).encode(); js += b' ' * (-len(js) % 4); buf += b'\0' * (-len(buf) % 4)
     open(path, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(js) + len(buf)) + struct.pack('<I4s', len(js), b'JSON') + js + struct.pack('<I4s', len(buf), b'BIN\0') + bytes(buf)); print('гурвалжин', tot)
-if __name__ == '__main__': write(OUT + 'jangar.glb'); atlas.save(OUT + 'atlas.png', optimize=True); import build_munkh; build_munkh.main(); import build_tseej; build_tseej.main(); import runpy; runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pack_tex.py'))
+if __name__ == '__main__': write(OUT + 'jangar.glb'); atlas.save(OUT + 'atlas.png', optimize=True); import build_munkh; build_munkh.main(); import build_tseej; build_tseej.main(); import build_hongor; build_hongor.main(); import runpy; runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pack_tex.py'))
