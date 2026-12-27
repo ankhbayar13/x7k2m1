@@ -303,6 +303,11 @@ func _key(D: Dictionary, b: String, L: Dictionary) -> Vector3: return L.get(b, V
 func _springs(d: float) -> void:
 	var y := sk.get_bone_global_pose(rest.head).origin.y; var vy := clampf((y - last_y) / maxf(d, 0.001), -2.5, 2.5); last_y = y; if act_name in ["roll", "vault", "flip"] or climb != "": vy = 0.0
 	var v := clampf(vel, -2.5, 3.2); var k := clampf(turn, -500.0, 500.0); var gust := sin(t * 7.0) * v * 1.6
+	# хоёр сүлжээ: доош унжина, хурдаар хойш хийснэ, мөр, хүзүү рүү орохгүй
+	var dn := sk.get_bone_global_pose(rest.head).basis.inverse() * Vector3.DOWN; var hx := clampf(rad_to_deg(atan2(-dn.z, maxf(0.15, -dn.y))), -26.0, 60.0); var hz := clampf(rad_to_deg(atan2(dn.x, maxf(0.15, -dn.y))), -50.0, 50.0)
+	for s in [["L", 1.0], ["R", -1.0]]:
+		var side: float = s[1]; var out := maxf(-4.0, hz * side) * side
+		for w in [["br%s1" % s[0], hx * 0.8 + v * 7.0 - vy * 9.0, out * 0.8 - k * 0.03, 90.0, 8.5], ["br%s2" % s[0], hx * 0.2 + v * 7.0 - vy * 12.0 + gust, out * 0.2 - k * 0.04, 65.0, 6.0]]: _spring(w[0], Vector3(clampf(w[1], -28.0, 70.0), 0, w[2]), w[3], w[4], d, Vector3(-32, -5, -8 if side > 0.0 else -60), Vector3(80, 5, 60 if side > 0.0 else 8))
 	for w in [["tail1", v * 11.0 - vy * 16.0, -k * 0.05, 120.0, 9.0], ["tail2", v * 9.0 - vy * 22.0 + gust, -k * 0.07, 80.0, 6.5], ["tail3", v * 6.0 - vy * 26.0 + gust * 1.6, -k * 0.08, 55.0, 5.0],
 			["rib1", v * 15.0 - vy * 18.0 + gust, -k * 0.07, 95.0, 6.5], ["rib2", v * 7.0 - vy * 26.0 - gust * 2.4, -k * 0.09, 60.0, 4.5], ["sash1", -v * 3.0 + vy * 8.0 + minf(0.0, float(P.get("skF", Vector3.ZERO).x)) * 0.75, -k * 0.05, 90.0, 8.0], ["sash2", v * 9.0 - vy * 16.0 + gust, -k * 0.08, 60.0, 5.0],
 			["capB", v * 5.0 - vy * 9.0 + gust * 0.8, -k * 0.03, 90.0, 7.0], ["capL", v * 2.0 - vy * 3.0, -k * 0.02, 110.0, 9.0], ["capR", v * 2.0 - vy * 3.0, -k * 0.02, 110.0, 9.0],
@@ -311,6 +316,11 @@ func _springs(d: float) -> void:
 		var s: Array = spr[w[0]]; var n := 2 if d > 0.02 else 1; var h := d / n
 		for i in n: s[1] += ((Vector3(clampf(w[1], -50.0, 60.0), 0, clampf(w[2], -32.0, 32.0)) - s[0]) * w[3] - s[1] * w[4]) * h; s[0] += s[1] * h
 		s[0] = (s[0] as Vector3).clamp(Vector3(-55, -40, -40), Vector3(75, 40, 40))
+func _spring(b: String, to: Vector3, f: float, c: float, d: float, lo: Vector3, hi: Vector3) -> void:
+	if not spr.has(b): spr[b] = [Vector3.ZERO, Vector3.ZERO]
+	var s: Array = spr[b]; var n := 2 if d > 0.02 else 1; var h := d / n
+	for i in n: s[1] += ((to - s[0]) * f - s[1] * c) * h; s[0] += s[1] * h
+	s[0] = (s[0] as Vector3).clamp(lo, hi)
 # сэлмийн ир: [бариул талын цэг, үзүүр], дэлхийн байрлалаар
 func blade() -> Array:
 	var g := sk.global_transform * sk.get_bone_global_pose(rest.handR); return [g * Vector3(-0.012, -0.045, 0.16), g * Vector3(-0.03, -0.03, 0.46)]

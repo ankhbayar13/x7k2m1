@@ -26,7 +26,8 @@ TIE = A((0, .972, -.082))
 EXTRA = [('skF', 'pelvis', (0, .45, .07)), ('skB', 'pelvis', (0, .45, -.07)), ('skL', 'pelvis', (.09, .45, 0)), ('skR', 'pelvis', (-.09, .45, 0)),
  ('tail1', 'head', tuple(TIE)), ('tail2', 'tail1', (0, .955, -.165)), ('tail3', 'tail2', (0, .875, -.205)),
  ('rib1', 'head', tuple(TIE + A((0, -.004, -.012)))), ('rib2', 'rib1', (0, .925, -.17)), ('sash1', 'pelvis', (-.045, .445, .085)), ('sash2', 'sash1', (-.05, .37, .1)), ('scab', 'pelvis', (.095, .458, .052)), ('fur', 'chest', (-.100, .665, -.004)),
- ('capL', 'chest', (.085, .680, -.004)), ('capR', 'chest', (-.085, .680, -.004)), ('capB', 'chest', (0, .690, -.060))]
+ ('capL', 'chest', (.085, .680, -.004)), ('capR', 'chest', (-.085, .680, -.004)), ('capB', 'chest', (0, .690, -.060)),
+ ('brL1', 'head', (.098, .848, -.050)), ('brL2', 'brL1', (.102, .784, -.042)), ('brR1', 'head', (-.098, .848, -.050)), ('brR2', 'brR1', (-.102, .784, -.042))]
 for n, p, x in EXTRA: BN.append(n); J[n] = x; PAR[n] = p
 BI = {n: i for i, n in enumerate(BN)}
 J = {k: A(v, float) for k, v in J.items()}
@@ -231,8 +232,11 @@ ys = A([-3, 2, 8, 16, 28, 43, 62, 88, 113, 143, 165, 185, 203, 214, 219.])
 wx = curve(ys, [11, 20, 29.5, 39.5, 51, 60, 66, 68.5, 69.5, 70, 68, 61, 45, 25, 2])
 zf = curve(ys, [74, 84, 89, 91, 91, 95, 97, 95, 98, 100, 96, 84, 60, 34, 2])
 zb = curve(ys, [56, 46, 32, 16, -6, -38, -66, -80, -87, -90, -86, -74, -54, -30, -6])
+HAIR = 'kekul'   # үсний засалт. kekul: хажуу, дагзыг хуссан, духан дээр кекүл, чихний ард хоёр сүлжээ (эзний 2026-12-27-ны зураг); 'gezeg': өмнөх сэгсгэр үс, гэзэг, улаан тууз
+SHAVE = A((222, 163, 122)) / 255
+if HAIR == 'kekul': wx = curve(ys, [11, 20, 29.5, 39.5, 51, 60, 66, 69, 78, 84, 80, 69, 50, 30, 2]); zb = curve(ys, [56, 46, 32, 16, -6, -38, -66, -82, -90, -93, -88, -75, -54, -32, -6])   # хуссан гавал дээгүүрээ өргөн
 def head():
-    yy = np.unique(np.r_[[-3, 0, 4, 9, 15], np.linspace(22, 50, 6), np.linspace(50, 104, 14), np.linspace(114, 219, 8)]); n = 44; V = []
+    yy = np.unique(np.r_[[-3, 0, 4, 9, 15], np.linspace(22, 50, 6), np.linspace(50, 104, 14), np.linspace(114, 219, 8 if HAIR != 'kekul' else 13)]); n = 44; V = []
     t = np.arange(n) / n * 2 * np.pi
     for y in yy:
         c0 = min(20., (zf(y) + zb(y)) / 2 + 8); ex = 2.12 + .25 * np.exp(-((y - 88) / 26) ** 2) if y < 170 else 2.0
@@ -243,18 +247,19 @@ def head():
     P = np.concatenate(V); F = grid(len(yy), n); o = len(P); P = np.r_[P, [[0, -3.2, 66], [0, 220, 4]]]
     j = np.arange(n); F = np.r_[F, np.c_[(len(yy) - 1) * n + j, (len(yy) - 1) * n + (j + 1) % n, np.full(n, o + 1)], np.c_[(j + 1) % n, j, np.full(n, o)]]
     px, py = P[:, 0] + 156, 253 - P[:, 1]; u = (px - FBOX[0]) / (FBOX[2] - FBOX[0]); v = (py - FBOX[1]) / (FBOX[3] - FBOX[1])
-    SNH = (P - A([0, 78, -30])) * A([1., .55, 1.05]) + A([0, 34, 26]); neck = smooth(-P[:, 1], -16, 2)[:, None]; uv = uvr('face', u, v); fr = (P[F][:, :, 2] > 14).all(1)
-    add(hp(*P.T), F[fr], 1., 'head', uv=uv, shade=.42, out=hp(0, 100, 0), skin=1, sn=SNH, ol=1. * (P[:, 1] > 5)); add(hp(*P.T), F[~fr], SKIN * (1 - neck) + SKIN2 * neck, 'head', shade=.42, out=hp(0, 100, 0), skin=1, sn=SNH, ol=1. * (P[:, 1] > 5))
+    SNH = (P - A([0, 78, -30])) * A([1., .55, 1.05]) + A([0, 34, 26]); neck = smooth(-P[:, 1], -16, 2)[:, None]; uv = uvr('face', u, v); bald = np.zeros((len(P), 1))
+    if HAIR == 'kekul': bald = (smooth(P[:, 1], np.interp(P[:, 2], [-40, 0], [6, 84]), np.interp(P[:, 2], [-40, 0], [24, 112])) * smooth(-(P[:, 2] - np.interp(P[:, 1], [90, 130, 160, 195, 220], [14, 22, 34, 48, 60])), -7, 7))[:, None]
+    fr = (P[F][:, :, 2] > 14).all(1)
+    add(hp(*P.T), F[fr], 1 + (SHAVE / SKIN - 1) * bald, 'head', uv=uv, shade=.42, out=hp(0, 100, 0), skin=1, sn=SNH, ol=1. * (P[:, 1] > 5)); add(hp(*P.T), F[~fr], (SKIN * (1 - bald) + SHAVE * bald) * (1 - neck) + SKIN2 * neck, 'head', shade=.42, out=hp(0, 100, 0), skin=1, sn=SNH, ol=1. * (P[:, 1] > 5))
     # эрүүний тасралтгүй хар зураас: чихний доороос эрүү хүртэл (зургийнх шиг)
     L_ = []
     for q in np.linspace(0, 1, 21):
-        y = 46 * (1 - q) ** 2.7 - 1.8; c0 = min(20., (zf(y) + zb(y)) / 2 + 8); g = -.10 + 1.10 * q ** 1.7; ex = 2.12; L_.append(hp(wx(y) * max(0, 1 - abs(g) ** ex) ** (1 / ex) * 1.005, y, c0 + (zf(y) - c0) * g))
+        y = 46 * (1 - q) ** 2.7 - 1.8; c0 = min(20., (zf(y) + zb(y)) / 2 + 8); g = (-.10 + 1.10 * q ** 1.7) if HAIR != 'kekul' else (-.42 + 1.42 * q ** 1.30); ex = 2.12; L_.append(hp(wx(y) * max(0, 1 - abs(g) ** ex) ** (1 / ex) * 1.005, y, c0 + (zf(y) - c0) * g))
     L_ = A(L_); L_ = np.r_[L_, mirror(L_[:-1])[::-1]]; kk = np.linspace(0, 1, len(L_)); pipe(L_, .0004 + .0013 * smooth(np.minimum(kk, 1 - kk), 0, .18), A((.13, .07, .06)), 'head'); M[CUR][-1][7][:, 0] = 0
     for s in (1, -1):  # чих
-        a = np.radians(24) * s; rot = A([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]]); 
-        V, F = ball((0, 0, 0), (9, 30, 20), 26, 18, rot); V[:, 1] *= 1 + .1 * np.sign(V[:, 1]); add(hp(V[:, 0] + 76 * s, V[:, 1] + 72, V[:, 2] - 14), F, SKIN, 'head', shade=.7, out=hp(76 * s, 72, -14), skin=1)
-        V, F = ball((0, 0, 0), (6.5, 20, 12), 18, 13, rot); add(hp(V[:, 0] + 80.5 * s, V[:, 1] + 75, V[:, 2] - 11), F, SKIN2 * .93, 'head', shade=.7, out=hp(80.5 * s, 75, -11), skin=1, ol=0)
-        V, F = ball((0, 0, 0), (6, 9, 6), 12, 9, rot); add(hp(V[:, 0] + 82.5 * s, V[:, 1] + 70, V[:, 2] - 8), F, SKIN * .97, 'head', shade=.7, out=hp(82.5 * s, 70, -8), skin=1, ol=0)
+        a = np.radians(24) * s; rot = A([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
+        def lobe(r, x, y, z, col, ol, n=26, m=18): V, F = ball((0, 0, 0), r, n, m, rot); V[:, 1] *= 1 + .1 * np.sign(V[:, 1]); add(hp(V[:, 0] + x * s, V[:, 1] + y, V[:, 2] + z), F, col, 'head', shade=.7, out=hp(x * s, y, z), skin=1, ol=ol)
+        lobe((10, 29, 20), 77, 72, -14, SKIN, 1.); lobe((7, 20, 12.5), 83, 76, -12.5, SKIN2 * .96, 0); lobe((7, 13, 8), 83.5, 70, -17, SKIN * .97, 0, 20, 14); lobe((6, 7, 6), 81, 66, -2, SKIN, 0, 16, 12)
     V, F, _, k = tube((0, .69, -.012), (0, .79, -.006), .047, .043, 20, 6); add(V, F, np.where(k[:, None] > .4, SKIN2, SKIN * .95), 'head', shade=.6, skin=1)
 head()
 HC = A([0, 132, -8.]); HR = A([88, 97, 100.])   # үсний эллипсоидын төв, хэмжээ (пиксел)
@@ -304,7 +309,7 @@ def hair():
     # оройн эвэрнүүд: урд жижиг, дараа нь том хойш
     horn((14, 50), [(12, 66, 1.13)], (26, 262, 66), 0, 24, th=.6); horn((4, 50), [(-16, 64, 1.13)], (-42, 266, 78), 2, 27, th=.55)
     horn((16, 52), [(46, 68, 1.12)], (78, 272, 76), 3, 28, th=.5); horn((0, 52), [(-44, 70, 1.12)], (-86, 276, 84), 3, 30, th=.5)
-HV = []; hair()
+if HAIR == 'gezeg': hair()
 def ponytail():
     t = TIE; ax = A((0, .75, -.66)); V, F, _, _ = ring(t, ax, .024, .009, .014, 18); add(V, F, GOLD, 'head')
     V, F, _, _ = ring(t - ax * .018, ax, .027, .009, .009, 18); add(V, F, RED, 'head')
@@ -324,7 +329,41 @@ def ponytail():
         k = np.linspace(0, 1, 14); C = bez(P, k); w = .012 + .024 * k ** .8; T_ = np.gradient(C, axis=0); T_ /= np.linalg.norm(T_, axis=1, keepdims=True); X = np.cross(T_, A((s * .35, 0.2, -1.))); X /= np.linalg.norm(X, axis=1, keepdims=True); Z = np.cross(X, T_); C = C + Z * (np.sin(k * 8) * .012)[:, None]
         V, F, a, kk = loft(C, X, Z, w, np.full(14, .0028), np.full(14, .0028), 8, 2.6); q = smooth(kk, .3, .7); add(V, F, RED * (1 - .22 * np.sin(kk * 9)[:, None] ** 2), [('rib1', 1 - q), ('rib2', q + 1e-6)])
         V, F = ball(t - ax * .016 + A((s * .017, .002, -.022)), (.017, .012, .011), 12, 8); add(V, F, RED, 'head', out=t - ax * .016 + A((s * .017, .002, -.022)))
-ponytail()
+if HAIR == 'gezeg': ponytail()
+
+def kekul():
+    """духан дээрх кекүл: оройноос эхэлж урагш унжаад нэг үзүүрт нийлнэ; чихний дээгүүр богино үс, чихний араас мөр хүртэл сүлжээ, мөнгөн боолт"""
+    ctr = hp(0, 150, 10); rng = np.random.RandomState(7); px = lambda L: [hp(*map(float, q)) for q in L]; T1 = A([.86, .86, .95])
+    top = lambda k: (.34 + .66 * np.sin(np.clip(k / .52, 0, 1) * np.pi / 2)) * np.clip(1 - k ** 3.0, 0, 1) ** .8 + .003
+    # дотор тал нь: завсраар арьс цухуйлгахгүй бөөн
+    k = np.linspace(0, 1, 9); C = A(px([(0, 212, -6), (0, 213, 24), (0, 206, 54), (0, 192, 80), (0, 172, 98), (0, 153, 105), (0, 138, 106), (0, 127, 105), (0, 119, 104)])); T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); X = np.tile(A([1., 0, 0]), (9, 1)); w = A([6, 24, 35, 40, 38, 31, 21, 11, 3]) * U; V, F, t, _ = loft(C, X, np.cross(X, T), w, A([4, 12, 17, 19, 17, 13, 9, 6, 2]) * U, A([4, 12, 17, 19, 17, 13, 9, 6, 2]) * U, 16); add(V, F, HB * .62, 'head', sn=V - ctr, ol=0)
+    def lk(L, w, tex='hair', c=1., th=.36, m=14, soft=.60, ol=(.35, 1.)): strand(px(L), w * U, 'head', ctr, tex=tex, c=T1 * c, th=th, m=m, n=8, ol=ol, soft=soft, prof=top)
+    for sd in (1, -1):
+        lk([(sd * 5, 212, -14), (sd * 26, 211, 24), (sd * 41, 196, 54), (sd * 45, 174, 76), (sd * 41, 149, 87)], 19, 'hair2')      # захын богино, салаа үзүүртэй
+        lk([(sd * 4, 217, -12), (sd * 21, 222, 28), (sd * 34, 211, 66), (sd * 36, 182, 96), (sd * 24, 134, 103)], 20, c=.96)
+        lk([(sd * 2, 219, -10), (sd * 11, 229, 30), (sd * 17, 220, 75), (sd * 18, 187, 112), (sd * 8, 120, 110)], 19)
+    lk([(0, 220, -10), (-3, 232, 34), (-2, 226, 82), (1, 189, 118), (0, 111, 111)], 16, c=1.05)
+    # чихний дээгүүр, урдуур богино үс
+    sp = lambda k: (.70 + .30 * np.sin(np.clip(k / .4, 0, 1) * np.pi / 2)) * np.clip(1 - k ** 3.2, 0, 1) ** .8 + .003
+    for sd in (1, -1):
+        q = lambda L: [hp(sd * x, y, z) for x, y, z in L]; E = lambda L, w, c=1., th=.32, tex='hair2', ol=(.3, .9), m=9, n=6, soft=.6: strand(q(L), w * U, 'head', ctr, nr=(sd, .05, 0), tex=tex, c=T1 * c, th=th, m=m, n=n, ol=ol, soft=soft, prof=sp)
+        E([(83, 126, 4), (81, 106, 10), (77, 84, 14), (70.5, 56, 21)], 16)                                      # сахал үс
+        E([(81, 122, 20), (84, 124, 2), (85, 118, -20), (85, 100, -38), (84, 82, -44)], 15, 1.04, .42, m=12, n=8)  # чихний дээгүүр хойш
+        for z, y, dz in [(17, 122, 5), (7, 127, 3), (-4, 129, 1), (-15, 128, -3), (-26, 122, -6)]: E([(82, y - 12, z), (85, y, z + dz * .5), (85.5, y + 13 + rng.uniform(-2, 3), z + dz)], 7, .95, m=6)   # богино ирмэг
+        # сүлжээ: зөрж давхарласан гогцоо
+        bn = lambda V: (lambda a: [('brL1' if sd > 0 else 'brR1', 1 - a + 1e-6), ('brL2' if sd > 0 else 'brR2', a)])(smooth(-V[:, 1], -.800, -.748))
+        path = lambda f: A([np.interp(f, [0, .3, .7, 1], [88, 97, 98, 94]), 108 - 70 * f, np.interp(f, [0, .4, 1], [-40, -41, -30])])
+        N_ = 5
+        for i in range(N_):
+            f = (i + .35) / N_; w = np.interp(f, [0, .35, 1], [13, 13, 9.5])
+            for a in (1, -1):
+                c_ = path(min(1, f + (.5 / N_ if a < 0 else 0))) + A([a * w * .30 * sd, 0, a * w * .42]); an = np.radians(38 * a); rx = A([[1, 0, 0], [0, np.cos(an), -np.sin(an)], [0, np.sin(an), np.cos(an)]]); V, F = ball((0, 0, 0), (w * .74, w * .98, w * .62), 14, 11, rx); W_ = hp(V[:, 0] * 1. + c_[0] * sd, V[:, 1] + c_[1], V[:, 2] + c_[2]); u = np.arctan2(V @ rx[:, 0], V @ rx[:, 2]) / np.pi * .5 + .5; add(W_, F, T1 * .92, bn(W_), uv=uvr('hair', u, .5 - (V @ rx[:, 1]) / (w * 2.3)), out=hp(c_[0] * sd, c_[1], c_[2]), ol=.8, shade=.8)
+        # боолт, үзүүрийн сэвлэг
+        o, e = hp(94 * sd, 39, -30), hp(95 * sd, 17, -29); b2 = 'brL2' if sd > 0 else 'brR2'; pr = curve([0, .10, .22, .30, .70, .78, .90, 1], [10.6, 12.2, 12.2, 11.0, 11.0, 12.2, 12.2, 10.6]); V, F, t, k = tube(o, e, 0, 0, 22, 12, lambda k: pr(k) * U); eng = (np.sin(t * 7) > .55) * (np.abs(k - .5) < .20); add(V, F, SIL_ * (1 - .50 * eng - .34 * (np.exp(-((k - .27) / .05) ** 2) + np.exp(-((k - .73) / .05) ** 2)))[:, None], b2, shade=.6, ol=.9)
+        tl = lambda k: (.42 + .58 * np.sin(np.clip(k / .55, 0, 1) * np.pi / 2)) * np.clip(1 - k ** 2.4, 0, 1) ** .9 + .003; c2 = hp(95 * sd, -4, -31)
+        for dx, dz, L_, w in [(0, 0, -39, 13), (7, 5, -28, 9), (-7, 4, -30, 9), (3, -8, -33, 9)]: strand([hp((95 + dx * .3) * sd, 21, -30 + dz * .3), hp((96 + dx) * sd, 7, -31 + dz), hp((96 + dx) * sd, -11, -32 + dz), hp((96 + dx * .2) * sd, L_, -34 + dz * .3)], w * U, b2, c2, nr=(.6 * sd, 0, 1), tex='hair', c=T1, th=.80, m=9, n=8, ol=(.4, 1.), soft=.5, prof=tl)
+SIL_ = A((196, 190, 188)) / 255
+if HAIR == 'kekul': kekul()
 
 # ---------- дээл
 CUR = 'deel'

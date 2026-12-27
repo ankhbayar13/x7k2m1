@@ -26,7 +26,7 @@ func check() -> void:
 			if n > 2 and n < 65: lo = minf(lo, sp)
 			if land < 0 and n > 3 and D.hero.lift <= 0.0: land = n; print(w[0], " landed frame ", n, " f ", D.hero.act_t / D.hero.LEN.flip if D.hero.act_name == "flip" else -1.0, " dist ", snappedf(Vector2(D.hero.position.x - p.x, D.hero.position.z - p.z).length(), .01), " top ", snappedf(hi, .01))
 			# биеийн аль ч хэсэг газарт орохгүй
-			for b in ["head", "chest", "handL", "handR", "footL", "footR", "tail2"]: var g: Vector3 = D.hero.sk.global_transform * D.hero.sk.get_bone_global_pose(D.hero.rest[b]).origin; low = minf(low, g.y - D.field.base(g.x, g.z))
+			for b in ["head", "chest", "handL", "handR", "footL", "footR", "brL2"]: var g: Vector3 = D.hero.sk.global_transform * D.hero.sk.get_bone_global_pose(D.hero.rest[b]).origin; low = minf(low, g.y - D.field.base(g.x, g.z))
 		print(w[0], " speed before ", snappedf(v0, .01), " min ", snappedf(lo, .01), " lowest bone over ground ", snappedf(low, .001)); D.joy = Vector2.ZERO; await wait(20)
 func dodge() -> void:   # мангас шүүрэх («Үсэр!») үед урагш давахад цохиулахгүй, мангасын цаана бууна
 	put(-1.2, 1.4, 90); D.shift(D._enter.bind(false)); await wait(70)
