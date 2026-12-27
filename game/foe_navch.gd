@@ -39,6 +39,7 @@ func pose() -> void:
 		"sweep": spin = -78.0 + 900.0 * smoothstep(0.0, 0.42, t); sq = 0.80; aL = Vector3(-10, 0, 82); aR = Vector3(-10, 0, -82)
 		"rest": sq = 0.93 + 0.03 * sin(t * 16.0); lean = 12; aL = Vector3(-24, 0, 6); aR = Vector3(-24, 0, -6)
 		"hurt": var f := 1.0 - smoothstep(0.05, 0.3, t); lean = -34.0 * f; sq = 1.0 + 0.10 * f; aL = Vector3(-70, 0, 46) * f; aR = Vector3(-70, 0, -46) * f; lL = -24 * f; lR = -24 * f
+		"stun": sq = 0.95 + 0.02 * sin(t * 6.0); lean = 8.0 + sin(t * 4.2) * 7.0; roll = sin(t * 3.1) * 13.0; spin = sin(t * 2.1) * 16.0; aL = Vector3(-14 + sin(t * 4.2) * 12.0, 0, 10); aR = Vector3(-14 - sin(t * 4.2) * 12.0, 0, -10); lL = 8.0 * sin(t * 3.1); lR = -lL; hd = Vector3(10.0 + cos(t * 5.0) * 9.0, 0, sin(t * 5.0) * 9.0)
 		"die": var f := smoothstep(0.0, 0.5, t); lean = -96.0 * f; y = sin(clampf(t / 0.45, 0.0, 1.0) * PI) * 0.26 + 0.10 * f; aL = Vector3(-120, 0, 50) * f; aR = Vector3(-120, 0, -50) * f; lL = -46 * f; lR = -30 * f; gone = smoothstep(0.85, 1.5, t); sq = 1.0
 	root.rotation_degrees = Vector3(lean, spin, roll); root.position.y = y + lift; root.scale = Vector3(1.0 / sqrt(sq), sq, 1.0 / sqrt(sq)); fade(gone)
 	_r("body", hd.x, hd.y, hd.z); _r("armL", aL.x, aL.y, aL.z); _r("armR", aR.x, aR.y, aR.z); _r("legL", -lL, 0, 0); _r("legR", -lR, 0, 0)

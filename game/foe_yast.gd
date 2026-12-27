@@ -6,6 +6,7 @@ func hint() -> String: return "Үсэр!" if act == "wind_roll" else ("Одоо 
 func soft() -> float: return 1.5 if act == "dizzy" else 0.2
 func reached(h: float) -> bool: return h < 0.65 and act != "roll"
 func solid() -> bool: return act != "roll"
+func crown() -> Vector3: return position + Vector3(0, 0.56, 0)
 func hurt(_n: int) -> void: if act in ["idle", "walk", "run"]: play("tuck")
 func ai(_d: float, F: Node) -> void:
 	var W: Dictionary = F.data(kind); F.tv = 0.0; F.glide = act == "roll"
@@ -40,7 +41,7 @@ func pose() -> void:
 		"tuck": y = 0.05 * sin(clampf(t / 0.2, 0.0, 1.0) * PI)
 		"wind_roll": y = 0.02 * absf(sin(t * 46.0)); spin += dt * 900.0 * smoothstep(0.1, 0.6, t)
 		"roll": y = absf(sin(t * 13.0)) * 0.05; spin += dt * 940.0
-		"dizzy", "die":
+		"dizzy", "die", "stun":
 			var f := smoothstep(0.0, 0.25, t); tilt.z = 180.0 * f + sin(t * 9.0) * 9.0 * (1.0 - smoothstep(0.4, 2.2, t) * 0.7); y = 0.08 * f + 0.22 * sin(clampf(t / 0.28, 0.0, 1.0) * PI)
 			for i in 4: _r(["legFL", "legFR", "legBL", "legBR"][i], sin(t * 15.0 + i * 1.7) * 34.0)
 			hd = Vector3(-26 + sin(t * 7.0) * 12.0, sin(t * 5.0) * 22.0, 0); if act == "die": gone = smoothstep(0.85, 1.5, t)

@@ -1,9 +1,10 @@
 # Дайсан бүртэй бүтэн тулаан: godot --fixed-fps 60 -s shotfoes.gd -- хавтас төрөл win|lose|naive [none]. none: зураггүй (--headless).
+# SLING=1: Мөнх хамт, мангас бэлтгэж эхлэхэд (босс: 2-р шатнаас) чавх харвуулна
 # win: сануулгыг дагаж бултана; naive: сануулга харгалзахгүй цохино; lose: юу ч хийхгүй
 extends "res://shotfield.gd"
 var i := 0; var seen := {}
 func _initialize() -> void:
-	var a := OS.get_cmdline_user_args(); var pic := a.size() < 4; seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 4); D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(6); D.peace = 0.0; RenderingServer.render_loop_enabled = false
+	var a := OS.get_cmdline_user_args(); var pic := a.size() < 4; seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 4); D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(6); D.peace = 0.0; RenderingServer.render_loop_enabled = false; var use := OS.has_environment("SLING"); if use: D.munkh.state = "follow"
 	for f in D.foes.all: if f.kind == a[1]: D.mob = f; break
 	D.shift(D._enter.bind(false)); await wait(34); if OS.has_environment("HP"): D.mhp *= float(OS.get_environment("HP"))
 	if pic: await shoot(a, "start")
@@ -33,9 +34,11 @@ func _initialize() -> void:
 						if D.low: D.do("duck")
 						D.do("jump")
 					elif not D.low: D.do("duck")
+			if use and m.act.begins_with("wind") and m.t > 0.3 and D.sling.ready(): D.do("sling")
+			if m.act == "stun" or D.sling.busy(): dodge = m.act != "stun"
 			if not dodge:
 				if D.low: D.do("duck")
-				if a[2] == "win" and a[1] == "yast" and m.act != "dizzy": D.joy.x = 0.0
+				if a[2] == "win" and a[1] == "yast" and not m.act in ["dizzy", "stun"]: D.joy.x = 0.0
 				elif ad > near: D.joy.x = to
 				elif not D.hero.busy(): D.do("hit")
 		if pic and i < 26:
