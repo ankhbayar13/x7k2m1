@@ -5,6 +5,8 @@ func _init() -> void: kind = "mogoi"; rig("mogoi", {"s1": "s0", "s2": "s1", "s3"
 func hint() -> String: return "Бултах!" if act in ["wind_pop", "wind_bite"] else ("Одоо цохь!" if act == "rest" and t < 0.9 else "")
 func reached(h: float) -> bool: return deep < 0.6 and h < 0.75
 func solid() -> bool: return deep < 0.6
+func wake() -> void: play("sink")
+func crown() -> Vector3: return Vector3(part.head.global_position.x, position.y + maxf(0.30, part.head.global_position.y + 0.30), part.head.global_position.z)
 func hurt(_n: int) -> void: if act in ["idle", "walk", "run", "rest", "hurt"]: play("hurt")
 func ai(d: float, F: Node) -> void:
 	var W: Dictionary = F.data(kind); F.tv = 0.0; F.glide = false
@@ -39,6 +41,7 @@ func pose() -> void:
 		"wind_bite": bend = -13.0 * smoothstep(0.0, 0.3, t); jaw = 44.0; hd = 20.0; sh.x = sin(t * 60.0) * 0.01
 		"bite": var f := smoothstep(0.0, 0.10, t) * (1.0 - smoothstep(0.24, 0.45, t)); bend = 25.0 * f; hd = -34.0 * f; jaw = 40.0 * (1.0 - f) + 4.0
 		"rest": bend = 6.0 + sin(t * 6.0) * 3.0; side = 15.0; hd = 10.0
+		"stun": bend = 8.0 + sin(t * 3.6) * 6.0; side = 20.0; hd = 14.0; jaw = 20.0; up = 0.05 * sin(clampf(t / 0.35, 0.0, 1.0) * PI)
 		"hurt": bend = -15.0 * (1.0 - smoothstep(0.05, 0.3, t)); jaw = 30.0
 		"die": var f := smoothstep(0.0, 0.55, t); bend = -22.0 * f; side = 5.0; jaw = 34.0; gone = smoothstep(0.85, 1.5, t)
 	deep = want if act in ["sink", "under", "wind_pop", "pop"] else move_toward(deep, want, dt * 3.0); part.head.visible = deep < 0.97

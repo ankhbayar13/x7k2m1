@@ -6,6 +6,8 @@ func _init() -> void: kind = "ervee"; rig("ervee", {"wingL": "body", "wingR": "b
 func hint() -> String: return {"wind_spit": "Үсэр!" if low else "Суу!", "wind_dive": "Суу!", "rest": "Одоо цохь!" if t < 0.9 else ""}.get(act, "")
 func reached(h: float) -> bool: return h - lift > -0.62 and h - lift < 0.75
 func solid() -> bool: return lift < 0.4
+func wake() -> void: play("rise"); again = false
+func crown() -> Vector3: return position + Vector3(0, 0.62 + lift, 0)
 func hurt(_n: int) -> void:
 	if act in ["dive", "wind_dive", "wind_spit", "idle", "run", "walk"] and lift > 0.3: play("fall")
 	elif act != "fall": play("hurt")
@@ -35,10 +37,11 @@ func ai(d: float, F: Node) -> void:
 				if spat >= 2: play("wind_dive"); spat = 0
 				else: low = randf() < 0.5; play("wind_spit")
 func pose() -> void:
-	var fast := {"dive": 26.0, "rest": 3.0, "die": 2.0, "wind_dive": 20.0, "idle": 9.0}.get(act, 13.0) as float; ph = fposmod(ph + dt * fast / TAU, 1.0); var f := sin(ph * TAU); var up := 24.0; var amp := 40.0; var lean := 12.0; var y := 0.03 * cos(ph * TAU); var roll := 0.0; var gone := 0.0; var tw := 0.0
+	var fast := {"dive": 26.0, "rest": 3.0, "stun": 4.0, "die": 2.0, "wind_dive": 20.0, "idle": 9.0}.get(act, 13.0) as float; ph = fposmod(ph + dt * fast / TAU, 1.0); var f := sin(ph * TAU); var up := 24.0; var amp := 40.0; var lean := 12.0; var y := 0.03 * cos(ph * TAU); var roll := 0.0; var gone := 0.0; var tw := 0.0
 	match act:
 		"rest", "hurt": up = 58.0; amp = 6.0; lean = 22.0 + sin(t * 8.0) * 4.0; y = -0.10; if act == "hurt": lean = -28.0 * (1.0 - smoothstep(0.05, 0.3, t))
 		"wind_spit": lean = -20.0 * smoothstep(0.0, 0.3, t); tw = sin(t * 60.0) * 2.0
+		"stun": var g := smoothstep(0.25, 0.0, lift); up = lerpf(20.0, 62.0, g); amp = lerpf(30.0, 5.0, g); roll = sin(t * 15.0) * 26.0 * (1.0 - g) + sin(t * 3.4) * 12.0 * g; lean = lerpf(-24.0, 20.0, g) + sin(t * 4.4) * 7.0; y = -0.10 * g
 		"spit": lean = 34.0 * (1.0 - smoothstep(0.05, 0.28, t))
 		"wind_dive": lean = -34.0 * smoothstep(0.0, 0.3, t); up = 40.0
 		"dive": lean = 58.0; up = 62.0; amp = 12.0

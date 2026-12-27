@@ -27,6 +27,9 @@ func pose() -> void: pass
 # ---- тулаанд foes.gd дуудна
 func hint() -> String: return ""                 # толгой дээр гарах сануулга
 func ai(_d: float, _F: Node) -> void: pass
+var daze := 0.0                                  # манарсан: act = "stun", үлдсэн хугацаа. Хугацааг foes.gd тоолно
+func wake() -> void: play("run")                 # манарал гарахад
+func crown() -> Vector3: return position + Vector3(0, 0.80, 0)   # толгойн орой: од эргэх, чулуу онох газар
 func hurt(_n: int) -> void: pass
 func soft() -> float: return 1.0                 # цохилтыг хэдээр үржих: хуягтай бол бага, унасан бол их
 func reached(h: float) -> bool: return absf(h - lift) < 0.75   # Жангарын үсэрсэн өндрөөс цохилт хүрэх үү
