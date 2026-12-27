@@ -147,6 +147,13 @@ box('chest', -.38, .38, 0, .06, -.24, .24, GO * .9); ribbon('chest', [(-.24, .20
 a = np.linspace(0, np.pi, 8); k = len(a)
 def arch(x0, x1, q, c): V = [(x, np.sin(b) * .20 * q, .22 - np.cos(b) * .22 * q) for x in (x0, x1) for b in a]; F = [t for i in range(k - 1) for t in ((i, i + 1, k + i), (i + 1, k + i + 1, k + i))] + [(0, i, i + 1) for i in range(1, k - 1)] + [(k, k + i, k + i + 1) for i in range(1, k - 1)] + [(0, k - 1, k), (k - 1, 2 * k - 1, k)]; add('lid', V, F, c, ctr=((x0 + x1) / 2, .06, .22), flat=True)
 arch(-.35, .35, 1., RD * 1.05); [arch(x - .036, x + .036, 1.08, GO) for x in (-.35, 0, .35)]; box('lid', -.055, .055, -.09, .05, .44, .475, GO); box('lid', -.014, .014, -.05, .0, .475, .482, DK)
+# хатсан мод: ойн гүнд (Ойн аварга хараалтай үед)
+DB = rgb(104, 88, 92)
+for s in ('', '_lo'):
+    m = 'dead' + s; bole(m, [(0, -.15, 0), (.02, .35, 0), (-.05, 1.2, .03), (.06, 2.1, -.02), (.02, 2.9, 0)], [.17, .13, .105, .07, .015], DB, n=5 if s else 7, flare=2.0, seed=6); r = np.random.RandomState(31)
+    for i in range(5 if s else 8):
+        a = i * 2.4 + .4; y = .85 + i * (.36 if s else .23); L = r.uniform(.55, .85) * (1 - .06 * i); d = A([np.cos(a), 0, np.sin(a)]); q = [A([0, y - .1, 0]), d * L * .45 + UP * (y + .10), d * L * .8 + UP * (y + .38), d * L * .92 + UP * (y + .66)]; sweep(m, q, [.052, .038, .024, .004], [DB * .85, DB * 1.05, DB * .95, DB * 1.15], n=4)
+        if not s: e = A([-d[2], 0, d[0]]) * (1 if i % 2 else -1); sweep(m, [q[1], q[1] + (d * .5 + e) * L * .28 + UP * .05, q[1] + (d * .6 + e * 1.2) * L * .42 + UP * .24], [.026, .018, .003], DB, n=4)
 E.write(OUT + 'forest.glb')
 
 # ---------------------------------------------------------------- газрын зураг
@@ -169,6 +176,9 @@ def curve(P, n=None): P = A(P, float); t = np.r_[0, np.cumsum(np.hypot(*np.diff(
 def dist(p, L):   # p (...,2)-оос муруй хүртэлх зай
     from scipy.spatial import cKDTree; return cKDTree(L).query(p)[0]
 def rim(p): c = A([BOX[0] + BOX[2] / 2, BOX[1] + BOX[3] / 2]); q = np.abs(p - c) - A([BOX[2], BOX[3]]) / 2 + .5; return np.hypot(np.maximum(q[..., 0], 0), np.maximum(q[..., 1], 0)) + np.minimum(q.max(-1), 0) - .5
+DEEP = vec(line('AVARGA_SPOT'))[0]; num = lambda n: float(re.search(r'const ' + n + r' := ([\d.]+)', src).group(1)); GO, DR = num('GORGE'), num('DEEP')
+def lobe(p): q = np.asarray(p, float); b, a = A(BOSS), A(DEEP); d = a - b; t = np.clip(((q - b) @ d) / (d @ d), 0, 1); return np.minimum(np.hypot(*np.moveaxis(q - b - t[..., None] * d, -1, 0)) - GO, np.hypot(q[..., 0] - a[0], q[..., 1] - a[1]) - DR)
+def edge2(p): return np.where(np.asarray(p)[..., 1] > -44, edge(p), np.minimum(edge(p), lobe(p)))   # ойн гүнтэй нь
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 main, side, stream = curve(MAIN, 900), np.concatenate([curve(s, 500) for s in SIDE]), curve(STREAM, 900)
 def ground(p):
@@ -176,8 +186,8 @@ def ground(p):
     for a, b, k, sx, sz in HILLS: h = h + k * np.exp(-.5 * (((x - a) / sx) ** 2 + ((z - b) / sz) ** 2))
     flat = np.minimum(1, ss(3.6, 6.2, np.hypot(x - BOSS[0], z - BOSS[1]))) * ss(.3, 2.4, rim(p)) * ss(1.2, 3.2, np.hypot(x - CHEST[0], z - CHEST[1])) * ss(1.2, 2.6, np.hypot(x - DEER[0], z - DEER[1])); h = h * flat
     s = dist(p, stream); h = h * ss(.8, 2.8, s) + .02; h = h - .42 * (1 - ss(.45, 1.35, s)); br = np.maximum(np.abs(x - BRIDGE[0]) - .8, np.abs(z - BRIDGE[1]) - 2.6); h = np.where((br < 0) & (s > 1.2), np.minimum(h, .05), h)
-    return h + 1.1 * ss(.4, 6.5, edge(p)) * ss(1.1, 3.4, s)   # горхи ойгоос цааш ч урссаар
-ST_, X0, Z0, NX, NZ = .5, -27., -58., 109, 157; gx, gz = np.meshgrid(X0 + ST_ * np.arange(NX), Z0 + ST_ * np.arange(NZ)); GP = np.stack([gx, gz], -1); HH = ground(GP)
+    h = h * ss(3.0, 7.0, np.hypot(x - DEEP[0], z - DEEP[1])); return h + 1.1 * ss(.4, 6.5, edge2(p)) * ss(1.1, 3.4, s)   # горхи ойгоос цааш ч урссаар
+ST_, X0, Z0, NX, NZ = .5, -27., -74., 109, 189; gx, gz = np.meshgrid(X0 + ST_ * np.arange(NX), Z0 + ST_ * np.arange(NZ)); GP = np.stack([gx, gz], -1); HH = ground(GP)
 def hsample(p):   # field.gd base()-тэй ижил
     u = (p[..., 0] - X0) / ST_; v = (p[..., 1] - Z0) / ST_; i = np.clip(u.astype(int), 0, NX - 2); j = np.clip(v.astype(int), 0, NZ - 2); u = u - i; v = v - j; a, b, c, d = HH[j, i], HH[j, i + 1], HH[j + 1, i], HH[j + 1, i + 1]; return np.where(u + v < 1, a + u * (b - a) + v * (c - a), d + (1 - u) * (c - d) + (1 - v) * (b - d))
 rng = np.random.RandomState(12); TOP = float(re.search(r'const TOP := ([\d.]+)', src).group(1)); inst = {}; solid = []; shade = []; glow = []
@@ -242,20 +252,37 @@ def scatter(k, n, lo, hi, m=.62, ok=None):
 patch = lambda f, th: (lambda P: np.sin(P[:, 0] * f + 1) + np.sin(P[:, 1] * f * 1.2 + 2) + np.sin((P[:, 0] + P[:, 1]) * f * .7) > th)
 scatter('grass', 4600, .8, 1.5); away = lambda P: np.hypot(P[:, 0] - BOSS[0], P[:, 1] - BOSS[1]) > 4.2
 scatter('fern', 900, .75, 1.25, .9, lambda P: patch(.55, .2)(P) & away(P)); scatter('flower', 420, .9, 1.4, .7, lambda P: patch(.8, .6)(P) & away(P))
+# ---- ойн гүн (Ойн аварга): хуучин талбайн мод байраараа, хавцал, гүний талбайг чөлөөлж, эргэн тойронд нь хатсан мод тарина
+rng = np.random.RandomState(77); gone = lambda x, z, m: z < -44.4 and lobe(A([x, z])) < m
+for k in inst: inst[k] = [q for q in inst[k] if not gone(q[0], q[2], -.1 if k in ('grass', 'fern', 'flower') else .55)]
+solid = [q for q in solid if not gone(q[0], q[1], .55)]; shade = [q for q in shade if not gone(q[0], q[1], .9)]; glow = [q for q in glow if not gone(q[0], q[1], .5)]
+trees = [A([q[0], q[2]]) for k in KIND for q in inst[k]]; KIND['dead'] = .19; near = lambda p: min([np.hypot(*(p - t)) for t in trees[-900:]] or [9])
+for it in range(5000):
+    p = A([rng.uniform(-17, 19), rng.uniform(-73, -45)]); e = float(edge2(p))
+    if e < .5 or e > 7 or near(p) < (1.45 if e < 2 else 1.9): continue
+    trees.append(p); k = 'dead' if e < 1.6 or rng.rand() < .55 else ('scots' if rng.rand() < .5 else 'pine'); put(k, *p, rng.uniform(.95, 1.35), KIND[k])
+for a in np.linspace(.35, 5.93, 9): p = A(DEEP) + A([np.sin(a), np.cos(a)]) * (DR - 1.15 + rng.uniform(-.3, .3)); put('dead' if rng.rand() < .7 else 'rock', *p, rng.uniform(.8, 1.05), .24)   # талбайн захын ганц нэг мод
+for t in np.linspace(.32, .55, 4):
+    for s_ in (-1, 1): p = A(BOSS) + (A(DEEP) - A(BOSS)) * t; put('rock', p[0] + s_ * (GO + .25), p[1] + rng.uniform(-.3, .3), rng.uniform(1.0, 1.5), .42, .46)
+for i in range(16): a = rng.uniform(0, 6.283); q = DR - rng.uniform(.5, 1.6); p = A(DEEP) + A([np.cos(a), np.sin(a)]) * q; dist(p, A([BOSS, DEEP])) > 1.2 and p[1] < -50 and put('shroom', *p, rng.uniform(.7, 1.1))
+main = np.concatenate([main, curve([BOSS, (.9, -47.5), (.4, -51.5), DEEP], 260)])
+for it in range(900):
+    p = A([rng.uniform(-8, 10), rng.uniform(-66, -46)]); e = float(edge2(p))
+    if lobe(p) < 1.5 and dist(p, main) > .7 and np.hypot(*(p - A(DEEP))) > 3.6 and not near_solid(p): put('grass' if rng.rand() < .8 else 'fern', *p, rng.uniform(.7, 1.2))
 # газрын өнгө: r зам, g сүүдэр, b горхины ёроол, a мөөгний гэрэл
-COL = np.zeros((NZ, NX, 4)); dm, ds, dw = dist(GP, main), dist(GP, side), dist(GP, stream); COL[..., 0] = np.maximum(1 - ss(.30, .85, dm), .92 * (1 - ss(.22, .70, ds))); COL[..., 0] = np.maximum(COL[..., 0], .80 * (1 - ss(2.4, 4.4, np.hypot(gx - BOSS[0], gz - BOSS[1])))); COL[..., 2] = 1 - ss(.75, 1.25, dw)
+COL = np.zeros((NZ, NX, 4)); dm, ds, dw = dist(GP, main), dist(GP, side), dist(GP, stream); COL[..., 0] = np.maximum(1 - ss(.30, .85, dm), .92 * (1 - ss(.22, .70, ds))); COL[..., 0] = np.maximum(COL[..., 0], .80 * (1 - ss(2.4, 4.4, np.hypot(gx - BOSS[0], gz - BOSS[1])))); COL[..., 0] = np.maximum(COL[..., 0], .85 * (1 - ss(2.8, 5.6, np.hypot(gx - DEEP[0], gz - DEEP[1])))); COL[..., 2] = 1 - ss(.75, 1.25, dw)
 for L_, ch in ((shade, 1), (glow, 3)):
     for x, z, q, k in L_: d = np.hypot(gx - x, gz - z) / q; COL[..., ch] = np.maximum(COL[..., ch], k * (1 - ss(.30, 1.05, d)))
-COL[..., 1] = np.maximum(COL[..., 1], .35 * ss(.2, 2.5, edge(GP))); COL = (np.clip(COL, 0, 1) * 255).round().astype('u1')
-CELL = 4.; CX, CZ = 14, 20; buf = bytearray(struct.pack('<ii3f', NX, NZ, X0, Z0, ST_)); buf += HH.astype('<f4').tobytes() + COL.tobytes() + struct.pack('<i', len(solid)) + A(solid, dtype='<f4').tobytes() + struct.pack('<i', len(stream[::9])) + stream[::9].astype('<f4').tobytes() + struct.pack('<i', len(inst))
+COL[..., 1] = np.maximum(COL[..., 1], .35 * ss(.2, 2.5, edge2(GP))); COL = (np.clip(COL, 0, 1) * 255).round().astype('u1')
+CELL = 4.; CX, CZ = 14, 24; buf = bytearray(struct.pack('<ii3f', NX, NZ, X0, Z0, ST_)); buf += HH.astype('<f4').tobytes() + COL.tobytes() + struct.pack('<i', len(solid)) + A(solid, dtype='<f4').tobytes() + struct.pack('<i', len(stream[::9])) + stream[::9].astype('<f4').tobytes() + struct.pack('<i', len(inst))
 for k, L in inst.items():
-    L = A(L); ci = np.clip(((L[:, 0] + 28) / CELL).astype(int), 0, CX - 1) + CX * np.clip(((L[:, 2] + 60) / CELL).astype(int), 0, CZ - 1); o = np.argsort(ci, kind='stable'); L = L[o]; off = np.searchsorted(ci[o], np.arange(CX * CZ + 1)); c, s = np.cos(L[:, 3]), np.sin(L[:, 3]); q, y, z = L[:, 4], L[:, 5], np.zeros(len(L))
+    L = A(L); ci = np.clip(((L[:, 0] + 28) / CELL).astype(int), 0, CX - 1) + CX * np.clip(((L[:, 2] + 76) / CELL).astype(int), 0, CZ - 1); o = np.argsort(ci, kind='stable'); L = L[o]; off = np.searchsorted(ci[o], np.arange(CX * CZ + 1)); c, s = np.cos(L[:, 3]), np.sin(L[:, 3]); q, y, z = L[:, 4], L[:, 5], np.zeros(len(L))
     T = np.c_[c * q, z, s * q, L[:, 0], z, y, z, L[:, 1], -s * q, z, c * q, L[:, 2]].astype('<f4'); n = k.encode(); buf += struct.pack('<i', len(n)) + n + struct.pack('<i', len(L)) + off.astype('<i4').tobytes() + T.tobytes(); print(k, len(L), end='; ')
 open(OUT + 'forest.bin', 'wb').write(buf); print('\ninner trees', inner, 'solids', len(solid), 'bytes', len(buf), 'h', HH.min(), HH.max())
 if len(sys.argv) > 1:   # дээрээс харсан бүдүүвч
     from PIL import Image, ImageDraw
-    k = 14; im = Image.new('RGB', (int(54 * k), int(78 * k)), (70, 110, 50)); d = ImageDraw.Draw(im); f = lambda p: ((p[0] - X0) * k, (p[1] - Z0) * k); g = np.kron(COL, np.ones((7, 7, 1), 'u1')); im.paste(Image.fromarray(np.uint8(np.clip(A([70, 110, 50]) + g[..., :1] * A([.5, .15, .2]) - g[..., 1:2] * .15 + g[..., 2:3] * A([-.1, .1, .5]) + g[..., 3:4] * A([0, .3, .4]), 0, 255))[:im.height, :im.width]))
-    for n, c, r in [('pine', (14, 74, 50), .8), ('scots', (20, 90, 70), .8), ('larchy', (230, 180, 40), .8), ('larchg', (170, 200, 50), .8), ('birch', (120, 200, 80), .7), ('ancient', (100, 170, 50), 2.6), ('rock', (150, 150, 150), .4), ('bush', (60, 140, 40), .4), ('menhir', (90, 130, 210), .35), ('shroom', (100, 250, 240), .2), ('deerstone', (240, 220, 180), .5), ('ovoo', (60, 120, 230), .7)]:
+    k = 14; im = Image.new('RGB', (int(54 * k), int(95 * k)), (70, 110, 50)); d = ImageDraw.Draw(im); f = lambda p: ((p[0] - X0) * k, (p[1] - Z0) * k); g = np.kron(COL, np.ones((7, 7, 1), 'u1')); im.paste(Image.fromarray(np.uint8(np.clip(A([70, 110, 50]) + g[..., :1] * A([.5, .15, .2]) - g[..., 1:2] * .15 + g[..., 2:3] * A([-.1, .1, .5]) + g[..., 3:4] * A([0, .3, .4]), 0, 255))[:im.height, :im.width]))
+    for n, c, r in [('pine', (14, 74, 50), .8), ('scots', (20, 90, 70), .8), ('larchy', (230, 180, 40), .8), ('larchg', (170, 200, 50), .8), ('birch', (120, 200, 80), .7), ('dead', (120, 90, 110), .7), ('ancient', (100, 170, 50), 2.6), ('rock', (150, 150, 150), .4), ('bush', (60, 140, 40), .4), ('menhir', (90, 130, 210), .35), ('shroom', (100, 250, 240), .2), ('deerstone', (240, 220, 180), .5), ('ovoo', (60, 120, 230), .7)]:
         for q in inst[n]: x, y = f((q[0], q[2])); d.ellipse([x - r * k, y - r * k, x + r * k, y + r * k], fill=c, outline=(0, 0, 0))
     d.rectangle([*f(BOX[:2]), *f((BOX[0] + BOX[2], BOX[1] + BOX[3]))], outline=(255, 255, 255), width=2)
     for p in MOBS: x, y = f(p); d.ellipse([x - 8, y - 8, x + 8, y + 8], fill=(220, 40, 40))

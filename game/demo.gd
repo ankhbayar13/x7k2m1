@@ -10,6 +10,7 @@ const Bag := preload("res://bag.gd")
 const Munkh := preload("res://munkh.gd")
 const Sling := preload("res://sling.gd")
 const Flee := preload("res://flee.gd")
+const Saga := preload("res://saga.gd")
 # дэлгэцийн дээд талын тохируулга: [нэр, бага, их, алхам, бичих хэлбэр]
 const KNOB := {"tilt": ["Камерын өнцөг", 15.0, 80.0, 1.0, "%d°"], "dist": ["Камерын зай", 3.0, 10.0, 0.1, "%.1f"]}
 const FOV := 24.0
@@ -22,6 +23,8 @@ const DMG := {"draw": 9, "hit1": 8, "hit2": 9, "hit3": 15}
 var hero: Node3D
 var bag: Node3D               # цүнх, хувцас, газар дээрх зүйл (bag.gd)
 var flee: Node3D              # Урт цагаан мангас ялагдаад зугтах үзэгдэл (flee.gd)
+var saga: Node3D              # Ойн аваргын үзэгдлүүд, яриа (saga.gd)
+var coil: MeshInstance3D      # Жангарыг ороосон үндэс
 var munkh: Node3D             # Мөнх: анх танилцах яриа, дагаж явах (munkh.gd)
 var sling: Node3D             # тулаан дахь Мөнх, чавх (sling.gd)
 var fell := Vector3.ZERO      # мангастай тулгарсан газар
@@ -81,7 +84,7 @@ func _ready() -> void:
 	field = Field.new(); add_child(field); arena = Arena.new(); add_child(arena); hero = J.new(); add_child(hero); hero.set_process(false); hero.land = Field.height; hero.position = field.solve(Vector3(0.9, 0, -0.7))
 	foes = Foes.new(); foes.D = self; add_child(foes); mob = foes.all[0]
 	bag = Bag.new(); bag.D = self; add_child(bag); munkh = Munkh.new(); munkh.D = self; add_child(munkh); sling = Sling.new(); sling.D = self; add_child(sling)
-	flee = Flee.new(); flee.D = self; add_child(flee)
+	flee = Flee.new(); flee.D = self; add_child(flee); saga = Saga.new(); saga.D = self; add_child(saga); coil = foes._thing("coil", Vector3.ZERO); coil.visible = false
 	trail = MeshInstance3D.new(); trail.mesh = ImmediateMesh.new(); trail.material_override = _mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; void fragment(){ ALBEDO = mix(vec3(.70, .88, 1.), vec3(1.), UV.y); ALPHA = COLOR.a * smoothstep(0., .55, UV.y) * smoothstep(0., .3, UV.x) * .85; }"); trail.custom_aabb = AABB(Vector3(-60, -5, -60), Vector3(120, 10, 120)); add_child(trail)
 	cam.fov = FOV; cam.near = 0.3; cam.far = 60.0; add_child(cam); cam.current = true
 	font = ThemeDB.fallback_font
@@ -119,11 +122,12 @@ func _fit() -> void:
 	fog.material.set_shader_parameter("ar", size.x / size.y); cam.keep_aspect = Camera3D.KEEP_WIDTH if side else Camera3D.KEEP_HEIGHT; ui.queue_redraw()
 func to_l(p: Vector2) -> Vector2: return Vector2(p.y, size.y - p.x) if side else p
 func u() -> float: return size.y / 390.0        # 1 нэгж = iPhone-ы 1 pt орчим
-const NAME := {"bag": "", "hit": "Цохих", "dodge": "Бултах", "duck": "Суух", "jump": "Үсрэх", "sling": "Чавх"}
+const NAME := {"bag": "", "hit": "Цохих", "dodge": "Бултах", "duck": "Суух", "jump": "Үсрэх", "sling": "Чавх", "whistle": "Исгэр"}
 func buttons() -> Dictionary:
 	var c := func(x: float, y: float) -> Vector2: return Vector2(size.x - x * u(), size.y - y * u())
 	var all := {"hit": [c.call(96, 86), 46.0 * u()], "dodge": [c.call(200, 54), 34.0 * u()], "duck": [c.call(184, 138), 34.0 * u()], "jump": [c.call(98, 188), 36.0 * u()]}
 	if not fight: all["bag"] = [Vector2(size.x - 80 * u(), (50 if size.x > 660 * u() else 104) * u()), 31.0 * u()]
+	elif sling.tune(): all["whistle"] = [c.call(194, 224), 36.0 * u()]
 	elif sling.on: all["sling"] = [c.call(194, 224), 33.0 * u()]
 	return all
 func bar(n: String) -> Rect2: var w := 168 * u(); return Rect2(size.x * 0.5 + (-w - 26 * u() if n == "tilt" else 26 * u()), 34 * u(), w, 8 * u())
@@ -133,6 +137,10 @@ func _input(ev: InputEvent) -> void:
 	if flee.on:
 		if ev is InputEventScreenTouch and ev.pressed: flee.tap(to_l(ev.position))
 		elif ev is InputEventKey and ev.pressed and not ev.echo: flee.tap(Vector2.ZERO)
+		return
+	if saga.on:
+		if ev is InputEventScreenTouch and ev.pressed: saga.tap(to_l(ev.position))
+		elif ev is InputEventKey and ev.pressed and not ev.echo: saga.tap(Vector2.ZERO)
 		return
 	if munkh.talking():
 		if ev is InputEventScreenTouch and ev.pressed: munkh.tap(to_l(ev.position))
@@ -169,7 +177,7 @@ func _input(ev: InputEvent) -> void:
 			KEY_SPACE: do("jump")
 			KEY_C, KEY_L: do("duck")
 			KEY_B: do("bag")
-			KEY_U: do("sling")
+			KEY_U: do("whistle" if fight and sling.tune() else "sling")
 func stick() -> Vector2:
 	var k := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down")).limit_length(1.0); if k == Vector2.ZERO: k = joy
 	return Vector2(k.x, 0.0) if fight and absf(k.x) > 0.12 else (Vector2.ZERO if fight else k)
@@ -182,6 +190,12 @@ func do(b: String) -> void:
 		return
 	if b == "sling":   # Мөнх харвана: Жангарын хийж буй үйлдэлд саад болохгүй
 		if fight: sling.shoot()
+		return
+	if b == "whistle":
+		if fight: sling.whistle()
+		return
+	if foes.bound > 0:   # үндэст баригдсан: аль ч товчийг олон дарж тасална
+		foes.bound -= 1; punch = 0.35; hero.rotation_degrees.y += 24.0 * (1 if foes.bound % 2 else -1); sparks.append([hero.position + Vector3(0, 0.5, 0.2), 0.08]); if foes.bound <= 0: unbind()
 		return
 	if not spot.is_empty():   # авирч байхад үсрэх, бултах товч = тавьж үсрэх
 		if b in ["jump", "dodge"]: _let_go(1.3)
@@ -200,7 +214,7 @@ func do(b: String) -> void:
 			elif hero.act_name != "sheath": hero.act_name = ""
 		"hit":
 			low = false
-			if fight and absf(mob.position.x - hero.position.x) < (2.1 if mob.kind == "boss" else 1.7) and mhp > 0.0: yaw = 90.0 if mob.position.x > hero.position.x else -90.0
+			if fight and absf(mob.position.x - hero.position.x) < (2.4 if mob.big else 1.7) and mhp > 0.0: yaw = 90.0 if mob.position.x > hero.position.x else -90.0
 			elif on: yaw = rad_to_deg(atan2(s.x, s.y))
 			struck = false
 			if not hero.armed: hero.act("draw"); combo = 0; dash = ahead() * 0.9
@@ -218,6 +232,7 @@ func _process(d: float) -> void:
 	d = minf(d, 0.05)
 	if bag.open: bag.idle(d); return   # самбар нээлттэй үед тоглоом зогсоно
 	if flee.on: flee.act(d); return
+	if saga.on: saga.act(d); return
 	if munkh.talking(): munkh.act(d); return   # ярианы үед ч
 	_shift(d); punch = maxf(0.0, punch - d * 4.0); stop -= d
 	for n in nums: n[2] += d
@@ -236,7 +251,7 @@ func _process(d: float) -> void:
 	if Engine.get_process_frames() % 20 == 0 or fight or trans >= 0.0 or not nums.is_empty() or peace > 0.0: ui.queue_redraw()
 
 func _walk(d: float) -> void:
-	var s := stick() if over <= 0.0 and trans < 0.0 else Vector2.ZERO; var tv := Vector3.ZERO; var lock: bool = hero.busy() and hero.act_name != "sheath"
+	var s := stick() if over <= 0.0 and trans < 0.0 and foes.bound <= 0 else Vector2.ZERO; var tv := Vector3.ZERO; var lock: bool = hero.busy() and hero.act_name != "sheath"
 	if lock:
 		var f: float = hero.act_t / hero.LEN[hero.act_name]; var k := 1.0
 		match hero.act_name:
@@ -316,7 +331,14 @@ func _enter(first: bool) -> void:
 func _leave() -> void:
 	var won := mhp <= 0.0; fight = false; field.visible = true; sling.finish(); arena.visible = false; env.background_color = Field.FOG; hero.land = Field.height; hero.position = back; yaw = back_yaw; hero.rotation_degrees.y = yaw; hero.act_name = ""; hero.lift = 0.0; hero.spr.clear(); v = Vector3.ZERO; over = 0.0; nums.clear(); peace = 3.5; calm = minf(calm, 5.0)
 	foes.finish(won); look = hero.position; _camera(1.0)
-	if won: bag.drop(fell)
+	if won and mob.kind == "avarga": saga.begin("heal")
+	elif won: bag.drop(fell)
+func bind(n: int) -> void:   # Ойн аваргын үндэс ороолоо
+	foes.bound = n; hero.act_name = ""; hero.lift = 0.0; jv = 0.0; low = false; v = Vector3.ZERO; want = ""; combo = 0; coil.position = hero.position; coil.visible = true; stop = 0.05; punch = 0.6
+func unbind() -> void:
+	if foes.bound > 0 or coil.visible: foes.dust(hero.position.x)
+	foes.bound = 0; coil.visible = false
+func squeeze(n: int) -> void: hp = maxf(1.0, hp - n); nums.append([hero.position + Vector3(0, 1.15, 0), str(n), 0.0, Color(1, 0.36, 0.26)])
 
 # ---- тулаан
 func _hurt_mob(n: int, push: float) -> void: foes.hurt_mob(n, push)
@@ -328,8 +350,8 @@ func _hurt_hero(n: int) -> void:
 func _battle(d: float) -> void:
 	if over > 0.0 and not (trans >= 0.0 and trans < 0.7):
 		over += d
-		if mhp <= 0.0 and over > 0.75 and hero.lift < 0.02 and not hero.busy(): hero.act("win"); hero.armed = true
-		if over > 2.5 and trans < 0.0 and not flee.start(): shift(_leave)
+		if mhp <= 0.0 and over > 0.75 and hero.lift < 0.02 and not hero.busy(): hero.act("win" if mob.kind != "avarga" else "sheath"); hero.armed = mob.kind != "avarga"
+		if over > (4.6 if mob.kind == "avarga" and mhp <= 0.0 else 2.5) and trans < 0.0 and not flee.start(): shift(_leave)
 	foes.battle(d); sling.step(d)
 
 # ---- камер
@@ -367,6 +389,7 @@ func _gauge(r: Rect2, f: float, c: Color) -> void:
 func _draw_ui() -> void:
 	if bag.open: bag.draw(ui); return
 	if flee.on: flee.draw(ui); return
+	if saga.on: saga.draw(ui); return
 	if munkh.talking(): munkh.draw(ui); return
 	var k := u(); var hide := trans >= 0.25 and trans < 0.75
 	for s in sparks:
@@ -375,17 +398,18 @@ func _draw_ui() -> void:
 	if not hide:
 		foes.draw(ui); if not fight: munkh.mark()
 		for n in nums: _text(n[1], at(n[0]) - Vector2(0, 46 * k * n[2]), 26 if n[1] != "!" else 34, Color(n[3], 1.0 - smoothstep(0.55, 0.9, n[2])))
-		if over > 0.5 and trans < 0.45: _text("Яллаа!" if mhp <= 0.0 else "Ялагдлаа", Vector2(size.x / 2, 92 * k), 40, YELLOW if mhp <= 0.0 else Color(0.85, 0.80, 0.95))
+		if over > 0.5 and trans < 0.45: _text(("Яллаа!" if mob.kind != "avarga" else "Зангилаа хагарлаа!") if mhp <= 0.0 else "Ялагдлаа", Vector2(size.x / 2, 92 * k), 40, YELLOW if mhp <= 0.0 else Color(0.85, 0.80, 0.95))
 	if trans < 0.0 and not fight and spot.is_empty() and hero.act_name != "vault" and not Field.spot(hero.position).is_empty(): _text("Дээш түлхэж авирна", at(hero.position + Vector3(0, 1.3, 0)), 15)
 	var c := joy_at if joy_id >= 0 else Vector2(122 * k, size.y - 96 * k)
 	ui.draw_circle(c, 58 * k, Color(0.07, 0.10, 0.12, 0.34)); ui.draw_arc(c, 58 * k, 0, TAU, 56, Color(YELLOW, 0.75), 2.5 * k, true); var o := c + joy * 50 * k
 	ui.draw_circle(o, 25 * k, Color(YELLOW, 0.95)); ui.draw_arc(o, 25 * k, 0, TAU, 40, Color(0.35, 0.20, 0.08), 2.5 * k, true)
 	for b in buttons():
 		var p: Vector2 = buttons()[b][0]; var r: float = buttons()[b][1]; var on: bool = press.values().has(b) or (b == "duck" and low)
-		ui.draw_circle(p, r, {"hit": Color(0.76, 0.20, 0.13, 0.95), "dodge": Color(0.15, 0.30, 0.66, 0.95), "duck": Color(0.42, 0.28, 0.17, 0.95), "jump": Color(0.16, 0.45, 0.24, 0.95), "bag": Color(0.13, 0.16, 0.22, 0.88), "sling": Color(0.68, 0.36, 0.10, 0.95)}[b]); if on: ui.draw_circle(p, r, Color(1, 1, 1, 0.25))
+		ui.draw_circle(p, r, {"hit": Color(0.76, 0.20, 0.13, 0.95), "dodge": Color(0.15, 0.30, 0.66, 0.95), "duck": Color(0.42, 0.28, 0.17, 0.95), "jump": Color(0.16, 0.45, 0.24, 0.95), "bag": Color(0.13, 0.16, 0.22, 0.88), "sling": Color(0.68, 0.36, 0.10, 0.95), "whistle": Color(0.12, 0.42, 0.56, 0.95)}[b]); if on: ui.draw_circle(p, r, Color(1, 1, 1, 0.25))
 		ui.draw_arc(p, r, 0, TAU, 56, YELLOW, 3 * k, true); _text(NAME[b], p - Vector2(0, 5 * k if b == "sling" else 0.0), 18 if b == "hit" else 14)
 		if b == "bag": bag.draw_button(ui, p, r)
 		elif b == "sling": sling.draw_button(ui, p, r)
+		elif b == "whistle": sling.draw_whistle(ui, p, r)
 	if fight:
 		var w := 190 * k; var q := Vector2(size.x / 2 - w / 2 + 12 * k, size.y - 34 * k); _gauge(Rect2(q, Vector2(w, 12 * k)), hp / bag.stat("hp"), Color(0.36, 0.72, 0.30) if hp > 30 else Color(0.90, 0.55, 0.18)); _text("Жангар  %d" % roundi(hp), q + Vector2(w / 2 + 6 * k, -11 * k), 13)
 		var f := q + Vector2(-20 * k, -2 * k); ui.draw_circle(f, 27 * k, Color(0.16, 0.30, 0.52)); ui.draw_texture_rect_region(Field.Tex.get_tex(), Rect2(f - Vector2(25, 26) * k, Vector2(50, 50) * k), Field.Tex.FACE); ui.draw_arc(f, 27 * k, 0, TAU, 48, YELLOW, 3 * k, true)
@@ -395,6 +419,6 @@ func _draw_ui() -> void:
 			ui.draw_line(Vector2(b.position.x, m), Vector2(b.end.x, m), Color(0.07, 0.10, 0.12, 0.55), 8 * k); ui.draw_line(Vector2(b.position.x, m), Vector2(x, m), YELLOW, 5 * k); ui.draw_circle(Vector2(x, m), 11 * k, Color(1, 0.97, 0.9)); ui.draw_arc(Vector2(x, m), 11 * k, 0, TAU, 32, Color(0.35, 0.20, 0.08), 2.5 * k, true)
 			_text("%s  %s" % [w[0], w[4] % knob[n]], Vector2(b.get_center().x, 14 * k), 14)
 	if not fight: bag.draw_toast(ui)
-	_text("%d FPS" % roundi(fps), Vector2(size.x * 0.5, 14 * k) if fight and mob.kind != "boss" else Vector2(size.x * 0.5 if not fight else 40 * k, size.y - 16 * k), 13)
+	_text("%d FPS" % roundi(fps), Vector2(size.x * 0.5, 14 * k) if fight and not mob.big else Vector2(size.x * 0.5 if not fight else 40 * k, size.y - 16 * k), 13)
 func _text(s: String, p: Vector2, z: float, c := Color(1, 0.97, 0.9)) -> void:
 	var f := int(z * u()); var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, f).x; var q := p + Vector2(-w / 2, f * 0.35); ui.draw_string_outline(font, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, f, int(z * 0.24 * u()), Color(0.12, 0.07, 0.06, c.a)); ui.draw_string(font, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, f, c)

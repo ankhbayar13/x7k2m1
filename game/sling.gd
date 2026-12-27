@@ -4,7 +4,10 @@ extends Node3D
 const Arena := preload("res://arena.gd")
 const Field := preload("res://field.gd")
 # **Тоонууд түр.** n нэг тулаанд хэдэн чулуу; sec манарах хугацаа; dmg чулууны хор; cool дараагийн харвалт хүртэл
-const DATA := {"small": {"n": 1, "sec": 2.5, "dmg": 4, "cool": 0.0}, "boss": {"n": 2, "sec": 2.0, "dmg": 8, "cool": 12.0}}
+const DATA := {"small": {"n": 1, "sec": 2.5, "dmg": 4, "cool": 0.0}, "boss": {"n": 2, "sec": 2.0, "dmg": 8, "cool": 12.0}, "avarga": {"n": 2, "sec": 1.4, "dmg": 6, "cool": 14.0}}
+const SONG := 0.95                   # Ойн аваргын 3-р үе: «Исгэр» дарснаас аварга зогсох хүртэл
+const AGAIN := 9.0                   # дахин исгэрэх хүртэл (аварга 4 секунд зогсоно)
+const BLOW := {"uarmR": Vector3(-46, 38, -8), "farmR": Vector3(-128, 0, 0), "handR": Vector3(-20, 0, 0), "uarmL": Vector3(-46, -38, 8), "farmL": Vector3(-128, 0, 0), "handL": Vector3(-20, 0, 0), "chest": Vector3(-6, 0, 0)}
 const PULL := 0.26                   # чавхаа татах хугацаа
 const FAST := 11.0                   # чулууны хурд
 const LANE := -0.58                  # Жангарын цаана энэ шугамаар явна
@@ -16,6 +19,7 @@ var on := false                      # энэ тулаанд Мөнх байга
 var left := 0; var cool := 0.0       # үлдсэн чулуу, хүлээх хугацаа
 var pull := -1.0                     # татаж эхэлснээс хойш, -1 татаагүй
 var fly := -1.0; var need := 0.3; var from := Vector3.ZERO; var stone: MeshInstance3D   # нисэж буй чулуу
+var song := -1.0; var rest := 0.0    # исгэрээ
 var mood_t := 0.0; var side := -1.0; var clock := 0.0; var note := ["", 9.0]
 var home := Vector3.ZERO; var tail: Array = []
 var lines := MeshInstance3D.new()    # сунасан резин, чулууны мөр
@@ -23,24 +27,28 @@ var lines := MeshInstance3D.new()    # сунасан резин, чулууны
 func _ready() -> void:
 	body = D.munkh.body; lines.mesh = ImmediateMesh.new(); lines.material_override = D._mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; void fragment(){ ALBEDO = COLOR.rgb; ALPHA = COLOR.a; }"); lines.custom_aabb = AABB(Vector3(-60, -5, -60), Vector3(120, 12, 120)); add_child(lines)
 	_strip([[Vector3.ZERO, Vector3.UP * 0.01, Color.WHITE], [Vector3.RIGHT * 0.01, Vector3.UP * 0.01, Color.WHITE]])   # шэйдэрийг эхэнд нь нэг зурж бэлдэнэ
-func rule() -> Dictionary: return DATA.boss if D.mob.kind == "boss" else DATA.small
+func rule() -> Dictionary: return DATA.get(D.mob.kind, DATA.small)
 func begin() -> void:   # foes.begin()-ий дараа
-	on = D.munkh.state == "follow"; D.munkh.visible = on; pull = -1.0; fly = -1.0; tail.clear(); note = ["", 9.0]; left = rule().n if on else 0; cool = 0.0; _clear(); if not on: return
-	home = body.position; side = -1.0; body.land = Arena.flat; body.position = Vector3(_goal(), 0, LANE); body.rotation_degrees.y = 72.0; body.lift = 0.0; body.duck = 0.0; body.vel = 0.0; body.turn = 0.0; body.tip = Vector3.ZERO; body.spr.clear(); body.armed = true; feel("scared" if D.mob.kind == "boss" else "bold", 1.6)
+	on = D.munkh.state == "follow"; D.munkh.visible = on; pull = -1.0; fly = -1.0; tail.clear(); note = ["", 9.0]; left = rule().n if on else 0; cool = 0.0; song = -1.0; rest = 0.0; _clear(); if not on: return
+	home = body.position; side = -1.0; body.land = Arena.flat; body.position = Vector3(_goal(), 0, LANE); body.rotation_degrees.y = 72.0; body.lift = 0.0; body.duck = 0.0; body.vel = 0.0; body.turn = 0.0; body.tip = Vector3.ZERO; body.spr.clear(); body.armed = true; feel("scared" if D.mob.big else "bold", 1.6)
 func finish() -> void:   # ой руу буцна
 	_drop(); _clear(); D.munkh.visible = true; if not on: return
 	on = false; body.gesture({}); body.armed = false; body.land = Field.height; body.position = home; body.spr.clear(); body.vel = 0.0; body.duck = 0.0; body.tip = Vector3.ZERO; body.face.mood = "happy"; body.face.look = Vector2.ZERO; D.munkh.trail = [home]; D.munkh.run = Vector3.ZERO
 func feel(m: String, sec: float) -> void: body.face.mood = m; mood_t = sec
-func can() -> bool: return D.mhp > 0.0 and not D.mob.act in ["die", "roar", "jump"]   # архирах, агаарт үсрэх үед нь босс мэдрэхгүй
-func busy() -> bool: return pull >= 0.0 or fly >= 0.0
+func tune() -> bool: return on and D.mob.kind == "avarga" and D.mob.stage == 2   # чавх биш, исгэрээний үе
+func whistle() -> void:
+	if not tune() or song >= 0.0 or rest > 0.0 or D.over > 0.0 or D.mob.act in ["still", "flinch", "die"]: return
+	song = 0.0; body.gesture(BLOW); body.armed = false; feel("wow", 1.6)
+func can() -> bool: return D.mhp > 0.0 and not tune() and not D.mob.act in ["die", "roar", "jump"]   # архирах, агаарт үсрэх үед нь босс мэдрэхгүй
+func busy() -> bool: return pull >= 0.0 or fly >= 0.0 or song >= 0.0
 func ready() -> bool: return on and left > 0 and cool <= 0.0 and not busy()
-func slow() -> float: return 0.12 if busy() and D.mob.act.begins_with("wind") else 1.0
+func slow() -> float: return (0.35 if song >= 0.0 else 0.12) if busy() and D.mob.act.begins_with("wind") else 1.0
 func shoot() -> void:
 	if not ready(): return
 	if D.mob.act == "stun": return
 	if not can(): note = ["Одоо онохгүй", 0.0]; return
 	left -= 1; pull = 0.0; body.gesture(AIM); feel("angry", 1.2)
-func _goal() -> float: return clampf(D.hero.position.x + side * (0.60 if D.mob.kind == "boss" else 0.78), -D.foes.half - 0.35, D.foes.half + 0.35)
+func _goal() -> float: return clampf(D.hero.position.x + side * (0.60 if D.mob.big else 0.78), -D.foes.half - 0.35, D.foes.half + 0.35)
 func _bone(b: String, p: Vector3) -> Vector3: return body.sk.global_transform * body.sk.get_bone_global_pose(body.rest[b]) * p
 
 func step(d: float) -> void:
@@ -51,11 +59,18 @@ func step(d: float) -> void:
 	var to := _goal() - body.position.x; var v := 0.0; if not busy() and D.over <= 0.0 and (absf(to) > 0.22 or absf(body.vel) > 0.1 and absf(to) > 0.05): v = clampf(to * 4.0, -2.7, 2.7)
 	var now := move_toward(body.vel * body.zoom * signf(body.global_basis.z.x), v, d * 11.0); body.position.x += now * d; var still := absf(now) < 0.25
 	var face: float = (90.0 if now > 0.0 else -90.0) if not still else (72.0 if m.position.x > body.position.x else -72.0); var old: float = body.rotation_degrees.y; body.rotation.y = lerp_angle(body.rotation.y, deg_to_rad(face), 1.0 - exp(-d * 12.0)); body.turn = wrapf(body.rotation_degrees.y - old, -180, 180) / maxf(d, 0.001); body.vel = absf(now) / body.zoom
+	rest = maxf(0.0, rest - d)
+	if song >= 0.0:
+		song += d; if D.over > 0.0: song = -1.0
+		elif song >= SONG:
+			if m.act in ["roar"]: song = SONG   # архирч дуусахыг хүлээнэ
+			else: song = -1.0; rest = AGAIN; m.lull(); feel("wow", 1.2)
 	_act(d, m); _mood(d, m); body.step(d); _draw_lines(m)
 func _mood(d: float, m: Node3D) -> void:
 	if mood_t > 0.0: mood_t -= d
 	elif D.over > 0.0:
-		if D.mhp <= 0.0: feel("laugh", 9.0); body.gesture(CHEER)
+		if D.mhp <= 0.0 and m.kind == "avarga": feel("wow", 9.0); body.gesture({})
+		elif D.mhp <= 0.0: feel("laugh", 9.0); body.gesture(CHEER)
 		else: feel("cry", 9.0); body.gesture({})
 	elif not busy():
 		body.gesture({}); var s := "bold"
@@ -63,7 +78,7 @@ func _mood(d: float, m: Node3D) -> void:
 		elif m.act.begins_with("wind"): s = "wow"
 		elif D.hero.act_name == "hurt": s = "scared"
 		body.face.mood = s
-	body.duck = move_toward(body.duck, 0.45 if m.kind == "boss" and m.act in ["roar", "high", "jump"] and not busy() else 0.0, d * 5.0)
+	body.duck = move_toward(body.duck, 0.45 if m.big and m.act in ["roar", "high", "jump"] and not busy() else 0.0, d * 5.0)
 func _act(d: float, m: Node3D) -> void:
 	if D.over > 0.0 and pull >= 0.0: pull = -1.0; left += 1
 	if pull >= 0.0:
@@ -79,7 +94,7 @@ func _act(d: float, m: Node3D) -> void:
 func _drop() -> void:
 	if fly >= 0.0: fly = -1.0; stone.queue_free(); stone = null
 	pull = -1.0; tail.clear()
-func _target(m: Node3D) -> Vector3: return m.crown() - Vector3(0, 0.30 if m.kind == "boss" else 0.12, 0) + Vector3(signf(body.position.x - m.position.x) * (0.25 if m.kind == "boss" else 0.10), 0, 0)
+func _target(m: Node3D) -> Vector3: return m.crown() - Vector3(0, 0.30 if m.big else 0.12, 0) + Vector3(signf(body.position.x - m.position.x) * (0.25 if m.big else 0.10), 0, 0)
 func _pouch() -> Vector3: return _bone("handL", Vector3(0, -0.05, 0.02))
 
 # ---- сунасан резин, чулууны мөр
@@ -100,6 +115,14 @@ func _draw_lines(_m: Node3D) -> void:
 		_strip(q)
 
 # ---- товчны чулуу, манарсан мангасын толгой дээрх од
+func draw_whistle(ui: Control, p: Vector2, r: float) -> void:
+	var k: float = D.u(); var m: Node3D = D.mob; var can_: bool = song < 0.0 and rest <= 0.0 and not m.act in ["still", "flinch", "die"]
+	if can_: ui.draw_arc(p, r + (6.0 + 3.0 * sin(clock * 9.0)) * k, 0, TAU, 48, Color(0.75, 0.95, 1.0, 0.9), 4 * k, true)
+	else: ui.draw_circle(p, r, Color(0.05, 0.05, 0.07, 0.5)); if rest > 0.0: ui.draw_arc(p, r - 5 * k, -PI / 2, -PI / 2 + TAU * (1.0 - rest / AGAIN), 40, Color(1, 0.97, 0.9, 0.85), 4 * k, true)
+func draw_song(ui: Control) -> void:   # исгэрээний долгион: Мөнхийн амнаас
+	if song < 0.0: return
+	var k: float = D.u(); var p: Vector2 = D.at(body.position + Vector3(0, 0.66, 0)); var q: Vector2 = D.at(D.mob.position + Vector3(0, 1.6, 0)); var a: float = (q - p).angle()
+	for i in 4: var f := fposmod(song * 1.6 + i * 0.25, 1.0); ui.draw_arc(p, (16.0 + 150.0 * f) * k, a - 0.55, a + 0.55, 20, Color(0.78, 0.96, 1.0, (1.0 - f) * 0.9), 4.0 * k * (1.0 - 0.5 * f), true)
 func draw_button(ui: Control, p: Vector2, r: float) -> void:
 	var k: float = D.u(); var n: int = rule().n
 	if ready() and can() and D.mob.act.begins_with("wind"): ui.draw_arc(p, r + (6.0 + 3.0 * sin(clock * 14.0)) * k, 0, TAU, 48, Color(1, 0.97, 0.8, 0.9), 4 * k, true)   # одоо харвал цохилтыг нь тасална
@@ -108,8 +131,8 @@ func draw_button(ui: Control, p: Vector2, r: float) -> void:
 	for i in n: var q := p + Vector2((i - (n - 1) / 2.0) * 15.0, 17.0) * k; ui.draw_circle(q, 5.5 * k, Color(0.12, 0.07, 0.06)); ui.draw_circle(q, 4.0 * k, Color(0.80, 0.77, 0.72) if i < left else Color(0.34, 0.28, 0.25))
 	if note[1] < 1.0: D._text(note[0], p - Vector2(0, r + 15 * k), 15, Color(1, 0.97, 0.9, 1.0 - smoothstep(0.7, 1.0, note[1])))
 func draw_stars(ui: Control) -> void:
-	var m: Node3D = D.mob; if m.act != "stun" or m.t < 0.12 or D.mhp <= 0.0: return
-	var k: float = D.u(); var big: bool = m.kind == "boss"; var rx: float = 0.40 if big else 0.22; var c: Vector3 = m.crown(); var fade: float = 1.0 if m.daze > 0.6 or fposmod(m.daze, 0.2) > 0.08 else 0.35; var L := []
+	draw_song(ui); var m: Node3D = D.mob; if m.act != "stun" or m.t < 0.12 or D.mhp <= 0.0: return
+	var k: float = D.u(); var big: bool = m.big; var rx: float = 0.40 if big else 0.22; var c: Vector3 = m.crown(); var fade: float = 1.0 if m.daze > 0.6 or fposmod(m.daze, 0.2) > 0.08 else 0.35; var L := []
 	for i in 3: var a: float = clock * 5.0 + i * TAU / 3; L.append([sin(a), c + Vector3(cos(a) * rx, sin(a * 2.0) * 0.015, sin(a) * rx), i])
 	L.sort_custom(func(x, y): return x[0] < y[0])
 	for w in L:

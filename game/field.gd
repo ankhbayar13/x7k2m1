@@ -16,6 +16,10 @@ const ANCIENT := Vector2(-10.9, -26.3)   # өвөг мод
 const BRIDGE := Vector2(-2.6, -17.0)     # гүүрний төв, урт нь z дагуу
 # боссын талбайн төв, жижиг мангасуудын үүр (x, z). Тулааны код эндээс уншина
 const BOSS_SPOT := Vector2(0.0, -41.0)
+# ойн гүн: боссын цаана хавцал замаар орох дугуй талбай, Ойн аварга голд нь (tools/build_forest.py lobe()-той ижил)
+const AVARGA_SPOT := Vector2(1.2, -57.5)
+const GORGE := 1.9                   # хавцлын хагас өргөн
+const DEEP := 7.4                    # гүний талбайн радиус
 # Мөнхийн нуугдсан газар (гуалингийн цаана), ярих үеийн хоёрын байр (munkh.gd)
 const NOOK := Vector2(3.72, -7.46)       # хөндий гуалингийн төв
 const MUNKH_SPOT := Vector2(3.02, -7.92)
@@ -56,7 +60,10 @@ static func height(x: float, z: float) -> float:
 	if rim(x, z) < 0.0: return TOP
 	return maxf(DECK, base(x, z)) if on_bridge(x, z) else base(x, z)
 # талбайн ирмэг хүртэлх зай (дотор талд сөрөг)
-static func edge(q: Vector2) -> float: var d := (q - MID).abs() - HALF_ + Vector2(ROUND, ROUND); return Vector2(maxf(d.x, 0), maxf(d.y, 0)).length() + minf(maxf(d.x, d.y), 0.0) - ROUND
+static func edge(q: Vector2) -> float:
+	var d := (q - MID).abs() - HALF_ + Vector2(ROUND, ROUND); var e := Vector2(maxf(d.x, 0), maxf(d.y, 0)).length() + minf(maxf(d.x, d.y), 0.0) - ROUND
+	if q.y > -44.0: return e
+	var a := AVARGA_SPOT - BOSS_SPOT; var t := clampf((q - BOSS_SPOT).dot(a) / a.length_squared(), 0.0, 1.0); return minf(e, minf(q.distance_to(BOSS_SPOT + a * t) - GORGE, q.distance_to(AVARGA_SPOT) - DEEP))
 # env/forest.bin: газрын өндрийн тор, өнгө, саад, горхи, ургамлын байрлал
 static var map := {}
 static func _map() -> Dictionary:
@@ -82,14 +89,14 @@ func meshes() -> Dictionary:
 	return mesh
 
 # ---- ой
-const CELL := 4.0                    # ургамлыг 4 м-ийн нүдээр хуваасан: CX x CZ нүд, (-28, -60)-аас
+const CELL := 4.0                    # ургамлыг 4 м-ийн нүдээр хуваасан: CX x CZ нүд, (-28, -76)-аас
 const CX := 14
-const CZ := 20
+const CZ := 24
 const FAR := "smoothstep(9., 17., length(wp.xz - hero.xz))"
 const OLD := "smoothstep(9.5, 16., length(wp.xz))"
 const DUSK := "clamp((-wp.z - 8.) / 30., 0., 1.)"   # боссын зүг улам бүрий
 # төрөл: [найгах, нэвт харагдах өндөр, өргөн, гэрэлтэх]
-const KIND := {"pine": [.035, 3.3, .35, 0.0], "scots": [.03, 3.7, .35, 0.0], "larchy": [.035, 3.1, .35, 0.0], "larchg": [.035, 3.2, .35, 0.0], "birch": [.035, 2.9, .35, 0.0], "ancient": [.03, 4.2, 1.9, 0.0], "rock": [0.0, .5, 0.0, 0.0], "step": [0.0, -50.0, 0.0, 0.0], "bush": [.03, .7, 0.0, 0.0],
+const KIND := {"pine": [.035, 3.3, .35, 0.0], "scots": [.03, 3.7, .35, 0.0], "larchy": [.035, 3.1, .35, 0.0], "larchg": [.035, 3.2, .35, 0.0], "birch": [.035, 2.9, .35, 0.0], "dead": [.02, 2.9, .35, 0.0], "ancient": [.03, 4.2, 1.9, 0.0], "rock": [0.0, .5, 0.0, 0.0], "step": [0.0, -50.0, 0.0, 0.0], "bush": [.03, .7, 0.0, 0.0],
 	"shroom": [0.0, .1, 0.0, 1.0], "menhir": [0.0, 1.4, 0.0, 1.0], "deerstone": [0.0, 1.7, 0.0, 0.0], "ovoo": [.05, -50.0, 0.0, 0.0], "log": [0.0, .3, .8, 0.0], "grass": [.03, -50.0, 0.0, 0.0], "fern": [.03, -50.0, 0.0, 0.0], "flower": [.03, -50.0, 0.0, 0.0]}
 const SMALL := ["grass", "fern", "flower"]
 static var shaders := {}
@@ -139,7 +146,7 @@ func _grow(mesh: Mesh, mat: Material, line: Material) -> MultiMesh:
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = mesh; mm.instance_count = 8; mm.visible_instance_count = 0
 	for m in [mat, line]:   # хүрээ нь тусдаа node: материалаа хуваана
 		if m == null: continue
-		var n := MultiMeshInstance3D.new(); n.multimesh = mm; n.material_override = m; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.custom_aabb = AABB(Vector3(-40, -5, -70), Vector3(80, 20, 100)); add_child(n)
+		var n := MultiMeshInstance3D.new(); n.multimesh = mm; n.material_override = m; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.custom_aabb = AABB(Vector3(-40, -5, -90), Vector3(80, 20, 120)); add_child(n)
 	return mm
 func _prop(mesh: Mesh, p: Vector3, k: String, to: Node3D) -> MeshInstance3D:
 	var n := MeshInstance3D.new(); n.mesh = mesh; n.position = p; n.material_override = _plant(k, "tree"); to.add_child(n); var o := MeshInstance3D.new(); o.mesh = mesh; o.material_override = _plant(k, "line"); n.add_child(o); return n
@@ -149,7 +156,7 @@ func _cull(hero: Vector3, eye: Vector3, cam: Camera3D) -> void:
 	seen = [eye, cam.global_basis]; var P := cam.get_frustum(); var near := []; var far := []; var low := []; var h := Vector2(hero.x, hero.z); var e := Vector2(eye.x, eye.z)
 	for j in CZ:
 		for i in CX:
-			var c := Vector2(-28 + (i + .5) * CELL, -60 + (j + .5) * CELL); var a := minf(c.distance_to(h), c.distance_to(e)); if a > 19.5: continue
+			var c := Vector2(-28 + (i + .5) * CELL, -76 + (j + .5) * CELL); var a := minf(c.distance_to(h), c.distance_to(e)); if a > 19.5: continue
 			var ok := true; for p in P: if p.distance_to(Vector3(c.x, 2.4, c.y)) - (absf(p.normal.x) + absf(p.normal.z)) * 3.9 - absf(p.normal.y) * 3.2 > 0.0: ok = false; break
 			if not ok: continue
 			if a < 10.0: near.append(i + j * CX)
@@ -205,7 +212,7 @@ void fragment(){ vec2 q = vec2(UV.x * 1.12, UV.y); float a = hee(vec2(q.x * .55,
 func _flies() -> void:
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; var q := QuadMesh.new(); q.size = Vector2(.11, .11); mm.mesh = q; mm.instance_count = 44; var r := RandomNumberGenerator.new(); r.seed = 3
 	for i in 44: mm.set_instance_transform(i, Transform3D(Basis(), Vector3(r.randf() * 12, r.randf(), r.randf() * 12)))
-	var n := MultiMeshInstance3D.new(); n.multimesh = mm; n.custom_aabb = AABB(Vector3(-40, -5, -70), Vector3(80, 20, 100)); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var n := MultiMeshInstance3D.new(); n.multimesh = mm; n.custom_aabb = AABB(Vector3(-40, -5, -90), Vector3(80, 20, 120)); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.material_override = _mat("shader_type spatial; render_mode unshaded, blend_add, depth_draw_never, cull_disabled; uniform vec3 hero = vec3(0.); varying float k; varying float hue;
 void vertex(){ vec3 o = MODEL_MATRIX[3].xyz; float id = o.x * 7.1 + o.z * 3.3; vec3 p = o + vec3(sin(TIME * .31 + id), 0., cos(TIME * .27 + id * 1.7)) * .9; p.xz = hero.xz + mod(p.xz - hero.xz, 12.) - 6.; p.y = hero.y - .1 + o.y * 1.7 + .18 * sin(TIME * .8 + id);
 	k = (.45 + .55 * sin(TIME * 1.6 + id * 2.)) * step(fract(id * .37), .25 + .75 * clamp((-p.z - 6.) / 26., 0., 1.)) * (1. - smoothstep(4.5, 6., length(p.xz - hero.xz))); hue = fract(id); POSITION = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(p, 1.) + vec4(VERTEX.xy, 0., 0.)); }

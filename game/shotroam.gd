@@ -3,6 +3,7 @@ extends "res://shotfield.gd"
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args(); var pic := a.size() < 2; D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(8); var i := 0; RenderingServer.render_loop_enabled = false
 	for f in D.foes.all:
+		if f.kind == "avarga": continue   # shotavarga.gd
 		D.peace = 99.0; D.bag.toast = []; var to: Vector2 = Vector2(-f.home.x, -f.home.z).normalized(); if to == Vector2.ZERO: to = Vector2.DOWN
 		if f.kind == "boss": to = Vector2(0, 1)
 		var p := Vector2(f.position.x, f.position.z) + to * (4.4 if f.kind == "boss" else 2.0); put(p.x, p.y, rad_to_deg(atan2(-to.x, -to.y))); await wait(30)

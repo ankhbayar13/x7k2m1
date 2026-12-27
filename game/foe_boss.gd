@@ -19,11 +19,22 @@ const POSE := {
 	"jump": [[0.0, {}], [0.16, RAISE, {"thighL": Vector3(-60, 0, 6), "shinL": Vector3(80, 0, 0), "footL": Vector3(20, 0, 0), "thighR": Vector3(-20, 0, -6), "shinR": Vector3(70, 0, 0), "footR": Vector3(30, 0, 0)}], [0.62, RAISE, CROUCH], [0.75, DOWN, CROUCH]],
 	# ялагдсаны дараа (flee.gd): өвдөг сөгдөх, шийдмээрээ заан заналхийлэх
 	"kneel": [[0.0, {}], [0.28, {"torso": Vector3(-14, 0, 0), "head": Vector3(-22, 0, 0), "jaw": Vector3(32, 0, 0), "uarmL": Vector3(-40, 0, 50), "uarmR": Vector3(-24, 0, -44), "club": Vector3(-14, 0, 0)}], [0.60, KNEEL]],
-	"threat": [[0.0, KNEEL], [0.55, {"torso": Vector3(24, 0, 0), "head": Vector3(-16, 0, 0), "uarmL": Vector3(16, 0, 30), "farmL": Vector3(-46, 0, 0), "uarmR": Vector3(-50, 0, -10), "farmR": Vector3(-40, 0, 0)}], [0.95, {"torso": Vector3(24, -6, 0), "head": Vector3(-20, 6, 0), "uarmL": Vector3(18, 0, 34), "farmL": Vector3(-50, 0, 0), "uarmR": Vector3(-84, 0, 4), "farmR": Vector3(-12, 0, 0), "club": Vector3(-14, 0, 0)}]]}
+	"recoil": [[0.0, KNEEL], [0.35, {"torso": Vector3(-10, 0, 0), "head": Vector3(-4, 0, 0), "jaw": Vector3(20, 0, 0), "uarmL": Vector3(-74, 0, 26), "farmL": Vector3(-64, 0, 0), "uarmR": Vector3(-20, 0, -30), "farmR": Vector3(-40, 0, 0), "club": Vector3(-10, 0, 0)}]],
+	"threat": [[0.0, {}], [0.55, {"torso": Vector3(24, 0, 0), "head": Vector3(-16, 0, 0), "uarmL": Vector3(16, 0, 30), "farmL": Vector3(-46, 0, 0), "uarmR": Vector3(-50, 0, -10), "farmR": Vector3(-40, 0, 0)}], [0.95, {"torso": Vector3(24, -6, 0), "head": Vector3(-20, 6, 0), "uarmL": Vector3(18, 0, 34), "farmL": Vector3(-50, 0, 0), "uarmR": Vector3(-84, 0, 4), "farmR": Vector3(-12, 0, 0), "club": Vector3(-14, 0, 0)}]]}
 var cur := {}; var from := {}; var lag := Vector3.ZERO; var stage := 0; var last := ""; var way := 1.0; var goal_x := 0.0; var hitted := false; var next := ""; var jaw := 0.0; var vanish := 0.0   # flee.gd: ярих эрүү, мананд уусах
-func _init() -> void: kind = "boss"; root.scale = Vector3.ONE * SIZE; rig("boss", UP, 0.0030, 1.45)
+func _init() -> void: kind = "boss"; big = true; root.scale = Vector3.ONE * SIZE; rig("boss", UP, 0.0030, 1.45)
 func play(a: String) -> void: from = cur.duplicate(); super(a)
 func wake() -> void: play("walk"); next = ""
+# saga.gd-ийн яриа: аваргынхтай ижил нэртэй
+var say := ""; var at := 0.0; var talking := false; var spin := Vector3.ZERO
+func face(_m: String) -> void: pass
+func speak(s: String) -> void: say = s; at = 0.0; talking = true
+func hush() -> void: talking = false; jaw = 0.0
+func step(d: float) -> void:
+	if talking:
+		at += d * 18.0; if at >= say.length(): hush()
+		else: jaw = lerpf(jaw, 18.0 if "аэиоуөүяеёюыАЭИОУӨҮЯЕЁЮ".contains(say[int(at)]) else 3.0, 1.0 - exp(-d * 22.0))
+	super(d)
 func crown() -> Vector3: var p: Vector3 = part.head.global_position; return p + Vector3(0, 0.46, 0)
 func reached(_h: float) -> bool: return act != "jump"
 func soft() -> float: return 0.0 if act == "roar" else (1.25 if act == "stuck" else 1.0)

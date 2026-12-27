@@ -27,6 +27,9 @@ func pose() -> void: pass
 # ---- тулаанд foes.gd дуудна
 func hint() -> String: return ""                 # толгой дээр гарах сануулга
 func ai(_d: float, _F: Node) -> void: pass
+var big := false                                  # босс: том самбар, хол камер
+var calm := false                                 # тайвширсан: дахиж тулалдахгүй (Ойн аварга)
+var keen := true                                # боссыг тойрч гараад дахин ойртоход л тулаан эхэлнэ
 var daze := 0.0                                  # манарсан: act = "stun", үлдсэн хугацаа. Хугацааг foes.gd тоолно
 func wake() -> void: play("run")                 # манарал гарахад
 func crown() -> Vector3: return position + Vector3(0, 0.80, 0)   # толгойн орой: од эргэх, чулуу онох газар

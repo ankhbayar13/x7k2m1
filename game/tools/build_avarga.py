@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ойн аварга, 1-р бүлгийн сүүлийн босс (game/env/avarga.glb). Эзний 2026-12-27-ны гурван зургаар: хараалтай (нил ягаан), эдгэрсэн (ногоон).
 Нэг бие, хоёр будаг: бүх хэлбэрийг хоёр удаа, өөр палитраар үүсгэж, хараалтай өнгийг COLOR, эдгэрсэн өнгийг UV + UV2-т хийнэ. foe_avarga.gd шэйдэр хооронд нь хувиргана (heal 0..1).
-Цэгийн 4 дэх утга: 1 хүртэл = гэрэлтэх, .04 = мод (шэйдэр судал зурна). Нэр: _n хар хүрээгүй; crys* зөвхөн хараалтай, bud*, jims зөвхөн эдгэрсэн үед. Бие 1.0 өндөр. python3 game/tools/build_avarga.py"""
+Цэгийн 4 дэх утга: 1 хүртэл = гэрэлтэх, .04 = мод (шэйдэр судал зурна). Нэр: _n хар хүрээгүй; crys* зөвхөн хараалтай, bud*, jims зөвхөн эдгэрсэн үед. Бие 1.0 өндөр. things(): тулааны эд зүйлс (avzuil.glb). python3 game/tools/build_avarga.py"""
 import json, struct, numpy as np
 import build_foes as B, build_env as E
 from build_foes import A, ell, cap, body, solid, lock, loft, ribbon, stud, unit, smooth, frame, flipx
@@ -154,6 +154,14 @@ def build():
     V, F = ico(2); E.add('jims', V * A([.020, .021, .020]), F, rgb(224, 44, 40), sway=.25, ctr=(0, 0, 0)); sweep('jims', [(0, .018, 0), (.003, .032, 0)], [.003, .002], rgb(96, 62, 34), n=4); leaf('jims', (.002, .028, 0), (1, .4, .2), (0, 1, 0), .030, .010)
     for k in ('uarm', 'farm', 'fist', 'palm', 'cape', 'crys', 'thigh', 'shin', 'foot', 'brow', 'eye', 'lid', 'low', 'sk'): flipx(k + 'L', k + 'R')
     E.M['crysZ'] = E.M.pop('crysS'); flipx('crysZ', 'crysY'); return E.M
+def things():   # тулааны эд зүйлс (avzuil.glb): газраас гарах үндэс, ороох үндэс, хөх алчуур
+    global rng; rng = np.random.RandomState(3); B.rng = np.random.RandomState(3); E.M = {}; V0, V1 = rgb(48, 28, 66), rgb(122, 78, 146)
+    for i in range(7):
+        a = i * 2.4; q = 0 if i == 0 else .17 + .05 * (i % 3); h = [1.15, .80, .62, .74, .52, .66, .48][i]; x, z = np.cos(a) * q, np.sin(a) * q * .7; u = np.linspace(0, 1, 9); w = .10 * np.sin(u * 5 + i); sweep('root', np.c_[x * (1 + .8 * u) + w * np.cos(a + 1.5), -.12 + (h + .12) * u, z * (1 + .8 * u) + w * np.sin(a + 1.5) * .6], (.085 if i == 0 else .062) * (1 - u ** 1.6) + .002, [V0 * (.8 + .5 * v) + (V1 - V0) * v for v in u], n=6)
+        for j in (3, 5): p = A([x * (1 + .8 * u[j]) + w[j] * np.cos(a + 1.5), -.12 + (h + .12) * u[j], z * (1 + .8 * u[j]) + w[j] * np.sin(a + 1.5) * .6]); o = A([np.cos(a + j), .5, np.sin(a + j)]); sweep('root', [p, p + o * .06, p + o * .12], [.030, .018, .001], [V0, V1, rgb(190, 120, 235)], n=5)
+    for s, y0, y1, r, t, k in ((1, -.05, .86, .235, 2.6, 0.), (-1, -.05, .70, .250, 1.9, 2.2)): u = np.linspace(0, 1, 44); a = k + s * t * 6.283 * u; sweep('coil', np.c_[np.cos(a) * r * (1 + .25 * (1 - u) ** 3 - .15 * u), y0 + (y1 - y0) * u, np.sin(a) * r * (1 + .25 * (1 - u) ** 3 - .15 * u)], .040 * (1 - .75 * u ** 2), [V0 * .6 + V1 * (.35 + .15 * np.sin(i)) for i in range(44)], n=6)
+    n = 9; g = np.linspace(-1, 1, n); xx, zz = np.meshgrid(g, g); y = .035 + .030 * np.sin(xx * 4 + zz * 2) + .026 * np.sin(zz * 5 - xx); y *= 1 - .6 * np.maximum(np.abs(xx), np.abs(zz)) ** 4; V = np.stack([xx * .26 + .04 * np.sin(zz * 3), y, zz * .20 + .03 * np.sin(xx * 4)], -1).reshape(-1, 3); i, j = np.meshgrid(np.arange(n - 1), np.arange(n - 1), indexing='ij'); i, j = i.ravel(), j.ravel(); F = np.r_[np.c_[i * n + j, i * n + n + j, i * n + j + 1], np.c_[i * n + j + 1, i * n + n + j, i * n + n + j + 1]]; e = np.maximum(np.abs(xx), np.abs(zz)).ravel(); C = np.where((e > .70)[:, None] & (e < .9)[:, None], rgb(236, 226, 196), np.where(((np.round(xx * 4) + np.round(zz * 4)) % 4 == 0).ravel()[:, None] & (e < .6)[:, None], rgb(150, 196, 240), rgb(52, 104, 196))); E.add('cloth', V, F, C, sway=.10); E.add('cloth', V - A([0, .006, 0]), F[:, ::-1], C * .6)
+    E.write(E.OUT + 'avzuil.glb', {})
 def write(path, m0, m1, piv):   # build_env.write + хоёр дахь будаг UV, UV2-т
     buf = bytearray(); views = []; acc = []; nodes = []; meshes = []; total = 0
     def ac(a, ct, ty, mm=False):
@@ -174,4 +182,4 @@ if __name__ == '__main__':
     m0 = build(); P = PALS[1]; m1 = build()
     for k in list(PIV):
         if k.endswith('L'): PIV[k[:-1] + 'R'] = (-PIV[k][0],) + tuple(PIV[k][1:])
-    PIV['crysZ'] = PIV['shinL']; PIV['crysY'] = PIV['shinR']; write(E.OUT + 'avarga.glb', m0, m1, PIV)
+    PIV['crysZ'] = PIV['shinL']; PIV['crysY'] = PIV['shinR']; write(E.OUT + 'avarga.glb', m0, m1, PIV); things()
