@@ -59,6 +59,16 @@ def meander():
             d.line([(x + a * s, b * h * 2) for a, b in L], fill=g, width=13, joint='curve')
     return im.resize((w, h), 3)
 put('mea', meander(), 4, 740)
+def tseej_strips():   # Алтанцээж: ногоон дээр алтан алхан хээ (энгэр, ханцуй), үүлэн хээтэй хормойн зах
+    G_, Y_ = (38, 74, 54), (246, 184, 52); w, h, n = 318, 40, 5; im = Image.new('RGB', (w * 3, h * 3), G_); d = ImageDraw.Draw(im); s = w * 3 / n; q = lambda x, L: d.line([(x + a * s, b * h * 3) for a, b in L], fill=Y_, width=15, joint='curve')
+    for i in range(n): x = i * s; q(x, [(.06, .74), (.40, .74), (.40, .44), (.22, .44), (.22, .58)]); q(x, [(.40, .74), (.40, .26), (.06, .26)]); q(x, [(.56, .26), (.94, .26), (.94, .56), (.76, .56), (.76, .42)]); q(x, [(.56, .26), (.56, .74), (.94, .74)])
+    for y in (0, h * 3): d.line([(0, y), (w * 3, y)], fill=Y_, width=22)
+    put('tgm', im.resize((w, h), Image.LANCZOS), 702, 638)
+def tseej_hem():
+    G_, Y_ = (38, 74, 54), (246, 184, 52); w, h, n = 840, 100, 6; im = Image.new('RGB', (w * 2, h * 2), G_); d = ImageDraw.Draw(im); d.rectangle((0, h * 2 - 52, w * 2, h * 2), fill=Y_); s = w * 2 / n
+    for i in range(n): m = MOT.resize((int(s * .94), 128), 3); im.paste(Image.new('RGB', m.size, Y_), (int(i * s + s * .03), h * 2 - 52 - 122), m)
+    put('tgh', im.resize((w, h), Image.LANCZOS), 142, 916)
+tseej_strips()
 def strand_tex(base, dark, hi, hi2, seed, amt, w=128, h=216, band=(.30, .62)):
     """нэг боодлын будаг: төв нь дулаан, ирмэг, угтаа бараан; цөөн, өргөн, үзүүр нь хурц гэрэлтсэн зураас (эзний зураг шиг)"""
     k = 4; a = np.linspace(0, 1, h * k)[:, None]; u = np.linspace(0, 1, w * k)[None]
@@ -101,7 +111,7 @@ def flap(w, h, kind):   # хормойн хавтас x2 хэмжээтэй зу
     if kind == 'back': stamp(im, W_ * .5, y1, 190, h=62); w2, h2 = MOT.size; stamp(im, W_ * .20, y1, 100, part=(0, 0, w2 // 2, h2), h=62); stamp(im, W_ * .80, y1, 100, part=(w2 // 2, 0, w2, h2), h=62)
     else: stamp(im, W_ * .5, y1, W_ * .76)
     return im.resize((w, h), Image.LANCZOS)
-put('hflap', flap(130, 226, 'side'), 306, 502); put('hback', flap(236, 138, 'back'), 448, 594)
+tseej_hem(); put('hflap', flap(130, 226, 'side'), 306, 502); put('hback', flap(236, 138, 'back'), 448, 594)
 def hem(w, h):   # нөмрөгийн доод зах: алтан тууз, дээгүүр нь үүлэн хээ
     W_, H_ = w * 2, h * 2; im = cloth(W_, H_); d = ImageDraw.Draw(im); d.rectangle((0, H_ - 44, W_, H_ - 20), fill=G3); n = 7; s = W_ / n
     for i in range(n): stamp(im, s * (i + .5), H_ - 54, s * .56); stamp(im, s * i, H_ - 54, s * .34, part=(int(MOT.width * .27), 0, int(MOT.width * .73), int(MOT.height * .55))); stamp(im, s * n, H_ - 54, s * .34, part=(int(MOT.width * .27), 0, int(MOT.width * .73), int(MOT.height * .55)))
@@ -201,7 +211,7 @@ HAIR = 'kekul'   # үсний засалт. kekul: хажуу, дагзыг ху
 SHAVE = A((222, 163, 122)) / 255
 ZB0 = zb   # Мөнхийн толгой (build_munkh.py) хуучин дагзаа хэрэглэнэ
 if HAIR == 'kekul': wx = curve(ys, [11, 20, 29.5, 39.5, 51, 60, 66, 69, 78, 84, 80, 69, 50, 30, 2]); zb = curve(ys, [56, 46, 32, 16, -6, -38, -66, -82, -90, -93, -88, -75, -54, -32, -6])   # хуссан гавал дээгүүрээ өргөн
-NOSE = 17; EAR = 1.
+NOSE = 17; EAR = 1.; EARX = 0.
 def head():
     yy = np.unique(np.r_[[-3, 0, 4, 9, 15], np.linspace(22, 50, 6), np.linspace(50, 104, 14), np.linspace(114, 219, 8 if HAIR != 'kekul' else 13)]); n = 44; V = []
     t = np.arange(n) / n * 2 * np.pi
@@ -230,9 +240,9 @@ def head():
             lobe((10, 29, 20), 77, 72, -14, SKIN, 1.); lobe((7, 20, 12.5), 83, 76, -12.5, SKIN2 * .96, 0); lobe((7, 13, 8), 83.5, 70, -17, SKIN * .97, 0, 20, 14); lobe((6, 7, 6), 81, 66, -2, SKIN, 0, 16, 12)
         else:
             a = np.radians(24) * s; rot = A([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]]); 
-            V, F = ball((0, 0, 0), (9, 30 * EAR, 20 * EAR), 26, 18, rot); V[:, 1] *= 1 + .1 * np.sign(V[:, 1]); add(hp(V[:, 0] + 76 * s, V[:, 1] + 72, V[:, 2] - 14), F, SKIN, 'head', shade=.7, out=hp(76 * s, 72, -14), skin=1)
-            V, F = ball((0, 0, 0), (6.5, 20, 12), 18, 13, rot); add(hp(V[:, 0] + 80.5 * s, V[:, 1] + 75, V[:, 2] - 11), F, SKIN2 * .93, 'head', shade=.7, out=hp(80.5 * s, 75, -11), skin=1, ol=0)
-            V, F = ball((0, 0, 0), (6, 9, 6), 12, 9, rot); add(hp(V[:, 0] + 82.5 * s, V[:, 1] + 70, V[:, 2] - 8), F, SKIN * .97, 'head', shade=.7, out=hp(82.5 * s, 70, -8), skin=1, ol=0)
+            V, F = ball((0, 0, 0), (9, 30 * EAR, 20 * EAR), 26, 18, rot); V[:, 1] *= 1 + .1 * np.sign(V[:, 1]); add(hp(V[:, 0] + (76 + EARX) * s, V[:, 1] + 72, V[:, 2] - 14), F, SKIN, 'head', shade=.7, out=hp((76 + EARX) * s, 72, -14), skin=1)
+            V, F = ball((0, 0, 0), (6.5, 20, 12), 18, 13, rot); add(hp(V[:, 0] + (80.5 + EARX) * s, V[:, 1] + 75, V[:, 2] - 11), F, SKIN2 * .93, 'head', shade=.7, out=hp((80.5 + EARX) * s, 75, -11), skin=1, ol=0)
+            V, F = ball((0, 0, 0), (6, 9, 6), 12, 9, rot); add(hp(V[:, 0] + (82.5 + EARX) * s, V[:, 1] + 70, V[:, 2] - 8), F, SKIN * .97, 'head', shade=.7, out=hp((82.5 + EARX) * s, 70, -8), skin=1, ol=0)
     V, F, _, k = tube((0, .69, -.012), (0, .79, -.006), .047, .043, 20, 6); add(V, F, np.where(k[:, None] > .4, SKIN2, SKIN * .95), 'head', shade=.6, skin=1)
 head()
 HC = A([0, 132, -8.]); HR = A([88, 97, 100.])   # үсний эллипсоидын төв, хэмжээ (пиксел)
@@ -632,4 +642,4 @@ def write(path, whole=('body', 'deel', 'har'), own=True):   # whole: хар хү
     g = dict(asset=dict(version='2.0'), scene=0, scenes=[dict(nodes=top)], nodes=nodes, meshes=meshes, skins=[dict(joints=list(range(len(BN))), inverseBindMatrices=ibm, skeleton=0)], accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(buf))])
     js = json.dumps(g).encode(); js += b' ' * (-len(js) % 4); buf += b'\0' * (-len(buf) % 4)
     open(path, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(js) + len(buf)) + struct.pack('<I4s', len(js), b'JSON') + js + struct.pack('<I4s', len(buf), b'BIN\0') + bytes(buf)); print('гурвалжин', tot)
-if __name__ == '__main__': write(OUT + 'jangar.glb'); atlas.save(OUT + 'atlas.png', optimize=True); import build_munkh; build_munkh.main(); import runpy; runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pack_tex.py'))
+if __name__ == '__main__': write(OUT + 'jangar.glb'); atlas.save(OUT + 'atlas.png', optimize=True); import build_munkh; build_munkh.main(); import build_tseej; build_tseej.main(); import runpy; runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pack_tex.py'))
