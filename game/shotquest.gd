@@ -32,11 +32,13 @@ func chase(id: String, most: int) -> float:   # зөвхөн сум, тэмдг�
 	tap(0, j, false); D.joy = Vector2.ZERO; ok(n < most, "followed the arrow to %s in %.1f s, stood %d frames, at %s" % [id, n / 60.0, stood, D.hero.position.snapped(Vector3.ONE * 0.1)]); return n / 60.0
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args(); o = a[0]; pic = not "none" in a; if not pic: root.size = Vector2i(1688, 780)
-	seed(4); var t0 := Time.get_ticks_msec(); D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(12); D.peace = 1e9; RenderingServer.render_loop_enabled = false; var Q: Control = D.quest; await wait(30)
+	seed(4); var t0 := Time.get_ticks_msec(); D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(12)
+	if not pic: root.size = Vector2i(1690, 780); await wait(4)
+	D.peace = 1e9; RenderingServer.render_loop_enabled = false; var Q: Control = D.quest; await wait(30)
 	var us := Time.get_ticks_usec(); for x in 20: Q.route(D.hero.position, D.foes.avarga().home)
 	print("route us ", (Time.get_ticks_usec() - us) / 20); us = Time.get_ticks_usec(); Q._grid(); print("grid us ", Time.get_ticks_usec() - us); us = Time.get_ticks_usec(); for x in 200: Q._process(0.0)
 	print("frame us ", (Time.get_ticks_usec() - us) / 200)
-	ok(now() == "munkh" and Q.line() == "Мөнхийг ол" and Q.visible, "starts with Munkh"); await shoot("start")
+	ok(D.size.x > 1000 and now() == "munkh" and Q.line() == "Мөнхийг ол" and Q.visible, "starts with Munkh"); await shoot("start")
 	call(a[1]) if a[1] != "order" else null
 	if a[1] == "order": await order()
 	else: await done
