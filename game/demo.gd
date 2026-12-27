@@ -11,6 +11,7 @@ const Munkh := preload("res://munkh.gd")
 const Sling := preload("res://sling.gd")
 const Flee := preload("res://flee.gd")
 const Saga := preload("res://saga.gd")
+const Quest := preload("res://quest.gd")
 # дэлгэцийн дээд талын тохируулга: [нэр, бага, их, алхам, бичих хэлбэр]
 const KNOB := {"tilt": ["Камерын өнцөг", 15.0, 80.0, 1.0, "%d°"], "dist": ["Камерын зай", 3.0, 10.0, 0.1, "%.1f"]}
 const FOV := 24.0
@@ -25,6 +26,7 @@ var bag: Node3D               # цүнх, хувцас, газар дээрх з
 var flee: Node3D              # Урт цагаан мангас ялагдаад зугтах үзэгдэл (flee.gd)
 var saga: Node3D              # Ойн аваргын үзэгдлүүд, яриа (saga.gd)
 var coil: MeshInstance3D      # Жангарыг ороосон үндэс
+var quest: Control            # даалгаврын мөр, зам заагч (quest.gd)
 var munkh: Node3D             # Мөнх: анх танилцах яриа, дагаж явах (munkh.gd)
 var sling: Node3D             # тулаан дахь Мөнх, чавх (sling.gd)
 var fell := Vector3.ZERO      # мангастай тулгарсан газар
@@ -104,7 +106,7 @@ void fragment(){
 		COLOR = vec4(mix(dark, vec3(.72, .62, 1.), crack * .9 + l * .25), shard); }
 }"
 	m.shader = sh; fog.material = m
-	ui = Control.new(); ui.mouse_filter = Control.MOUSE_FILTER_IGNORE; cl.add_child(ui); ui.draw.connect(_draw_ui)
+	ui = Control.new(); ui.mouse_filter = Control.MOUSE_FILTER_IGNORE; cl.add_child(ui); ui.draw.connect(_draw_ui); quest = Quest.new(); quest.D = self; ui.add_child(quest)
 	get_viewport().size_changed.connect(_fit); _fit(); _camera(1.0); _warm()
 func _notification(w: int) -> void:   # өөр програмаас эргэж ороход зургийг дахин ачаална
 	if w == NOTIFICATION_APPLICATION_FOCUS_IN and is_inside_tree(): Field.Tex.again()
@@ -332,7 +334,7 @@ func _enter(first: bool) -> void:
 	look = Vector3.ZERO; _camera(1.0)
 func _leave() -> void:
 	var won := mhp <= 0.0; fight = false; field.visible = true; sling.finish(); arena.visible = false; env.background_color = Field.FOG; hero.land = Field.height; hero.position = back; yaw = back_yaw; hero.rotation_degrees.y = yaw; hero.act_name = ""; hero.lift = 0.0; hero.spr.clear(); v = Vector3.ZERO; over = 0.0; nums.clear(); peace = 3.5; calm = minf(calm, 5.0)
-	foes.finish(won); look = hero.position; _camera(1.0)
+	foes.finish(won); look = hero.position; _camera(1.0); if won: quest.won[mob.kind] = true
 	if won and mob.kind == "avarga": saga.begin("heal")
 	elif won: bag.drop(fell)
 func bind(n: int) -> void:   # Ойн аваргын үндэс ороолоо
