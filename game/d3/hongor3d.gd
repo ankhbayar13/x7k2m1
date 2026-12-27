@@ -2,7 +2,7 @@
 extends "res://d3/jangar3d.gd"
 const SIZE := 1.03
 # морь унасан хөл: эмээлийг тэвэрнэ
-const SEAT := {"thighL": Vector3(-64, 0, 40), "shinL": Vector3(74, 0, -14), "footL": Vector3(-14, 0, -8), "thighR": Vector3(-64, 0, -40), "shinR": Vector3(74, 0, 14), "footR": Vector3(-14, 0, 8), "skF": Vector3(-58, 0, 0), "skB": Vector3(50, 0, 0), "skL": Vector3(-20, 0, 54), "skR": Vector3(-20, 0, -54)}
+const SEAT := {"thighL": Vector3(-64, 0, 40), "shinL": Vector3(74, 0, -14), "footL": Vector3(-14, 0, -8), "thighR": Vector3(-64, 0, -40), "shinR": Vector3(74, 0, 14), "footR": Vector3(-14, 0, 8), "skF": Vector3(-58, 0, 0), "skB": Vector3(26, 0, 0), "skL": Vector3(-20, 0, 54), "skR": Vector3(-20, 0, -54)}
 const POSE := {   # дохио: ичиж шилээ маажих, улаан нүүрээ буруулах; заах; морио илэх; гуйх; ялаад нударгаа өргөх
 	"shy": {"uarmL": Vector3(-128, 0, 44), "farmL": Vector3(-124, 0, 0), "handL": Vector3(-20, 0, 0), "chest": Vector3(3, 4, 0)},
 	"point": {"uarmL": Vector3(-84, 40, 0), "farmL": Vector3(-8, 0, 0), "chest": Vector3(0, 6, 0)},
