@@ -9,6 +9,7 @@ const Foes := preload("res://foes.gd")
 const Bag := preload("res://bag.gd")
 const Munkh := preload("res://munkh.gd")
 const Sling := preload("res://sling.gd")
+const Flee := preload("res://flee.gd")
 # дэлгэцийн дээд талын тохируулга: [нэр, бага, их, алхам, бичих хэлбэр]
 const KNOB := {"tilt": ["Камерын өнцөг", 15.0, 80.0, 1.0, "%d°"], "dist": ["Камерын зай", 3.0, 10.0, 0.1, "%.1f"]}
 const FOV := 24.0
@@ -20,6 +21,7 @@ const SHEATH := 10.0          # ингэж удаан цохихгүй бол с
 const DMG := {"draw": 9, "hit1": 8, "hit2": 9, "hit3": 15}
 var hero: Node3D
 var bag: Node3D               # цүнх, хувцас, газар дээрх зүйл (bag.gd)
+var flee: Node3D              # Урт цагаан мангас ялагдаад зугтах үзэгдэл (flee.gd)
 var munkh: Node3D             # Мөнх: анх танилцах яриа, дагаж явах (munkh.gd)
 var sling: Node3D             # тулаан дахь Мөнх, чавх (sling.gd)
 var fell := Vector3.ZERO      # мангастай тулгарсан газар
@@ -79,6 +81,7 @@ func _ready() -> void:
 	field = Field.new(); add_child(field); arena = Arena.new(); add_child(arena); hero = J.new(); add_child(hero); hero.set_process(false); hero.land = Field.height; hero.position = field.solve(Vector3(0.9, 0, -0.7))
 	foes = Foes.new(); foes.D = self; add_child(foes); mob = foes.all[0]
 	bag = Bag.new(); bag.D = self; add_child(bag); munkh = Munkh.new(); munkh.D = self; add_child(munkh); sling = Sling.new(); sling.D = self; add_child(sling)
+	flee = Flee.new(); flee.D = self; add_child(flee)
 	trail = MeshInstance3D.new(); trail.mesh = ImmediateMesh.new(); trail.material_override = _mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; void fragment(){ ALBEDO = mix(vec3(.70, .88, 1.), vec3(1.), UV.y); ALPHA = COLOR.a * smoothstep(0., .55, UV.y) * smoothstep(0., .3, UV.x) * .85; }"); trail.custom_aabb = AABB(Vector3(-60, -5, -60), Vector3(120, 10, 120)); add_child(trail)
 	cam.fov = FOV; cam.near = 0.3; cam.far = 60.0; add_child(cam); cam.current = true
 	font = ThemeDB.fallback_font
@@ -127,6 +130,10 @@ func bar(n: String) -> Rect2: var w := 168 * u(); return Rect2(size.x * 0.5 + (-
 func tune(n: String, x: float) -> void: var b := bar(n); var k: Array = KNOB[n]; knob[n] = snappedf(lerpf(k[1], k[2], clampf((x - b.position.x) / b.size.x, 0.0, 1.0)), k[3]); ui.queue_redraw()
 
 func _input(ev: InputEvent) -> void:
+	if flee.on:
+		if ev is InputEventScreenTouch and ev.pressed: flee.tap(to_l(ev.position))
+		elif ev is InputEventKey and ev.pressed and not ev.echo: flee.tap(Vector2.ZERO)
+		return
 	if munkh.talking():
 		if ev is InputEventScreenTouch and ev.pressed: munkh.tap(to_l(ev.position))
 		elif ev is InputEventKey and ev.pressed and not ev.echo: munkh.tap(Vector2.ZERO if ev.keycode != KEY_ESCAPE else munkh.skip_box().get_center())
@@ -210,6 +217,7 @@ func _process(d: float) -> void:
 	if slow > 4.0 and get_viewport().scaling_3d_scale > 0.9: get_viewport().scaling_3d_scale = 0.75   # удаан утсанд 3D зургийн нягтыг нэг удаа багасгана
 	d = minf(d, 0.05)
 	if bag.open: bag.idle(d); return   # самбар нээлттэй үед тоглоом зогсоно
+	if flee.on: flee.act(d); return
 	if munkh.talking(): munkh.act(d); return   # ярианы үед ч
 	_shift(d); punch = maxf(0.0, punch - d * 4.0); stop -= d
 	for n in nums: n[2] += d
@@ -321,7 +329,7 @@ func _battle(d: float) -> void:
 	if over > 0.0 and not (trans >= 0.0 and trans < 0.7):
 		over += d
 		if mhp <= 0.0 and over > 0.75 and hero.lift < 0.02 and not hero.busy(): hero.act("win"); hero.armed = true
-		if over > (3.6 if mob.kind == "boss" and mhp <= 0.0 else 2.5) and trans < 0.0: shift(_leave)
+		if over > 2.5 and trans < 0.0 and not flee.start(): shift(_leave)
 	foes.battle(d); sling.step(d)
 
 # ---- камер
@@ -358,6 +366,7 @@ func _gauge(r: Rect2, f: float, c: Color) -> void:
 	var k := u(); ui.draw_rect(r.grow(2.5 * k), Color(0.12, 0.07, 0.06, 0.9)); ui.draw_rect(r, Color(0.28, 0.22, 0.22)); ui.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(f, 0.0, 1.0), r.size.y)), c); ui.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(f, 0.0, 1.0), r.size.y * 0.35)), Color(1, 1, 1, 0.22))
 func _draw_ui() -> void:
 	if bag.open: bag.draw(ui); return
+	if flee.on: flee.draw(ui); return
 	if munkh.talking(): munkh.draw(ui); return
 	var k := u(); var hide := trans >= 0.25 and trans < 0.75
 	for s in sparks:

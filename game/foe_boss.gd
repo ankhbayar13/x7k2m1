@@ -7,6 +7,7 @@ const IDLE := {"pelvis": Vector3(0, 0, 0), "torso": Vector3(8, 0, 0), "head": Ve
 const CROUCH := {"thighL": Vector3(-58, 0, 6), "shinL": Vector3(74, 0, 0), "footL": Vector3(-16, 0, 0), "thighR": Vector3(-34, 0, -8), "shinR": Vector3(66, 0, 0), "footR": Vector3(-32, 0, 0)}
 const RAISE := {"torso": Vector3(-20, -8, 0), "head": Vector3(12, 0, 0), "jaw": Vector3(16, 0, 0), "uarmL": Vector3(-158, 0, -4), "farmL": Vector3(-46, 0, 0), "uarmR": Vector3(-168, 0, -8), "farmR": Vector3(-34, 0, 0), "club": Vector3(-34, 0, 0)}
 const DOWN := {"torso": Vector3(60, 0, 0), "head": Vector3(-40, 0, 0), "jaw": Vector3(20, 0, 0), "uarmL": Vector3(-78, 0, -6), "farmL": Vector3(-14, 0, 0), "uarmR": Vector3(-72, 0, 8), "farmR": Vector3(-12, 0, 0), "club": Vector3(-42, 0, 0)}
+const KNEEL := {"torso": Vector3(36, 0, 0), "head": Vector3(-24, 0, 0), "uarmL": Vector3(-56, 0, 6), "farmL": Vector3(-34, 0, 0), "uarmR": Vector3(-52, 0, -14), "farmR": Vector3(-34, 0, 0), "club": Vector3(8, 0, 10), "thighL": Vector3(-92, 6, 6), "shinL": Vector3(92, 0, 0), "footL": Vector3(0, 0, 0), "thighR": Vector3(4, 0, -4), "shinR": Vector3(84, 0, 0), "footR": Vector3(34, 0, 0)}
 # үйлдэл -> [[хугацаа, поз...], ...]
 const POSE := {
 	"roar": [[0.0, {}], [0.30, {"torso": Vector3(26, 0, 0), "head": Vector3(10, 0, 0), "uarmL": Vector3(10, 0, 30), "uarmR": Vector3(10, 0, -30)}, CROUCH], [0.55, {"torso": Vector3(-16, 0, 0), "head": Vector3(-20, 0, 0), "jaw": Vector3(36, 0, 0), "uarmL": Vector3(-24, 0, 74), "farmL": Vector3(-56, 0, 0), "uarmR": Vector3(-24, 0, -74), "farmR": Vector3(-50, 0, 0), "club": Vector3(-30, 0, 0)}], [1.25, {"torso": Vector3(-12, 0, 0), "head": Vector3(-16, 0, 0), "jaw": Vector3(36, 0, 0), "uarmL": Vector3(-20, 0, 80), "farmL": Vector3(-56, 0, 0), "uarmR": Vector3(-20, 0, -80), "farmR": Vector3(-50, 0, 0), "club": Vector3(-30, 0, 0)}], [1.6, {}]],
@@ -16,8 +17,10 @@ const POSE := {
 	"wind_high": [[0.0, {}], [0.42, {"torso": Vector3(4, -72, 0), "head": Vector3(0, 52, 0), "jaw": Vector3(12, 0, 0), "uarmL": Vector3(-60, 0, 0), "farmL": Vector3(-60, 0, 0), "uarmR": Vector3(-70, 0, -50), "farmR": Vector3(-24, 0, 0), "club": Vector3(-40, 0, 0)}]], "high": [[0.0, {"torso": Vector3(4, -72, 0), "head": Vector3(0, 52, 0), "uarmR": Vector3(-70, 0, -50), "farmR": Vector3(-24, 0, 0), "club": Vector3(-40, 0, 0)}], [0.12, {"torso": Vector3(30, -6, 0), "head": Vector3(-20, 6, 0), "jaw": Vector3(20, 0, 0), "uarmL": Vector3(10, 0, 40), "uarmR": Vector3(-38, 0, -4), "farmR": Vector3(-7, 0, 0), "club": Vector3(-72, 0, 0)}], [0.24, {"torso": Vector3(24, 70, 0), "head": Vector3(-14, -48, 0), "jaw": Vector3(20, 0, 0), "uarmL": Vector3(20, 0, 46), "uarmR": Vector3(-46, 0, 10), "farmR": Vector3(-10, 0, 0), "club": Vector3(-60, 0, 0)}]],
 	"wind_jump": [[0.0, {}], [0.4, {"torso": Vector3(42, 0, 0), "head": Vector3(-34, 0, 0), "jaw": Vector3(14, 0, 0), "uarmL": Vector3(34, 0, 26), "uarmR": Vector3(30, 0, -26), "club": Vector3(-20, 0, 0), "thighL": Vector3(-86, 0, 8), "shinL": Vector3(108, 0, 0), "footL": Vector3(-22, 0, 0), "thighR": Vector3(-76, 0, -8), "shinR": Vector3(108, 0, 0), "footR": Vector3(-32, 0, 0)}]],
 	"jump": [[0.0, {}], [0.16, RAISE, {"thighL": Vector3(-60, 0, 6), "shinL": Vector3(80, 0, 0), "footL": Vector3(20, 0, 0), "thighR": Vector3(-20, 0, -6), "shinR": Vector3(70, 0, 0), "footR": Vector3(30, 0, 0)}], [0.62, RAISE, CROUCH], [0.75, DOWN, CROUCH]],
-	"die": [[0.0, {}], [0.35, {"torso": Vector3(-16, 0, 0), "head": Vector3(-26, 0, 0), "jaw": Vector3(34, 0, 0), "uarmL": Vector3(-40, 0, 60), "uarmR": Vector3(-30, 0, -60), "club": Vector3(-20, 0, 0)}], [0.7, {"torso": Vector3(10, 0, 0), "head": Vector3(-10, 14, 0), "jaw": Vector3(24, 0, 0), "uarmL": Vector3(-30, 0, 50), "uarmR": Vector3(-20, 0, -50), "club": Vector3(-20, 0, 0)}, CROUCH], [1.15, {"torso": Vector3(-6, 0, 0), "head": Vector3(-14, 10, 0), "jaw": Vector3(22, 0, 0), "uarmL": Vector3(-14, 0, 78), "farmL": Vector3(-8, 0, 0), "uarmR": Vector3(-14, 0, -78), "farmR": Vector3(-8, 0, 0), "club": Vector3(-8, 0, 0), "thighL": Vector3(-12, 0, 12), "shinL": Vector3(16, 0, 0), "thighR": Vector3(-4, 0, -12), "shinR": Vector3(8, 0, 0)}]]}
-var cur := {}; var from := {}; var lag := Vector3.ZERO; var stage := 0; var last := ""; var way := 1.0; var goal_x := 0.0; var hitted := false; var next := ""
+	# ялагдсаны дараа (flee.gd): өвдөг сөгдөх, шийдмээрээ заан заналхийлэх
+	"kneel": [[0.0, {}], [0.28, {"torso": Vector3(-14, 0, 0), "head": Vector3(-22, 0, 0), "jaw": Vector3(32, 0, 0), "uarmL": Vector3(-40, 0, 50), "uarmR": Vector3(-24, 0, -44), "club": Vector3(-14, 0, 0)}], [0.60, KNEEL]],
+	"threat": [[0.0, KNEEL], [0.55, {"torso": Vector3(24, 0, 0), "head": Vector3(-16, 0, 0), "uarmL": Vector3(16, 0, 30), "farmL": Vector3(-46, 0, 0), "uarmR": Vector3(-50, 0, -10), "farmR": Vector3(-40, 0, 0)}], [0.95, {"torso": Vector3(24, -6, 0), "head": Vector3(-20, 6, 0), "uarmL": Vector3(18, 0, 34), "farmL": Vector3(-50, 0, 0), "uarmR": Vector3(-84, 0, 4), "farmR": Vector3(-12, 0, 0), "club": Vector3(-14, 0, 0)}]]}
+var cur := {}; var from := {}; var lag := Vector3.ZERO; var stage := 0; var last := ""; var way := 1.0; var goal_x := 0.0; var hitted := false; var next := ""; var jaw := 0.0; var vanish := 0.0   # flee.gd: ярих эрүү, мананд уусах
 func _init() -> void: kind = "boss"; root.scale = Vector3.ONE * SIZE; rig("boss", UP, 0.0030, 1.45)
 func play(a: String) -> void: from = cur.duplicate(); super(a)
 func wake() -> void: play("walk"); next = ""
@@ -79,7 +82,7 @@ func _xf(n: String) -> Transform3D:   # root дотор
 	return x
 func tip() -> Array: var g: Transform3D = global_transform * root.transform * _xf("club"); return [g * Vector3(0, -0.16, 0), g * Vector3(0, -0.58, 0)]
 func pose() -> void:
-	var P: Dictionary; var b := sin(clock * 1.9); var gone := 0.0; var fall := 0.0
+	var P: Dictionary; var b := sin(clock * 1.9); var gone := 0.0
 	if POSE.has(act):
 		var K: Array = POSE[act]; var i := 0
 		while i < K.size() - 1 and t > K[i + 1][0]: i += 1
@@ -89,7 +92,7 @@ func pose() -> void:
 			for n in p0: P[n] = (p0[n] as Vector3).lerp(p1[n], f)
 	else: P = IDLE.duplicate()
 	match act:
-		"walk", "run", "alert":
+		"walk", "run", "alert", "leave", "gone":
 			ph = fposmod(ph + dt * vel * 0.55, 1.0); var k := clampf(absf(vel) * 1.6, 0.0, 1.0); var s := sin(ph * TAU); var c := cos(ph * TAU)
 			for w in [["L", s, c, 1.0], ["R", -s, -c, -1.0]]: var u := maxf(0.0, w[2]); P["thigh" + w[0]] += Vector3(-w[1] * 24.0 - u * 12.0, 0, 0) * k; P["shin" + w[0]] += Vector3(u * 34.0, 0, 0) * k; P["foot" + w[0]] += Vector3(w[1] * 10.0 - u * 8.0, 0, 0) * k; P["uarm" + w[0]] += Vector3(w[1] * 14.0, 0, 0) * k
 			P.torso += Vector3(b * 1.2, -s * 7.0 * k, s * 2.5 * k); P.pelvis += Vector3(0, s * 5.0 * k, 0); P.head.y += s * 5.0 * k
@@ -97,9 +100,11 @@ func pose() -> void:
 		"stuck": P.torso.x += b * 1.5; P.head.x += sin(clock * 5.0) * 2.0
 		"roar": if t > 0.5 and t < 1.3: P.head += Vector3(sin(t * 60.0) * 1.5, sin(t * 47.0) * 2.0, 0); P.jaw.x += sin(t * 70.0) * 2.0
 		"wind_slam", "wind_low", "wind_high", "wind_jump": P.torso += Vector3(sin(t * 48.0), 0, 0) * 0.8
-		"die": fall = smoothstep(0.62, 1.15, t); fall *= fall; gone = smoothstep(2.3, 3.1, t)
+		"kneel": P.torso += Vector3(sin(clock * 4.2) * 3.5, 0, 0) * smoothstep(0.6, 1.2, t); P.head.x += sin(clock * 4.2 + 0.8) * 3.0
+		"threat": P.torso.x += b * 1.2; P.farmR.x += sin(clock * 2.6) * 2.5
 		_: P.torso.x += b * 1.4; P.head.x -= b * 0.8; P.uarmL.z += b * 1.6; P.uarmR.x += b * 1.0
-	var w := smoothstep(0.0, 0.14, t) if not act in ["slam", "low", "high", "stuck"] else 1.0
+	P.jaw.x += jaw; gone = 1.0 if act == "gone" else vanish
+	var w := smoothstep(0.0, 0.3 if act == "leave" else 0.14, t) if not act in ["slam", "low", "high", "stuck"] else 1.0
 	for n in P: cur[n] = P[n] if w >= 1.0 or not from.has(n) else (from[n] as Vector3).lerp(P[n], w)
 	for n in cur: _r(n, cur[n].x, cur[n].y, cur[n].z)
 	# үс, сахал, нөмрөг, банзал биеийг хоцорч дагана
@@ -111,4 +116,4 @@ func pose() -> void:
 	var lo := 9.0
 	for n in ["footL", "footR"]:
 		var g := _xf(n); for z in [-0.06, 0.12]: lo = minf(lo, (g * Vector3(0, -0.078, z)).y)
-	root.rotation_degrees.x = -84.0 * fall; root.position = Vector3(0, lift + (-lo * (1.0 - fall) + 0.10 * fall) * SIZE, 0); fade(gone)
+	root.position = Vector3(0, lift - lo * SIZE, 0); fade(gone)
