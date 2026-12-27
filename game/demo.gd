@@ -232,7 +232,9 @@ func _process(d: float) -> void:
 	d = minf(d, 0.05)
 	if bag.open: bag.idle(d); return   # самбар нээлттэй үед тоглоом зогсоно
 	if flee.on: flee.act(d); return
-	if saga.on: saga.act(d); return
+	if saga.on:
+		_shift(d); if saga.on: saga.act(d)
+		return
 	if munkh.talking(): munkh.act(d); return   # ярианы үед ч
 	_shift(d); punch = maxf(0.0, punch - d * 4.0); stop -= d
 	for n in nums: n[2] += d
@@ -360,7 +362,7 @@ func _camera(k: float) -> void:
 	if fight:   # хажуугаас, жаахан дээрээс; хоёулаа багтахаар ойртож, холдоно
 		var a := hero.position.x; var b := mob.position.x; var mid := clampf((a + b) / 2, -2.6, 1.8); var w: Array = foes.view(); look = look.lerp(Vector3(mid, hero.lift * 0.62, 0), k); dist = lerpf(dist, clampf(absf(a - b) * w[3] + w[4], w[1], w[2]) - punch * 0.35, k) if k < 1.0 else w[1] + 0.2
 		var n := Basis(Vector3.RIGHT, deg_to_rad(-13.0)); cam.position = look + Vector3(0.32, w[0], 0) + foes.jolt() + n.z * dist; cam.basis = n * Basis(Vector3.BACK, PI / 2) if side else n; tilt = 13.0; arena.follow(hero.position + Vector3(0, 0.5 + hero.lift, 0), cam.position); return
-	look = look.lerp(hero.position + Vector3(0, hero.lift * 0.5, 0) + v * 0.12 + Vector3(0, 0, 0.15) + foes.pull() * 0.38, k); var bn: float = foes.boss_near(); dist = lerpf(dist, lerpf(knob.dist, maxf(knob.dist, 9.5), bn), minf(1.0, k * (2.0 - bn))); var c := look + Vector3(0, 0.50, 0); var t: float = lerpf(knob.tilt, minf(knob.tilt, 29.0), bn)
+	look = look.lerp(hero.position + Vector3(0, hero.lift * 0.5, 0) + v * 0.12 + Vector3(0, 0, 0.15) + foes.pull() * 0.38, k); var bn: float = foes.boss_near(); dist = lerpf(dist, lerpf(knob.dist, maxf(knob.dist, 9.5 if foes.boss().kind == "boss" else 11.5), bn), minf(1.0, k * (2.0 - bn))); var c := look + Vector3(0, 0.50, 0); var t: float = lerpf(knob.tilt, minf(knob.tilt, 29.0 if foes.boss().kind == "boss" else 25.0), bn)
 	# дов дүрийг халхалбал камер өөрөө арай дээш гарна
 	while t < 70.0:
 		var z := Basis(Vector3.RIGHT, deg_to_rad(-t)).z; var ok := true

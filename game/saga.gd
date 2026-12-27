@@ -38,7 +38,7 @@ const PLAY := {
 		["j", "Тэгвэл бидний зам нэг юм байна.", "bold", "happy", "kind", "sit", "chest"]]}
 const FACE_A := 62.0                 # ярианд аварга энэ зүг рүү, хоёр баатар өөдөөс нь
 const AT_J := Vector3(2.45, 0, 0.75)
-const AT_M := Vector3(1.75, 0, 1.45)
+const AT_M := Vector3(1.45, 0, 1.85)
 const CLOTH := Vector3(1.1, 0, 3.0)  # алчуур аваргаас
 var D: Node
 var fig: Node3D                      # ярьж буй том дүр: Ойн аварга эсвэл Урт цагаан мангас
@@ -64,6 +64,7 @@ func begin(n: String) -> void:
 	if n == "heal":
 		var o: Vector3 = av().home; av().rotation_degrees.y = FACE_A; H.position = _g(o + AT_J); B.position = _g(o + AT_M); H.act_name = ""; H.armed = false; D.yaw = -70.0; H.rotation_degrees.y = -70.0; B.rotation_degrees.y = -50.0; H.spr.clear(); B.spr.clear(); aim = o + Vector3(1.0, 1.2, 0.4); far = 7.6; lift = 10.0; cloth.visible = false
 	elif n == "meet": D.munkh.trail.clear()
+	av().get_meta("ring").visible = false; D.hist.clear(); (D.trail.mesh as ImmediateMesh).clear_surfaces(); (D.foes.arc.mesh as ImmediateMesh).clear_surfaces(); D.foes.tip.clear()
 	next()
 func _g(p: Vector3) -> Vector3: return Vector3(p.x, F.height(p.x, p.z), p.z)
 func who() -> RefCounted: return {"j": D.hero.face, "t": D.hero.face, "m": D.munkh.body.face}.get(L()[0])
@@ -102,7 +103,12 @@ func act(d: float) -> void:
 	if name_ == "stop": yj = 74.0 * signf(to.x); yb = (62.0 if l[0] != "m" or line == 1 else 20.0) * signf(tb.x)
 	elif name_ == "meet" and line == 0: var c := cloth.position - B.position; yb = rad_to_deg(atan2(c.x, c.z)); if Vector2(c.x, c.z).length() > 0.55: B.position = _g(B.position + Vector3(c.x, 0, c.z).normalized() * 2.0 * d); B.vel = 2.0 / B.zoom
 	if name_ == "meet" and line == 0 and Vector2(cloth.position.x - B.position.x, cloth.position.z - B.position.z).length() <= 0.55 or line > 0 or name_ != "meet": B.vel = move_toward(B.vel, 0.0, d * 8.0)
-	H.rotation.y = lerp_angle(H.rotation.y, deg_to_rad(yj), k); D.yaw = H.rotation_degrees.y; B.rotation.y = lerp_angle(B.rotation.y, deg_to_rad(yb), k); H.vel = 0.0; H.turn = 0.0; B.turn = 0.0; var up: bool = l[0] in ["a", "hush"] or name_ == "heal" or name_ == "giant" and l[0] == "m" and line == 1
+	if name_ == "heal": yj += 26.0; yb += 34.0   # царай нь камерт харагдана
+	H.rotation.y = lerp_angle(H.rotation.y, deg_to_rad(yj), k); D.yaw = H.rotation_degrees.y; B.rotation.y = lerp_angle(B.rotation.y, deg_to_rad(yb), k); H.vel = 0.0; H.turn = 0.0; B.turn = 0.0
+	if name_ == "stop":   # аваргаас ухарч зогсоно
+		var s := -signf(to.x); var gx: float = clampf(a.position.x + s * 2.5, -D.foes.half - 0.4, D.foes.half + 0.4); if absf(gx - a.position.x) < 2.3: a.position.x = move_toward(a.position.x, gx - s * 2.5, d * 1.6)
+		var go := clampf(gx - H.position.x, -2.6 * d, 2.6 * d); H.position.x += go; H.vel = -absf(go) / maxf(d, 0.001) * 0.6; B.position.x = move_toward(B.position.x, gx + s * 0.75, d * 2.6); B.position.z = move_toward(B.position.z, 0.15, d)
+	var up: bool = l[0] in ["a", "hush"] or name_ == "heal" or name_ == "giant" and l[0] == "m" and line == 1
 	H.tip = H.tip.lerp(Vector3(-15 if up else 4, 0, 0), k); B.tip = B.tip.lerp(Vector3(18 if name_ == "meet" and line == 0 else (-20 if up else -8), 0, 0), k); H.step(d); B.step(d)
 	if name_ in ["meet", "giant"]: a.rotation.y = lerp_angle(a.rotation.y, atan2(-to.x, -to.z), k)
 	if name_ == "heal":   # аварга ярьж буй хүн рүү харна; сэрээд эргэн тойрноо харна
@@ -114,23 +120,23 @@ func _camera(d: float) -> void:
 	match name_:
 		"heal":
 			if l[0] == "a": A = av().spot("head", Vector3(0, 0.02, 0.06)) + Vector3(0.35, -0.12, 0); f = 4.0; r = 14.0; up = 1.0
-			elif l[0] == "m": A = b + Vector3(-0.10, 0.62, 0); f = 2.5; r = -26.0; up = 3.0
-			elif l[0] == "j": A = h + Vector3(-0.12, 0.76, 0); f = 2.7; r = -24.0; up = 3.0
+			elif l[0] == "m": A = b + Vector3(-0.12, 0.62, 0.06); f = 2.5; r = -58.0; up = 3.0
+			elif l[0] == "j": A = h + Vector3(-0.12, 0.76, 0.06); f = 2.8; r = -58.0; up = 3.0
 			else: A = o + Vector3(1.05, 1.18, 0.5); f = 7.4; up = 7.0
 			if l[5] in ["offer", "touch"] and l[0] != "j": A = o + Vector3(1.15, 1.22, 0.6); f = 5.7; r = 4.0; up = 4.0
-			if l[3] == "cry" and l[0] == "hush": A = b + Vector3(-0.05, 0.62, 0); f = 2.3; r = -26.0; up = 3.0
+			if l[3] == "cry" and l[0] == "hush": A = b + Vector3(-0.05, 0.62, 0); f = 2.3; r = -58.0; up = 3.0
 		"giant":
-			if l[0] == "a": A = o.lerp(h, 0.30) + Vector3(0, 1.25, 0); f = 7.6; r = 32.0; up = 4.0
+			if l[0] == "a": A = o.lerp(h, 0.30) + Vector3(0, 1.25, 0); f = 7.2; r = 6.0; up = 6.0
 			else: A = h.lerp(b, 0.5) + Vector3(0, 0.62, 0); f = 3.1; r = 150.0; up = 6.0
 		"meet":
-			if l[0] == "m": A = b + Vector3(0, 0.45, 0); f = 3.0; r = 0.0; up = 14.0
+			if l[0] == "m": A = b + Vector3(0.15, 0.10, 0); f = 3.9; r = 112.0; up = 11.0
 			elif l[0] == "hush": A = o + Vector3(0, 1.75, 0); f = 8.2; up = 4.0
 			else: A = h.lerp(b, 0.4) + Vector3(0, 0.72, 0); f = 3.4; r = 140.0; up = 6.0
 		"stop":
 			var s := signf(o.x - h.x)
-			if line == 0: A = Vector3(lerpf(b.x, o.x, 0.30), 0.98, 0); f = 5.6; r = 12.0 * s
+			if line == 0: A = Vector3(lerpf(b.x, o.x, 0.42), 1.22, 0); f = 7.0; r = 10.0 * s
 			elif l[0] == "m": A = b + Vector3(0.12 * s, 0.62, 0); f = 2.4; r = 18.0 * s
-			else: A = av().spot("knot").lerp(h + Vector3(0, 0.9, 0), 0.45); f = 5.0; r = 0.0
+			else: A = Vector3(lerpf(h.x, o.x, 0.45), 1.15, 0); f = 6.0; r = 0.0
 	if absf(r - turn) > 60.0: turn = r; aim = A; far = f; lift = up   # эсрэг талаас: шууд огцом солино
 	aim = aim.lerp(A, k); far = lerpf(far, f, k); turn = lerpf(turn, r, k); lift = lerpf(lift, up, k)
 	var z := Basis.from_euler(Vector3(deg_to_rad(-lift), deg_to_rad(turn), 0)); var c: Camera3D = D.cam; c.position = aim - z.y * far * 0.05 + z.z * far; c.position.y = maxf(c.position.y, (F.base(c.position.x, c.position.z) if map() else 0.0) + 0.25); c.basis = z * Basis(Vector3.BACK, PI / 2) if D.side else z; D.tilt = lift; D.dist = far; (D.field if map() else D.arena).follow(h + Vector3(0, 0.5, 0), c.position)

@@ -1,4 +1,4 @@
-# Ойн аварга: godot --fixed-fps 60 --resolution 1688x780 -s shotavarga.gd -- хавтас win|lose|naive|body|talk [none]. none: зураггүй (--headless). SEED, HP=.7 (үлдэх амь), SLING=1
+# Ойн аварга: godot --fixed-fps 60 --resolution 1688x780 -s shotavarga.gd -- хавтас win|lose|naive|body|talk|giant [none]. none: зураггүй (--headless). SEED, HP=.7 (үлдэх амь), SLING=1
 # win: сануулгыг дагана, 3-р үед исгэрүүлж, үсэрч зангилааг цохино; naive: сануулга харгалзахгүй, зогсоход нь цохино; body: зогссон үед нь биеийг нь цохино (хаагдах ёстой); talk: ойгоор ойртохоос эхлээд яриа дуустал
 extends "res://shotfield.gd"
 var i := 0; var seen := {}; var bad := 0; var pic := false; var a: PackedStringArray
@@ -14,6 +14,10 @@ func watch(name_: String) -> void:   # үзэгдлийг мөр мөрөөр н
 func _initialize() -> void:
 	a = OS.get_cmdline_user_args(); var how := a[1]; pic = a.size() < 3; seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 4); D = load("res://demo.tscn").instantiate(); root.add_child(D); if not pic: root.size = Vector2i(1688, 780)
 	await wait(6); D.peace = 0.0; RenderingServer.render_loop_enabled = false; var A: Node3D = D.foes.avarga(); var o := Vector2(A.home.x, A.home.z)
+	if how == "giant":   # Урт цагаан мангастай тулалдахын өмнөх яриа
+		D.munkh.state = "follow"; put(0.3, -36.4, 180); D.munkh.body.position = D.field.solve(Vector3(-0.4, 0, -35.6)); D.munkh.trail = []; D.joy = Vector2(0, -1); var q := 0
+		while not D.saga.on and q < 400: await wait(1); q += 1
+		D.joy = Vector2.ZERO; await watch("giant"); await wait(80); ok(D.fight and D.mob.kind == "boss", "fight with him"); print("bad ", bad); quit(); return
 	if how == "talk":
 		put(o.x, o.y + 5.0, 180); D.munkh.body.position = D.hero.position; await wait(40); D.joy = Vector2(0, -1); await wait(120); ok(not D.saga.on and not D.fight and D.hero.position.z > o.y + 0.8, "without Munkh no fight, z %.2f" % (D.hero.position.z - o.y)); D.joy = Vector2.ZERO
 	D.munkh.state = "follow"; put(o.x + 0.3, o.y + 5.4, 180); D.munkh.body.position = D.field.solve(Vector3(o.x - 0.4, 0, o.y + 6.2)); D.munkh.trail = []; await wait(50); if pic: await shoot("map")

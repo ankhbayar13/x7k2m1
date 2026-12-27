@@ -159,7 +159,9 @@ func battle(d: float) -> void:
 			if m.daze <= 0.0 and D.over <= 0.0: m.wake(); cool = 0.7; row = 0
 		elif D.over <= 0.0: m.ai(d * lag, self)
 		else: m.play("idle") if m.act != "idle" and m.lift <= 0.0 and m.t > 0.4 else null
-	else: glide = false
+	else:
+		glide = false
+		if m.kind == "avarga" and ad < 2.7 and D.hero.act_name != "sheath": h.position.x = clampf(h.position.x + s * d * 2.4, -half - 0.6, half + 0.6)
 	if m.kind == "boss" and m.act == "kneel" and m.t > 0.55 and m.t - d <= 0.55: shake(1.1); dust(m.position.x)
 	vx = move_toward(vx, 0.0, d * (0.0 if glide else 9.0)); m.position.x = clampf(m.position.x + (tv + vx) * d, -half - 0.3, half + 0.3); m.vel = tv
 	if not glide and m.act != "die" and (not big or m.act in ["walk", "idle", "roar", "wind_root", "wind_grab"]): m.rotation.y = lerp_angle(m.rotation.y, facing(), 1.0 - exp(-d * (5.0 if big else 14.0)))
@@ -191,7 +193,7 @@ func _sweep(d: float, m: Node3D) -> void:   # шийдмийн мөр
 	q.surface_end()
 # босс руу ойртоход камер холдож, доошилж, хоёуланг нь багтаана: 0 хол .. 1 дэргэд
 func boss_near() -> float: var b := boss(); return 1.0 - smoothstep(4.5, 8.0, (b.position - D.hero.position).length()) if b.on else 0.0
-func pull() -> Vector3: return ((boss().position - D.hero.position) * Vector3(1, 0, 1) + Vector3(0, 1.5, 0)) * boss_near()
+func pull() -> Vector3: return ((boss().position - D.hero.position) * Vector3(1, 0, 1) + Vector3(0, 1.5 if boss().kind == "boss" else 2.7, 0)) * boss_near()
 func view() -> Array: return [1.42, 10.0, 11.0, 0.5, 8.6] if D.fight and D.mob.kind == "avarga" else [1.16, 8.7, 9.6, 0.5, 7.6] if D.fight and D.mob.kind == "boss" else [0.46, 4.5, 6.4, 0.75, 3.7]   # камер: харах өндөр, хамгийн ойр, хол, зайн үржүүлэгч, суурь
 
 # ---- самбар
@@ -208,6 +210,9 @@ func draw(ui: Control) -> void:
 		if D.over <= 0.0 and D.mhp > 0.0 and tell != "" and D.trans < 0.0:
 			var good: bool = tell.ends_with("цохь!"); D._text(tell, D.at(D.hero.position + Vector3(0, 1.32 + D.hero.lift, 0)) if m.big else D.at(m.position + Vector3(0, W.tall + m.lift * 0.6, 0)) - Vector2(0, (34 if m.act == "stun" else 20) * k), 24 if m.big else 19, Color(0.70, 0.95, 0.50) if good else Color(1, 0.55, 0.3))
 		D.sling.draw_stars(ui)
+		if m.kind == "avarga" and m.knot > 0.1 and D.over <= 0.0:   # зангилаа ил гарлаа: үүнийг л цохино
+			var p: Vector2 = D.at(m.spot("knot")); var r: float = (30.0 + 5.0 * sin(clock * 9.0)) * k; for i in 4: ui.draw_arc(p, r, clock * 1.6 + i * PI / 2, clock * 1.6 + i * PI / 2 + 1.0, 12, Color(1, 0.86, 1, m.knot), 4 * k, true)
+			ui.draw_circle(p, 9 * k, Color(1, 0.75, 1, 0.45 * m.knot))
 		if call[1] < 1.9 and D.mhp > 0.0: D._text(call[0], Vector2(D.size.x / 2, 62 * k), 21, Color(1, 0.42, 0.30, 1.0 - smoothstep(1.4, 1.9, call[1])))
 	else:
 		var b := boss(); if b.on and b.visible and D.trans < 0.0 and b.position.distance_to(D.hero.position) < 9.0 and not b.calm and not D.cam.is_position_behind(b.position): var p: Vector2 = D.at(b.position + Vector3(0, DATA[b.kind].tall + 0.2, 0)); p.y = maxf(p.y, 96 * k); D._text("БОСС", p - Vector2(0, 19 * k), 15, Color(1, 0.36, 0.26)); D._text(DATA[b.kind].name, p, 19, Color(1, 0.90, 0.80))

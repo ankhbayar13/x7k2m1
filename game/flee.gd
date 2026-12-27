@@ -72,7 +72,7 @@ func _camera(d: float) -> void:
 	var L: Array = LINES[line]; var mx: float = D.mob.position.x; var a := Vector3(lerpf(mx, hx, 0.36), 1.02, 0); var f := 5.0; var r := 14.0 * way; var up := 3.0; var k := 1.0 - exp(-d * 3.0)
 	if L[4] == "threat": a = Vector3(lerpf(mx, hx, 0.40), 1.40, 0); f = 6.9
 	elif L[0] == "fog": a = Vector3(lerpf(mx, hx, 0.45), 1.36, 0); f = 7.2; r = 0.0
-	elif L[4] == "recoil": a = Vector3(lerpf(mx, hx, 0.42), 1.25, 0); f = 5.6
+	elif L[4] == "recoil": a = Vector3(lerpf(mx, hx, 0.42), 1.42, 0); f = 6.7
 	elif L[0] in ["m", "j", "t"]: a = Vector3(hx + way * (0.36 if L[0] == "m" else 0.24), 0.66, 0.1); f = 2.35; r = (-10.0 if L[0] == "m" else 6.0) * way; up = 5.0
 	aim = aim.lerp(a, k); far = lerpf(far, f, k); turn = lerpf(turn, r, k); lift = lerpf(lift, up, k)
 	var z := Basis.from_euler(Vector3(deg_to_rad(-lift), deg_to_rad(turn), 0)); var c: Camera3D = D.cam; c.position = aim - z.y * far * 0.045 + z.z * far; c.position.y = maxf(c.position.y, 0.25); c.basis = z * Basis(Vector3.BACK, PI / 2) if D.side else z; D.tilt = lift; D.dist = far; D.arena.follow(D.hero.position + Vector3(0, 0.5, 0), c.position)
