@@ -30,6 +30,7 @@ const POST := 0.62                   # хаалганы хоёр баганын 
 const VIEW := [[Vector3(-0.8, 0.3, -24.9), 9.0, 0.0, 36.0], [Vector3(-1.4, 0.3, -26.0), 9.6, 0.0, 36.0], [Vector3(-2.75, 0.72, -28.6), 8.8, 24.0, 21.0]]
 var D: Node
 var state := "wait"; var on := false
+var done := false                    # бүгд дууссан: quest.gd үүнийг харна
 var body: Node3D
 var stage := Node3D.new()
 var disc: Array = []; var ang := [0.0, 0.0, 0.0]; var step_ := 0
@@ -94,6 +95,7 @@ void fragment(){ float cv = 1. - cover(wp); if (cv < .99 && cv < dith(FRAGCOORD.
 func _im(mode: String, code: String) -> MeshInstance3D: var m := MeshInstance3D.new(); m.mesh = ImmediateMesh.new(); m.material_override = D._mat("shader_type spatial; render_mode unshaded, %s, depth_draw_never, cull_disabled; void fragment(){ %s }" % [mode, code]); m.custom_aabb = AABB(Vector3(-20, -2, -40), Vector3(40, 14, 30)); stage.add_child(m); return m
 func _still(q: Mesh, m: Material, p: Vector3) -> void: var n := MeshInstance3D.new(); n.mesh = q; n.material_override = m; n.position = p; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; stage.add_child(n)
 func at(q: Vector2) -> Vector3: return Vector3(q.x, F.height(q.x, q.y), q.y)
+func goal_at() -> Vector3: return at(F.MIRROR[step_])
 func talking() -> bool: return state in ["meet", "last"]
 func busy() -> bool: return on
 func who() -> RefCounted: return {"s": body.face, "ask": body.face, "j": D.hero.face, "m": D.munkh.body.face}.get(L()[0])
@@ -137,7 +139,7 @@ func _over() -> void:
 func play() -> void: on = true; _calm(); t = 0.0; idle = 0.0; moved = 0.0; D.ui.queue_redraw()
 func leave() -> void:   # оньсогоос түр гарах, хуудсыг хаах
 	var H: Node3D = D.hero; var B: Node3D = D.munkh.body; on = false; finger = -1; H.gesture({}); H.hand = [0, 0]; H.hands(); H.vel = 0.0; H.position = D.field.solve(H.position); B.position = D.field.solve(B.position); D.yaw = H.rotation_degrees.y; D.munkh.yaw = B.rotation_degrees.y; D.munkh.trail = [H.position]; D.munkh.run = Vector3.ZERO; H.spr.clear(); B.spr.clear(); D.look = H.position; D.peace = maxf(D.peace, 2.5); D.ui.queue_redraw()
-	if state == "page": state = "done"; body.gesture({}); body.face.mood = "happy"; D.bag.say("", "Далд зам нээгдлээ")
+	if state == "page": state = "done"; done = true; body.gesture({}); body.face.mood = "happy"; D.bag.say("", "Далд зам нээгдлээ")
 
 # ---- оролт
 func input(ev: InputEvent) -> void:
