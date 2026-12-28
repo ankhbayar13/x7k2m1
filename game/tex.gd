@@ -17,7 +17,7 @@ static func again() -> void: get_face().update(fimg); get_tex().update(img)   # 
 const FACE := Rect2(1300, 700, 160, 160)
 const ITEMS := ["malgai", "muruvch", "deel", "bugui", "bus", "gutal", "gutal2", "tulhuur", "tsunh", "har"]   # tools/build_icons.py-ийн дараалал
 static func item(n: String) -> Rect2:
-	var i := ITEMS.find(n)
+	var i := ITEMS.find({"bugui2": "bugui"}.get(n, n))   # өөрийн зураггүй зүйл
 	if i > 7: return Rect2([Vector2(1102, 772), Vector2(1800, 520)][i - 8], Vector2(126, 126))
 	return Rect2(1538 + i % 4 * 127, 769 + i / 4 * 127, 126, 126)
 const HEAD := "uniform sampler2D tex: filter_linear, repeat_disable;

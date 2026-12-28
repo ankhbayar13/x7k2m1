@@ -30,6 +30,7 @@ const POST := 0.62                   # хаалганы хоёр баганын 
 const VIEW := [[Vector3(-0.8, 0.3, -24.9), 9.0, 0.0, 36.0], [Vector3(-1.4, 0.3, -26.0), 9.6, 0.0, 36.0], [Vector3(-2.75, 0.72, -28.6), 8.8, 24.0, 21.0]]
 var D: Node
 var state := "wait"; var on := false
+var gone := false                    # ойн зах руу явсан (road.gd)
 var done := false                    # бүгд дууссан: quest.gd үүнийг харна
 var body: Node3D
 var stage := Node3D.new()
@@ -106,8 +107,8 @@ static func goal(i: int) -> float: return rad_to_deg(atan(SLOPE)) if i == 2 else
 # ---- хэсэх үед кадр бүрд
 func step(d: float) -> void:
 	var h: Vector3 = D.hero.position; var r := Vector2(h.x - F.SEER.x, h.z - F.SEER.y).length(); stage.visible = r < 19.0; if not stage.visible: return
-	told = maxf(0.0, told - d); _alive(d, h)
-	if state == "done" and not body.seat and r > 8.0: _rest()
+	told = maxf(0.0, told - d); _alive(d, h) if not gone else null
+	if state == "done" and not gone and not body.seat and r > 8.0: _rest()
 	if D.trans >= 0.0 or D.hero.lift > 0.02 or D.hero.act_name in ["roll", "flip", "hop", "vault"]: return
 	if state == "wait" and Vector2(h.x - F.FIRE.x, h.z - F.FIRE.y).length() < 1.75 or state == "wait" and Vector2(h.x - F.SEER_J.x, h.z - F.SEER_J.y).length() < 0.6:
 		if D.munkh.state == "follow": begin("meet")
@@ -276,12 +277,12 @@ func _guide(ui: Control) -> void:   # заавар нэг мөр, идэвхтэ
 	if step_ < 2: var g: Vector2 = D.at(at(F.MIRROR[step_ + 1]) + Vector3(0, .58, 0)); var z := fposmod(t * 0.8, 1.0); ui.draw_arc(g, (26 + 20 * z) * k, 0, TAU, 40, Color(YELLOW, 1.0 - z), 4 * k, true); ui.draw_arc(g, 26 * k, 0, TAU, 40, Color(YELLOW, 0.9), 3 * k, true)
 	if moved < 8.0 or idle > 7.0:   # хуруугаар чирэхийг үзүүлнэ
 		var c: Vector2 = D.at(m + dir(ang[step_]) * 2.0); var v := e.orthogonal() * (34.0 * k * sin(t * 2.4)); var q := c + v; ui.draw_circle(q, 17 * k, Color(1, 1, 1, 0.35)); ui.draw_circle(q, 11 * k, Color(1, 1, 1, 0.85)); ui.draw_arc(q, 17 * k, 0, TAU, 32, Color(0.2, 0.1, 0.05, 0.8), 2 * k, true)
-func page(ui: Control, PAGE: Array, t: float) -> void:   # «Туулийн хуудас»: hongor.gd ч хэрэглэнэ
+func page(ui: Control, PAGE: Array, t: float, head := "Туулийн хуудас") -> void:   # «Туулийн хуудас»: hongor.gd ч хэрэглэнэ
 	var k: float = D.u(); var N: Node3D = D.munkh; var a := smoothstep(0.3, 0.9, t); if a <= 0.0: return
 	var w := minf(400 * k, D.size.x * 0.56); var r := Rect2(D.size.x - w - 40 * k, 34 * k + (1.0 - a) * 30 * k, w, D.size.y - 68 * k); N._box(ui, r, Color(0.95, 0.88, 0.72, 0.97 * a), Color(0.62, 0.40, 0.14, a), 4.0, 14); ui.draw_rect(r.grow(-11 * k), Color(0.72, 0.50, 0.20, 0.8 * a), false, 1.5 * k)
 	var ink := Color(0.24, 0.13, 0.06, a); var red := Color(0.62, 0.18, 0.10, a); var x := r.position.x + 32 * k; var y := 0.0; var put := func(h: float, s: String, z: float, c: Color) -> void: ui.draw_string(D.font, Vector2(x, r.position.y + 46 * k + h), s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(z * k), c)
-	put.call(y, "Туулийн хуудас", 15, red); y += 38 * k; put.call(y, PAGE[0], 32, ink); y += 16 * k; ui.draw_line(Vector2(x, r.position.y + 46 * k + y), Vector2(r.end.x - 32 * k, r.position.y + 46 * k + y), Color(0.72, 0.50, 0.20, a), 2 * k); y += 34 * k
-	for p in [PAGE[1], PAGE[2]]:
+	put.call(y, head, 15, red); y += 38 * k; put.call(y, PAGE[0], 32, ink); y += 16 * k; ui.draw_line(Vector2(x, r.position.y + 46 * k + y), Vector2(r.end.x - 32 * k, r.position.y + 46 * k + y), Color(0.72, 0.50, 0.20, a), 2 * k); y += 34 * k
+	for p in PAGE.slice(1):
 		put.call(y, p[0], 16, red); y += 27 * k
 		for q in _wrap(p[1], w - 64 * k, 19): put.call(y, q, 19, ink); y += 26 * k
 		y += 12 * k

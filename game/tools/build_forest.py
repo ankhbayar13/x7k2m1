@@ -154,6 +154,13 @@ for s in ('', '_lo'):
     for i in range(5 if s else 8):
         a = i * 2.4 + .4; y = .85 + i * (.36 if s else .23); L = r.uniform(.55, .85) * (1 - .06 * i); d = A([np.cos(a), 0, np.sin(a)]); q = [A([0, y - .1, 0]), d * L * .45 + UP * (y + .10), d * L * .8 + UP * (y + .38), d * L * .92 + UP * (y + .66)]; sweep(m, q, [.052, .038, .024, .004], [DB * .85, DB * 1.05, DB * .95, DB * 1.15], n=4)
         if not s: e = A([-d[2], 0, d[0]]) * (1 if i % 2 else -1); sweep(m, [q[1], q[1] + (d * .5 + e) * L * .28 + UP * .05, q[1] + (d * .6 + e * 1.2) * L * .42 + UP * .24], [.026, .018, .003], DB, n=4)
+# ой сэргэхэд хатсан модонд ургах навч (leaf): 'dead'-ийн мөчрүүдийн үзүүрт
+LF0, LF1 = rgb(48, 128, 40), rgb(176, 224, 70)
+for s in ('', '_lo'):
+    r = np.random.RandomState(31); m = 'leaf' + s; n = 5 if s else 8
+    for i in range(n):
+        a = i * 2.4 + .4; y = .85 + i * (.36 if s else .23); L = r.uniform(.55, .85) * (1 - .06 * i); d = A([np.cos(a), 0, np.sin(a)]); clump(m, d * L * .88 + UP * (y + .52), (.50 if s else .43) * (1 - .03 * i), .32, 200 + i, LF0, LF1, k=4 if s else 7, sway=.4)
+    clump(m, (0, 2.85, 0), .52, .42, 220, LF0, LF1, k=5 if s else 8, sway=.6)
 E.write(OUT + 'forest.glb')
 
 # ---------------------------------------------------------------- газрын зураг
@@ -181,6 +188,11 @@ def rim(p): c = A([BOX[0] + BOX[2] / 2, BOX[1] + BOX[3] / 2]); q = np.abs(p - c)
 DEEP = vec(line('AVARGA_SPOT'))[0]; num = lambda n: float(re.search(r'const ' + n + r' := ([\d.]+)', src).group(1)); GO, DR = num('GORGE'), num('DEEP')
 def lobe(p): q = np.asarray(p, float); b, a = A(BOSS), A(DEEP); d = a - b; t = np.clip(((q - b) @ d) / (d @ d), 0, 1); return np.minimum(np.hypot(*np.moveaxis(q - b - t[..., None] * d, -1, 0)) - GO, np.hypot(q[..., 0] - a[0], q[..., 1] - a[1]) - DR)
 def edge2(p): return np.where(np.asarray(p)[..., 1] > -44, edge(p), np.minimum(edge(p), lobe(p)))   # ойн гүнтэй нь
+ROAD, LANE, RIM, RIMR, BOULD = vec(line('ROAD')), num('LANE_R'), vec(line('RIM'))[0], num('RIM_R'), vec(line('BOULDER'))[0]; SEAL, SECR, SECRR, MARK, SEATT = vec(line('SEAL'))[0], vec(line('SECRET'))[0], num('SECRET_R'), vec(line('MARK'))[0], vec(line('SEAT'))[0]
+def seg(q, a, b): q = np.asarray(q, float); a, b = A(a), A(b); d = b - a; t = np.clip(((q - a) @ d) / (d @ d), 0, 1); return np.hypot(*np.moveaxis(q - a - t[..., None] * d, -1, 0))
+def lane(q): q = np.asarray(q, float); return np.minimum(np.hypot(q[..., 0] - RIM[0], q[..., 1] - RIM[1]) - RIMR, np.min([seg(q, a, b) for a, b in zip(ROAD, ROAD[1:])], 0) - LANE)
+def pocket(q): q = np.asarray(q, float); return np.minimum(np.hypot(q[..., 0] - SECR[0], q[..., 1] - SECR[1]) - SECRR, seg(q, SEAL, SECR) - .85)
+def edge3(p): p = np.asarray(p, float); e = edge2(p); e = np.where(p[..., 1] < -60, np.minimum(e, lane(p)), e); return np.where((p[..., 0] > 13) & (p[..., 1] < -8) & (p[..., 1] > -18), np.minimum(e, pocket(p)), e)   # гарах зам, нууц чөлөөтэй нь (field.gd edge())
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 main, side, stream = curve(MAIN, 900), np.concatenate([curve(s, 500) for s in SIDE]), curve(STREAM, 900)
 def ground(p):
@@ -190,8 +202,8 @@ def ground(p):
     h = h * ss(3.6, 6.0, np.hypot(x - SEER[0], (z - SEER[1] + .8) * .92))   # Алтанцээжийн чөлөө тэгш
     h = h * ss(2.7, 5.2, np.hypot(x - GLEN[0], z - GLEN[1]))
     s = dist(p, stream); h = h * ss(.8, 2.8, s) + .02; h = h - .42 * (1 - ss(.45, 1.35, s)); br = np.maximum(np.abs(x - BRIDGE[0]) - .8, np.abs(z - BRIDGE[1]) - 2.6); h = np.where((br < 0) & (s > 1.2), np.minimum(h, .05), h)
-    h = h * ss(3.0, 7.0, np.hypot(x - DEEP[0], z - DEEP[1])); return h + 1.1 * ss(.4, 6.5, edge2(p)) * ss(1.1, 3.4, s)   # горхи ойгоос цааш ч урссаар
-ST_, X0, Z0, NX, NZ = .5, -27., -74., 109, 189; gx, gz = np.meshgrid(X0 + ST_ * np.arange(NX), Z0 + ST_ * np.arange(NZ)); GP = np.stack([gx, gz], -1); HH = ground(GP)
+    h = h * ss(3.0, 7.0, np.hypot(x - DEEP[0], z - DEEP[1])); h = h * ss(1.5, 4.5, np.hypot(x - RIM[0], z - RIM[1])) * ss(.8, 2.4, np.hypot(x - BOULD[0], z - BOULD[1])) * ss(1.2, 3.0, np.hypot(x - SECR[0], z - SECR[1])); o = ss(-86., -92., z); return h + 1.1 * ss(.4, 6.5, edge3(p)) * ss(1.1, 3.4, s) * (1 - o) - 1.6 * ss(-88.5, -97., z)   # горхи ойгоос цааш ч урссаар
+ST_, X0, Z0, NX, NZ = .5, -27., -100., 109, 241; gx, gz = np.meshgrid(X0 + ST_ * np.arange(NX), Z0 + ST_ * np.arange(NZ)); GP = np.stack([gx, gz], -1); HH = ground(GP)
 def hsample(p):   # field.gd base()-тэй ижил
     u = (p[..., 0] - X0) / ST_; v = (p[..., 1] - Z0) / ST_; i = np.clip(u.astype(int), 0, NX - 2); j = np.clip(v.astype(int), 0, NZ - 2); u = u - i; v = v - j; a, b, c, d = HH[j, i], HH[j, i + 1], HH[j + 1, i], HH[j + 1, i + 1]; return np.where(u + v < 1, a + u * (b - a) + v * (c - a), d + (1 - u) * (c - d) + (1 - v) * (b - d))
 rng = np.random.RandomState(12); TOP = float(re.search(r'const TOP := ([\d.]+)', src).group(1)); inst = {}; solid = []; shade = []; glow = []
@@ -300,21 +312,57 @@ for it in range(240):
     p = A([rng.uniform(5.8, 12.6), rng.uniform(-44.6, -37)])
     if 1.0 < np.hypot(p[0] - GLEN[0], p[1] - GLEN[1]) < 4.6 and not hclear(*p) and not near_solid(p): put('grass' if rng.rand() < .84 else 'flower', *p, rng.uniform(.6, 1.0))
 shade.append((HORSE[0] + .15, HORSE[1] - .1, .85, .5)); shade.append((NET[0], NET[1], 1.4, .5)); side = np.concatenate([side, hpath])
+# ---- гарах зам, ойн зах (road.gd): бусдыг хөдөлгөхгүй
+rng = np.random.RandomState(63); rpath = curve([ROAD[0], (.6, -62.), ROAD[1], ROAD[2], ROAD[3], RIM], 420); out = curve([RIM, (-.2, -89.), (.6, -99.5)], 140)
+for k in inst: inst[k] = [q for q in inst[k] if not (q[2] < -63.5 and float(lane((q[0], q[2]))) < (-.05 if k in soft else .55))]
+solid = [q for q in solid if not (q[1] < -63.5 and float(lane((q[0], q[1]))) < .55)]; shade = [q for q in shade if not (q[1] < -63.5 and float(lane((q[0], q[1]))) < .8)]; glow = [q for q in glow if not (q[1] < -63.5 and float(lane((q[0], q[1]))) < .4)]
+trees = [A([q[0], q[2]]) for k in KIND for q in inst[k]]
+for it in range(6000):   # хажуугийн ой: хатсан, ногоон холилдоно; захаас цааш нээлттэй тал
+    p = A([rng.uniform(-19, 17), rng.uniform(-90, -63)]); e = float(edge3(p))
+    if e < .45 or e > 7 or p[1] < -86.5 and abs(p[0] + .6) < 9 + (p[1] + 86.5) * -.4 or min(np.hypot(*(p - t)) for t in trees) < (1.45 if e < 2 else 1.95): continue
+    trees.append(p); f = ss(-68, -82, p[1]); k = 'dead' if rng.rand() < .62 * (1 - f) else rng.choice(['pine', 'larchg', 'birch', 'scots'], p=[.34, .22, .28, .16]); put(k, *p, rng.uniform(.9, 1.3), KIND[k])
+for x, z, s in ((BOULD[0] - 1.75, BOULD[1] + .1, 1.7), (BOULD[0] + 1.8, BOULD[1] - .05, 1.75), (BOULD[0] - 2.4, BOULD[1] - .7, 1.5), (BOULD[0] + 2.5, BOULD[1] - .6, 1.6)): put('rock', x, z, s, .42, .46)   # чулууны хоёр хаяа
+for x, z in ((-5.6, -80.6), (3.2, -80.9), (-6.0, -84.6), (3.5, -85.2), (-1.7, -71.3), (-5.0, -75.6)): put('bush', x, z, rng.uniform(.8, 1.15), .40, .5)
+for x, z in ((-6.9, -89.2), (6.2, -88.6), (-10.5, -91.), (9.8, -91.5), (-4.6, -92.5), (4.9, -93.4)): put('rock', x, z, rng.uniform(.9, 1.5), .46, .46)
+def lsoft(k, n, x0, x1, z0, z1, lo, hi, ok):
+    P = np.c_[rng.uniform(x0, x1, n), rng.uniform(z0, z1, n)]
+    for p in P:
+        if ok(p) and not near_solid(p): put(k, *p, rng.uniform(lo, hi))
+rd = lambda p: float(dist(p, rpath)); bl = lambda p: np.hypot(p[0] - BOULD[0], p[1] - BOULD[1])
+lsoft('grass', 900, -9, 7, -88.5, -63.5, .75, 1.35, lambda p: float(lane(p)) < 1.6 and rd(p) > .62 and bl(p) > 1.7); lsoft('fern', 90, -8, 6, -80, -64, .7, 1.1, lambda p: -.4 < float(lane(p)) < 1.6 and rd(p) > .9 and bl(p) > 1.8)
+lsoft('grass', 700, -12, 11, -96, -87.5, .8, 1.4, lambda p: float(dist(p, out)) > .6)
+lsoft('spring', 520, -8, 6, -88, -63.2, .9, 1.7, lambda p: float(lane(p)) < 1.0 and rd(p) > .58 and bl(p) > 1.5); lsoft('spring', 260, -12, 11, -95, -87, .9, 1.6, lambda p: float(dist(p, out)) > .7)
+lsoft('spring', 420, -7, 9.5, -65.5, -49, .9, 1.7, lambda p: float(edge2(p)) < .8 and np.hypot(*(p - A(DEEP))) > 2.6 and dist(p, main) > .6)
+main = np.concatenate([main, rpath, out])
+# ---- хар тэмдэгт мод, суудалтай мод (signs.gd өөрөө тавина), нууц чөлөө
+rng = np.random.RandomState(74); npath = curve([(11.1, -12.9), (12.8, -13.0), SEAL, SECR], 160)
+def nook(x, z, m): return min(np.hypot(x - MARK[0], z - MARK[1]) - .75, max(abs(x - MARK[0]) - .55, abs(z - MARK[1] - .9) - .9), np.hypot(x - SEATT[0], z - SEATT[1]) - .75, max(abs(x - SEATT[0]) - .55, abs(z - SEATT[1] - .7) - .7), float(pocket((x, z))), float(dist(A([x, z]), npath)) - .55) < m
+nclear = lambda x, z: float(dist(A([x, z]), npath)) < .45 or np.hypot(x - SECR[0], z - SECR[1]) < .8
+for k in inst: inst[k] = [q for q in inst[k] if not (nclear(q[0], q[2]) if k in soft else nook(q[0], q[2], .4))]
+solid = [q for q in solid if not nook(q[0], q[1], .4)]; shade = [q for q in shade if not nook(q[0], q[1], .6)]; glow = [q for q in glow if not nook(q[0], q[1], .3)]
+for x, z in ((14.4, -11.35), (14.45, -14.1), (15.3, -11.2), (15.5, -14.45)): put('rock', x, z, 1.35, .42, .5)
+for i in range(15):
+    a = i / 15 * 6.283; q = SECRR + rng.uniform(.55, .85); p = A(SECR) + A([np.cos(a), np.sin(a)]) * q
+    if float(seg(p, SEAL, SECR)) > 1.2: put('birch' if i % 3 else 'larchg', *p, rng.uniform(.8, 1.0), .16)
+for i in range(7): a = i / 7 * 6.283 + .5; p = A(SECR) + A([np.cos(a), np.sin(a)]) * (SECRR - .35); float(seg(p, SEAL, SECR)) > .8 and put('shroom', *p, rng.uniform(.8, 1.2))
+lsoft('grass', 200, 15.5, 20.5, -15.5, -10.5, .6, 1.0, lambda p: np.hypot(p[0] - SECR[0], p[1] - SECR[1]) < SECRR + .3 and not nclear(*p)); lsoft('flower', 60, 15.5, 20.5, -15.5, -10.5, .9, 1.4, lambda p: np.hypot(p[0] - SECR[0], p[1] - SECR[1]) < SECRR + .3 and not nclear(*p))
+for q in (MARK, SEATT): solid.append((q[0], q[1], .24, 99., 0.)); shade.append((q[0] + .42, q[1] - .6, 1.0, .6))
+side = np.concatenate([side, npath]); inst['leaf'] = list(inst['dead'])
 # газрын өнгө: r зам, g сүүдэр, b горхины ёроол, a мөөгний гэрэл
-COL = np.zeros((NZ, NX, 4)); dm, ds, dw = dist(GP, main), dist(GP, side), dist(GP, stream); COL[..., 0] = np.maximum(1 - ss(.30, .85, dm), .92 * (1 - ss(.22, .70, ds))); COL[..., 0] = np.maximum(COL[..., 0], .80 * (1 - ss(2.4, 4.4, np.hypot(gx - BOSS[0], gz - BOSS[1])))); COL[..., 0] = np.maximum(COL[..., 0], .85 * (1 - ss(2.8, 5.6, np.hypot(gx - DEEP[0], gz - DEEP[1])))); COL[..., 0] = np.maximum(COL[..., 0], .55 * (1 - ss(.5, 1.7, np.hypot(gx + .3, gz + 27.3)))); COL[..., 0] = np.maximum(COL[..., 0], .60 * (1 - ss(.6, 2.6, np.hypot(gx - GLEN[0], gz - GLEN[1])))); COL[..., 2] = 1 - ss(.75, 1.25, dw)
+COL = np.zeros((NZ, NX, 4)); dm, ds, dw = dist(GP, main), dist(GP, side), dist(GP, stream); COL[..., 0] = np.maximum(1 - ss(.30, .85, dm), .92 * (1 - ss(.22, .70, ds))); COL[..., 0] = np.maximum(COL[..., 0], .80 * (1 - ss(2.4, 4.4, np.hypot(gx - BOSS[0], gz - BOSS[1])))); COL[..., 0] = np.maximum(COL[..., 0], .85 * (1 - ss(2.8, 5.6, np.hypot(gx - DEEP[0], gz - DEEP[1])))); COL[..., 0] = np.maximum(COL[..., 0], .55 * (1 - ss(.5, 1.7, np.hypot(gx + .3, gz + 27.3)))); COL[..., 0] = np.maximum(COL[..., 0], .60 * (1 - ss(.6, 2.6, np.hypot(gx - GLEN[0], gz - GLEN[1])))); COL[..., 0] = np.maximum(COL[..., 0], .45 * (1 - ss(1.2, 4.2, np.hypot(gx - RIM[0], gz - RIM[1])))); COL[..., 2] = 1 - ss(.75, 1.25, dw)
 for L_, ch in ((shade, 1), (glow, 3)):
     for x, z, q, k in L_: d = np.hypot(gx - x, gz - z) / q; COL[..., ch] = np.maximum(COL[..., ch], k * (1 - ss(.30, 1.05, d)))
-COL[..., 1] = np.maximum(COL[..., 1], .35 * ss(.2, 2.5, edge2(GP))); COL = (np.clip(COL, 0, 1) * 255).round().astype('u1')
-CELL = 4.; CX, CZ = 14, 24; buf = bytearray(struct.pack('<ii3f', NX, NZ, X0, Z0, ST_)); buf += HH.astype('<f4').tobytes() + COL.tobytes() + struct.pack('<i', len(solid)) + A(solid, dtype='<f4').tobytes() + struct.pack('<i', len(stream[::9])) + stream[::9].astype('<f4').tobytes() + struct.pack('<i', len(inst))
+COL[..., 1] = np.maximum(COL[..., 1], .35 * ss(.2, 2.5, edge3(GP)) * (1 - ss(-86., -90., gz))); COL = (np.clip(COL, 0, 1) * 255).round().astype('u1')
+CELL = 4.; CX, CZ = 14, 30; buf = bytearray(struct.pack('<ii3f', NX, NZ, X0, Z0, ST_)); buf += HH.astype('<f4').tobytes() + COL.tobytes() + struct.pack('<i', len(solid)) + A(solid, dtype='<f4').tobytes() + struct.pack('<i', len(stream[::9])) + stream[::9].astype('<f4').tobytes() + struct.pack('<i', len(inst))
 for k, L in inst.items():
-    L = A(L); ci = np.clip(((L[:, 0] + 28) / CELL).astype(int), 0, CX - 1) + CX * np.clip(((L[:, 2] + 76) / CELL).astype(int), 0, CZ - 1); o = np.argsort(ci, kind='stable'); L = L[o]; off = np.searchsorted(ci[o], np.arange(CX * CZ + 1)); c, s = np.cos(L[:, 3]), np.sin(L[:, 3]); q, y, z = L[:, 4], L[:, 5], np.zeros(len(L))
+    L = A(L); ci = np.clip(((L[:, 0] + 28) / CELL).astype(int), 0, CX - 1) + CX * np.clip(((L[:, 2] + 100) / CELL).astype(int), 0, CZ - 1); o = np.argsort(ci, kind='stable'); L = L[o]; off = np.searchsorted(ci[o], np.arange(CX * CZ + 1)); c, s = np.cos(L[:, 3]), np.sin(L[:, 3]); q, y, z = L[:, 4], L[:, 5], np.zeros(len(L))
     T = np.c_[c * q, z, s * q, L[:, 0], z, y, z, L[:, 1], -s * q, z, c * q, L[:, 2]].astype('<f4'); n = k.encode(); buf += struct.pack('<i', len(n)) + n + struct.pack('<i', len(L)) + off.astype('<i4').tobytes() + T.tobytes(); print(k, len(L), end='; ')
 open(OUT + 'forest.bin', 'wb').write(buf); print('\ninner trees', inner, 'solids', len(solid), 'bytes', len(buf), 'h', HH.min(), HH.max())
 if len(sys.argv) > 1:   # дээрээс харсан бүдүүвч
     from PIL import Image, ImageDraw
-    k = 14; im = Image.new('RGB', (int(54 * k), int(95 * k)), (70, 110, 50)); d = ImageDraw.Draw(im); f = lambda p: ((p[0] - X0) * k, (p[1] - Z0) * k); g = np.kron(COL, np.ones((7, 7, 1), 'u1')); im.paste(Image.fromarray(np.uint8(np.clip(A([70, 110, 50]) + g[..., :1] * A([.5, .15, .2]) - g[..., 1:2] * .15 + g[..., 2:3] * A([-.1, .1, .5]) + g[..., 3:4] * A([0, .3, .4]), 0, 255))[:im.height, :im.width]))
+    k = 14; im = Image.new('RGB', (int(54 * k), int(121 * k)), (70, 110, 50)); d = ImageDraw.Draw(im); f = lambda p: ((p[0] - X0) * k, (p[1] - Z0) * k); g = np.kron(COL, np.ones((7, 7, 1), 'u1')); im.paste(Image.fromarray(np.uint8(np.clip(A([70, 110, 50]) + g[..., :1] * A([.5, .15, .2]) - g[..., 1:2] * .15 + g[..., 2:3] * A([-.1, .1, .5]) + g[..., 3:4] * A([0, .3, .4]), 0, 255))[:im.height, :im.width]))
     for n, c, r in [('pine', (14, 74, 50), .8), ('scots', (20, 90, 70), .8), ('larchy', (230, 180, 40), .8), ('larchg', (170, 200, 50), .8), ('birch', (120, 200, 80), .7), ('dead', (120, 90, 110), .7), ('ancient', (100, 170, 50), 2.6), ('rock', (150, 150, 150), .4), ('bush', (60, 140, 40), .4), ('menhir', (90, 130, 210), .35), ('shroom', (100, 250, 240), .2), ('deerstone', (240, 220, 180), .5), ('ovoo', (60, 120, 230), .7)]:
-        for q in inst[n]: x, y = f((q[0], q[2])); d.ellipse([x - r * k, y - r * k, x + r * k, y + r * k], fill=c, outline=(0, 0, 0))
+        for q in inst.get(n, []): x, y = f((q[0], q[2])); d.ellipse([x - r * k, y - r * k, x + r * k, y + r * k], fill=c, outline=(0, 0, 0))
     d.rectangle([*f(BOX[:2]), *f((BOX[0] + BOX[2], BOX[1] + BOX[3]))], outline=(255, 255, 255), width=2)
     for p in MOBS: x, y = f(p); d.ellipse([x - 8, y - 8, x + 8, y + 8], fill=(220, 40, 40))
     im.save(sys.argv[1])

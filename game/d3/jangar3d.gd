@@ -41,7 +41,7 @@ var rest := {}
 var mat: ShaderMaterial
 const WALK := 0.85
 const RUN := 2.3
-const LEN := {"hit1": 0.44, "hit2": 0.42, "hit3": 0.62, "roll": 0.56, "hop": 0.42, "draw": 0.52, "sheath": 0.95, "hurt": 0.36, "down": 1.1, "win": 1.5, "vault": 0.85, "flip": 0.90}
+const LEN := {"hit1": 0.44, "hit2": 0.42, "hit3": 0.62, "power": 1.15, "roll": 0.56, "hop": 0.42, "draw": 0.52, "sheath": 0.95, "hurt": 0.36, "down": 1.1, "win": 1.5, "vault": 0.85, "flip": 0.90}
 const UPPER := ["sheath"]   # зөвхөн дээд бие: хөл нь алхсаар байна
 var lift := 0.0         # үсрэхэд газраас дээш өндөр
 var rise := 0.0         # босоо хурд (үсрэлтийн позод)
@@ -245,6 +245,13 @@ const ACT := {
 		[0.40, {"a": Vector3(0, 0.12, 0), "pelvis": Vector3(-8, -8, 0), "belly": Vector3(-8, 0, 0), "chest": Vector3(-16, -8, 0), "head": Vector3(16, 12, 0), "uarmR": Vector3(-182, 8, 0), "farmR": Vector3(-56, 0, 0), "handR": Vector3(8, 0, 0), "uarmL": Vector3(-166, -8, 0), "farmL": Vector3(-60, 0, 0), "thighL": Vector3(-54, 0, 4), "shinL": Vector3(66, 0, 0), "footL": Vector3(14, 0, 0), "thighR": Vector3(12, -6, -6), "shinR": Vector3(50, 0, 0), "footR": Vector3(20, 0, 0)}],
 		[0.56, {"pelvis": Vector3(24, 6, 0), "belly": Vector3(14, 0, 0), "chest": Vector3(16, 4, 0), "head": Vector3(-38, -8, 0), "uarmR": Vector3(-52, 14, 0), "farmR": Vector3(-14, 0, 0), "handR": Vector3(50, 0, 0), "uarmL": Vector3(-46, -14, 0), "farmL": Vector3(-34, 0, 0), "thighL": Vector3(-88, 0, 6), "shinL": Vector3(74, 0, 0), "footL": Vector3(-10, 0, 0), "thighR": Vector3(14, -8, -8), "shinR": Vector3(40, 0, 0), "footR": Vector3(-34, 0, 0)}],
 		[0.76, {"pelvis": Vector3(24, 6, 0), "belly": Vector3(15, 0, 0), "chest": Vector3(17, 4, 0), "head": Vector3(-40, -8, 0), "uarmR": Vector3(-46, 14, 0), "farmR": Vector3(-14, 0, 0), "handR": Vector3(46, 0, 0), "uarmL": Vector3(-40, -14, 0), "farmL": Vector3(-34, 0, 0), "thighL": Vector3(-90, 0, 6), "shinL": Vector3(78, 0, 0), "footL": Vector3(-12, 0, 0), "thighR": Vector3(12, -8, -8), "shinR": Vector3(44, 0, 0), "footR": Vector3(-36, 0, 0)}],
+		[1.0, {}]],
+	"power": [   # хүчтэй цохилт (power.gd): сэлмээ өргөж гэрэл цуглуулаад, үсэрч дээрээс буулгана
+		[0.0, {}],
+		[0.18, {"pelvis": Vector3(-8, -8, 0), "belly": Vector3(-8, 0, 0), "chest": Vector3(-16, -8, 0), "head": Vector3(16, 12, 0), "uarmR": Vector3(-182, 8, 0), "farmR": Vector3(-56, 0, 0), "handR": Vector3(8, 0, 0), "uarmL": Vector3(-166, -8, 0), "farmL": Vector3(-60, 0, 0), "thighL": Vector3(-34, 0, 8), "shinL": Vector3(44, 0, 0), "footL": Vector3(-10, 0, 0), "thighR": Vector3(10, -10, -10), "shinR": Vector3(30, 0, 0), "footR": Vector3(-40, 0, 0)}],
+		[0.44, {"a": Vector3(0, 0.12, 0), "pelvis": Vector3(-8, -8, 0), "belly": Vector3(-8, 0, 0), "chest": Vector3(-16, -8, 0), "head": Vector3(16, 12, 0), "uarmR": Vector3(-182, 8, 0), "farmR": Vector3(-56, 0, 0), "handR": Vector3(8, 0, 0), "uarmL": Vector3(-166, -8, 0), "farmL": Vector3(-60, 0, 0), "thighL": Vector3(-54, 0, 4), "shinL": Vector3(66, 0, 0), "footL": Vector3(14, 0, 0), "thighR": Vector3(12, -6, -6), "shinR": Vector3(50, 0, 0), "footR": Vector3(20, 0, 0)}],
+		[0.56, {"pelvis": Vector3(24, 6, 0), "belly": Vector3(14, 0, 0), "chest": Vector3(16, 4, 0), "head": Vector3(-38, -8, 0), "uarmR": Vector3(-52, 14, 0), "farmR": Vector3(-14, 0, 0), "handR": Vector3(50, 0, 0), "uarmL": Vector3(-46, -14, 0), "farmL": Vector3(-34, 0, 0), "thighL": Vector3(-88, 0, 6), "shinL": Vector3(74, 0, 0), "footL": Vector3(-10, 0, 0), "thighR": Vector3(14, -8, -8), "shinR": Vector3(40, 0, 0), "footR": Vector3(-34, 0, 0)}],
+		[0.78, {"pelvis": Vector3(24, 6, 0), "belly": Vector3(15, 0, 0), "chest": Vector3(17, 4, 0), "head": Vector3(-40, -8, 0), "uarmR": Vector3(-46, 14, 0), "farmR": Vector3(-14, 0, 0), "handR": Vector3(46, 0, 0), "uarmL": Vector3(-40, -14, 0), "farmL": Vector3(-34, 0, 0), "thighL": Vector3(-90, 0, 6), "shinL": Vector3(78, 0, 0), "footL": Vector3(-12, 0, 0), "thighR": Vector3(12, -8, -8), "shinR": Vector3(44, 0, 0), "footR": Vector3(-36, 0, 0)}],
 		[1.0, {}]],
 	"draw": [   # хуйнаас сугалж, шууд зүүнээс баруун тийш цавчина
 		[0.0, {}],

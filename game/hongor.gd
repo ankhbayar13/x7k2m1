@@ -36,6 +36,7 @@ const HOME := Vector2(-0.6, -20.6)   # хүмүүсийг ийш нь (өмнө 
 const PACE := 1.3
 const LANE := -2.15                  # тулааны талбарын ард талын зурвас
 var D: Node
+var lent := false                    # ойн захад road.gd хөдөлгөж байна
 var state := "wait"; var freed := false; var gone := false; var scene := ""; var on := false
 var body: Node3D; var horse: Node3D; var folk: Array = []; var beast: Node3D
 var stage := Node3D.new(); var glen := Node3D.new(); var cage := Node3D.new()
@@ -119,7 +120,7 @@ func _open() -> void:
 	freed = true; part.netF_.visible = false; part.netS_.visible = true; for s in bars: s[1] = -1.0
 	for i in 12: _chip(at(out(F.NET_R, 0.0)) + Vector3(randf_range(-.6, .6), randf_range(.2, 1.2), randf_range(-.4, .4)))
 func _alive(d: float) -> void:   # амьсгалах, ойртсон хүн рүү харах, морь, явах
-	var h: Vector3 = D.hero.position
+	var h: Vector3 = D.hero.position; if lent: return
 	if away: _march(d); return
 	if cage.visible: for n in folk: n.vel = 0.0; _head(n, h, d, 3.5); n.step(d)
 	if not horse.visible: return

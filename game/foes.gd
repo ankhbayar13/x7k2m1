@@ -115,7 +115,7 @@ func facing() -> float: return s * deg_to_rad(68.0 if D.mob.kind == "boss" else 
 
 # ---- тулаан
 func open_to(way: String, need := 0.35) -> bool:   # Жангар энэ цохилтод өртөх үү
-	var h: Node3D = D.hero; if h.act_name in ["roll", "hop"] and h.act_t < h.LEN[h.act_name] * 0.75 or h.act_name in ["hurt", "down"]: return false
+	var h: Node3D = D.hero; if h.act_name in ["roll", "hop"] and h.act_t < h.LEN[h.act_name] * 0.75 or h.act_name in ["hurt", "down"] or D.power.guard > 0.0: return false
 	return h.duck <= 0.6 if way == "duck" else (h.lift < need if way == "jump" else true)
 func strike(n: int) -> void: D._hurt_hero(n)
 func shake(a: float) -> void: quake = maxf(quake, a)

@@ -35,7 +35,8 @@ const PLAY := {
 		["m", "Бумбын орон гэж юу вэ?", "calm", "wow", "soft", "sit", ""],
 		["a", "Өвөл нь хүйтэн биш, зун нь халуун биш. Хэн ч хорин таван наснаас цааш хөгширдөггүй, хэн ч үхдэггүй нутаг.", "wow", "wow", "laugh", "sit", ""],
 		["a", "Зам нь уулсын цаагуур, хүмүүсийг чинь авч явсан зүгт.", "calm", "calm", "soft", "sit", ""],
-		["j", "Тэгвэл бидний зам нэг юм байна.", "bold", "happy", "kind", "sit", "chest"]]}
+		["j", "Тэгвэл бидний зам нэг юм байна.", "bold", "happy", "kind", "sit", "chest"],
+		["hush", "", "wow", "wow", "kind", "touch", "gold"]]}   # аварга сэлмэнд хүрч, ир нь алтан гэрлээр гэрэлтэнэ; дараа нь road.gd gain()
 const FACE_A := 62.0                 # ярианд аварга энэ зүг рүү, хоёр баатар өөдөөс нь
 const AT_J := Vector3(2.45, 0, 0.75)
 const AT_M := Vector3(1.45, 0, 1.85)
@@ -64,7 +65,7 @@ func begin(n: String) -> void:
 	elif H.act_name != "": H.act_name = ""
 	aim = D.cam.position - D.cam.global_basis.z * D.dist; far = D.dist; turn = 0.0; lift = D.tilt; D.sling._drop(); D.sling._clear(); B.gesture({}); B.armed = false
 	if n == "heal":
-		var o: Vector3 = av().home; av().rotation_degrees.y = FACE_A; H.position = _g(o + AT_J); B.position = _g(o + AT_M); H.act_name = ""; H.armed = false; D.yaw = -70.0; H.rotation_degrees.y = -70.0; B.rotation_degrees.y = -50.0; H.spr.clear(); B.spr.clear(); aim = o + Vector3(1.0, 1.2, 0.4); far = 7.6; lift = 10.0; cloth.visible = false
+		var o: Vector3 = av().home; av().rotation_degrees.y = FACE_A; H.position = _g(o + AT_J); B.position = _g(o + AT_M); H.act_name = ""; H.armed = false; D.yaw = -70.0; H.rotation_degrees.y = -70.0; B.rotation_degrees.y = -50.0; H.spr.clear(); B.spr.clear(); aim = o + Vector3(1.0, 1.2, 0.4); far = 7.6; lift = 10.0; cloth.visible = false; D.road.revive()
 	elif n == "meet": D.munkh.trail.clear()
 	av().get_meta("ring").visible = false; D.hist.clear(); (D.trail.mesh as ImmediateMesh).clear_surfaces(); (D.foes.arc.mesh as ImmediateMesh).clear_surfaces(); D.foes.tip.clear()
 	next()
@@ -84,7 +85,7 @@ func finish() -> void:
 	match name_:
 		"meet", "giant": B.face.mood = "scared"; D.mob = av(); D.shift(D._enter.bind(false)); av().play("roar")
 		"stop": B.face.mood = "bold"; D.look = Vector3.ZERO; D.hero.armed = true; D.foes.cool = 1.5; D.foes.call_out("«Исгэр» дарж аваргыг зогсоо!")
-		"heal": av().face("soft"); av().play("sit"); B.face.mood = "happy"; D.peace = 3.0; D.munkh.trail = [B.position]; D.munkh.run = Vector3.ZERO; D.yaw = H.rotation_degrees.y; D.bag.say("", "Ойн аварга эдгэрлээ")
+		"heal": av().face("soft"); av().play("sit"); B.face.mood = "happy"; D.peace = 3.0; D.munkh.trail = [B.position]; D.munkh.run = Vector3.ZERO; D.yaw = H.rotation_degrees.y; D.road.gain()
 	D.ui.queue_redraw()
 func tap(p: Vector2) -> void:
 	if D.munkh.skip_box().grow(8 * D.u()).has_point(p): finish(); return
@@ -95,7 +96,7 @@ func said() -> int: var l := L(); return l[1].length() if full else int(av().at 
 func act(d: float) -> void:
 	t += d; var l := L(); var H: Node3D = D.hero; var B: Node3D = D.munkh.body; var a := av()
 	if l[0] == "hush":
-		if t > (1.9 if name_ != "heal" or line > 0 else 2.4): next()
+		if t > (3.4 if l[6] == "gold" else 1.9 if name_ != "heal" or line > 0 else 3.4): next()
 		if not on: return
 		l = L()
 	elif l[0] == "t":
@@ -110,6 +111,10 @@ func act(d: float) -> void:
 	if name_ == "stop":   # аваргаас ухарч зогсоно
 		var s := -signf(to.x); var gx: float = clampf(a.position.x + s * 2.5, -D.foes.half - 0.4, D.foes.half + 0.4); if absf(gx - a.position.x) < 2.3: a.position.x = move_toward(a.position.x, gx - s * 2.5, d * 1.6)
 		var go := clampf(gx - H.position.x, -2.6 * d, 2.6 * d); H.position.x += go; H.vel = -absf(go) / maxf(d, 0.001) * 0.6; B.position.x = move_toward(B.position.x, gx + s * 0.75, d * 2.6); B.position.z = move_toward(B.position.z, 0.15, d)
+	if l[6] == "gold":   # сэлмээ сугалж аваргын гарт ойртуулна
+		if t > .25 and not H.armed and H.act_name == "": H.act("draw")
+		if t > .75: H.gesture(D.road.RAISE)
+		D.power.burst = 1.7 * smoothstep(1.1, 2.4, t)
 	var up: bool = l[0] in ["a", "hush"] or name_ == "heal" or name_ == "giant" and l[0] == "m" and line == 1
 	H.tip = H.tip.lerp(Vector3(-15 if up else 4, 0, 0), k); B.tip = B.tip.lerp(Vector3(18 if name_ == "meet" and line == 0 else (-20 if up else -8), 0, 0), k); H.step(d); B.step(d)
 	if name_ in ["meet", "giant"]: a.rotation.y = lerp_angle(a.rotation.y, atan2(-to.x, -to.z), k)
@@ -127,6 +132,7 @@ func _camera(d: float) -> void:
 			elif l[0] == "j": A = h + Vector3(-0.12, 0.76, 0.06); f = 2.8; r = -58.0; up = 3.0
 			else: A = o + Vector3(1.05, 1.18, 0.5); f = 7.4; up = 7.0
 			if l[5] in ["offer", "touch"] and l[0] != "j": A = o + Vector3(1.15, 1.22, 0.6); f = 5.7; r = 4.0; up = 4.0
+			if l[6] == "gold": A = h + Vector3(-.35, 1.0, 0); f = 4.0; r = -30.0; up = 2.0
 			if l[3] == "cry" and l[0] == "hush": A = b + Vector3(-0.05, 0.62, 0); f = 2.3; r = -58.0; up = 3.0
 		"giant":
 			if l[0] == "a": A = o.lerp(h, 0.30) + Vector3(0, 1.25, 0); f = 7.2; r = 6.0; up = 6.0

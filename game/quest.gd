@@ -12,7 +12,9 @@ var LIST := [
 	{"id": "net", "say": "Баригдсан хүмүүсийг сулла", "tall": 1.7, "at": func(): return D.hongor.at(D.Field.NET), "done": func(): return D.hongor.freed},
 	{"id": "hongor", "say": "Улаан үстэй залуутай уулз", "tall": 1.4, "at": func(): return D.hongor.body.position, "done": func(): return D.hongor.state != "wait"},
 	{"id": "root", "say": "Ороонгын үндсийг тайр 0/3", "tall": 0.9, "at": func(): return D.hongor.root_at(), "done": func(): return D.hongor.saved(), "now": func(): return D.hongor.state == "root", "live": func(): return "Ороонгын үндсийг тайр %d/3" % D.hongor.cut()},
-	{"id": "avarga", "say": "Ойн аваргыг ол", "tall": 4.0, "at": func(): return D.foes.avarga().home, "done": func(): return won.has("avarga")}]
+	{"id": "avarga", "say": "Ойн аваргыг ол", "tall": 4.0, "at": func(): return D.foes.avarga().home, "done": func(): return won.has("avarga")},
+	{"id": "stone", "say": "Том чулууг «Хүч»-ээр хагал", "tall": 2.3, "at": func(): return D.road.stone_at() + Vector3(0, 0, 1.3), "done": func(): return D.road.broken},
+	{"id": "rim", "say": "Ойн зах руу гар", "tall": 1.6, "at": func(): return D.road.rim_at(), "done": func(): return D.road.ended}]
 const YELLOW := Color(1.0, 0.85, 0.47)
 const GREEN := Color(0.62, 0.92, 0.45)
 const DARK := Color(0.12, 0.07, 0.06)
@@ -21,7 +23,7 @@ const AHEAD := 3.0                   # сум жимийн хэдэн м цаа�
 const TICK := 1.5                    # дууссан даалгавар ✓-тэй хэдэн сек харагдах
 const LAST := 6.0                    # бүгд дууссан гэсэн бичиг хэдэн сек харагдах
 const CELL := 0.5
-const AREA := Rect2i(-32, -134, 65, 152)   # торны нүднүүд: x -16..16, z -67..8.5
+const AREA := Rect2i(-32, -176, 65, 194)   # торны нүднүүд: x -16..16, z -88..8.5
 var D: Node
 var won := {}
 var now := -1                        # LIST дахь одоогийн даалгавар, LIST.size() бол бүгд дууссан
@@ -44,7 +46,7 @@ func _first() -> int:
 	for i in LIST.size(): if LIST[i].has("now") and LIST[i].now.call() and not _is_done(LIST[i]): return i   # эхэлчихсэн ажил нь түрүүлнэ
 	for i in LIST.size(): if (not LIST[i].has("has") or LIST[i].has.call()) and not _is_done(LIST[i]): return i
 	return LIST.size()
-func free_() -> bool: return not (D.fight or D.trans >= 0.0 or D.over > 0.0 or D.bag.open or D.flee.on or D.saga.on or D.munkh.talking() or D.tseej.on or D.hongor.on)   # зөвхөн чөлөөтэй хэсэх үед харагдана
+func free_() -> bool: return not (D.fight or D.trans >= 0.0 or D.over > 0.0 or D.bag.open or D.flee.on or D.saga.on or D.munkh.talking() or D.tseej.on or D.hongor.on or D.signs.on or D.road.on or D.coda.on)   # зөвхөн чөлөөтэй хэсэх үед харагдана
 
 func _process(d: float) -> void:
 	visible = free_(); if not visible: pin = Vector2.INF; return
@@ -64,6 +66,7 @@ func _grid() -> void:
 			if F.edge(p) > 0.0 or F.rim(p.x, p.y) < 0.2: grid.set_point_solid(c); continue
 			var i := clampi(roundi((p.x - M.x) / M.s), 0, M.nx - 1) + clampi(roundi((p.y - M.z) / M.s), 0, M.nz - 1) * int(M.nx); grid.set_point_weight_scale(c, lerpf(2.6, 1.0, smoothstep(0.15, 0.6, M.c[i * 4] / 255.0)))   # жимээр явах нь хямд
 	for s in D.field.solid:
+		if s.size() > 4: continue   # нээгдэх хаалт (road.gd, signs.gd): зам түүгээр явна
 		if s[3] or s[2] - F.base(s[0].x, s[0].y) < 0.12: continue   # тавцан дээрх, намхан
 		var r: float = s[1] + 0.14; var a := Vector2i(((s[0] - Vector2(r, r)) / CELL).ceil()); var b := Vector2i(((s[0] + Vector2(r, r)) / CELL).floor())
 		for x in range(a.x, b.x + 1): for y in range(a.y, b.y + 1): var c := Vector2i(x, y); if grid.is_in_boundsv(c) and (Vector2(c) * CELL).distance_to(s[0]) < r: grid.set_point_solid(c)
@@ -129,7 +132,7 @@ func _rows(s: String, w: float) -> PackedStringArray:
 		if cur != "" and _wide(n, _font()) > w: out.append(cur); cur = x
 		else: cur = n
 	out.append(cur); return out
-func line() -> String: return said if t < TICK else (_say(goal()) if now < LIST.size() else ("Бүх даалгавар дууслаа" if t < TICK + LAST else ""))
+func line() -> String: return said if t < TICK else (_say(goal()) if now < LIST.size() else ("Нэгдүгээр бүлэг төгслөө" if t < TICK + LAST else ""))
 func room() -> float: return D.bar("tilt").position.x - (22 + 4 + 40) * D.u()   # тохируулагч хүртэлх чөлөөт өргөн
 func line_box() -> Rect2:   # зүүн дээд булан; багтахгүй бол тохируулагчийн доор
 	var k: float = D.u(); var top := room() > 128 * k; var L := _rows(line(), ((room() if top else 210 * k) - 40 * k)); var w := 0.0
