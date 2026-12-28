@@ -72,7 +72,7 @@ func duu() -> void:   # хүснэгтийн бүх нэр байгаа юу, д
 		var f: Node3D = D.foes.all.filter(func(q): return q.kind == k)[0]; D.munkh.state = "follow"; D.saga.greeted = true; U.log.clear(); D.mob = f; D.shift(D._enter.bind(false)); await wait(600); D.hp = 100.0; D.do("sling"); await wait(120); ok(count("fog") == 1 and count("shatter") == 1, "fog and shatter once"); var most := 0; var per := {}; for l in U.log: per[l[0]] = per.get(l[0], 0) + 1; most = maxi(most, per[l[0]])
 		ok(most <= 6, "at most %d at once with %s; %s" % [most, k, tally()]); if D.fight and D.mhp > 0.0: D.hp = 100.0; D.over = 0.0; D._hurt_mob(9999, 1.0); await wait(120)
 		await talk(); ok(count("win") <= 1, "one fanfare"); var n := 0; while (D.fight or D.trans >= 0.0) and n < 900: await wait(1); await talk(); n += 1
-		D.peace = 1e9; await wait(20); ok(U.amb.get("calm", 0.0) == 1.0 and U.amb.get("fight", 0.0) == 0.0 and U.amb.get("boss", 0.0) == 0.0, "calm music again")
+		D.peace = 1e9; await wait(20); ok(U.amb.get("calm", 0.0) == 1.0 and U.amb.get("fight", 0.0) == 0.0 and U.amb.get("boss", 0.0) == 0.0, "calm music again"); var lf := FileAccess.open("%s/duu_%s.json" % [o, k], FileAccess.WRITE); lf.store_string(JSON.stringify(U.log)); lf.close()
 	put(D.Field.BRIDGE.x, D.Field.BRIDGE.y, 0); await wait(40); ok(U.ground() == "wood" and U.amb.gorhi > 0.5, "bridge is wood, stream near %.2f" % U.amb.gorhi); D.do("pause"); await wait(20); ok(U.amb.calm < 0.5, "music lower in the menu"); D.menu.close()
 func count(n: String) -> int: return D.duu.log.filter(func(l): return l[1] == n).size()
 func tally() -> String:

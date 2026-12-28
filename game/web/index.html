@@ -25,10 +25,11 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 @media (prefers-reduced-motion:reduce){.manan{animation:none}}
 button{appearance:none;-webkit-appearance:none;border:0;padding:0;margin:0;background:none;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #ffe9a8;outline-offset:3px}
-#songo{position:absolute;left:0;width:100%;bottom:calc(var(--H)*.055);height:calc(var(--H)*.18);display:flex;align-items:center;justify-content:center;gap:calc(var(--H)*.05);transition:opacity .8s}
-#songo button,#asuu button{height:max(44px,calc(var(--H)*.125));line-height:max(44px,calc(var(--H)*.125));width:calc(var(--H)*.46);background:url("@BLUE@") center/100% 100% no-repeat;color:#ffeab8;font-size:calc(var(--H)*.05);text-shadow:0 2px 3px #071026}
-#songo .gol,#asuu #shine{height:max(46px,calc(var(--H)*.155));width:calc(var(--H)*.56);background-image:url("@RED@");color:#ffe08a;font-size:calc(var(--H)*.074);line-height:max(46px,calc(var(--H)*.155));text-shadow:0 2px 3px #3a0508}
-#songo #urgel{width:calc(var(--H)*.72);font-size:calc(var(--H)*.066)}
+#songo{position:absolute;left:0;width:100%;bottom:calc(var(--H)*.055);height:calc(var(--H)*.18);--B:min(var(--H),calc(var(--W)*.55));display:flex;align-items:center;justify-content:center;gap:calc(var(--H)*.05);transition:opacity .8s}
+#asuu{--B:var(--H)}
+#songo button,#asuu button{height:max(44px,calc(var(--B)*.125));line-height:max(44px,calc(var(--B)*.125));width:calc(var(--B)*.46);background:url("@BLUE@") center/100% 100% no-repeat;color:#ffeab8;font-size:calc(var(--B)*.05);text-shadow:0 2px 3px #071026}
+#songo .gol,#asuu #shine{height:max(46px,calc(var(--B)*.155));width:calc(var(--B)*.56);background-image:url("@RED@");color:#ffe08a;font-size:calc(var(--B)*.074);line-height:max(46px,calc(var(--B)*.155));text-shadow:0 2px 3px #3a0508}
+#songo #urgel{width:calc(var(--B)*.72);font-size:calc(var(--B)*.066)}
 #songo .nuu{display:none}
 #asuu{position:absolute;left:50%;top:50%;box-sizing:border-box;width:calc(var(--H)*1.3);margin-left:calc(var(--H)*-.65);transform:translateY(-50%);padding:calc(var(--H)*.06);border:2px solid #ffd770;border-radius:calc(var(--H)*.05);background:rgba(20,7,25,.94);text-align:center;transition:opacity .3s}
 #asuu p{margin:0 0 calc(var(--H)*.035)}
@@ -59,7 +60,7 @@ button:disabled{opacity:.5}
   <div id="ner">
     <div class="manan hol"></div><div class="manan oir"></div>
     <div id="songo" class="nuu"><button id="urgel" class="gol nuu">Үргэлжлүүлэх</button><button id="ehle" class="gol">Эхлэх</button><button id="dahin" disabled>Кино үзэх</button></div>
-    <div id="asuu" class="nuu" role="dialog" aria-labelledby="asuult"><p id="asuult">Шинээр эхлэх үү</p><p>Хадгалсан явц чинь арчигдана</p><button id="shine">Шинээр эхлэх</button><button id="bolih">Болих</button></div>
+    <div id="asuu" class="nuu" role="dialog" aria-labelledby="asuult"><p id="asuult">Шинээр эхлэх үү?</p><p>Хадгалсан явц чинь арчигдана</p><button id="shine">Шинээр эхлэх</button><button id="bolih">Болих</button></div>
     <div id="ach" class="nuu" role="status"><div class="bar"><i></i></div><span></span></div>
   </div>
   <div id="kino">
