@@ -3,34 +3,146 @@
 <head>
 <meta charset="utf-8">
 <title>Жангар хөдөлгөөний туршилт</title>
-<meta name="claude:search" content="A playable movement test for a 3D cartoon hero, Jangar, made in the Godot engine. He wears a blue Mongolian deel with gold patterns, a white fur shoulder piece and a sabre. The player walks and runs him with an on-screen joystick through a large forest with a stream, a bridge, standing stones and glowing mushrooms, jumps, crouches, climbs a ladder, a cliff and a rope, meets four kinds of small monsters and a giant white-maned club-wielding boss, each fought in a side view, picks up clothes and a key from the ground, opens a bag panel to put clothing on and off, including a full black hooded outfit that changes his look, adjusts the camera angle and distance with two sliders, and taps two buttons to strike and to dodge. On the forest path Jangar finds Munkh, a small boy in a fur-brimmed hat with a slingshot, hiding behind a hollow log; the two talk in a close camera view with changing eyes, brows and mouths, text at the bottom, tap to go on and a skip button, and afterwards the boy walks along. By a fire in the mist sits Altantseej, an old seer in green robes with a mirror staff, who offers tea and a riddle; the player then drags three mirror stones to turn a beam of light until the shadows of three stone figures join into a door on a rock wall and a hidden path opens. Once the club-wielding boss is beaten, the player cuts open a cage of thorny black roots and frees three villagers. In a glade nearby waits Khongor, a shy red-haired young hero in a white and red deel, whose chestnut horse is caught in thorny vines; the player finds and cuts three roots, a big monster leaps out, Khongor knocks it down with one blow, and he rides off with the villagers. A quest line and an arrow show the way. At the far north of the forest waits the final boss, a tree giant with antlers and a white beard, cursed purple; in the second phase Khongor gallops in and cuts the roots that hold Jangar, and when Munkh whistles, Jangar strikes the dark knot on his chest three times, and the giant turns green, wakes up and talks with them. Landscape phone game; when the phone is held upright the picture is turned sideways.">
+<meta name="claude:search" content="Playable first chapter of a 3D cartoon fantasy game about Jangar, hero of the Mongolian epic. A shadow-puppet style intro film with a sung tale plays first and can be skipped, then a title screen with a golden logo, a purple mountain and drifting mist offers start and watch-film buttons. The player walks the hero through a magic forest with a joystick, follows quests, talks, solves a mirror puzzle and fights monsters and two giant bosses in a side view. Landscape phone game made in Godot; held upright, the picture turns sideways.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <style>
-html,body{margin:0;height:100%;background:#3d6a2b;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@FONT@
+:root{--W:100vw;--H:100vh}
+@supports(height:100dvh){:root{--H:100dvh}}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #canvas{display:block;position:fixed;inset:0;width:100%;height:100%;outline:none;touch-action:none}
-#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#1f3f8f;color:#fff3d6;font:600 16px/1.4 -apple-system,system-ui,sans-serif;text-align:center;padding:20px;box-sizing:border-box}
-h1{font:700 34px/1.1 Georgia,serif;color:#ffd770;margin:0}
-#bar{width:min(300px,76vw);height:12px;border:2px solid #ffd770;border-radius:8px;overflow:hidden;background:#142a62}
-#bar i{display:block;height:100%;width:0;background:#ffd770}
-@media (orientation:portrait){#load{inset:auto;left:0;top:0;width:100vh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}}
+#eh{position:fixed;left:0;top:0;width:var(--W);height:var(--H);overflow:hidden;background:#000;color:#fff3d6;font:400 calc(var(--H)*.045)/1.3 Ner,Georgia,serif;transition:opacity .9s}
+@media (orientation:portrait){:root{--W:100vh;--H:100vw}#eh{transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}@supports(height:100dvh){:root{--W:100dvh}}}
+#eh.off{opacity:0;pointer-events:none}
+#eh>div{position:absolute;left:0;top:0;width:100%;height:100%}
+#ner{background:#1a0820 url(ner.jpg) center/cover no-repeat}
+.manan{position:absolute;left:0;background-repeat:repeat-x;background-size:auto 100%;will-change:transform}
+/* зургийн харьцаа 1200:260, нэг давтагдах урт = өндөр x 4.615 */
+.hol{--h:calc(var(--H)*.34);top:50%;height:var(--h);width:calc(var(--W) + var(--h)*4.6154);background-image:url(manan_hol.webp);animation:zuun 95s linear infinite}
+.oir{--h:calc(var(--H)*.42);top:70%;height:var(--h);width:calc(var(--W) + var(--h)*4.6154);background-image:url(manan_oir.webp);animation:baruun 60s linear infinite}
+@keyframes zuun{to{transform:translate3d(calc(var(--h)*-4.6154),0,0)}}
+@keyframes baruun{from{transform:translate3d(calc(var(--h)*-4.6154),0,0)}to{transform:translate3d(0,0,0)}}
+@media (prefers-reduced-motion:reduce){.manan{animation:none}}
+button{appearance:none;-webkit-appearance:none;border:0;padding:0;margin:0;background:none;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #ffe9a8;outline-offset:3px}
+#songo{position:absolute;left:0;width:100%;bottom:calc(var(--H)*.055);height:calc(var(--H)*.18);display:flex;align-items:center;justify-content:center;gap:calc(var(--H)*.05);transition:opacity .8s}
+#songo button{height:max(46px,calc(var(--H)*.155));width:calc(var(--H)*.56);background:url("@RED@") center/100% 100% no-repeat;color:#ffe08a;font-size:calc(var(--H)*.074);line-height:max(46px,calc(var(--H)*.155));text-shadow:0 2px 3px #3a0508}
+#songo #dahin{height:max(44px,calc(var(--H)*.125));line-height:max(44px,calc(var(--H)*.125));width:calc(var(--H)*.46);background-image:url("@BLUE@");color:#ffeab8;font-size:calc(var(--H)*.05);text-shadow:0 2px 3px #071026}
+button:active{transform:scale(.95)}
+button:disabled{opacity:.5}
+#ach{position:absolute;left:50%;box-sizing:border-box;width:calc(var(--H)*1.1);margin-left:calc(var(--H)*-.55);bottom:calc(var(--H)*.06);padding:calc(var(--H)*.04) calc(var(--H)*.05) calc(var(--H)*.03);border-radius:calc(var(--H)*.05);background:rgba(20,7,25,.78);text-align:center;text-shadow:0 1px 4px #000,0 0 12px #000;transition:opacity .4s}
+.bar{width:calc(var(--H)*.8);height:calc(var(--H)*.032);margin:0 auto calc(var(--H)*.02);border:2px solid #ffd770;border-radius:99px;overflow:hidden;background:#1b0a22cc;box-sizing:border-box}
+.bar i{display:block;height:100%;width:0;background:#ffd770}
+.nuu{opacity:0;pointer-events:none;visibility:hidden}
+#kino{background:#000;transition:opacity 1.5s ease-in-out}
+#kino.uus{opacity:0;pointer-events:none}
+#kino.hurdan{transition-duration:.5s}
+#v,#post{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}
+#post{transition:opacity .6s}
+#dar{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(10,3,14,.5);transition:opacity .4s}
+#dar b{position:absolute;left:50%;top:50%;width:calc(var(--H)*.26);height:calc(var(--H)*.26);margin:calc(var(--H)*-.17) 0 0 calc(var(--H)*-.13);background:url("@PLAY@") center/contain no-repeat}
+#dar span{position:absolute;left:0;width:100%;top:66%;text-align:center;font-size:calc(var(--H)*.056);text-shadow:0 1px 5px #000}
+#kach{position:absolute;left:0;top:0;width:100%;height:100%;box-sizing:border-box;padding-top:calc(var(--H)*.6);background:rgba(10,3,14,.5);text-align:center;text-shadow:0 1px 5px #000}
+#alga{position:absolute;right:calc(var(--H)*.05);top:calc(var(--H)*.05);box-sizing:border-box;width:calc(var(--H)*.36);height:max(44px,calc(var(--H)*.12));line-height:max(40px,calc(var(--H)*.12 - 4px));text-align:center;border:2px solid #ffd770;border-radius:99px;background:#140719b8;color:#ffe08a;font-size:calc(var(--H)*.046);transition:opacity .4s}
 </style>
 </head>
 <body>
 <canvas id="canvas" tabindex="0"></canvas>
-<div id="load"><h1>Жангар</h1><div id="bar"><i></i></div><div id="st" role="status">Ачаалж байна</div></div>
-<script src="index.js"></script>
+<div id="eh">
+  <div id="ner">
+    <div class="manan hol"></div><div class="manan oir"></div>
+    <div id="songo" class="nuu"><button id="ehle">Эхлэх</button><button id="dahin" disabled>Кино үзэх</button></div>
+    <div id="ach" class="nuu" role="status"><div class="bar"><i></i></div><span></span></div>
+  </div>
+  <div id="kino">
+    <video id="v" playsinline webkit-playsinline disablepictureinpicture preload="auto"></video>
+    <img id="post" src="kino.jpg" alt="">
+    <div id="kach" role="status"><div class="bar"><i></i></div><span>Ачаалж байна</span></div>
+    <button id="dar" class="nuu"><b></b><span>Дарж үзнэ үү</span></button>
+  </div>
+  <button id="alga">Алгасах</button>
+</div>
 <script>
 {
-  const st = document.getElementById('st'), bar = document.querySelector('#bar i'), load = document.getElementById('load');
-  const fail = (m) => { st.textContent = m; st.style.color = '#ffb3a3'; };
+  // ---- Кино -> нэрийн дэлгэц -> тоглоом. Зургийг солих бол ner.jpg-г л солино
+  const UUS = 53.3;            // энэ секундэд кино уусаж нэр тодорно (54.3-аас хойших бясалгалын үзэгдлийг файлаас хассан)
+  const KINO = @KINO@;         // киноны файлын хэмжээ
+  const $ = (i) => document.getElementById(i), eh = $('eh'), v = $('v'), kino = $('kino'), alga = $('alga');
+  const hide = (e, h) => e.classList.toggle('nuu', h), text = (e, s) => { e.querySelector('span').textContent = s; };
+  const realFetch = window.fetch.bind(window), realNow = performance.now.bind(performance), realRaf = window.requestAnimationFrame.bind(window);
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const again = async (f) => { for (let n = 0; ; n++) try { return await f(); } catch (e) { if (n > 2) throw e; await wait(1000 * (n + 1)); } };
+  let at = 'achaalah';         // achaalah, belen, kino, zogs, ner, songoh, togloom
+  let kinoUrl = '', started = false, up = false, want = false, bad = '';
+
+  // ---- нэрийн дэлгэц
+  const ner = (fast) => {
+    if (at === 'ner' || at === 'songoh' || at === 'togloom') return;
+    at = 'ner'; hide($('dar'), true); hide($('kach'), true); kino.classList.toggle('hurdan', !!fast); kino.classList.add('uus');
+  };
+  const songoh = () => {
+    if (at === 'songoh' || at === 'togloom') return;
+    ner(true); at = 'songoh'; v.pause(); hide(alga, true); hide($('songo'), false); if (bad) state();
+  };
+  // ---- кино. iPhone дээр дуу гаргахын тулд хүн заавал нэг дарах ёстой
+  const play = () => {
+    at = 'kino'; hide($('dar'), true); hide($('songo'), true); hide(alga, false); kino.classList.add('hurdan'); kino.classList.remove('uus'); $('post').style.opacity = 0;
+    const p = v.play(); if (p && p.catch) p.catch(() => { if (at === 'kino') stopped(); });
+  };
+  const stopped = () => { at = 'zogs'; text($('dar'), 'Үргэлжлүүлэх'); hide($('dar'), false); };
+  $('dar').onclick = play;
+  $('dahin').onclick = () => { try { v.currentTime = 0; } catch (e) {} play(); };
+  alga.onclick = songoh;
+  v.addEventListener('ended', songoh);
+  v.addEventListener('error', () => { if (at === 'togloom') return; hide($('dahin'), true); songoh(); });
+  v.addEventListener('pause', () => { if (v.ended) return; if (at === 'kino') stopped(); else if (at === 'ner') songoh(); });   // утас дуугарах, өөр програм руу гарах
+  setInterval(() => { if (at === 'kino' && v.currentTime >= UUS) ner(false); }, 60);
+
+  const getKino = async () => {
+    const res = await realFetch('kino.mp4'); if (!res.ok) throw new Error('kino ' + res.status);
+    const rd = res.body.getReader(), out = []; let n = 0;
+    for (;;) {
+      const { done, value } = await rd.read(); if (done) break;
+      out.push(value); n += value.length; const p = Math.min(100, Math.round(n / KINO * 100));
+      $('kach').querySelector('i').style.width = p + '%'; text($('kach'), 'Ачаалж байна ' + p + '%');
+    }
+    return URL.createObjectURL(new Blob(out, { type: 'video/mp4' }));
+  };
+  again(getKino).then((u) => {
+    kinoUrl = u; $('dahin').disabled = false; if (at === 'togloom') { URL.revokeObjectURL(u); return; }
+    v.src = u; v.load(); if (at === 'achaalah') { at = 'belen'; hide($('kach'), true); hide($('dar'), false); }
+  }).catch((e) => { console.error(e); hide($('dahin'), true); songoh(); }).then(() => game());
+  alga.addEventListener('click', () => game());
+
+  // ---- тоглоом: киноны ард ачаалж, эхний зургуудаа зурчихаад «Эхлэх» дартал цаг нь зогсоно
+  const WARM = 24;
+  let hold = false, t0 = 0, lost = 0, frames = 0;
+  const kept = [], pct = { v: 0 };
+  performance.now = () => (hold ? t0 : realNow()) - lost;
+  window.requestAnimationFrame = (cb) => {
+    if (up && !want && ++frames > WARM && !hold) { hold = true; t0 = realNow(); }
+    if (hold) { kept.push(cb); return 0; }
+    return realRaf(cb);
+  };
+  const enter = () => {
+    if (!up || !want || at === 'togloom') return;
+    at = 'togloom'; if (hold) { lost += realNow() - t0; hold = false; }
+    kept.splice(0).forEach((cb) => realRaf(cb));
+    eh.classList.add('off'); $('canvas').focus();
+    setTimeout(() => { eh.style.display = 'none'; v.removeAttribute('src'); v.load(); if (kinoUrl) URL.revokeObjectURL(kinoUrl); }, 1000);
+  };
+  const state = () => {
+    if (!want && !bad) return;
+    hide($('songo'), !!want || !!bad); hide($('ach'), false);
+    $('ach').querySelector('i').style.width = pct.v + '%'; text($('ach'), bad || (pct.v < 100 ? 'Тоглоом ачаалж байна ' + pct.v + '%' : 'Нээж байна'));
+    $('ach').querySelector('.bar').style.display = bad ? 'none' : '';
+  };
+  const fail = (m) => { bad = m; if (at === 'songoh') state(); };
+  $('ehle').onclick = () => { if (want) return; want = true; game(); if (up) enter(); else state(); };
+
   // Хөдөлгүүр (wasm), тоглоомын өгөгдөл (pck) хоёр gzip + base64 бичвэрээр ирж, энд задарна.
   const FILES = @FILES@, SIZES = @SIZES@;
-  const got = {}, total = Object.values(FILES).reduce((a, f) => a + f[1], 0), realFetch = window.fetch.bind(window);
-  const show = () => {
-    const n = Object.values(got).reduce((a, b) => a + b, 0), p = Math.min(100, Math.round(n / total * 100));
-    bar.style.width = p + '%';
-    st.textContent = p < 100 ? 'Ачаалж байна ' + p + '%' : 'Нээж байна';
-  };
+  const got = {}, total = Object.values(FILES).reduce((a, f) => a + f[1], 0);
   const once = async (name) => {
     const res = await realFetch(name);
     if (!res.ok) throw new Error(name + ' ' + res.status);
@@ -43,27 +155,32 @@ h1{font:700 34px/1.1 Georgia,serif;color:#ffd770;margin:0}
       rest = s.slice(cut);
       if (cut) { const b = atob(s.slice(0, cut)), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); out.push(u); }
       if (done) break;
-      got[name] += value.length; show();
+      got[name] += value.length; pct.v = Math.min(100, Math.round(Object.values(got).reduce((a, b) => a + b, 0) / total * 100)); state();
     }
     return new Blob(out);
   };
-  const unpack = async (name) => { for (let n = 0; ; n++) try { return await once(name); } catch (e) { if (n > 2) throw e; await new Promise((r) => setTimeout(r, 1000 * (n + 1))); } };
+  // нэр тодрох агшинд тоглоом нээгдэж гацаахгүй
+  const calm = async () => { while (!want && (at === 'kino' || at === 'ner') && v.currentTime > UUS - 5 && v.currentTime < UUS + 3) await wait(200); };
   window.fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : (input && input.url) || '';
     for (const [k, type] of [['index.wasm', 'application/wasm'], ['index.pck', 'application/octet-stream']])
-      if (url.split('?')[0].endsWith(k)) return new Response((await unpack(FILES[k][0])).stream().pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': type } });
+      if (url.split('?')[0].endsWith(k)) { const b = await again(() => once(FILES[k][0])); await calm(); return new Response(b.stream().pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': type } }); }
     return realFetch(input, init);
   };
   // Утас халахгүйн тулд дээд тал нь 2 дахин нягт
   try { if (devicePixelRatio > 2) Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => 2 }); } catch (e) {}
-  const missing = Engine.getMissingFeatures({ threads: false });
-  if (missing.length) fail('Энэ хөтөч дэмжихгүй байна: ' + missing.join(', '));
-  else if (typeof DecompressionStream === 'undefined') fail('iPhone-оо шинэчилнэ үү. iOS 16.4 ба түүнээс дээш хэрэгтэй.');
-  else {
-    const engine = new Engine({ args: [], canvasResizePolicy: 2, emscriptenPoolSize: 8, ensureCrossOriginIsolationHeaders: false, executable: 'index', experimentalVK: false,
-      fileSizes: SIZES, focusCanvas: true, gdextensionLibs: [], godotPoolSize: 4, persistentPaths: [] });
-    engine.startGame().then(() => { load.style.display = 'none'; }).catch((e) => { console.error(e); fail('Ачаалж чадсангүй: ' + (e && e.message ? e.message : e)); });
-  }
+  const game = async () => {
+    if (started) return; started = true;
+    try {
+      await again(() => new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'index.js'; s.onload = ok; s.onerror = () => no(new Error('index.js')); document.body.append(s); }));
+      const missing = Engine.getMissingFeatures({ threads: false });
+      if (missing.length) return fail('Энэ хөтөч дэмжихгүй байна: ' + missing.join(', '));
+      if (typeof DecompressionStream === 'undefined') return fail('iPhone-оо шинэчилнэ үү. iOS 16.4 ба түүнээс дээш хэрэгтэй.');
+      const engine = new Engine({ args: [], canvasResizePolicy: 2, emscriptenPoolSize: 8, ensureCrossOriginIsolationHeaders: false, executable: 'index', experimentalVK: false,
+        fileSizes: SIZES, focusCanvas: false, gdextensionLibs: [], godotPoolSize: 4, persistentPaths: [] });
+      await engine.startGame(); up = true; enter();
+    } catch (e) { console.error(e); fail('Ачаалж чадсангүй: ' + (e && e.message ? e.message : e)); }
+  };
 }
 </script>
 </body>
