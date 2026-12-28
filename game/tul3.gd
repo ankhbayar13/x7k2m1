@@ -120,6 +120,9 @@ func ahead() -> Vector3: return Vector3(sin(cy), 0, cos(cy))
 func right() -> Vector3: return ahead().cross(Vector3.UP)
 func stick() -> Vector3: var s: Vector2 = D.stick() if D.over <= 0.0 and state == "fight" else Vector2.ZERO; return right() * s.x - ahead() * s.y
 func do(b: String) -> void:
+	if b == "pause":
+		if D.trans < 0.0 and state in ["in", "fight"]: D.menu.open()
+		return
 	if D.over > 0.0 or state != "fight": return
 	var h: Node3D = D.hero
 	if b == "sling": sling.shoot(); return
@@ -294,6 +297,7 @@ func buttons() -> Dictionary:
 	var k: float = D.u()
 	var c := func(x: float, y: float) -> Vector2: return Vector2(D.size.x - x * k, D.size.y - y * k)
 	var all := {"hit": [c.call(100, 90), 48.0 * k], "dodge": [c.call(208, 62), 38.0 * k], "jump": [c.call(112, 196), 36.0 * k]}
+	all["pause"] = [Vector2(D.size.x - 80 * k, 40 * k), 21.0 * k]
 	if sling.on: all["sling"] = [c.call(206, 158), 34.0 * k]
 	return all
 func input(ev: InputEvent) -> void:
@@ -323,6 +327,7 @@ func input(ev: InputEvent) -> void:
 			KEY_K, KEY_SHIFT: do("dodge")
 			KEY_SPACE: do("jump")
 			KEY_U: do("sling")
+			KEY_P, KEY_ESCAPE: do("pause")
 
 # ---- дэлгэц
 func mark() -> void:   # хэсэх үед: туршилтын мангасыг таниулна
@@ -335,11 +340,13 @@ func _card(ui: Control, r: Rect2, name_: String, sub: String, back: bool) -> voi
 	else: ui.draw_rect(Rect2(c + Vector2(-78, 22) * k, Vector2(156, 12) * k), Color(0.52, 0.40, 0.22)); man.call(c + Vector2(-34, 22) * k, 1.1, true); man.call(c + Vector2(34, 22) * k, 1.0, false)
 	D._text(name_, Vector2(c.x, r.end.y - 42 * k), 20, D.YELLOW); D._text(sub, Vector2(c.x, r.end.y - 18 * k), 14)
 func draw(ui: Control) -> void:
+	_paint(ui); if D.menu.on: D.menu.draw(ui)
+func _paint(ui: Control) -> void:
 	var k: float = D.u()
 	if state == "ask":
 		ui.draw_rect(Rect2(Vector2.ZERO, D.size), Color(0.02, 0.02, 0.05, 0.55 * minf(1.0, clock / 0.2))); D._text("Энэ мангастай хаанаас харж тулалдах вэ?", Vector2(D.size.x / 2, cards()[0].position.y - 32 * k), 22)
 		_card(ui, cards()[0], "Араас", "шинэ 3D тулаан" + (", үзсэн" if used.has("back") else ""), true); _card(ui, cards()[1], "Хажуугаас", "хуучин тулаан" + (", үзсэн" if used.has("side") else ""), false); return
-	if state == "in" or state == "out" or D.trans >= 0.25 and D.trans < 0.75: return
+	if state in ["in", "out"] or D.trans >= 0.25 and D.trans < 0.75: return
 	for s in D.sparks:
 		if D.cam.is_position_behind(s[0]): continue
 		var p: Vector2 = D.at(s[0]); var f: float = s[1] / 0.22; var r := 52.0 * k * (0.5 + f); for i in 8: var a := Vector2.from_angle(i * TAU / 8 + 0.3) * r * (1.0 if i % 2 == 0 else 0.62); ui.draw_line(p + a * (0.25 + 0.6 * f), p + a, Color(1, 0.97, 0.8, 1.0 - f), 5 * k * (1.0 - f) + 1.0, true)
@@ -358,8 +365,9 @@ func draw(ui: Control) -> void:
 	var c: Vector2 = D.joy_at if D.joy_id >= 0 else Vector2(122 * k, D.size.y - 96 * k); ui.draw_circle(c, 58 * k, Color(0.07, 0.10, 0.12, 0.34)); ui.draw_arc(c, 58 * k, 0, TAU, 56, Color(D.YELLOW, 0.75), 2.5 * k, true); var o: Vector2 = c + D.joy * 50 * k; ui.draw_circle(o, 25 * k, Color(D.YELLOW, 0.95)); ui.draw_arc(o, 25 * k, 0, TAU, 40, Color(0.35, 0.20, 0.08), 2.5 * k, true)
 	var B := buttons()
 	for b in B:
-		var p: Vector2 = B[b][0]; var r: float = B[b][1]; ui.draw_circle(p, r, {"hit": Color(0.76, 0.20, 0.13, 0.95), "dodge": Color(0.15, 0.30, 0.66, 0.95), "jump": Color(0.16, 0.45, 0.24, 0.95), "sling": Color(0.68, 0.36, 0.10, 0.95)}[b]); if D.press.values().has(b): ui.draw_circle(p, r, Color(1, 1, 1, 0.25))
+		var p: Vector2 = B[b][0]; var r: float = B[b][1]; ui.draw_circle(p, r, {"hit": Color(0.76, 0.20, 0.13, 0.95), "dodge": Color(0.15, 0.30, 0.66, 0.95), "jump": Color(0.16, 0.45, 0.24, 0.95), "sling": Color(0.68, 0.36, 0.10, 0.95), "pause": Color(0.13, 0.16, 0.22, 0.88)}[b]); if D.press.values().has(b): ui.draw_circle(p, r, Color(1, 1, 1, 0.25))
 		ui.draw_arc(p, r, 0, TAU, 56, D.YELLOW, 3 * k, true); D._text(D.NAME[b], p - Vector2(0, 5 * k if b == "sling" else 0.0), 18 if b == "hit" else 14); if b == "sling": sling.draw_button(ui, p, r)
+		elif b == "pause": D.menu.draw_button(ui, p)
 	var w2 := 190 * k; var q2 := Vector2(D.size.x / 2 - w2 / 2 + 12 * k, D.size.y - 34 * k); D._gauge(Rect2(q2, Vector2(w2, 12 * k)), D.hp / D.bag.stat("hp"), Color(0.36, 0.72, 0.30) if D.hp > 30 else Color(0.90, 0.55, 0.18)); D._text("Жангар  %d" % roundi(D.hp), q2 + Vector2(w2 / 2 + 6 * k, -11 * k), 13)
 	var f2 := q2 + Vector2(-20 * k, -2 * k); ui.draw_circle(f2, 27 * k, Color(0.16, 0.30, 0.52)); ui.draw_texture_rect_region(F.Tex.get_tex(), Rect2(f2 - Vector2(25, 26) * k, Vector2(50, 50) * k), F.Tex.FACE); ui.draw_arc(f2, 27 * k, 0, TAU, 48, D.YELLOW, 3 * k, true)
-	D._text("%d FPS" % roundi(D.fps), Vector2(D.size.x * 0.5, 14 * k), 13)
+	if D.menu.o.tools: D._text("%d FPS" % roundi(D.fps), Vector2(D.size.x * 0.5, 14 * k), 13)

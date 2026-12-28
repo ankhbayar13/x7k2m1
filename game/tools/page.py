@@ -12,7 +12,16 @@ def plate(a, b, rim='#ffd368'):   # логоны туузтай ижил бул�
 play = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#7d1015" stroke="#ffd368" stroke-width="5"/><path d="M40 29L73 50L40 71Z" fill="#ffe08a"/></svg>'
 uri = lambda s: 'data:image/svg+xml,' + U.quote(s, safe="=:/ ,;'()")
 font = f"@font-face{{font-family:Ner;font-display:block;src:url(data:font/woff2;base64,{base64.b64encode(open(f'{here}/../web/ner.woff2', 'rb').read()).decode()}) format('woff2')}}"
-t = open(f'{here}/../web/index.html').read()
+# дуу: web/duu/*.mp3, duu.json (tools/build_duu.py). index.js: тоглоомын цаг, зургийн дараалал хоёрыг л хуудас барьж чадахаар нэрийг нь сольно
+W = f'{here}/../web'
+for f in sorted(os.listdir(f'{W}/duu')):
+    if f.endswith('.mp3'): shutil.copy(f'{W}/duu/{f}', f'{O}/{f}')
+if os.path.exists(f'{O}/index.js'):
+    j = open(f'{O}/index.js').read(); old, new = 'if(typeof requestAnimationFrame=="function"){requestAnimationFrame(func);return}', 'jangarRaf(func);return;'
+    if 'jangarRaf' not in j:
+        assert j.count(old) == 1 and j.count('_emscripten_get_now=()=>performance.now()') == 1, 'index.js changed'
+        open(f'{O}/index.js', 'w').write(j.replace(old, new).replace('_emscripten_get_now=()=>performance.now()', '_emscripten_get_now=()=>jangarNow()'))
+t = open(f'{W}/index.html').read().replace('@JANGAR@', open(f'{W}/jangar.js').read().rstrip().replace('@DUU@', open(f'{W}/duu/duu.json').read().strip()))
 w, g = 'engine.wasm.gz.b64.txt', 'game.pck.gz.b64.txt'
 for a, b in {'@FONT@': font, '@RED@': uri(plate('#b3202a', '#6d0d14')), '@BLUE@': uri(plate('#1f4c86', '#10264c')), '@PLAY@': uri(play), '@KINO@': str(os.path.getsize(f'{O}/kino.mp4')),
              '@FILES@': f"{{ 'index.wasm': ['{w}', {size(6, w)}], 'index.pck': ['{g}', {size(5, g)}] }}", '@SIZES@': f"{{ 'index.pck': {pck}, 'index.wasm': {wasm} }}"}.items(): t = t.replace(a, b)

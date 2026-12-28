@@ -39,6 +39,11 @@ func _ready() -> void:
 func _add(k: String, at: Vector2) -> void:
 	var f: Node3D = MAKE[k].new(); add_child(f); f.home = D.field.solve(Vector3(at.x, 0, at.y)) if k != "avarga" else Vector3(at.x, D.Field.base(at.x, at.y), at.y); f.position = f.home; f.goal = f.home; all.append(f)
 func avarga() -> Node3D: return all[-1]
+func keep() -> Dictionary: return {"boss": all[-2].on, "wait": snappedf(all[-2].wait, 1.0), "calm": all[-1].calm}   # жижиг мангасууд үүрнээсээ шинээр эхэлнэ
+func restore(d: Dictionary) -> void:
+	if d.get("calm", false): all[-1].settle(true)
+	if not d.get("boss", true): all[-2].on = false; all[-2].wait = maxf(10.0, d.get("wait", 40.0)); all[-2].visible = false
+	show_all(true)
 func boss() -> Node3D:   # ойрын босс
 	var a: Node3D = all[-1]; var b: Node3D = all[-2]; var h: Vector3 = D.hero.position; return a if a.home.distance_to(h) < b.home.distance_to(h) else b
 func data(k: String) -> Dictionary: return DATA[k]

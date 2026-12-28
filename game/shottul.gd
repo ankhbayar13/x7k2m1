@@ -26,6 +26,8 @@ func _initialize() -> void:
 		ok(not T.on and D.trans >= 0.0, "old fight starts"); await wait(70); ok(D.fight and not D.field.visible, "side arena"); await shoot("side"); D._hurt_mob(9999, 1.0); n = 0; while D.fight and n < 600: n += 1; await wait(1)
 		await wait(80); ok(not D.fight and D.field.visible and T.mine.wait <= T.AGAIN, "back, comes again in %.1f" % T.mine.wait); print("bad ", bad); quit(); return
 	ok(T.state == "in", "new fight starts"); for x in 5: await wait(10); await shoot("in%d" % x)
+	var B: Vector2 = T.buttons().pause[0]; tap(3, B, true); await wait(1); tap(3, B, false); await wait(20); ok(D.menu.on, "pause opens the menu"); await shoot("menu"); var mt: float = T.m.t; var hp: Vector3 = T.m.position; await wait(30); ok(T.m.t == mt and T.m.position == hp, "stands still in the pause"); D.menu.close(); await wait(2); ok(T.m.t != mt, "goes on")
+	ok(not D.save.free_() and not D.quest.visible, "no save, no quest line in the fight")
 	if OS.has_environment("HP"): D.mhp *= float(OS.get_environment("HP"))
 	n = 0; var seen := {}; var hits := {}; var hp0: float = D.hp; var acts := {}; var fur := 0.0; var tris := 0; var draws := 0; var worst := 0.0; var out := 0.0; var used := 0; var off := 0
 	while T.on and n < 60 * 120:
@@ -56,6 +58,8 @@ func _initialize() -> void:
 			var key: String = m.act + ("+" + D.hero.act_name if D.hero.act_name in ["hit1", "hit3", "hurt", "down", "win", "roll", "flip"] else "") + ("_out" if T.state == "out" else "") + str(n / 500 if a[1] == "run" else 0)
 			if not seen.has(key) and m.t > {"wind_leap": 0.6, "wind_sweep": 0.55, "leap": 0.2, "die": 0.7, "sweep": 0.15}.get(m.act, 0.12): seen[key] = 1; await shoot(key.replace("+", "_")); tris = maxi(tris, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)); draws = maxi(draws, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 	go(Vector3.ZERO); ok(fur < T.R and out < T.R + 0.1, "inside the ring: hero %.2f, monster %.2f of %.1f, centre %s" % [fur, out, T.R, T.mid]); ok(off < n * 0.06, "monster off the screen %d of %d frames" % [off, n]); print("%s: %.1f s, hp %d, foe %d, hits %s, slings %d, acts %s, tris %d, draws %d" % [a[1], n / 60.0, D.hp, D.mhp, hits, used, acts, tris, draws])
+	var N := {}; for q in D.duu.log: N[q[1]] = N.get(q[1], 0) + 1
+	print("sounds ", N); ok(N.has("leaf") and (N.has("~fight")) and (a[1] == "lose" or a[1] == "run" or N.has("hit") and N.has("swing")), "sounds")
 	if a[1] == "run": print("bad ", bad); quit(); return
 	await wait(70); await shoot("after"); ok(not T.on and not D.fight and D.trans < 0.0 and D.cam.fov == D.FOV and not T.mist.visible, "back to the forest"); var won: bool = a[1] == "win" or D.mhp <= 0.0
 	ok(D.mhp <= 0.0 if a[1] == "win" else true, "won" if won else "lost"); ok(T.mine.on != won and (won or D.hero.position.distance_to(was) < 0.4), "monster and place as expected"); ok(D.foes.shots.is_empty() and D.foes.bits.is_empty() and D.nums.size() < 3, "clean")
