@@ -45,6 +45,7 @@ func _initialize() -> void:
 	put(-0.6, -37.0, 180); D.tseej.state = "done"; D.tseej.done = true
 	if not "alone" in a: D.munkh.state = "follow"; D.munkh.body.duck = 0.0; D.munkh.body.position = D.field.solve(Vector3(-0.2, 0, -36.2)); D.munkh.trail = []
 	await wait(30); await walk(G.out(1.95, 0.0)); await wait(10); D.do("hit"); await wait(30); ok(not G.freed and G.net == G.TOUGH and D.bag.toast.size() > 0, "boss first"); await shot("locked"); D.quest.won.boss = true; await wait(260)
+	if "folk" in a: await people(); quit(); return
 	if a[1] == "net": await people(); ok(D.quest.goal().get("id", "") in ["hongor", "munkh"], "next quest " + D.quest.goal().get("id", "")); await meet()
 	else: await meet(); ok(not G.away and G.ride == 1.0, "waits on the horse"); await wait(30); await shot("waits"); await people()
 	ok(G.away, "they ride away"); await wait(100); await shot("away"); await wait(200); await shot("away2"); var n := 0

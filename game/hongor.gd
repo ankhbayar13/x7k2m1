@@ -294,7 +294,7 @@ func _camera(d: float) -> void:
 			"free":
 				if c == "w": A = at(out(1.45, 0)) + Vector3(0, .62, 0); f = 3.7; r = 22.0; up = 7.0
 				elif c == "j": A = h + Vector3(0, .70, 0); f = 2.8; r = -92.0; up = 5.0
-				else: A = b + Vector3(0, .58, 0); f = 2.4; r = -84.0; up = 4.0
+				else: A = b + Vector3(0, .58, 0); f = 2.5; r = 176.0; up = 5.0
 			"go": A = horse.position + Vector3(0, 1.05, 0); f = 5.6; r = 6.0; up = 7.0
 			_:
 				if c == "h": A = body.position + Vector3(.12, .72, 0); f = 2.9 if L()[5] != "point" else 4.0; r = -34.0; up = 5.0
@@ -330,9 +330,10 @@ func mark() -> void:   # газрын зураг дээр: уулзаагүй Х
 
 # ---- сүүлийн тулаан: Ойн аваргын 2-р үе (foe_avarga.gd wind_grab, hold)
 func fight_begin() -> void:
+	horse.visible = false; body.visible = false
 	aid = "ready" if saved() and D.mob.kind == "avarga" else ""; at_ = 0.0; if aid == "": return
 	if away or freed: _vanish()   # замдаа хүмүүсээ хүргэчихсэн
-	horse.visible = false; body.visible = false; horse.land = Callable(); horse.root.rotation.x = 0.0; body.ride = true; ride = 1.0
+	horse.land = Callable(); horse.root.rotation.x = 0.0; body.ride = true; ride = 1.0
 func ready() -> bool: return aid == "ready"
 func fight_end() -> void:
 	if aid == "": return
