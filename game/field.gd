@@ -34,6 +34,16 @@ const FIRE := Vector2(0.05, -27.75)
 const SEER_SPOT := Vector2(0.62, -28.45)
 const SEER_J := Vector2(-0.80, -27.35)
 const SEER_M := Vector2(-0.20, -26.85)
+# Хонгор (hongor.gd): чөлөөний төв, морь, түүний зүг, ороонгын гурван үндэс, уулзах үеийн байр [Хонгор, Жангар, Мөнх]; баригдсан хүмүүсийн тор (хоёр хөшөөний хооронд), дотор нь гурван хүн
+const GLEN := Vector2(9.1, -41.3)
+const HORSE := Vector2(9.35, -41.75)
+const HORSE_YAW := -60.0
+const THORN: Array[Vector2] = [Vector2(7.75, -43.15), Vector2(11.5, -42.5), Vector2(10.6, -39.85)]
+const RED := Vector2(8.25, -40.95)
+const RED_J := Vector2(7.30, -40.75)
+const RED_M := Vector2(6.95, -41.25)
+const NET := Vector2(-3.3, -44.15)
+const NET_R := 1.12
 const MOB_SPOTS: Array[Vector2] = [Vector2(-3.6, 1.2), Vector2(-6.2, -2.9), Vector2(6.0, -9.6), Vector2(12.4, -20.0), Vector2(-7.6, -19.6), Vector2(-10.5, -30.0), Vector2(9.8, -27.5), Vector2(5.6, -36.0)]
 var mats: Array[ShaderMaterial] = []
 var solid: Array = []                # [төв, радиус, дээд өндөр]

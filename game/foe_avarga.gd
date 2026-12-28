@@ -135,7 +135,7 @@ func settle(won: bool) -> void:   # тулаан дууссан: ялсан бо
 func _clear() -> void:
 	for r in roots: r.n.queue_free()
 	roots.clear()
-func hint() -> String: return ("Одоо цохь!" if t < 0.8 else "") if act == "stuck" else TELL.get(act, "")
+func hint() -> String: return "" if act in ["wind_grab", "hold"] and F and not F.D.hongor.aid in ["", "lane"] else ("Одоо цохь!" if t < 0.8 else "") if act == "stuck" else TELL.get(act, "")
 func reached(_h: float) -> bool: return true
 func soft() -> float: return 0.0 if act == "roar" else (1.25 if act == "stuck" else 1.0)
 func wake() -> void: play("walk")
@@ -184,15 +184,15 @@ func ai(d: float, f: Node) -> void:
 			if t > 0.10 and t < 0.2 and front and F.ad < 1.55 and not hitted and F.open_to("jump", 0.26): hitted = true; F.strike(W.dmg[1])
 			if t > 0.9: play("rest"); t = 0.4
 		"wind_root", "wind_grab":
-			var w: float = W.wind[2] * k; if t < w * 0.68: goal_x = clampf(H.position.x, -F.half + 0.2, F.half - 0.2)
+			var w: float = W.wind[2] * k; if t < w * 0.68 or act == "wind_grab" and F.D.hongor.ready(): goal_x = clampf(H.position.x, -F.half + 0.2, F.half - 0.2)
 			F.ring(goal_x, 0.62, t / w); if t > w: _erupt(goal_x, "root"); _catch(W); play("root" if act == "wind_root" else ("hold" if F.bound > 0 else "grab"))
 		"root", "grab":
 			if t > 0.36:
 				if act == "root" and chain > 0: chain -= 1; play("wind_root"); t = W.wind[2] * k * 0.30
 				else: play("rest")
-		"hold":   # үндэс Жангарыг ороосон. ХОНГОР: тоглоомд орох үедээ энд морьтой давхин ирж, үндсийг тас цавчина (docs/ZOHIOL.txt, 5, 2-р үе). Одоохондоо тоглогч өөрөө тасална
+		"hold":   # үндэс Жангарыг ороосон. Хонгортой уулзаж морийг нь аварсан бол тэр морьтой давхин ирж тас цавчина (hongor.gd fight_step), үгүй бол тоглогч өөрөө тасална
 			bite -= d; if bite <= 0.0: bite = 0.8; F.D.squeeze(W.dmg[4])
-			if F.bound <= 0 or t > 3.4: F.D.unbind(); play("rest")
+			if F.bound <= 0 or t > (3.4 if F.D.hongor.aid in ["", "lane"] else 6.0): F.D.unbind(); play("rest")
 		"wind_sweep": if t > W.wind[3] * k: play("sweep"); hitted = false
 		"sweep":
 			if t > 0.08 and t < 0.21 and front and F.ad < W.reach and not hitted and F.open_to("duck"): hitted = true; F.strike(W.dmg[3])
@@ -210,8 +210,10 @@ func ai(d: float, f: Node) -> void:
 				var L: Array = ["wind_slam", "wind_pound", "wind_root"]; if stage >= 1: L.append("wind_sweep")
 				if stage == 1: L.append("wind_grab")
 				if F.ad > 2.5: L = ["wind_pound", "wind_root"] + (["wind_grab"] if stage == 1 else [])
-				L = L.filter(func(a): return a != last); last = L[randi() % L.size()]; way = F.s; chain = [0, 2, 1][stage]; play(last)
+				L = L.filter(func(a): return a != last); last = L[randi() % L.size()]; if stage == 1 and F.D.hongor.ready(): last = "wind_grab"   # эхний баглалт: Хонгор орж ирнэ
+				way = F.s; chain = [0, 2, 1][stage]; play(last)
 func _catch(W: Dictionary) -> void:
+	if act == "wind_grab" and F.D.hongor.ready(): bite = 0.5; F.D.bind(99); return
 	if absf(F.hero().position.x - goal_x) > 0.58 or not F.open_to("roll") or F.hero().lift > 0.42: return
 	if act == "wind_grab": bite = 0.5; F.D.bind(6)
 	else: F.strike(W.dmg[2])

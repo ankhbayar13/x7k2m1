@@ -162,6 +162,7 @@ line = lambda n: next(l for l in src.splitlines() if l.startswith('const ' + n +
 BOSS = vec(line('BOSS_SPOT'))[0]; MOBS = vec(line('MOB_SPOTS')); BOX = [float(x) for x in re.search(r'Rect2\((.*?)\)', line('BOX')).group(1).split(',')]; CHEST = vec(line('CHEST'))[0]; TREE_AT = vec(line('ANCIENT'))[0]; BRIDGE = vec(line('BRIDGE'))[0]
 MAIN = [(.3, 4.2), (.9, -.7), (2.6, -5), (1.0, -9.5), (-2.2, -13), (BRIDGE[0], BRIDGE[1] + 1.9), (BRIDGE[0], BRIDGE[1] - 1.9), (.2, -21.5), (4.2, -24.8), (4.0, -29.3), (.6, -32.6), (-.8, -36.2), BOSS]
 SEER, DOOR, MIRR, FIRE_, SIT_ = vec(line('SEER'))[0], vec(line('DOOR'))[0], vec(line('MIRROR')), vec(line('FIRE'))[0], vec(line('SEER_SPOT'))[0]   # Алтанцээжийн чөлөө
+GLEN, HORSE, NET, THORN = vec(line('GLEN'))[0], vec(line('HORSE'))[0], vec(line('NET'))[0], vec(line('THORN'))   # Хонгорын чөлөө, хүмүүсийн тор
 SIDE = [[(.9, -.9), (-2.6, -3.6), (-7, -5.8), (-9.1, -8.4)],                              # хад руу
         [(2.6, -5), (6.8, -6.4), (10.4, -9.4), (11.2, -13), (10.4, -16.6), (9.2, -20.4), (6.6, -23.2), (4.2, -24.8)],   # буган чулуу, гарам
         [(-.6, -20.6), (-4.6, -22.6), (CHEST[0] + .6, CHEST[1] + .9), (-11.4, -28.6), (-7.6, -32.2), (-3.2, -32.0), (.6, -32.6)],   # өвөг мод
@@ -187,6 +188,7 @@ def ground(p):
     for a, b, k, sx, sz in HILLS: h = h + k * np.exp(-.5 * (((x - a) / sx) ** 2 + ((z - b) / sz) ** 2))
     flat = np.minimum(1, ss(3.6, 6.2, np.hypot(x - BOSS[0], z - BOSS[1]))) * ss(.3, 2.4, rim(p)) * ss(1.2, 3.2, np.hypot(x - CHEST[0], z - CHEST[1])) * ss(1.2, 2.6, np.hypot(x - DEER[0], z - DEER[1])); h = h * flat
     h = h * ss(3.6, 6.0, np.hypot(x - SEER[0], (z - SEER[1] + .8) * .92))   # Алтанцээжийн чөлөө тэгш
+    h = h * ss(2.7, 5.2, np.hypot(x - GLEN[0], z - GLEN[1]))
     s = dist(p, stream); h = h * ss(.8, 2.8, s) + .02; h = h - .42 * (1 - ss(.45, 1.35, s)); br = np.maximum(np.abs(x - BRIDGE[0]) - .8, np.abs(z - BRIDGE[1]) - 2.6); h = np.where((br < 0) & (s > 1.2), np.minimum(h, .05), h)
     h = h * ss(3.0, 7.0, np.hypot(x - DEEP[0], z - DEEP[1])); return h + 1.1 * ss(.4, 6.5, edge2(p)) * ss(1.1, 3.4, s)   # горхи ойгоос цааш ч урссаар
 ST_, X0, Z0, NX, NZ = .5, -27., -74., 109, 189; gx, gz = np.meshgrid(X0 + ST_ * np.arange(NX), Z0 + ST_ * np.arange(NZ)); GP = np.stack([gx, gz], -1); HH = ground(GP)
@@ -284,8 +286,22 @@ for it in range(260):
     p = A([rng.uniform(-6.4, 2.4), rng.uniform(-30, -23)]); q = np.hypot(p[0] - SEER[0], p[1] - SEER[1])
     if 1.2 < q < 4.2 and not clear(*p) and not near_solid(p) and dist(p, main) > .7 and dist(p, side) > .6: put('grass' if rng.rand() < .86 else 'flower', *p, rng.uniform(.6, 1.0))
 shade.append((SIT_[0] + .1, SIT_[1] - .15, .55, .5)); side = np.concatenate([side, spath])
+# ---- Хонгорын чөлөө, тор: мөн адил бусдыг хөдөлгөхгүй
+rng = np.random.RandomState(52); hpath = np.concatenate([curve(P, 160) for P in ([(2.6, -40.0), (4.7, -39.8), (6.3, -40.2), (7.3, -40.8)], [(7.9, -39.9), (7.7, -37.8), (6.3, -34.8), (3.4, -32.9), (.6, -32.6)], [(-.9, -41.9), (-1.9, -42.6), (-2.5, -43.2)])])
+def glen(x, z, m): return min(np.hypot(x - GLEN[0], z - GLEN[1]) - 3.0, np.hypot(x - NET[0], z - NET[1]) - 1.25, float(dist(A([x, z]), hpath)) - .55, max(abs(x - GLEN[0]) - 2.6, abs(z - GLEN[1] - 3.4) - 1.6)) < m
+hclear = lambda x, z: float(dist(A([x, z]), hpath)) < .45 or np.hypot(x - HORSE[0], z - HORSE[1]) < .75 or np.hypot(x - NET[0], z - NET[1]) < 1.3 or min(np.hypot(x - q[0], z - q[1]) for q in THORN) < .5
+stone = lambda x, z: 4.4 < np.hypot(x - BOSS[0], (z - BOSS[1]) * 4.9 / 4.7) < 5.4   # босын хүрээний хөшөө үлдэнэ
+for k in inst: inst[k] = [q for q in inst[k] if not (hclear(q[0], q[2]) if k in soft else glen(q[0], q[2], .2) and not (k == 'menhir' and stone(q[0], q[2])))]
+solid = [q for q in solid if not glen(q[0], q[1], .2) or abs(q[2] / .30 - 1.175) < .18 and q[3] < 3 and stone(q[0], q[1])]; shade = [q for q in shade if not glen(q[0], q[1], .4)]; glow = [q for q in glow if not glen(q[0], q[1], .2)]
+for x, z, k in [(6.0, -43.9, 'pine'), (8.7, -45.1, 'scots'), (12.9, -43.4, 'pine'), (13.0, -40.3, 'scots')]: put(k, x, z, rng.uniform(1.0, 1.2), KIND[k])
+for x, z in [(6.6, -42.6), (9.9, -44.6), (12.5, -41.6), (6.5, -38.9)]: put('bush', x, z, rng.uniform(.8, 1.1), .40, .5)
+for x, z in [(7.0, -43.6), (12.1, -40.6), (10.9, -44.2), (6.3, -41.9)]: put('shroom', x, z, rng.uniform(.8, 1.1))
+for it in range(240):
+    p = A([rng.uniform(5.8, 12.6), rng.uniform(-44.6, -37)])
+    if 1.0 < np.hypot(p[0] - GLEN[0], p[1] - GLEN[1]) < 4.6 and not hclear(*p) and not near_solid(p): put('grass' if rng.rand() < .84 else 'flower', *p, rng.uniform(.6, 1.0))
+shade.append((HORSE[0] + .15, HORSE[1] - .1, .85, .5)); shade.append((NET[0], NET[1], 1.4, .5)); side = np.concatenate([side, hpath])
 # газрын өнгө: r зам, g сүүдэр, b горхины ёроол, a мөөгний гэрэл
-COL = np.zeros((NZ, NX, 4)); dm, ds, dw = dist(GP, main), dist(GP, side), dist(GP, stream); COL[..., 0] = np.maximum(1 - ss(.30, .85, dm), .92 * (1 - ss(.22, .70, ds))); COL[..., 0] = np.maximum(COL[..., 0], .80 * (1 - ss(2.4, 4.4, np.hypot(gx - BOSS[0], gz - BOSS[1])))); COL[..., 0] = np.maximum(COL[..., 0], .85 * (1 - ss(2.8, 5.6, np.hypot(gx - DEEP[0], gz - DEEP[1])))); COL[..., 0] = np.maximum(COL[..., 0], .55 * (1 - ss(.5, 1.7, np.hypot(gx + .3, gz + 27.3)))); COL[..., 2] = 1 - ss(.75, 1.25, dw)
+COL = np.zeros((NZ, NX, 4)); dm, ds, dw = dist(GP, main), dist(GP, side), dist(GP, stream); COL[..., 0] = np.maximum(1 - ss(.30, .85, dm), .92 * (1 - ss(.22, .70, ds))); COL[..., 0] = np.maximum(COL[..., 0], .80 * (1 - ss(2.4, 4.4, np.hypot(gx - BOSS[0], gz - BOSS[1])))); COL[..., 0] = np.maximum(COL[..., 0], .85 * (1 - ss(2.8, 5.6, np.hypot(gx - DEEP[0], gz - DEEP[1])))); COL[..., 0] = np.maximum(COL[..., 0], .55 * (1 - ss(.5, 1.7, np.hypot(gx + .3, gz + 27.3)))); COL[..., 0] = np.maximum(COL[..., 0], .60 * (1 - ss(.6, 2.6, np.hypot(gx - GLEN[0], gz - GLEN[1])))); COL[..., 2] = 1 - ss(.75, 1.25, dw)
 for L_, ch in ((shade, 1), (glow, 3)):
     for x, z, q, k in L_: d = np.hypot(gx - x, gz - z) / q; COL[..., ch] = np.maximum(COL[..., ch], k * (1 - ss(.30, 1.05, d)))
 COL[..., 1] = np.maximum(COL[..., 1], .35 * ss(.2, 2.5, edge2(GP))); COL = (np.clip(COL, 0, 1) * 255).round().astype('u1')

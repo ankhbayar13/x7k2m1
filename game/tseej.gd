@@ -253,7 +253,7 @@ func _wrap(s: String, w: float, z: float) -> PackedStringArray:
 func answer_box(i: int) -> Rect2: var k: float = D.u(); var w := 158 * k; var r: Rect2 = D.munkh.text_box(); return Rect2(D.size.x / 2 + (i - 1) * (w + 16 * k) - w / 2, r.position.y - 82 * k, w, 48 * k)
 func draw(ui: Control) -> void:
 	var k: float = D.u(); var N: Node3D = D.munkh
-	if state == "page": _page(ui); return
+	if state == "page": page(ui, PAGE, t); return
 	if state == "open": return
 	var s: Rect2 = N.skip_box(); N._box(ui, s, Color(0.10, 0.11, 0.14, 0.72), Color(YELLOW, 0.7), 1.5, 18); D._text("Гарах" if state == "puzzle" else "Алгасах", s.get_center(), 14)
 	if state == "puzzle": _guide(ui); return
@@ -276,7 +276,7 @@ func _guide(ui: Control) -> void:   # заавар нэг мөр, идэвхтэ
 	if step_ < 2: var g: Vector2 = D.at(at(F.MIRROR[step_ + 1]) + Vector3(0, .58, 0)); var z := fposmod(t * 0.8, 1.0); ui.draw_arc(g, (26 + 20 * z) * k, 0, TAU, 40, Color(YELLOW, 1.0 - z), 4 * k, true); ui.draw_arc(g, 26 * k, 0, TAU, 40, Color(YELLOW, 0.9), 3 * k, true)
 	if moved < 8.0 or idle > 7.0:   # хуруугаар чирэхийг үзүүлнэ
 		var c: Vector2 = D.at(m + dir(ang[step_]) * 2.0); var v := e.orthogonal() * (34.0 * k * sin(t * 2.4)); var q := c + v; ui.draw_circle(q, 17 * k, Color(1, 1, 1, 0.35)); ui.draw_circle(q, 11 * k, Color(1, 1, 1, 0.85)); ui.draw_arc(q, 17 * k, 0, TAU, 32, Color(0.2, 0.1, 0.05, 0.8), 2 * k, true)
-func _page(ui: Control) -> void:
+func page(ui: Control, PAGE: Array, t: float) -> void:   # «Туулийн хуудас»: hongor.gd ч хэрэглэнэ
 	var k: float = D.u(); var N: Node3D = D.munkh; var a := smoothstep(0.3, 0.9, t); if a <= 0.0: return
 	var w := minf(400 * k, D.size.x * 0.56); var r := Rect2(D.size.x - w - 40 * k, 34 * k + (1.0 - a) * 30 * k, w, D.size.y - 68 * k); N._box(ui, r, Color(0.95, 0.88, 0.72, 0.97 * a), Color(0.62, 0.40, 0.14, a), 4.0, 14); ui.draw_rect(r.grow(-11 * k), Color(0.72, 0.50, 0.20, 0.8 * a), false, 1.5 * k)
 	var ink := Color(0.24, 0.13, 0.06, a); var red := Color(0.62, 0.18, 0.10, a); var x := r.position.x + 32 * k; var y := 0.0; var put := func(h: float, s: String, z: float, c: Color) -> void: ui.draw_string(D.font, Vector2(x, r.position.y + 46 * k + h), s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(z * k), c)

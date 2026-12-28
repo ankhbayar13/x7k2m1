@@ -1,5 +1,5 @@
 # Даалгаврын мөр, зам заагч. Бүх даалгавар LIST-д, дарааллаараа. D = demo.gd
-# Шинэ даалгавар нэмэх: LIST-д зөв байранд нь нэг мөр. id; say зүүн дээд буланд гарах өгүүлбэр; at() хаана байгаа (Vector3); tall тэмдгийн өндөр; done() дууссан уу; has() тоглоомд байгаа юу (байхгүй бол алгасна, заавал биш)
+# Шинэ даалгавар нэмэх: LIST-д зөв байранд нь нэг мөр. id; say зүүн дээд буланд гарах өгүүлбэр; at() хаана байгаа (Vector3); tall тэмдгийн өндөр; done() дууссан уу; has() тоглоомд байгаа юу (байхгүй бол алгасна, заавал биш); live() явцтай нь өгүүлбэр (заавал биш)
 # Дараалал: хамгийн эхний дуусаагүй нь. Түрүүлж хийчихсэн нь ээлж нь болоход өөрөө алгасагдана, сүүлийнх нь дуусвал бүгд дуусна. Газар нутаг хаахгүй.
 # Мангас ялсныг demo.gd _leave() won-д бичнэ: won.boss, won.avarga г.м.
 # Зам: field.gd-ийн саад, жимээс 0.5 м-ийн тор (AStarGrid2D) үүсгэнэ, сум шууд бус жимээр заана.
@@ -9,6 +9,9 @@ var LIST := [
 	{"id": "tseej", "say": "Алтанцээжтэй уулз", "tall": 1.45, "at": func(): return D.tseej.body.position, "done": func(): return D.tseej.done or not D.tseej.state in ["wait", "meet"]},
 	{"id": "door", "say": "Сүүдрийн хаалгыг нээ", "tall": 1.3, "at": func(): return D.tseej.goal_at(), "done": func(): return D.tseej.done},   # оньсогоос дундуур нь гарвал
 	{"id": "boss", "say": "Урт цагаан мангасыг ял", "tall": 3.0, "at": func(): return D.foes.all[-2].home, "done": func(): return won.has("boss")},
+	{"id": "net", "say": "Баригдсан хүмүүсийг сулла", "tall": 1.7, "at": func(): return D.hongor.at(D.Field.NET), "done": func(): return D.hongor.freed},
+	{"id": "hongor", "say": "Улаан үстэй залуутай уулз", "tall": 1.4, "at": func(): return D.hongor.body.position, "done": func(): return D.hongor.state != "wait"},
+	{"id": "root", "say": "Ороонгын үндсийг тайр 0/3", "tall": 0.9, "at": func(): return D.hongor.root_at(), "done": func(): return D.hongor.saved(), "live": func(): return "Ороонгын үндсийг тайр %d/3" % D.hongor.cut()},
 	{"id": "avarga", "say": "Ойн аваргыг ол", "tall": 4.0, "at": func(): return D.foes.avarga().home, "done": func(): return won.has("avarga")}]
 const YELLOW := Color(1.0, 0.85, 0.47)
 const GREEN := Color(0.62, 0.92, 0.45)
@@ -34,18 +37,19 @@ var box := StyleBoxFlat.new()
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE; set_anchors_preset(PRESET_FULL_RECT); box.anti_aliasing = true; _grid(); now = _first()
 func goal() -> Dictionary: return LIST[now] if now >= 0 and now < LIST.size() else {}
+func _say(q: Dictionary) -> String: return q.live.call() if q.has("live") else q.say
 func _is_done(q: Dictionary) -> bool: return q.done.call()
 func _first() -> int:
 	if _is_done(LIST[-1]): return LIST.size()
 	for i in LIST.size(): if (not LIST[i].has("has") or LIST[i].has.call()) and not _is_done(LIST[i]): return i
 	return LIST.size()
-func free_() -> bool: return not (D.fight or D.trans >= 0.0 or D.over > 0.0 or D.bag.open or D.flee.on or D.saga.on or D.munkh.talking() or D.tseej.on)   # зөвхөн чөлөөтэй хэсэх үед харагдана
+func free_() -> bool: return not (D.fight or D.trans >= 0.0 or D.over > 0.0 or D.bag.open or D.flee.on or D.saga.on or D.munkh.talking() or D.tseej.on or D.hongor.on)   # зөвхөн чөлөөтэй хэсэх үед харагдана
 
 func _process(d: float) -> void:
 	visible = free_(); if not visible: pin = Vector2.INF; return
 	var n := _first()
 	if n != now:   # дууссан, эсвэл дараагийнх нь гарч ирсэн
-		var q := goal(); said = q.say if not q.is_empty() and _is_done(q) else ""; now = n; t = 0.0 if said != "" else TICK; wait = 0.0; dir = Vector2.ZERO; pin = Vector2.INF
+		var q := goal(); said = _say(q) if not q.is_empty() and _is_done(q) else ""; now = n; t = 0.0 if said != "" else TICK; wait = 0.0; dir = Vector2.ZERO; pin = Vector2.INF
 	t += d; wait -= d; mark = Vector2.INF
 	if now < LIST.size() and t >= TICK: _guide(d)
 	queue_redraw()
@@ -124,7 +128,7 @@ func _rows(s: String, w: float) -> PackedStringArray:
 		if cur != "" and _wide(n, _font()) > w: out.append(cur); cur = x
 		else: cur = n
 	out.append(cur); return out
-func line() -> String: return said if t < TICK else (goal().say if now < LIST.size() else ("Бүх даалгавар дууслаа" if t < TICK + LAST else ""))
+func line() -> String: return said if t < TICK else (_say(goal()) if now < LIST.size() else ("Бүх даалгавар дууслаа" if t < TICK + LAST else ""))
 func room() -> float: return D.bar("tilt").position.x - (22 + 4 + 40) * D.u()   # тохируулагч хүртэлх чөлөөт өргөн
 func line_box() -> Rect2:   # зүүн дээд булан; багтахгүй бол тохируулагчийн доор
 	var k: float = D.u(); var top := room() > 128 * k; var L := _rows(line(), ((room() if top else 210 * k) - 40 * k)); var w := 0.0

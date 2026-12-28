@@ -58,9 +58,9 @@ func _init(n: String, toon: String) -> void:
 	mat.shader = shader; mat.set_shader_parameter("tex", Tex.get_tex()); mat.set_shader_parameter("ts", Tex.get_face()); var k: Array = LOOK[n]; own = T.OWN.get(kin, T.FACES); moods = OWN_MOOD.get(kin, MOOD); iris = T.IRIS[kin]; mat.set_shader_parameter("who", k[0]); mat.set_shader_parameter("spot", k[1]); mat.set_shader_parameter("lipq", k[2]); mat.set_shader_parameter("irisc", k[3]); mat.set_shader_parameter("browc", k[4]); blink_t = randf_range(0.8, 3.5); _send()
 func _mood(v: String) -> void:
 	if v == mood: return
-	mood = v; var m: Array = moods[v]; if m[0] != eye: was_eye = m[0]; bt = 0.0 if bt < 0.0 else bt
+	mood = v; var m: Array = moods.get(v, moods.calm); if m[0] != eye: was_eye = m[0]; bt = 0.0 if bt < 0.0 else bt
 	_brow(m[1]); rest_lip = m[2]; if not talking: _lip(rest_lip)
-func snap() -> void: eye = moods[mood][0]; was_eye = ""; bk = 1.0; lk = 1.0; bt = -1.0; blink = 0.0; blush = 1.0 if name_ == "hongor" and mood in ["shy", "smile", "laugh"] else 0.0; _send()   # шууд, шилжилтгүй
+func snap() -> void: eye = moods.get(mood, moods.calm)[0]; was_eye = ""; bk = 1.0; lk = 1.0; bt = -1.0; blink = 0.0; blush = 1.0 if name_ == "hongor" and mood in ["shy", "smile", "laugh"] else 0.0; _send()   # шууд, шилжилтгүй
 func _brow(n: String) -> void: if n != b1: b0 = b1 if bk > 0.5 else b0; b1 = n; bk = 0.0
 func _lip(n: String) -> void: if n != l1: l0 = l1 if lk > 0.5 else l0; l1 = n; lk = 0.0
 func speak(s: String) -> void: say = s; at = 0.0; talking = true; held = 0.0

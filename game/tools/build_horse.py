@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Хонгорын морь: game/env/mori.glb (горзгор хэсгүүд, өнгө нь цэгт, зураг хэрэглэхгүй), ороонго, тор: game/env/tor.glb. Эзний зураг: art/tsarai/hongor_mori.png (хажуу, урд, ар, давхих).
+"""Хонгорын морь: game/env/mori.glb (горзгор хэсгүүд, өнгө нь цэгт, зураг хэрэглэхгүй), ороонго, тор нь build_tor.py. Эзний зураг: art/tsarai/hongor_mori.png (хажуу, урд, ар, давхих).
 Хэмжээ: зургийн 1 пиксел = 0.00222, нүүр нь +z. Хөдөлгөөн game/horse.gd. python3 game/tools/build_horse.py"""
 import numpy as np, build_foes as B, build_env as E
 from build_foes import A, ell, cap, body, solid, lock, loft, ribbon, stud, unit, smooth, frame

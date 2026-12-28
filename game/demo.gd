@@ -12,6 +12,7 @@ const Sling := preload("res://sling.gd")
 const Flee := preload("res://flee.gd")
 const Saga := preload("res://saga.gd")
 const Tseej := preload("res://tseej.gd")
+const Hongor := preload("res://hongor.gd")
 const Quest := preload("res://quest.gd")
 # дэлгэцийн дээд талын тохируулга: [нэр, бага, их, алхам, бичих хэлбэр]
 const KNOB := {"tilt": ["Камерын өнцөг", 15.0, 80.0, 1.0, "%d°"], "dist": ["Камерын зай", 3.0, 10.0, 0.1, "%.1f"]}
@@ -27,6 +28,7 @@ var bag: Node3D               # цүнх, хувцас, газар дээрх з
 var flee: Node3D              # Урт цагаан мангас ялагдаад зугтах үзэгдэл (flee.gd)
 var saga: Node3D              # Ойн аваргын үзэгдлүүд, яриа (saga.gd)
 var tseej: Node3D             # Алтанцээж: яриа, сүүдрийн оньсого (tseej.gd)
+var hongor: Node3D            # Хонгор, морь, баригдсан хүмүүс (hongor.gd)
 var coil: MeshInstance3D      # Жангарыг ороосон үндэс
 var quest: Control            # даалгаврын мөр, зам заагч (quest.gd)
 var munkh: Node3D             # Мөнх: анх танилцах яриа, дагаж явах (munkh.gd)
@@ -88,7 +90,7 @@ func _ready() -> void:
 	field = Field.new(); add_child(field); arena = Arena.new(); add_child(arena); hero = J.new(); add_child(hero); hero.set_process(false); hero.land = Field.height; hero.position = field.solve(Vector3(0.9, 0, -0.7))
 	foes = Foes.new(); foes.D = self; add_child(foes); mob = foes.all[0]
 	bag = Bag.new(); bag.D = self; add_child(bag); munkh = Munkh.new(); munkh.D = self; add_child(munkh); sling = Sling.new(); sling.D = self; add_child(sling)
-	flee = Flee.new(); flee.D = self; add_child(flee); saga = Saga.new(); saga.D = self; add_child(saga); tseej = Tseej.new(); tseej.D = self; add_child(tseej); coil = foes._thing("coil", Vector3.ZERO); coil.visible = false
+	flee = Flee.new(); flee.D = self; add_child(flee); saga = Saga.new(); saga.D = self; add_child(saga); tseej = Tseej.new(); tseej.D = self; add_child(tseej); hongor = Hongor.new(); hongor.D = self; add_child(hongor); coil = foes._thing("coil", Vector3.ZERO); coil.visible = false
 	trail = MeshInstance3D.new(); trail.mesh = ImmediateMesh.new(); trail.material_override = _mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; void fragment(){ ALBEDO = mix(vec3(.70, .88, 1.), vec3(1.), UV.y); ALPHA = COLOR.a * smoothstep(0., .55, UV.y) * smoothstep(0., .3, UV.x) * .85; }"); trail.custom_aabb = AABB(Vector3(-60, -5, -60), Vector3(120, 10, 120)); add_child(trail)
 	cam.fov = FOV; cam.near = 0.3; cam.far = 60.0; add_child(cam); cam.current = true
 	font = ThemeDB.fallback_font
@@ -149,6 +151,7 @@ func _input(ev: InputEvent) -> void:
 		elif ev is InputEventKey and ev.pressed and not ev.echo: saga.tap(Vector2.ZERO)
 		return
 	if tseej.on: tseej.input(ev); return
+	if hongor.on: hongor.input(ev); return
 	if munkh.talking():
 		if ev is InputEventScreenTouch and ev.pressed: munkh.tap(to_l(ev.position))
 		elif ev is InputEventKey and ev.pressed and not ev.echo: munkh.tap(Vector2.ZERO if ev.keycode != KEY_ESCAPE else munkh.skip_box().get_center())
@@ -244,6 +247,7 @@ func _process(d: float) -> void:
 		_shift(d); if saga.on: saga.act(d)
 		return
 	if tseej.on: tseej.act(d); return
+	if hongor.on: hongor.act(d); return
 	if munkh.talking(): munkh.act(d); return   # ярианы үед ч
 	_shift(d); punch = maxf(0.0, punch - d * 4.0); stop -= d
 	for n in nums: n[2] += d
@@ -257,7 +261,7 @@ func _process(d: float) -> void:
 		elif hero.act_name == "vault": _vault(d)
 		else: _walk(d)
 		if fight: _battle(d)
-		else: peace = maxf(0.0, peace - d); foes.roam(d); bag.step(d); munkh.step(d); tseej.step(d)
+		else: peace = maxf(0.0, peace - d); foes.roam(d); bag.step(d); munkh.step(d); tseej.step(d); hongor.step(d)
 	_camera(1.0 - exp(-d * (7.0 if not fight else 9.0))); _trail(d)
 	if Engine.get_process_frames() % 20 == 0 or fight or trans >= 0.0 or not nums.is_empty() or peace > 0.0: ui.queue_redraw()
 
@@ -336,11 +340,11 @@ func _shift(d: float) -> void:
 func _enter(first: bool) -> void:
 	if not spot.is_empty(): _let_go(0.0)
 	back = hero.position; back_yaw = yaw; fell = mob.position; fight = true; field.visible = false; arena.visible = true; env.background_color = arena.fog; hero.land = Arena.flat; hero.position = Vector3(-1.35, 0, 0); hero.rotation_degrees.y = 90.0; yaw = 90.0; hero.act_name = ""; hero.lift = 0.0; hero.duck = 0.0; hero.spr.clear(); low = false; v = Vector3.ZERO; jv = 0.0; combo = 0; calm = 5.0
-	over = 0.0; hp = bag.stat("hp"); nums.clear(); foes.begin(); sling.begin()
+	over = 0.0; hp = bag.stat("hp"); nums.clear(); foes.begin(); sling.begin(); hongor.fight_begin()
 	if first: _hurt_mob(hit(10), 1.0)
 	look = Vector3.ZERO; _camera(1.0)
 func _leave() -> void:
-	var won := mhp <= 0.0; fight = false; field.visible = true; sling.finish(); arena.visible = false; env.background_color = Field.FOG; hero.land = Field.height; hero.position = back; yaw = back_yaw; hero.rotation_degrees.y = yaw; hero.act_name = ""; hero.lift = 0.0; hero.spr.clear(); v = Vector3.ZERO; over = 0.0; nums.clear(); peace = 3.5; calm = minf(calm, 5.0)
+	var won := mhp <= 0.0; fight = false; field.visible = true; sling.finish(); hongor.fight_end(); arena.visible = false; env.background_color = Field.FOG; hero.land = Field.height; hero.position = back; yaw = back_yaw; hero.rotation_degrees.y = yaw; hero.act_name = ""; hero.lift = 0.0; hero.spr.clear(); v = Vector3.ZERO; over = 0.0; nums.clear(); peace = 3.5; calm = minf(calm, 5.0)
 	foes.finish(won); look = hero.position; _camera(1.0); if won: quest.won[mob.kind] = true
 	if won and mob.kind == "avarga": saga.begin("heal")
 	elif won: bag.drop(fell)
@@ -363,7 +367,7 @@ func _battle(d: float) -> void:
 		over += d
 		if mhp <= 0.0 and over > 0.75 and hero.lift < 0.02 and not hero.busy(): hero.act("win" if mob.kind != "avarga" else "sheath"); hero.armed = mob.kind != "avarga"
 		if over > (4.6 if mob.kind == "avarga" and mhp <= 0.0 else 2.5) and trans < 0.0 and not flee.start(): shift(_leave)
-	foes.battle(d); sling.step(d)
+	foes.battle(d); sling.step(d); hongor.fight_step(d)
 
 # ---- камер
 var look := Vector3.ZERO
@@ -402,13 +406,14 @@ func _draw_ui() -> void:
 	if flee.on: flee.draw(ui); return
 	if saga.on: saga.draw(ui); return
 	if tseej.on: tseej.draw(ui); return
+	if hongor.on: hongor.draw(ui); return
 	if munkh.talking(): munkh.draw(ui); return
 	var k := u(); var hide := trans >= 0.25 and trans < 0.75
 	for s in sparks:
 		var p := at(s[0]); var f: float = s[1] / 0.22; var r := 46.0 * k * (0.5 + f)
 		for i in 8: var a := Vector2.from_angle(i * TAU / 8 + 0.3) * r * (1.0 if i % 2 == 0 else 0.62); ui.draw_line(p + a * (0.25 + 0.6 * f), p + a, Color(1, 0.97, 0.8, 1.0 - f), 5 * k * (1.0 - f) + 1.0, true)
 	if not hide:
-		foes.draw(ui); if not fight: munkh.mark(); tseej.mark()
+		foes.draw(ui); if not fight: munkh.mark(); tseej.mark(); hongor.mark()
 		for n in nums: _text(n[1], at(n[0]) - Vector2(0, 46 * k * n[2]), 26 if n[1] != "!" else 34, Color(n[3], 1.0 - smoothstep(0.55, 0.9, n[2])))
 		if over > 0.5 and trans < 0.45: _text(("Яллаа!" if mob.kind != "avarga" else "Зангилаа хагарлаа!") if mhp <= 0.0 else "Ялагдлаа", Vector2(size.x / 2, 92 * k), 40, YELLOW if mhp <= 0.0 else Color(0.85, 0.80, 0.95))
 	if trans < 0.0 and not fight and spot.is_empty() and hero.act_name != "vault" and not Field.spot(hero.position).is_empty(): _text("Дээш түлхэж авирна", at(hero.position + Vector3(0, 1.3, 0)), 15)
@@ -423,7 +428,7 @@ func _draw_ui() -> void:
 		elif b == "sling": sling.draw_button(ui, p, r)
 		elif b == "whistle": sling.draw_whistle(ui, p, r)
 	if fight:
-		var w := 190 * k; var q := Vector2(size.x / 2 - w / 2 + 12 * k, size.y - 34 * k); _gauge(Rect2(q, Vector2(w, 12 * k)), hp / bag.stat("hp"), Color(0.36, 0.72, 0.30) if hp > 30 else Color(0.90, 0.55, 0.18)); _text("Жангар  %d" % roundi(hp), q + Vector2(w / 2 + 6 * k, -11 * k), 13)
+		hongor.fight_draw(ui); var w := 190 * k; var q := Vector2(size.x / 2 - w / 2 + 12 * k, size.y - 34 * k); _gauge(Rect2(q, Vector2(w, 12 * k)), hp / bag.stat("hp"), Color(0.36, 0.72, 0.30) if hp > 30 else Color(0.90, 0.55, 0.18)); _text("Жангар  %d" % roundi(hp), q + Vector2(w / 2 + 6 * k, -11 * k), 13)
 		var f := q + Vector2(-20 * k, -2 * k); ui.draw_circle(f, 27 * k, Color(0.16, 0.30, 0.52)); ui.draw_texture_rect_region(Field.Tex.get_tex(), Rect2(f - Vector2(25, 26) * k, Vector2(50, 50) * k), Field.Tex.FACE); ui.draw_arc(f, 27 * k, 0, TAU, 48, YELLOW, 3 * k, true)
 	else:
 		for n in (KNOB if foes.boss_near() < 0.6 else {}):
