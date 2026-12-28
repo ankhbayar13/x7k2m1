@@ -237,6 +237,8 @@ void vertex(){ vec3 o = MODEL_MATRIX[3].xyz; float id = o.x * 7.1 + o.z * 3.3; v
 	k = (.45 + .55 * sin(TIME * 1.6 + id * 2.)) * step(fract(id * .37), .25 + .75 * clamp((-p.z - 6.) / 26., 0., 1.)) * (1. - smoothstep(4.5, 6., length(p.xz - hero.xz))); hue = fract(id); POSITION = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(p, 1.) + vec4(VERTEX.xy, 0., 0.)); }
 void fragment(){ float r = length(UV - .5) * 2.; float g = max(0., 1. - r); ALBEDO = mix(vec3(.35, .95, .85), vec3(1., .85, .35), step(.6, hue)) * (g * g * .9 + smoothstep(.35, .15, r)) * max(k, 0.); }"); add_child(n)
 # авдар: түлхүүртэй очиход онгойно, доторх нь (items.gd CHEST) урд нь унана. bag.gd step() дуудна
+func keep() -> Dictionary: return {"chest": opened >= 0.0}
+func restore(d: Dictionary) -> void: if d.get("chest", false): opened = 1.0; lid.rotation.x = -1.95
 func chest_step(bag: Node, h: Vector3, d: float) -> void:
 	told = maxf(0.0, told - d); var by := Vector2(h.x, h.z).distance_to(CHEST) < 1.05 and h.y < 1.0
 	if opened < 0.0:

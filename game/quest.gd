@@ -36,6 +36,9 @@ var box := StyleBoxFlat.new()
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE; set_anchors_preset(PRESET_FULL_RECT); box.anti_aliasing = true; _grid(); now = _first()
+func keep() -> Dictionary: return {"won": won}   # бусад нь тухайн хэсгийнхээ төлвөөс мэдэгдэнэ
+func restore(d: Dictionary) -> void: won = d.get("won", {})
+func sync() -> void: now = _first(); said = ""; t = TICK; path = []; from = Vector3.INF; dir = Vector2.ZERO; pin = Vector2.INF   # ачаалсны дараа: ✓ гаргахгүй
 func goal() -> Dictionary: return LIST[now] if now >= 0 and now < LIST.size() else {}
 func _say(q: Dictionary) -> String: return q.live.call() if q.has("live") else q.say
 func _is_done(q: Dictionary) -> bool: return q.done.call()
@@ -44,7 +47,7 @@ func _first() -> int:
 	for i in LIST.size(): if LIST[i].has("now") and LIST[i].now.call() and not _is_done(LIST[i]): return i   # эхэлчихсэн ажил нь түрүүлнэ
 	for i in LIST.size(): if (not LIST[i].has("has") or LIST[i].has.call()) and not _is_done(LIST[i]): return i
 	return LIST.size()
-func free_() -> bool: return not (D.fight or D.trans >= 0.0 or D.over > 0.0 or D.bag.open or D.flee.on or D.saga.on or D.munkh.talking() or D.tseej.on or D.hongor.on)   # зөвхөн чөлөөтэй хэсэх үед харагдана
+func free_() -> bool: return not (D.fight or D.trans >= 0.0 or D.over > 0.0 or D.menu.on or D.bag.open or D.flee.on or D.saga.on or D.munkh.talking() or D.tseej.on or D.hongor.on)   # зөвхөн чөлөөтэй хэсэх үед харагдана
 
 func _process(d: float) -> void:
 	visible = free_(); if not visible: pin = Vector2.INF; return
@@ -101,7 +104,7 @@ func zones(m: float) -> Array:   # сум ийм дугуй, хайрцагт о
 	var k: float = D.u(); var Z := []; var B: Dictionary = D.buttons(); m *= k
 	for b in B: Z.append([B[b][0], B[b][1] + m])
 	Z.append([D.joy_at if D.joy_id >= 0 else Vector2(122 * k, D.size.y - 96 * k), 58 * k + m]); Z.append(line_box().grow(m))
-	if D.foes.boss_near() < 0.6: Z.append(D.bar("tilt").merge(D.bar("dist")).grow_individual(20 * k, 40 * k, 20 * k, 6 * k + m))
+	if D.foes.boss_near() < 0.6 and D.menu.o.tools: Z.append(D.bar("tilt").merge(D.bar("dist")).grow_individual(20 * k, 40 * k, 20 * k, 6 * k + m))
 	if not D.bag.toast.is_empty(): Z.append(Rect2(D.size.x / 2 - 190 * k, 0, 380 * k, 102 * k + m))
 	return Z
 func _edge(c: Vector2, to: Vector2) -> Vector2:   # баатраас to зүгт дэлгэцийн захад хүрээд, саадгүй болтол дотогшоо. Товч халхалбал хажуу тийш нь шилжинэ (зүг нь хэвээр)

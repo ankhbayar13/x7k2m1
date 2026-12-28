@@ -66,6 +66,19 @@ func _ready() -> void:
 	for n in folk + [body]: n.step(0.01)
 	horse.step(0.01); _seen()
 func _dress(n: Node3D) -> void: n.set_process(false); n.land = F.height; for m in n.part: D.munkh._share(n.part[m], D.hero.part.get(m, D.hero.part.body))
+func keep() -> Dictionary: return {"state": state, "freed": freed, "gone": gone or away, "left": left, "net": net}
+func restore(d: Dictionary) -> void:
+	var L: Array = d.get("left", left); if L.size() == 3: for i in 3: left[i] = int(L[i])
+	net = int(d.get("net", TOUGH)); state = d.get("state", "wait"); if saved(): left = [0, 0, 0]
+	for i in 3: if left[i] <= 0: knots[i].mesh = part.stub; knots[i].get_child(0).mesh = part.stub; pegs[i][1] = -1.0; vines[i].visible = false
+	if d.get("freed", false):
+		freed = true; part.netF_.visible = false; part.netS_.visible = true; for s in bars: s[1] = -1.0
+		for i in 3: var n: Node3D = folk[i]; n.duck = 0.0; n.face.mood = "smile"; n.position = at(out([1.55, 1.35, 1.5][i], [.05, -.75, .72][i])); n.rotation.y = atan2(dir_net().x, dir_net().y); n.step(0.01)
+	if saved():   # мориндоо мордсон: хүмүүсээ авч явсан, эсвэл тэднийг хүлээж байна
+		ride = 1.0; body.gesture({}); body.ride = true; horse.gait = "idle"; horse.step(0.01); horse.seat(body); bulk[2][1] = -1.0
+		if freed: for s in bulk: s[1] = -1.0
+		if freed: _vanish()
+	_seen()
 func pair() -> bool: return D.munkh.state == "follow"
 func talking() -> bool: return PLAY.has(scene)
 func saved() -> bool: return state == "saved"

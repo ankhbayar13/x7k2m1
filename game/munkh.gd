@@ -51,6 +51,11 @@ func _share(a: MeshInstance3D, b: MeshInstance3D) -> void:   # шэйдэрий�
 func at(q: Vector2) -> Vector3: return Vector3(q.x, F.height(q.x, q.y), q.y)
 func _hide() -> void: state = "hide"; body.position = at(F.MUNKH_SPOT); yaw = -70.0; body.rotation_degrees.y = yaw; body.duck = 0.85; body.face.mood = "scared"; body.face.snap()
 func talking() -> bool: return state == "talk"
+func keep() -> Dictionary: return {"met": state == "follow"}
+func restore(d: Dictionary) -> void:
+	if not d.get("met", false): return
+	state = "follow"; line = -1; body.duck = 0.0; body.armed = false; body.gesture({}); body.tip = Vector3.ZERO; body.face.mood = "happy"; body.face.look = Vector2.ZERO; body.face.snap(); body.position = D.field.move(D.hero.position - D.hero.global_basis.z * 0.75, D.hero.position.y); trail = [body.position]; run = Vector3.ZERO; lost = 0.0
+	yaw = D.yaw; body.rotation_degrees.y = yaw; body.spr.clear()
 
 # ---- тоглоомын кадр бүрд (хэсэх үед)
 func step(d: float) -> void:
