@@ -227,7 +227,7 @@ func act(d: float) -> void:   # demo.gd _process-оос зөвхөн энэ аж
 	var jq := at(F.RED_J); var mq := at(F.RED_M); var jy := _yaw(jq, body.position); var my := _yaw(mq, body.position)
 	match scene:
 		"free", "go":
-			jq = at(out(2.75, -.35)); mq = at(out(2.55, .45)); jy = _yaw(jq, at(out(1.4, 0))); my = _yaw(mq, at(out(1.4, 0)))
+			jq = at(out(2.75, -.50)); mq = at(out(2.45, -1.05)); jy = _yaw(jq, at(out(1.4, 0))); my = _yaw(mq, at(out(1.4, 0)))
 			for i in 3: var p := at(out([1.55, 1.35, 1.5][i], [.05, -.75, .72][i])); if t > i * .25 or line > 0 or scene == "go": D.munkh._go(folk[i], p, _yaw(p, jq), d, 0.9)
 			if scene == "go":
 				var p := at(out(2.3, 1.7)); var w := p - horse.position; w.y = 0.0; jy = _yaw(jq, horse.position); my = _yaw(mq, horse.position)
@@ -269,11 +269,11 @@ func _beast_act(d: float) -> void:
 		if body.act_name == "hit3" and body.act_t > body.LEN.hit3 * 0.46:
 			struck = true; hold = 0.16; jolt = 1.2; beast.flash = 1.0; beast.play("die"); at_ = 0.0; D.sparks.append([b + Vector3(0, .8, 0), 0.0]); D.sparks.append([b + Vector3(.2, .5, .2), 0.03]); for i in 10: _chip(b + Vector3(0, .7, 0))
 	if struck:
-		at_ += d; body.vel = 0.0; var f := (b - body.position).normalized(); beast.position = b + Vector3(f.x, 0, f.z) * minf(at_ * 5.0, 2.4); beast.lift = maxf(0.0, 2.6 * at_ - 4.6 * at_ * at_); beast.rotation.x = -minf(at_ * 3.0, 1.2); if at_ > 0.5: beast.fade(clampf((at_ - 0.5) / 0.6, 0.0, 1.0))
+		at_ += d; body.vel = 0.0; var f := (b - body.position).normalized(); beast.position = b + Vector3(f.x, 0, f.z) * minf(at_ * 5.0, 2.4); beast.lift = maxf(0.0, 2.6 * at_ - 4.6 * at_ * at_); beast.rotation.x = -minf(at_ * 3.0, 1.2);
 		D.munkh.body.face.mood = "wow"; if at_ > 0.7: horse.gait = "rear" if at_ < 2.0 else "idle"; body.face.mood = "bold"
 		if at_ > 1.1 and body.armed and body.act_name == "": body.act("sheath")
 		if at_ > 2.5: _over(); return
-	beast.step(d)
+	beast.step(d); if at_ > 0.5 and struck: beast.fade(clampf((at_ - 0.5) / 0.6, 0.0, 1.0))
 
 # ---- мордох: моринд ойртож, эмээл дээр үсэрнэ
 func _mount(d: float) -> void:
@@ -346,6 +346,10 @@ func _ride(x: float, z: float, v: float, d: float) -> float:   # морийг (x
 func fight_step(d: float) -> void:
 	if aid == "": return
 	at_ += d; var m: Node3D = D.mob; var h: Node3D = D.hero
+	if D.over > 0.0 and aid in ["stand", "lane"]:   # тулаан дууслаа: зогсоно
+		horse.gait = "idle"; horse.vel = 0.0; horse.rotation.y = lerp_angle(horse.rotation.y, signf(m.position.x - horse.position.x) * .9, 1.0 - exp(-d * 4.0)); horse.step(d); body.rush = move_toward(body.rush, 0.0, d * 4.0); body.step(d); horse.seat(body); for p in pack: if p.w <= 0.0 and p.hp: p.hp = false; p.t = 0.0; p.v = 0.0; p.n.play("die")
+		for p in pack: if not p.hp: p.t += d; p.n.fade(clampf(p.t / .6, 0.0, 1.0)); p.n.step(d); p.n.visible = p.t < .6
+		return
 	if aid == "ready":
 		if D.foes.bound > 0 and m.act == "hold" and m.t > 0.45:
 			aid = "in"; at_ = 0.0; side = signf(h.position.x - m.position.x); if side == 0.0: side = -1.0

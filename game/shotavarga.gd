@@ -1,4 +1,4 @@
-# Ойн аварга: godot --fixed-fps 60 --resolution 1688x780 -s shotavarga.gd -- хавтас win|lose|naive|body|talk|giant [none]. none: зураггүй (--headless). SEED, HP=.7 (үлдэх амь), SLING=1
+# Ойн аварга: godot --fixed-fps 60 --resolution 1688x780 -s shotavarga.gd -- хавтас win|lose|naive|body|talk|giant [none]. none: зураггүй (--headless). SEED, HP=.7 (үлдэх амь), SLING=1, HONGOR=1|2 (морьтой орж ирнэ)
 # win: сануулгыг дагана, 3-р үед исгэрүүлж, үсэрч зангилааг цохино; naive: сануулга харгалзахгүй, зогсоход нь цохино; body: зогссон үед нь биеийг нь цохино (хаагдах ёстой); talk: ойгоор ойртохоос эхлээд яриа дуустал
 extends "res://shotfield.gd"
 var i := 0; var seen := {}; var bad := 0; var pic := false; var a: PackedStringArray
@@ -20,6 +20,7 @@ func _initialize() -> void:
 		D.joy = Vector2.ZERO; await watch("giant"); await wait(80); ok(D.fight and D.mob.kind == "boss", "fight with him"); print("bad ", bad); quit(); return
 	if how == "talk":
 		put(o.x, o.y + 5.0, 180); D.munkh.body.position = D.hero.position; await wait(40); D.joy = Vector2(0, -1); await wait(120); ok(not D.saga.on and not D.fight and D.hero.position.z > o.y + 0.8, "without Munkh no fight, z %.2f" % (D.hero.position.z - o.y)); D.joy = Vector2.ZERO
+	if OS.has_environment("HONGOR"): D.hongor.state = "saved"; D.hongor.freed = true; D.hongor.gone = OS.get_environment("HONGOR") == "1"; D.hongor.freed = D.hongor.gone   # 1: хүмүүсээ хүргэсэн, 2: морь л суларсан
 	D.munkh.state = "follow"; put(o.x + 0.3, o.y + 5.4, 180); D.munkh.body.position = D.field.solve(Vector3(o.x - 0.4, 0, o.y + 6.2)); D.munkh.trail = []; await wait(50); if pic: await shoot("map")
 	var n := 0; D.joy = Vector2(0, -1)
 	while not D.saga.on and n < 400: await wait(1); n += 1
@@ -61,13 +62,15 @@ func _initialize() -> void:
 				if ad > 1.55: D.joy.x = to
 				elif not D.hero.busy(): D.do("hit")
 		if m.stage == 2 and m.act == "roar" and m.t < 0.02: closed += 1; if how == "body" and closed >= 2: how = "win"
+		if pic and D.hongor.aid in ["in", "stand", "lane"]:
+			for q in {"in": [.1, .5, .75, .9], "stand": [.05, .4, .9, 1.5], "lane": [.3, .8, 1.4, 2.2, 3.0, 4.2, 6.0, 8.0]}[D.hongor.aid]: var key2 := "%s%.2f" % [D.hongor.aid, q]; if D.hongor.at_ >= q and not seen.has(key2): seen[key2] = 1; await shoot(key2)
 		if pic and i < 60:
 			var key: String = m.act + str(m.stage) + ("_" + D.hero.act_name if D.hero.act_name in ["hurt", "down", "roll"] else "") + ("_jump" if m.act == "still" and D.hero.lift > 0.3 and D.hero.busy() else "") + ("_song" if D.sling.song >= 0.4 else "")
-			var at: float = {"slam": 0.14, "sweep": 0.13, "pound": 0.25, "roar": 0.8, "root": 0.12, "grab": 0.12, "hold": 0.5, "wind_slam": 0.6, "wind_pound": 0.5, "wind_root": 0.7, "wind_grab": 0.7, "wind_sweep": 0.6, "still": 0.9, "flinch": 0.15, "die": 0.4}.get(m.act, 0.25)
+			var at: float = {"slam": 0.14, "sweep": 0.13, "pound": 0.25, "roar": 0.8, "root": 0.12, "grab": 0.12, "hold": 0.3, "wind_slam": 0.6, "wind_pound": 0.5, "wind_root": 0.7, "wind_grab": 0.7, "wind_sweep": 0.6, "still": 0.9, "flinch": 0.15, "die": 0.4}.get(m.act, 0.25)
 			if key.contains("jump"): at = 0.0
 			if not seen.has(key) and m.t > at: seen[key] = 1; await shoot(key)
 			if m.act == "die": for q in [1.3, 2.2, 3.4]: if m.t > q and not seen.has("die%.1f" % q): seen["die%.1f" % q] = 1; await shoot("die%.1f" % q)
-	print(a[1], ": %.1f s, hp %d, foe %d, stage %d, knots %d, closed %d, taps %d, hits " % [n / 60.0, D.hp, D.mhp, A.stage, A.knots, closed, taps], hits, " acts ", acts, " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+	print(a[1], ": %.1f s, hp %d, foe %d, stage %d, knots %d, closed %d, taps %d, hits " % [n / 60.0, D.hp, D.mhp, A.stage, A.knots, closed, taps], hits, " acts ", acts, " aid ", D.hongor.aid, " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	if A.calm:
 		if D.saga.on: await watch("heal")
 		await wait(60); if pic: await shoot("after"); ok(not D.fight and A.visible and A.act == "sit" and D.munkh.state == "follow", "guardian stays, no fight"); put(o.x, o.y + 1.6, 180); await wait(120); ok(not D.fight and D.trans < 0.0, "touching him starts nothing")

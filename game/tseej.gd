@@ -285,7 +285,7 @@ func page(ui: Control, PAGE: Array, t: float) -> void:   # «Туулийн ху
 		put.call(y, p[0], 16, red); y += 27 * k
 		for q in _wrap(p[1], w - 64 * k, 19): put.call(y, q, 19, ink); y += 26 * k
 		y += 12 * k
-	if t > 0.9: var b := Rect2(r.get_center().x - 62 * k, r.end.y - 58 * k, 124 * k, 38 * k); N._box(ui, b, Color(0.42, 0.22, 0.10), YELLOW, 2.0, 18); D._text("Хаах", b.get_center(), 17)
+	if t > 0.9: var b := Rect2(r.get_center().x - 62 * k, r.end.y - (58 if r.position.y + 46 * k + y < r.end.y - 36 * k else 20) * k, 124 * k, 38 * k); N._box(ui, b, Color(0.42, 0.22, 0.10), YELLOW, 2.0, 18); D._text("Хаах", b.get_center(), 17)
 func mark() -> void:   # газрын зураг дээрх тэмдэг: уулзаагүй бол толгой дээр нь, оньсого дутуу бол толин дээр
 	if not stage.visible or D.trans >= 0.0: return
 	var p := body.position + Vector3(0, 1.0, 0) if state == "wait" else at(F.MIRROR[step_]) + Vector3(0, 1.25, 0); if state in ["wait", "puzzle"] and p.distance_to(D.hero.position) < 8.0 and not D.cam.is_position_behind(p): D._text("!", D.at(p + Vector3(0, 0.04 * sin(Time.get_ticks_msec() * 0.005), 0)), 26, YELLOW)

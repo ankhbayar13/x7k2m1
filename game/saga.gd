@@ -116,6 +116,7 @@ func act(d: float) -> void:
 	if name_ == "heal":   # аварга ярьж буй хүн рүү харна; сэрээд эргэн тойрноо харна
 		var g := Vector3(0, 26.0 * sin(t * 1.6), 0) if line == 1 and not full else (Vector3(2, -4, 0) if l[0] == "m" or l[6] == "" and l[1].contains("Мөнх") else Vector3(-2, 8, 0)); a.spin = a.spin.lerp(g, 1.0 - exp(-d * 3.0))
 	a.vel = 0.0; a.step(d); if map(): D.foes.clock += d
+	else: D.hongor.fight_step(d)   # ард нь Хонгор тулалдсаар
 	_camera(d); D.ui.queue_redraw()
 func _camera(d: float) -> void:
 	var l := L(); var o := av().position; var h: Vector3 = D.hero.position; var b: Vector3 = D.munkh.body.position; var A := Vector3.ZERO; var f := 5.0; var r := 0.0; var up := 5.0; var k := 1.0 - exp(-d * 3.0)
