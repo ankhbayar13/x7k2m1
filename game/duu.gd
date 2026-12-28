@@ -122,4 +122,4 @@ func _music(d: float) -> void:
 	for n in MAP.MUSIC: _want(n, (0.35 if paused or D.flee.on else 1.0) if n == m else 0.0, 0.5 if m in ["fight", "boss"] else 2.2)
 	var p: Vector3 = D.hero.position; var q := Vector2(p.x, p.z); var out: bool = not D.fight; var w := 99.0; var s: PackedFloat32Array = D.Field.map.stream
 	for i in range(0, s.size() - 1, 24): w = minf(w, q.distance_to(Vector2(s[i], s[i + 1])))
-	_want("oi", 0.55 if out else 0.18, 1.5); _want("gorhi", 0.7 * pow(clampf(1.0 - w / 9.0, 0.0, 1.0), 1.5) if out else 0.0, 0.8); _want("gal", 0.6 * clampf(1.0 - q.distance_to(D.Field.FIRE) / 6.0, 0.0, 1.0) if out else 0.0, 0.8)
+	_want("oi", 0.4 if out else 0.12, 1.5); _want("gorhi", 0.7 * pow(clampf(1.0 - w / 9.0, 0.0, 1.0), 1.5) if out else 0.0, 0.8); _want("gal", 0.6 * clampf(1.0 - q.distance_to(D.Field.FIRE) / 6.0, 0.0, 1.0) if out else 0.0, 0.8)

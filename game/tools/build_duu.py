@@ -25,7 +25,8 @@ def pad(x, s): return np.concatenate([x, np.zeros(int(s * SR))])
 def room(x, s=.5, wet=.25, hi=5000):   # богино цуурай
     n = int(s * SR); ir = R.randn(n) * np.exp(-np.arange(n) / SR * 6.5 / s); ir = filt(ir, 200, hi, 1); ir /= np.sqrt((ir ** 2).sum()); y = np.zeros(len(x) + n); y[:len(x)] = x; w = fftconvolve(x, ir); y[:len(w)] += wet * w; return y
 def bell(f, s, parts=((1, 1), (2.76, .5), (5.4, .25), (8.9, .12))): t = T(s); return sum(g * np.sin(PI2 * f * r * t) * np.exp(-t * (3.0 + 1.6 * r) / s) for r, g in parts) * np.minimum(1, t / .002)
-def thump(f0, f1, s): n = int(s * SR); return np.sin(sweep(f0, f1, s, .5)) * env(n, .003, s, 5)
+def thump(f0, f1, s):   # утасны жижиг чанга яригч 300 Гц-ээс доошхыг бараг гаргадаггүй: дээд давтамжийг нь нэмж өгнө
+    n = int(s * SR); p = sweep(f0, f1, s, .5); return np.sin(p) * env(n, .003, s, 5) + sum(g * np.sin(h * p) * env(n, .002, s * d, 5) for h, g, d in ((2, .55, .8), (3, .5, .65), (5, .38, .5), (7, .25, .4)))
 def tone(f, s, a=.01, p=4, h=(1, .4, .2, .1)): t = T(s); return sum(g * np.sin(PI2 * f * (i + 1) * t) for i, g in enumerate(h)) * env(len(t), a, s, p)
 def ks(f, s, bright=.5, seed=0):   # татсан утас (товшуур)
     n = int(SR / f); r = np.random.RandomState(seed + int(f)); b = r.uniform(-1, 1, n); b = np.convolve(b, np.ones(3) / 3, 'same') * (1 - bright) + b * bright; N = int(s * SR); o = np.zeros(N + n); o[:n] = b; dec = .5 * .5 ** (1 / (f * s * .5))
@@ -33,7 +34,11 @@ def ks(f, s, bright=.5, seed=0):   # татсан утас (товшуур)
     return o[:N] * np.minimum(1, np.arange(N)[::-1] / 800)
 S = {}
 # [дуу, чанга 0..1, өндөр нь бага зэрэг санамсаргүй өөрчлөгдөх үү]
-def add(n, x, g=1.0, vary=1): x = np.asarray(x, float); x = filt(x, 40); x /= np.abs(x).max() + 1e-9; k = min(len(x), 400); x[-k:] *= np.linspace(1, 0, k); S[n] = (x, g, vary)
+IMPACT = 'hit hit_big hurt slam crack chop tread land step step_wood step_stone hoof hoofs rolling burst fall roll door chest growl roar'.split()   # утсан дээр тод сонсогдохоор нягтруулна
+def add(n, x, g=1.0, vary=1):
+    x = np.asarray(x, float); x = filt(x, 75); x /= np.abs(x).max() + 1e-9
+    if n in IMPACT: x = x * .8 + 1.5 * filt(x, 420, None, 1); x = np.tanh(2.4 * x / np.abs(x).max())
+    x /= np.abs(x).max() + 1e-9; k = min(len(x), 400); x[-k:] *= np.linspace(1, 0, k); S[n] = (x, g, vary)
 
 def sfx():
     # сэлэм, бие
@@ -55,7 +60,7 @@ def sfx():
     # Мөнх: чавх, исгэрээ
     t = T(.24); add('pull', filt(noise(.24), 700, 2500) * (np.sin(PI2 * 46 * t * (1 + t)) > .3) * np.linspace(.3, 1, len(t)) + .25 * np.sin(sweep(180, 330, .24)), .32); add('sling', mix((ks(190, .22, .9), 0, 1), (sw(.16, 1500, 5000), .01, .7), (thump(320, 150, .05), 0, .5)), .55)
     add('bonk', mix((tone(620, .16, .001, 7, (1, .3, .5)), 0, 1), (tone(930, .10, .001, 7), .0, .5), (thump(300, 160, .08), 0, .9)), .7); add('stars', room(mix(*[(bell(f, .30), i * .085, .6) for i, f in enumerate([1568, 1976, 1760, 2093, 1568, 1976])]), .3), .26, 0)
-    add('whistle', whistle([(0, .30, 76), (.28, .22, 79), (.48, .62, 81), (1.08, .22, 79), (1.28, .22, 76), (1.48, .85, 74)]), .5, 0)
+    add('whistle', whistle([(0, .30, 88), (.28, .22, 91), (.48, .62, 93), (1.08, .22, 91), (1.28, .22, 88), (1.48, .85, 86)]), .4, 0)
     # мангасууд
     v = lambda s, f0, f1, rough=30, form=(500, 1100, 2400), breath=.35: _voice(s, f0, f1, rough, form, breath)
     add('leaf', np.concatenate([filt(noise(.36), 2200, 8000) * (.35 + .65 * np.abs(np.interp(T(.36), np.linspace(0, .36, 14), R.uniform(0, 1, 14)))) * np.sin(np.linspace(0, np.pi, int(.36 * SR))) ** .7]), .32)
@@ -140,7 +145,7 @@ def fight():   # 138 bpm, давхих хэмнэл
 def boss():   # 104 bpm, хүнд бөмбөр, хөөмий, чичрүүлсэн хуур
     q = 60 / 104; bar = 4 * q; N = 20; L = []; t = lambda b, x: b * bar + x * q; root = [45, 45, 46, 45, 45, 45, 41, 40, 45, 45] * 2
     for b in range(N):
-        r = root[b]; L += [(drum('B'), t(b, 0), .9), (drum('B'), t(b, 1.5), .55), (drum('B'), t(b, 2.5), .75), (drum('d'), t(b, 1), .45), (drum('d'), t(b, 3), .55), (drum('d'), t(b, 3.5), .40)] + [(drum('t'), t(b, x), .22) for x in np.arange(0, 4, .5)]
+        r = root[b]; L += [(drum('B'), t(b, 0), .7), (drum('B'), t(b, 1.5), .55), (drum('B'), t(b, 2.5), .75), (drum('d'), t(b, 1), .45), (drum('d'), t(b, 3), .55), (drum('d'), t(b, 3.5), .40)] + [(drum('t'), t(b, x), .22) for x in np.arange(0, 4, .5)]
         if b % 5 == 4: L += [(drum('D'), t(b, x), .4 + .1 * i) for i, x in enumerate((2, 2.5, 3, 3.25, 3.5, 3.75))]
         trem = khuur([(0, bar * .97, r)], 1.6, .02) + .8 * khuur([(0, bar * .97, r + 7)], 1.5, .02); tt = np.arange(len(trem)) / SR; L.append((trem * (.45 + .55 * np.maximum(0, np.sin(PI2 * tt * 2 / q))) , t(b, 0), .30))
         for x, m in ((0, 0), (.75, 0), (1.5, 1), (2.5, 0), (3.25, -2)): L.append((ks(hz(r + m), .6, .8, b), t(b, x), .34))
@@ -149,8 +154,9 @@ def boss():   # 104 bpm, хүнд бөмбөр, хөөмий, чичрүүлсэ
     L += [(khoomii(45, bar * 2, [(0, 6), (bar * .7, 8), (bar * 1.4, 7), (bar * 2, 6)]), t(0, 0), .7), (khoomii(45, bar * 2, [(0, 9), (bar, 8), (bar * 2, 6)]), t(10, 0), .7)]
     return wrap(L, N * bar, .24, 1.4)
 def oi():   # ой: салхи, навч, хэдэн шувуу
-    s = 26.0; n = int(s * SR); w = noise(s * 1.2)[:n + 2 * SR]; m = lambda k, a, b, r: np.interp(np.arange(n + 2 * SR) / SR % s, np.linspace(0, s, k + 1), np.append((v := r.uniform(a, b, k)), v[0])); r = np.random.RandomState(5); x = filt(w, 120, 480) * m(9, .35, 1, r) * 1.2 + filt(w, 1800, 6500) * m(17, .02, .16, r)
-    x = x[:n] * 1.0 + 0; f = SR; k = np.linspace(0, 1, f); y = filt(w, 120, 480) * m(9, .35, 1, np.random.RandomState(5)) * 1.2; x[:f] = x[:f] * k + (x[n - f:n] * 0 + y[n:n + f]) * (1 - k); L = [(x * .5, 0, 1)]
+    s = 26.0; n = int(s * SR); f = 2 * SR; w = noise(s + 2); r = np.random.RandomState(5); v = r.uniform(.35, 1, 9); u = r.uniform(.02, .16, 17); t = (np.arange(n + f) / SR) % s
+    x = filt(w, 200, 620)[:n + f] * np.interp(t, np.linspace(0, s, 10), np.append(v, v[0])) + filt(w, 1800, 6500)[:n + f] * np.interp(t, np.linspace(0, s, 18), np.append(u, u[0])); k = np.linspace(0, 1, f) ** .5
+    x[:f] = x[:f] * k + x[n:n + f] * k[::-1]; L = [(x[:n] * .16, 0, 1)]
     def chirp(f0, f1, d): t = T(d); return np.sin(sweep(f0, f1, d)) * np.sin(np.linspace(0, np.pi, len(t))) ** 1.3
     for a, kind in [(1.6, 0), (4.9, 1), (8.2, 2), (11.0, 0), (13.8, 1), (17.1, 3), (19.6, 2), (22.8, 0)]:
         g = r.uniform(.05, .10)
@@ -184,5 +190,5 @@ if __name__ == '__main__':
         open(f'{here}/../duu_map.gd', 'w').write(f'# tools/build_duu.py үүсгэсэн: нэр -> [duu.mp3 дахь эхлэл, урт (сек), өндөр нь бага зэрэг өөрчлөгдөж дуугарах эсэх]\nextends RefCounted\nconst SFX := {{\n\t{G}}}\nconst MUSIC := ["calm", "fight", "boss"]\n')
     for n, (f, sr, kb, g) in LOOP.items():
         if only and n not in only: continue
-        x = level(f(), {'calm': .11, 'fight': .16, 'boss': .17, 'oi': .07, 'gorhi': .10, 'gal': .08}[n]); s = len(x) / SR; k = int(PAD * SR); wav(f'/tmp/duu/{n}.wav', x); mp3(f'{OUT}/{n}.mp3', np.concatenate([x[-k:], x, x[:k]]), sr, kb); M['loops'][n] = [f'{n}.mp3', PAD, round(PAD + s, 5), g]; print(n, round(s, 2))
+        x = level(f(), {'calm': .11, 'fight': .16, 'boss': .17, 'oi': .045, 'gorhi': .07, 'gal': .06}[n]); s = len(x) / SR; k = int(PAD * SR); wav(f'/tmp/duu/{n}.wav', x); mp3(f'{OUT}/{n}.mp3', np.concatenate([x[-k:], x, x[:k]]), sr, kb); M['loops'][n] = [f'{n}.mp3', PAD, round(PAD + s, 5), g]; print(n, round(s, 2))
     M['loops'] = {n: M['loops'][n] for n in LOOP if n in M['loops']}; json.dump(M, open(f'{OUT}/duu.json', 'w'), separators=(',', ':'))
