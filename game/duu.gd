@@ -72,7 +72,8 @@ func _foes() -> void:
 		if s == "!": play("alert", 0.6)
 		elif s.ends_with("хатуу"): play("clank", 0.8)
 		elif s.contains("/"): play("knot", 0.9, 1.2)
-		elif n[3] == Color(1, 0.36, 0.26): if D.hero.act_name != "hurt" and D.hero.act_name != "down": play("hurt", 0.6)
+		elif n[3] == Color(1, 0.36, 0.26):
+			if D.hero.act_name != "hurt" and D.hero.act_name != "down": play("hurt", 0.6)
 		elif int(s) > 0: play("hit_big" if int(s) >= 13 else "hit", 0.95)
 	seen = D.nums.duplicate()
 	if ch("shots", F.shots.size()) and F.shots.any(func(w): return w.kind == "wave" and w.t < 0.05): play("rolling", 0.5, 0.7)
