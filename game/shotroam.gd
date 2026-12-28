@@ -1,7 +1,7 @@
 # Газрын зураг дээрх дайсан бүр, босс: godot --fixed-fps 60 -s shotroam.gd -- хавтас [none]. Хүрэхэд тулаан эхлэх, тойрч гарах, босст хүрэх зэргийг шалгана
 extends "res://shotfield.gd"
 func _initialize() -> void:
-	var a := OS.get_cmdline_user_args(); var pic := a.size() < 2; D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(8); var i := 0; RenderingServer.render_loop_enabled = false
+	var a := OS.get_cmdline_user_args(); var pic := a.size() < 2; D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(8); D.f3.pick = "side"; var i := 0; RenderingServer.render_loop_enabled = false
 	for f in D.foes.all:
 		if f.kind == "avarga": continue   # shotavarga.gd
 		D.peace = 99.0; D.bag.toast = []; var to: Vector2 = Vector2(-f.home.x, -f.home.z).normalized(); if to == Vector2.ZERO: to = Vector2.DOWN
