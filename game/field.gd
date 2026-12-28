@@ -49,8 +49,8 @@ var mats: Array[ShaderMaterial] = []
 var solid: Array = []                # [төв, радиус, дээд өндөр]
 var shade: Array = []                # модны сүүдэр: [төв, радиус, хүч]
 # дүрийг халхалсан модыг цэгчилж нэвт харуулна
-const FADE := "uniform vec3 hero = vec3(0.); uniform vec3 eye = vec3(0., 5., 5.); varying float vis;
-float cover(vec3 o){ float dz = o.z - hero.z; float ray = hero.y + dz * (eye.y - hero.y) / max(eye.z - hero.z, .3) - o.y; return smoothstep(1.6, .9, abs(o.x - hero.x)) * smoothstep(-1.3, -.6, dz) * (1. - smoothstep(TALL, TALL + .7, ray)); }
+const FADE := "uniform vec3 hero = vec3(0.); uniform vec3 eye = vec3(0., 5., 5.); uniform vec2 fwd = vec2(0., 1.); varying float vis;
+float cover(vec3 o){ float dz = dot(o.xz - hero.xz, fwd); float ray = hero.y + dz * (eye.y - hero.y) / max(dot(eye.xz - hero.xz, fwd), .3) - o.y; return smoothstep(1.6, .9, abs(dot(o.xz - hero.xz, vec2(fwd.y, -fwd.x)))) * smoothstep(-1.3, -.6, dz) * (1. - smoothstep(TALL, TALL + .7, ray)); }
 float dith(vec2 f){ return fract(52.9829189 * fract(dot(floor(f), vec2(.06711056, .00583715)))); }"
 const Tex := preload("res://tex.gd")
 const TREE := "shader_type spatial; render_mode unshaded; " + Tex.GRASS + "varying vec3 wp; varying vec3 wn; varying vec4 vc; %s
@@ -126,6 +126,7 @@ var nook: Array = []
 var lid: Node3D
 var opened := -1.0                   # авдар: -1 түгжээтэй, 0..1 нээгдэж байна
 var told := 0.0
+var crisp := 10.0                    # үүнээс цааш мод хөнгөн загвартай (tul3.gd багасгана)
 var seen := [Vector3.INF, Basis()]
 var grid := {}                       # саадыг 2 м-ийн нүдээр: move() хурдан
 func build() -> void:
@@ -153,8 +154,8 @@ func _haze(c: String) -> String: return c.replace(OLD, FAR).replace("FOGC", "vec
 func _plant(k: String, how: String) -> ShaderMaterial:
 	var w: Array = KIND[k]; var key := str(how, w); if shared.has(key): return shared[key]
 	if not shaders.has(how):
-		var c: String = _haze((TLINE.replace("ALBEDO = vec3(.030, .038, .026);", "ALBEDO = mix(vec3(.030, .038, .026), FOGC, %s);" % OLD) if how == "line" else TREE) % FADE); var q := "smoothstep(1.6, .9, abs(o.x - hero.x))"; assert(c.contains(q))
-		c = c.replace(q, "(1. - smoothstep(1. + wide, 1.8 + wide, abs(o.x - hero.x) - 1.4 * clamp(dz / max(eye.z - hero.z, .3) - .1, 0., .9)))").replace("vis = 1. - .80 * cover(o);", "vis = 1. - mix(.82, 1., smoothstep(.12, .45, (o.z - hero.z) / max(eye.z - hero.z, .3))) * cover(o);").replace("smoothstep(.8, 1.8, length(wp - eye))", "smoothstep(1.2, 2.8, length(wp - eye))").replace("length(wp - eye) < 1.8", "length(wp - eye) < 2.8").replace("SWAY", "sway").replace("TALL", "tall").replace("shader_type spatial;", "shader_type spatial; uniform float sway; uniform float tall; uniform float wide; uniform float glow;")
+		var c: String = _haze((TLINE.replace("ALBEDO = vec3(.030, .038, .026);", "ALBEDO = mix(vec3(.030, .038, .026), FOGC, %s);" % OLD) if how == "line" else TREE) % FADE); var q := "smoothstep(1.6, .9, abs(dot(o.xz - hero.xz, vec2(fwd.y, -fwd.x))))"; assert(c.contains(q))
+		c = c.replace(q, "(1. - smoothstep(1. + wide, 1.8 + wide, abs(dot(o.xz - hero.xz, vec2(fwd.y, -fwd.x))) - 1.4 * clamp(dz / max(dot(eye.xz - hero.xz, fwd), .3) - .1, 0., .9)))").replace("vis = 1. - .80 * cover(o);", "vis = 1. - mix(.82, 1., smoothstep(.12, .45, dot(o.xz - hero.xz, fwd) / max(dot(eye.xz - hero.xz, fwd), .3))) * cover(o);").replace("smoothstep(.8, 1.8, length(wp - eye))", "smoothstep(1.2, 2.8, length(wp - eye))").replace("length(wp - eye) < 1.8", "length(wp - eye) < 2.8").replace("SWAY", "sway").replace("TALL", "tall").replace("shader_type spatial;", "shader_type spatial; uniform float sway; uniform float tall; uniform float wide; uniform float glow;")
 		if how != "line": c = c.replace("ALBEDO = mix(c", "c *= mix(vec3(1.02, 1.0, .96), vec3(.70, .84, 1.08), %s); c = mix(c, vc.rgb * (1.25 + .2 * sin(TIME * 1.8 + wp.x * 2. + wp.z)), glow * vc.a); ALBEDO = mix(c" % DUSK)
 		if how == "small": c = c.replace("render_mode unshaded;", "render_mode unshaded, cull_disabled;").replace("void vertex(){ vec3 o = MODEL_MATRIX[3].xyz;", "void vertex(){ vec3 o = MODEL_MATRIX[3].xyz; VERTEX *= 1. - smoothstep(8.5, 10.5, min(length(o.xz - hero.xz), length(o.xz - eye.xz)));")
 		var sh := Shader.new(); sh.code = c; shaders[how] = sh
@@ -178,7 +179,7 @@ func _cull(hero: Vector3, eye: Vector3, cam: Camera3D) -> void:
 			var c := Vector2(-28 + (i + .5) * CELL, -76 + (j + .5) * CELL); var a := minf(c.distance_to(h), c.distance_to(e)); if a > 19.5: continue
 			var ok := true; for p in P: if p.distance_to(Vector3(c.x, 2.4, c.y)) - (absf(p.normal.x) + absf(p.normal.z)) * 3.9 - absf(p.normal.y) * 3.2 > 0.0: ok = false; break
 			if not ok: continue
-			if a < 10.0: near.append(i + j * CX)
+			if a < crisp: near.append(i + j * CX)
 			else: far.append(i + j * CX)
 			if a < 13.0: low.append(i + j * CX)
 	for v in veg:

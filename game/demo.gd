@@ -14,6 +14,7 @@ const Saga := preload("res://saga.gd")
 const Tseej := preload("res://tseej.gd")
 const Hongor := preload("res://hongor.gd")
 const Quest := preload("res://quest.gd")
+const Tul3 := preload("res://tul3.gd")
 const Save := preload("res://save.gd")
 const Menu := preload("res://menu.gd")
 const Duu := preload("res://duu.gd")
@@ -33,6 +34,7 @@ var saga: Node3D              # Ойн аваргын үзэгдлүүд, яри
 var tseej: Node3D             # Алтанцээж: яриа, сүүдрийн оньсого (tseej.gd)
 var hongor: Node3D            # Хонгор, морь, баригдсан хүмүүс (hongor.gd)
 var coil: MeshInstance3D      # Жангарыг ороосон үндэс
+var f3: Node3D                # туршилт: араас харсан 3D тулаан (tul3.gd)
 var quest: Control            # даалгаврын мөр, зам заагч (quest.gd)
 var save: Node                # явц хадгалах (save.gd)
 var menu: Node                # түр зогсоох цэс, тохиргоо (menu.gd)
@@ -117,6 +119,7 @@ void fragment(){
 }"
 	m.shader = sh; fog.material = m
 	ui = Control.new(); ui.mouse_filter = Control.MOUSE_FILTER_IGNORE; cl.add_child(ui); ui.draw.connect(_draw_ui); quest = Quest.new(); quest.D = self; ui.add_child(quest)
+	f3 = Tul3.new(); f3.D = self; add_child(f3)
 	menu = Menu.new(); menu.D = self; add_child(menu); save = Save.new(); save.D = self; duu = Duu.new(); duu.D = self; add_child(save); add_child(duu)   # сүүлд: бусад хэсэг бүгд бэлэн
 	get_viewport().size_changed.connect(_fit); _fit(); _camera(1.0); _warm()
 func options(o: Dictionary) -> void: menu.o = o; knob.tilt = o.tilt; knob.dist = o.dist; duu.js = save.js; duu.levels(o)   # хадгалсан тохиргоо
@@ -162,6 +165,7 @@ func _input(ev: InputEvent) -> void:
 		return
 	if tseej.on: tseej.input(ev); return
 	if hongor.on: hongor.input(ev); return
+	if f3.on: f3.input(ev); return
 	if munkh.talking():
 		if ev is InputEventScreenTouch and ev.pressed: munkh.tap(to_l(ev.position))
 		elif ev is InputEventKey and ev.pressed and not ev.echo: munkh.tap(Vector2.ZERO if ev.keycode != KEY_ESCAPE else munkh.skip_box().get_center())
@@ -263,6 +267,7 @@ func _process(d: float) -> void:
 		return
 	if tseej.on: tseej.act(d); return
 	if hongor.on: hongor.act(d); return
+	if f3.on: f3.act(d); return
 	if munkh.talking(): munkh.act(d); return   # ярианы үед ч
 	_shift(d); punch = maxf(0.0, punch - d * 4.0); stop -= d
 	for n in nums: n[2] += d
@@ -422,13 +427,14 @@ func _draw_ui() -> void:
 	if saga.on: saga.draw(ui); return
 	if tseej.on: tseej.draw(ui); return
 	if hongor.on: hongor.draw(ui); return
+	if f3.on: f3.draw(ui); return
 	if munkh.talking(): munkh.draw(ui); return
 	var k := u(); var hide := trans >= 0.25 and trans < 0.75
 	for s in sparks:
 		var p := at(s[0]); var f: float = s[1] / 0.22; var r := 46.0 * k * (0.5 + f)
 		for i in 8: var a := Vector2.from_angle(i * TAU / 8 + 0.3) * r * (1.0 if i % 2 == 0 else 0.62); ui.draw_line(p + a * (0.25 + 0.6 * f), p + a, Color(1, 0.97, 0.8, 1.0 - f), 5 * k * (1.0 - f) + 1.0, true)
 	if not hide:
-		foes.draw(ui); if not fight: munkh.mark(); tseej.mark(); hongor.mark()
+		foes.draw(ui); if not fight: munkh.mark(); tseej.mark(); hongor.mark(); f3.mark()
 		for n in nums: _text(n[1], at(n[0]) - Vector2(0, 46 * k * n[2]), 26 if n[1] != "!" else 34, Color(n[3], 1.0 - smoothstep(0.55, 0.9, n[2])))
 		if over > 0.5 and trans < 0.45: _text(("Яллаа!" if mob.kind != "avarga" else "Зангилаа хагарлаа!") if mhp <= 0.0 else "Ялагдлаа", Vector2(size.x / 2, 92 * k), 40, YELLOW if mhp <= 0.0 else Color(0.85, 0.80, 0.95))
 	if trans < 0.0 and not fight and spot.is_empty() and hero.act_name != "vault" and not Field.spot(hero.position).is_empty(): _text("Дээш түлхэж авирна", at(hero.position + Vector3(0, 1.3, 0)), 15)

@@ -56,13 +56,13 @@ func _hero() -> void:
 	var side := int(fposmod(h.ph - 0.25, 1.0) * 2.0)
 	if ch("foot", side) and h.vel > 0.12 and h.lift <= 0.02 and h.act_name in ["", "sheath"] and h.climb == "": play(BIG[ground()], (0.22 if D.low else 0.34 + 0.22 * clampf(h.vel - 0.8, 0.0, 1.0)))
 	if ch("climb", int(h.position.y / 0.32) if h.climb != "" else -9) and h.climb != "": play("cloth" if h.climb == "rope" else BIG["wood" if h.climb == "ladder" else "stone"], 0.5)
-	var S: Node3D = D.sling
+	var S: Node3D = D.sling if not D.f3.on else D.f3.sling
 	if up("pull", S.pull, -0.5): play("pull", 0.7)
 	if up("fly", S.fly, -0.5): play("sling", 0.8)
 	if up("song", S.song, -0.5): play("whistle", 1.0)
 func _foes() -> void:
 	var F: Node3D = D.foes; var m: Node3D = D.mob
-	if D.fight and _again("mob", m.kind + m.act, m.t):
+	if (D.fight or D.f3.on) and _again("mob", m.kind + m.act, m.t):
 		if m.act == "stun": play("bonk", 0.9); play("stars", 0.7, 1.0, 0.1)
 		_all(FOE.get(m.kind, {}).get(m.act, []))
 	if D.fight and m.big and m.act == "walk" and ch("tread", int(m.ph * 2.0)) and absf(m.vel) > 0.2: play("tread", 0.6, 1.0 if m.kind == "boss" else 0.8)
@@ -72,7 +72,8 @@ func _foes() -> void:
 		if s == "!": play("alert", 0.6)
 		elif s.ends_with("хатуу"): play("clank", 0.8)
 		elif s.contains("/"): play("knot", 0.9, 1.2)
-		elif n[3] == Color(1, 0.36, 0.26): if D.hero.act_name != "hurt" and D.hero.act_name != "down": play("hurt", 0.6)
+		elif n[3] == Color(1, 0.36, 0.26):
+			if D.hero.act_name != "hurt" and D.hero.act_name != "down": play("hurt", 0.6)
 		elif int(s) > 0: play("hit_big" if int(s) >= 13 else "hit", 0.95)
 	seen = D.nums.duplicate()
 	if ch("shots", F.shots.size()) and F.shots.any(func(w): return w.kind == "wave" and w.t < 0.05): play("rolling", 0.5, 0.7)
@@ -113,6 +114,7 @@ func music() -> String:
 	if D.saga.on: return "boss" if D.saga.name_ in ["stop", "giant"] else "calm"
 	if D.fight or D.trans >= 0.0 and D.trans < 0.45 and D.trans_do.is_valid() and D.trans_do.get_method() == "_enter":
 		return "none" if D.over > 0.0 and not D.flee.on else ("boss" if D.mob.big else "fight")
+	if D.f3.on and D.f3.state in ["in", "fight"]: return "none" if D.over > 0.0 else "fight"
 	return "calm"
 func _want(n: String, v: float, fade: float) -> void:
 	if absf(amb.get(n, 0.0) - v) > 0.04 or v == 0.0 and amb.get(n, 0.0) != 0.0: amb[n] = v; _loop(n, v, fade)
