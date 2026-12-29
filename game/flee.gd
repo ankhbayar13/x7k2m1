@@ -79,8 +79,8 @@ func _camera(d: float) -> void:
 func draw(ui: Control) -> void:
 	var k: float = D.u(); var N: Node3D = D.munkh; var s: Rect2 = N.skip_box(); N._box(ui, s, Color(0.10, 0.11, 0.14, 0.72), Color(YELLOW, 0.7), 1.5, 18); D._text("Алгасах", s.get_center(), 14); var L: Array = LINES[line]; if L[1] == "": return
 	var r: Rect2 = N.text_box(); N._box(ui, r, Color(0.09, 0.08, 0.09, 0.90), YELLOW, 2.5, 14); var n: String = {"b": "Урт цагаан мангас", "m": "Мөнх", "j": "Жангар", "t": "Жангар (дотроо)"}[L[0]]; var w := (186.0 if L[0] in ["b", "t"] else 108.0) * k; var left: bool = (L[0] != "m") == (way > 0.0); var tag := Rect2(r.position.x + 22 * k if left else r.end.x - 22 * k - w, r.position.y - 19 * k, w, 32 * k)
-	N._box(ui, tag, {"b": Color(0.46, 0.10, 0.12), "m": Color(0.68, 0.36, 0.10), "j": Color(0.16, 0.30, 0.62), "t": Color(0.24, 0.26, 0.40)}[L[0]], YELLOW, 2.0, 16); D._text(n, tag.get_center(), 17); var c := said(); var y := r.position.y + (r.size.y - (rows.size() - 1) * 26 * k) / 2 + 9 * k
+	N._box(ui, tag, {"b": Color(0.46, 0.10, 0.12), "m": Color(0.68, 0.36, 0.10), "j": Color(0.16, 0.30, 0.62), "t": Color(0.24, 0.26, 0.40)}[L[0]], YELLOW, 2.0, 16); D._text(n, tag.get_center(), 17); var c := said(); var y := r.position.y + (r.size.y - (rows.size() - 1) * 26 * float(D.ts()) * k) / 2 + 9 * k
 	for q in rows:
-		if c > 0: ui.draw_string(D.font, Vector2(r.position.x + 26 * k, y), q.left(c), HORIZONTAL_ALIGNMENT_LEFT, -1, int(19 * k), Color(1, 0.97, 0.90))
-		c -= q.length() + 1; y += 26 * k
+		if c > 0: ui.draw_string(D.font, Vector2(r.position.x + 26 * k, y), q.left(c), HORIZONTAL_ALIGNMENT_LEFT, -1, int(19 * float(D.ts()) * k), Color(1, 0.97, 0.90))
+		c -= q.length() + 1; y += 26 * float(D.ts()) * k
 	if full: var e := Vector2(r.end.x - 20 * k, r.end.y - 17 * k + 2.5 * k * sin(t * 6.0)); ui.draw_colored_polygon(PackedVector2Array([e + Vector2(-7, -5) * k, e + Vector2(7, -5) * k, e + Vector2(0, 5) * k]), YELLOW)

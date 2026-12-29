@@ -318,7 +318,7 @@ func _camera(d: float) -> void:
 	elif scene == "page": A = body.position + Vector3(.78, .72, 0); f = 3.6; r = -14.0; up = 3.0
 	elif scene == "mount": A = at(F.GLEN + Vector2(-1.1, .1)) + Vector3(0, .85, 0); f = 6.4; r = -10.0; up = 10.0
 	if absf(r - turn) > 50.0: turn = r; aim = A; far = f; lift = up
-	aim = aim.lerp(A, k); far = lerpf(far, f, k); turn = lerpf(turn, r, k); lift = lerpf(lift, up, k); var j := Vector3(sin(t * 71.0), sin(t * 93.0 + 1.0), 0) * jolt * 0.05
+	aim = aim.lerp(A, k); far = lerpf(far, f, k); turn = lerpf(turn, r, k); lift = lerpf(lift, up, k); var j := Vector3(sin(t * 71.0), sin(t * 93.0 + 1.0), 0) * jolt * 0.05 * float(D.quiver())
 	var z := Basis.from_euler(Vector3(deg_to_rad(-lift), deg_to_rad(turn), 0)); var c3: Camera3D = D.cam; c3.position = aim + j - z.y * far * (0.05 if talking() else 0.0) + z.z * far; c3.position.y = maxf(c3.position.y, F.base(c3.position.x, c3.position.z) + 0.25); c3.basis = z * Basis(Vector3.BACK, PI / 2) if D.side else z; D.tilt = lift; D.dist = far; D.field.follow(D.hero.position + Vector3(0, 0.5, 0), c3.position)
 
 # ---- зурах
@@ -330,10 +330,10 @@ func draw(ui: Control) -> void:
 	if not talking() or L()[1] == "": return
 	var l := L(); var c: int = l[1].length() if full else int(who().at); _speech(ui, l[0], rows, c, full, t)
 func _speech(ui: Control, w: String, R: PackedStringArray, c: int, tip: bool, tm: float) -> void:
-	var k: float = D.u(); var N: Node3D = D.munkh; var r: Rect2 = N.text_box(); N._box(ui, r, Color(0.09, 0.08, 0.09, 0.90), YELLOW, 2.5, 14); var g: Array = TAG[w]; var tag := Rect2(r.position.x + 22 * k if w == "j" else r.end.x - (22 + g[2]) * k, r.position.y - 19 * k, g[2] * k, 32 * k); N._box(ui, tag, g[1], YELLOW, 2.0, 16); D._text(g[0], tag.get_center(), 17); var y := r.position.y + (r.size.y - (R.size() - 1) * 26 * k) / 2 + 9 * k
+	var k: float = D.u(); var N: Node3D = D.munkh; var r: Rect2 = N.text_box(); N._box(ui, r, Color(0.09, 0.08, 0.09, 0.90), YELLOW, 2.5, 14); var g: Array = TAG[w]; var tag := Rect2(r.position.x + 22 * k if w == "j" else r.end.x - (22 + g[2]) * k, r.position.y - 19 * k, g[2] * k, 32 * k); N._box(ui, tag, g[1], YELLOW, 2.0, 16); D._text(g[0], tag.get_center(), 17); var y := r.position.y + (r.size.y - (R.size() - 1) * 26 * float(D.ts()) * k) / 2 + 9 * k
 	for q in R:
-		if c > 0: ui.draw_string(D.font, Vector2(r.position.x + 26 * k, y), q.left(c), HORIZONTAL_ALIGNMENT_LEFT, -1, int(19 * k), Color(1, 0.97, 0.90))
-		c -= q.length() + 1; y += 26 * k
+		if c > 0: ui.draw_string(D.font, Vector2(r.position.x + 26 * k, y), q.left(c), HORIZONTAL_ALIGNMENT_LEFT, -1, int(19 * float(D.ts()) * k), Color(1, 0.97, 0.90))
+		c -= q.length() + 1; y += 26 * float(D.ts()) * k
 	if tip: var e := Vector2(r.end.x - 20 * k, r.end.y - 17 * k + 2.5 * k * sin(tm * 6.0)); ui.draw_colored_polygon(PackedVector2Array([e + Vector2(-7, -5) * k, e + Vector2(7, -5) * k, e + Vector2(0, 5) * k]), YELLOW)
 func mark() -> void:   # газрын зураг дээр: уулзаагүй Хонгор, тайраагүй үндэс, тор
 	if D.trans >= 0.0 or away: return
@@ -399,4 +399,4 @@ func _pack(p: Dictionary, d: float) -> void:   # ард талд орж ирэх
 	n.step(d)
 func fight_draw(ui: Control) -> void:   # Хонгорын үг: дэлгэцийн дээд хэсэгт, товчийг халхлахгүй
 	if not aid in ["stand", "lane"] or at_ > 3.4 and aid == "lane" or rows.is_empty() or D.over > 0.0: return
-	var k: float = D.u(); var s: String = HELP[0 if gone else 1]; var f := int(19 * k); var w: float = D.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, f).x + 44 * k; var r := Rect2((D.size.x - w) / 2, 84 * k, w, 44 * k); D.munkh._box(ui, r, Color(0.09, 0.08, 0.09, 0.90), YELLOW, 2.5, 14); var g: Array = TAG.h; var tag := Rect2(r.position.x + 16 * k, r.position.y - 17 * k, g[2] * k, 28 * k); D.munkh._box(ui, tag, g[1], YELLOW, 2.0, 14); D._text(g[0], tag.get_center(), 15); D._text(s, r.get_center() + Vector2(0, 4 * k), 19)
+	var k: float = D.u(); var s: String = HELP[0 if gone else 1]; var f := int(19 * float(D.ts()) * k); var w: float = D.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, f).x + 44 * k; var r := Rect2((D.size.x - w) / 2, 84 * k, w, 44 * k); D.munkh._box(ui, r, Color(0.09, 0.08, 0.09, 0.90), YELLOW, 2.5, 14); var g: Array = TAG.h; var tag := Rect2(r.position.x + 16 * k, r.position.y - 17 * k, g[2] * k, 28 * k); D.munkh._box(ui, tag, g[1], YELLOW, 2.0, 14); D._text(g[0], tag.get_center(), 15); D._text(s, r.get_center() + Vector2(0, 4 * k), 19)

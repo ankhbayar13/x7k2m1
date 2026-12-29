@@ -270,10 +270,10 @@ func draw(ui: Control) -> void:
 	if state == "puzzle": _guide(ui); return
 	var l := L(); if l[1] == "": return
 	var r: Rect2 = N.text_box(); N._box(ui, r, Color(0.09, 0.08, 0.09, 0.90), YELLOW, 2.5, 14); var j: bool = l[0] == "j"; var w := (108.0 if j else 142.0) * k; var tag := Rect2(r.position.x + 22 * k if j else r.end.x - 22 * k - w, r.position.y - 19 * k, w, 32 * k); N._box(ui, tag, Color(0.16, 0.30, 0.62) if j else Color(0.13, 0.36, 0.24), YELLOW, 2.0, 16); D._text("Жангар" if j else "Алтанцээж", tag.get_center(), 17)
-	var c: int = l[1].length() if full else int(who().at); var y := r.position.y + (r.size.y - (rows.size() - 1) * 26 * k) / 2 + 9 * k
+	var c: int = l[1].length() if full else int(who().at); var y := r.position.y + (r.size.y - (rows.size() - 1) * 26 * float(D.ts()) * k) / 2 + 9 * k
 	for q in rows:
-		if c > 0: ui.draw_string(D.font, Vector2(r.position.x + 26 * k, y), q.left(c), HORIZONTAL_ALIGNMENT_LEFT, -1, int(19 * k), Color(1, 0.97, 0.90))
-		c -= q.length() + 1; y += 26 * k
+		if c > 0: ui.draw_string(D.font, Vector2(r.position.x + 26 * k, y), q.left(c), HORIZONTAL_ALIGNMENT_LEFT, -1, int(19 * float(D.ts()) * k), Color(1, 0.97, 0.90))
+		c -= q.length() + 1; y += 26 * float(D.ts()) * k
 	if not full: return
 	if l[0] == "ask":
 		for i in 3: var b := answer_box(i); var no := wrong.has(i); N._box(ui, b, Color(0.12, 0.16, 0.22, 0.55 if no else 0.94), Color(0.5, 0.5, 0.5, 0.6) if no else YELLOW, 2.5, 22); D._text(ANSWERS[i], b.get_center(), 20, Color(0.7, 0.7, 0.7, 0.7) if no else Color(1, 0.97, 0.9))
@@ -294,7 +294,7 @@ func page(ui: Control, PAGE: Array, t: float, head := "Туулийн хууда
 	put.call(y, head, 15, red); y += 38 * k; put.call(y, PAGE[0], 32, ink); y += 16 * k; ui.draw_line(Vector2(x, r.position.y + 46 * k + y), Vector2(r.end.x - 32 * k, r.position.y + 46 * k + y), Color(0.72, 0.50, 0.20, a), 2 * k); y += 34 * k
 	for p in PAGE.slice(1):
 		put.call(y, p[0], 16, red); y += 27 * k
-		for q in _wrap(p[1], w - 64 * k, 19): put.call(y, q, 19, ink); y += 26 * k
+		for q in _wrap(p[1], w - 64 * k, 19): put.call(y, q, 19, ink); y += 26 * float(D.ts()) * k
 		y += 12 * k
 	if t > 0.9: var b := Rect2(r.get_center().x - 62 * k, r.end.y - (58 if r.position.y + 46 * k + y < r.end.y - 36 * k else 20) * k, 124 * k, 38 * k); N._box(ui, b, Color(0.42, 0.22, 0.10), YELLOW, 2.0, 18); D._text("Хаах", b.get_center(), 17)
 func mark() -> void:   # газрын зураг дээрх тэмдэг: уулзаагүй бол толгой дээр нь, оньсого дутуу бол толин дээр

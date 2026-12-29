@@ -186,6 +186,9 @@ const FOG2 := Color(0.60, 0.79, 0.86)
 const SKY := [[-26.0, Color(0.34, 0.50, 0.60)], [-78.0, Color(0.37, 0.46, 0.49)], [-125.0, Color(0.31, 0.34, 0.38)], [-150.0, Color(0.25, 0.225, 0.32)], [-196.0, Color(0.24, 0.23, 0.33)], [-205.0, Color(0.12, 0.31, 0.42)], [-248.0, Color(0.12, 0.29, 0.40)], [-262.0, Color(0.27, 0.24, 0.35)], [-280.0, Color(0.30, 0.29, 0.38)], [-297.0, Color(0.44, 0.56, 0.62)]]
 var wave := -1.0
 var lamps := PackedVector4Array([Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO])
+var view := 1.0                      # график, тулааны хөнгөлөлт (grafik.gd): манан, холын ургамал үүгээр ойртоно
+var thin := 1.0; var near_ := 13.0   # өвс, цэцгийн хэдэн хувийг, хэдэн м хүртэл
+var vast := 0.0                      # үзэгдэлд хол харах зай (davaa.gd, road.gd), 0 бол манангийн цаадахыг зурахгүй
 var reach := 1.0                     # манангийн зай: давааны оройд сунгаж, ой бүхэлдээ харагдана (davaa.gd)
 var gaze := INF                      # үзэгдэлд тэнгэрийн өнгийг өөр z-ийнхээр авах (davaa.gd)
 var here := Vector2.ZERO             # Жангарын байр (x, z)
@@ -258,7 +261,7 @@ func _prop(mesh: Mesh, p: Vector3, k: String, to: Node3D) -> MeshInstance3D:
 # камерт харагдах, ойрын нүднүүдийн ургамлыг л MultiMesh-д хийнэ
 func _cull(hero: Vector3, eye: Vector3, cam: Camera3D) -> void:
 	if eye.distance_to(seen[0]) < 0.5 and cam.global_basis.z.dot(seen[1].z) > 0.9995 and cam.global_basis.x.dot(seen[1].x) > 0.9: return
-	seen = [eye, cam.global_basis]; var P := cam.get_frustum(); var near := []; var far := []; var low := []; var h := Vector2(hero.x, hero.z); var e := Vector2(eye.x, eye.z); var L := minf(19.5 * reach, 62.0); var B: float = map.back; var wide := reach > 1.5
+	seen = [eye, cam.global_basis]; var P := cam.get_frustum(); var near := []; var far := []; var low := []; var h := Vector2(hero.x, hero.z); var e := Vector2(eye.x, eye.z); var L := minf(19.5 * reach * view, 62.0); var B: float = map.back; var wide := reach > 1.5
 	for j in range(maxi(0, int((minf(h.y, e.y) - L - B) / CELL)), mini(map.cz, int((maxf(h.y, e.y) + L - B) / CELL) + 1)):
 		for i in CX:
 			var c := Vector2(-28 + (i + .5) * CELL, B + (j + .5) * CELL); var a := minf(c.distance_to(h), c.distance_to(e)); if a > L: continue
@@ -266,14 +269,14 @@ func _cull(hero: Vector3, eye: Vector3, cam: Camera3D) -> void:
 			if not ok: continue
 			if a < crisp: near.append(i + j * CX)
 			else: far.append(i + j * CX)
-			if a < 13.0: low.append(i + j * CX)
+			if a < near_: low.append(i + j * CX)
 	for v in veg:
 		if v[0] in AFTER and wave < 0.0 and lamps[0].z + lamps[1].z + lamps[2].z + lamps[3].z <= 0.0: continue
 		if v[0] == "cone":   # холын оройн дүрс: зөвхөн давааны оройгоос
 			if not wide: v[3].visible_instance_count = 0
 			elif v[3].visible_instance_count <= 0: _fill(v, v[3], range(CX * int(map.cz)))
 			continue
-		if v[0] in SMALL: _fill(v, v[3], low)
+		if v[0] in SMALL: _fill(v, v[3], low, thin)
 		elif v[4] == null: _fill(v, v[3], near + far)
 		else: _fill(v, v[3], near); _fill(v, v[4], far)
 func _cell(v: Array, c: int) -> PackedFloat32Array:   # нүдний ургамлыг анх хэрэг болоход нь тайлна
@@ -283,9 +286,10 @@ func _cell(v: Array, c: int) -> PackedFloat32Array:   # нүдний ургам�
 		var a := raw.decode_s16(i + 6) * (TAU / 32000.0); var q := raw.decode_s16(i + 8) * 0.001; var co := cos(a) * q; var si := sin(a) * q
 		out[o] = co; out[o + 2] = si; out[o + 3] = raw.decode_s16(i) * 0.0025; out[o + 5] = raw.decode_s16(i + 10) * 0.001; out[o + 7] = raw.decode_s16(i + 2) * 0.001; out[o + 8] = -si; out[o + 10] = co; out[o + 11] = raw.decode_s16(i + 4) * 0.01; o += 12
 	got[c] = out; return out
-func _fill(v: Array, mm: MultiMesh, cells: Array) -> void:
+func _fill(v: Array, mm: MultiMesh, cells: Array, part := 1.0) -> void:
 	var b := PackedFloat32Array(); var off: PackedInt32Array = v[1]
-	for c in cells: if off[c + 1] > off[c]: b.append_array(_cell(v, c))
+	for c in cells:
+		if off[c + 1] > off[c]: b.append_array(_cell(v, c) if part >= 1.0 else _cell(v, c).slice(0, ceili((off[c + 1] - off[c]) * part) * 12))
 	var n := b.size() / 12; if n == 0 and mm.visible_instance_count == 0: return
 	if n > mm.instance_count: mm.instance_count = n + n / 3
 	b.resize(mm.instance_count * 12); mm.buffer = b; mm.visible_instance_count = n
@@ -305,11 +309,12 @@ func _soil_mat(both := false) -> ShaderMaterial:   # COLOR: r зам, g сүүд
 func _soil() -> void:
 	soil_mat = _soil_mat(); for cj in range(0, map.nz - 1, 18): for ci in range(0, map.nx - 1, 18): soil_left.append(Vector2i(ci, cj))
 	_soil_near(Vector2(0, 0), 20)
-var soil_mat: ShaderMaterial; var soil_left: Array[Vector2i] = []
+var soil_mat: ShaderMaterial; var soil_left: Array[Vector2i] = []; var soil_at := Vector2.INF
 func _soil_near(p: Vector2, n: int) -> void:   # 9 м-ийн хэсгүүд: ойрынхоос нь эхэлж, кадр бүрд цөөнийг үүсгэнэ
 	if soil_left.is_empty(): return
 	var far := func(c: Vector2i) -> float: return Vector2(map.x + c.x * map.s + 4.5, map.z + c.y * map.s + 4.5).distance_squared_to(p)
-	soil_left.sort_custom(func(a, b): return far.call(a) < far.call(b)); while n > 0 and not soil_left.is_empty(): n -= 1; _soil_piece(soil_left.pop_front())
+	if p.distance_to(soil_at) > 4.0: soil_at = p; soil_left.sort_custom(func(a, b): return far.call(a) < far.call(b))   # кадр бүр эрэмбэлэхгүй
+	while n > 0 and not soil_left.is_empty(): n -= 1; _soil_piece(soil_left.pop_front())
 	while not soil_left.is_empty() and far.call(soil_left[0]) < 900.0: _soil_piece(soil_left.pop_front())
 func _soil_piece(at: Vector2i) -> void:
 	var nx: int = map.nx; var nz: int = map.nz; var H: PackedFloat32Array = map.h; var K: PackedByteArray = map.c; var st: float = map.s; var mat := soil_mat; var Q := 18
@@ -358,8 +363,14 @@ func follow(hero: Vector3, eye: Vector3) -> void:
 	if not veg.is_empty(): var cam := get_viewport().get_camera_3d(); if cam: _cull(hero, eye, cam)
 	here = Vector2(hero.x, hero.z); if veg.is_empty(): for m in mats: m.set_shader_parameter("hero", hero); m.set_shader_parameter("eye", eye)
 	if veg.is_empty(): return
-	_soil_near(here, 1); _crawl(); var a := sky(); var c := Vector3(a.r, a.g, a.b); if env and visible: env.background_color = a
-	for m in mats: m.set_shader_parameter("hero", hero); m.set_shader_parameter("eye", eye); m.set_shader_parameter("wave", wave); m.set_shader_parameter("lamp", lamps); m.set_shader_parameter("reach", reach); m.set_shader_parameter("air", c)
+	_soil_near(here, 1); _crawl(); var a := sky(); if env and visible: env.background_color = a
+	var c := get_viewport().get_camera_3d(); if c: c.far = maxf(vast, 18.5 * reach * view + eye.distance_to(hero) + 2.0)
+	var P := [wave, lamps.duplicate(), reach * view, Vector3(a.r, a.g, a.b)]
+	if P != sent:
+		sent = P; for m in mats: m.set_shader_parameter("wave", wave); m.set_shader_parameter("lamp", lamps); m.set_shader_parameter("reach", P[2]); m.set_shader_parameter("air", P[3])   # өөрчлөгдсөн үед л
+	if hero.distance_squared_to(sent_at[0]) + eye.distance_squared_to(sent_at[1]) > 0.000004:
+		sent_at = [hero, eye]; for m in mats: m.set_shader_parameter("hero", hero); m.set_shader_parameter("eye", eye)
+var sent := []; var sent_at := [Vector3.INF, Vector3.INF]
 # тавцангийн ард орвол Жангарыг халхалсан хэсэг нь нэвт харагдана (цэг бүрээр)
 const CUT := "{ float cx = 1. - cover(vec3(wp.x, 0., wp.z)) * smoothstep(.1, .5, wp.z - hero.z); float a = min(cx,"
 # хадан даваа: хоёр шатны хана (davaa0, 1), дээд тал (top0, 1), tools/build_map.py

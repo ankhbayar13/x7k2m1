@@ -100,24 +100,29 @@ func want(p: Dictionary, sling: Node) -> bool:   # чавх заах: харва
 	teach("sling"); return true
 
 # ---- зурах
-func card() -> Rect2: var k: float = D.u(); var w: float = D.font.get_string_size(SAY.get(step_ if step_ != "" else last, ""), HORIZONTAL_ALIGNMENT_LEFT, -1, int(18 * k)).x + 44 * k; return Rect2(D.size.x / 2 - w / 2, (14 if not (D.fight and D.mob.big) else 58) * k, w, 40 * k)
+func say_(s: String) -> String: return D.pad.say(s) if D.pad.keys else SAY.get(s, "")   # компьютерт товчлуурын нэртэй
+func card() -> Rect2: var z: float = float(D.ts()); var k: float = D.u(); var w: float = D.font.get_string_size(say_(step_ if step_ != "" else last), HORIZONTAL_ALIGNMENT_LEFT, -1, int(18 * z * k)).x + 44 * k; return Rect2(D.size.x / 2 - w / 2, (14 if not (D.fight and D.mob.big) else 58) * k, w, 40 * k)
 func skip_box() -> Rect2: var k: float = D.u(); return Rect2(40 * k, D.quest.line_box().end.y + 7 * k if D.quest.visible else 60 * k, 128 * k, 30 * k)
 func early() -> bool: return not skip and (step_ != "" or not D.ehlel.fought)
 func tap(p: Vector2) -> bool:   # «Заавар алгасах»
 	if not early() or not skip_box().grow(5 * D.u()).has_point(p): return false
 	all_(); D.duu.play("tick"); D.ui.queue_redraw(); return true
 func under(ui: Control) -> void:   # товчны доор: дайсан хүлээж байхад дэлгэц бүрхэнэ
-	if held: ui.draw_rect(Rect2(Vector2.ZERO, D.size), Color(0.02, 0.03, 0.08, 0.40 * smoothstep(0.0, 0.25, t)))
+	if held: D.pad.dim(Color(0.02, 0.03, 0.08, 0.40 * smoothstep(0.0, 0.25, t)))
 func over(ui: Control, B: Dictionary) -> void:
 	var k: float = D.u()
 	if early(): var s := skip_box(); D.munkh._box(ui, s, Color(0.10, 0.11, 0.14, 0.62), Color(YELLOW, 0.5), 1.2, 15); D._text("Заавар алгасах", s.get_center(), 12.5)
 	var a := smoothstep(0.0, 0.25, t) if step_ != "" else 1.0 - smoothstep(0.55, 0.9, gone); var n := step_ if step_ != "" else last
 	if n == "" or a <= 0.01: return
-	var r := card(); var ok := step_ == ""; box.bg_color = Color(0.09, 0.09, 0.12, 0.86 * a); box.border_color = Color(Color(0.62, 0.92, 0.45) if ok else YELLOW, a); box.set_border_width_all(maxi(1, roundi(2 * k))); box.set_corner_radius_all(roundi(18 * k)); box.anti_aliasing = true; ui.draw_style_box(box, r); D._text(SAY[n], r.get_center(), 18, Color(Color(0.72, 0.95, 0.55) if ok else Color(1, 0.97, 0.9), a))
+	var r := card(); var ok := step_ == ""; box.bg_color = Color(0.09, 0.09, 0.12, 0.86 * a); box.border_color = Color(Color(0.62, 0.92, 0.45) if ok else YELLOW, a); box.set_border_width_all(maxi(1, roundi(2 * k))); box.set_corner_radius_all(roundi(18 * k)); box.anti_aliasing = true; ui.draw_style_box(box, r); D._text(say_(n), r.get_center(), 18 * float(D.ts()), Color(Color(0.72, 0.95, 0.55) if ok else Color(1, 0.97, 0.9), a))
 	if ok: return
 	var b := key(n)
+	if D.pad.keys:   # товчлуурын мөрийг анивчуулна
+		var q: Vector2 = D.pad.spot_of(b, B); if q != Vector2.INF: var w: float = maxf(24 * k, D.font.get_string_size(D.pad.cap(b), HORIZONTAL_ALIGNMENT_LEFT, -1, int(13 * k)).x + 14 * k); var e: float = (6 + 2.5 * sin(clock * 6.0)) * k; D.munkh._box(ui, Rect2(q - Vector2(w / 2, 11.5 * k), Vector2(w, 23 * k)).grow(e), Color(1, 0.9, 0.5, 0.12 * a), Color(1, 0.95, 0.7, a), 2.5, 9)
+		if n == "hit": pips(ui, D.at(D.hero.position + Vector3(0, 1.25, 0)), 6 * k)
+		return
 	if n == "move":
-		var c: Vector2 = D.joy_at if D.joy_id >= 0 else Vector2(122 * k, D.size.y - 96 * k); if D.joy.length() > 0.3: return
+		var c: Vector2 = D.joy_at if D.joy_id >= 0 else D.pad.home(); if D.joy.length() > 0.3: return
 		var f := fposmod(t / 1.7, 1.0); var e := smoothstep(0.12, 0.55, f); var p := c + Vector2(0, -50 * k * e); ui.draw_line(c, p, Color(1, 1, 1, 0.55 * a), 7 * k, true); ui.draw_circle(p, 25 * k, Color(YELLOW, 0.55 * a)); _hand(ui, p, a * (1.0 - smoothstep(0.85, 1.0, f)), f > 0.08); return
 	if not B.has(b): return
 	var p: Vector2 = B[b][0]; var z: float = B[b][1]; for i in 2: var f := fposmod(clock * 0.9 + i * 0.5, 1.0); ui.draw_arc(p, z + (4 + 22 * f) * k, 0, TAU, 48, Color(1, 0.95, 0.7, (1.0 - f) * a), 4 * k, true)

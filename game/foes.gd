@@ -130,7 +130,7 @@ func open_to(way: String, need := 0.35) -> bool:   # Жангар энэ цох�
 	return h.duck <= 0.6 if way == "duck" else (h.lift < need if way == "jump" else true)
 func strike(n: int) -> void: D._hurt_hero(n)
 func shake(a: float) -> void: quake = maxf(quake, a)
-func jolt() -> Vector3: return Vector3(sin(clock * 71.0), sin(clock * 93.0 + 1.0), 0) * quake * 0.05
+func jolt() -> Vector3: return Vector3(sin(clock * 71.0), sin(clock * 93.0 + 1.0), 0) * quake * 0.05 * float(D.quiver())
 func call_out(t: String) -> void: call = [t, 0.0]
 func mark(x0: float, x1: float, f: float) -> void: zone.visible = true; zone.scale = Vector3(absf(x1 - x0), 1, 0.62); zone.position = Vector3((x0 + x1) / 2, 0.03, 0); zone.rotation.y = 0.0 if x1 > x0 else PI; zone.material_override.set_shader_parameter("f", clampf(f, 0.0, 1.0))
 func ring(x: float, r: float, f: float) -> void: spotm.visible = true; spotm.scale = Vector3(r * 2.0, 1, r * 1.1); spotm.position = Vector3(x, 0.03, 0); spotm.material_override.set_shader_parameter("f", clampf(f, 0.0, 1.0))

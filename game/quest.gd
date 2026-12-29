@@ -119,9 +119,11 @@ func _guide(d: float) -> void:
 	var w: Vector2 = (D.at(h + Vector3(0, 0.5, 0) + a.normalized() * 0.5) - c).normalized(); dir = w if dir == Vector2.ZERO else Vector2.from_angle(lerp_angle(dir.angle(), w.angle(), 1.0 - exp(-d * 6.0)))
 	var p := _edge(c, dir); pin = p if pin == Vector2.INF or p == Vector2.INF or not D.bag.toast.is_empty() and Rect2(S.x / 2 - 255 * k, 0, 510 * k, 118 * k).has_point(pin) else pin.lerp(p, 1.0 - exp(-d * 9.0))
 func zones(m: float) -> Array:   # сум ийм дугуй, хайрцагт орохгүй: товч, joystick, даалгаврын мөр, тохируулагч, зурвас бичиг. m захын зай
-	var k: float = D.u(); var Z := []; var B: Dictionary = D.buttons(); m *= k
+	var k: float = D.u(); var Z := []; var B: Dictionary = D.pad.live(D.buttons()); m *= k
 	for b in B: Z.append([B[b][0], B[b][1] + m])
-	Z.append([D.joy_at if D.joy_id >= 0 else Vector2(122 * k, D.size.y - 96 * k), 58 * k + m]); Z.append(line_box().grow(m))
+	if D.pad.keys: Z.append(D.pad.list_box(D.buttons()).grow(m * 0.5))
+	else: Z.append([D.joy_at if D.joy_id >= 0 else D.pad.home(), D.pad.base_r() + m])
+	Z.append(line_box().grow(m))
 	if D.foes.boss_near() < 0.6 and D.menu.o.tools: Z.append(D.bar("tilt").merge(D.bar("dist")).grow_individual(20 * k, 40 * k, 20 * k, 6 * k + m))
 	if D.zaa.busy(): Z.append(D.zaa.card().grow(m))
 	if D.zaa.early(): Z.append(D.zaa.skip_box().grow(m))
@@ -138,12 +140,14 @@ func _edge(c: Vector2, to: Vector2) -> Vector2:   # баатраас to зүгт
 			while r > (84.0 if m == 0 else 66.0) * k:
 				var p := c + w * r; var ok := true
 				for z in (A if m == 0 else B): ok = ok and not (z.has_point(p) if z is Rect2 else p.distance_to(z[0]) < z[1])
+				var q := p + (Vector2(0, 30 * k) if to.y > -0.6 else Vector2((56 if to.x >= 0.0 else -56) * k, 0)); for z in B:   # алхамын тоо ч товчинд дарагдахгүй
+					if z is Array: for e in [-28.0, 0.0, 28.0]: ok = ok and (q + Vector2(e * k, 0)).distance_to(z[0]) > z[1] - 17.0 * k
 				if ok: return p
 				r -= 5.0 * k
 	return Vector2.INF
 
 # ---- зурах
-func _font() -> int: return int(15 * D.u())
+func _font() -> int: return int(15 * D.u() * float(D.ts()))
 func _wide(s: String, f: int) -> float: return D.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, f).x
 func _rows(s: String, w: float) -> PackedStringArray:
 	var out: PackedStringArray = []; var cur := ""
@@ -152,12 +156,13 @@ func _rows(s: String, w: float) -> PackedStringArray:
 		if cur != "" and _wide(n, _font()) > w: out.append(cur); cur = x
 		else: cur = n
 	out.append(cur); return out
+func refresh() -> void: wait = 0.0; queue_redraw()   # тохиргоо өөрчлөгдөв
 func line() -> String: return said if t < TICK else (_say(goal()) if now < LIST.size() else ("Нэгдүгээр бүлэг төгслөө" if t < TICK + LAST else ""))
 func room() -> float: return D.bar("tilt").position.x - (22 + 4 + 40) * D.u()   # тохируулагч хүртэлх чөлөөт өргөн
 func line_box() -> Rect2:   # зүүн дээд булан; багтахгүй бол тохируулагчийн доор
 	var k: float = D.u(); var top := room() > 128 * k; var L := _rows(line(), ((room() if top else 210 * k) - 40 * k)); var w := 0.0
 	for s in L: w = maxf(w, _wide(s, _font()))
-	return Rect2(40 * k, (11 if top else 62) * k, w + 40.5 * k, (15 + 19 * L.size()) * k)
+	return Rect2(40 * k, (11 if top else 62) * k, w + 40.5 * k, (15 + 19 * float(D.ts()) * L.size()) * k)
 func _t(s: String, p: Vector2, z: float, c: Color) -> void:   # голлуулсан бичвэр
 	var f := int(z * D.u()); var q := p + Vector2(-_wide(s, f) / 2, f * 0.35); draw_string_outline(D.font, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, f, int(z * 0.24 * D.u()), Color(DARK, c.a)); draw_string(D.font, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, f, c)
 func _gem(p: Vector2, r: float, c: Color) -> void: draw_colored_polygon(PackedVector2Array([p + Vector2(0, -r), p + Vector2(r * 0.72, 0), p + Vector2(0, r), p + Vector2(-r * 0.72, 0)]), c)
@@ -168,8 +173,8 @@ func _draw() -> void:
 	var i := Vector2(r.position.x + 16 * k, r.get_center().y)
 	if tick or over: var e := smoothstep(0.0, 0.25, t) if tick else 1.0; draw_polyline(PackedVector2Array([i + Vector2(-7, 0) * k * e, i + Vector2(-2, 6) * k * e, i + Vector2(8, -7) * k * e]), Color(GREEN, a), 3.5 * k, true)
 	else: _gem(i, (9 + 4 * pop) * k, DARK); _gem(i, (7 + 4 * pop) * k, YELLOW)
-	var L := _rows(s, r.size.x - 40 * k); var y := r.get_center().y - (L.size() - 1) * 9.5 * k + _font() * 0.35
-	for q in L: draw_string(D.font, Vector2(r.position.x + 30 * k, y), q, HORIZONTAL_ALIGNMENT_LEFT, -1, _font(), Color(1, 0.97, 0.90, a)); y += 19 * k
+	var L := _rows(s, r.size.x - 40 * k); var y := r.get_center().y - (L.size() - 1) * 9.5 * float(D.ts()) * k + _font() * 0.35
+	for q in L: draw_string(D.font, Vector2(r.position.x + 30 * k, y), q, HORIZONTAL_ALIGNMENT_LEFT, -1, _font(), Color(1, 0.97, 0.90, a)); y += 19 * float(D.ts()) * k
 	var steps := "%d алхам" % maxi(1, roundi(left / STEP)); var b := sin(Time.get_ticks_msec() * 0.0045)
 	if mark != Vector2.INF:
 		var p := mark + Vector2(0, (-16 + 4 * b) * k); var big: bool = goal().tall > 2.5

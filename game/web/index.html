@@ -134,7 +134,7 @@ button:disabled{opacity:.5}
   alga.addEventListener('click', () => game());
 
   // ---- тоглоом: киноны ард ачаалж, эхний зургуудаа зурчихаад «Эхлэх» дартал цаг нь зогсоно
-  const WARM = 24;
+  const WARM = 64;   // beldel.gd энэ хооронд бүх шэйдэрийг бэлдэнэ
   let hold = false, t0 = 0, lost = 0, frames = 0;
   const kept = [], pct = { v: 0 };
   // index.js-ийн хоёр дуудлагыг tools/page.py үүгээр сольдог: зөвхөн тоглоом зогсоно, хуудасны бусад зүйлд нөлөөлөхгүй

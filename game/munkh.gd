@@ -133,13 +133,13 @@ func _follow(d: float) -> void:
 
 # ---- бичвэр
 func _wrap(s: String) -> PackedStringArray:
-	var out: PackedStringArray = []; var w: float = text_box().size.x - 52 * D.u(); var f := int(19 * D.u()); var cur := ""
+	var out: PackedStringArray = []; var w: float = text_box().size.x - 52 * D.u(); var f := int(19 * float(D.ts()) * D.u()); var cur := ""
 	for x in s.split(" "):
 		var n: String = x if cur == "" else cur + " " + x
 		if D.font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, f).x > w and cur != "": out.append(cur); cur = x
 		else: cur = n
 	out.append(cur); return out
-func text_box() -> Rect2: var k: float = D.u(); var w := minf(D.size.x - 120 * k, 640 * k); return Rect2((D.size.x - w) / 2, D.size.y - 112 * k, w, 92 * k)
+func text_box() -> Rect2: var k: float = D.u(); var h: float = (92 + 130 * (float(D.ts()) - 1.0)) * k; var w := minf(D.size.x - 120 * k, 640 * k); return Rect2((D.size.x - w) / 2, D.size.y - 20 * k - h, w, h)
 func skip_box() -> Rect2: var k: float = D.u(); return Rect2(D.size.x - 148 * k, 16 * k, 92 * k, 36 * k)
 func _box(ui: Control, r: Rect2, c: Color, e: Color, w := 2.0, rad := 12.0) -> void: var k: float = D.u(); box.bg_color = c; box.border_color = e; box.set_border_width_all(maxi(1, roundi(w * k))); box.set_corner_radius_all(roundi(rad * k)); box.anti_aliasing = true; ui.draw_style_box(box, r)
 func draw(ui: Control) -> void:
@@ -147,10 +147,10 @@ func draw(ui: Control) -> void:
 	if line < 0 or line >= LINES.size() or not LINES[line][0] in ["j", "m"]: return
 	var L: Array = LINES[line]; var r := text_box(); var j: bool = L[0] == "j"; _box(ui, r, Color(0.09, 0.08, 0.09, 0.90), YELLOW, 2.5, 14)
 	var n := "Жангар" if j else ("Мөнх" if line > 6 else "Хүү"); var tag := Rect2(r.position.x + 22 * k if j else r.end.x - 130 * k, r.position.y - 19 * k, 108 * k, 32 * k); _box(ui, tag, Color(0.16, 0.30, 0.62) if j else Color(0.68, 0.36, 0.10), YELLOW, 2.0, 16); D._text(n, tag.get_center(), 17)
-	var left: int = count if full else int(who().face.at); var f := int(19 * k); var y := r.position.y + (r.size.y - (rows.size() - 1) * 26 * k) / 2 + 9 * k
+	var left: int = count if full else int(who().face.at); var f := int(19 * float(D.ts()) * k); var y := r.position.y + (r.size.y - (rows.size() - 1) * 26 * float(D.ts()) * k) / 2 + 9 * k
 	for q in rows:
 		if left > 0: ui.draw_string(D.font, Vector2(r.position.x + 26 * k, y), q.left(left), HORIZONTAL_ALIGNMENT_LEFT, -1, f, Color(1, 0.97, 0.90))
-		left -= q.length() + 1; y += 26 * k
+		left -= q.length() + 1; y += 26 * float(D.ts()) * k
 	if full: var c := Vector2(r.end.x - 20 * k, r.end.y - 17 * k + 2.5 * k * sin(t * 6.0)); ui.draw_colored_polygon(PackedVector2Array([c + Vector2(-7, -5) * k, c + Vector2(7, -5) * k, c + Vector2(0, 5) * k]), YELLOW)
 func mark() -> void:   # нуугдаж байхад толгой дээр нь
 	if state != "hide" or D.trans >= 0.0 or not D.ehlel.fought: return

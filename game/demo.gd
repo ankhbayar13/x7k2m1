@@ -6,6 +6,8 @@ const J := preload("res://d3/jangar3d.gd")
 const Field := preload("res://field.gd")
 const Arena := preload("res://arena.gd")
 const Foes := preload("res://foes.gd")
+const Tovch := preload("res://tovch.gd")
+const Grafik := preload("res://grafik.gd")
 const Bag := preload("res://bag.gd")
 const Munkh := preload("res://munkh.gd")
 const Sling := preload("res://sling.gd")
@@ -62,6 +64,8 @@ var coda: Node3D             # бүлгийн төгсгөл: эзэн, туул
 var coil: MeshInstance3D      # Жангарыг ороосон үндэс
 var f3: Node3D                # туршилт: араас харсан 3D тулаан (tul3.gd)
 var quest: Control            # даалгаврын мөр, зам заагч (quest.gd)
+var pad: Control              # товч, joystick, гар, хулгана (tovch.gd)
+var gfx: Node                 # зургийн түвшин (grafik.gd)
 var save: Node                # явц хадгалах (save.gd)
 var zaa: Node3D               # заавар, товч нэг нэгээр (zaavar.gd)
 var ehlel: Node3D             # анхны тулаан, чирсэн мөр, замын мангасууд (ehlel.gd)
@@ -152,13 +156,14 @@ void fragment(){
 }"
 	m.shader = sh; fog.material = m
 	zaa = Zaavar.new(); zaa.D = self; add_child(zaa); ehlel = Ehlel.new(); ehlel.D = self; add_child(ehlel)
-	ui = Control.new(); ui.mouse_filter = Control.MOUSE_FILTER_IGNORE; cl.add_child(ui); ui.draw.connect(_draw_ui); quest = Quest.new(); quest.D = self; ui.add_child(quest); add_child(coda)
+	gfx = Grafik.new(); gfx.D = self; add_child(gfx); pad = Tovch.new(); pad.D = self; cl.add_child(pad)
+	ui = Control.new(); ui.mouse_filter = Control.MOUSE_FILTER_IGNORE; cl.add_child(ui); ui.draw.connect(_draw_all); quest = Quest.new(); quest.D = self; ui.add_child(quest); add_child(coda)
 	f3 = Tul3.new(); f3.D = self; add_child(f3)
 	var sh_ := Suuder.new(); sh_.D = self; add_child(sh_); fx = Toos.new(); fx.D = self; add_child(fx)
 	davaa = Davaa.new(); davaa.D = self; add_child(davaa); plays = [signs, road, coda, davaa]
 	menu = Menu.new(); menu.D = self; add_child(menu); save = Save.new(); save.D = self; duu = Duu.new(); duu.D = self; add_child(save); add_child(duu)   # сүүлд: бусад хэсэг бүгд бэлэн
-	get_viewport().size_changed.connect(_fit); _fit(); _camera(1.0); _warm()
-func options(o: Dictionary) -> void: menu.o = o; knob.tilt = o.tilt; knob.dist = o.dist; duu.js = save.js; duu.levels(o)   # хадгалсан тохиргоо
+	get_viewport().size_changed.connect(_fit); _fit(); _camera(1.0); _warm(); var bel := preload("res://beldel.gd").new(); bel.D = self; add_child(bel)
+func options(o: Dictionary) -> void: menu.o = o; knob.tilt = o.tilt; knob.dist = o.dist; duu.js = save.js; duu.levels(o); gfx.set_level(); quest.refresh()   # хадгалсан тохиргоо
 func _notification(w: int) -> void:   # өөр програмаас эргэж ороход зургийг дахин ачаална
 	if w == NOTIFICATION_APPLICATION_FOCUS_IN and is_inside_tree(): Field.Tex.again()
 func _mat(code: String) -> ShaderMaterial: var m := ShaderMaterial.new(); m.shader = Shader.new(); m.shader.code = code; return m
@@ -171,8 +176,8 @@ func _warm() -> void:
 # ---- дэлгэц: L нь хэвтээ зургийн цэг, S нь жинхэнэ дэлгэцийн цэг
 func _fit() -> void:
 	var s := Vector2(get_viewport().get_visible_rect().size); side = s.y > s.x; size = Vector2(maxf(s.x, s.y), minf(s.x, s.y))
-	for c in [ui, fog]: c.size = size; c.rotation = PI / 2 if side else 0.0; c.position = Vector2(s.x, 0) if side else Vector2.ZERO
-	fog.material.set_shader_parameter("ar", size.x / size.y); cam.keep_aspect = Camera3D.KEEP_WIDTH if side else Camera3D.KEEP_HEIGHT; ui.queue_redraw()
+	for c in [ui, fog, pad]: c.size = size; c.rotation = PI / 2 if side else 0.0; c.position = Vector2(s.x, 0) if side else Vector2.ZERO
+	fog.material.set_shader_parameter("ar", size.x / size.y); cam.keep_aspect = Camera3D.KEEP_WIDTH if side else Camera3D.KEEP_HEIGHT; ui.queue_redraw(); gfx._scale()
 func to_l(p: Vector2) -> Vector2: return Vector2(p.y, size.y - p.x) if side else p
 func u() -> float: return size.y / 390.0        # 1 нэгж = iPhone-ы 1 pt орчим
 const NAME := {"bag": "", "hit": "Цохих", "dodge": "Бултах", "duck": "Суух", "jump": "Үсрэх", "sling": "Чавх", "whistle": "Исгэр", "mirror": "Эргүүл", "power": "Хүч", "pause": "", "use": ""}
@@ -193,11 +198,17 @@ func buttons() -> Dictionary:
 	if not fight: pass
 	elif sling.tune(): all["whistle"] = [c.call(194, 224), 36.0 * u()]
 	elif sling.on: all["sling"] = [c.call(194, 224), 33.0 * u()]
-	return zaa.filter(all)
+	return pad.place(zaa.filter(all))
 func bar(n: String) -> Rect2: var w := minf(168 * u(), size.x / 2 - 157 * u()); return Rect2(size.x * 0.5 + (-w - 26 * u() if n == "tilt" else 26 * u()), 34 * u(), w, 8 * u())
 func tune(n: String, x: float) -> void: var b := bar(n); var k: Array = KNOB[n]; knob[n] = snappedf(lerpf(k[1], k[2], clampf((x - b.position.x) / b.size.x, 0.0, 1.0)), k[3]); ui.queue_redraw()
 
+func quiver() -> float: return 1.0 if menu.o.shake else 0.0   # дэлгэц чичрэх эсэх
+func ts() -> float: return menu.o.txt                       # яриа, даалгаврын бичвэрийн хэмжээ
 func _input(ev: InputEvent) -> void:
+	if pad.route(ev): return
+	if ev is InputEventKey and not menu.on and not bag.open and not f3.on and not fight and not quest.free_() and pad.act_of(ev) in ["up", "down", "left", "right"]:   # яриаг явах товчлуур гүйлгэхгүй
+		if tseej.on and tseej.state == "puzzle" and ev.pressed: var a: String = pad.act_of(ev); if a in ["left", "right"]: tseej.rotate_by(2.0 if a == "right" else -2.0)
+		return
 	if menu.on: menu.input(ev); return
 	if flee.on:
 		if ev is InputEventScreenTouch and ev.pressed: flee.tap(to_l(ev.position))
@@ -228,30 +239,26 @@ func _input(ev: InputEvent) -> void:
 					var q := bar(n); if p.y < q.end.y + 16 * u() and p.x > q.position.x - 22 * u() and p.x < q.end.x + 22 * u(): grab[ev.index] = n; tune(n, p.x); return
 			if not fight and zaa.tap(p): return
 			var near := ""; var best := 1.3   # хамгийн ойрын товч
-			for b in buttons(): var r: float = p.distance_to(buttons()[b][0]) / buttons()[b][1]; if r < best: best = r; near = b
+			var B: Dictionary = pad.live(buttons()); for b in B: var r: float = p.distance_to(B[b][0]) / B[b][1]; if r < best: best = r; near = b
+			if near == "" and pad.mouse: near = "hit"   # хулганы товшилт цохино
 			if near != "": press[ev.index] = near; do(near); ui.queue_redraw(); return
-			if joy_id < 0 and p.x < size.x * 0.5: joy_id = ev.index; joy_at = p; joy = Vector2.ZERO
+			if joy_id < 0 and pad.mine(p): joy_id = ev.index; joy_at = p; joy = Vector2.ZERO
 		else:
 			press.erase(ev.index); if grab.erase(ev.index): menu.o.tilt = knob.tilt; menu.o.dist = knob.dist; save.save_settings(menu.o)
 			if ev.index == joy_id: joy_id = -1; joy = Vector2.ZERO
 		ui.queue_redraw()
 	elif ev is InputEventScreenDrag and grab.has(ev.index): tune(grab[ev.index], to_l(ev.position).x)
 	elif ev is InputEventScreenDrag and ev.index == joy_id:
-		var r := 56.0 * u(); var o := to_l(ev.position) - joy_at; joy = (o / r).limit_length(1.0)
+		var r: float = pad.reach(); var o := to_l(ev.position) - joy_at; joy = (o / r).limit_length(1.0)
 		if o.length() > r * 1.35: joy_at += o.normalized() * (o.length() - r * 1.35)   # хуруу хол явбал joystick дагана
 		ui.queue_redraw()
-	elif ev is InputEventKey and ev.pressed and not ev.echo:
-		match ev.keycode:
-			KEY_J: do("hit")
-			KEY_K, KEY_SHIFT: do("dodge")
-			KEY_SPACE: do("jump")
-			KEY_C, KEY_L: do("duck")
-			KEY_B: do("bag")
-			KEY_P, KEY_ESCAPE: do("pause")
-			KEY_U: do("whistle" if fight and sling.tune() or not fight and not using() else "use" if not fight else "sling")
-			KEY_I: do("power")
+	elif ev is InputEventKey and not ev.echo:
+		var a: String = pad.act_of(ev); if a == "use": a = pad.pick()
+		if not ev.pressed: press.erase("k" + a)
+		elif a != "" and not a in ["up", "down", "left", "right"]: press["k" + a] = a; do(a)
+		ui.queue_redraw()
 func stick() -> Vector2:
-	var k := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down")).limit_length(1.0); if k == Vector2.ZERO: k = joy
+	var k: Vector2 = pad.vec(); if k == Vector2.ZERO: k = joy
 	return Vector2(k.x, 0.0) if fight and absf(k.x) > 0.12 else (Vector2.ZERO if fight else k)
 func free_at() -> float: return {"roll": 0.8, "flip": 0.94, "hurt": 0.9, "vault": 1.0, "power": 0.86, "down": 9.0, "win": 9.0, "sheath": 0.0, "stab": 0.66, "spin": 0.74, "smash": 0.76}.get(hero.act_name, 0.62)
 func next_hit() -> String:   # дарааллын дараагийн цохилт
@@ -314,8 +321,7 @@ func do(b: String) -> void:
 			else: hero.act("hop"); dash = ahead() * -2.7
 
 func _process(d: float) -> void:
-	fps = lerpf(fps, 1.0 / maxf(d, 0.001), 0.06); slow = slow + d if fps < 40.0 else 0.0
-	if slow > 4.0 and get_viewport().scaling_3d_scale > 0.9: get_viewport().scaling_3d_scale = 0.75   # удаан утсанд 3D зургийн нягтыг нэг удаа багасгана
+	fps = lerpf(fps, 1.0 / maxf(d, 0.001), 0.06); gfx.step(d)
 	d = minf(d, 0.05)
 	if menu.on: menu.act(d); return
 	if bag.open: bag.idle(d); return   # самбар нээлттэй үед тоглоом зогсоно
@@ -347,7 +353,7 @@ func _process(d: float) -> void:
 		else: peace = maxf(0.0, peace - d); foes.roam(d); bag.step(d); munkh.step(d); tseej.step(d); hongor.step(d); zaa.step(d); ehlel.step(d)
 		if not fight and trans < 0.0: for s in plays: if s != coda: s.step(d); if s.on: break
 	if stop > 0.0 and fight: mob.shiver(sin(stop * 190.0) * 0.05)
-	_camera(1.0 - exp(-d * (7.0 if not fight else 9.0))); _trail(d if stop <= 0.0 else 0.0)
+	_camera(1.0 - exp(-d * (7.0 if not fight else 9.0) * float(menu.o.turn))); _trail(d if stop <= 0.0 else 0.0)
 	if Engine.get_process_frames() % 20 == 0 or fight or trans >= 0.0 or not nums.is_empty() or peace > 0.0: ui.queue_redraw()
 
 func _walk(d: float) -> void:
@@ -370,7 +376,7 @@ func _walk(d: float) -> void:
 		if s.length() > 0.12:
 			# бага зэрэг түлхвэл алхана, бүтэн түлхвэл гүйнэ, суусан бол мөлхөнө
 			var a := s.length(); var sp: float = lerpf(0.45, J.WALK, smoothstep(0.12, 0.45, a)) if a < 0.6 else lerpf(J.WALK, J.RUN, smoothstep(0.6, 0.92, a)); tv = Vector3(s.x, 0, s.y).normalized() * bag.stat("spd") / 10.0 * (sp if not low else minf(sp, 0.6))
-		v = v.move_toward(tv, d * (9.0 if tv != Vector3.ZERO else 11.0) * (1.0 if hero.lift < 0.02 else 0.35))
+		v = v.move_toward(tv, d * (9.0 * pad.quick() if tv != Vector3.ZERO else 11.0) * (1.0 if hero.lift < 0.02 else 0.35))
 		if want != "": do(want)
 	if want != "" and hero.busy() and hero.act_t >= hero.LEN[hero.act_name] * free_at(): do(want)
 	if not lock and v.length() > 0.05: yaw = rad_to_deg(lerp_angle(deg_to_rad(yaw), atan2(v.x, v.z), 1.0 - exp(-d * 13.0)))
@@ -469,7 +475,7 @@ func _camera(k: float) -> void:
 		for i in range(1, 9): var p: Vector3 = c + z * dist * i / 8.0; ok = ok and p.y > Field.height(p.x, p.z) + 0.25
 		if ok: break
 		t += 2.0
-	tilt = lerpf(tilt, t, minf(1.0, k * 2.0)); var b := Basis(Vector3.RIGHT, deg_to_rad(-tilt)); cam.position = c + b.z * dist + Vector3(sin(road.clock * 71.0), sin(road.clock * 93.0 + 1.0), 0) * road.jolt * 0.035; field.follow(hero.position + Vector3(0, 0.5 + hero.air + hero.lift, 0), cam.position)
+	tilt = lerpf(tilt, t, minf(1.0, k * 2.0)); var b := Basis(Vector3.RIGHT, deg_to_rad(-tilt)); cam.position = c + b.z * dist + Vector3(sin(road.clock * 71.0), sin(road.clock * 93.0 + 1.0), 0) * road.jolt * 0.035 * quiver(); field.follow(hero.position + Vector3(0, 0.5 + hero.air + hero.lift, 0), cam.position)
 	cam.basis = b * Basis(Vector3.BACK, PI / 2) if side else b
 func _trail(d: float) -> void:
 	if d <= 0.0: return   # зогсолтын үед мөр нь хамт хөлдөнө
@@ -493,7 +499,9 @@ func _trail(d: float) -> void:
 func at(p: Vector3) -> Vector2: return to_l(cam.unproject_position(p))
 func _gauge(r: Rect2, f: float, c: Color) -> void:
 	var k := u(); ui.draw_rect(r.grow(2.5 * k), Color(0.12, 0.07, 0.06, 0.9)); ui.draw_rect(r, Color(0.28, 0.22, 0.22)); ui.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(f, 0.0, 1.0), r.size.y)), c); ui.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(f, 0.0, 1.0), r.size.y * 0.35)), Color(1, 1, 1, 0.22))
+func _draw_all() -> void: pad.open(); _draw_ui(); pad.shut()
 func _draw_ui() -> void:
+	if menu.on and pad.edit: pad.draw_edit(ui); return
 	if bag.open: bag.draw(ui); return
 	if flee.on: flee.draw(ui); return
 	if saga.on: saga.draw(ui); return
@@ -510,29 +518,17 @@ func _draw_ui() -> void:
 		for n in nums: _text(n[1], at(n[0]) - Vector2(0, 46 * k * n[2]), (26 if n[1] != "!" else 34) if n.size() < 5 else n[4], Color(n[3], 1.0 - smoothstep(0.55, 0.9, n[2])))
 		if over > 0.5 and trans < 0.45: _text(("Яллаа!" if mob.kind != "avarga" else "Зангилаа хагарлаа!") if mhp <= 0.0 else "Ялагдлаа", Vector2(size.x / 2, 92 * k), 40, YELLOW if mhp <= 0.0 else Color(0.85, 0.80, 0.95))
 	if trans < 0.0 and not fight and spot.is_empty() and hero.act_name != "vault" and not Field.spot(hero.position).is_empty(): _text("Дээш түлхэж авирна", at(hero.position + Vector3(0, 1.3, 0)), 15)
-	zaa.under(ui); var c := joy_at if joy_id >= 0 else Vector2(122 * k, size.y - 96 * k)
-	ui.draw_circle(c, 58 * k, Color(0.07, 0.10, 0.12, 0.34)); ui.draw_arc(c, 58 * k, 0, TAU, 56, Color(YELLOW, 0.75), 2.5 * k, true); var o := c + joy * 50 * k
-	ui.draw_circle(o, 25 * k, Color(YELLOW, 0.95)); ui.draw_arc(o, 25 * k, 0, TAU, 40, Color(0.35, 0.20, 0.08), 2.5 * k, true)
-	var B := buttons()
-	for b in B:
-		var p: Vector2 = B[b][0]; var r: float = B[b][1] * zaa.pop(b); var on: bool = press.values().has(b) or (b == "duck" and low)
-		ui.draw_circle(p, r, {"hit": Color(0.76, 0.20, 0.13, 0.95), "dodge": Color(0.15, 0.30, 0.66, 0.95), "duck": Color(0.42, 0.28, 0.17, 0.95), "jump": Color(0.16, 0.45, 0.24, 0.95), "bag": Color(0.13, 0.16, 0.22, 0.88), "sling": Color(0.68, 0.36, 0.10, 0.95), "whistle": Color(0.12, 0.42, 0.56, 0.95), "mirror": Color(0.66, 0.46, 0.10, 0.95), "power": Color(0.80, 0.50, 0.06, 0.95), "pause": Color(0.13, 0.16, 0.22, 0.88), "use": Color(0.66, 0.46, 0.10, 0.95)}[b]); if on: ui.draw_circle(p, r, Color(1, 1, 1, 0.25))
-		ui.draw_arc(p, r, 0, TAU, 56, YELLOW, 3 * k, true); _text(NAME[b] if b != "use" else using().use(), p - Vector2(0, 5 * k if b == "sling" else 0.0), 18 if b == "hit" else 14)
-		if b == "bag": bag.draw_button(ui, p, r)
-		elif b == "pause": menu.draw_button(ui, p)
-		elif b == "sling": sling.draw_button(ui, p, r)
-		elif b == "whistle": sling.draw_whistle(ui, p, r) if fight else signs.draw_whistle(ui, p, r)
-		elif b == "power": power.draw_button(ui, p, r)
+	zaa.under(ui); var B := buttons(); pad.draw_all(ui, B)
 	if fight:
 		hongor.fight_draw(ui); var w := 190 * k; var q := Vector2(size.x / 2 - w / 2 + 12 * k, size.y - 34 * k); _gauge(Rect2(q, Vector2(w, 12 * k)), hp / bag.stat("hp"), Color(0.36, 0.72, 0.30) if hp > 30 else Color(0.90, 0.55, 0.18)); _text("Жангар  %d" % roundi(hp), q + Vector2(w / 2 + 6 * k, -11 * k), 13)
-		var f := q + Vector2(-20 * k, -2 * k); ui.draw_circle(f, 27 * k, Color(0.16, 0.30, 0.52)); ui.draw_texture_rect_region(Field.Tex.get_tex(), Rect2(f - Vector2(25, 26) * k, Vector2(50, 50) * k), Field.Tex.FACE); ui.draw_arc(f, 27 * k, 0, TAU, 48, YELLOW, 3 * k, true)
+		var f := q + Vector2(-20 * k, -2 * k); pad.disc(f, 28.5 * k, Color(0.16, 0.30, 0.52), 0); ui.draw_texture_rect_region(Field.Tex.get_tex(), Rect2(f - Vector2(25, 26) * k, Vector2(50, 50) * k), Field.Tex.FACE)
 	else:
 		for n in (KNOB if foes.boss_near() < 0.6 and menu.o.tools else {}):
 			var w: Array = KNOB[n]; var b := bar(n); var x: float = b.position.x + b.size.x * (knob[n] - w[1]) / (w[2] - w[1]); var m := b.position.y + b.size.y / 2
 			ui.draw_line(Vector2(b.position.x, m), Vector2(b.end.x, m), Color(0.07, 0.10, 0.12, 0.55), 8 * k); ui.draw_line(Vector2(b.position.x, m), Vector2(x, m), YELLOW, 5 * k); ui.draw_circle(Vector2(x, m), 11 * k, Color(1, 0.97, 0.9)); ui.draw_arc(Vector2(x, m), 11 * k, 0, TAU, 32, Color(0.35, 0.20, 0.08), 2.5 * k, true)
 			_text("%s  %s" % [w[0], w[4] % knob[n]], Vector2(b.get_center().x, 14 * k), 14)
 	if not fight: bag.draw_toast(ui)
-	if menu.o.tools: _text("%d FPS" % roundi(fps), Vector2(size.x * 0.5, 14 * k) if fight and not mob.big else Vector2(size.x * 0.5 if not fight else 40 * k, size.y - 16 * k), 13)
+	if menu.o.fps: _text("%d FPS" % roundi(fps), Vector2(size.x * 0.5, 14 * k) if fight and not mob.big else Vector2(size.x * 0.5 if not fight else 40 * k, size.y - 16 * k), 13)
 	if trans < 0.0: zaa.over(ui, B)
 	if menu.on: menu.draw(ui)
 func _text(s: String, p: Vector2, z: float, c := Color(1, 0.97, 0.9)) -> void:

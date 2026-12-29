@@ -46,7 +46,7 @@ func stage(d: float) -> void:
 		"fork": go(H, at(WHERE + Vector2(-.35, 0)), 168.0, d, 1.2); go(B, at(WHERE + Vector2(.45, .15)), 196.0 if L_()[0] == "m" else -72.0, d, 1.4); nod(H, Vector3(4, 30, 0), d); nod(B, Vector3(-10, -20, 0), d)
 		"hill":
 			go(H, at(F.VISTA + Vector2(-.35, .1)), 180.0 if line > 0 else 12.0, d, 1.2); go(B, at(F.VISTA + Vector2(.40, .25)), 180.0 if line > 0 else -10.0, d, 1.4); nod(H, Vector3(-3, 0, 0), d); nod(B, Vector3(-6, 0, 0), d)
-			D.field.reach = lerpf(D.field.reach, 6.5 if line == 0 else 3.6, 1.0 - exp(-d * 1.6)); D.field.gaze = -34.0 if line == 0 else -146.0; D.cam.far = 170.0
+			D.field.reach = lerpf(D.field.reach, 6.5 if line == 0 else 3.6, 1.0 - exp(-d * 1.6)); D.field.gaze = -34.0 if line == 0 else -146.0; D.field.vast = 170.0
 			if line == 0 and randf() < d * 9.0: D.fx.add("leaf", H.position + Vector3(randf_range(-2.4, 1.0), randf_range(.5, 1.9), randf_range(-1.0, 2.2)), Vector3(3.4, .5, .3), 1.3)
 		"sal":
 			var a := _berth(from); var b := _berth(1 - from); var f := smoothstep(0.0, 1.0, clampf((st - .9) / RIDE, 0.0, 1.0)); var p := a.lerp(b, f); raft.position = p; _float(d, 1.0); var y := raft.position.y + DECK; var way := 180.0 if from == 0 else 0.0
@@ -75,5 +75,5 @@ func closed(n: String) -> void:
 		"sal":
 			dock = 1 - from; raft.position = _berth(dock); for q in [H, B]: q.remove_meta("from"); q.duck = 0.0
 			H.position = at(F.DOCK[dock] + Vector2(-.2, 0)); if pair(): B.position = at(F.DOCK[dock] + Vector2(.4, 0))
-		"hill": D.field.reach = 1.0; D.field.gaze = INF; D.field.seen[0] = Vector3.INF; D.cam.far = 60.0; H.rotation_degrees.y = 180.0
+		"hill": D.field.reach = 1.0; D.field.gaze = INF; D.field.seen[0] = Vector3.INF; D.field.vast = 0.0; H.rotation_degrees.y = 180.0
 	leave()

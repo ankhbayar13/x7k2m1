@@ -30,7 +30,7 @@ func add(k: String, p: Vector3, v: Vector3, z := 1.0) -> void:
 	if L.size() >= MAX: L.pop_front()
 	var K: Array = KIND[k]; var c: Color = K[4][rng.randi() % K[4].size()]; L.append({"p": p, "v": v, "t": 0.0, "life": K[2] * rng.randf_range(0.75, 1.2), "g": K[3], "z": K[1] * z * rng.randf_range(0.75, 1.3), "form": K[0], "c": c, "r": rng.randf() * TAU, "w": rng.randf_range(-9.0, 9.0)})
 func _r(a: float) -> Vector3: return Vector3(rng.randf_range(-a, a), rng.randf_range(-a, a), rng.randf_range(-a, a))
-func burst(p: Vector3, dir: Vector3, k: String, count: int, power: float) -> void: for i in count: add(k, p + _r(0.10), dir * power * rng.randf_range(0.5, 1.3) + _r(power * 0.55) + Vector3(0, power * 0.45, 0))
+func burst(p: Vector3, dir: Vector3, k: String, count: int, power: float) -> void: for i in maxi(1, roundi(count * D.gfx.now().fx)): add(k, p + _r(0.10), dir * power * rng.randf_range(0.5, 1.3) + _r(power * 0.55) + Vector3(0, power * 0.45, 0))
 func dust(p: Vector3, count: int, power: float, leaf := 0) -> void:   # газраар тойрч тэлнэ
 	p.y = _g(p); for i in count: var a := (i + rng.randf()) * TAU / count; var o := Vector3(cos(a), 0, sin(a)); add("dust", p + o * 0.10 + Vector3(0, 0.05, 0), o * power * rng.randf_range(0.7, 1.2) + Vector3(0, 0.25, 0), 0.7 + power * 0.35)
 	for i in leaf: var o := Vector3.RIGHT.rotated(Vector3.UP, rng.randf() * TAU); add("leaf", p + o * 0.15 + Vector3(0, 0.05, 0), o * power * 0.8 + Vector3(0, rng.randf_range(1.0, 2.0) * minf(power, 1.4), 0))

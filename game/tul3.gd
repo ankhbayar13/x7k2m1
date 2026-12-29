@@ -20,7 +20,6 @@ const HIGH := 1.60
 const SIDE := 0.30                   # мөрөн дээгүүр
 const YELLOW_ := Color(1.0, 0.85, 0.47)
 const SKEW := [0.52, 0.15]           # камер ингэж (радиан) хажуу тийш: ойр, хол үед. Жангар мангасыг халхлахгүй
-const CRISP := 7.0                   # үүнээс хол модыг хөнгөн загвараар зурна (хэсэх үед 10)
 const HINT := {"wind_leap": "Бултах!", "wind_sweep": "Үсэр!", "wind_roll": "Бултах!", "wind_spit": "Бултах!", "wind_dive": "Бултах!", "wind_pop": "Бултах!", "wind_bite": "Бултах!", "rest": "Одоо цохь!", "dizzy": "Одоо цохь!", "stun": "Одоо цохь!"}
 var D: Node
 var on := false
@@ -63,7 +62,7 @@ func touch(f: Node3D, hit_first: bool) -> void:
 func _begin() -> void:
 	var h: Node3D = D.hero; if not D.spot.is_empty(): D._let_go(0.0)
 	on = true; state = "in"; t = 0.0; home = h.position; home_yaw = D.yaw; D.fell = m.position; D.hp = D.bag.stat("hp"); plan = D.ehlel.plan(m); dead.clear(); full = _full(); D.mhp = full; D.over = 0.0; D.low = false; D.combo = 0; D.nums.clear(); D.press.clear(); D.grab.clear(); D.struck = true
-	_center(); _mist(); D.field.crisp = CRISP; up = 0.0; mist.visible = true; mv = Vector3.ZERO; cool = 1.2; row = 0; twice = false; way = 1.0 if randf() < 0.5 else -1.0; m.lift = 0.0; m.run = Vector3.ZERO; m.play("alert")
+	_center(); _mist(); D.field.crisp = D.gfx.crisp(true); up = 0.0; mist.visible = true; mv = Vector3.ZERO; cool = 1.2; row = 0; twice = false; way = 1.0 if randf() < 0.5 else -1.0; m.lift = 0.0; m.run = Vector3.ZERO; m.play("alert")
 	_measure(); cy = _aim(); look = h.position; far = BACK; was = _plain(D.cam.global_transform); was_fov = D.cam.fov; spot0 = was.origin - was.basis.z * D.dist
 	for f in D.foes.all: if f != m and not f.dig: f.visible = false
 	D.foes.clear(); if m.kind == "ervee": m.spat = 0; m.again = false
@@ -86,7 +85,7 @@ func _center() -> void:   # ойролцоох хамгийн задгай га�
 			for q in D.field.solid: var r: float = c.distance_to(q[0]); if r < R: s += (1.6 - 1.2 * r / R) * (1.0 if q[2] > 1.0 else 0.5)
 			if s < best: best = s; mid = Vector3(c.x, 0, c.y)
 func _end() -> void:   # ялагдвал манангийн ард, ялбал камер дээш гарсны дараа
-	var won: bool = D.mhp <= 0.0; var h: Node3D = D.hero; on = false; state = ""; D.cam.fov = D.FOV; _fwd(Vector2(0, 1)); mist.visible = false; strip.visible = false; ring.visible = false; sling.finish(); _drop_shots(); D.field.crisp = 10.0
+	var won: bool = D.mhp <= 0.0; var h: Node3D = D.hero; on = false; state = ""; D.cam.fov = D.FOV; _fwd(Vector2(0, 1)); mist.visible = false; strip.visible = false; ring.visible = false; sling.finish(); _drop_shots(); D.field.crisp = D.gfx.crisp(false)
 	if not won: h.position = home; D.yaw = home_yaw; h.rotation_degrees.y = home_yaw; h.spr.clear()
 	h.act_name = ""; h.lift = 0.0; D.v = Vector3.ZERO; D.jv = 0.0; D.over = 0.0; D.want = ""; D.nums.clear(); D.peace = 3.5; D.calm = minf(D.calm, 5.0); D.look = h.position; D.foes.finish(won); D.zaa.ended(plan); D.ehlel.finish(won); plan = {}; dead.clear(); D._camera(1.0)
 	if won: D.quest.won[m.kind] = true; D.bag.drop(D.fell)
@@ -167,7 +166,7 @@ func _walk(d: float) -> void:   # demo.gd _walk-ийн тулааны хувил
 	else:
 		var tv := Vector3.ZERO; var a := minf(s.length(), 1.0)
 		if a > 0.12: tv = s.normalized() * D.bag.stat("spd") / 10.0 * (lerpf(0.45, J.WALK, smoothstep(0.12, 0.45, a)) if a < 0.6 else lerpf(J.WALK, J.RUN, smoothstep(0.6, 0.92, a)))
-		v = v.move_toward(tv, d * (11.0 if tv != Vector3.ZERO else 13.0) * (1.0 if h.lift < 0.02 else 0.35))
+		v = v.move_toward(tv, d * (11.0 * D.pad.quick() if tv != Vector3.ZERO else 13.0) * (1.0 if h.lift < 0.02 else 0.35))
 	D.v = v
 	if D.want != "" and (not lock or h.act_t >= h.LEN[h.act_name] * D.free_at()): do(D.want); v = D.v
 	lock = h.busy() and h.act_name != "sheath"
@@ -399,13 +398,13 @@ func _camera(d: float) -> void:
 		if D.over > 0.0 and D.mhp <= 0.0 and not more():
 			if D.over > 0.5: cy += angle_difference(cy, D.hero.rotation.y + PI - 0.45) * (1.0 - exp(-d * 2.6)); far = lerpf(far, BACK - 0.5, 1.0 - exp(-d * 2.0))   # ялсны дараа тойроод царайг нь харуулна
 		else:
-			var g := angle_difference(cy, _aim()); var top := 3.4 + 2.2 * smoothstep(1.2, 2.2, absf(g)); if gap > 0.35: cy += clampf(g * (1.0 - exp(-d * 5.5)), -top * d, top * d)   # мангас ард гарчихвал хурдан эргэнэ
+			var g := angle_difference(cy, _aim()); var top: float = (3.4 + 2.2 * smoothstep(1.2, 2.2, absf(g))) * clampf(D.menu.o.turn, 0.6, 2.0); if gap > 0.35: cy += clampf(g * (1.0 - exp(-d * 5.5 * D.menu.o.turn)), -top * d, top * d)   # мангас ард гарчихвал хурдан эргэнэ
 			far = lerpf(far, BACK + clampf(gap - 2.2, 0.0, 1.4) * 0.35 - D.punch * 0.22, 1.0 - exp(-d * 8.0))
 		goal = _want()
 	var k := smoothstep(0.0, 1.0, t / 0.85) if state == "in" else (smoothstep(0.0, 1.0, t / 0.9) if state == "out" else 1.0); var x := goal; var fov := FOV
 	if state == "in": x = _between(k); fov = lerpf(was_fov, FOV, k)
 	elif state == "out": x = _between(1.0 - k); fov = lerpf(FOV, D.FOV, k)
-	x.origin += x.basis.x * sin(clock * 71.0) * D.foes.quake * 0.05 + x.basis.y * sin(clock * 93.0 + 1.0) * D.foes.quake * 0.05
+	x.origin += x.basis.x * sin(clock * 71.0) * D.foes.quake * 0.05 * float(D.quiver()) + x.basis.y * sin(clock * 93.0 + 1.0) * D.foes.quake * 0.05 * float(D.quiver())
 	D.cam.fov = fov; D.cam.transform = Transform3D(x.basis * Basis(Vector3.BACK, PI / 2), x.origin) if D.side else x
 	var e: Vector3 = x.origin - D.hero.position; _fwd(Vector2(e.x, e.z).normalized() if Vector2(e.x, e.z).length() > 0.1 else Vector2(0, 1)); D.field.follow(D.hero.position + Vector3(0, 0.5 + D.hero.lift, 0), x.origin); mist.material_override.set_shader_parameter("eye", x.origin)
 func _out() -> void:   # хэсэх камер руу буцна
@@ -419,7 +418,7 @@ func buttons() -> Dictionary:
 	all["pause"] = [Vector2(D.size.x - 80 * k, 40 * k), 21.0 * k]
 	if sling.on: all["sling"] = [c.call(206, 158), 34.0 * k]
 	if D.power.have: all["power"] = [c.call(300, 98), 36.0 * k]
-	return D.zaa.filter(all)
+	return D.pad.place(D.zaa.filter(all))
 func input(ev: InputEvent) -> void:
 	if ev is InputEventScreenTouch:
 		var p: Vector2 = D.to_l(ev.position)
@@ -428,21 +427,18 @@ func input(ev: InputEvent) -> void:
 			if ev.index == D.joy_id: D.joy_id = -1; D.joy = Vector2.ZERO
 			return
 		if D.zaa.tap(p): return
-		var near := ""; var best := 1.3; var B := buttons()
+		var near := ""; var best := 1.3; var B: Dictionary = D.pad.live(buttons())
 		for b in B: var r: float = p.distance_to(B[b][0]) / B[b][1]; if r < best: best = r; near = b
+		if near == "" and D.pad.mouse: near = "hit"
 		if near != "": D.press[ev.index] = near; do(near); return
-		if D.joy_id < 0 and p.x < D.size.x * 0.5: D.joy_id = ev.index; D.joy_at = p; D.joy = Vector2.ZERO
+		if D.joy_id < 0 and D.pad.mine(p): D.joy_id = ev.index; D.joy_at = p; D.joy = Vector2.ZERO
 	elif ev is InputEventScreenDrag and ev.index == D.joy_id:
-		var r: float = 56.0 * D.u(); var o: Vector2 = D.to_l(ev.position) - D.joy_at; D.joy = (o / r).limit_length(1.0)
+		var r: float = D.pad.reach(); var o: Vector2 = D.to_l(ev.position) - D.joy_at; D.joy = (o / r).limit_length(1.0)
 		if o.length() > r * 1.35: D.joy_at += o.normalized() * (o.length() - r * 1.35)
-	elif ev is InputEventKey and ev.pressed and not ev.echo:
-		match ev.keycode:
-			KEY_J: do("hit")
-			KEY_K, KEY_SHIFT: do("dodge")
-			KEY_SPACE: do("jump")
-			KEY_U: do("sling")
-			KEY_I: do("power")
-			KEY_P, KEY_ESCAPE: do("pause")
+	elif ev is InputEventKey and not ev.echo:
+		var a: String = D.pad.act_of(ev); if a == "use": a = "sling"
+		if not ev.pressed: D.press.erase("k" + a)
+		elif a != "" and not a in ["up", "down", "left", "right", "bag", "duck"]: D.press["k" + a] = a; do(a)
 
 # ---- дэлгэц
 func draw(ui: Control) -> void:
@@ -465,14 +461,8 @@ func _paint(ui: Control) -> void:
 	for n in D.nums: if not D.cam.is_position_behind(n[0]): D._text(n[1], D.at(n[0]) - Vector2(0, 46 * k * n[2]), n[4] if n.size() > 4 else 28, Color(n[3], 1.0 - smoothstep(0.55, 0.9, n[2])))
 	if D.over > 0.5 and D.trans < 0.45 and not (D.mhp <= 0.0 and more()): D._text("Яллаа!" if D.mhp <= 0.0 else "Ялагдлаа", Vector2(D.size.x / 2, 92 * k), 40, D.YELLOW if D.mhp <= 0.0 else Color(0.85, 0.80, 0.95))
 	if cry: D._text("Хүүг авар!", Vector2(D.size.x / 2, 92 * k), 34, Color(YELLOW_, 1.0 - smoothstep(2.0, 2.6, t)))
-	D.zaa.under(ui); var c: Vector2 = D.joy_at if D.joy_id >= 0 else Vector2(122 * k, D.size.y - 96 * k); ui.draw_circle(c, 58 * k, Color(0.07, 0.10, 0.12, 0.34)); ui.draw_arc(c, 58 * k, 0, TAU, 56, Color(D.YELLOW, 0.75), 2.5 * k, true); var o: Vector2 = c + D.joy * 50 * k; ui.draw_circle(o, 25 * k, Color(D.YELLOW, 0.95)); ui.draw_arc(o, 25 * k, 0, TAU, 40, Color(0.35, 0.20, 0.08), 2.5 * k, true)
-	var B := buttons()
-	for b in B:
-		var p: Vector2 = B[b][0]; var r: float = B[b][1] * D.zaa.pop(b); ui.draw_circle(p, r, {"hit": Color(0.76, 0.20, 0.13, 0.95), "dodge": Color(0.15, 0.30, 0.66, 0.95), "jump": Color(0.16, 0.45, 0.24, 0.95), "sling": Color(0.68, 0.36, 0.10, 0.95), "power": Color(0.80, 0.50, 0.06, 0.95), "pause": Color(0.13, 0.16, 0.22, 0.88)}[b]); if D.press.values().has(b): ui.draw_circle(p, r, Color(1, 1, 1, 0.25))
-		ui.draw_arc(p, r, 0, TAU, 56, D.YELLOW, 3 * k, true); D._text(D.NAME[b], p - Vector2(0, 5 * k if b == "sling" else 0.0), 18 if b == "hit" else 14); if b == "sling": sling.draw_button(ui, p, r)
-		elif b == "pause": D.menu.draw_button(ui, p)
-		elif b == "power": D.power.draw_button(ui, p, r)
+	D.zaa.under(ui); var B := buttons(); D.pad.draw_all(ui, B)
 	var w2 := 190 * k; var q2 := Vector2(D.size.x / 2 - w2 / 2 + 12 * k, D.size.y - 34 * k); D._gauge(Rect2(q2, Vector2(w2, 12 * k)), D.hp / D.bag.stat("hp"), Color(0.36, 0.72, 0.30) if D.hp > 30 else Color(0.90, 0.55, 0.18)); D._text("Жангар  %d" % roundi(D.hp), q2 + Vector2(w2 / 2 + 6 * k, -11 * k), 13)
-	var f2 := q2 + Vector2(-20 * k, -2 * k); ui.draw_circle(f2, 27 * k, Color(0.16, 0.30, 0.52)); ui.draw_texture_rect_region(F.Tex.get_tex(), Rect2(f2 - Vector2(25, 26) * k, Vector2(50, 50) * k), F.Tex.FACE); ui.draw_arc(f2, 27 * k, 0, TAU, 48, D.YELLOW, 3 * k, true)
+	var f2 := q2 + Vector2(-20 * k, -2 * k); D.pad.disc(f2, 28.5 * k, Color(0.16, 0.30, 0.52), 0); ui.draw_texture_rect_region(F.Tex.get_tex(), Rect2(f2 - Vector2(25, 26) * k, Vector2(50, 50) * k), F.Tex.FACE)
 	D.zaa.over(ui, B)
-	if D.menu.o.tools: D._text("%d FPS" % roundi(D.fps), Vector2(D.size.x * 0.5, 14 * k), 13)
+	if D.menu.o.fps: D._text("%d FPS" % roundi(D.fps), Vector2(D.size.x * 0.5, 14 * k), 13)

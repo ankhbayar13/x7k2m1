@@ -64,7 +64,7 @@ func tick(d: float) -> void:   # demo.gd: үргэлж (үзэгдэл, тула
 
 # ---- хэсэх үед кадр бүрд
 func step(d: float) -> void:
-	told = maxf(0.0, told - d); var h: Vector3 = D.hero.position; bul.visible = not broken and h.z < -257.0; uul.visible = h.z < -281.0; D.cam.far = 90.0 if uul.visible else 60.0; _wild(d, h)
+	told = maxf(0.0, told - d); var h: Vector3 = D.hero.position; bul.visible = not broken and h.z < -257.0; uul.visible = h.z < -281.0; D.field.vast = 90.0 if uul.visible else 0.0; _wild(d, h)
 	if awake and not gathered and all_done(): _gather(loaded)
 	loaded = false; lag = lag + d if D.quest.won.has("avarga") and not awake and idle_() else 0.0
 	if lag > 1.5: revive(); D.field.wave = F.ALL; gain(); return   # аваргыг ялсны дараа хадгалсан хуучин тоглоом: хүчээ одоо авна
@@ -130,7 +130,7 @@ func closed(n: String) -> void:
 func home() -> void:   # coda.gd дууссаны дараа: тоглогч ойн захад үлдэж, цааш хэсэж болно
 	ended = true; var H: Node3D = D.hero; black = 0.0; D.cam.fov = D.FOV; H.position = at(SPOT.j); D.munkh.body.position = at(SPOT.m); H.rotation_degrees.y = 180.0; D.munkh.body.rotation_degrees.y = 180.0; H.tip = Vector3.ZERO; H.face.mood = "calm"; D.munkh.body.face.mood = "happy"; on = true; leave(); D._camera(1.0)
 func stage(d: float) -> void:
-	var H: Node3D = D.hero; var B: Node3D = D.munkh.body; H.vel = 0.0; uul.visible = scene != "gain"; if uul.visible: D.cam.far = 90.0
+	var H: Node3D = D.hero; var B: Node3D = D.munkh.body; H.vel = 0.0; uul.visible = scene != "gain"; D.field.vast = 90.0 if uul.visible else 0.0
 	match scene:
 		"gain":
 			if not H.armed and H.act_name == "": H.armed = true
