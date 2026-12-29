@@ -80,7 +80,7 @@ void fragment(){
 	
 	float e = smoothstep(.35, .65, dirt + (a - .5) * .9); vec3 g = mix(vec3(.130, .250, .055), vec3(.360, .500, .130), clamp((a - .5) * 1.9 + .5 + (b - .5) * 2.2, 0., 1.)); vec3 d = mix(vec3(.36, .235, .125), vec3(.58, .42, .245), clamp((a - .5) * 1.3 + .5, 0., 1.));
 	vec3 c = mix(g, d, e); float l = dot(n, normalize(vec3(-.42, .62, .66))); c *= mix(vec3(.42, .50, .68), vec3(1.15, 1.10, 1.), smoothstep(.20, .82, l));
-	vec2 q = wp.xz - hero.xz - vec2(.05, -.07); float s = COLOR.g; s = max(s, .80 * (1. - smoothstep(.14, .36, length(q * vec2(1., 1.15)))) * (1. - clamp((hero.y - wp.y) * 1.5, 0., .7)));
+	float s = COLOR.g;   // дүрийн сүүдрийг suuder.gd зурна
 	c *= mix(vec3(1.), vec3(.32, .40, .54), s); ALBEDO = mix(c, FOGC, smoothstep(9.5, 16., length(wp.xz)));
 }"
 # тавцангийн ирмэг хүртэлх зай (дотор талд сөрөг)

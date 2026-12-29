@@ -4,7 +4,7 @@ const UPS := {"buga": {"neck": "body", "head": "neck", "tail": "body", "fuL": "b
 const F := preload("res://field.gd")
 var way := Vector3.ZERO; var seed_ := 0.0; var graze := 0.0; var shown := 1.0
 static func make(k: String, size := 1.0) -> Node3D: var n: Node3D = load("res://amitan.gd").new(); n.setup(k, size); return n
-func setup(k: String, size: float) -> void: kind = k; seed_ = randf() * 9.0; clock = seed_; root.scale = Vector3.ONE * size; rig(k, UPS[k], 0.0045 if k == "buga" else 0.0030, 1.30)
+func setup(k: String, size: float) -> void: kind = k; wide = (Vector2(0.20, 0.42) if k == "buga" else Vector2(0.09, 0.12)) * size; seed_ = randf() * 9.0; clock = seed_; root.scale = Vector3.ONE * size; rig(k, UPS[k], 0.0045 if k == "buga" else 0.0030, 1.30)
 func at(x: float, z: float) -> void: position = Vector3(x, F.base(x, z), z); goal = position
 func off() -> float: return Vector2(goal.x - position.x, goal.z - position.z).length()
 func live(d: float, speed: float) -> void:   # goal руу явна, хүрвэл амарна

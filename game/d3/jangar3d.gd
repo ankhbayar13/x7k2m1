@@ -1,6 +1,6 @@
 # 3D Жангар: jangar.glb дүрийг хар хүрээ, зөөлөн сүүдэртэй болгож, ясаар хөдөлгөнө.
 # Нүүр нь +z тал руу. Өндөр нь 1.0. hand: 0 нударга, 1 сэлэм барьсан, 2 нээлттэй.
-# Хөдөлгөөн: move(хурд) -> зогсох, алхах, гүйх хооронд гөлгөр шилжинэ. act("hit1|hit2|hit3|roll|hop") нэг удаагийн үйлдэл.
+# Хөдөлгөөн: move(хурд) -> зогсох, алхах, гүйх хооронд гөлгөр шилжинэ. act("hit1|hit2|stab|spin|smash|roll|hop") нэг удаагийн үйлдэл.
 # Гэзэг, тууз, бүс, хормой нь пүрштэй: биеийн хурд, эргэлтийг дагаж хоцорч хийсэнэ. Өнцөг бүгд градусаар.
 extends Node3D
 const Tex := preload("res://tex.gd")
@@ -41,7 +41,9 @@ var rest := {}
 var mat: ShaderMaterial
 const WALK := 0.85
 const RUN := 2.3
-const LEN := {"hit1": 0.44, "hit2": 0.42, "hit3": 0.62, "power": 1.15, "roll": 0.56, "hop": 0.42, "draw": 0.52, "sheath": 0.95, "hurt": 0.36, "down": 1.1, "win": 1.5, "vault": 0.85, "flip": 0.90}
+const LEN := {"hit1": 0.44, "hit2": 0.44, "stab": 0.46, "spin": 0.62, "smash": 0.82, "hit3": 0.62, "power": 1.15, "roll": 0.56, "hop": 0.42, "draw": 0.52, "sheath": 0.95, "hurt": 0.36, "down": 1.1, "win": 1.5, "vault": 0.85, "flip": 0.90}
+const SNAP := {"smash": [3], "spin": [1]}   # огцом хэсэг (эхэндээ хурдан): анхдагч нь 2, 3 дахь завсар
+const SOFT := ["draw", "hit1", "hit2", "stab", "spin", "smash"]   # дараалсан цохилт: өмнөхийнхөө позоос үсрэлтгүй үргэлжилнэ
 const UPPER := ["sheath"]   # зөвхөн дээд бие: хөл нь алхсаар байна
 var lift := 0.0         # үсрэхэд газраас дээш өндөр
 var rise := 0.0         # босоо хурд (үсрэлтийн позод)
@@ -49,6 +51,7 @@ var duck := 0.0         # 0..1 суусан
 var climb := ""         # "", "ladder", "holds", "rope": position.y-г гаднаас өгнө
 var cy := 0.0           # авирсан зам
 var P := {}             # энэ кадрын өнцөг: яс -> Vector3
+var from := {}          # өмнөх цохилтын сүүлийн поз
 var O := Vector3.ZERO   # аарцгийн шилжилт
 var air := 0.0          # газраас хөндийрсөн өндөр
 var spr := {}           # пүрш: нэр -> [өнцөг, хурд]
@@ -73,7 +76,13 @@ func _init() -> void:
 	for k in _whole(): part[k].material_override = mat; part[k + '_l'].material_override = ol   # биеийн хүрээ тусдаа, хөнгөн тор
 	face = Face.new(_who(), TOON); part.face.material_override = face.mat
 	for i in sk.get_bone_count(): rest[sk.get_bone_name(i)] = i
-	look = look; _arm(false); pose()
+	look = look; _arm(false); pose(); add_to_group("suuder")
+# сүүдэр (suuder.gd): биеийн доор том, хөл тус бүрийн доор жижиг
+func shade() -> Array:
+	var g := sk.global_transform; var h := g * sk.get_bone_global_pose(rest.head).origin; var a := g * sk.get_bone_global_pose(rest.footL).origin; var b := g * sk.get_bone_global_pose(rest.footR).origin; var m := (a + b) / 2; var v := Vector2(h.x - m.x, h.z - m.z); var r := 0.37 * zoom; var lo := minf(a.y, b.y) - 0.055 * zoom
+	var L := [[Vector2(m.x, m.z) + v * 0.5, Vector2(r, r + v.length() * 0.5), atan2(v.x, v.y), minf(lo, h.y - 0.15 * zoom), zoom, 0.80]]
+	for p: Vector3 in [a, b]: L.append([Vector2(p.x, p.z), Vector2(0.10, 0.13) * zoom, global_rotation.y, p.y - 0.055 * zoom, 0.15 * zoom, 0.55])
+	return L
 func _wear(v: String) -> void:   # хувцасны бүтэн төрх солих: "deel" цэнхэр, "har" хар сүүдэр
 	look = v; if part.is_empty(): return
 	for k in ["deel", "har"]: part[k].visible = k == v; part[k + "_l"].visible = k == v
@@ -84,7 +93,10 @@ func hands() -> void:
 	for f in 3: part["handL%d" % f].visible = hand[0] == f; part["handR%d" % f].visible = hand[1] == f
 func gesture(g: Dictionary) -> void:   # {} бол гараа буулгана
 	hold_on = not g.is_empty(); if hold_on: hold = g
-func act(n: String) -> void: act_name = n; act_t = 0.0
+func act(n: String) -> void:
+	if n in SOFT and act_name in SOFT: from = P.duplicate(); from.pelvis = Vector3(wrapf(from.get("pelvis", Vector3.ZERO).x, -180, 180), wrapf(from.get("pelvis", Vector3.ZERO).y, -180, 180), from.get("pelvis", Vector3.ZERO).z)
+	else: from = {}
+	act_name = n; act_t = 0.0
 func busy() -> bool: return act_name != ""
 func _process(d: float) -> void: step(minf(d, 0.05) * speed)
 func step(d: float) -> void:
@@ -227,19 +239,39 @@ func _run() -> void:
 
 # ---- үйлдлүүд: [хугацааны хувь, {яс: өнцөг}]; "o" аарцгийн шилжилт, "a" газраас өндөр
 const ACT := {
-	"hit1": [   # баруунаас зүүн тийш хөндлөн
+	"hit1": [   # 1-р цохилт: баруун мөрнөөс зүүн доош ташуу
 		[0.0, {}],
-		[0.26, {"pelvis": Vector3(4, -26, 0), "belly": Vector3(2, -14, 0), "chest": Vector3(0, -30, 0), "head": Vector3(-4, 58, 0), "uarmR": Vector3(-68, -78, 0), "farmR": Vector3(-46, 0, 0), "handR": Vector3(20, 0, 0), "uarmL": Vector3(-46, 10, 8), "farmL": Vector3(-60, 0, 0), "thighL": Vector3(-22, 0, 4), "shinL": Vector3(26, 0, 0), "footL": Vector3(-6, 0, 0), "thighR": Vector3(14, -14, -8), "shinR": Vector3(22, 0, 0), "footR": Vector3(-34, 0, 0)}],
-		[0.50, {"pelvis": Vector3(10, 26, 0), "belly": Vector3(6, 14, 0), "chest": Vector3(6, 26, 0), "head": Vector3(-14, -48, 0), "uarmR": Vector3(-76, 34, 0), "farmR": Vector3(-10, 0, 0), "handR": Vector3(90, 0, 0), "uarmL": Vector3(38, 0, 26), "farmL": Vector3(-44, 0, 0), "thighL": Vector3(-52, 0, 4), "shinL": Vector3(44, 0, 0), "footL": Vector3(-2, 0, 0), "thighR": Vector3(24, -10, -6), "shinR": Vector3(18, 0, 0), "footR": Vector3(-22, 0, 0)}],
-		[0.70, {"pelvis": Vector3(9, 30, 0), "belly": Vector3(6, 16, 0), "chest": Vector3(6, 30, 0), "head": Vector3(-14, -56, 0), "uarmR": Vector3(-66, 58, 0), "farmR": Vector3(-24, 0, 0), "handR": Vector3(80, 0, 0), "uarmL": Vector3(36, 0, 24), "farmL": Vector3(-44, 0, 0), "thighL": Vector3(-46, 0, 4), "shinL": Vector3(40, 0, 0), "footL": Vector3(-2, 0, 0), "thighR": Vector3(20, -10, -6), "shinR": Vector3(18, 0, 0), "footR": Vector3(-20, 0, 0)}],
+		[0.24, {"pelvis": Vector3(-2, -30, 0), "belly": Vector3(-4, -16, 0), "chest": Vector3(-8, -34, 6), "head": Vector3(4, 66, 0), "uarmR": Vector3(-128, -34, -34), "farmR": Vector3(-74, 0, 0), "handR": Vector3(-6, 0, 0), "uarmL": Vector3(-64, 16, 10), "farmL": Vector3(-52, 0, 0), "thighL": Vector3(-34, 0, 5), "shinL": Vector3(40, 0, 0), "footL": Vector3(-8, 0, 0), "thighR": Vector3(10, -14, -10), "shinR": Vector3(30, 0, 0), "footR": Vector3(-38, 0, 0)}],
+		[0.46, {"pelvis": Vector3(14, 30, 0), "belly": Vector3(8, 16, 0), "chest": Vector3(12, 30, -6), "head": Vector3(-24, -56, 0), "uarmR": Vector3(-52, 42, 0), "farmR": Vector3(-8, 0, 0), "handR": Vector3(84, 0, 0), "uarmL": Vector3(44, 0, 34), "farmL": Vector3(-40, 0, 0), "thighL": Vector3(-64, 0, 6), "shinL": Vector3(54, 0, 0), "footL": Vector3(-2, 0, 0), "thighR": Vector3(30, -10, -6), "shinR": Vector3(16, 0, 0), "footR": Vector3(-26, 0, 0)}],
+		[0.70, {"pelvis": Vector3(14, 36, 0), "belly": Vector3(8, 18, 0), "chest": Vector3(12, 36, -6), "head": Vector3(-24, -64, 0), "uarmR": Vector3(-30, 62, 0), "farmR": Vector3(-20, 0, 0), "handR": Vector3(70, 0, 0), "uarmL": Vector3(40, 0, 32), "farmL": Vector3(-44, 0, 0), "thighL": Vector3(-58, 0, 6), "shinL": Vector3(52, 0, 0), "footL": Vector3(-4, 0, 0), "thighR": Vector3(26, -10, -6), "shinR": Vector3(18, 0, 0), "footR": Vector3(-26, 0, 0)}],
 		[1.0, {}]],
-	"hit2": [   # буцаад зүүнээс баруун тийш, дээшээ
-		[0.0, {"pelvis": Vector3(8, 28, 0), "chest": Vector3(6, 30, 0), "head": Vector3(-12, -50, 0), "uarmR": Vector3(-60, 60, 0), "farmR": Vector3(-40, 0, 0), "handR": Vector3(50, 0, 0)}],
-		[0.20, {"pelvis": Vector3(10, 32, 0), "belly": Vector3(4, 16, 0), "chest": Vector3(8, 34, 0), "head": Vector3(-14, -60, 0), "uarmR": Vector3(-46, 66, 0), "farmR": Vector3(-56, 0, 0), "handR": Vector3(40, 0, 0), "uarmL": Vector3(20, 0, 20), "farmL": Vector3(-60, 0, 0), "thighL": Vector3(-30, 0, 4), "shinL": Vector3(38, 0, 0), "footL": Vector3(-10, 0, 0), "thighR": Vector3(4, -10, -6), "shinR": Vector3(30, 0, 0), "footR": Vector3(-38, 0, 0)}],
-		[0.46, {"pelvis": Vector3(4, -26, 0), "belly": Vector3(0, -14, 0), "chest": Vector3(-6, -28, 0), "head": Vector3(0, 52, 0), "uarmR": Vector3(-104, -52, 0), "farmR": Vector3(-6, 0, 0), "handR": Vector3(88, 0, 0), "uarmL": Vector3(-40, 0, 24), "farmL": Vector3(-50, 0, 0), "thighR": Vector3(-46, -6, -6), "shinR": Vector3(42, 0, 0), "footR": Vector3(-2, 0, 0), "thighL": Vector3(22, 8, 6), "shinL": Vector3(16, 0, 0), "footL": Vector3(-44, 0, 0)}],
-		[0.68, {"pelvis": Vector3(3, -30, 0), "belly": Vector3(0, -16, 0), "chest": Vector3(-6, -32, 0), "head": Vector3(0, 58, 0), "uarmR": Vector3(-110, -78, 0), "farmR": Vector3(-20, 0, 0), "handR": Vector3(78, 0, 0), "uarmL": Vector3(-36, 0, 22), "farmL": Vector3(-50, 0, 0), "thighR": Vector3(-40, -6, -6), "shinR": Vector3(38, 0, 0), "footR": Vector3(-2, 0, 0), "thighL": Vector3(18, 8, 6), "shinL": Vector3(16, 0, 0), "footL": Vector3(-40, 0, 0)}],
+	"hit2": [   # 2-р цохилт: зүүн доороос баруун дээш огцом өргөнө
+		[0.0, {"pelvis": Vector3(12, 34, 0), "chest": Vector3(10, 34, 0), "head": Vector3(-20, -60, 0), "uarmR": Vector3(-30, 62, 0), "farmR": Vector3(-30, 0, 0), "handR": Vector3(60, 0, 0)}],
+		[0.20, {"pelvis": Vector3(18, 36, 0), "belly": Vector3(10, 18, 0), "chest": Vector3(14, 36, -8), "head": Vector3(-32, -64, 0), "uarmR": Vector3(-10, 64, 0), "farmR": Vector3(-34, 0, 0), "handR": Vector3(56, 0, 0), "uarmL": Vector3(26, 0, 26), "farmL": Vector3(-60, 0, 0), "thighL": Vector3(-62, 0, 6), "shinL": Vector3(82, 0, 0), "footL": Vector3(-20, 0, 0), "thighR": Vector3(-24, -10, -6), "shinR": Vector3(74, 0, 0), "footR": Vector3(-48, 0, 0)}],
+		[0.45, {"pelvis": Vector3(-6, -30, 0), "belly": Vector3(-8, -16, 0), "chest": Vector3(-14, -34, 8), "head": Vector3(6, 60, 0), "uarmR": Vector3(-150, -34, -16), "farmR": Vector3(-6, 0, 0), "handR": Vector3(84, 0, 0), "uarmL": Vector3(-8, 0, 52), "farmL": Vector3(-46, 0, 0), "thighR": Vector3(-40, -6, -6), "shinR": Vector3(30, 0, 0), "footR": Vector3(2, 0, 0), "thighL": Vector3(18, 8, 8), "shinL": Vector3(8, 0, 0), "footL": Vector3(-12, 0, 0), "a": Vector3(0, 0.03, 0)}],
+		[0.68, {"pelvis": Vector3(-5, -36, 0), "belly": Vector3(-8, -18, 0), "chest": Vector3(-14, -38, 8), "head": Vector3(6, 68, 0), "uarmR": Vector3(-164, -60, -22), "farmR": Vector3(-24, 0, 0), "handR": Vector3(62, 0, 0), "uarmL": Vector3(-6, 0, 48), "farmL": Vector3(-48, 0, 0), "thighR": Vector3(-34, -6, -6), "shinR": Vector3(30, 0, 0), "footR": Vector3(0, 0, 0), "thighL": Vector3(16, 8, 8), "shinL": Vector3(12, 0, 0), "footL": Vector3(-26, 0, 0)}],
 		[1.0, {}]],
-	"hit3": [   # үсэрч дээрээс доош
+	"stab": [   # 3-р цохилт: сэлмээ татаж аваад урагш шургаж хатгана
+		[0.0, {}],
+		[0.28, {"pelvis": Vector3(4, -40, 0), "belly": Vector3(4, -14, 0), "chest": Vector3(4, -26, 0), "head": Vector3(-10, 68, 0), "uarmR": Vector3(52, 44, -14), "farmR": Vector3(-104, 0, 0), "handR": Vector3(54, 20, 0), "uarmL": Vector3(-88, 34, 0), "farmL": Vector3(-14, 0, 0), "thighL": Vector3(-52, 24, 8), "shinL": Vector3(62, 0, 0), "footL": Vector3(-12, 0, 0), "thighR": Vector3(-10, -16, -12), "shinR": Vector3(56, 0, 0), "footR": Vector3(-44, 0, 0)}],
+		[0.42, {"pelvis": Vector3(20, 34, 0), "belly": Vector3(10, 12, 0), "chest": Vector3(12, 22, 0), "head": Vector3(-34, -58, 0), "uarmR": Vector3(-122, -52, 0), "farmR": Vector3(-4, 0, 0), "handR": Vector3(88, 0, 0), "uarmL": Vector3(62, 0, 40), "farmL": Vector3(-18, 0, 0), "thighR": Vector3(-104, -26, -4), "shinR": Vector3(80, 0, 0), "footR": Vector3(-4, 0, 0), "thighL": Vector3(40, 10, 6), "shinL": Vector3(8, 0, 0), "footL": Vector3(-28, 0, 0)}],
+		[0.68, {"pelvis": Vector3(21, 36, 0), "belly": Vector3(10, 13, 0), "chest": Vector3(12, 24, 0), "head": Vector3(-34, -62, 0), "uarmR": Vector3(-124, -56, 0), "farmR": Vector3(-3, 0, 0), "handR": Vector3(86, 0, 0), "uarmL": Vector3(58, 0, 36), "farmL": Vector3(-20, 0, 0), "thighR": Vector3(-106, -26, -4), "shinR": Vector3(84, 0, 0), "footR": Vector3(-6, 0, 0), "thighL": Vector3(38, 10, 6), "shinL": Vector3(10, 0, 0), "footL": Vector3(-28, 0, 0)}],
+		[1.0, {}]],
+	"spin": [   # 4-р цохилт: бүтэн эргэж тойруулж цавчина (эргэлт нь _action-д)
+		[0.0, {}],
+		[0.18, {"pelvis": Vector3(8, -46, 0), "belly": Vector3(6, -16, 0), "chest": Vector3(8, -30, 0), "head": Vector3(-16, 64, 0), "uarmR": Vector3(-4, -30, -66), "farmR": Vector3(-30, 0, 0), "handR": Vector3(70, 0, 0), "uarmL": Vector3(-60, -30, 10), "farmL": Vector3(-70, 0, 0), "thighL": Vector3(-54, 0, 10), "shinL": Vector3(74, 0, 0), "footL": Vector3(-20, 0, 0), "thighR": Vector3(-26, -10, -14), "shinR": Vector3(70, 0, 0), "footR": Vector3(-44, 0, 0)}],
+		[0.44, {"pelvis": Vector3(6, -14, 0), "chest": Vector3(6, 10, 0), "a": Vector3(0, 0.05, 0), "belly": Vector3(4, 6, 0), "head": Vector3(-10, 10, 0), "uarmR": Vector3(-10, 10, -84), "farmR": Vector3(-6, 0, 0), "handR": Vector3(88, 0, 0), "uarmL": Vector3(-6, 0, 74), "farmL": Vector3(-34, 0, 0), "thighL": Vector3(-44, 0, 16), "shinL": Vector3(58, 0, 0), "footL": Vector3(-14, 0, 0), "thighR": Vector3(-22, 0, -18), "shinR": Vector3(50, 0, 0), "footR": Vector3(-26, 0, 0)}],
+		[0.80, {"pelvis": Vector3(10, 20, 0), "chest": Vector3(8, 24, 0), "belly": Vector3(4, 6, 0), "head": Vector3(-10, 10, 0), "uarmR": Vector3(-10, 10, -84), "farmR": Vector3(-6, 0, 0), "handR": Vector3(88, 0, 0), "uarmL": Vector3(-6, 0, 74), "farmL": Vector3(-34, 0, 0), "thighL": Vector3(-44, 0, 16), "shinL": Vector3(58, 0, 0), "footL": Vector3(-14, 0, 0), "thighR": Vector3(-22, 0, -18), "shinR": Vector3(50, 0, 0), "footR": Vector3(-26, 0, 0)}],
+		[1.0, {}]],
+	"smash": [   # 5-р цохилт: сууж түүшээд өндөр үсэрч, дээрээс буулгана
+		[0.0, {}],
+		[0.14, {"pelvis": Vector3(20, -10, 0), "belly": Vector3(12, 0, 0), "chest": Vector3(10, -10, 0), "head": Vector3(-34, 16, 0), "uarmR": Vector3(20, 0, -24), "farmR": Vector3(-50, 0, 0), "handR": Vector3(40, 0, 0), "uarmL": Vector3(30, 0, 24), "farmL": Vector3(-50, 0, 0), "thighL": Vector3(-78, 0, 8), "shinL": Vector3(100, 0, 0), "footL": Vector3(-24, 0, 0), "thighR": Vector3(-60, -6, -10), "shinR": Vector3(100, 0, 0), "footR": Vector3(-44, 0, 0)}],
+		[0.34, {"a": Vector3(0, 0.26, 0), "pelvis": Vector3(-14, -6, 0), "belly": Vector3(-14, 0, 0), "chest": Vector3(-20, -6, 0), "head": Vector3(26, 10, 0), "uarmR": Vector3(-172, 10, 0), "farmR": Vector3(-58, 0, 0), "handR": Vector3(16, 0, 0), "uarmL": Vector3(-164, -10, 0), "farmL": Vector3(-62, 0, 0), "thighL": Vector3(-66, 0, 8), "shinL": Vector3(104, 0, 0), "footL": Vector3(20, 0, 0), "thighR": Vector3(-14, -6, -10), "shinR": Vector3(98, 0, 0), "footR": Vector3(28, 0, 0)}],
+		[0.46, {"a": Vector3(0, 0.3, 0), "pelvis": Vector3(-14, -6, 0), "belly": Vector3(-14, 0, 0), "chest": Vector3(-24, -6, 0), "head": Vector3(26, 10, 0), "uarmR": Vector3(-180, 10, 0), "farmR": Vector3(-58, 0, 0), "handR": Vector3(16, 0, 0), "uarmL": Vector3(-164, -10, 0), "farmL": Vector3(-62, 0, 0), "thighL": Vector3(-66, 0, 8), "shinL": Vector3(104, 0, 0), "footL": Vector3(20, 0, 0), "thighR": Vector3(-14, -6, -10), "shinR": Vector3(98, 0, 0), "footR": Vector3(28, 0, 0)}],
+		[0.56, {"pelvis": Vector3(34, 4, 0), "belly": Vector3(20, 0, 0), "chest": Vector3(20, 4, 0), "head": Vector3(-54, -8, 0), "uarmR": Vector3(-114, 12, 0), "farmR": Vector3(-12, 0, 0), "handR": Vector3(62, 0, 0), "uarmL": Vector3(-104, -16, 0), "farmL": Vector3(-30, 0, 0), "thighL": Vector3(-116, 0, 10), "shinL": Vector3(108, 0, 0), "footL": Vector3(-20, 0, 0), "thighR": Vector3(-10, -8, -12), "shinR": Vector3(72, 0, 0), "footR": Vector3(-44, 0, 0)}],
+		[0.80, {"pelvis": Vector3(33, 4, 0), "belly": Vector3(20, 0, 0), "chest": Vector3(20, 4, 0), "head": Vector3(-54, -8, 0), "uarmR": Vector3(-114, 12, 0), "farmR": Vector3(-12, 0, 0), "handR": Vector3(62, 0, 0), "uarmL": Vector3(-104, -16, 0), "farmL": Vector3(-30, 0, 0), "thighL": Vector3(-114, 0, 10), "shinL": Vector3(108, 0, 0), "footL": Vector3(-20, 0, 0), "thighR": Vector3(-10, -8, -12), "shinR": Vector3(72, 0, 0), "footR": Vector3(-44, 0, 0)}],
+		[1.0, {}]],
+	"hit3": [   # үсэрч дээрээс доош (Хонгор ашиглана)
 		[0.0, {}],
 		[0.30, {"a": Vector3(0, 0.10, 0), "pelvis": Vector3(-10, -10, 0), "belly": Vector3(-8, 0, 0), "chest": Vector3(-14, -8, 0), "head": Vector3(14, 14, 0), "uarmR": Vector3(-176, 8, 0), "farmR": Vector3(-52, 0, 0), "handR": Vector3(10, 0, 0), "uarmL": Vector3(-160, -8, 0), "farmL": Vector3(-56, 0, 0), "thighL": Vector3(-50, 0, 4), "shinL": Vector3(70, 0, 0), "footL": Vector3(16, 0, 0), "thighR": Vector3(10, -6, -6), "shinR": Vector3(56, 0, 0), "footR": Vector3(20, 0, 0)}],
 		[0.40, {"a": Vector3(0, 0.12, 0), "pelvis": Vector3(-8, -8, 0), "belly": Vector3(-8, 0, 0), "chest": Vector3(-16, -8, 0), "head": Vector3(16, 12, 0), "uarmR": Vector3(-182, 8, 0), "farmR": Vector3(-56, 0, 0), "handR": Vector3(8, 0, 0), "uarmL": Vector3(-166, -8, 0), "farmL": Vector3(-60, 0, 0), "thighL": Vector3(-54, 0, 4), "shinL": Vector3(66, 0, 0), "footL": Vector3(14, 0, 0), "thighR": Vector3(12, -6, -6), "shinR": Vector3(50, 0, 0), "footR": Vector3(20, 0, 0)}],
@@ -305,10 +337,11 @@ func _action() -> void:
 	var K: Array = ACT[act_name]; var f := clampf(act_t / LEN[act_name], 0.0, 1.0); var i := 0
 	while i < K.size() - 2 and f > K[i + 1][0]: i += 1
 	var u := clampf((f - K[i][0]) / (K[i + 1][0] - K[i][0]), 0.0, 1.0); var A: Dictionary = K[i][1]; var B: Dictionary = K[i + 1][1]
-	u = u * u * (3.0 - 2.0 * u) if i != 1 and i != 2 else 1.0 - (1.0 - u) * (1.0 - u)
+	u = u * u * (3.0 - 2.0 * u) if not i in SNAP.get(act_name, [1, 2]) else 1.0 - (1.0 - u) * (1.0 - u)
 	var L := P; P = {}
 	for b in rest:
 		if A.has(b) or B.has(b) or L.has(b): P[b] = _key(A, b, L).lerp(_key(B, b, L), u)
+	if not from.is_empty() and act_t < 0.09: var w := smoothstep(0.0, 0.09, act_t); for b in P: P[b] = (from.get(b, Vector3.ZERO) as Vector3).lerp(P[b], w)
 	if act_name in UPPER: return
 	air = lerpf((A.get("a", Vector3.ZERO) as Vector3).y, (B.get("a", Vector3.ZERO) as Vector3).y, u)
 	if act_name == "roll":
@@ -318,6 +351,9 @@ func _action() -> void:
 	if act_name == "flip":
 		P.pelvis.x += smoothstep(0.08, 0.80, f) * 360.0; var tk := smoothstep(0.12, 0.34, f) * (1.0 - smoothstep(0.58, 0.84, f)); var lo := minf(P.thighL.x, P.thighR.x); var hi := maxf(P.thighL.x, P.thighR.x)
 		q("skF", minf(0.0, lo * lerpf(0.62, 0.80, tk))); q("skB", lerpf(maxf(0.0, hi) * 0.9 + 6.0, -34.0, tk)); q("skL", clampf(P.thighL.x * 0.5, -46, 20), 0, 10); q("skR", clampf(P.thighR.x * 0.5, -46, 20), 0, -10); return
+	if act_name == "spin":   # бүтэн тойрог; хормой нь дэлгэгдэнэ
+		var e := smoothstep(0.14, 0.82, f); e = lerpf(e, 1.0 - pow(1.0 - clampf((f - 0.14) / 0.66, 0.0, 1.0), 1.8), 0.65); P.pelvis.y += e * 360.0; var fl := smoothstep(0.16, 0.36, f) * (1.0 - smoothstep(0.70, 1.0, f))
+		q("skF", -30.0 - 26.0 * fl); q("skB", 14.0 + 34.0 * fl); q("skL", -10.0, 0, 14.0 + 34.0 * fl); q("skR", -10.0, 0, -14.0 - 34.0 * fl); return
 	# хормой: урагш гарсан хөлөө дагана
 	var a: float = minf(P.thighL.x, P.thighR.x); var z: float = maxf(P.thighL.x, P.thighR.x)
 	q("skF", minf(0.0, a + 4.0)); q("skB", maxf(0.0, z) * 0.9 + 6.0); q("skL", clampf(P.thighL.x * 0.6, -46, 20), 0, 10); q("skR", clampf(P.thighR.x * 0.6, -46, 20), 0, -10)

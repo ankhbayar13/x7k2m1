@@ -8,7 +8,7 @@ var cur := {}                       # өнцөг гөлгөр шилжинэ
 var bob := Vector3.ZERO             # x: налалт (градус), y: дээш
 var land := Callable()
 var blink := 0.0
-func _init() -> void: kind = "horse"; rig("mori", UP, 0.0050, 1.25)
+func _init() -> void: kind = "horse"; wide = Vector2(0.30, 0.66); rig("mori", UP, 0.0050, 1.25)
 func _w(n: String, x := 0.0, y := 0.0, z := 0.0) -> void: cur[n] = (cur.get(n, Vector3.ZERO) as Vector3).lerp(Vector3(x, y, z), 1.0 - exp(-dt * 9.0) if dt > 0.0 else 1.0)
 func _x(n: String, x: float, y := 0.0, z := 0.0) -> void: cur[n] = Vector3(x, y, z)   # алхаа: шилжилтгүй
 func pose() -> void:

@@ -46,6 +46,7 @@ var mood := "grim"; var F0 := [-6.0, 14.0, 20.0, -0.004, 0.0, 1.0]; var blink :=
 var say := ""; var at := 0.0; var speed := 24.0; var talking := false; var gape := 0.0
 var knot := 0.0; var knot_to := 0.0; var broken := false # зангилаа ил гарах 0..1
 func _init() -> void:
+	wide = Vector2(0.80, 0.80)
 	kind = "avarga"; big = true; root.scale = Vector3.ONE * SIZE; rig("avarga", UP, 0.0028, 1.6)
 	mat.shader = _shader("avarga", SKIN.replace("GAMMA", "1.32")); bare.shader = mat.shader; look_()
 func look_() -> void: _uni("heal", heal)
@@ -150,7 +151,7 @@ func take(f: Node) -> bool:   # 3-р үед бие нь хатуу: зогссо
 	knots -= 1; D.mhp = f.data(kind).hp * f.data(kind).stage[1] * knots / KNOTS; flash = 0.6; knot_to = 0.0; D.sparks.append([p, 0.0]); D.stop = 0.10; D.punch = 1.0; f.shake(1.0)
 	for i in 9: f.bits.append({"n": f._thing("stone", p, randf_range(0.5, 1.1)), "v": Vector3(randf_range(-2.0, 2.0), randf_range(0.6, 3.0), randf_range(0.2, 1.6)), "t": 0.0})
 	if knots > 0: D.nums.append([p, "%d / %d" % [KNOTS - knots, KNOTS], 0.0, D.YELLOW]); play("flinch"); D.sling.rest = minf(D.sling.rest, 4.0); return true
-	D.mhp = 0.0; broken = true; play("die"); f.vx = 0.0; f.glide = false; D.over = 0.01; D.low = false; D.want = ""; f._calm(); _clear(); return true
+	D.mhp = 0.0; broken = true; D.crawl = 0.5; play("die"); f.vx = 0.0; f.glide = false; D.over = 0.01; D.low = false; D.want = ""; f._calm(); _clear(); return true
 func lull() -> void:   # Мөнхийн исгэрээ хүрлээ
 	if stage == 2 and not act in ["roar", "flinch", "die", "still"]: play("still"); knot_to = 1.0; if F: F._calm()
 func _erupt(x: float, k := "root") -> void: var n: Node3D = F._thing(k, Vector3(x, -1.2, 0)); n.rotation.y = randf() * TAU; roots.append({"n": n, "t": 0.0}); F.dust(x); F.shake(0.5)

@@ -22,7 +22,7 @@ const POSE := {
 	"recoil": [[0.0, KNEEL], [0.35, {"torso": Vector3(-10, 0, 0), "head": Vector3(-4, 0, 0), "jaw": Vector3(20, 0, 0), "uarmL": Vector3(-74, 0, 26), "farmL": Vector3(-64, 0, 0), "uarmR": Vector3(-20, 0, -30), "farmR": Vector3(-40, 0, 0), "club": Vector3(-10, 0, 0)}]],
 	"threat": [[0.0, {}], [0.55, {"torso": Vector3(24, 0, 0), "head": Vector3(-16, 0, 0), "uarmL": Vector3(16, 0, 30), "farmL": Vector3(-46, 0, 0), "uarmR": Vector3(-50, 0, -10), "farmR": Vector3(-40, 0, 0)}], [0.95, {"torso": Vector3(24, -6, 0), "head": Vector3(-20, 6, 0), "uarmL": Vector3(18, 0, 34), "farmL": Vector3(-50, 0, 0), "uarmR": Vector3(-84, 0, 4), "farmR": Vector3(-12, 0, 0), "club": Vector3(-14, 0, 0)}]]}
 var cur := {}; var from := {}; var lag := Vector3.ZERO; var stage := 0; var last := ""; var way := 1.0; var goal_x := 0.0; var hitted := false; var next := ""; var jaw := 0.0; var vanish := 0.0   # flee.gd: ярих эрүү, мананд уусах
-func _init() -> void: kind = "boss"; big = true; root.scale = Vector3.ONE * SIZE; rig("boss", UP, 0.0030, 1.45)
+func _init() -> void: kind = "boss"; big = true; wide = Vector2(0.62, 0.62); root.scale = Vector3.ONE * SIZE; rig("boss", UP, 0.0030, 1.45)
 func play(a: String) -> void: from = cur.duplicate(); super(a)
 func wake() -> void: play("walk"); next = ""
 # saga.gd-ийн яриа: аваргынхтай ижил нэртэй

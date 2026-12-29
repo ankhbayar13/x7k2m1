@@ -12,9 +12,9 @@ func go(w: Vector3) -> void:   # дэлхийн зүг рүү joystick түлх�
 	var T: Node = D.f3; drag(0, j + Vector2(w.dot(T.right()), -w.dot(T.ahead())).normalized() * 62 * D.u())
 func hit(b: String) -> void: var p: Vector2 = D.f3.buttons()[b][0]; tap(1, p, true); await wait(1); tap(1, p, false)
 func _initialize() -> void:
-	var a := OS.get_cmdline_user_args(); o = a[0]; pic = not "none" in a; if not pic: root.size = Vector2i(1688, 780)
+	var a := OS.get_cmdline_user_args(); o = a[0]; pic = not "none" in a; if not pic and DisplayServer.get_name() == "headless": root.size = Vector2i(1688, 780)
 	seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 4); D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(12)
-	if not pic: root.size = Vector2i(1690, 780); await wait(4)
+	if not pic and DisplayServer.get_name() == "headless": root.size = Vector2i(1690, 780); await wait(4)
 	var T: Node = D.f3; j = Vector2(130 * D.u(), D.size.y - 110 * D.u()); RenderingServer.render_loop_enabled = false
 	if OS.has_environment("MET"): D.munkh.state = "follow"; D.munkh.body.position = D.field.solve(Vector3(-0.6, 0, 1.4)); D.munkh.trail = []
 	var kind := OS.get_environment("KIND") if OS.has_environment("KIND") else "navch"; var M: Node3D = D.foes.all.filter(func(f): return f.kind == kind)[0]
@@ -63,7 +63,7 @@ func _initialize() -> void:
 						go(Vector3.ZERO); if not D.hero.busy() or D.hero.act_t > 0.24: await hit("hit")
 		else: go(Vector3.ZERO)
 		if pic:
-			var key: String = m.act + ("+" + D.hero.act_name if D.hero.act_name in ["hit1", "hit3", "hurt", "down", "win", "roll", "flip"] else "") + ("_out" if T.state == "out" else "") + str(n / 500 if a[1] == "run" else 0)
+			var key: String = m.act + ("+" + D.hero.act_name if D.hero.act_name in ["hit1", "stab", "spin", "smash", "hurt", "down", "win", "roll", "flip"] else "") + ("_out" if T.state == "out" else "") + str(n / 500 if a[1] == "run" else 0)
 			if not seen.has(key) and m.t > {"wind_leap": 0.6, "wind_roll": 0.65, "wind_spit": 0.7, "wind_dive": 0.6, "wind_pop": 0.5, "wind_bite": 0.5, "roll": 0.25, "dive": 0.25, "dizzy": 0.5, "under": 0.4, "wind_sweep": 0.55, "leap": 0.2, "die": 0.7, "sweep": 0.15}.get(m.act, 0.12): seen[key] = 1; await shoot(key.replace("+", "_")); tris = maxi(tris, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)); draws = maxi(draws, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 	go(Vector3.ZERO); ok(fur < T.R and out < T.R + 0.1, "inside the ring: hero %.2f, monster %.2f of %.1f, centre %s" % [fur, out, T.R, T.mid]); ok(off < n * 0.06, "monster off the screen %d of %d frames" % [off, n]); print("%s: %.1f s, hp %d, foe %d, hits %s, slings %d, acts %s, tris %d, draws %d" % [a[1], n / 60.0, D.hp, D.mhp, hits, used, acts, tris, draws])
 	var N := {}; for q in D.duu.log: N[q[1]] = N.get(q[1], 0) + 1

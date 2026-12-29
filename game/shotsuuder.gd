@@ -1,0 +1,9 @@
+# Сүүдрийг шалгах зураг: godot --fixed-fps 60 -s shotsuuder.gd -- хавтас (Жангар, Мөнх, мангас; гүүр, налуу, хадан дээр; Алтанцээж; Хонгор, морь; босс; үсрэх)
+extends "res://shotfield.gd"
+func shot(n: String) -> void: RenderingServer.render_loop_enabled = true; await process_frame; await snap("%s/s_%s.png" % [OS.get_cmdline_user_args()[0], n]); print(n, " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)); RenderingServer.render_loop_enabled = false
+func at_(x: float, z: float, y: float, n: String, m := Vector2(-0.8, 0.2)) -> void: put(x, z, y); D.munkh.body.position = D.field.solve(Vector3(x + m.x, 0, z + m.y)); D.munkh.trail = []; D.peace = 99.0; await wait(25); D._camera(1.0); D._camera(1.0); await wait(3); await shot(n)
+func _initialize() -> void:
+	D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(12); seed(2); RenderingServer.render_loop_enabled = false; D.munkh.state = "follow"; D.munkh.trail = []
+	var F: Script = D.Field; for i in 2: D.foes.all[i].home = D.field.solve(Vector3([1.3, -0.3][i], 0, [0.3, -1.4][i])); D.foes.all[i].position = D.foes.all[i].home
+	await at_(0.2, 0.6, 30, "ehlel"); await at_(F.BRIDGE.x, F.BRIDGE.y + 0.3, 0, "guur", Vector2(0.1, 1.0)); D.tseej.state = "done"; await at_(F.SEER.x + 1.2, F.SEER.y + 0.4, 90, "tseej"); await at_(F.HORSE.x - 2.6, F.HORSE.y + 2.2, 60, "hongor"); await at_(F.NET.x + 1.7, F.NET.y + 1.2, -60, "tor"); await at_(F.BOSS_SPOT.x + 0.4, F.BOSS_SPOT.y + 2.3, 180, "boss")
+	put(2.2, -3.0, 60); D.hero.position = Vector3(-9.0, F.TOP, -11.0); await wait(20); D._camera(1.0); await shot("had"); put(1.0, 1.5, 90); await wait(10); D.do("jump"); await wait(18); await shot("usreh"); quit()

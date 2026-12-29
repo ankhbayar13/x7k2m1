@@ -133,12 +133,12 @@ func shot(k: String, x: float, y: float, v: float, n: int) -> void:
 	var w := {"n": _thing(k, Vector3(x, y, 0)), "x": x, "y": y, "v": v, "dmg": n, "kind": k, "t": 0.0}; shots.append(w)
 	if v < 0.0: w.n.rotation.y = PI
 func dust(x: float) -> void: for i in 9: bits.append({"n": _thing("stone", Vector3(x, 0.05, 0), randf_range(0.6, 1.5)), "v": Vector3(randf_range(-1.6, 1.6), randf_range(1.6, 3.4), randf_range(-0.9, 0.9)), "t": 0.0})
-func hurt_mob(n: int, push: float) -> void:
+func hurt_mob(n: int, push: float, how := "hit1") -> void:
 	var m: Node3D = D.mob; if m.kind == "avarga" and m.take(self): return
 	var soft: float = 1.0 if m.act == "stun" else m.soft(); if soft <= 0.0: return
-	n = maxi(1, roundi(n * soft)); D.mhp = maxf(0.0 if m.kind != "avarga" else 1.0, D.mhp - n); m.flash = 1.0; row += 1; var big: bool = m.big; var y: float = 1.35 if big else 0.85 + m.lift; if not big: vx = push * (-s if s != 0.0 else 1.0) * (0.3 if soft < 1.0 else 1.0)
-	D.nums.append([m.position + Vector3(-0.3 * -s if big else 0.0, y, 0), str(n) if soft >= 1.0 else "%d хатуу" % n, 0.0, D.YELLOW if soft >= 1.0 else Color(0.75, 0.75, 0.78)]); D.sparks.append([m.position + Vector3(s * (0.42 if big else 0.12), (0.62 if big else 0.38) + (m.lift if not big else D.hero.lift * 0.6), 0.3), 0.0])
-	if D.mhp <= 0.0: m.play("kneel" if big else "die"); vx = -s * 3.2 if big else vx * 1.6; glide = false; D.over = 0.01; D.low = false; D.want = ""; _calm()
+	n = maxi(1, roundi(n * soft)); D.mhp = maxf(0.0 if m.kind != "avarga" else 1.0, D.mhp - n); m.flash = 1.0; row += 1; var big: bool = m.big; var S: Dictionary = D.STRIKE.get(how, D.STRIKE.hit1); m.struck(S.force if soft >= 1.0 else 0, S.side); var hv: bool = S.force == 2 and soft >= 1.0; var y: float = 1.35 if big else 0.85 + m.lift; if not big: vx = push * (-s if s != 0.0 else 1.0) * (0.3 if soft < 1.0 else 1.0)
+	D.nums.append([m.position + Vector3(-0.3 * -s if big else 0.0, y, 0), str(n) if soft >= 1.0 else "%d хатуу" % n, 0.0, D.YELLOW if soft >= 1.0 else Color(0.75, 0.75, 0.78), 36 if hv else 26]); var sp: Vector3 = m.position + Vector3(s * (0.42 if big else 0.12), (0.62 if big else 0.38) + (m.lift if not big else D.hero.lift * 0.6), 0.3); D.sparks.append([sp, 0.0, S.force, S.cut * Vector2(-s, 1.0)]); D.fx.burst(sp, Vector3(-s, 0, 0.3), m.kind, 5 + 4 * S.force, 1.3 + 0.5 * S.force)
+	if D.mhp <= 0.0: D.crawl = 0.45; m.play("kneel" if big else "die"); vx = -s * 3.2 if big else vx * 1.6; glide = false; D.over = 0.01; D.low = false; D.want = ""; _calm()
 	elif m.act != "stun": m.hurt(n)   # манарсан үед цохилт бүр орно, манарал тасрахгүй
 func daze(sec: float, n: int, p: Vector3) -> void:   # Мөнхийн чулуу онов (sling.gd). Чулуу өөрөө алахгүй
 	var m: Node3D = D.mob; n = mini(n, int(ceilf(D.mhp)) - 1); D.mhp -= n; if n > 0: D.nums.append([m.crown() + Vector3(0, 0.1, 0), str(n), 0.0, Color(1, 0.97, 0.9)])
@@ -153,8 +153,8 @@ func battle(d: float) -> void:
 	dx = h.position.x - m.position.x; ad = absf(dx); if dx != 0.0: s = signf(dx)
 	# Жангарын цохилт
 	if h.busy() and D.DMG.has(h.act_name) and not D.struck and D.mhp > 0.0:
-		var f: float = h.act_t / h.LEN[h.act_name]; var w := [0.44, 0.62] if h.act_name == "hit3" else [0.32, 0.58]; var heavy: bool = h.act_name == "hit3"
-		if f > w[0] and f < w[1] and ad < (1.75 if m.kind == "avarga" else 1.45 if big else DATA[m.kind].reach) and -s * h.global_basis.z.x > 0.2 and m.reached(h.lift): D.struck = true; hurt_mob(D.hit(D.DMG[h.act_name]), 3.4 if heavy else 1.7); D.stop = 0.075 if heavy else 0.05; D.punch = 1.0 if heavy else 0.6
+		var f: float = h.act_t / h.LEN[h.act_name]; var S: Dictionary = D.STRIKE[h.act_name]; var w: Array = S.at
+		if f > w[0] and f < w[1] and ad < (1.75 if m.kind == "avarga" else 1.45 if big else DATA[m.kind].reach) and -s * h.global_basis.z.x > 0.2 and m.reached(h.lift): D.struck = true; hurt_mob(D.hit(D.DMG[h.act_name]), S.push * (0.65 if S.force == 2 else 1.0), h.act_name); D.stop = S.stop; D.punch = S.punch; if S.force == 2: shake(0.7)
 	cool -= d; tv = 0.0
 	if not m.act in ["die", "kneel", "gone"]:
 		var lag: float = D.sling.slow(); if lag < 1.0: m.t -= d * (1.0 - lag)   # чулуу нисэж байхад бэлтгэж буй цохилт нь саатна

@@ -57,10 +57,10 @@ func _fire() -> void:
 	_touch(H.position + dir * 0.55)
 func _touch(p: Vector3) -> void:
 	if D.fight:
-		var m: Node3D = D.mob; if D.mhp > 0.0 and absf(p.x - m.position.x) < (0.7 if m.big else 0.5) and m.lift < 0.9: hit = true; D.stop = 0.10; D.punch = 1.2; D.foes.hurt_mob(D.hit(DATA.dmg), 4.2)
+		var m: Node3D = D.mob; if D.mhp > 0.0 and absf(p.x - m.position.x) < (0.7 if m.big else 0.5) and m.lift < 0.9: hit = true; D.stop = 0.10; D.punch = 1.2; D.foes.hurt_mob(D.hit(DATA.dmg), 4.2, "power")
 		return
 	if D.f3.on:
-		var m: Node3D = D.f3.m; if D.mhp > 0.0 and m.act != "rise" and m.lift < 0.9 and Vector2(p.x - m.position.x, p.z - m.position.z).length() < 0.6: hit = true; D.stop = 0.10; D.punch = 1.2; D.f3.hurt_mob(D.hit(DATA.dmg), 4.2)
+		var m: Node3D = D.f3.m; if D.mhp > 0.0 and m.act != "rise" and m.lift < 0.9 and Vector2(p.x - m.position.x, p.z - m.position.z).length() < 0.6: hit = true; D.stop = 0.10; D.punch = 1.2; D.f3.hurt_mob(D.hit(DATA.dmg), 5.4, "power")
 		return
 	if D.road.hit(p): hit = true; return
 	if D.peace <= 0.0: for f in D.foes.all:   # ойд: мангаст хүрвэл давуутай тулаан эхэлнэ

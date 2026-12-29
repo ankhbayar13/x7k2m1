@@ -22,6 +22,8 @@ const Tul3 := preload("res://tul3.gd")
 const Save := preload("res://save.gd")
 const Menu := preload("res://menu.gd")
 const Duu := preload("res://duu.gd")
+const Suuder := preload("res://suuder.gd")
+const Toos := preload("res://toos.gd")
 # дэлгэцийн дээд талын тохируулга: [нэр, бага, их, алхам, бичих хэлбэр]
 const KNOB := {"tilt": ["Камерын өнцөг", 15.0, 80.0, 1.0, "%d°"], "dist": ["Камерын зай", 3.0, 10.0, 0.1, "%.1f"]}
 const FOV := 24.0
@@ -30,7 +32,18 @@ const GRAV := 9.6
 const JUMP := 3.7             # 0.7 биеийн өндөр
 const FLIP := 4.00              # эргэж давах үсрэлт арай өндөр
 const SHEATH := 10.0          # ингэж удаан цохихгүй бол сэлмээ хийнэ
-const DMG := {"draw": 9, "hit1": 8, "hit2": 9, "hit3": 15}
+# товч дарах бүрд дараалах 5 цохилт: ташуу буулгах, доороос өргөх, хатгах, эргэх, үсэрч буулгах
+const CHAIN := ["hit1", "hit2", "stab", "spin", "smash"]
+const DMG := {"draw": 9, "hit1": 8, "hit2": 9, "stab": 10, "spin": 12, "smash": 19}   # **түр**; 5 цохилтын секундын хор хуучин 3 цохилтынхтай ойролцоо
+# at онох үе (үйлдлийн хувиар), go урагш давших үе, dash хурд, push мангасыг түлхэх, stop зогсолт (сек), punch камер, force 0..2 мангасын хариу, side түлхэх тал, cut дэлгэц дээрх зүг, far нэмэлт хүрэх зай
+const STRIKE := {
+	"draw": {"at": [0.32, 0.58], "go": [0.20, 0.32, 0.50, 0.66], "dash": 0.9, "push": 1.8, "stop": 0.055, "punch": 0.6, "force": 0, "side": 1.0, "cut": Vector2(1.0, -0.12), "far": 0.0},
+	"hit1": {"at": [0.31, 0.58], "go": [0.20, 0.32, 0.50, 0.66], "dash": 0.9, "push": 1.7, "stop": 0.05, "punch": 0.55, "force": 0, "side": -1.0, "cut": Vector2(-1.0, 0.75), "far": 0.0},
+	"hit2": {"at": [0.31, 0.58], "go": [0.20, 0.32, 0.50, 0.66], "dash": 0.9, "push": 1.7, "stop": 0.055, "punch": 0.6, "force": 0, "side": 1.0, "cut": Vector2(1.0, -1.0), "far": 0.0},
+	"stab": {"at": [0.34, 0.60], "go": [0.26, 0.34, 0.46, 0.60], "dash": 2.6, "push": 2.5, "stop": 0.065, "punch": 0.8, "force": 1, "side": 0.0, "cut": Vector2.ZERO, "far": 0.20},
+	"spin": {"at": [0.27, 0.60], "go": [0.16, 0.26, 0.56, 0.72], "dash": 1.0, "push": 2.6, "stop": 0.075, "punch": 0.8, "force": 1, "side": -1.0, "cut": Vector2(-1.0, 0.08), "far": 0.10},
+	"smash": {"at": [0.52, 0.66], "go": [0.16, 0.26, 0.48, 0.58], "dash": 1.9, "push": 5.2, "stop": 0.13, "punch": 1.5, "force": 2, "side": 0.0, "cut": Vector2(0.12, 1.0), "far": 0.15},
+	"power": {"push": 5.4, "force": 2, "side": 0.0, "cut": Vector2(0.0, 1.0)}}
 var hero: Node3D
 var bag: Node3D               # цүнх, хувцас, газар дээрх зүйл (bag.gd)
 var flee: Node3D              # Урт цагаан мангас ялагдаад зугтах үзэгдэл (flee.gd)
@@ -62,6 +75,7 @@ var grab := {}                # хуруу -> тохируулагч
 var tilt := 48.0
 var dist := 5.6
 var hist: Array = []          # сэлмийн ирний сүүлийн байрлалууд
+var tint := Color(0.55, 0.82, 1.0)   # сэлмийн мөрийн өнгө
 var side := false             # утас босоо, зураг эргэсэн
 var size := Vector2.ZERO      # хэвтээ дэлгэцийн хэмжээ
 var joy_id := -1
@@ -96,6 +110,9 @@ var over := 0.0               # тулаан дууссанаас хойш
 var trans := -1.0             # шилжилт 0..1, -1 байхгүй
 var trans_do := Callable()
 var stop := 0.0               # цохилтын агшны саатал
+var crawl := 0.0              # сүүлийн цохилтын удаашрал (сек)
+var pace := 1.0               # энэ кадрын хугацааны хурд: удаашрал, зогсолт (toos.gd ашиглана)
+var fx: Node3D                # тоос, навч, гялбаа (toos.gd)
 var punch := 0.0              # камер ойртох
 var nums: Array = []          # хөвөх тоо: [байрлал, бичвэр, хугацаа, өнгө]
 var sparks: Array = []        # цохилтын оч: [байрлал, хугацаа]
@@ -107,7 +124,7 @@ func _ready() -> void:
 	foes = Foes.new(); foes.D = self; add_child(foes); mob = foes.all[0]
 	bag = Bag.new(); bag.D = self; add_child(bag); munkh = Munkh.new(); munkh.D = self; add_child(munkh); sling = Sling.new(); sling.D = self; add_child(sling)
 	flee = Flee.new(); flee.D = self; add_child(flee); saga = Saga.new(); saga.D = self; add_child(saga); tseej = Tseej.new(); tseej.D = self; add_child(tseej); hongor = Hongor.new(); hongor.D = self; add_child(hongor); power = Power.new(); power.D = self; add_child(power); road = Road.new(); road.D = self; add_child(road); signs = Signs.new(); signs.D = self; add_child(signs); coda = Coda.new(); coda.D = self; coil = foes._thing("coil", Vector3.ZERO); coil.visible = false
-	trail = MeshInstance3D.new(); trail.mesh = ImmediateMesh.new(); trail.material_override = _mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; void fragment(){ ALBEDO = mix(vec3(.70, .88, 1.), vec3(1.), UV.y); ALPHA = COLOR.a * smoothstep(0., .55, UV.y) * smoothstep(0., .3, UV.x) * .85; }"); trail.custom_aabb = AABB(Vector3(-60, -5, -60), Vector3(120, 10, 120)); add_child(trail)
+	trail = MeshInstance3D.new(); trail.mesh = ImmediateMesh.new(); trail.material_override = _mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; varying vec4 vc; void vertex(){ vc = COLOR; } void fragment(){ float e = smoothstep(.62, .90, UV.y); float a = smoothstep(0., .45, UV.y) * (1. - smoothstep(.97, 1., UV.y)); ALBEDO = mix(vc.rgb, vec3(1.), e); ALPHA = vc.a * a * smoothstep(0., .45, UV.x) * mix(.72, 1., e); }"); trail.custom_aabb = AABB(Vector3(-60, -5, -60), Vector3(120, 10, 120)); add_child(trail)
 	cam.fov = FOV; cam.near = 0.3; cam.far = 60.0; add_child(cam); cam.current = true
 	font = ThemeDB.fallback_font
 	var cl := CanvasLayer.new(); add_child(cl)
@@ -128,6 +145,7 @@ void fragment(){
 	m.shader = sh; fog.material = m
 	ui = Control.new(); ui.mouse_filter = Control.MOUSE_FILTER_IGNORE; cl.add_child(ui); ui.draw.connect(_draw_ui); quest = Quest.new(); quest.D = self; ui.add_child(quest); add_child(coda)
 	f3 = Tul3.new(); f3.D = self; add_child(f3)
+	var sh_ := Suuder.new(); sh_.D = self; add_child(sh_); fx = Toos.new(); fx.D = self; add_child(fx)
 	menu = Menu.new(); menu.D = self; add_child(menu); save = Save.new(); save.D = self; duu = Duu.new(); duu.D = self; add_child(save); add_child(duu)   # сүүлд: бусад хэсэг бүгд бэлэн
 	get_viewport().size_changed.connect(_fit); _fit(); _camera(1.0); _warm()
 func options(o: Dictionary) -> void: menu.o = o; knob.tilt = o.tilt; knob.dist = o.dist; duu.js = save.js; duu.levels(o)   # хадгалсан тохиргоо
@@ -218,7 +236,12 @@ func _input(ev: InputEvent) -> void:
 func stick() -> Vector2:
 	var k := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down")).limit_length(1.0); if k == Vector2.ZERO: k = joy
 	return Vector2(k.x, 0.0) if fight and absf(k.x) > 0.12 else (Vector2.ZERO if fight else k)
-func free_at() -> float: return {"roll": 0.8, "flip": 0.94, "hurt": 0.9, "vault": 1.0, "power": 0.86, "down": 9.0, "win": 9.0, "sheath": 0.0}.get(hero.act_name, 0.62)
+func free_at() -> float: return {"roll": 0.8, "flip": 0.94, "hurt": 0.9, "vault": 1.0, "power": 0.86, "down": 9.0, "win": 9.0, "sheath": 0.0, "stab": 0.66, "spin": 0.74, "smash": 0.76}.get(hero.act_name, 0.62)
+func next_hit() -> String:   # дарааллын дараагийн цохилт
+	if not hero.armed: combo = 0; return "draw"
+	combo = combo % CHAIN.size() + 1 if calm < 1.1 else 1; return CHAIN[combo - 1]
+func surge(f: float) -> float: var g: Array = STRIKE[hero.act_name].go if STRIKE.has(hero.act_name) and STRIKE[hero.act_name].has("go") else [0.2, 0.32, 0.5, 0.66]; return smoothstep(g[0], g[1], f) * (1.0 - smoothstep(g[2], g[3], f))   # цохихдоо урагш давших
+func spark(p: Vector3, how: String) -> void: var S: Dictionary = STRIKE.get(how, STRIKE.hit1); sparks.append([p, 0.0, S.force, S.cut])
 func ahead() -> Vector3: return Vector3(sin(deg_to_rad(yaw)), 0, cos(deg_to_rad(yaw)))
 func do(b: String) -> void:
 	if b == "pause":
@@ -260,8 +283,7 @@ func do(b: String) -> void:
 			if fight and absf(mob.position.x - hero.position.x) < (2.4 if mob.big else 1.7) and mhp > 0.0: yaw = 90.0 if mob.position.x > hero.position.x else -90.0
 			elif on: yaw = rad_to_deg(atan2(s.x, s.y))
 			struck = false
-			if not hero.armed: hero.act("draw"); combo = 0; dash = ahead() * 0.9
-			else: combo = combo % 3 + 1 if calm < 1.1 else 1; hero.act("hit%d" % combo); dash = ahead() * [0.9, 0.9, 1.9][combo - 1]
+			hero.act(next_hit()); dash = ahead() * STRIKE[hero.act_name].dash
 			calm = 0.0
 		"dodge":
 			if hero.lift > 0.02: return
@@ -275,6 +297,9 @@ func _process(d: float) -> void:
 	d = minf(d, 0.05)
 	if menu.on: menu.act(d); return
 	if bag.open: bag.idle(d); return   # самбар нээлттэй үед тоглоом зогсоно
+	pace = 1.0
+	if crawl > 0.0 and stop <= 0.0: crawl -= d; pace = 0.28 if fight or f3.on else 1.0; d *= pace   # сүүлийн цохилт
+	if stop > 0.0: pace = 0.0
 	power.step(d); road.tick(d)
 	if flee.on: flee.act(d); return
 	if saga.on:
@@ -298,7 +323,8 @@ func _process(d: float) -> void:
 		else: _walk(d)
 		if fight: _battle(d)
 		else: peace = maxf(0.0, peace - d); foes.roam(d); bag.step(d); munkh.step(d); tseej.step(d); hongor.step(d); road.step(d); signs.step(d)
-	_camera(1.0 - exp(-d * (7.0 if not fight else 9.0))); _trail(d)
+	if stop > 0.0 and fight: mob.shiver(sin(stop * 190.0) * 0.05)
+	_camera(1.0 - exp(-d * (7.0 if not fight else 9.0))); _trail(d if stop <= 0.0 else 0.0)
 	if Engine.get_process_frames() % 20 == 0 or fight or trans >= 0.0 or not nums.is_empty() or peace > 0.0: ui.queue_redraw()
 
 func _walk(d: float) -> void:
@@ -314,8 +340,8 @@ func _walk(d: float) -> void:
 			"flip":   # агаарт бага зэрэг жолооддог, буугаад гүйлтийн хурдандаа шилжинэ
 				k = 1.0
 				if s.length() > 0.12: yaw += clampf(rad_to_deg(angle_difference(deg_to_rad(yaw), atan2(s.x, s.y))), -110.0 * d, 110.0 * d); dash = ahead() * dash.length()
-			_: k = smoothstep(0.2, 0.32, f) * (1.0 - smoothstep(0.5, 0.66, f))
-		tv = dash * k; if hero.lift > 0.02 and hero.act_name.begins_with("hit"): tv = v.lerp(tv, 0.2)
+			_: k = surge(f)
+		tv = dash * k; if hero.lift > 0.02 and DMG.has(hero.act_name): tv = v.lerp(tv, 0.2)
 		v = tv
 	else:
 		if s.length() > 0.12:
@@ -392,7 +418,7 @@ func unbind() -> void:
 func squeeze(n: int) -> void: hp = maxf(1.0, hp - n); nums.append([hero.position + Vector3(0, 1.15, 0), str(n), 0.0, Color(1, 0.36, 0.26)])
 
 # ---- тулаан
-func _hurt_mob(n: int, push: float) -> void: foes.hurt_mob(n, push)
+func _hurt_mob(n: int, push: float, how := "hit1") -> void: foes.hurt_mob(n, push, how)
 func hit(n: int) -> int: return roundi(n * bag.stat("atk") / 10.0)   # довтолгоо 10 бол DMG хэвээрээ
 func _hurt_hero(n: int) -> void:
 	n = maxi(2, n - int(bag.stat("def"))); hp = maxf(0.0, hp - n); var s := signf(hero.position.x - mob.position.x); if s == 0.0: s = -1.0
@@ -423,16 +449,21 @@ func _camera(k: float) -> void:
 	tilt = lerpf(tilt, t, minf(1.0, k * 2.0)); var b := Basis(Vector3.RIGHT, deg_to_rad(-tilt)); cam.position = c + b.z * dist + Vector3(sin(road.clock * 71.0), sin(road.clock * 93.0 + 1.0), 0) * road.jolt * 0.035; field.follow(hero.position + Vector3(0, 0.5 + hero.air + hero.lift, 0), cam.position)
 	cam.basis = b * Basis(Vector3.BACK, PI / 2) if side else b
 func _trail(d: float) -> void:
-	for h in hist: h[2] -= d / 0.13
+	if d <= 0.0: return   # зогсолтын үед мөр нь хамт хөлдөнө
+	for h in hist: h[2] -= d / 0.17
 	while not hist.is_empty() and hist[0][2] <= 0.0: hist.pop_front()
-	var f: float = hero.act_t / hero.LEN[hero.act_name] if hero.busy() else 0.0
-	if hero.armed and (DMG.has(hero.act_name) or hero.act_name == "power") and f > 0.2 and f < 0.72: var b: Array = hero.blade(); hist.append([b[0], b[1], 1.0])
+	var a_: String = hero.act_name; var f: float = hero.act_t / hero.LEN[a_] if hero.busy() else 0.0; var on: Array = {"hit1": [0.25, 0.66], "stab": [2.0, 2.0], "spin": [0.20, 0.80], "smash": [0.47, 0.70], "power": [0.46, 0.72]}.get(a_, [0.2, 0.72])
+	if hero.armed and (DMG.has(a_) or a_ == "power") and f > on[0] and f < on[1]: var b: Array = hero.blade(); hist.append([b[0], (b[0] as Vector3).lerp(b[1], 1.18 if a_ in ["spin", "smash", "power"] else 1.08), 1.0]); tint = Color(1.0, 0.72, 0.30) if a_ in ["smash", "power"] else Color(0.55, 0.82, 1.0)
 	var m: ImmediateMesh = trail.mesh; m.clear_surfaces()
+	if a_ == "stab" and hero.armed and f > 0.32 and f < 0.66:   # хатгалт: ирний дагуу урт гялбаа
+		var b: Array = hero.blade(); var w := 1.0 - smoothstep(0.40, 0.66, f); var u: Vector3 = (b[1] - b[0]).normalized(); var p0: Vector3 = b[0] - u * 0.30; var p1: Vector3 = b[1] + u * (0.20 + 0.40 * w); var r := u.cross(cam.global_position - b[1]).normalized() * 0.075 * w; m.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+		for q in [[p0, 0.0], [p0.lerp(p1, 0.62) + r, 1.0], [p0.lerp(p1, 0.62) - r, 1.0], [p1, 0.6]]: m.surface_set_color(Color(0.62, 0.86, 1.0, q[1] * w)); m.surface_set_uv(Vector2(1.0, 0.85)); m.surface_add_vertex(q[0])
+		m.surface_end()
 	if hist.size() < 3: return
 	m.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP); var n := hist.size() - 1
 	for i in n * 4 + 1:   # гөлгөр муруй
 		var x := i / 4.0; var j := mini(int(x), n - 1); var w := x - j; var a: Array = hist[maxi(j - 1, 0)]; var b: Array = hist[j]; var c: Array = hist[j + 1]; var e: Array = hist[mini(j + 2, n)]
-		for z in 2: m.surface_set_color(Color(1, 1, 1, lerpf(b[2], c[2], w))); m.surface_set_uv(Vector2(x / n, z)); m.surface_add_vertex((b[z] as Vector3).cubic_interpolate(c[z], a[z], e[z], w))
+		for z in 2: m.surface_set_color(Color(tint, lerpf(b[2], c[2], w))); m.surface_set_uv(Vector2(x / n, z)); m.surface_add_vertex((b[z] as Vector3).cubic_interpolate(c[z], a[z], e[z], w))
 	m.surface_end()
 
 # ---- товч, цус, бичвэр
@@ -449,13 +480,11 @@ func _draw_ui() -> void:
 	if f3.on: f3.draw(ui); return
 	if munkh.talking(): munkh.draw(ui); return
 	var k := u(); var hide := trans >= 0.25 and trans < 0.75
-	for s in sparks:
-		var p := at(s[0]); var f: float = s[1] / 0.22; var r := 46.0 * k * (0.5 + f)
-		for i in 8: var a := Vector2.from_angle(i * TAU / 8 + 0.3) * r * (1.0 if i % 2 == 0 else 0.62); ui.draw_line(p + a * (0.25 + 0.6 * f), p + a, Color(1, 0.97, 0.8, 1.0 - f), 5 * k * (1.0 - f) + 1.0, true)
+	for s in sparks: fx.spark(ui, s, k)
 	if not hide:
 		foes.draw(ui); if not fight: munkh.mark(); tseej.mark(); hongor.mark(); signs.mark(); road.mark()
 		power.draw(ui)
-		for n in nums: _text(n[1], at(n[0]) - Vector2(0, 46 * k * n[2]), 26 if n[1] != "!" else 34, Color(n[3], 1.0 - smoothstep(0.55, 0.9, n[2])))
+		for n in nums: _text(n[1], at(n[0]) - Vector2(0, 46 * k * n[2]), (26 if n[1] != "!" else 34) if n.size() < 5 else n[4], Color(n[3], 1.0 - smoothstep(0.55, 0.9, n[2])))
 		if over > 0.5 and trans < 0.45: _text(("Яллаа!" if mob.kind != "avarga" else "Зангилаа хагарлаа!") if mhp <= 0.0 else "Ялагдлаа", Vector2(size.x / 2, 92 * k), 40, YELLOW if mhp <= 0.0 else Color(0.85, 0.80, 0.95))
 	if trans < 0.0 and not fight and spot.is_empty() and hero.act_name != "vault" and not Field.spot(hero.position).is_empty(): _text("Дээш түлхэж авирна", at(hero.position + Vector3(0, 1.3, 0)), 15)
 	var c := joy_at if joy_id >= 0 else Vector2(122 * k, size.y - 96 * k)
