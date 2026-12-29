@@ -12,7 +12,8 @@ func _initialize() -> void:
 func start_() -> void: await fresh(); refs(); D.peace = 2.0; seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 4)
 func refs() -> void: T = D.f3; Z = D.zaa; E = D.ehlel; j = Vector2(122 * D.u(), D.size.y - 96 * D.u()); held = false
 func once(n: String) -> void: if not seen.has(n): seen[n] = 1; print("  %5.1f  %s" % [clock / 60.0, n]); await shoot(n)
-func frame() -> void: await wait(1); clock += 1
+func frame() -> void:
+	await wait(1); clock += 1; if D.quest.goal().get("id") == "mur": D.solve_puzzles()   # оньсогуудыг shotonis.gd шалгана
 func pad(w: Vector2) -> void:
 	if w == Vector2.ZERO:
 		if held: tap(0, j, false); held = false
@@ -62,7 +63,7 @@ func run(until: Callable, most := 15000) -> void:
 		if D.trans >= 0.0: pad(Vector2.ZERO); continue
 		if D.munkh.talking() or D.saga.on or D.hongor.on or D.plays.any(func(q): return q.on): pad(Vector2.ZERO); await once("talk"); await talk(); continue
 		if D.tseej.on: pad(Vector2.ZERO); await riddle(); continue
-		if D.using() and D.quest.crosses(): pad(Vector2.ZERO); await push("use"); await wait(10); continue
+		if D.using() == D.davaa and D.quest.crosses(): pad(Vector2.ZERO); await push("use"); await wait(10); continue
 		if Z.step_ == "move" and slow < maxi(press_, 0): slow += 1; await once("move"); continue
 		if Z.step_ == "move": pad(Vector2(0, -1)); continue
 		if Z.step_ == "jump":
@@ -100,7 +101,7 @@ func save_() -> void:
 	D.peace = 2.0; await run(func(): return E.fought); await trip_("fought"); await run(func(): return D.munkh.state == "follow"); await trip_("met"); await run(func(): return "yast" in E.won); await trip_("yast"); await run(func(): return E.clear()); await trip_("clear"); ok(E.up == 0.0 and not E.wall.visible, "mist stays gone"); ok(s != "", "file")
 func old_() -> void:   # энэ хэсгийг мэдэхгүй хуучин хадгалалт
 	D.munkh.state = "follow"; D.munkh.body.position = D.hero.position; put(0.5, -22.5, 0); await wait(70); D.save.now(); var e: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FILE)); for k in ["zaavar", "ehlel"]: ok(e.parts.erase(k), "had " + k)
-	put_file(JSON.stringify(e)); await fresh(); refs(); await wait(5); ok(names().size() == 6 and Z.skip and Z.step_ == "", "keeps every button %s" % [names()]); ok(E.fought and E.clear() and not E.wall.visible and now() == "boss", "no new fights, quest " + now()); ok(D.hero.position.distance_to(Vector3(0.5, D.hero.position.y, -22.5)) < 0.5, "same place"); ok(E.gang.values().all(func(L): return L.all(func(f): return not f.on)), "no guards"); ok(D.foes.all[0].on, "wanderers there")
+	put_file(JSON.stringify(e)); await fresh(); refs(); await wait(5); ok(names().size() == 6 and Z.skip and Z.step_ == "", "keeps every button %s" % [names()]); ok(E.fought and E.clear() and not E.wall.visible and now() == "mur", "no new fights, quest " + now()); ok(D.hero.position.distance_to(Vector3(0.5, D.hero.position.y, -22.5)) < 0.5, "same place"); ok(E.gang.values().all(func(L): return L.all(func(f): return not f.on)), "no guards"); ok(D.foes.all[0].on, "wanderers there")
 	e.parts.munkh.met = false; e.at = [0.9, 0.0, -0.7, 50]; put_file(JSON.stringify(e)); await fresh(); refs(); await wait(5); ok(names().size() == 6 and not E.fought and now() == "trail", "old save before Munkh: buttons, first fight still ahead"); D.do("hit"); await wait(2); ok(D.hero.busy(), "can strike")
 func lose_() -> void:
 	Z.all_(); E.fought = true; D.munkh.state = "follow"; for id in ["hoyor", "yast"]:

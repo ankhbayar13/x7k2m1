@@ -57,6 +57,7 @@ var tseej: Node3D             # Алтанцээж: яриа, сүүдрийн �
 var hongor: Node3D            # Хонгор, морь, баригдсан хүмүүс (hongor.gd)
 var power: Node3D            # «Хүч» товч: хүчтэй сэлмийн цохилт (power.gd)
 var road: Node3D             # ой сэргэх, хаалт чулуу, ойн зах (road.gd)
+var mur: Node3D; var ger: Node3D; var naimaa: Node3D; var gol: Node3D; var gurav: Node3D   # эхний 4 оньсого, наймаачин
 var plays: Array = []         # scene.gd-ээс удамшсан бүх үзэгдэл: нэг нь on бол зөвхөн тэр ажиллана. step() хэсэх үед, use() -> товчны үг ("" бол алга), pressed() дарахад
 var davaa: Node3D             # хадан даваа, сал (davaa.gd)
 var signs: Node3D            # замын жижиг үзэгдлүүд: тэмдэг, суудал, исгэрээ (signs.gd)
@@ -135,7 +136,7 @@ func _ready() -> void:
 	field = Field.new(); field.env = env; add_child(field); arena = Arena.new(); add_child(arena); hero = J.new(); add_child(hero); hero.set_process(false); hero.land = Field.height; hero.position = field.solve(Vector3(0.9, 0, -0.7))
 	foes = Foes.new(); foes.D = self; add_child(foes); mob = foes.all[0]
 	bag = Bag.new(); bag.D = self; add_child(bag); munkh = Munkh.new(); munkh.D = self; add_child(munkh); sling = Sling.new(); sling.D = self; add_child(sling)
-	flee = Flee.new(); flee.D = self; add_child(flee); saga = Saga.new(); saga.D = self; add_child(saga); tseej = Tseej.new(); tseej.D = self; add_child(tseej); hongor = Hongor.new(); hongor.D = self; add_child(hongor); power = Power.new(); power.D = self; add_child(power); road = Road.new(); road.D = self; add_child(road); signs = Signs.new(); signs.D = self; add_child(signs); coda = Coda.new(); coda.D = self; coil = foes._thing("coil", Vector3.ZERO); coil.visible = false
+	flee = Flee.new(); flee.D = self; add_child(flee); saga = Saga.new(); saga.D = self; add_child(saga); tseej = Tseej.new(); tseej.D = self; add_child(tseej); hongor = Hongor.new(); hongor.D = self; add_child(hongor); power = Power.new(); power.D = self; add_child(power); road = Road.new(); road.D = self; add_child(road); signs = Signs.new(); signs.D = self; add_child(signs); coda = Coda.new(); coda.D = self; mur = _part("mur"); ger = _part("ger"); naimaa = _part("naimaa"); gol = _part("gol"); gurav = _part("gurav"); coil = foes._thing("coil", Vector3.ZERO); coil.visible = false
 	trail = MeshInstance3D.new(); trail.mesh = ImmediateMesh.new(); trail.material_override = _mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; varying vec4 vc; void vertex(){ vc = COLOR; } void fragment(){ float e = smoothstep(.62, .90, UV.y); float a = smoothstep(0., .45, UV.y) * (1. - smoothstep(.97, 1., UV.y)); ALBEDO = mix(vc.rgb, vec3(1.), e); ALPHA = vc.a * a * smoothstep(0., .45, UV.x) * mix(.72, 1., e); }"); trail.custom_aabb = AABB(Vector3(-90, -5, -330), Vector3(180, 30, 370)); add_child(trail)
 	cam.fov = FOV; cam.near = 0.3; cam.far = 60.0; add_child(cam); cam.current = true
 	font = ThemeDB.fallback_font
@@ -160,12 +161,14 @@ void fragment(){
 	ui = Control.new(); ui.mouse_filter = Control.MOUSE_FILTER_IGNORE; cl.add_child(ui); ui.draw.connect(_draw_all); quest = Quest.new(); quest.D = self; ui.add_child(quest); add_child(coda)
 	f3 = Tul3.new(); f3.D = self; add_child(f3)
 	var sh_ := Suuder.new(); sh_.D = self; add_child(sh_); fx = Toos.new(); fx.D = self; add_child(fx)
-	davaa = Davaa.new(); davaa.D = self; add_child(davaa); plays = [signs, road, coda, davaa]
+	davaa = Davaa.new(); davaa.D = self; add_child(davaa); plays = [mur, ger, naimaa, gol, gurav, signs, road, coda, davaa]
+	if Zaavar.off: solve_puzzles()
 	menu = Menu.new(); menu.D = self; add_child(menu); save = Save.new(); save.D = self; duu = Duu.new(); duu.D = self; add_child(save); add_child(duu)   # сүүлд: бусад хэсэг бүгд бэлэн
 	get_viewport().size_changed.connect(_fit); _fit(); _camera(1.0); _warm(); var bel := preload("res://beldel.gd").new(); bel.D = self; add_child(bel)
 func options(o: Dictionary) -> void: menu.o = o; knob.tilt = o.tilt; knob.dist = o.dist; duu.js = save.js; duu.levels(o); gfx.set_level(); quest.refresh()   # хадгалсан тохиргоо
 func _notification(w: int) -> void:   # өөр програмаас эргэж ороход зургийг дахин ачаална
 	if w == NOTIFICATION_APPLICATION_FOCUS_IN and is_inside_tree(): Field.Tex.again()
+func _part(n: String) -> Node3D: var p: Node3D = load("res://%s.gd" % n).new(); p.D = self; add_child(p); return p
 func _mat(code: String) -> ShaderMaterial: var m := ShaderMaterial.new(); m.shader = Shader.new(); m.shader.code = code; return m
 # эхний кадруудад бүх материалыг нэг удаа зурж, дараа нь гацахаас сэргийлнэ
 func _warm() -> void:
@@ -180,12 +183,14 @@ func _fit() -> void:
 	fog.material.set_shader_parameter("ar", size.x / size.y); cam.keep_aspect = Camera3D.KEEP_WIDTH if side else Camera3D.KEEP_HEIGHT; ui.queue_redraw(); gfx._scale()
 func to_l(p: Vector2) -> Vector2: return Vector2(p.y, size.y - p.x) if side else p
 func u() -> float: return size.y / 390.0        # 1 нэгж = iPhone-ы 1 pt орчим
-const NAME := {"bag": "", "hit": "Цохих", "dodge": "Бултах", "duck": "Суух", "jump": "Үсрэх", "sling": "Чавх", "whistle": "Исгэр", "mirror": "Эргүүл", "power": "Хүч", "pause": "", "use": ""}
+const NAME := {"bag": "", "hit": "Цохих", "dodge": "Бултах", "duck": "Суух", "jump": "Үсрэх", "sling": "Чавх", "whistle": "Исгэр", "mirror": "Эргүүл", "power": "Хүч", "borts": "Борц", "pause": "", "use": ""}
 func using() -> Node3D:   # яг энд хийх зүйлтэй үзэгдэл
 	if fight or f3.on or trans >= 0.0: return null
 	for s in plays: if s != coda and s.use() != "": return s
 	return null
-func puzzles_done(_id: String) -> bool: return true   # түр: оньсогонууд 2-р шатанд
+func solve_puzzles(v := true) -> void:   # шалгалтад: эхний 4 оньсогыг тайлсан, эсвэл цоо шинэ болгоно
+	mur.restore({"solved": 3, "seen": {"talk": true, "false": true, "utas": true}} if v else {}); ger.restore({"done": v}); naimaa.restore({"met": v, "gone": v}); gol.restore({"done": v, "across": v, "met": v, "gave": 0 if v else -1}); gurav.restore({"done": v}); quest.sync()
+func puzzles_done(id: String) -> bool: return {"mur": mur.solved >= 3, "ger": ger.done, "gol": gol.done, "gurav": gurav.done}.get(id, true)   # эхний 4 оньсого
 func buttons() -> Dictionary:
 	var c := func(x: float, y: float) -> Vector2: return Vector2(size.x - x * u(), size.y - y * u())
 	var all := {"hit": [c.call(96, 86), 46.0 * u()], "dodge": [c.call(200, 54), 34.0 * u()], "duck": [c.call(184, 138), 34.0 * u()], "jump": [c.call(98, 188), 36.0 * u()]}
@@ -195,6 +200,7 @@ func buttons() -> Dictionary:
 	elif not fight and signs.whistle_near(): all["whistle"] = [c.call(194, 224), 36.0 * u()]
 	if not all.has("mirror") and not all.has("whistle") and using(): all["use"] = [c.call(194, 224), 36.0 * u()]
 	if power.shown(): all["power"] = [c.call(284, 96), 36.0 * u()]
+	if can_eat(): all["borts"] = [c.call(300, 180), 31.0 * u()]
 	if not fight: pass
 	elif sling.tune(): all["whistle"] = [c.call(194, 224), 36.0 * u()]
 	elif sling.on: all["sling"] = [c.call(194, 224), 33.0 * u()]
@@ -202,6 +208,12 @@ func buttons() -> Dictionary:
 func bar(n: String) -> Rect2: var w := minf(168 * u(), size.x / 2 - 157 * u()); return Rect2(size.x * 0.5 + (-w - 26 * u() if n == "tilt" else 26 * u()), 34 * u(), w, 8 * u())
 func tune(n: String, x: float) -> void: var b := bar(n); var k: Array = KNOB[n]; knob[n] = snappedf(lerpf(k[1], k[2], clampf((x - b.position.x) / b.size.x, 0.0, 1.0)), k[3]); ui.queue_redraw()
 
+# борц: тулаанд нэг удаа, амь багасахад товч нь гарна
+var ate := false
+func can_eat() -> bool: return (fight or f3.on) and not ate and over <= 0.0 and hp > 0.0 and mhp > 0.0 and bag.have.get("borts", 0) > 0 and hp < bag.stat("hp") * 0.66
+func eat() -> void:
+	if not can_eat(): return
+	ate = true; var n := roundi(bag.stat("hp") * Bag.I.HEAL); hp = minf(bag.stat("hp"), hp + n); bag._give("borts", -1); nums.append([hero.position + Vector3(0, 1.2 + hero.lift, 0), "+%d" % n, 0.0, Color(0.55, 0.95, 0.45)]); duu.play("heal", 0.9); ui.queue_redraw()
 func quiver() -> float: return 1.0 if menu.o.shake else 0.0   # дэлгэц чичрэх эсэх
 func ts() -> float: return menu.o.txt                       # яриа, даалгаврын бичвэрийн хэмжээ
 func _input(ev: InputEvent) -> void:
@@ -284,6 +296,7 @@ func do(b: String) -> void:
 	if b == "sling":   # Мөнх харвана: Жангарын хийж буй үйлдэлд саад болохгүй
 		if fight: sling.shoot()
 		return
+	if b == "borts": eat(); return
 	if b == "whistle":
 		if fight: sling.whistle()
 		else: signs.whistle()
@@ -431,7 +444,7 @@ func _shift(d: float) -> void:
 func _enter(first: bool) -> void:
 	if not spot.is_empty(): _let_go(0.0)
 	back = hero.position; back_yaw = yaw; fell = mob.position; fight = true; field.visible = false; arena.visible = true; env.background_color = arena.fog; hero.land = Arena.flat; hero.position = Vector3(-1.35, 0, 0); hero.rotation_degrees.y = 90.0; yaw = 90.0; hero.act_name = ""; hero.lift = 0.0; hero.duck = 0.0; hero.spr.clear(); low = false; v = Vector3.ZERO; jv = 0.0; combo = 0; calm = 5.0
-	over = 0.0; hp = bag.stat("hp"); nums.clear(); foes.begin(); sling.begin(); hongor.fight_begin()
+	over = 0.0; ate = false; hp = bag.stat("hp"); nums.clear(); foes.begin(); sling.begin(); hongor.fight_begin()
 	if first: _hurt_mob(hit(10), 1.0)
 	look = Vector3.ZERO; _camera(1.0); power.stop()
 func _leave() -> void:

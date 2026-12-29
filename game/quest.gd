@@ -7,6 +7,12 @@ extends Control
 var LIST := [
 	{"id": "trail", "say": "Чирсэн мөрийг дага", "tall": 1.1, "at": func(): return D.ehlel.at("first"), "done": func(): return D.ehlel.fought},
 	{"id": "munkh", "say": "Нуугдсан хүүтэй ярь", "tall": 1.28, "at": func(): return D.munkh.body.position, "done": func(): return D.munkh.state == "follow"},
+	{"id": "mur", "say": "Зөв мөрийг ол", "tall": 1.3, "at": func(): return D.mur.goal_at(), "done": func(): return D.puzzles_done("mur"), "live": func(): return D.mur.words()},
+	{"id": "utas", "say": "Өргөстэй бутыг үз", "tall": 1.1, "at": func(): return D.mur.at(D.mur.BUSH), "done": func(): return D.mur.seen.has("utas")},
+	{"id": "ger", "say": "Мөнхийн гэрт ор", "tall": 1.7, "at": func(): return D.ger.goal_at(), "done": func(): return D.puzzles_done("ger")},
+	{"id": "naim", "say": "Голын эрэг дээрх хүнтэй ярь", "tall": 1.7, "at": func(): return D.naimaa.goal_at(), "done": func(): return D.naimaa.met},
+	{"id": "gol", "say": "Гурвууланг нь голоор гарга", "tall": 1.3, "at": func(): return D.gol.goal_at(), "done": func(): return D.puzzles_done("gol")},
+	{"id": "gurav", "say": "Гурван хөшөөний оньсогыг тайл", "tall": 2.0, "at": func(): return D.gurav.goal_at(), "done": func(): return D.puzzles_done("gurav"), "live": func(): return D.gurav.words()},
 	{"id": "boss", "say": "Урт цагаан мангасыг ял", "tall": 3.0, "at": func(): return D.foes.all[-2].home, "done": func(): return won.has("boss")},
 	{"id": "net", "say": "Баригдсан хүмүүсийг сулла", "tall": 1.7, "at": func(): return D.hongor.at(D.Field.NET), "done": func(): return D.hongor.freed},
 	{"id": "hongor", "say": "Улаан үстэй залуутай уулз", "tall": 1.4, "at": func(): return D.hongor.body.position, "done": func(): return D.hongor.state != "wait"},
@@ -109,7 +115,7 @@ func _clear(a: Vector2, b: Vector2) -> bool:
 # ---- тэмдэг, сум: байрыг нь тооцно
 func _guide(d: float) -> void:
 	var k: float = D.u(); var S: Vector2 = D.size; var h: Vector3 = D.hero.position; var g: Vector3 = goal().at.call()
-	if wait <= 0.0: wait = 0.4; if path.is_empty() or from.distance_to(h) > 0.3 or path[-1].distance_to(Vector2(g.x, g.z)) > 0.3: from = h; path = route(h, g)
+	if wait <= 0.0 or path.is_empty(): wait = 0.4; if path.is_empty() or from.distance_to(h) > 0.3 or path[-1].distance_to(Vector2(g.x, g.z)) > 0.3: from = h; path = route(h, g)
 	var to := _along(Vector2(h.x, h.z)); var up: float = goal().tall
 	if not D.cam.is_position_behind(g):
 		var foot: Vector2 = D.at(g + Vector3(0, minf(up, 1.2) * 0.5, 0))

@@ -61,7 +61,7 @@ func touch(f: Node3D, hit_first: bool) -> void:
 # ---- эхлэл, төгсгөл
 func _begin() -> void:
 	var h: Node3D = D.hero; if not D.spot.is_empty(): D._let_go(0.0)
-	on = true; state = "in"; t = 0.0; home = h.position; home_yaw = D.yaw; D.fell = m.position; D.hp = D.bag.stat("hp"); plan = D.ehlel.plan(m); dead.clear(); full = _full(); D.mhp = full; D.over = 0.0; D.low = false; D.combo = 0; D.nums.clear(); D.press.clear(); D.grab.clear(); D.struck = true
+	on = true; state = "in"; t = 0.0; home = h.position; home_yaw = D.yaw; D.fell = m.position; D.hp = D.bag.stat("hp"); D.ate = false; plan = D.ehlel.plan(m); dead.clear(); full = _full(); D.mhp = full; D.over = 0.0; D.low = false; D.combo = 0; D.nums.clear(); D.press.clear(); D.grab.clear(); D.struck = true
 	_center(); _mist(); D.field.crisp = D.gfx.crisp(true); up = 0.0; mist.visible = true; mv = Vector3.ZERO; cool = 1.2; row = 0; twice = false; way = 1.0 if randf() < 0.5 else -1.0; m.lift = 0.0; m.run = Vector3.ZERO; m.play("alert")
 	_measure(); cy = _aim(); look = h.position; far = BACK; was = _plain(D.cam.global_transform); was_fov = D.cam.fov; spot0 = was.origin - was.basis.z * D.dist
 	for f in D.foes.all: if f != m and not f.dig: f.visible = false
@@ -130,6 +130,7 @@ func do(b: String) -> void:
 	if D.over > 0.0 or state != "fight" or not D.zaa.allow(b): return
 	D.zaa.pressed(b); var h: Node3D = D.hero
 	if b == "sling": sling.shoot(); return
+	if b == "borts": D.eat(); return
 	if h.busy() and h.act_t < h.LEN[h.act_name] * D.free_at(): D.want = b; return
 	if b == "power": D.want = ""; D.power.use(); return   # power.gd: мангас руу өөрөө эргэнэ
 	D.want = ""; var s := stick(); var go := s.length() > 0.2
@@ -418,6 +419,7 @@ func buttons() -> Dictionary:
 	all["pause"] = [Vector2(D.size.x - 80 * k, 40 * k), 21.0 * k]
 	if sling.on: all["sling"] = [c.call(206, 158), 34.0 * k]
 	if D.power.have: all["power"] = [c.call(300, 98), 36.0 * k]
+	if D.can_eat(): all["borts"] = [c.call(300, 184), 31.0 * k]
 	return D.pad.place(D.zaa.filter(all))
 func input(ev: InputEvent) -> void:
 	if ev is InputEventScreenTouch:

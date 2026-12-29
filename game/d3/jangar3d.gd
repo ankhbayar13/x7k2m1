@@ -11,11 +11,12 @@ vec3 at(vec2 uv, float i){ vec3 k = i < .5 ? vec3(0., 0., 1024.) : (i < 1.5 ? ve
 vec3 paint(vec2 uv){ float l = clamp(lod_of(uv * 1024.), 0., 3.); float a = floor(l); if (tex_ok() < .5) return spare; return mix(at(uv, a), at(uv, min(a + 1., 3.)), l - a); }
 "
 const TOON := "shader_type spatial; render_mode unshaded; " + PAINT + "
-uniform vec3 sun = vec3(-.42, .62, .66); uniform vec3 shade: source_color = vec3(.60, .53, .72); uniform vec3 warm: source_color = vec3(.95, .80, .72);
+uniform vec3 sun = vec3(-.42, .62, .66); uniform vec3 shade: source_color = vec3(.60, .53, .72); uniform vec3 warm: source_color = vec3(.95, .80, .72); uniform float dye = 0.;
 varying vec3 wn; varying vec4 vc; varying float sk;
 void vertex(){ wn = (MODEL_MATRIX * vec4(NORMAL, 0.)).xyz; vc = COLOR; int i = int(UV2.y * .5 + .01); spare = PAL[i]; sk = UV2.y - 2. * float(i); }
 void fragment(){
-	vec3 c = paint(UV) * vc.rgb; vec3 n = normalize(wn); float l = dot(n, normalize(sun));
+	vec3 c = paint(UV) * vc.rgb; if (dye > 0.){ float bl = smoothstep(.0, .06, c.b - max(c.r, c.g * .92)); float yl = smoothstep(.05, .2, min(c.r, c.g) - c.b * 1.5); float lu = dot(c, vec3(.3, .45, .55)); c = mix(c, vec3(1.9, .20, .16) * lu + vec3(.02, .0, .01), bl * dye); c = mix(c, c * vec3(1.25, 1.12, .8), yl * dye); }   // баатрын дээл: цэнхэр нь хүрэн улаан, шар нь алтан
+	vec3 n = normalize(wn); float l = dot(n, normalize(sun));
 	float s = smoothstep(-.03, .08, l - mix(-.45, .06, vc.a)); float r = pow(1. - max(dot(normalize(NORMAL), VIEW), 0.), 3.) * smoothstep(.1, .6, l) * .35;
 	ALBEDO = c * mix(mix(shade, warm, sk) * mix(1.18, 1., vc.a), vec3(1.), s) * (1. + .10 * smoothstep(.72, .80, l) * (1. - sk)) + c * r * (1. - sk);
 }"
@@ -83,9 +84,10 @@ func shade() -> Array:
 	var L := [[Vector2(m.x, m.z) + v * 0.5, Vector2(r, r + v.length() * 0.5), atan2(v.x, v.y), minf(lo, h.y - 0.15 * zoom), zoom, 0.80]]
 	for p: Vector3 in [a, b]: L.append([Vector2(p.x, p.z), Vector2(0.10, 0.13) * zoom, global_rotation.y, p.y - 0.055 * zoom, 0.15 * zoom, 0.55])
 	return L
-func _wear(v: String) -> void:   # хувцасны бүтэн төрх солих: "deel" цэнхэр, "har" хар сүүдэр
+func _wear(v: String) -> void:   # хувцасны бүтэн төрх солих: "deel" цэнхэр, "har" хар сүүдэр, "baatar" хүрэн улаан, алтан хээтэй (deel-ийг шэйдэрээр будна)
 	look = v; if part.is_empty(): return
-	for k in ["deel", "har"]: part[k].visible = k == v; part[k + "_l"].visible = k == v
+	var u := "deel" if v == "baatar" else v; for k in ["deel", "har"]: part[k].visible = k == u; part[k + "_l"].visible = k == u
+	for k in part: if part[k].material_override is ShaderMaterial: part[k].material_override.set_shader_parameter("dye", 1.0 if v == "baatar" else 0.0)
 func _arm(v: bool) -> void:
 	armed = v; if part.is_empty(): return
 	part.sword.visible = v; part.hilt.visible = not v; hand[1] = 1 if v else 0; hands()

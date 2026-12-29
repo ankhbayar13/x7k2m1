@@ -7,7 +7,8 @@ import numpy as np, json, struct, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as nd
-from skimage import measure
+try: from skimage import measure
+except ImportError: import tor as measure   # суугаагүй бол өөрийн тор гаргагч (tools/tor.py)
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ART = lambda n: Image.open(f'{R}/game/d2/parts/{n}.png')
 OUT = R + '/game/d3/'; os.makedirs(OUT, exist_ok=True)

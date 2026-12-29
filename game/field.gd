@@ -98,10 +98,10 @@ const FADE := "uniform vec3 hero = vec3(0.); uniform vec3 eye = vec3(0., 5., 5.)
 float cover(vec3 o){ float dz = dot(o.xz - hero.xz, fwd); float ray = hero.y + dz * (eye.y - hero.y) / max(dot(eye.xz - hero.xz, fwd), .3) - o.y; return smoothstep(1.6, .9, abs(dot(o.xz - hero.xz, vec2(fwd.y, -fwd.x)))) * smoothstep(-1.3, -.6, dz) * (1. - smoothstep(TALL, TALL + .7, ray)); }
 float dith(vec2 f){ return fract(52.9829189 * fract(dot(floor(f), vec2(.06711056, .00583715)))); }"
 const Tex := preload("res://tex.gd")
-const TREE := "shader_type spatial; render_mode unshaded; " + Tex.GRASS + "varying vec3 wp; varying vec3 wn; varying vec4 vc; %s
+const TREE := "shader_type spatial; render_mode unshaded; " + Tex.GRASS + "uniform float grain = 1.; varying vec3 wp; varying vec3 wn; varying vec4 vc; %s
 void vertex(){ vec3 o = MODEL_MATRIX[3].xyz; VERTEX.x += sin(TIME * 1.7 + o.x * 2. + o.z + VERTEX.y) * COLOR.a * SWAY; wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; wn = (MODEL_MATRIX * vec4(NORMAL, 0.)).xyz; vis = 1. - .80 * cover(o); vc = COLOR; }
 void fragment(){ float a = min(vis, smoothstep(.8, 1.8, length(wp - eye))); if (a < .99 && a < dith(FRAGCOORD.xy)) discard;
-	vec3 n = normalize(wn); float l = dot(n, normalize(vec3(-.42, .62, .66))); vec3 c = pow(vc.rgb, vec3(1.45)); float t = hee((abs(n.y) > .6 ? wp.xz : wp.xy + wp.zz * .7) * .75) - .5; l += t * 1.1; c *= 1. + t * 1.5;
+	vec3 n = normalize(wn); float l = dot(n, normalize(vec3(-.42, .62, .66))); vec3 c = pow(vc.rgb, vec3(1.45)); float t = hee((abs(n.y) > .6 ? wp.xz : wp.xy + wp.zz * .7) * .75) - .5; t *= grain; l += t * 1.1; c *= 1. + t * 1.5;
 	c *= mix(vec3(.50, .56, .70), vec3(1.), smoothstep(-.12, .16, l)) * (1. + .22 * smoothstep(.50, .75, l)); ALBEDO = mix(c, FOGC, smoothstep(9.5, 16., length(wp.xz))); }"
 const TLINE := "shader_type spatial; render_mode unshaded, cull_front; varying vec3 wp; %s
 void vertex(){ vec3 o = MODEL_MATRIX[3].xyz; VERTEX.x += sin(TIME * 1.7 + o.x * 2. + o.z + VERTEX.y) * COLOR.a * SWAY; VERTEX += NORMAL * .012; wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; vis = 1. - cover(o); }
@@ -258,6 +258,7 @@ func _grow(mesh: Mesh, mat: Material, line: Material) -> MultiMesh:
 	return mm
 func _prop(mesh: Mesh, p: Vector3, k: String, to: Node3D) -> MeshInstance3D:
 	var n := MeshInstance3D.new(); n.mesh = mesh; n.position = p; n.material_override = _plant(k, "tree"); to.add_child(n); var o := MeshInstance3D.new(); o.mesh = mesh; o.material_override = _plant(k, "line"); n.add_child(o); return n
+func soft(n: MeshInstance3D, g: float) -> MeshInstance3D: var m: ShaderMaterial = n.material_override.duplicate(); m.set_shader_parameter("grain", g); n.material_override = m; mats.append(m); return n   # хээг нь бүдгэрүүлнэ: эсгий гэр г.м.
 # камерт харагдах, ойрын нүднүүдийн ургамлыг л MultiMesh-д хийнэ
 func _cull(hero: Vector3, eye: Vector3, cam: Camera3D) -> void:
 	if eye.distance_to(seen[0]) < 0.5 and cam.global_basis.z.dot(seen[1].z) > 0.9995 and cam.global_basis.x.dot(seen[1].x) > 0.9: return

@@ -57,7 +57,7 @@ func stat(k: String) -> float:
 	return s
 func effect(n: String) -> String:
 	for k in I.ITEM[n][2]: return "%s +%d" % [I.STAT[k], I.ITEM[n][2][k]]
-	return "Өмсөхгүй"
+	return I.USE.get(n, ["Өмсөхгүй"])[0]
 
 # ---- газар дээрх зүйл
 func _lay(n: String, p: Vector3) -> void:
@@ -111,7 +111,7 @@ func _change(f: Callable) -> void:
 func _give(n: String, c: int) -> void: have[n] = have.get(n, 0) + c; if have[n] <= 0: have.erase(n)
 func put_on(n: String) -> void:
 	var s: String = I.ITEM[n][1]
-	if s == "": note = "%s: өвөг модны дэргэдэх авдрыг онгойлгоно." % I.ITEM[n][0]; D.ui.queue_redraw(); return
+	if s == "": note = "%s: %s" % [I.ITEM[n][0], I.USE[n][1] if not "%d" in I.USE[n][1] else I.USE[n][1] % roundi((I.HEAVY - 1.0) * 100.0)]; D.ui.queue_redraw(); return
 	_change(func():
 		_give(n, -1); if worn.has(s): _give(worn[s], 1)
 		worn[s] = n)
@@ -121,7 +121,7 @@ func take_off(s: String) -> void:
 	var n: String = worn[s]; note = "%s тайллаа." % full(n)
 	_change(func():
 		_give(n, 1); worn.erase(s)
-		if n == "har" and have.has("deel"): _give("deel", -1); worn[s] = "deel"; note = "Хар хувцсаа тайлж, цэнхэр дээлээ өмслөө.")
+		if n != "deel" and have.has("deel"): _give("deel", -1); worn[s] = "deel"; note = "%s тайлж, цэнхэр дээлээ өмслөө." % full(n))
 	dress()
 
 # ---- зурах

@@ -12,15 +12,16 @@ const STUMPS := [[Vector2(-1.75, 3.35), 1.0, 0.4], [Vector2(2.05, 1.35), 0.85, 2
 # **Тоонууд түр.** hp амь, dmg хор хэд дахин; kinds дараалж орж ирэх мангасууд; teach энэ тулаанд заах товч
 const FIRST := {"id": "first", "at": [Vector2(2.22, -7.30), Vector2(2.62, -8.72)], "kinds": ["navch", "navch"], "hp": [0.66, 0.85], "dmg": 0.6, "floor": 20.0}
 const GUARDS := [
-	{"id": "yast", "say": "Чулуун ястыг ял", "before": "boss", "at": Vector2(-2.3, -13.7), "kinds": ["yast"], "hp": [1.0], "dmg": 0.55, "teach": "sling"},
-	{"id": "navch", "say": "Навчин шулмасыг ял", "before": "boss", "at": Vector2(-1.5, -64.4), "kinds": ["navch"], "hp": [1.2], "dmg": 0.8},
-	{"id": "yast2", "say": "Чулуун ястыг ял", "before": "boss", "at": Vector2(3.0, -87.4), "kinds": ["yast"], "hp": [1.0], "dmg": 0.6},
-	{"id": "hoyor", "say": "Мөөгөн могойг ял", "before": "boss", "at": Vector2(-1.4, -140.2), "kinds": ["mogoi", "navch"], "hp": [1.15, 1.0], "dmg": 1.0},
+	{"id": "yast", "say": "Чулуун ястыг ял", "before": "mur", "at": Vector2(-2.3, -13.7), "kinds": ["yast"], "hp": [1.0], "dmg": 0.55, "teach": "sling"},
+	{"id": "navch", "say": "Навчин шулмасыг ял", "before": "ger", "at": Vector2(-1.5, -64.4), "kinds": ["navch"], "hp": [1.2], "dmg": 0.8},
+	{"id": "yast2", "say": "Чулуун ястыг ял", "before": "naim", "at": Vector2(3.0, -87.4), "kinds": ["yast"], "hp": [1.0], "dmg": 0.6},
+	{"id": "hoyor", "say": "Мөөгөн могойг ял", "before": "gurav", "at": Vector2(-1.4, -140.2), "kinds": ["mogoi", "navch"], "hp": [1.15, 1.0], "dmg": 1.0},
 	{"id": "ervee", "say": "Шөнийн эрвээхэйг ял", "before": "boss", "at": Vector2(0.0, -160.0), "kinds": ["ervee"], "hp": [1.6], "dmg": 1.1}]
 const WALL_R := 5.0                  # боссын талбайг тойрсон манан
 const SEE := 3.5                     # анхны тулаан эхлэх зай
 var D: Node
 var fought := false                  # Мөнхийн модны дэргэдэх тулааныг ялсан
+var lost := {}                       # хэдэн удаа ялагдсан: хоёр дахиас нь мангас бага багаар суларна, хэн ч гацахгүй
 var won: Array = []                  # ялсан GUARDS-ын id
 var gang := {}                       # id -> [мангас, ...]
 var lock: Array = []; var wall := MeshInstance3D.new(); var up := 1.0; var told := 0.0; var chip := 0.0
@@ -57,10 +58,11 @@ func _open() -> void: for s in lock: s[1] = -1.0
 # ---- тулаан (tul3.gd): {hp, dmg, floor, rest: дараалж орох мангасууд, teach}
 func plan(f: Node3D) -> Dictionary:
 	if f.guard == "" or beaten(f.guard): now = {}; return now
-	var L: Array = gang[f.guard].duplicate(); L.erase(f); L.push_front(f); var S := spec(f.guard); now = {"id": f.guard, "hp": S.hp, "dmg": S.dmg, "floor": S.get("floor", 0.0), "rest": L.slice(1), "all": L, "teach": S.get("teach", ""), "i": 0}
+	var L: Array = gang[f.guard].duplicate(); L.erase(f); L.push_front(f); var S := spec(f.guard); var e := maxi(0, int(lost.get(f.guard, 0)) - 1); now = {"id": f.guard, "hp": S.hp.map(func(h): return h * pow(0.9, e)), "dmg": S.dmg * pow(0.8, e), "floor": S.get("floor", 0.0), "rest": L.slice(1), "all": L, "teach": S.get("teach", ""), "i": 0}
 	return now
 func finish(ok: bool) -> void:   # тулаан дуусав
 	if now.is_empty(): return
+	if not ok: lost[now.id] = lost.get(now.id, 0) + 1
 	if ok:
 		if now.id == "first": fought = true
 		elif not now.id in won: won.append(now.id)

@@ -90,7 +90,7 @@ func _act(d: float, m: Node3D) -> void:
 	if f < 1.0: return
 	_drop()
 	if not can() or D.over > 0.0: left += 1; cool = 1.0; note = ["Оносонгүй", 0.0]; return   # чулуу нь буцаж тоологдоно
-	var cut: bool = m.act.begins_with("wind"); cool = rule().cool; D.foes.daze(rule().sec, rule().dmg, p); note = ["Тасаллаа!" if cut else "Оносон!", 0.0]; feel("happy", 1.1); body.gesture(CHEER)
+	var cut: bool = m.act.begins_with("wind"); cool = rule().cool; D.foes.daze(rule().sec * (D.Bag.I.HEAVY if D.bag.have.has("chuluu") else 1.0), rule().dmg, p); note = ["Тасаллаа!" if cut else "Оносон!", 0.0]; feel("happy", 1.1); body.gesture(CHEER)
 func _drop() -> void:
 	if fly >= 0.0: fly = -1.0; stone.queue_free(); stone = null
 	pull = -1.0; tail.clear()

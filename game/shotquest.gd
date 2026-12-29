@@ -30,7 +30,7 @@ func chase(id: String, most: int) -> float:   # зөвхөн сум, тэмдг�
 	var near: float = STOP.get(id, 0.0)
 	while now() == id and n < most and not D.road.on and not D.coda.on and not D.hongor.on and D.hero.position.distance_to(Q.goal().at.call()) > near and not D.munkh.talking() and not D.saga.on and not D.tseej.on and D.trans < 0.0:
 		if busy(): tap(0, j, false); await talk(); tap(0, j, true)   # замд тааралдах жижиг үзэгдэл
-		if D.using() and D.quest.crosses(): D.do("use"); continue
+		if D.using() == D.davaa and D.quest.crosses(): D.do("use"); continue
 		var c: Vector2 = D.at(D.hero.position + Vector3(0, 0.5, 0)); var w := Vector2.ZERO
 		if Q.mark != Vector2.INF: var g: Vector3 = Q.goal().at.call() - D.hero.position; w = Vector2(g.x, g.z)
 		elif Q.pin != Vector2.INF: w = Vector2(Q.dir.x, Q.dir.y / sin(deg_to_rad(D.tilt)))   # налуу камераас газрын зүг рүү

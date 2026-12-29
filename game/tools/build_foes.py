@@ -3,7 +3,8 @@
 Хэсэг бүр өөрийн тэнхлэгтэй (PIV), хөдөлгөөнийг game/foe/*.gd эргүүлж хийнэ. Зураггүй: өнгө нь цэгийн өнгө, COLOR.a = гэрэлтэх. Нэр нь _n-ээр төгссөн тор хар хүрээгүй.
 Босс 1.0 өндөртэй, хэмжээг эзний 6 зургаас авсан (урд, хажуу, ар), тоглоомд томруулна. python3 game/tools/build_foes.py [boss yast ervee mogoi]"""
 import sys, numpy as np
-from skimage import measure
+try: from skimage import measure
+except ImportError: import tor as measure   # суугаагүй бол өөрийн тор гаргагч (tools/tor.py)
 from scipy.interpolate import CubicSpline
 import build_env as E
 from build_env import sweep, ico, add, rgb
