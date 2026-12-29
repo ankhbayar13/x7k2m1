@@ -31,7 +31,8 @@ func shown() -> bool: return have and not D.tseej.near() and D.spot.is_empty()
 func use() -> void:   # demo.gd do("power")
 	if not ready_() or D.hero.lift > 0.02: return
 	var H: Node3D = D.hero; D.low = false; D.combo = 0; D.calm = 0.0; D.struck = true; fired = false; cool = DATA.cool
-	if D.fight and D.mhp > 0.0: D.yaw = 90.0 if D.mob.position.x > H.position.x else -90.0
+	if D.f3.on: D.yaw = rad_to_deg(atan2(D.f3.to.x, D.f3.to.z))
+	elif D.fight and D.mhp > 0.0: D.yaw = 90.0 if D.mob.position.x > H.position.x else -90.0
 	elif D.stick().length() > 0.2: var s: Vector2 = D.stick(); D.yaw = rad_to_deg(atan2(s.x, s.y))
 	elif D.road.aimed(): var w: Vector3 = D.road.stone_at() - H.position; D.yaw = rad_to_deg(atan2(w.x, w.z))   # чулууны дэргэд өөрөө эргэнэ
 	H.armed = true; H.act("power"); D.dash = D.ahead() * 0.7
@@ -43,7 +44,7 @@ func step(d: float) -> void:   # demo.gd: хэсэх, тулаан, үзэгдэ
 	if on and f < 0.5 and H.armed: var b: Array = H.blade(); for i in (1 if fmod(clock, 0.034) < d else 0): var p: Vector3 = (b[0] as Vector3).lerp(b[1], randf()) + Vector3(randf_range(-.35, .35), randf_range(-.35, .35), randf_range(-.35, .35)); motes.append([p, ((b[0] as Vector3).lerp(b[1], .6) - p) * 2.6, 0.0, 0.36])
 	if on and not fired and f >= AT: _fire()
 	if run >= 0.0:
-		var far: float = DATA.far[0 if D.fight else 1]; run += DATA.fast * d; var p := from + dir * run; wave.position = Vector3(p.x, (0.0 if D.fight else D.Field.height(p.x, p.z)) + 0.02, p.z); wave.scale = Vector3.ONE * (0.75 + 0.45 * run / far); wave.material_override.set_shader_parameter("k", 1.0 - smoothstep(0.55, 1.0, run / far))
+		var far: float = DATA.far[0 if D.fight or D.f3.on else 1]; run += DATA.fast * d; var p := from + dir * run; wave.position = Vector3(p.x, (0.0 if D.fight else D.Field.height(p.x, p.z)) + 0.02, p.z); wave.scale = Vector3.ONE * (0.75 + 0.45 * run / far); wave.material_override.set_shader_parameter("k", 1.0 - smoothstep(0.55, 1.0, run / far))
 		if fmod(clock, 0.05) < d: motes.append([p + Vector3(randf_range(-.4, .4), .1, randf_range(-.4, .4)), Vector3(randf_range(-.5, .5), randf_range(.8, 2.0), randf_range(-.5, .5)), 0.0, 0.5])
 		if not hit: _touch(p)
 		if run >= far: run = -1.0; wave.visible = false
@@ -58,9 +59,12 @@ func _touch(p: Vector3) -> void:
 	if D.fight:
 		var m: Node3D = D.mob; if D.mhp > 0.0 and absf(p.x - m.position.x) < (0.7 if m.big else 0.5) and m.lift < 0.9: hit = true; D.stop = 0.10; D.punch = 1.2; D.foes.hurt_mob(D.hit(DATA.dmg), 4.2)
 		return
+	if D.f3.on:
+		var m: Node3D = D.f3.m; if D.mhp > 0.0 and m.act != "rise" and m.lift < 0.9 and Vector2(p.x - m.position.x, p.z - m.position.z).length() < 0.6: hit = true; D.stop = 0.10; D.punch = 1.2; D.f3.hurt_mob(D.hit(DATA.dmg), 4.2)
+		return
 	if D.road.hit(p): hit = true; return
 	if D.peace <= 0.0: for f in D.foes.all:   # ойд: мангаст хүрвэл давуутай тулаан эхэлнэ
-		if f.on and f.visible and not f.big and D.trans < 0.0 and Vector2(f.position.x - p.x, f.position.z - p.z).length() < 0.6: hit = true; f.flash = 1.0; D.sparks.append([f.position + Vector3(0, .4, 0), 0.0]); D.mob = f; D.shift(D._enter.bind(true)); return
+		if f.on and f.visible and not f.big and D.trans < 0.0 and Vector2(f.position.x - p.x, f.position.z - p.z).length() < 0.6: hit = true; f.flash = 1.0; D.sparks.append([f.position + Vector3(0, .4, 0), 0.0]); D.mob = f; D.f3.touch(f, true); return
 func stop() -> void: run = -1.0; wave.visible = false; motes.clear(); burst = 0.0   # талбар солигдоход
 
 # ---- зурах

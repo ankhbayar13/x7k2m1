@@ -453,7 +453,7 @@ func _draw_ui() -> void:
 		var p := at(s[0]); var f: float = s[1] / 0.22; var r := 46.0 * k * (0.5 + f)
 		for i in 8: var a := Vector2.from_angle(i * TAU / 8 + 0.3) * r * (1.0 if i % 2 == 0 else 0.62); ui.draw_line(p + a * (0.25 + 0.6 * f), p + a, Color(1, 0.97, 0.8, 1.0 - f), 5 * k * (1.0 - f) + 1.0, true)
 	if not hide:
-		foes.draw(ui); if not fight: munkh.mark(); tseej.mark(); hongor.mark(); signs.mark(); road.mark(); f3.mark()
+		foes.draw(ui); if not fight: munkh.mark(); tseej.mark(); hongor.mark(); signs.mark(); road.mark()
 		power.draw(ui)
 		for n in nums: _text(n[1], at(n[0]) - Vector2(0, 46 * k * n[2]), 26 if n[1] != "!" else 34, Color(n[3], 1.0 - smoothstep(0.55, 0.9, n[2])))
 		if over > 0.5 and trans < 0.45: _text(("Яллаа!" if mob.kind != "avarga" else "Зангилаа хагарлаа!") if mhp <= 0.0 else "Ялагдлаа", Vector2(size.x / 2, 92 * k), 40, YELLOW if mhp <= 0.0 else Color(0.85, 0.80, 0.95))

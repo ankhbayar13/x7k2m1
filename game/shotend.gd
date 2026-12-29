@@ -1,4 +1,4 @@
-# Бүлгийн төгсгөл: godot --fixed-fps 60 --resolution 1688x780 -s shotend.gd -- хавтас heal|stone|edge|coda|signs|fight|gate|save [none] [skip]. bad 0 бол зөв
+# Бүлгийн төгсгөл: godot --fixed-fps 60 --resolution 1688x780 -s shotend.gd -- хавтас heal|stone|edge|coda|signs|fight|behind|gate|save [none] [skip]. bad 0 бол зөв
 # heal: ой сэргэх, сэлэмний хүч, самбар; stone: чулуу хагалж ойн зах хүрэх; edge: уулзалт, уул өөд; coda: эзэн, туульч, бичиг; signs: тэмдэг, суудал, исгэрээ, нууц хуудас; fight: тулаанд хүч; gate: дутуу ажилтай бол зах дээр эхлэхгүй; save: restore()
 extends "res://shotfield.gd"
 var bad := 0; var pic := false; var o := ""; var i := 0; var a: PackedStringArray; var seen := {}
@@ -86,6 +86,14 @@ func t_fight() -> void:
 	ready_(true, false); await by(1.4, -4.0); var f: Node3D = D.foes.all[0]; f.on = true; f.position = D.hero.position + Vector3(0, 0, -2.2); D.mob = f; D.shift(D._enter.bind(false)); await wait(90); ok(D.fight and D.buttons().has("power") and D.buttons().has("sling"), "power in a fight"); await shoot("fight"); var m: float = D.mhp; await wait(30); await hit("power"); var n := 0
 	while D.mhp == m and n < 90: await wait(1); n += 1; if n == 30: await shoot("fpow")
 	await wait(2); await shoot("fhit"); ok(D.mhp < m - 20, "hits for %d" % (m - D.mhp))
+func t_behind() -> void:   # араас харсан тулаанд (tul3.gd) «Хүч»; ойд мангаст «Хүч» хүргэж тулаан эхлүүлэх
+	ready_(true, false); var f: Node3D = D.foes.all[0]; await by(f.home.x + 2.6, f.home.z, -90); f.on = true; f.visible = true; f.position = f.home; f.lift = 0.0; D.peace = 0.0; D.yaw = -90.0; await wait(2); var g: Vector3 = f.position - D.hero.position; D.yaw = rad_to_deg(atan2(g.x, g.z)); D.power.use(); var n := 0
+	while not D.f3.on and n < 90: await wait(1); n += 1
+	ok(D.f3.on and not D.fight, "the wave starts the new fight"); n = 0
+	while D.f3.state != "fight" and n < 200: await wait(1); n += 1
+	ok(D.f3.buttons().has("power"), "button in the new fight"); D.power.cool = 0.0; await wait(20); await shoot("b3"); var m: float = D.mhp; var B: Vector2 = D.f3.buttons().power[0]; tap(3, B, true); await wait(1); tap(3, B, false); n = 0
+	while D.mhp > m - 20 and n < 120: await wait(1); n += 1; if n in [28, 40]: await shoot("b3_%d" % n)
+	await wait(3); await shoot("b3_hit"); ok(m - D.mhp > 20, "hits for %d after %d" % [m - D.mhp, n]); ok(D.power.cool > 0.0, "cools down")
 func t_gate() -> void:
 	ready_(true, true); D.hongor.freed = false; await by(-1.2, -77.5); await run(D.Field.RIM, .5, 400); ok(not D.road.on and not D.road.gathered and not D.bag.toast.is_empty(), "not yet: " + str(D.bag.toast)); ok(D.quest.goal().id == "net", D.quest.line())
 func t_save() -> void:
