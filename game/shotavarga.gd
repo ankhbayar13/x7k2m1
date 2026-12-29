@@ -15,7 +15,7 @@ func _initialize() -> void:
 	a = OS.get_cmdline_user_args(); var how := a[1]; pic = a.size() < 3; seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 4); D = load("res://demo.tscn").instantiate(); root.add_child(D); if not pic: root.size = Vector2i(1688, 780)
 	await wait(6); D.peace = 0.0; RenderingServer.render_loop_enabled = false; var A: Node3D = D.foes.avarga(); var o := Vector2(A.home.x, A.home.z)
 	if how == "giant":   # Урт цагаан мангастай тулалдахын өмнөх яриа
-		D.munkh.state = "follow"; put(0.3, -36.4, 180); D.munkh.body.position = D.field.solve(Vector3(-0.4, 0, -35.6)); D.munkh.trail = []; D.joy = Vector2(0, -1); var q := 0
+		D.munkh.state = "follow"; put(0.3, D.Field.BOSS_SPOT.y + 4.6, 180); D.munkh.body.position = D.field.solve(Vector3(-0.4, 0, D.Field.BOSS_SPOT.y + 5.4)); D.munkh.trail = []; D.joy = Vector2(0, -1); var q := 0
 		while not D.saga.on and q < 400: await wait(1); q += 1
 		D.joy = Vector2.ZERO; await watch("giant"); await wait(80); ok(D.fight and D.mob.kind == "boss", "fight with him"); print("bad ", bad); quit(); return
 	if how == "talk":

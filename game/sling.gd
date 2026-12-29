@@ -25,7 +25,7 @@ var home := Vector3.ZERO; var tail: Array = []
 var lines := MeshInstance3D.new()    # сунасан резин, чулууны мөр
 
 func _ready() -> void:
-	body = D.munkh.body; lines.mesh = ImmediateMesh.new(); lines.material_override = D._mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; void fragment(){ ALBEDO = COLOR.rgb; ALPHA = COLOR.a; }"); lines.custom_aabb = AABB(Vector3(-60, -5, -60), Vector3(120, 12, 120)); add_child(lines)
+	body = D.munkh.body; lines.mesh = ImmediateMesh.new(); lines.material_override = D._mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; void fragment(){ ALBEDO = COLOR.rgb; ALPHA = COLOR.a; }"); lines.custom_aabb = AABB(Vector3(-90, -5, -330), Vector3(180, 30, 370)); add_child(lines)
 	_strip([[Vector3.ZERO, Vector3.UP * 0.01, Color.WHITE], [Vector3.RIGHT * 0.01, Vector3.UP * 0.01, Color.WHITE]])   # шэйдэрийг эхэнд нь нэг зурж бэлдэнэ
 func rule() -> Dictionary: return DATA.get(D.mob.kind, DATA.small)
 func begin() -> void:   # foes.begin()-ий дараа

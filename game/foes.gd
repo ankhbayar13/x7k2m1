@@ -36,7 +36,7 @@ func _ready() -> void:
 		g.free()
 	for w in [[zone, "vec2 q = abs(UV - .5) * 2.; float e = max(q.x, q.y); float a = .16 + .30 * step(UV.x, f) + .45 * smoothstep(.93, .97, e); a *= 1. - smoothstep(.985, 1., e);"], [spotm, "float e = length(UV - .5) * 2.; float a = .16 + .30 * step(e, f) + .5 * smoothstep(.88, .92, e); a *= 1. - smoothstep(.97, 1., e);"]]:
 		var p := PlaneMesh.new(); p.size = Vector2.ONE; w[0].mesh = p; w[0].visible = false; w[0].material_override = D._mat("shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; uniform float f = 0.; void fragment(){ %s ALBEDO = vec3(.95, .10, .05); ALPHA = a; }" % w[1]); add_child(w[0])
-	arc.mesh = ImmediateMesh.new(); arc.material_override = D._mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; void fragment(){ ALBEDO = vec3(1., .86, .66); ALPHA = COLOR.a * smoothstep(0., .6, UV.y) * .42; }"); arc.custom_aabb = AABB(Vector3(-60, -5, -60), Vector3(120, 12, 120)); add_child(arc)
+	arc.mesh = ImmediateMesh.new(); arc.material_override = D._mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; void fragment(){ ALBEDO = vec3(1., .86, .66); ALPHA = COLOR.a * smoothstep(0., .6, UV.y) * .42; }"); arc.custom_aabb = AABB(Vector3(-90, -5, -330), Vector3(180, 30, 370)); add_child(arc)
 	for b in all.filter(func(f): return f.big):
 		var r := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(4.4, 4.4) * (1.3 if b.kind == "avarga" else 1.0); r.mesh = q; r.material_override = D._mat("shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; void fragment(){ vec2 p = UV - .5; float e = length(p) * 2.; float n = fract(atan(p.y, p.x) / 6.28318 * 18. + TIME * .12); float a = smoothstep(.92, .94, e) * (1. - smoothstep(.97, .99, e)) + smoothstep(.80, .82, e) * (1. - smoothstep(.87, .89, e)) * step(.45, n) + .16 * smoothstep(.2, .9, e) * (1. - smoothstep(.97, .99, e)); ALBEDO = vec3(.80, .05, .04); ALPHA = clamp(a, 0., 1.) * .8; }"); r.position = b.position + Vector3(0, 0.05, 0); add_child(r); rings.append(r); b.set_meta("ring", r)
 func _add(k: String, at: Vector2) -> void:
@@ -58,9 +58,9 @@ func show_all(v: bool) -> void:
 
 # ---- газрын зураг: тэнүүчилнэ, харвал хөөнө. Босс байрандаа хүлээнэ
 func roam(d: float) -> void:
-	clock += d; told = maxf(0.0, told - d); var h: Node3D = D.hero; var see_ok: bool = D.peace <= 0.0 and D.spot.is_empty() and h.act_name != "vault" and h.position.y < D.Field.TOP - 0.3
+	clock += d; told = maxf(0.0, told - d); var h: Node3D = D.hero; var see_ok: bool = D.peace <= 0.0 and D.spot.is_empty() and h.act_name != "vault" and D.Field.level(h.position.x, h.position.z) == 0
 	for f in all:
-		var to: Vector3 = h.position - f.position; to.y = 0.0; var far := to.length()
+		var to: Vector3 = h.position - f.position; to.y = 0.0; var far := to.length(); if far > 40.0 and f.on and not f.visible: continue
 		if f.guard == "" and not f.big and not D.ehlel.fought: f.visible = false; continue   # анхны тулаанаас өмнө бусад мангас гарахгүй
 		if not f.on:
 			f.wait -= d; if f.wait <= 0.0 and h.position.distance_to(f.home) > 4.0: f.on = true; f.position = f.home; f.lift = 0.0; f.play("idle"); show_all(true)
@@ -228,4 +228,8 @@ func draw(ui: Control) -> void:
 			ui.draw_circle(p, 9 * k, Color(1, 0.75, 1, 0.45 * m.knot))
 		if call[1] < 1.9 and D.mhp > 0.0: D._text(call[0], Vector2(D.size.x / 2, 62 * k), 21, Color(1, 0.42, 0.30, 1.0 - smoothstep(1.4, 1.9, call[1])))
 	else:
-		var b := boss(); if b.on and b.visible and D.trans < 0.0 and b.position.distance_to(D.hero.position) < 9.0 and not b.calm and not D.cam.is_position_behind(b.position): var p: Vector2 = D.at(b.position + Vector3(0, DATA[b.kind].tall + 0.2, 0)); p.y = maxf(p.y, 96 * k); D._text("БОСС", p - Vector2(0, 19 * k), 15, Color(1, 0.36, 0.26)); D._text(DATA[b.kind].name, p, 19, Color(1, 0.90, 0.80))
+		var b := boss(); if b.on and b.visible and D.trans < 0.0 and b.position.distance_to(D.hero.position) < 9.0 and not b.calm and not D.cam.is_position_behind(b.position): var p: Vector2 = D.at(b.position + Vector3(0, DATA[b.kind].tall + 0.2, 0)); p = _clear(p, D.quest._wide(DATA[b.kind].name, int(19 * k)) / 2 + 8 * k, k); D._text("БОСС", p - Vector2(0, 19 * k), 15, Color(1, 0.36, 0.26)); D._text(DATA[b.kind].name, p, 19, Color(1, 0.90, 0.80))
+func _clear(p: Vector2, w: float, k: float) -> Vector2:   # боссын нэр: дэлгэцээс гарахгүй, даалгаврын самбар, товчтой давхцахгүй
+	p = Vector2(clampf(p.x, w, D.size.x - w), maxf(p.y, 96 * k)); if not D.quest.visible: return p
+	var q: Rect2 = D.quest.line_box().grow(6 * k); if Rect2(p.x - w, p.y - 32 * k, w * 2, 46 * k).intersects(q): p.y = q.end.y + 32 * k
+	return p

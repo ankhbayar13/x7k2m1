@@ -10,7 +10,7 @@ var buf := PackedFloat32Array(); var n := 0
 
 func _ready() -> void:
 	process_priority = 20; var q := PlaneMesh.new(); q.size = Vector2(2, 2); multimesh = MultiMesh.new(); multimesh.transform_format = MultiMesh.TRANSFORM_3D; multimesh.mesh = q; multimesh.instance_count = MAX; multimesh.visible_instance_count = 0; buf.resize(MAX * 12)
-	custom_aabb = AABB(Vector3(-40, -5, -110), Vector3(80, 20, 140)); cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	custom_aabb = AABB(Vector3(-90, -5, -330), Vector3(180, 30, 370)); cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# хүчийг хувиргалтын Y баганад дамжуулна (хавтгай торонд нөлөөгүй): нэмэлт өгөгдөл хэрэггүй. Камер руу бага зэрэг ойртуулж газарт шигдүүлэхгүй
 	material_override = D._mat("shader_type spatial; render_mode unshaded, blend_mul, depth_draw_never, world_vertex_coords; varying float k; void vertex(){ k = length(MODEL_MATRIX[1].xyz); VERTEX += normalize(CAMERA_POSITION_WORLD - VERTEX) * .07; } void fragment(){ float r = length(UV - .5) * 2.; ALBEDO = mix(vec3(1.), vec3(.075, .105, .19), k * (1. - smoothstep(.22, 1., r))); }"); material_override.render_priority = -1
 func _process(_d: float) -> void:

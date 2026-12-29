@@ -17,6 +17,7 @@ const Quest := preload("res://quest.gd")
 const Power := preload("res://power.gd")
 const Road := preload("res://road.gd")
 const Signs := preload("res://signs.gd")
+const Davaa := preload("res://davaa.gd")
 const Coda := preload("res://coda.gd")
 const Tul3 := preload("res://tul3.gd")
 const Save := preload("res://save.gd")
@@ -54,6 +55,8 @@ var tseej: Node3D             # Алтанцээж: яриа, сүүдрийн �
 var hongor: Node3D            # Хонгор, морь, баригдсан хүмүүс (hongor.gd)
 var power: Node3D            # «Хүч» товч: хүчтэй сэлмийн цохилт (power.gd)
 var road: Node3D             # ой сэргэх, хаалт чулуу, ойн зах (road.gd)
+var plays: Array = []         # scene.gd-ээс удамшсан бүх үзэгдэл: нэг нь on бол зөвхөн тэр ажиллана. step() хэсэх үед, use() -> товчны үг ("" бол алга), pressed() дарахад
+var davaa: Node3D             # хадан даваа, сал (davaa.gd)
 var signs: Node3D            # замын жижиг үзэгдлүүд: тэмдэг, суудал, исгэрээ (signs.gd)
 var coda: Node3D             # бүлгийн төгсгөл: эзэн, туульч (coda.gd)
 var coil: MeshInstance3D      # Жангарыг ороосон үндэс
@@ -100,6 +103,7 @@ var font: Font
 # авирах
 var spot: Array = []          # [төрөл, x]
 var vault := Vector3.ZERO     # ирмэг давах эхлэл
+var vaulted := 0              # аль хана (field.gd WALL)
 # мангас, тулаан
 var foes: Node3D              # бүх дайсан, тулааны ухаан (foes.gd)
 var mob: Node3D               # тулалдаж буй (эсвэл сүүлийн) дайсан
@@ -124,11 +128,11 @@ var sparks: Array = []        # цохилтын оч: [байрлал, хуга
 func _ready() -> void:
 	get_tree().root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	var e := WorldEnvironment.new(); e.environment = env; env.background_mode = Environment.BG_COLOR; env.background_color = Field.FOG; add_child(e)
-	field = Field.new(); add_child(field); arena = Arena.new(); add_child(arena); hero = J.new(); add_child(hero); hero.set_process(false); hero.land = Field.height; hero.position = field.solve(Vector3(0.9, 0, -0.7))
+	field = Field.new(); field.env = env; add_child(field); arena = Arena.new(); add_child(arena); hero = J.new(); add_child(hero); hero.set_process(false); hero.land = Field.height; hero.position = field.solve(Vector3(0.9, 0, -0.7))
 	foes = Foes.new(); foes.D = self; add_child(foes); mob = foes.all[0]
 	bag = Bag.new(); bag.D = self; add_child(bag); munkh = Munkh.new(); munkh.D = self; add_child(munkh); sling = Sling.new(); sling.D = self; add_child(sling)
 	flee = Flee.new(); flee.D = self; add_child(flee); saga = Saga.new(); saga.D = self; add_child(saga); tseej = Tseej.new(); tseej.D = self; add_child(tseej); hongor = Hongor.new(); hongor.D = self; add_child(hongor); power = Power.new(); power.D = self; add_child(power); road = Road.new(); road.D = self; add_child(road); signs = Signs.new(); signs.D = self; add_child(signs); coda = Coda.new(); coda.D = self; coil = foes._thing("coil", Vector3.ZERO); coil.visible = false
-	trail = MeshInstance3D.new(); trail.mesh = ImmediateMesh.new(); trail.material_override = _mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; varying vec4 vc; void vertex(){ vc = COLOR; } void fragment(){ float e = smoothstep(.62, .90, UV.y); float a = smoothstep(0., .45, UV.y) * (1. - smoothstep(.97, 1., UV.y)); ALBEDO = mix(vc.rgb, vec3(1.), e); ALPHA = vc.a * a * smoothstep(0., .45, UV.x) * mix(.72, 1., e); }"); trail.custom_aabb = AABB(Vector3(-60, -5, -60), Vector3(120, 10, 120)); add_child(trail)
+	trail = MeshInstance3D.new(); trail.mesh = ImmediateMesh.new(); trail.material_override = _mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; varying vec4 vc; void vertex(){ vc = COLOR; } void fragment(){ float e = smoothstep(.62, .90, UV.y); float a = smoothstep(0., .45, UV.y) * (1. - smoothstep(.97, 1., UV.y)); ALBEDO = mix(vc.rgb, vec3(1.), e); ALPHA = vc.a * a * smoothstep(0., .45, UV.x) * mix(.72, 1., e); }"); trail.custom_aabb = AABB(Vector3(-90, -5, -330), Vector3(180, 30, 370)); add_child(trail)
 	cam.fov = FOV; cam.near = 0.3; cam.far = 60.0; add_child(cam); cam.current = true
 	font = ThemeDB.fallback_font
 	var cl := CanvasLayer.new(); add_child(cl)
@@ -151,6 +155,7 @@ void fragment(){
 	ui = Control.new(); ui.mouse_filter = Control.MOUSE_FILTER_IGNORE; cl.add_child(ui); ui.draw.connect(_draw_ui); quest = Quest.new(); quest.D = self; ui.add_child(quest); add_child(coda)
 	f3 = Tul3.new(); f3.D = self; add_child(f3)
 	var sh_ := Suuder.new(); sh_.D = self; add_child(sh_); fx = Toos.new(); fx.D = self; add_child(fx)
+	davaa = Davaa.new(); davaa.D = self; add_child(davaa); plays = [signs, road, coda, davaa]
 	menu = Menu.new(); menu.D = self; add_child(menu); save = Save.new(); save.D = self; duu = Duu.new(); duu.D = self; add_child(save); add_child(duu)   # сүүлд: бусад хэсэг бүгд бэлэн
 	get_viewport().size_changed.connect(_fit); _fit(); _camera(1.0); _warm()
 func options(o: Dictionary) -> void: menu.o = o; knob.tilt = o.tilt; knob.dist = o.dist; duu.js = save.js; duu.levels(o)   # хадгалсан тохиргоо
@@ -170,7 +175,12 @@ func _fit() -> void:
 	fog.material.set_shader_parameter("ar", size.x / size.y); cam.keep_aspect = Camera3D.KEEP_WIDTH if side else Camera3D.KEEP_HEIGHT; ui.queue_redraw()
 func to_l(p: Vector2) -> Vector2: return Vector2(p.y, size.y - p.x) if side else p
 func u() -> float: return size.y / 390.0        # 1 нэгж = iPhone-ы 1 pt орчим
-const NAME := {"bag": "", "hit": "Цохих", "dodge": "Бултах", "duck": "Суух", "jump": "Үсрэх", "sling": "Чавх", "whistle": "Исгэр", "mirror": "Эргүүл", "power": "Хүч", "pause": ""}
+const NAME := {"bag": "", "hit": "Цохих", "dodge": "Бултах", "duck": "Суух", "jump": "Үсрэх", "sling": "Чавх", "whistle": "Исгэр", "mirror": "Эргүүл", "power": "Хүч", "pause": "", "use": ""}
+func using() -> Node3D:   # яг энд хийх зүйлтэй үзэгдэл
+	if fight or f3.on or trans >= 0.0: return null
+	for s in plays: if s != coda and s.use() != "": return s
+	return null
+func puzzles_done(_id: String) -> bool: return true   # түр: оньсогонууд 2-р шатанд
 func buttons() -> Dictionary:
 	var c := func(x: float, y: float) -> Vector2: return Vector2(size.x - x * u(), size.y - y * u())
 	var all := {"hit": [c.call(96, 86), 46.0 * u()], "dodge": [c.call(200, 54), 34.0 * u()], "duck": [c.call(184, 138), 34.0 * u()], "jump": [c.call(98, 188), 36.0 * u()]}
@@ -178,6 +188,7 @@ func buttons() -> Dictionary:
 	if not fight: all["bag"] = [Vector2(size.x - 80 * u(), (50 if wide else 104) * u()), 31.0 * u()]
 	if tseej.near(): all["mirror"] = [c.call(194, 224), 36.0 * u()]
 	elif not fight and signs.whistle_near(): all["whistle"] = [c.call(194, 224), 36.0 * u()]
+	if not all.has("mirror") and not all.has("whistle") and using(): all["use"] = [c.call(194, 224), 36.0 * u()]
 	if power.shown(): all["power"] = [c.call(284, 96), 36.0 * u()]
 	if not fight: pass
 	elif sling.tune(): all["whistle"] = [c.call(194, 224), 36.0 * u()]
@@ -198,7 +209,7 @@ func _input(ev: InputEvent) -> void:
 		return
 	if tseej.on: tseej.input(ev); return
 	if hongor.on: hongor.input(ev); return
-	for s in [signs, road, coda]: if s.on: s.input(ev); return
+	for s in plays: if s.on: s.input(ev); return
 	if f3.on: f3.input(ev); return
 	if munkh.talking():
 		if ev is InputEventScreenTouch and ev.pressed: munkh.tap(to_l(ev.position))
@@ -237,7 +248,7 @@ func _input(ev: InputEvent) -> void:
 			KEY_C, KEY_L: do("duck")
 			KEY_B: do("bag")
 			KEY_P, KEY_ESCAPE: do("pause")
-			KEY_U: do("whistle" if fight and sling.tune() or not fight else "sling")
+			KEY_U: do("whistle" if fight and sling.tune() or not fight and not using() else "use" if not fight else "sling")
 			KEY_I: do("power")
 func stick() -> Vector2:
 	var k := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down")).limit_length(1.0); if k == Vector2.ZERO: k = joy
@@ -260,6 +271,9 @@ func do(b: String) -> void:
 		if not fight: bag.show_panel(true)
 		return
 	if b == "mirror": tseej.play(); return
+	if b == "use":
+		var s_ := using(); if s_: s_.pressed()
+		return
 	if b == "sling":   # Мөнх харвана: Жангарын хийж буй үйлдэлд саад болохгүй
 		if fight: sling.shoot()
 		return
@@ -315,7 +329,7 @@ func _process(d: float) -> void:
 		return
 	if tseej.on: tseej.act(d); return
 	if hongor.on: hongor.act(d); return
-	for s in [signs, road, coda]: if s.on: s.act(d); return
+	for s in plays: if s.on: s.act(d); return
 	if f3.on: f3.act(d); return
 	if munkh.talking(): munkh.act(d); return   # ярианы үед ч
 	_shift(d); punch = maxf(0.0, punch - d * 4.0); stop -= d
@@ -330,7 +344,8 @@ func _process(d: float) -> void:
 		elif hero.act_name == "vault": _vault(d)
 		else: _walk(d)
 		if fight: _battle(d)
-		else: peace = maxf(0.0, peace - d); foes.roam(d); bag.step(d); munkh.step(d); tseej.step(d); hongor.step(d); road.step(d); signs.step(d); zaa.step(d); ehlel.step(d)
+		else: peace = maxf(0.0, peace - d); foes.roam(d); bag.step(d); munkh.step(d); tseej.step(d); hongor.step(d); zaa.step(d); ehlel.step(d)
+		if not fight and trans < 0.0: for s in plays: if s != coda: s.step(d); if s.on: break
 	if stop > 0.0 and fight: mob.shiver(sin(stop * 190.0) * 0.05)
 	_camera(1.0 - exp(-d * (7.0 if not fight else 9.0))); _trail(d if stop <= 0.0 else 0.0)
 	if Engine.get_process_frames() % 20 == 0 or fight or trans >= 0.0 or not nums.is_empty() or peace > 0.0: ui.queue_redraw()
@@ -387,18 +402,18 @@ func _turn(d: float) -> void:
 
 # ---- авирах
 func _climb(d: float) -> void:
-	var s := stick(); yaw = 180.0; _turn(d); var sp: float = {"ladder": 1.0, "holds": 0.75, "rope": 0.85}[spot[0]]; var g: float = Field.base(spot[1], Field.FACE + 0.3); var go := -s.y if absf(s.y) > 0.2 else 0.0
-	hero.position.x = move_toward(hero.position.x, spot[1], d * 1.6); hero.position.z = move_toward(hero.position.z, Field.FACE + {"ladder": 0.34, "holds": 0.25, "rope": 0.30}[spot[0]], d * 1.6)
+	var s := stick(); yaw = 180.0; _turn(d); var sp: float = {"ladder": 1.0, "holds": 0.75, "rope": 0.85}[spot[0]]; var W: Dictionary = Field.WALL[spot[2]]; var g: float = Field.foot(spot[2], spot[1]); var go := -s.y if absf(s.y) > 0.2 else 0.0
+	hero.position.x = move_toward(hero.position.x, spot[1], d * 1.6); hero.position.z = move_toward(hero.position.z, W.z + {"ladder": 0.34, "holds": 0.25, "rope": 0.30}[spot[0]], d * 1.6)
 	hero.position.y = maxf(g, hero.position.y + go * sp * d); hero.cy = hero.position.y; hero.vel = 0.0; hero.turn = 0.0
-	if hero.position.y > Field.TOP - 0.62: vault = hero.position; spot = []; hero.climb = ""; hero.act("vault")
+	if hero.position.y > W.top - 0.62: vault = hero.position; vaulted = spot[2]; spot = []; hero.climb = ""; hero.act("vault")
 	elif go < 0.0 and hero.position.y <= g + 0.01: _let_go(0.0)
 	hero.step(d)
 func _let_go(push: float) -> void:   # тавих: push > 0 бол хойш үсэрнэ
-	var y := hero.position.y; spot = []; hero.climb = ""; hero.position.z = Field.FACE + 0.42; var g := Field.base(hero.position.x, hero.position.z); hero.position.y = g; hero.lift = maxf(0.021, y - g) if push > 0.0 else 0.0; v = Vector3(0, 0, push); jv = 1.6 if push > 0.0 else 0.0; yaw = 0.0 if push > 0.0 else 180.0
+	var y := hero.position.y; hero.position.z = Field.WALL[spot[2]].z + 0.42; var g := Field.foot(spot[2], hero.position.x); spot = []; hero.climb = ""; hero.position.y = g; hero.lift = maxf(0.021, y - g) if push > 0.0 else 0.0; v = Vector3(0, 0, push); jv = 1.6 if push > 0.0 else 0.0; yaw = 0.0 if push > 0.0 else 180.0
 func _vault(d: float) -> void:
 	hero.step(d); var f: float = hero.act_t / hero.LEN.vault if hero.act_name == "vault" else 1.0
-	hero.position = Vector3(vault.x, lerpf(vault.y, Field.TOP, smoothstep(0.05, 0.72, f)), lerpf(vault.z, Field.FACE - 0.34, smoothstep(0.42, 0.95, f))); v = Vector3.ZERO; hero.vel = 0.0
-	if f >= 1.0: hero.position = Vector3(vault.x, Field.TOP, Field.FACE - 0.34)
+	var W: Dictionary = Field.WALL[vaulted]; hero.position = Vector3(vault.x, lerpf(vault.y, W.top, smoothstep(0.05, 0.72, f)), lerpf(vault.z, W.z - 0.34, smoothstep(0.42, 0.95, f))); v = Vector3.ZERO; hero.vel = 0.0
+	if f >= 1.0: hero.position = Vector3(vault.x, W.top, W.z - 0.34)
 
 # ---- шилжилт
 func shift(f: Callable) -> void: trans = 0.0; trans_do = f; fog.visible = true; want = ""
@@ -451,7 +466,7 @@ func _camera(k: float) -> void:
 	# дов дүрийг халхалбал камер өөрөө арай дээш гарна
 	while t < 70.0:
 		var z := Basis(Vector3.RIGHT, deg_to_rad(-t)).z; var ok := true
-		for i in range(1, 9): var p: Vector3 = c + z * dist * i / 8.0; ok = ok and p.y > Field.base(p.x, p.z) + 0.25
+		for i in range(1, 9): var p: Vector3 = c + z * dist * i / 8.0; ok = ok and p.y > Field.height(p.x, p.z) + 0.25
 		if ok: break
 		t += 2.0
 	tilt = lerpf(tilt, t, minf(1.0, k * 2.0)); var b := Basis(Vector3.RIGHT, deg_to_rad(-tilt)); cam.position = c + b.z * dist + Vector3(sin(road.clock * 71.0), sin(road.clock * 93.0 + 1.0), 0) * road.jolt * 0.035; field.follow(hero.position + Vector3(0, 0.5 + hero.air + hero.lift, 0), cam.position)
@@ -484,7 +499,7 @@ func _draw_ui() -> void:
 	if saga.on: saga.draw(ui); return
 	if tseej.on: tseej.draw(ui); return
 	if hongor.on: hongor.draw(ui); return
-	for s in [signs, road, coda]: if s.on: s.draw(ui); return
+	for s in plays: if s.on: s.draw(ui); return
 	if f3.on: f3.draw(ui); return
 	if munkh.talking(): munkh.draw(ui); return
 	var k := u(); var hide := trans >= 0.25 and trans < 0.75
@@ -501,8 +516,8 @@ func _draw_ui() -> void:
 	var B := buttons()
 	for b in B:
 		var p: Vector2 = B[b][0]; var r: float = B[b][1] * zaa.pop(b); var on: bool = press.values().has(b) or (b == "duck" and low)
-		ui.draw_circle(p, r, {"hit": Color(0.76, 0.20, 0.13, 0.95), "dodge": Color(0.15, 0.30, 0.66, 0.95), "duck": Color(0.42, 0.28, 0.17, 0.95), "jump": Color(0.16, 0.45, 0.24, 0.95), "bag": Color(0.13, 0.16, 0.22, 0.88), "sling": Color(0.68, 0.36, 0.10, 0.95), "whistle": Color(0.12, 0.42, 0.56, 0.95), "mirror": Color(0.66, 0.46, 0.10, 0.95), "power": Color(0.80, 0.50, 0.06, 0.95), "pause": Color(0.13, 0.16, 0.22, 0.88)}[b]); if on: ui.draw_circle(p, r, Color(1, 1, 1, 0.25))
-		ui.draw_arc(p, r, 0, TAU, 56, YELLOW, 3 * k, true); _text(NAME[b], p - Vector2(0, 5 * k if b == "sling" else 0.0), 18 if b == "hit" else 14)
+		ui.draw_circle(p, r, {"hit": Color(0.76, 0.20, 0.13, 0.95), "dodge": Color(0.15, 0.30, 0.66, 0.95), "duck": Color(0.42, 0.28, 0.17, 0.95), "jump": Color(0.16, 0.45, 0.24, 0.95), "bag": Color(0.13, 0.16, 0.22, 0.88), "sling": Color(0.68, 0.36, 0.10, 0.95), "whistle": Color(0.12, 0.42, 0.56, 0.95), "mirror": Color(0.66, 0.46, 0.10, 0.95), "power": Color(0.80, 0.50, 0.06, 0.95), "pause": Color(0.13, 0.16, 0.22, 0.88), "use": Color(0.66, 0.46, 0.10, 0.95)}[b]); if on: ui.draw_circle(p, r, Color(1, 1, 1, 0.25))
+		ui.draw_arc(p, r, 0, TAU, 56, YELLOW, 3 * k, true); _text(NAME[b] if b != "use" else using().use(), p - Vector2(0, 5 * k if b == "sling" else 0.0), 18 if b == "hit" else 14)
 		if b == "bag": bag.draw_button(ui, p, r)
 		elif b == "pause": menu.draw_button(ui, p)
 		elif b == "sling": sling.draw_button(ui, p, r)

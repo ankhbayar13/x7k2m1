@@ -7,9 +7,13 @@ func tap(i: int, l: Vector2, down: bool) -> void:
 func drag(i: int, l: Vector2) -> void:
 	var e := InputEventScreenDrag.new(); e.index = i; e.position = _s(l); Input.parse_input_event(e)
 func _s(l: Vector2) -> Vector2: return Vector2(D.size.y - l.y, l.x) if D.side else l
-func wait(n: int) -> void: for i in n: await process_frame
+var quick := OS.has_environment("QUICK")   # зургийн хооронд 3D-г зурахгүй: хэд дахин хурдан
+func wait(n: int) -> void:
+	if quick: root.disable_3d = true
+	for i in n: await process_frame
 func snap(f: String) -> void:   # зураггүй горимд (--headless) зураг авахгүй, хурдан шалгана
 	if DisplayServer.get_name() == "headless": return
+	if quick: root.disable_3d = false; await process_frame
 	await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png(f)
 func _initialize() -> void:
 	var o: String = OS.get_cmdline_user_args()[0]; Engine.max_fps = 60; D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(20)

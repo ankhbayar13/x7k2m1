@@ -32,7 +32,7 @@ func watch(most := 6000) -> void:   # үзэгдлийг дуустал
 func people() -> void:
 	await walk(G.out(1.95, 0.0)); await shot("net"); await chop(D.Field.NET, func(): return not G.freed); ok(G.on and G.scene == "free", "free scene"); await watch(); ok(G.freed, "freed"); await shot("free_after")
 func meet() -> void:
-	await walk(Vector2(6.3, -40.4), 0.3); await shot("glen"); await walk(D.Field.RED_J, .5); ok(G.on and G.scene == "meet", "meets Hongor"); await watch(); ok(G.state == "root" and D.quest.goal().get("id", "") in ["root", "net", "munkh"], "quest " + D.quest.goal().get("id", "end")); await shot("roots")
+	await walk(D.Field.GLEN + Vector2(-2.8, .9), 0.3); await shot("glen"); await walk(D.Field.RED_J, .5); ok(G.on and G.scene == "meet", "meets Hongor"); await watch(); ok(G.state == "root" and D.quest.goal().get("id", "") in ["root", "net", "munkh"], "quest " + D.quest.goal().get("id", "end")); await shot("roots")
 	for q in 3:
 		var p: Vector3 = G.root_at(); var x: int = [0, 1, 2].filter(func(z): return D.Field.THORN[z].distance_to(Vector2(p.x, p.z)) < .1)[0]; var c: Vector2 = D.Field.THORN[x]; var to: Vector2 = c + (D.Field.GLEN - c).normalized() * .75
 		await walk(to, .25, 600); if q == 1: await shot("root1")
@@ -42,8 +42,8 @@ func _initialize() -> void:
 	a = OS.get_cmdline_user_args(); o = a[0]; pic = not "none" in a; if not pic: root.size = Vector2i(1688, 780)
 	seed(4); D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(8); D.peace = 1e9; G = D.hongor; if pic: RenderingServer.render_loop_enabled = false
 	for f in D.foes.all: f.on = false; f.wait = 1e9; f.visible = false
-	put(-0.6, -37.0, 180); D.tseej.state = "done"; D.tseej.done = true
-	if not "alone" in a: D.munkh.state = "follow"; D.munkh.body.duck = 0.0; D.munkh.body.position = D.field.solve(Vector3(-0.2, 0, -36.2)); D.munkh.trail = []
+	put(-0.6, D.Field.BOSS_SPOT.y + 4.0, 180); D.tseej.state = "done"; D.tseej.done = true
+	if not "alone" in a: D.munkh.state = "follow"; D.munkh.body.duck = 0.0; D.munkh.body.position = D.field.solve(Vector3(-0.2, 0, D.Field.BOSS_SPOT.y + 4.8)); D.munkh.trail = []
 	await wait(30); await walk(G.out(1.95, 0.0)); await wait(10); D.do("hit"); await wait(30); ok(not G.freed and G.net == G.TOUGH and D.bag.toast.size() > 0, "boss first"); await shot("locked"); D.quest.won.boss = true; await wait(260)
 	if "folk" in a: await people(); quit(); return
 	if a[1] == "net": await people(); ok(D.quest.goal().get("id", "") in ["hongor", "munkh"], "next quest " + D.quest.goal().get("id", "")); await meet()

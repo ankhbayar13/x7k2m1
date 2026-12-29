@@ -20,6 +20,9 @@ func cast() -> Array: return [D.hero, D.munkh.body]          # энэ үзэгд
 func stage(_d: float) -> void: pass
 func view() -> Array: return [D.hero.position + Vector3(0, .7, 0), 3.0, 0.0, 6.0]
 func closed(_n: String) -> void: pass
+func step(_d: float) -> void: pass                      # хэсэх үед кадр бүрд
+func use() -> String: return ""                         # энд хийх зүйлийн товч: үг нь, "" бол товч алга
+func pressed() -> void: pass                            # тэр товчийг дарахад
 func started(_l: Array) -> void: pass
 func begin(n: String, L: Array) -> void:   # L хоосон бол яриагүй үзэгдэл: удамшигч өөрөө finish() дуудна
 	if not on:

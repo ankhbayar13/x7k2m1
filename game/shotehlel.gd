@@ -2,7 +2,7 @@
 # mash: заавраас бусад үед зөвхөн цохино, хэдэн удаа ялагдахыг харна
 # play: эхнээс боссын манан арилтал хуруугаар тоглоно (заасан товчийг л дарна); lazy: заавар бүрд 6 секунд хүлээгээд дарна; skip: «Заавар алгасах»; save: дундуур нь хааж нээнэ; old: зааваргүй үеийн хадгалалт; lose: замын тулаанд ялагдах
 extends "res://shotsave.gd"
-var T: Node; var Z: Node; var E: Node; var j: Vector2; var held := false; var clock := 0; var seen := {}; var slow := 0; var low := 100.0; var press_ := -1; var mash := false; var stuck := 0; var turn_ := 0; var at_ := Vector3.ZERO
+var T: Node; var Z: Node; var E: Node; var j: Vector2; var held := false; var clock := 0; var seen := {}; var slow := 0; var low := 100.0; var press_ := -1; var mash := false; var beat := 0; var stuck := 0; var turn_ := 0; var at_ := Vector3.ZERO
 func _init() -> void: load("res://zaavar.gd").off = false
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args(); o = a[0]; pic = not "none" in a; if not pic: root.size = Vector2i(1688, 780)
@@ -38,7 +38,9 @@ func fight() -> void:   # нэг кадр: анхааруулгыг харж т�
 		return
 	if Z.step_ == "sling" and T.state == "fight": await once("sling"); slow += 1; if slow > maxi(press_, 40): slow = 0; await push("sling")
 	if T.state != "fight" or D.over > 0.0: pad(Vector2.ZERO); return
-	if mash: pad(Vector2(0, -1) if T.gap > 1.3 else Vector2.ZERO); if clock % 9 == 0: await push("hit")
+	if mash:
+		pad(Vector2(0, -1) if T.gap > 1.3 else Vector2.ZERO); if clock % 9 == 0: await push("hit")
+		if clock % 9 == 4 and beat > 1 and T.buttons().has("sling"): await push("sling")   # хоёр ялагдвал сэжүүрийг дагана
 	if mash: return
 	var hint: String = T.HINT.get(m.act, "") if m.act != "stun" else "Одоо цохь!"; var back := Vector2(0, 1)
 	if hint == "Бултах!" and m.t > 0.55:
@@ -49,7 +51,7 @@ func fight() -> void:   # нэг кадр: анхааруулгыг харж т�
 	elif m.kind == "yast" and m.soft() < 1.0 and m.act != "stun": pad(back if T.gap < 1.8 else Vector2.ZERO)
 	elif T.gap > 1.5 and m.lift < 0.4: pad(Vector2(0, -1))
 	elif m.lift < 0.5: pad(Vector2.ZERO); if T.gap < 2.0 and clock % 9 == 0: await push("hit")
-func run(until: Callable, most := 4500) -> void:
+func run(until: Callable, most := 15000) -> void:
 	var n := 0
 	while not until.call() and n < most:
 		n += 1; await frame()
@@ -58,8 +60,9 @@ func run(until: Callable, most := 4500) -> void:
 			elif T.state == "fight" and T.t > 1.2 and D.over <= 0.0: await once("fight_%s_%d" % [T.plan.get("id", "free"), T.plan.get("i", 0)])
 			await fight(); continue
 		if D.trans >= 0.0: pad(Vector2.ZERO); continue
-		if D.munkh.talking() or D.saga.on or D.hongor.on or D.signs.on: pad(Vector2.ZERO); await once("talk"); await talk(); continue
+		if D.munkh.talking() or D.saga.on or D.hongor.on or D.plays.any(func(q): return q.on): pad(Vector2.ZERO); await once("talk"); await talk(); continue
 		if D.tseej.on: pad(Vector2.ZERO); await riddle(); continue
+		if D.using() and D.quest.crosses(): pad(Vector2.ZERO); await push("use"); await wait(10); continue
 		if Z.step_ == "move" and slow < maxi(press_, 0): slow += 1; await once("move"); continue
 		if Z.step_ == "move": pad(Vector2(0, -1)); continue
 		if Z.step_ == "jump":
@@ -81,9 +84,9 @@ func story() -> void:
 	await run(func(): return D.munkh.state == "follow")
 	for g in E.GUARDS:
 		await run(func(): return T.on and T.plan.get("id", "") == g.id); low = 100.0; t0 = clock; var tries := 1
-		while not g.id in E.won and tries < 5: await run(func(): return not T.on); if not g.id in E.won: tries += 1; print("  lost once to ", g.id); await run(func(): return T.on)
+		while not g.id in E.won and tries < 5: await run(func(): return not T.on); if not g.id in E.won: tries += 1; beat = tries; print("  lost once to ", g.id); await run(func(): return T.on)
 		ok(g.id in E.won, "%s beaten in %.1f s, lowest health %d, tries %d" % [g.id, (clock - t0) / 60.0, low, tries]); ok(Z.past.has("sling"), "sling learned")
-		if g.id == "ervee": ok(not E.clear() and E.up == 1.0, "mist still there")
+		if g.id == "hoyor": ok(not E.clear() and E.up == 1.0, "mist still there")
 	ok(E.clear(), "all beaten"); ok(E.lock.all(func(s): return s[1] < 0.0), "mist open"); await wait(60); await run(func(): return D.fight or D.saga.on); print("  %.1f s from the start to the boss" % (clock / 60.0)); await talk(); await wait(120)
 	ok(D.fight and D.mob.kind == "boss" and not D.buttons().has("duck"), "boss fight %s" % [names()]); D.mob.play("wind_high"); var n := 0; while not Z.held and n < 200: await frame(); n += 1
 	ok(Z.held and D.buttons().has("duck"), "he waits for the first duck"); await wait(90); ok(D.mob.act == "wind_high" and D.hp > 0.0, "still waiting"); await once("duck"); var hp: float = D.hp; await push("duck"); await wait(50); ok(D.hp == hp and not Z.held and Z.past.has("duck"), "ducked under it"); D.mhp = 100.0; D.mob.play("wind_high"); await wait(30); ok(not Z.held, "does not wait again")
@@ -97,11 +100,11 @@ func save_() -> void:
 	D.peace = 2.0; await run(func(): return E.fought); await trip_("fought"); await run(func(): return D.munkh.state == "follow"); await trip_("met"); await run(func(): return "yast" in E.won); await trip_("yast"); await run(func(): return E.clear()); await trip_("clear"); ok(E.up == 0.0 and not E.wall.visible, "mist stays gone"); ok(s != "", "file")
 func old_() -> void:   # энэ хэсгийг мэдэхгүй хуучин хадгалалт
 	D.munkh.state = "follow"; D.munkh.body.position = D.hero.position; put(0.5, -22.5, 0); await wait(70); D.save.now(); var e: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FILE)); for k in ["zaavar", "ehlel"]: ok(e.parts.erase(k), "had " + k)
-	put_file(JSON.stringify(e)); await fresh(); refs(); await wait(5); ok(names().size() == 6 and Z.skip and Z.step_ == "", "keeps every button %s" % [names()]); ok(E.fought and E.clear() and not E.wall.visible and now() == "tseej", "no new fights, quest " + now()); ok(D.hero.position.distance_to(Vector3(0.5, D.hero.position.y, -22.5)) < 0.5, "same place"); ok(E.gang.values().all(func(L): return L.all(func(f): return not f.on)), "no guards"); ok(D.foes.all[0].on, "wanderers there")
+	put_file(JSON.stringify(e)); await fresh(); refs(); await wait(5); ok(names().size() == 6 and Z.skip and Z.step_ == "", "keeps every button %s" % [names()]); ok(E.fought and E.clear() and not E.wall.visible and now() == "boss", "no new fights, quest " + now()); ok(D.hero.position.distance_to(Vector3(0.5, D.hero.position.y, -22.5)) < 0.5, "same place"); ok(E.gang.values().all(func(L): return L.all(func(f): return not f.on)), "no guards"); ok(D.foes.all[0].on, "wanderers there")
 	e.parts.munkh.met = false; e.at = [0.9, 0.0, -0.7, 50]; put_file(JSON.stringify(e)); await fresh(); refs(); await wait(5); ok(names().size() == 6 and not E.fought and now() == "trail", "old save before Munkh: buttons, first fight still ahead"); D.do("hit"); await wait(2); ok(D.hero.busy(), "can strike")
 func lose_() -> void:
 	Z.all_(); E.fought = true; D.munkh.state = "follow"; for id in ["hoyor", "yast"]:
-		E.won = ["yast", "ervee", "hoyor"].filter(func(q): return q != id); E._sync()
+		E.won = E.GUARDS.map(func(g): return g.id).filter(func(q): return q != id); E._sync()
 		put(E.at(id).x + 1.5, E.at(id).z + 1.5, 200); D.munkh.body.position = D.hero.position; D.peace = 0.0; await run(func(): return T.on, 900); var n := 0
 		if id == "hoyor": await run(func(): return T.plan.get("i", 0) == 1, 2400); await once("second"); ok(T.dead.size() == 1, "second came in")
 		pad(Vector2.ZERO); while T.on and n < 6000: await wait(1); n += 1; if n > 300: D.hp = minf(D.hp, 5.0)

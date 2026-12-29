@@ -7,12 +7,12 @@ extends Control
 var LIST := [
 	{"id": "trail", "say": "Чирсэн мөрийг дага", "tall": 1.1, "at": func(): return D.ehlel.at("first"), "done": func(): return D.ehlel.fought},
 	{"id": "munkh", "say": "Нуугдсан хүүтэй ярь", "tall": 1.28, "at": func(): return D.munkh.body.position, "done": func(): return D.munkh.state == "follow"},
-	{"id": "tseej", "say": "Алтанцээжтэй уулз", "tall": 1.45, "at": func(): return D.tseej.body.position, "done": func(): return D.tseej.done or not D.tseej.state in ["wait", "meet"]},
-	{"id": "door", "say": "Сүүдрийн хаалгыг нээ", "tall": 1.3, "at": func(): return D.tseej.goal_at(), "done": func(): return D.tseej.done},   # оньсогоос дундуур нь гарвал
 	{"id": "boss", "say": "Урт цагаан мангасыг ял", "tall": 3.0, "at": func(): return D.foes.all[-2].home, "done": func(): return won.has("boss")},
 	{"id": "net", "say": "Баригдсан хүмүүсийг сулла", "tall": 1.7, "at": func(): return D.hongor.at(D.Field.NET), "done": func(): return D.hongor.freed},
 	{"id": "hongor", "say": "Улаан үстэй залуутай уулз", "tall": 1.4, "at": func(): return D.hongor.body.position, "done": func(): return D.hongor.state != "wait"},
 	{"id": "root", "say": "Ороонгын үндсийг тайр 0/3", "tall": 0.9, "at": func(): return D.hongor.root_at(), "done": func(): return D.hongor.saved(), "now": func(): return D.hongor.state == "root", "live": func(): return "Ороонгын үндсийг тайр %d/3" % D.hongor.cut()},
+	{"id": "tseej", "say": "Алтанцээжтэй уулз", "tall": 1.45, "at": func(): return D.tseej.body.position, "done": func(): return D.tseej.done or not D.tseej.state in ["wait", "meet"]},
+	{"id": "door", "say": "Сүүдрийн хаалгыг нээ", "tall": 1.3, "at": func(): return D.tseej.goal_at(), "done": func(): return D.tseej.done},
 	{"id": "avarga", "say": "Ойн аваргыг ол", "tall": 4.0, "at": func(): return D.foes.avarga().home, "done": func(): return won.has("avarga")},
 	{"id": "stone", "say": "Том чулууг «Хүч»-ээр хагал", "tall": 2.3, "at": func(): return D.road.stone_at() + Vector3(0, 0, 1.3), "done": func(): return D.road.broken},
 	{"id": "rim", "say": "Ойн зах руу гар", "tall": 1.6, "at": func(): return D.road.rim_at(), "done": func(): return D.road.ended}]
@@ -24,7 +24,7 @@ const AHEAD := 3.0                   # сум жимийн хэдэн м цаа�
 const TICK := 1.5                    # дууссан даалгавар ✓-тэй хэдэн сек харагдах
 const LAST := 6.0                    # бүгд дууссан гэсэн бичиг хэдэн сек харагдах
 const CELL := 0.5
-const AREA := Rect2i(-32, -176, 65, 194)   # торны нүднүүд: x -16..16, z -88..8.5
+const AREA := Rect2i(-32, -602, 72, 620)   # торны нүднүүд: x -16..19.5, z -301..8.5
 var D: Node
 var won := {}
 var now := -1                        # LIST дахь одоогийн даалгавар, LIST.size() бол бүгд дууссан
@@ -51,7 +51,7 @@ func _first() -> int:
 	for i in LIST.size(): if LIST[i].has("now") and LIST[i].now.call() and not _is_done(LIST[i]): return i   # эхэлчихсэн ажил нь түрүүлнэ
 	for i in LIST.size(): if (not LIST[i].has("has") or LIST[i].has.call()) and not _is_done(LIST[i]): return i
 	return LIST.size()
-func free_() -> bool: return not (D.fight or D.trans >= 0.0 or D.over > 0.0 or D.menu.on or D.bag.open or D.flee.on or D.saga.on or D.munkh.talking() or D.tseej.on or D.hongor.on or D.signs.on or D.road.on or D.coda.on or D.f3.on or D.zaa.step_ == "move")   # зөвхөн чөлөөтэй хэсэх үед харагдана
+func free_() -> bool: return not (D.fight or D.trans >= 0.0 or D.over > 0.0 or D.menu.on or D.bag.open or D.flee.on or D.saga.on or D.munkh.talking() or D.tseej.on or D.hongor.on or D.plays.any(func(s): return s.on) or D.f3.on or D.zaa.step_ == "move")   # зөвхөн чөлөөтэй хэсэх үед харагдана
 
 func _process(d: float) -> void:
 	visible = free_(); if not visible: pin = Vector2.INF; return
@@ -68,11 +68,18 @@ func _grid() -> void:
 	for y in range(AREA.position.y, AREA.end.y):
 		for x in range(AREA.position.x, AREA.end.x):
 			var c := Vector2i(x, y); var p := Vector2(c) * CELL
-			if F.edge(p) > 0.0 or F.rim(p.x, p.y) < 0.2: grid.set_point_solid(c); continue
+			if F.edge(p) > 0.0 and not (absf(p.x - F.DOCK[0].x) < 0.3 and p.y < F.DOCK[0].y + 0.6 and p.y > F.DOCK[1].y - 0.6):   # салаар гатлана
+				grid.set_point_solid(c); continue
+			var climb := false
+			if p.y < -94.0 and p.y > -106.0: for w in F.WALL.size():   # хадан даваа: хананы ирмэгээр зөвхөн авирах газраар гарна
+				if absf(F.terr(w, p.x, p.y)) > 0.3: continue
+				if absf(p.y - F.WALL[w].z) < 0.8 and F.WALL[w].at.any(func(a): return absf(p.x - a[1]) < 0.3): climb = true
+				else: grid.set_point_solid(c)
+			if climb: grid.set_point_weight_scale(c, 3.0); continue
 			var i := clampi(roundi((p.x - M.x) / M.s), 0, M.nx - 1) + clampi(roundi((p.y - M.z) / M.s), 0, M.nz - 1) * int(M.nx); grid.set_point_weight_scale(c, lerpf(2.6, 1.0, smoothstep(0.15, 0.6, M.c[i * 4] / 255.0)))   # жимээр явах нь хямд
 	for s in D.field.solid:
 		if s.size() > 4: continue   # нээгдэх хаалт (road.gd, signs.gd): зам түүгээр явна
-		if s[3] or s[2] - F.base(s[0].x, s[0].y) < 0.12: continue   # тавцан дээрх, намхан
+		if s[3] != F.level(s[0].x, s[0].y) or not s[3] and s[2] - F.base(s[0].x, s[0].y) < 0.12: continue   # өөр шатных, намхан
 		var r: float = s[1] + 0.14; var a := Vector2i(((s[0] - Vector2(r, r)) / CELL).ceil()); var b := Vector2i(((s[0] + Vector2(r, r)) / CELL).floor())
 		for x in range(a.x, b.x + 1): for y in range(a.y, b.y + 1): var c := Vector2i(x, y); if grid.is_in_boundsv(c) and (Vector2(c) * CELL).distance_to(s[0]) < r: grid.set_point_solid(c)
 func _cell(p: Vector3) -> Vector2i:   # хамгийн ойрын чөлөөтэй нүд
@@ -84,6 +91,9 @@ func _cell(p: Vector3) -> Vector2i:   # хамгийн ойрын чөлөөтэ
 		if far < INF: break
 	return best
 func route(a: Vector3, b: Vector3) -> PackedVector2Array: var L := grid.get_point_path(_cell(a), _cell(b)); L.append(Vector2(b.x, b.z)); return L
+func crosses() -> bool:   # жим голыг гатална: сал хэрэгтэй
+	if path.is_empty(): return false
+	var m: float = (D.Field.DOCK[0].y + D.Field.DOCK[1].y) / 2; return (D.hero.position.z > m) != (path[-1].y > m)
 func _along(h: Vector2) -> Vector2:   # жимээр AHEAD м урагшхи цэг; left-ийг тооцно
 	var k := 0; var near := INF
 	for i in path.size(): var l := path[i].distance_to(h); if l < near: near = l; k = i
@@ -104,10 +114,10 @@ func _guide(d: float) -> void:
 	if not D.cam.is_position_behind(g):
 		var foot: Vector2 = D.at(g + Vector3(0, minf(up, 1.2) * 0.5, 0))
 		if Rect2(Vector2.ZERO, S).grow_individual(-20 * k, 0.0, -20 * k, -20 * k).has_point(foot):
-			mark = D.at(g + Vector3(0, up, 0)); mark = Vector2(clampf(mark.x, 30 * k, S.x - 30 * k), maxf(mark.y, 70 * k)); pin = Vector2.INF; dir = Vector2.ZERO; return
+			mark = D.at(g + Vector3(0, up, 0)); mark = Vector2(clampf(mark.x, 30 * k, S.x - 30 * k), maxf(mark.y, (70 if D.bag.toast.is_empty() or absf(mark.x - S.x / 2) > 230 * k else 146) * k)); pin = Vector2.INF; dir = Vector2.ZERO; return
 	var c: Vector2 = D.at(h + Vector3(0, 0.5, 0)); var a := Vector3(to.x - h.x, 0, to.y - h.z); if a.length() < 0.05: return
 	var w: Vector2 = (D.at(h + Vector3(0, 0.5, 0) + a.normalized() * 0.5) - c).normalized(); dir = w if dir == Vector2.ZERO else Vector2.from_angle(lerp_angle(dir.angle(), w.angle(), 1.0 - exp(-d * 6.0)))
-	var p := _edge(c, dir); pin = p if pin == Vector2.INF or p == Vector2.INF else pin.lerp(p, 1.0 - exp(-d * 9.0))
+	var p := _edge(c, dir); pin = p if pin == Vector2.INF or p == Vector2.INF or not D.bag.toast.is_empty() and Rect2(S.x / 2 - 255 * k, 0, 510 * k, 118 * k).has_point(pin) else pin.lerp(p, 1.0 - exp(-d * 9.0))
 func zones(m: float) -> Array:   # сум ийм дугуй, хайрцагт орохгүй: товч, joystick, даалгаврын мөр, тохируулагч, зурвас бичиг. m захын зай
 	var k: float = D.u(); var Z := []; var B: Dictionary = D.buttons(); m *= k
 	for b in B: Z.append([B[b][0], B[b][1] + m])
@@ -115,7 +125,7 @@ func zones(m: float) -> Array:   # сум ийм дугуй, хайрцагт о
 	if D.foes.boss_near() < 0.6 and D.menu.o.tools: Z.append(D.bar("tilt").merge(D.bar("dist")).grow_individual(20 * k, 40 * k, 20 * k, 6 * k + m))
 	if D.zaa.busy(): Z.append(D.zaa.card().grow(m))
 	if D.zaa.early(): Z.append(D.zaa.skip_box().grow(m))
-	if not D.bag.toast.is_empty(): Z.append(Rect2(D.size.x / 2 - 190 * k, 0, 380 * k, 102 * k + m))
+	if not D.bag.toast.is_empty(): Z.append(Rect2(D.size.x / 2 - 255 * k, 0, 510 * k, 106 * k + m))
 	return Z
 func _edge(c: Vector2, to: Vector2) -> Vector2:   # баатраас to зүгт дэлгэцийн захад хүрээд, саадгүй болтол дотогшоо. Товч халхалбал хажуу тийш нь шилжинэ (зүг нь хэвээр)
 	var k: float = D.u(); var R := Rect2(Vector2.ZERO, D.size).grow_individual(-64 * k, -40 * k, -64 * k, -58 * k); var A := zones(36.0); var B := zones(23.0)

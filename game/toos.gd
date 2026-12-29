@@ -19,7 +19,7 @@ var buf := PackedFloat32Array(); var was := ["", 0.0]; var rng := RandomNumberGe
 
 func _ready() -> void:
 	process_priority = 21; var q := QuadMesh.new(); q.size = Vector2(1, 1); multimesh = MultiMesh.new(); multimesh.transform_format = MultiMesh.TRANSFORM_3D; multimesh.mesh = q; multimesh.instance_count = MAX; multimesh.visible_instance_count = 0; buf.resize(MAX * 12); rng.seed = 7
-	custom_aabb = AABB(Vector3(-40, -5, -110), Vector3(80, 20, 140)); cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	custom_aabb = AABB(Vector3(-90, -5, -330), Vector3(180, 30, 370)); cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# багана: [хэмжээ, эргэлт, хэлбэр], [өнгө], [тод, эргүүлэг, 0]
 	material_override = D._mat("shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never, cull_disabled; varying flat vec4 col; varying flat float form;
 void vertex(){ vec3 a = MODEL_MATRIX[0].xyz; vec3 b = MODEL_MATRIX[2].xyz; form = a.z; col = vec4(MODEL_MATRIX[1].xyz, b.x); vec2 v = VERTEX.xy; if (form > .5 && form < 1.5) v *= vec2(1., .35 + .65 * abs(cos(b.y))); float s = sin(a.y); float c = cos(a.y); v = vec2(v.x * c - v.y * s, v.x * s + v.y * c) * a.x; POSITION = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz, 1.) + vec4(v, 0., 0.)); }

@@ -30,9 +30,9 @@ const PLAY := {
 const PAGE := ["Хонгор", ["Туульд гардаг", "Жангарын хамгийн дотны анд. Багадаа ичимхий хүү байсан ч тулаанд «Арслан» нэрийг олжээ."], ["Бидний зохиосон", "Ойд морио аврахыг гуйсан нь."]]
 const HELP := ["Хүмүүс чинь аюулгүй! Чи үргэлжлүүл!", "Би ирлээ! Чи үргэлжлүүл!"]
 const TOUGH := 2                     # тор, үндэс бүрийг хэдэн цохилтоор тайрах
-const LEAP := Vector2(10.3, -45.3)   # том мангас үсрэн гарах газар, буух газар
-const LAND := Vector2(7.75, -42.55)
-const HOME := Vector2(-0.6, -20.6)   # хүмүүсийг ийш нь (өмнө зүг рүү) авч явна
+const LEAP := F.GLEN + Vector2(1.2, -4.0)   # том мангас үсрэн гарах газар, буух газар
+const LAND := F.GLEN + Vector2(-1.35, -1.25)
+const HOME := Vector2(1.6, -132.0)   # хүмүүсийг ийш нь (өмнө зүг рүү) авч явна
 const PACE := 1.3
 const LANE := -2.15                  # тулааны талбарын ард талын зурвас
 var D: Node
@@ -172,10 +172,10 @@ func begin(n: String) -> void:
 		"beast": body.gesture({}); _beast()
 		"after":
 			body.position = at(F.RED); body.armed = false; body.spr.clear(); horse.gait = "idle"
-			if freed: for i in 3: folk[i].position = at([Vector2(5.0, -39.7), Vector2(4.5, -40.3), Vector2(4.2, -39.5)][i]); folk[i].face.mood = "smile"
+			if freed: for i in 3: folk[i].position = at(F.GLEN + [Vector2(-4.1, 1.6), Vector2(-4.6, 1.0), Vector2(-4.9, 1.8)][i]); folk[i].face.mood = "smile"
 		"page": body.gesture(H3.POSE.pet); body.face.mood = "laugh"
 		"mount": from = body.position; ride = 0.0; body.gesture({}); horse.gait = "idle"
-		"go": horse.position = at(Vector2(6.2, -40.2)); run = Vector3(-1, 0, 0)
+		"go": horse.position = at(F.GLEN + Vector2(-2.9, 1.1)); run = Vector3(-1, 0, 0)
 	if PLAY.has(n): next()
 	D.ui.queue_redraw()
 func L() -> Array: return play[line]
@@ -249,7 +249,7 @@ func act(d: float) -> void:   # demo.gd _process-оос зөвхөн энэ аж
 				else: horse.vel = 0.0; horse.gait = "idle"; horse.rotation.y = lerp_angle(horse.rotation.y, atan2(jq.x - p.x, jq.z - p.z) - .5, k)
 		"beast": jq = at(F.RED_J + Vector2(-.55, .35)); mq = at(F.RED_M + Vector2(-.8, .35)); jy = _yaw(jq, at(LAND)); my = jy; _beast_act(d)
 		"after", "page", "mount", "meet":
-			if freed and scene != "meet": for i in 3: var p := at([Vector2(6.35, -40.05), Vector2(5.75, -40.65), Vector2(6.0, -39.55)][i]); if not (scene == "mount" and i == 2): D.munkh._go(folk[i], p, _yaw(p, body.position), d, 1.3)
+			if freed and scene != "meet": for i in 3: var p := at(F.GLEN + [Vector2(-2.75, 1.25), Vector2(-3.35, .65), Vector2(-3.1, 1.75)][i]); if not (scene == "mount" and i == 2): D.munkh._go(folk[i], p, _yaw(p, body.position), d, 1.3)
 			if scene != "mount": D.munkh._go(body, at(F.RED), _yaw(at(F.RED), jq) if scene != "page" else 40.0, d, 1.4)
 	_walk(H, jq, jy, d, 2.2); if pair(): _walk(B, mq, my, d, 2.0)
 	if scene == "mount": _mount(d)
@@ -314,9 +314,9 @@ func _camera(d: float) -> void:
 				if c == "h": A = body.position + Vector3(.12, .72, 0); f = 2.9 if L()[5] != "point" else 4.0; r = -34.0; up = 5.0
 				elif c == "j": A = h + Vector3(.05, .74, 0); f = 2.8; r = 58.0; up = 5.0
 				else: A = b + Vector3(.05, .60, 0); f = 2.4; r = 46.0; up = 4.0
-	elif scene == "beast": A = Vector3(7.95, .75, -41.7); f = 6.6; r = -8.0; up = 11.0; k = 1.0 - exp(-d * 5.0)
+	elif scene == "beast": A = at(F.GLEN + Vector2(-1.15, -.4)) + Vector3(0, .75, 0); f = 6.6; r = -8.0; up = 11.0; k = 1.0 - exp(-d * 5.0)
 	elif scene == "page": A = body.position + Vector3(.78, .72, 0); f = 3.6; r = -14.0; up = 3.0
-	elif scene == "mount": A = Vector3(8.0, .85, -41.2); f = 6.4; r = -10.0; up = 10.0
+	elif scene == "mount": A = at(F.GLEN + Vector2(-1.1, .1)) + Vector3(0, .85, 0); f = 6.4; r = -10.0; up = 10.0
 	if absf(r - turn) > 50.0: turn = r; aim = A; far = f; lift = up
 	aim = aim.lerp(A, k); far = lerpf(far, f, k); turn = lerpf(turn, r, k); lift = lerpf(lift, up, k); var j := Vector3(sin(t * 71.0), sin(t * 93.0 + 1.0), 0) * jolt * 0.05
 	var z := Basis.from_euler(Vector3(deg_to_rad(-lift), deg_to_rad(turn), 0)); var c3: Camera3D = D.cam; c3.position = aim + j - z.y * far * (0.05 if talking() else 0.0) + z.z * far; c3.position.y = maxf(c3.position.y, F.base(c3.position.x, c3.position.z) + 0.25); c3.basis = z * Basis(Vector3.BACK, PI / 2) if D.side else z; D.tilt = lift; D.dist = far; D.field.follow(D.hero.position + Vector3(0, 0.5, 0), c3.position)

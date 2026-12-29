@@ -14,7 +14,7 @@ const PLAY := {
 	"seal": [["hush", "", {"j": "wow", "m": "wow"}, ""], ["m", "Ээж заасан юм. Ой энэ дууг таньдаг.", {"j": "smile", "m": "happy"}, "self"]]}
 const PAGE := ["Бумбын орон", ["Туульд гардаг", "Дайн, өвчин, өлсгөлөнгүй, үргэлж ногоон нутагтай орон. Хүмүүс нь хорин таван наснаас цааш хөгширдөггүй."]]
 const REWARD := ["bugui2"]           # авдрын зүйл (items.gd, түр)
-const HARES := [[Vector2(1.9, -10.9), Vector2(5.4, -13.2)], [Vector2(3.2, -22.6), Vector2(6.8, -20.0)], [Vector2(2.4, -34.4), Vector2(5.6, -37.4)]]   # манантай ойд: ойртоход зугтана
+const HARES := [[Vector2(1.9, -10.9), Vector2(5.4, -13.2)], [Vector2(3.2, -22.6), Vector2(6.8, -20.0)], [Vector2(5.6, -92.0), Vector2(9.6, -90.2)]]   # манантай ойд: ойртоход зугтана
 var seen := {}; var chest := false; var part := {}
 var plate: Node3D; var seat_: Node3D; var fruit: Node3D; var vine: Array = []; var lock: Array = []; var box_: Node3D; var lid := Node3D.new(); var opened := 0.0; var part_ := 0.0; var told := 0.0; var wait := 0.0; var hares: Array = []; var rings := -1.0
 

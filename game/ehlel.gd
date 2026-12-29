@@ -12,9 +12,11 @@ const STUMPS := [[Vector2(-1.75, 3.35), 1.0, 0.4], [Vector2(2.05, 1.35), 0.85, 2
 # **Тоонууд түр.** hp амь, dmg хор хэд дахин; kinds дараалж орж ирэх мангасууд; teach энэ тулаанд заах товч
 const FIRST := {"id": "first", "at": [Vector2(2.22, -7.30), Vector2(2.62, -8.72)], "kinds": ["navch", "navch"], "hp": [0.66, 0.85], "dmg": 0.6, "floor": 20.0}
 const GUARDS := [
-	{"id": "yast", "say": "Чулуун ястыг ял", "before": "tseej", "at": Vector2(-2.3, -13.7), "kinds": ["yast"], "hp": [1.0], "dmg": 0.55, "teach": "sling"},
-	{"id": "ervee", "say": "Шөнийн эрвээхэйг ял", "before": "tseej", "at": Vector2(-0.7, -22.0), "kinds": ["ervee"], "hp": [1.5], "dmg": 1.0},
-	{"id": "hoyor", "say": "Сүүлчийн хоёр мангасыг ял", "before": "boss", "at": Vector2(0.45, -33.3), "kinds": ["mogoi", "navch"], "hp": [1.15, 1.15], "dmg": 1.15}]
+	{"id": "yast", "say": "Чулуун ястыг ял", "before": "boss", "at": Vector2(-2.3, -13.7), "kinds": ["yast"], "hp": [1.0], "dmg": 0.55, "teach": "sling"},
+	{"id": "navch", "say": "Навчин шулмасыг ял", "before": "boss", "at": Vector2(-1.5, -64.4), "kinds": ["navch"], "hp": [1.2], "dmg": 0.8},
+	{"id": "yast2", "say": "Чулуун ястыг ял", "before": "boss", "at": Vector2(3.0, -87.4), "kinds": ["yast"], "hp": [1.0], "dmg": 0.6},
+	{"id": "hoyor", "say": "Мөөгөн могойг ял", "before": "boss", "at": Vector2(-1.4, -140.2), "kinds": ["mogoi", "navch"], "hp": [1.15, 1.0], "dmg": 1.0},
+	{"id": "ervee", "say": "Шөнийн эрвээхэйг ял", "before": "boss", "at": Vector2(0.0, -160.0), "kinds": ["ervee"], "hp": [1.6], "dmg": 1.1}]
 const WALL_R := 5.0                  # боссын талбайг тойрсон манан
 const SEE := 3.5                     # анхны тулаан эхлэх зай
 var D: Node
@@ -28,12 +30,14 @@ static func rows(b: String) -> Array: return GUARDS.filter(func(g): return g.bef
 func _ready() -> void:
 	for f in D.foes.all:
 		if f.guard != "": gang.get_or_add(f.guard, []).append(f)
-	_thin(); _marks(); _trees(); _wall()
+	_marks(); _trees(); _wall()
 	if Zaavar.off: fought = true; won = GUARDS.map(func(g): return g.id)
 	else: D.hero.position = D.field.solve(Vector3(START.x, 0, START.y)); D.yaw = 180.0; D.hero.rotation_degrees.y = 180.0; D.look = D.hero.position
 	_sync()
 func keep() -> Dictionary: return {"fought": fought, "won": won}
-func restore(d: Dictionary) -> void: fought = d.get("fought", false); won = Array(d.get("won", [])).filter(func(i): return i is String); _sync()
+func restore(d: Dictionary) -> void:
+	fought = d.get("fought", false); won = Array(d.get("won", [])).filter(func(i): return i is String); if D.save.moved and "hoyor" in won: won = GUARDS.map(func(g): return g.id)   # богино ойд бүх замын тулааныг ялсан байсан
+	_sync()
 func old(j: Dictionary) -> void:   # энэ хэсэг нэмэгдэхээс өмнөх хадгалалт: Мөнхтэй уулзсан бол замын тулаан, манан байхгүй, буцаж явуулахгүй
 	var P: Dictionary = j.get("parts", {}); var met: bool = P.get("munkh", {}).get("met", false) or P.get("quest", {}).get("won", {}).has("boss")
 	fought = met; won = GUARDS.map(func(g): return g.id) if met else []; _sync()
@@ -61,6 +65,7 @@ func finish(ok: bool) -> void:   # тулаан дуусав
 		if now.id == "first": fought = true
 		elif not now.id in won: won.append(now.id)
 		D.save.now.call_deferred()
+	elif now.all.any(func(f): return f.kind == "yast"): D.bag.say.call_deferred("", "Хуяг нь хатуу. Чавхаар мануулаад цохь")   # ялагдсаны дараах сэжүүр
 	for f in now.all: f.fade(0.0)
 	now = {}; _sync()
 
@@ -93,17 +98,6 @@ void fragment(){ float x = UV.x + (n(UV * vec2(2., 1.6)) - .5) * .22; float s = 
 	for (int i = 0; i < 2; i++){ float c = i == 0 ? -.36 : .30; float e = abs(x - c) / w; g = max(g, 1. - smoothstep(.55, 1.05, e + (r - .5) * .7)); rim = max(rim, smoothstep(.9, 1.15, e + (r - .5) * .5) * (1. - smoothstep(1.25, 1.7, e))); }
 	float t = fract(s * .31); float claw = 0.; for (int i = 0; i < 3; i++){ float c = -.10 + .10 * float(i) + .16 * (t - .25); claw = max(claw, (1. - smoothstep(.012, .034, abs(x - c))) * step(t, .26) * smoothstep(0., .04, t)); }
 	float a = max(g * .74, claw * .80); vec3 c = mix(vec3(.095, .050, .026), vec3(.17, .095, .05), r); c = mix(c, vec3(.60, .43, .25), rim * (1. - a)); a = max(a, rim * .42); a *= smoothstep(0., .9, s) * (1. - smoothstep(9., 13., length(wp.xz - hero.xz))); ALBEDO = c; ALPHA = a; }"); g.material_override.render_priority = -2; add_child(g)
-
-# ---- эхлэх цэгийн яг ард байсан хоёр хус: камер, Жангар хоёрын дундуур орж дэлгэц халхалдаг тул авав
-const BARE: Array[Vector2] = [Vector2(0.8, 6.54), Vector2(-1.41, 6.52)]
-func _thin() -> void:
-	for v in D.field.veg:
-		if not v[0] in ["birch", "leaf"]: continue
-		var A: PackedFloat32Array = v[2]
-		for i in range(0, A.size(), 12): for p in BARE: if Vector2(A[i + 3], A[i + 11]).distance_to(p) < 0.1: for k in [0, 1, 2, 4, 5, 6, 8, 9, 10]: A[i + k] = 0.0
-		v[2] = A
-	for s in D.field.solid: for p in BARE: if s[0].distance_to(p) < 0.1: s[1] = -1.0
-	D.field.seen[0] = Vector3.INF
 
 # ---- унасан мод, ёзоор
 func _trees() -> void:

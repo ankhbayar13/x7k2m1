@@ -27,7 +27,7 @@ const SLOPE := 0.55                  # зөв үед гэрлийн хазайл
 const SNAP := [6.0, 6.0, 3.0]        # ийм ойртоход өөрөө тогтоно
 const POST := 0.62                   # хаалганы хоёр баганын зай / 2
 # камер: [хараа, зай, эргэлт, налуу] толь бүрд
-const VIEW := [[Vector3(-0.8, 0.3, -24.9), 9.0, 0.0, 36.0], [Vector3(-1.4, 0.3, -26.0), 9.6, 0.0, 36.0], [Vector3(-2.75, 0.72, -28.6), 8.8, 24.0, 21.0]]
+const VIEW := [[Vector3(1.4, 0.3, 2.1), 9.0, 0.0, 36.0], [Vector3(0.8, 0.3, 1.0), 9.6, 0.0, 36.0], [Vector3(-0.55, 0.72, -1.6), 8.8, 24.0, 21.0]]   # F.SEER-ээс
 var D: Node
 var state := "wait"; var on := false
 var gone := false                    # ойн зах руу явсан (road.gd)
@@ -60,7 +60,7 @@ func _ready() -> void:
 		var x := -3.3 + i * 6.6 / 18.0; if absf(x) < 0.85: continue
 		for z in [-.38, -.72]: D.field._block(F.DOOR + Vector2(x, z - .7 * pow(absf(x) / 3.3, 4.0)), .36, 99.0, false)
 	for s in [-1, 1]: for z in [-.34, -.52, -.70]: D.field._block(F.DOOR + Vector2(s * .84, z), .34, 99.0, false)
-	for x in [-.36, -.12, .12, .36]: D.field._block(F.DOOR + Vector2(x, -.20), .17, 99.0, false); lock.append(D.field.solid[-1])
+	for x in [-.36, -.12, .12, .36]: D.field._block(F.DOOR + Vector2(x, -.20), .17, 99.0, false); D.field.solid[-1].append("lock"); lock.append(D.field.solid[-1])
 	rays = _im("blend_add", "ALBEDO = COLOR.rgb * COLOR.a * pow(max(0., 1. - abs(UV.y * 2. - 1.)), 1.4) * (.82 + .18 * sin(UV.x * 9. - TIME * 5.));"); dark = _im("blend_mix", "ALBEDO = vec3(.04, .05, .10); ALPHA = COLOR.a * smoothstep(0., .25, UV.y) * smoothstep(1., .75, UV.y);")
 	glow = MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(1.1, 1.1); glow.mesh = q; glow.material_override = D._mat("shader_type spatial; render_mode unshaded, blend_add, depth_draw_never; uniform float k = 0.; void vertex(){ POSITION = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(0., 0., 0., 1.) + vec4(VERTEX.xy, .25, 0.)); } void fragment(){ vec2 p = UV * 2. - 1.; float r = length(p); float a = atan(p.y, p.x); ALBEDO = vec3(1., .82, .42) * k * (pow(max(0., 1. - r), 2.5) * 1.5 + pow(max(0., 1. - r), 1.5) * .5 * pow(abs(sin(a * 6. + TIME * .4)), 6.)); }"); stage.add_child(glow); glow.visible = false; glow.extra_cull_margin = 2.0
 	# дөл: камер руу харсан хавтгай, гэрлийн толбо; манан: цөөн том зөөлөн хавтгай
@@ -71,7 +71,7 @@ void fragment(){ vec2 p = vec2(UV.x * 2. - 1., 1. - UV.y); float n = gn(vec2(p.x
 	mist = D._mat("shader_type spatial; render_mode unshaded, depth_draw_never; uniform float k = 1.; " + NOISE + "varying float id; void vertex(){ vec3 o = MODEL_MATRIX[3].xyz; id = o.x * 3.7 + o.z; o.x += sin(TIME * .13 + id) * .5; vec4 e = VIEW_MATRIX * vec4(o, 1.); POSITION = PROJECTION_MATRIX * (e + vec4(VERTEX.xy, 0., 0.)); }
 void fragment(){ vec2 p = UV * 2. - 1.; float n = gn(vec2(UV.x * 3. + id + TIME * .10, UV.y * 2.2 - TIME * .03)) * .65 + gn(vec2(UV.x * 7. - TIME * .08, UV.y * 5. + id)) * .35; ALBEDO = vec3(.62, .74, .80); ALPHA = k * .62 * smoothstep(1., .15, length(p)) * smoothstep(.22, .75, n); }")
 	var mq := QuadMesh.new(); mq.size = Vector2(4.4, 1.5)
-	for p in [[-5.2, -28.4], [-4.9, -25.2], [2.1, -28.3], [1.9, -26.2], [-2.6, -29.9], [-.4, -29.6], [-3.6, -23.2]]: _still(mq, mist, at(Vector2(p[0], p[1])) + Vector3(0, .42, 0))
+	for p in [[-3.0, -1.4], [-2.7, 1.8], [4.3, -1.3], [4.1, .8], [-.4, -2.9], [1.8, -2.6], [-1.4, 3.8]]: _still(mq, mist, at(F.SEER + Vector2(p[0], p[1])) + Vector3(0, .42, 0))
 	for n in stage.find_children("*", "GeometryInstance3D", true, false): if not n is MultiMeshInstance3D: n.set_meta("m", n.extra_cull_margin); n.extra_cull_margin = 9999.0   # эхний кадруудад шэйдэрээ бэлдэнэ
 	_light(0.0); _warm()
 func _warm() -> void:
@@ -93,7 +93,7 @@ void fragment(){ float cv = 1. - cover(wp); if (cv < .99 && cv < dith(FRAGCOORD.
 	vec2 q = abs(p - vec2(0., .5)) - vec2(.5, .95); float edge = min(abs(max(q.x, q.y)), max(abs(p.x), q.y)); float cut = front * smoothstep(.016 + px, .010, edge); c *= mix(1., .45, cut);
 	c = mix(c * mix(1., .80, sh.w * front), c * vec3(1.75, 1.55, 1.15) + vec3(.05, .035, .01), win * (1. - s)); c = mix(c, c * vec3(.42, .42, .60), win * s); float g = front * gold * (smoothstep(.07, .0, edge) + .35 * smoothstep(.30, .0, edge)); c += vec3(1., .66, .18) * g;
 	ALBEDO = mix(c, FOGC, smoothstep(9.5, 16., length(wp.xz))); }"
-func _im(mode: String, code: String) -> MeshInstance3D: var m := MeshInstance3D.new(); m.mesh = ImmediateMesh.new(); m.material_override = D._mat("shader_type spatial; render_mode unshaded, %s, depth_draw_never, cull_disabled; void fragment(){ %s }" % [mode, code]); m.custom_aabb = AABB(Vector3(-20, -2, -40), Vector3(40, 14, 30)); stage.add_child(m); return m
+func _im(mode: String, code: String) -> MeshInstance3D: var m := MeshInstance3D.new(); m.mesh = ImmediateMesh.new(); m.material_override = D._mat("shader_type spatial; render_mode unshaded, %s, depth_draw_never, cull_disabled; void fragment(){ %s }" % [mode, code]); m.custom_aabb = AABB(Vector3(-20, -2, F.SEER.y - 14), Vector3(40, 14, 30)); stage.add_child(m); return m
 func _still(q: Mesh, m: Material, p: Vector3) -> void: var n := MeshInstance3D.new(); n.mesh = q; n.material_override = m; n.position = p; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; stage.add_child(n)
 func at(q: Vector2) -> Vector3: return Vector3(q.x, F.height(q.x, q.y), q.y)
 func goal_at() -> Vector3: return at(F.MIRROR[step_])
@@ -196,7 +196,8 @@ func _answer(i: int) -> void:
 func act(d: float) -> void:
 	t += d; flash = maxf(0.0, flash - d * 1.4); nod = maxf(0.0, nod - d * 0.8); var H: Node3D = D.hero; var B: Node3D = D.munkh.body; var k := 1.0 - exp(-d * 5.0); D.v = Vector3.ZERO
 	if talking():
-		var l := L(); _go(H, at(F.SEER_J), 126.0, d, 1.5); _go(B, at(F.SEER_M), 150.0, d, 1.3)
+		var l := L()
+		if state != "last": _go(H, at(F.SEER_J), 126.0, d, 1.5); _go(B, at(F.SEER_M), 150.0, d, 1.3)   # last-д хаалганы дэргэд зогсоно: хоёр байр руу зэрэг явуулбал газар дээрээ гүйнэ
 		if l[0] == "hush" and t > 1.9: next(); return
 		if l[0] != "hush" and not full and not who().talking: full = true
 		if nod <= 0.0 and body.face.mood == "laugh": body.face.mood = l[4]
@@ -244,7 +245,7 @@ func _camera(d: float) -> void:
 		if line == 0 or l[0] == "hush": A = at(F.FIRE).lerp(at(F.SEER_J), .30) + Vector3(0, .42, 0); f = 5.2; r = 16.0; up = 13.0
 		elif l[0] in ["s", "ask"]: A = s + Vector3(-.02, .50 if l[0] == "s" else .46, 0); f = 2.7 if l[0] == "s" else 3.1; r = -5.0; up = 6.0
 		else: A = at(F.SEER_J) + Vector3(.16, .70, .10); f = 3.1; r = 112.0; up = 6.0
-	elif state == "puzzle": var v: Array = VIEW[step_]; A = v[0]; f = v[1]; r = v[2]; up = v[3]; k = 1.0 - exp(-d * 2.6)
+	elif state == "puzzle": var v: Array = VIEW[step_]; A = v[0] + Vector3(F.SEER.x, 0, F.SEER.y); f = v[1]; r = v[2]; up = v[3]; k = 1.0 - exp(-d * 2.6)
 	elif state == "open": A = at(F.DOOR) + Vector3(-.35, .78, 0); f = 7.2; r = 24.0; up = 13.0; k = 1.0 - exp(-d * 1.8)
 	elif state == "last": A = body.position + Vector3(-.10, .74, 0); f = 3.5; r = -14.0; up = 4.0
 	else: A = body.position + Vector3(.95, .74, 0); f = 4.0; r = -14.0; up = 3.0

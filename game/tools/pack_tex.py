@@ -10,6 +10,6 @@ for n, x, y in [(1024, 0, 0), (512, 1024, 0), (256, 1024, 512), (128, 1280, 512)
 for n, x, y in [(508, 1536, 0), (252, 1536, 512)]: T[y:y + n + 4, x:x + n + 4, :3] = np.pad(np.asarray(g.resize((n, n), Image.LANCZOS)), 2, 'wrap')[..., None]
 T[700:860, 1300:1460] = np.asarray(f)
 it = np.asarray(Image.open(G + '/env/items.png').convert('RGBA'))
-ITEM_AT = [(1538 + i % 4 * 127, 769 + i // 4 * 127) for i in range(8)] + [(1102, 772), (1800, 520)]
-for i, (x, y) in enumerate(ITEM_AT): T[y:y + 126, x:x + 126] = it[:, i * 126:i * 126 + 126]
+ITEM_AT = [(1538 + i % 4 * 127, 769 + i // 4 * 127) for i in range(8)] + [(1102, 772), (1793, 512), (1920, 512), (1793, 640), (1920, 640), (1102, 898), (1300, 866), (1409, 512)]   # tex.gd MORE
+for i, (x, y) in enumerate(ITEM_AT[:it.shape[1] // 126]): T[y:y + 126, x:x + 126] = it[:, i * 126:i * 126 + 126]
 Image.fromarray(T).save(G + '/env/tex.png', optimize=True); print('tex.png', os.path.getsize(G + '/env/tex.png'))

@@ -7,6 +7,7 @@ func ok(c: bool, s: String) -> void: print("ok   " if c else "FAIL ", s); if not
 func touch(p: Vector2) -> void: tap(3, p, true); await wait(2); tap(3, p, false); await wait(3)
 func cell(n: String) -> Vector2: return D.bag.area(D.bag.cell_at(D.bag.list().find(n))).get_center()
 func slot(s: String) -> Vector2: return D.bag.area(D.bag.slot_at(D.bag.I.SLOT.keys().find(s))).get_center()
+var left_ := 2   # авч амжаагүй зоос
 func _initialize() -> void:
 	var o: String = OS.get_cmdline_user_args()[0]; pic = OS.get_cmdline_user_args().size() != 2; if not pic: root.size = Vector2i(1688, 780)
 	seed(4); D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(20); D.peace = 999.0; var B: Node = D.bag
@@ -22,7 +23,7 @@ func _initialize() -> void:
 	while B.have.is_empty() and n < 120: await wait(1); n += 1
 	tap(0, j, false); ok(B.have.has("malgai"), "walked over hat"); await wait(8); await snap(o + "/b1.png")
 	put(3.0, -0.3, 0); await wait(4); put(-2.2, -2.6, 0); await wait(4); ok(B.have.has("bugui") and B.have.has("bus"), "bracer, belt")
-	put(-8.4, -12.2, 0); D.hero.position.y = D.Field.TOP; await wait(30); ok(B.have.has("tulhuur"), "key on cliff"); ok(B.fresh == 4, "badge 4"); put(1.75, -0.7, 0); await wait(30); ok(B.have.has("har"), "black outfit found"); await snap(o + "/b2.png"); put(-1.2, 1.4, 0); await wait(20)
+	put(-6.2, -103.2, 0); D.hero.position.y = D.Field.WALL[1].top; await wait(30); ok(B.have.has("tulhuur"), "key on cliff"); ok(B.fresh == 4, "badge 4"); put(1.75, -0.7, 0); await wait(30); ok(B.have.has("har"), "black outfit found"); await snap(o + "/b2.png"); put(-1.2, 1.4, 0); await wait(20)
 	# хар хувцас: өмсөхөд дүр, самбарын дүр хоёулаа солигдоно, тайлахад цэнхэр дээл буцна
 	await touch(D.buttons().bag[0]); await touch(cell("har")); ok(B.worn.body == "har" and B.have.has("deel") and not B.have.has("har") and D.hero.look == "har" and B.doll.look == "har" and D.hero.part.har.visible and not D.hero.part.deel.visible, "wear black outfit"); ok(B.stat("hp") == 100 and B.stat("spd") == 12, "black outfit stats"); await snap(o + "/h0.png")
 	await touch(B.area(B.CLOSE).get_center()); ok(D.hero.look == "har" and D.hero.visible, "black outfit in the forest"); await wait(20); await snap(o + "/h1.png")
@@ -46,10 +47,10 @@ func _initialize() -> void:
 		if w: await snap(o + "/g0.png"); ok(not D.buttons().has("bag"), "no bag in fight")
 		D._hurt_mob(99, 1.0); n = 0
 		while D.fight and n < 400: await wait(1); n += 1
-		await wait(75); ok(B.lying.size() == 1 and B.lying[0][3].distance_to(D.hero.position) < 1.2, "dropped " + str(B.lying.map(func(q): return q[0]))); await snap(o + "/g%d.png" % (1 if w else 2))
-		var q: Vector3 = B.lying[0][3]; put(q.x, q.z, 0); await wait(4); ok(B.lying.is_empty(), "drop picked")
+		await wait(75); ok(B.lying.size() == left_ + 1 and B.lying[-1][3].distance_to(D.hero.position) < 1.2, "dropped " + str(B.lying.map(func(q): return q[0]))); await snap(o + "/g%d.png" % (1 if w else 2))
+		var q: Vector3 = B.lying[-1][3]; put(q.x, q.z, 0); await wait(4); ok(B.lying.size() == left_, "drop picked")
 	print("dressed/naked [hp, taken, dealt]: ", got); ok(got[0] == [130.0, 13.0, 10.0] and got[1] == [80.0, 15.0, 8.0], "fight numbers")
 	# бүгдийг цүнхэнд: 8 нүдэнд багтана; авирч байхад нээх
-	B._give("muruvch", 1); await touch(D.buttons().bag[0]); await wait(4); ok(B.list().size() == 9, "9 kinds"); await snap(o + "/p3.png"); await touch(B.area(B.CLOSE).get_center())
-	put(-10.9, -8.8, 180); await wait(3); tap(0, j, true); drag(0, j + Vector2(0, -56) * k); await wait(40); var y: float = D.hero.position.y; await touch(D.buttons().bag[0]); await wait(20); ok(B.open and absf(D.hero.position.y - y) < 0.1, "open while climbing"); await touch(B.area(B.CLOSE).get_center()); ok(not D.spot.is_empty(), "still on ladder"); await wait(5); await snap(o + "/b4.png")
+	B._give("muruvch", 1); await touch(D.buttons().bag[0]); await wait(4); ok(B.list().size() == 9, "9 kinds %s" % [B.list()]); await snap(o + "/p3.png"); await touch(B.area(B.CLOSE).get_center())
+	put(-8.0, -94.8, 180); await wait(3); tap(0, j, true); drag(0, j + Vector2(0, -56) * k); await wait(40); var y: float = D.hero.position.y; await touch(D.buttons().bag[0]); await wait(20); ok(B.open and absf(D.hero.position.y - y) < 0.1, "open while climbing"); await touch(B.area(B.CLOSE).get_center()); ok(not D.spot.is_empty(), "still on ladder"); await wait(5); await snap(o + "/b4.png")
 	print("bad ", bad); quit()

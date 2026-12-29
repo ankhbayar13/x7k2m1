@@ -13,7 +13,9 @@ func talk(n := 6000) -> void:   # яриа, үзэгдлийг дуустал д
 		elif D.hongor.on: D.hongor.tap(Vector2.ZERO)
 		elif busy(): busy().tap(D.coda.button().get_center() if D.coda.on else D.size / 2)
 		else: D.flee.tap(Vector2.ZERO)
-func busy() -> Node: return D.signs if D.signs.on else (D.road if D.road.on else (D.coda if D.coda.on else null))
+func busy() -> Node:
+	for s in D.plays: if s.on: return s
+	return null
 func win() -> void:   # тулааныг хурдан ялна
 	var n := 0; while D.trans >= 0.0 and n < 200: await wait(1); n += 1
 	ok(D.fight and not D.quest.visible, "hidden in the fight with " + D.mob.kind); n = 0
@@ -27,7 +29,8 @@ func chase(id: String, most: int) -> float:   # зөвхөн сум, тэмдг�
 	var k: float = D.u(); var j := Vector2(130 * k, D.size.y - 110 * k); var n := 0; var Q: Control = D.quest; tap(0, j, true); var stood := 0; var shown := false
 	var near: float = STOP.get(id, 0.0)
 	while now() == id and n < most and not D.road.on and not D.coda.on and not D.hongor.on and D.hero.position.distance_to(Q.goal().at.call()) > near and not D.munkh.talking() and not D.saga.on and not D.tseej.on and D.trans < 0.0:
-		if D.signs.on: tap(0, j, false); await talk(); tap(0, j, true)   # замд тааралдах жижиг үзэгдэл
+		if busy(): tap(0, j, false); await talk(); tap(0, j, true)   # замд тааралдах жижиг үзэгдэл
+		if D.using() and D.quest.crosses(): D.do("use"); continue
 		var c: Vector2 = D.at(D.hero.position + Vector3(0, 0.5, 0)); var w := Vector2.ZERO
 		if Q.mark != Vector2.INF: var g: Vector3 = Q.goal().at.call() - D.hero.position; w = Vector2(g.x, g.z)
 		elif Q.pin != Vector2.INF: w = Vector2(Q.dir.x, Q.dir.y / sin(deg_to_rad(D.tilt)))   # налуу камераас газрын зүг рүү
@@ -58,12 +61,13 @@ func riddle() -> void:   # Алтанцээжийн яриа, оньсогыг �
 signal done
 func order() -> void:
 	var Q: Control = D.quest; await chase("munkh", 1500); ok(D.munkh.talking(), "met Munkh"); await wait(2); ok(not Q.visible, "hidden in the talk"); await talk(); await wait(10); ok(Q.said == "Нуугдсан хүүтэй ярь" and Q.line() == "Нуугдсан хүүтэй ярь", "tick on the old one"); await wait(40); await shoot("tick"); await wait(50); await shoot("new"); await wait(60)
-	ok(now() == "tseej" and Q.line() == "Алтанцээжтэй уулз", "next: " + Q.line()); await chase("tseej", 3600); ok(D.tseej.on and not Q.visible, "met Altantseej, hidden in the talk"); await riddle(); ok(D.tseej.done, "riddle solved"); await wait(10); ok(Q.said == "Алтанцээжтэй уулз", "ticked"); await wait(200)
 	ok(now() == "boss" and Q.line() == "Урт цагаан мангасыг ял", "next: " + Q.line()); D.bag.show_panel(true); await wait(2); ok(not Q.visible, "hidden with the bag open"); D.bag.show_panel(false); await wait(2); ok(Q.visible, "back after the bag")
 	D.munkh.trail = []; D.foes.all.filter(func(f): f.keen = true; return false); D.peace = 0.0; for f in D.foes.all: if not f.big: f.on = false; f.wait = 1e9; f.visible = false
-	await chase("boss", 3600); await talk(); await win(); await wait(120); ok(now() == "net", "after the boss: " + now()); await rescue(); put(0.6, -32.6, 0); await wait(60 * 42); ok(D.foes.all[-2].on and now() == "avarga", "boss is back after 40 s, quest stays done")
-	D.foes.all[-2].on = false; D.foes.all[-2].wait = 1e9; await chase("avarga", 3600); await talk(); await win(); await wait(30); ok(now() == "stone" and Q.said == "Ойн аваргыг ол", "last one ticked"); await wait(100); ok(Q.line() == "Том чулууг «Хүч»-ээр хагал", Q.line()); await smash(); await wait(200)
-	ok(now() == "rim" and Q.line() == "Ойн зах руу гар", Q.line()); await chase("rim", 3600); ok(D.road.on and D.road.scene == "edge", "they wait at the edge"); await talk(12000); await wait(20); ok(D.road.ended and now() == "end" and D.field.visible, "chapter over"); await wait(100); ok(Q.line() == "Нэгдүгээр бүлэг төгслөө", "all done line"); await shoot("end"); await wait(420); ok(Q.line() == "", "then nothing")
+	await chase("boss", 12000); await talk(); await win(); await wait(120); ok(now() == "net", "after the boss: " + now()); await rescue(); put(0.6, D.Field.BOSS_SPOT.y + 8.4, 0); await wait(60 * 42); ok(D.foes.all[-2].on and now() == "tseej", "boss is back after 40 s, quest stays done")
+	D.foes.all[-2].on = false; D.foes.all[-2].wait = 1e9
+	ok(now() == "tseej" and Q.line() == "Алтанцээжтэй уулз", "next: " + Q.line()); await chase("tseej", 6000); ok(D.tseej.on and not Q.visible, "met Altantseej, hidden in the talk"); await riddle(); ok(D.tseej.done, "riddle solved"); await wait(10); ok(Q.said == "Алтанцээжтэй уулз", "ticked"); await wait(200)
+	await chase("avarga", 9000); await talk(); await win(); await wait(30); ok(now() == "stone" and Q.said == "Ойн аваргыг ол", "last one ticked"); await wait(100); ok(Q.line() == "Том чулууг «Хүч»-ээр хагал", Q.line()); await smash(); await wait(200)
+	ok(now() == "rim" and Q.line() == "Ойн зах руу гар", Q.line()); await chase("rim", 6000); ok(D.road.on and D.road.scene == "edge", "they wait at the edge"); await talk(12000); await wait(20); ok(D.road.ended and now() == "end" and D.field.visible, "chapter over"); await wait(100); ok(Q.line() == "Нэгдүгээр бүлэг төгслөө", "all done line"); await shoot("end"); await wait(420); ok(Q.line() == "", "then nothing")
 func smash() -> void:   # том чулуу: сумыг дагаж очоод «Хүч»
 	var n := 0; while D.hero.position.distance_to(D.quest.goal().at.call()) > 2.4 and n < 12: await chase_to("stone", 2.3); n += 1
 	D.do("power"); await wait(90); ok(D.road.broken, "stone broken")
@@ -72,15 +76,15 @@ var STOP := {"net": 2.0, "root": 0.9}
 func rescue() -> void:   # хүмүүс, Хонгор, гурван үндэс: сумыг дагаад цавчина
 	var G: Node3D = D.hongor; var Q: Control = D.quest; await chase("net", 1200); await swing(func(): return not G.freed); await talk(); await wait(200); ok(now() == "hongor", "then " + now()); await chase("hongor", 1500); ok(G.on, "met Hongor"); await wait(2); ok(not Q.visible, "hidden in the talk"); await talk(); await wait(110)
 	for q in 3: ok(Q.line() == "Ороонгын үндсийг тайр %d/3" % q, Q.line()); await chase("root", 900); await swing(func(): return G.cut() == q); await wait(20)
-	await talk(); ok(G.saved() and G.away, "horse free, people on their way"); await wait(200); ok(now() == "avarga", "then " + now())
+	await talk(); ok(G.saved() and G.away, "horse free, people on their way"); await wait(200); ok(now() == "tseej", "then " + now())
 func swing(go: Callable) -> void:
 	var n := 0; while go.call() and n < 12 and not D.hongor.on: var w: Vector3 = D.quest.goal().at.call() - D.hero.position; D.yaw = rad_to_deg(atan2(w.x, w.z)); await wait(12); D.do("hit"); await wait(24); n += 1
 	ok(not go.call(), "cut in %d" % n)
 func skip() -> void:
 	var Q: Control = D.quest; D.signs.seen = {"mark": true, "seat": true, "page": true}
-	var home: Vector3 = D.munkh.body.position; D.munkh.state = "follow"; await wait(3); ok(now() == "tseej", "Altantseej after Munkh: " + now()); D.tseej.state = "puzzle"; await wait(3); ok(now() == "door" and Q.said == "Алтанцээжтэй уулз", "left the riddle: " + Q.goal().say); await wait(100); ok(Q.pin != Vector2.INF or Q.mark != Vector2.INF, "arrow to the mirror"); D.tseej.state = "done"; D.tseej.done = true; await wait(3); ok(now() == "boss" and Q.said == "Сүүдрийн хаалгыг нээ", "then " + now()); D.munkh.state = "hide"; D.munkh.body.position = home; await wait(3); ok(now() == "munkh", "back to " + now())
-	Q.won["boss"] = true; await wait(10); ok(now() == "munkh", "boss first: still Munkh"); D.munkh.state = "follow"; await wait(3); ok(now() == "net", "then the boss is skipped: " + now()); D.hongor.state = "root"; await wait(3); ok(now() == "root", "roots first once begun: " + now()); D.hongor.state = "saved"; await wait(3); ok(now() == "net", "then the net: " + now()); D.hongor.freed = true; await wait(3); ok(now() == "avarga", "then " + now()); await wait(200); ok(Q.line() == "Ойн аваргыг ол", Q.line())
-	put(-9.0, -11.5, 0); D.hero.position.y = D.Field.TOP; await wait(40); ok(Q.path.size() > 20 and Q.pin != Vector2.INF, "works on the cliff top, %d steps" % (Q.left / Q.STEP)); await shoot("cliff"); done.emit()
+	var home: Vector3 = D.munkh.body.position; D.munkh.state = "follow"; await wait(3); ok(now() == "boss" and Q.said == "Нуугдсан хүүтэй ярь", "the boss after Munkh: " + now()); await wait(100); ok(Q.pin != Vector2.INF or Q.mark != Vector2.INF, "arrow"); D.munkh.state = "hide"; D.munkh.body.position = home; await wait(3); ok(now() == "munkh", "back to " + now())
+	Q.won["boss"] = true; await wait(10); ok(now() == "munkh", "boss first: still Munkh"); D.munkh.state = "follow"; await wait(3); ok(now() == "net", "then the boss is skipped: " + now()); D.hongor.state = "root"; await wait(3); ok(now() == "root", "roots first once begun: " + now()); D.hongor.state = "saved"; await wait(3); ok(now() == "net", "then the net: " + now()); D.hongor.freed = true; await wait(3); ok(now() == "tseej", "then " + now()); D.tseej.state = "puzzle"; await wait(3); ok(now() == "door" and Q.said == "Алтанцээжтэй уулз", "left the riddle: " + Q.goal().say); D.tseej.state = "done"; D.tseej.done = true; await wait(3); ok(now() == "avarga" and Q.said == "Сүүдрийн хаалгыг нээ", "then " + now()); await wait(200); ok(Q.line() == "Ойн аваргыг ол", Q.line())
+	put(-5.0, -103.0, 0); D.hero.position.y = D.Field.WALL[1].top; await wait(40); ok(Q.path.size() > 20 and Q.pin != Vector2.INF, "works on the cliff top, %d steps" % (Q.left / Q.STEP)); await shoot("cliff"); done.emit()
 func arrow() -> void:
 	var Q: Control = D.quest; var F: Dictionary = {"p": Vector3.ZERO}; Q.LIST[1].has = func(): return false; Q.LIST[0].at = func(): return F.p; D.munkh.state = "off"
 	for z in [[1688, 780], [2532, 1170], [1500, 800], [1200, 900], [780, 1688]]:

@@ -15,10 +15,11 @@ static func get_face() -> ImageTexture:   # царайны SDF зураг (tools
 	return ftex
 static func again() -> void: get_face().update(fimg); get_tex().update(img)   # дахин ачаалах: програм руу эргэж ороход
 const FACE := Rect2(1300, 700, 160, 160)
-const ITEMS := ["malgai", "muruvch", "deel", "bugui", "bus", "gutal", "gutal2", "tulhuur", "tsunh", "har"]   # tools/build_icons.py-ийн дараалал
+const ITEMS := ["malgai", "muruvch", "deel", "bugui", "bus", "gutal", "gutal2", "tulhuur", "tsunh", "har", "zoos", "baatar", "chuluu", "borts", "sahius"]   # tools/build_icons.py-ийн дараалал
+const MORE := [Vector2(1102, 772), Vector2(1793, 512), Vector2(1920, 512), Vector2(1793, 640), Vector2(1920, 640), Vector2(1102, 898), Vector2(1300, 866), Vector2(1409, 512)]   # tools/pack_tex.py ITEM_AT
 static func item(n: String) -> Rect2:
 	var i := ITEMS.find({"bugui2": "bugui"}.get(n, n))   # өөрийн зураггүй зүйл
-	if i > 7: return Rect2([Vector2(1102, 772), Vector2(1800, 520)][i - 8], Vector2(126, 126))
+	if i > 7: return Rect2(MORE[i - 8], Vector2(126, 126))
 	return Rect2(1538 + i % 4 * 127, 769 + i / 4 * 127, 126, 126)
 const HEAD := "uniform sampler2D tex: filter_linear, repeat_disable;
 float tex_ok(){ return step(.5, textureLod(tex, vec2(1062. / 2048., 832. / 1024.), 0.).g); }

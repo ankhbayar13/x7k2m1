@@ -12,10 +12,10 @@ func _initialize() -> void:
 		for n in 3: await snap(o + "/m%d.png" % i); i += 1; await wait(15)
 		print("armed ", D.hero.armed)
 	else:
-		for w in D.Field.SPOT:
-			put(w[1], -8.8, 180); await wait(3); tap(0, j, true); drag(0, j + Vector2(0, -56) * k); await wait(34); await snap(o + "/c%d.png" % i); i += 1; await wait(24); await snap(o + "/c%d.png" % i); i += 1
+		for w in [["ladder", -8.0], ["holds", -4.4]]:
+			put(w[1], -94.8, 180); await wait(3); tap(0, j, true); drag(0, j + Vector2(0, -56) * k); await wait(34); await snap(o + "/c%d.png" % i); i += 1; await wait(24); await snap(o + "/c%d.png" % i); i += 1
 			var n := 0
 			while D.hero.act_name != "vault" and n < 200: await wait(1); n += 1
 			await wait(17); await snap(o + "/c%d.png" % i); i += 1; tap(0, j, false); await wait(12); await snap(o + "/c%d.png" % i); i += 1; await wait(30); print(w[0], " top ", D.hero.position)
-		put(-9.2, -10.0, 0); tap(0, j, true); drag(0, j + Vector2(0, 56) * k); await wait(30); print("fall lift ", D.hero.lift); await wait(50); print("ground ", D.hero.position, " ", D.hero.lift)
+		put(-6.0, -98.4, 0); D.hero.position.y = D.Field.WALL[0].top; tap(0, j, true); drag(0, j + Vector2(0, 56) * k); await wait(30); print("fall lift ", D.hero.lift); await wait(50); print("ground ", D.hero.position, " ", D.hero.lift)
 	quit()

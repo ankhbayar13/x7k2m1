@@ -11,9 +11,9 @@ const EDGE := [
 const HAG := [Vector3(-.85, 1.30, .1), Vector3(.80, 1.32, .0), Vector3(0, 1.75, 0), Vector3(-1.05, .50, .2), Vector3(1.05, .52, .2), Vector3(-.05, .95, .35), Vector3(.05, .32, .3)]   # tools/build_road.py-тэй ижил
 const PACE := 5.5                    # долгион секундэд хэдэн м
 # ойн захын байр: Жангар, Мөнх, Алтанцээж, Хонгор, морь, эмэгтэй, өвгөн, охин (морин дээр)
-const SPOT := {"j": Vector2(-1.25, -81.0), "m": Vector2(-0.45, -80.7), "s": Vector2(-2.75, -83.15), "h": Vector2(0.55, -83.45), "horse": Vector2(1.75, -84.0), "f0": Vector2(-3.95, -83.9), "f1": Vector2(-4.7, -83.1)}
-const UUL := Vector3(1.6, -2.2, -133.0)
-const HARE := [[Vector2(-2.0, -65.0), Vector2(0.9, -65.2)], [Vector2(-3.7, -70.6), Vector2(-1.0, -70.4)], [Vector2(-1.7, -76.2), Vector2(-4.4, -77.4)], [Vector2(2.3, -82.0), Vector2(1.6, -80.4)], [Vector2(-5.2, -81.2), Vector2(-3.4, -79.9)]]
+const SPOT := {"j": Vector2(-1.25, -292.0), "m": Vector2(-0.45, -291.7), "s": Vector2(-2.75, -294.15), "h": Vector2(0.55, -294.45), "horse": Vector2(1.75, -295.0), "f0": Vector2(-3.95, -294.9), "f1": Vector2(-4.7, -294.1)}
+const UUL := Vector3(1.6, -2.2, -344.0)
+const HARE := [[Vector2(-2.0, -276.0), Vector2(0.9, -276.2)], [Vector2(-3.7, -281.6), Vector2(-1.0, -281.4)], [Vector2(-1.7, -287.2), Vector2(-4.4, -288.4)], [Vector2(2.3, -293.0), Vector2(1.6, -291.4)], [Vector2(-5.2, -292.2), Vector2(-3.4, -290.9)]]
 var awake := false; var broken := false; var ended := false
 var part := {}; var bul: Node3D; var lock: Array = []; var chunks: Array = []; var jolt := 0.0; var told := 0.0
 var uul: Node3D; var savar: Node3D; var wild: Array = []; var birds: MultiMeshInstance3D; var fly := 9.0
@@ -28,7 +28,7 @@ func _ready() -> void:
 	uul = Node3D.new(); add_child(uul); uul.position = UUL; for n in ["uul", "savar"]: var q := MeshInstance3D.new(); q.mesh = part[n]; q.material_override = sky; uul.add_child(q); savar = q
 	savar.position = Vector3(0, 1.35, 0); uul.visible = false
 	for i in HARE.size(): var a := Amitan.make("tuulai", randf_range(1.05, 1.35)); add_child(a); a.at(HARE[i][0].x, HARE[i][0].y); a.goal = at(HARE[i][1]); a.visible = false; wild.append(a)
-	for w in [[Vector2(3.0, -72.4), Vector2(-0.6, -73.4), 1.0], [Vector2(3.2, -78.2), Vector2(1.5, -78.6), .82]]: var b := Amitan.make("buga", w[2]); add_child(b); b.at(w[0].x, w[0].y); b.goal = at(w[1]); b.visible = false; wild.append(b)
+	for w in [[Vector2(3.0, -283.4), Vector2(-0.6, -284.4), 1.0], [Vector2(3.2, -289.2), Vector2(1.5, -289.6), .82]]: var b := Amitan.make("buga", w[2]); add_child(b); b.at(w[0].x, w[0].y); b.goal = at(w[1]); b.visible = false; wild.append(b)
 	_birds()
 	for n in [bul.get_child(0), uul] + uul.get_children(): if n is GeometryInstance3D: n.extra_cull_margin = 9999.0
 	uul.visible = true; for i in 4: await get_tree().process_frame
@@ -46,13 +46,13 @@ func revive() -> void: if not awake: awake = true; D.field.wave = 0.0; D.field.s
 func keep() -> Dictionary: return {"awake": awake, "broken": broken, "ended": ended}
 func restore(k: Dictionary) -> void:   # хадгалсан тоглоом ачаалахад (save.gd). Сэлмийн хүч awake-ээс мэдэгдэнэ
 	var a: bool = k.get("awake", false); var b: bool = k.get("broken", false); var e: bool = k.get("ended", false); loaded = true
-	awake = a; D.field.wave = 99.0 if a else -1.0; D.field.seen[0] = Vector3.INF; if a: D.power.have = true
+	awake = a; D.field.wave = F.ALL if a else -1.0; D.field.seen[0] = Vector3.INF; if a: D.power.have = true
 	if b: _open(); for c in chunks: c[0].queue_free()
 	if b: chunks.clear()
 	ended = e; if not D.fight: D.env.background_color = D.field.sky()
 func tick(d: float) -> void:   # demo.gd: үргэлж (үзэгдэл, тулаанд ч)
 	clock += d; jolt = maxf(0.0, jolt - d * 3.0)
-	if awake and D.field.wave < 99.0: D.field.wave += PACE * d; if not D.fight and not D.bag.open and not D.coda.on: D.env.background_color = D.field.sky()
+	if awake and D.field.wave < F.ALL: D.field.wave += PACE * d
 	if fly < 9.0:
 		fly += d; var o: Vector3 = D.hero.position; birds.visible = D.field.visible and fly > 1.2; birds.position = o + Vector3(-9.0 + fly * 2.6, 3.7 + .1 * fly, 3.0 - fly * 2.7); birds.rotation.y = deg_to_rad(136.0)
 	else: birds.visible = false
@@ -64,10 +64,10 @@ func tick(d: float) -> void:   # demo.gd: үргэлж (үзэгдэл, тула
 
 # ---- хэсэх үед кадр бүрд
 func step(d: float) -> void:
-	told = maxf(0.0, told - d); var h: Vector3 = D.hero.position; bul.visible = not broken and h.z < -46.0; uul.visible = h.z < -70.0; D.cam.far = 90.0 if uul.visible else 60.0; _wild(d, h)
+	told = maxf(0.0, told - d); var h: Vector3 = D.hero.position; bul.visible = not broken and h.z < -257.0; uul.visible = h.z < -281.0; D.cam.far = 90.0 if uul.visible else 60.0; _wild(d, h)
 	if awake and not gathered and all_done(): _gather(loaded)
 	loaded = false; lag = lag + d if D.quest.won.has("avarga") and not awake and idle_() else 0.0
-	if lag > 1.5: revive(); D.field.wave = 99.0; gain(); return   # аваргыг ялсны дараа хадгалсан хуучин тоглоом: хүчээ одоо авна
+	if lag > 1.5: revive(); D.field.wave = F.ALL; gain(); return   # аваргыг ялсны дараа хадгалсан хуучин тоглоом: хүчээ одоо авна
 	if gathered: _wait(d, h)
 	if not idle_(): return
 	if not broken and far_(F.BOULDER) < 2.9 and told <= 0.0 and h.z > F.BOULDER.y and not D.power.have: told = 8.0; D.bag.say("", "Асар том чулуу замыг хаажээ")
@@ -87,7 +87,7 @@ func _open() -> void:
 	for i in 7 * 2: var j := i % 7; var n: MeshInstance3D = D.field._prop(part["hag%d" % j], stone_at() + HAG[j] + Vector3(randf_range(-.2, .2), 0, -.4 if i > 6 else 0.0), "step", D.field); n.scale = Vector3.ONE * (1.0 if i < 7 else .55); n.rotation = Vector3(randf(), randf(), randf()) * 6.0; chunks.append([n, Vector3((HAG[j].x if absf(HAG[j].x) > .1 else (.8 if i % 2 else -.8)) * randf_range(2.6, 4.2), randf_range(1.6, 4.2), randf_range(-3.0, -.4)), 0.0, Vector3(randf_range(-5, 5), randf_range(-5, 5), randf_range(-5, 5))])
 func _wild(d: float, h: Vector3) -> void:   # амьтад: ой сэргэсний дараа модноос гарч ирнэ, ойртвол зай тавина
 	for i in wild.size():
-		var a: Node3D = wild[i]; var r: float = a.position.distance_to(h); var see: bool = awake and D.field.wave > a.position.distance_to(at(F.AVARGA_SPOT)) and h.z < -56.0 and r < 16.0; a.visible = see; if not see: continue
+		var a: Node3D = wild[i]; var r: float = a.position.distance_to(h); var see: bool = awake and D.field.wave > a.position.distance_to(at(F.AVARGA_SPOT)) and h.z < -267.0 and r < 16.0; a.visible = see; if not see: continue
 		var hare: bool = a.kind == "tuulai"; if not a.has_meta("home"): a.set_meta("home", a.goal)
 		if r > (6.5 if i < 5 else 9.0) and not a.has_meta("came"): a.step(d); continue   # Жангар ойртоход л гарч ирнэ
 		a.set_meta("came", true); var away := a.position - h; away.y = 0.0
@@ -142,7 +142,7 @@ func stage(d: float) -> void:
 			nod(H, Vector3(-3, 0, 0), d); nod(B, Vector3(-12, 0, 0), d); _horse(d)
 		"go":   # уул өөд: хоёулаа явна, үлдсэн нь даллана
 			if D.hero.gesture and st < .1: H.gesture({}); B.gesture({}); for n in crew(): n.gesture(WAVE if n != D.tseej.body else {}); n.face.mood = "smile"
-			var a := at(Vector2(-1.0, -96.0)); var b := at(Vector2(-0.2, -96.0)); go(H, a, 180.0, d, 1.05); go(B, b, 180.0, d, 1.05); nod(H, Vector3.ZERO, d); nod(B, Vector3.ZERO, d)
+			var a := at(Vector2(-1.0, -307.0)); var b := at(Vector2(-0.2, -307.0)); go(H, a, 180.0, d, 1.05); go(B, b, 180.0, d, 1.05); nod(H, Vector3.ZERO, d); nod(B, Vector3.ZERO, d)
 			for n in crew(): n.vel = 0.0; go(n, n.position, yaw_to(n.position, H.position), d, 1.0); nod(n, Vector3.ZERO, d)
 			_horse(d); if st > 4.75: for n in crew() + [H, D.munkh, D.hongor.horse, D.hongor.folk[2]]: n.visible = false   # уул руу ойртоход кадрт байхгүй: зурахгүй
 			black = smoothstep(8.6, 9.8, st); if st > 10.0: finish()
@@ -155,12 +155,12 @@ func view() -> Array:
 				"h": return [D.hongor.body.position + Vector3(.05, .74, 0), 3.7, -10.0, 3.0]
 				"s": return [D.tseej.body.position + Vector3(.18, .78, 0), 3.7 if line == 1 else 3.3, 9.0, 3.0]
 				_: return [H + Vector3(.18, .74, 0), 3.0, 164.0, 4.0]
-	return [Vector3(-.6, 1.25, -84.0), 6.5, 0.0, 3.0]
+	return [Vector3(-.6, 1.25, -295.0), 6.5, 0.0, 3.0]
 func _camera(d: float) -> void:
 	if scene != "go": super(d); return
 	# эхлээд араас нь, дараа нь холын хаалга руу дурандана
 	if st < 4.6: var f := st / 4.6; eye(Vector3(-.75, 1.05 + .75 * f, D.hero.position.z - 1.5), 6.2 + 1.5 * f, 0.0, 3.5 - 3.0 * f); D.cam.fov = D.FOV; return
-	var c: Camera3D = D.cam; var g := smoothstep(4.6, 9.6, st); var p := Vector3(0.2, 2.2, -80.0); var to := UUL + Vector3(0.1, 5.2 - 0.9 * g, 0); c.fov = lerpf(13.0, 8.6, g); c.position = p; var z := Basis.looking_at(to - p, Vector3.UP); c.basis = z * Basis(Vector3.BACK, PI / 2) if D.side else z; D.field.follow(D.hero.position + Vector3(0, .5, 0), p)
+	var c: Camera3D = D.cam; var g := smoothstep(4.6, 9.6, st); var p := Vector3(0.2, 2.2, -291.0); var to := UUL + Vector3(0.1, 5.2 - 0.9 * g, 0); c.fov = lerpf(13.0, 8.6, g); c.position = p; var z := Basis.looking_at(to - p, Vector3.UP); c.basis = z * Basis(Vector3.BACK, PI / 2) if D.side else z; D.field.follow(D.hero.position + Vector3(0, .5, 0), p)
 const RAISE := {"uarmR": Vector3(-158, 0, -12), "farmR": Vector3(-14, 0, 0), "handR": Vector3(52, 0, 0), "uarmL": Vector3(-14, 0, 14), "farmL": Vector3(-40, 0, 0), "chest": Vector3(-7, 0, 0), "head": Vector3(-16, 0, 0)}
 const WAVE := {"uarmL": Vector3(-158, 0, 26), "farmL": Vector3(-24, 0, 0), "handL": Vector3(0, 0, 14)}
 

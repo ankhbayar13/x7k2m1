@@ -44,7 +44,7 @@ func _again(k: String, a: String, t: float) -> bool:   # үйлдэл шинээ
 func ground() -> String:
 	if D.fight: return "dirt"
 	var p: Vector3 = D.hero.position; var F: Script = D.Field
-	if p.y > 1.5: return "stone"
+	if F.level(p.x, p.z) > 0: return "stone"
 	if absf(p.x - F.BRIDGE.x) < 0.85 and absf(p.z - F.BRIDGE.y) < 2.7: return "wood"
 	return "water" if F.base(p.x, p.z) < -0.10 else "dirt"
 func _hero() -> void:
@@ -89,7 +89,7 @@ func _things() -> void:
 	if ch("worn", str(B.worn)): play("cloth", 0.9)
 	if up("chest", D.field.opened, -0.5): play("chest", 0.9)
 	if ch("quest", Q.now): play("done" if Q.said != "" else "news", 0.7); if Q.said != "": play("news", 0.6, 1.0, 1.5)
-	var talk := str(D.munkh.line, D.saga.line, D.saga.on, D.flee.line, T.line, G.line, G.scene, D.signs.line, D.road.line, D.coda.line); if ch("talk", talk): play("tick", 0.45)
+	var talk := str(D.munkh.line, D.saga.line, D.saga.on, D.flee.line, T.line, G.line, G.scene, D.plays.map(func(s): return s.line)); if ch("talk", talk): play("tick", 0.45)
 	if ch("tseej", T.state):
 		if T.state == "open": play("door", 1.0, 1.0, 1.2)
 		elif T.state == "page": play("page", 0.9)
@@ -122,6 +122,6 @@ func _music(d: float) -> void:
 	slow -= d; if slow > 0.0 or hush > 0: return
 	slow = 0.2; var m := music(); var paused: bool = D.menu.on or D.bag.open
 	for n in MAP.MUSIC: _want(n, (0.35 if paused or D.flee.on else 1.0) if n == m else 0.0, 0.5 if m in ["fight", "boss"] else 2.2)
-	var p: Vector3 = D.hero.position; var q := Vector2(p.x, p.z); var out: bool = not D.fight and not D.coda.on; var w := 99.0; var s: PackedFloat32Array = D.Field.map.stream
-	for i in range(0, s.size() - 1, 24): w = minf(w, q.distance_to(Vector2(s[i], s[i + 1])))
+	var p: Vector3 = D.hero.position; var q := Vector2(p.x, p.z); var out: bool = not D.fight and not D.coda.on; var w := 99.0; 
+	for W in D.Field.map.water: var s: PackedFloat32Array = W[1]; for i in range(0, s.size() - 1, 8 if W[0] > 1.5 else 24): w = minf(w, q.distance_to(Vector2(s[i], s[i + 1])) - (1.0 if W[0] > 1.5 else 0.0))
 	_want("oi", 0.4 if out else (0.0 if D.coda.on else 0.12), 1.5); _want("gorhi", 0.7 * pow(clampf(1.0 - w / 9.0, 0.0, 1.0), 1.5) if out else 0.0, 0.8); _want("gal", 0.6 * clampf(1.0 - q.distance_to(D.Field.FIRE) / 6.0, 0.0, 1.0) if out else (0.6 if D.coda.on and D.coda.pic.visible and D.coda.L()[2] != "card" else 0.0), 0.8)

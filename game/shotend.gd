@@ -53,16 +53,16 @@ func t_stone() -> void:
 		while D.hero.act_name == "power" and D.hero.act_t < q * 1.0 and not (q > .7 and D.road.broken and D.hero.act_t >= q): await wait(1)
 		await shoot("pow%.2f" % q)
 	ok(D.road.broken, "stone is broken"); await wait(30); await shoot("open"); await wait(60); ok(D.quest.goal().id == "rim", D.quest.line()); ok(D.power.cool > 0.0 and not D.power.ready_(), "cools down")
-	await run(Vector2(-.6, -69.2), .4, 400); await shoot("lane1"); await run(Vector2(-3.2, -73.6), .4, 400); await shoot("lane2"); await run(Vector2(-1.5, -78.2), .4, 500); await shoot("lane3"); var n: int = await run(D.Field.RIM, .4, 500); ok(D.road.on and D.road.scene == "edge", "meets them at the edge %s" % D.hero.position)
+	await run(Vector2(-.6, -280.2), .4, 400); await shoot("lane1"); await run(Vector2(-3.2, -284.6), .4, 400); await shoot("lane2"); await run(Vector2(-1.5, -289.2), .4, 500); await shoot("lane3"); var n: int = await run(D.Field.RIM, .4, 500); ok(D.road.on and D.road.scene == "edge", "meets them at the edge %s" % D.hero.position)
 func t_edge() -> void:
-	ready_(true, true); if not "late" in a: await by(-1.2, -66.0); ok(D.road.gathered, "gathered")
-	await by(-1.5, -76.5); await run(D.Field.RIM, .4, 500); ok(D.road.on and D.road.scene == "edge", "edge"); await wait(20); await watch(D.road, "edge"); ok(D.road.scene == "go", "then go"); var n := 0
+	ready_(true, true); if not "late" in a: await by(-1.2, -277.0); ok(D.road.gathered, "gathered")
+	await by(-1.5, -287.5); await run(D.Field.RIM, .4, 500); ok(D.road.on and D.road.scene == "edge", "edge"); await wait(20); await watch(D.road, "edge"); ok(D.road.scene == "go", "then go"); var n := 0
 	while D.road.on and n < 900:
 		await wait(1); n += 1; for q in [.6, 2.2, 4.2, 4.8, 6.4, 8.2, 9.2]: if D.road.on and D.road.st > q: await once("go%.1f" % q)
 		if "skip" in a and D.road.on: await touch(D.munkh.skip_box().get_center())
 	ok(D.coda.on, "coda starts")
 func t_coda() -> void:
-	ready_(true, true); await by(-.6, -69.0); D.coda.start(); var C: Node3D = D.coda; var n := 0; ok(C.have or not pic, "pictures of the teller"); if "skip" in a: await wait(20); await touch(D.munkh.skip_box().get_center()); ok(C.L()[2] == "card", "skip goes to the card")
+	ready_(true, true); await by(-.6, -280.0); D.coda.start(); var C: Node3D = D.coda; var n := 0; ok(C.have or not pic, "pictures of the teller"); if "skip" in a: await wait(20); await touch(D.munkh.skip_box().get_center()); ok(C.L()[2] == "card", "skip goes to the card")
 	while C.on and n < 5000:
 		await wait(1); n += 1; if not C.on: break
 		var l: Array = C.L(); var q: Array = {"ember": [.6, 1.4, 2.2, 3.1], "toono": [.5, 2.2, 3.4, 5.0, 6.2, 7.2], "wake": [.9, 2.0], "void": [.1, .5, .9, 1.5], "dark": [.7, 2.2]}.get(l[2], [1.0])
@@ -73,7 +73,7 @@ func t_coda() -> void:
 		elif C.t > 1.3: await once("%d_say" % C.line)
 		if C.on and C.full and C.t > 1.5 and C.L()[1] != "": await touch(D.size * .5)
 		if C.L()[2] == "card" and C.card > 6.6: await touch(C.button().get_center())
-	print("coda %.1f s" % (n / 60.0)); ok(not C.on and D.road.ended and D.field.visible and D.hero.visible, "back in the forest"); await wait(40); await shoot("back"); ok(D.quest.goal().is_empty(), "chapter done: " + D.quest.line()); await run(Vector2(-3.2, -73.6), .5, 600); ok(D.hero.position.z > -76.0 and not D.road.on, "free to walk on %s" % D.hero.position); await run(D.Field.RIM, .6, 600); ok(not D.road.on, "the meeting does not repeat")
+	print("coda %.1f s" % (n / 60.0)); ok(not C.on and D.road.ended and D.field.visible and D.hero.visible, "back in the forest"); await wait(40); await shoot("back"); ok(D.quest.goal().is_empty(), "chapter done: " + D.quest.line()); await run(Vector2(-3.2, -284.6), .5, 600); ok(D.hero.position.z > -287.0 and not D.road.on, "free to walk on %s" % D.hero.position); await run(D.Field.RIM, .6, 600); ok(not D.road.on, "the meeting does not repeat")
 func t_signs() -> void:
 	var S: Node3D = D.signs; D.munkh.state = "follow"; D.munkh.body.duck = 0.0; await by(1.4, -9.4); await shoot("tree"); await run(D.Field.MARK + Vector2(-.6, 1.5), .3, 400); ok(S.on and S.scene == "mark", "the mark"); await watch(S, "mark"); ok(not S.on and S.seen.has("mark"), "over")
 	await by(-1.6, -19.8); await shoot("seat"); await run(D.Field.SEAT + Vector2(.8, .9), .3, 400); ok(S.on and S.scene == "seat", "the seat"); await watch(S, "seat"); ok(S.seen.has("seat") and not S.fruit.visible, "no fruit yet")
@@ -95,9 +95,9 @@ func t_behind() -> void:   # араас харсан тулаанд (tul3.gd) «
 	while D.mhp > m - 20 and n < 120: await wait(1); n += 1; if n in [28, 40]: await shoot("b3_%d" % n)
 	await wait(3); await shoot("b3_hit"); ok(m - D.mhp > 20, "hits for %d after %d" % [m - D.mhp, n]); ok(D.power.cool > 0.0, "cools down")
 func t_gate() -> void:
-	ready_(true, true); D.hongor.freed = false; await by(-1.2, -77.5); await run(D.Field.RIM, .5, 400); ok(not D.road.on and not D.road.gathered and not D.bag.toast.is_empty(), "not yet: " + str(D.bag.toast)); ok(D.quest.goal().id == "net", D.quest.line())
+	ready_(true, true); D.hongor.freed = false; await by(-1.2, -288.5); await run(D.Field.RIM, .5, 400); ok(not D.road.on and not D.road.gathered and not D.bag.toast.is_empty(), "not yet: " + str(D.bag.toast)); ok(D.quest.goal().id == "net", D.quest.line())
 func t_save() -> void:
-	ready_(true, true); await by(-1.2, -70.0); await wait(10); ok(D.power.have and D.road.broken and D.field.wave > 90 and D.quest.goal().id == "rim", "restored: " + D.quest.line()); await shoot("restored"); D.road.restore({"awake": true, "broken": true, "ended": true}); await wait(150); ok(D.quest.goal().is_empty(), "restored after the end")
+	ready_(true, true); await by(-1.2, -281.0); await wait(10); ok(D.power.have and D.road.broken and D.field.wave > 90 and D.quest.goal().id == "rim", "restored: " + D.quest.line()); await shoot("restored"); D.road.restore({"awake": true, "broken": true, "ended": true}); await wait(150); ok(D.quest.goal().is_empty(), "restored after the end")
 func t_perch() -> void:   # аваргын мөрөн дээрх суудал
 	D.munkh.state = "follow"; var c: Vector2 = D.Field.AVARGA_SPOT; await by(c.x + 2.4, c.y + 1.2); var A: Node3D = D.foes.avarga(); A.fresh(); A.settle(true); A.play("sit"); await wait(90); D.set_process(false); var p: Vector3 = D.signs.perch.global_position; print("perch ", p, " from ", A.position, " scale ", D.signs.perch.global_basis.get_scale()); D.ui.visible = false
 	for w in [Vector3(0, .5, 3), Vector3(-3, .8, 0), Vector3(3, .8, 0), Vector3(-1.5, 1.8, 1.5)]: D.cam.look_at_from_position(p + w, p); D.field.follow(p + Vector3(0, 0, 9), D.cam.position); await shoot("p%d" % i)

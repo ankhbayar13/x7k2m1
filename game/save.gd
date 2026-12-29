@@ -4,14 +4,14 @@
 # Зөвхөн чөлөөтэй хэсэх үед (free_) хадгална; яриа, тулааны дундуур хаавал түүний өмнөхөөс үргэлжилнэ. Том үйл явдлын дараа шууд хадгалах бол D.save.now()
 # Хөтөч дээр web/jangar.js хадгална. Компьютер дээр JANGAR_SAVE=файл өгвөл л ажиллана (шалгалтад саад болохгүй).
 extends Node
-const V := 1
+const V := 2                         # 2: урт ойн газрын зураг (2026-12-29). Түүнээс өмнөх хадгалалтад байрлал, унасан зүйлсийн цэг өөр: _moved()
 const EACH := 8.0                    # зөвхөн байрлал өөрчлөгдсөн бол хэдэн секунд тутам
 var D: Node
 var js: Object                       # window.jangar (web/jangar.js), хөтөч дээр л
 var call_: Object                    # JS-ээс дуудах холбоос: устгагдахгүйн тулд барина
 var file := OS.get_environment("JANGAR_SAVE")
 var on := false                      # тоглож эхэлсэн: үүнээс өмнө юу ч бичихгүй
-var last := ""; var core := ""; var wait := 1.0; var age := 0.0; var show := 0
+var last := ""; var core := ""; var wait := 1.0; var age := 0.0; var show := 0; var moved := false   # moved: хуучин богино ойн хадгалалтыг ачаалж байна
 static var next := ""                # тайзыг дахин ачаалсны дараа хийх: "new"
 
 func _ready() -> void:
@@ -54,13 +54,26 @@ func _process(d: float) -> void:
 # ---- буцааж сэргээх
 func load_text(s: String) -> bool:
 	var j: Variant = JSON.parse_string(s); if not j is Dictionary or not j.get("parts") is Dictionary: push_error("save"); return false
+	moved = int(j.get("v", 1)) < 2; if moved: _moved(j)
 	var p: Array = j.get("at", []); if p.size() == 4:
-		var q := Vector3(p[0], p[1], p[2]); var g: Vector3 = D.field.solve(Vector3(q.x, 0, q.z)); D.hero.position = q if D.Field.base(q.x, q.z) > 1.0 and absf(D.Field.height(q.x, q.z) - q.y) < 0.3 else g; D.yaw = p[3]; D.hero.rotation_degrees.y = D.yaw
+		var q := Vector3(p[0], p[1], p[2]); var g: Vector3 = D.field.solve(Vector3(q.x, 0, q.z)); D.hero.position = q if D.Field.level(q.x, q.z) > 0 and absf(D.Field.height(q.x, q.z) - q.y) < 0.3 else g; D.yaw = p[3]; D.hero.rotation_degrees.y = D.yaw
 	for n in parts():
 		var d: Variant = j.parts.get(key(n))
 		if d is Dictionary: n.restore(d)
 		elif n.has_method("old"): n.old(j)   # энэ хэсэг нэмэгдэхээс өмнөх хадгалалт
-	var H: Node3D = D.hero; H.spr.clear(); H.act_name = ""; D.v = Vector3.ZERO; D.peace = 2.5; D.bag.toast = []; D.look = H.position; D._camera(1.0); D.quest.sync(); D.duu.hush = 3; core = JSON.stringify(data()); last = text(data()); D.ui.queue_redraw(); return true
+	var H: Node3D = D.hero; H.spr.clear(); H.act_name = ""; D.v = Vector3.ZERO; D.peace = 2.5; D.bag.toast = []; D.look = H.position; D._camera(1.0); moved = false; D.quest.sync(); D.duu.hush = 3; core = JSON.stringify(data()); last = text(data()); D.ui.queue_redraw(); return true
+
+# богино ойн хадгалалт: явцаар нь шинэ газарт тавина, унасан зүйлсийг хөлд нь
+func _moved(j: Dictionary) -> void:
+	var F: Script = D.Field; var P: Dictionary = j.parts; var won: Dictionary = P.get("quest", {}).get("won", {}); var at: Array = j.get("at", [0.0, 0.0, 0.0, 0.0]); var to := Vector2(at[0], at[2]); if at.size() < 4: at = [0.0, 0.0, 0.0, 0.0]
+	if P.get("road", {}).get("ended", false) or P.get("road", {}).get("broken", false): to = F.RIM + Vector2(0, 2.6)
+	elif won.has("avarga"): to = F.AVARGA_SPOT + Vector2(0, 5.4)
+	elif won.has("boss"): to = F.SEER + Vector2(0, 5.0) if P.get("hongor", {}).get("state", "") == "saved" else F.BOSS_SPOT + Vector2(0, 3.0)
+	elif to.y < -19.0 or to.x < -6.0 and to.y < -5.0: to = F.BRIDGE + Vector2(0, 3.0)
+	j.at = [to.x, 0.0, to.y, 180.0]; var I := preload("res://items.gd"); var y := func(x: float, z: float) -> float: return F.height(x, z)
+	for w in P.get("bag", {}).get("lying", []):
+		if not w is Array or w.size() < 4: continue
+		var g: Array = I.GROUND.filter(func(q): return q[0] == w[0]); var p := Vector2(g[0][1], g[0][2]) if not g.is_empty() else to + Vector2(0.5, 0.6); w[1] = p.x; w[2] = y.call(p.x, p.y); w[3] = p.y
 
 # ---- тохиргоо: шинээр эхлэхэд ч үлдэнэ
 const FIRST := {"music": 0.7, "sfx": 0.9, "tools": false, "tilt": 48.0, "dist": 5.6}

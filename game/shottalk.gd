@@ -26,6 +26,6 @@ func _initialize() -> void:
 		while Vector2(D.hero.position.x - w[0], D.hero.position.z - w[1]).length() > 0.4 and n < 2400: drag(0, j + (Vector2(w[0], w[1]) - Vector2(D.hero.position.x, D.hero.position.z)).normalized() * 58 * k); await wait(1); n += 1; far = maxf(far, N.body.position.distance_to(D.hero.position)); if pic and n in [70, 220]: await shoot(o + "/t_run%d.png" % n)
 	tap(0, j, false); await wait(70); ok(far < 3.0 and N.body.position.distance_to(D.hero.position) < 1.3, "follows: farthest %.2f, at rest %.2f" % [far, N.body.position.distance_to(D.hero.position)]); if pic: await shoot(o + "/t_rest.png")
 	D.signs.seen = {"mark": true, "seat": true, "page": true}; if D.signs.on: D.signs.finish()
-	put(-9.0, -11.5, 0); D.hero.position.y = D.Field.TOP; await wait(150); ok(N.body.position.distance_to(D.hero.position) < 1.6, "up on the cliff too %.2f" % N.body.position.distance_to(D.hero.position)); if pic: await shoot(o + "/t_cliff.png")
+	put(-5.0, -103.0, 0); D.hero.position.y = D.Field.WALL[1].top; await wait(150); ok(N.body.position.distance_to(D.hero.position) < 1.6, "up on the cliff too %.2f" % N.body.position.distance_to(D.hero.position)); if pic: await shoot(o + "/t_cliff.png")
 	print("tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " bad ", bad); quit()
 func shoot(f: String) -> void: RenderingServer.render_loop_enabled = true; await process_frame; await snap(f); RenderingServer.render_loop_enabled = false

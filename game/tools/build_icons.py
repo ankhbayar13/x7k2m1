@@ -70,7 +70,29 @@ def tsunh():
     p.add([(57, 33), (66, 36), (72, 54), (64, 56)], GOLD, False, 2.2, 3); p.line([(34, 44), (28, 58)], 2, DARK); p.line([(50, 44), (50, 56)], 2, DARK); return p
 def har():   # эзний зургийн дээлийг жижигрүүлнэ (art/har_suudriin/biye.png, толгойгүй бие)
     a = Image.open(G + '/../art/har_suudriin/biye.png').convert('RGBA').crop((0, 0, 362, 500)); q = np.asarray(a).astype(float); q[..., :3] = np.clip(255 * (q[..., :3] / 255) ** .62 * 1.05, 0, 255); a = Image.fromarray(q.astype('uint8')); a.thumbnail((N - 6, N - 6), Image.LANCZOS); im = Image.new('RGBA', (N, N), INK + (0,)); im.paste(a, ((N - a.width) // 2, (N - a.height) // 2)); return im
-L = [malgai(), muruvch(), deel(), bugui(), bus(), boots(BROWN, False), boots(GREEN, True), tulhuur(), tsunh(), har()]
+def zoos():   # алтан зоос: дөрвөлжин нүхтэй, хээтэй
+    p = Pic(); c = lambda r, n=48: [(50 + r * math.cos(t), 50 + r * math.sin(t)) for t in np.linspace(0, 6.283, n, endpoint=False)]
+    p.add(c(39), GOLD, False, 3, 5); p.add(c(32), (248, 206, 92), False, 1.6, 3)
+    for k in range(4): a = k * math.pi / 2 + math.pi / 4; p.line([(50 + 25 * math.cos(a + d), 50 + 25 * math.sin(a + d)) for d in np.linspace(-.42, .42, 7)], 3.4, (176, 112, 24)); p.dot(50 + 24 * math.cos(a + .785), 50 + 24 * math.sin(a + .785), 3, (176, 112, 24), 0.8)
+    m = p.mask([(41, 41), (59, 41), (59, 59), (41, 59)]); p.put(m, (92, 56, 20), 2.4, 3); p.line([(26, 30), (34, 22)], 4, (255, 246, 206)); return p
+def baatar():   # баатрын дээл: улаан хүрэн, алтан хээтэй
+    M = (150, 34, 40); p = Pic(); p.add([(34, 18), (10, 50), (6, 64), (23, 71), (38, 42)], M, False); p.add([(66, 18), (90, 50), (94, 64), (77, 71), (62, 42)], M, False); p.line([(7, 61), (23, 68)], 7, GOLD); p.line([(93, 61), (77, 68)], 7, GOLD)
+    p.add([(34, 16), (66, 16), (71, 54), (82, 91), (50, 95), (18, 91), (29, 54)], M, False); p.line([(41, 16), (62, 34), (69, 38)], 6, GOLD); p.line([(20, 87), (50, 91), (80, 87)], 7, GOLD); p.line([(59, 62), (64, 88)], 3, GOLD)
+    p.add([(28, 49), (72, 49), (73, 61), (27, 61)], (36, 60, 120), False); p.dot(50, 55, 6, GOLD, 2); p.add([(40, 13), (50, 21), (60, 13), (56, 9), (44, 9)], FUR, False)
+    for x, y in ((40, 76), (50, 80), (60, 76)): p.dot(x, y, 2.8, GOLD, .8)
+    p.dot(43, 38, 6.5, GOLD, 1.6); p.dot(43, 38, 3, M, .6); return p
+def chuluu():   # хүнд чулуу
+    p = Pic(); p.add([(18, 58), (30, 28), (56, 17), (80, 34), (86, 62), (66, 84), (34, 82)], (112, 116, 128), False, 3, 9); p.line([(56, 18), (50, 44), (30, 56)], 2.2, (70, 72, 84)); p.line([(50, 44), (72, 58), (66, 82)], 2.2, (70, 72, 84)); p.line([(36, 34), (48, 26)], 4, (206, 212, 222)); return p
+def borts():   # борц: хатаасан махны хэрчим, оосортой
+    p = Pic()
+    for x, h, c in ((26, 80, (128, 52, 38)), (47, 90, (150, 64, 44)), (68, 78, (118, 46, 36))): p.add([(x - 9, 24), (x + 9, 22), (x + 12, h * .6), (x + 7, h), (x - 5, h + 4), (x - 11, h * .62)], c, True, 2.6, 6); p.line([(x - 3, 34), (x - 1, h * .55), (x - 3, h - 10)], 2.4, (206, 128, 92))
+    p.line([(12, 22), (86, 18)], 5, DARK); p.line([(12, 22), (86, 18)], 2.6, (204, 170, 110)); return p
+def sahius():   # хүмүүсийн бэлэг: өлзийтэй сахиус
+    p = Pic(); p.line([(50, 28), (34, 8), (66, 8), (50, 28)], 3, RED); p.add([(50, 22), (80, 50), (50, 78), (20, 50)], (44, 92, 168), False, 3, 6)
+    for a in ((50, 34, 66, 50), (66, 50, 50, 66), (50, 66, 34, 50), (34, 50, 50, 34), (42, 42, 58, 58), (58, 42, 42, 58)): p.line([a[:2], a[2:]], 4.2, GOLD)
+    for x in (42, 50, 58): p.line([(x, 78), (x + (x - 50) * .4, 95)], 3.4, RED)
+    return p
+L = [malgai(), muruvch(), deel(), bugui(), bus(), boots(BROWN, False), boots(GREEN, True), tulhuur(), tsunh(), har(), zoos(), baatar(), chuluu(), borts(), sahius()]
 im = Image.new('RGBA', (N * len(L), N))
 for i, p in enumerate(L): im.paste(p if isinstance(p, Image.Image) else p.out(), (i * N, 0))
 im.save(G + '/env/items.png', optimize=True); print(im.size)
