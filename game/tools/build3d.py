@@ -49,8 +49,35 @@ FBOX = (76, 120, 236, 240)
 # царай нь тусдаа: tools/build_face.py -> env/tsarai.png, d3/tsarai.gd шэйдэр. (0..480, 0..360) хэсэгт Мөнхийн хувцасны зургууд
 from munkh_art import ART as MUNKH
 for n_, (im_, x_, y_) in MUNKH.items(): put(n_, im_, x_, y_)
-tf = Image.new('RGBA', ART('f_torso').size); tf.alpha_composite(ART('f_collar')); tf.alpha_composite(ART('f_torso')); put('tf', filled(trim(tf, 134)), 484, 0); put('tb', filled(trim(ART('b_torso'), 120)), 756, 0)
-sk = ART('f_skf').convert('RGB'); put('skirt', sk.transform((300, 330), Image.QUAD, (39, 6, 5, 219, 211, 219, 175, 6), 3), 0, 364)
+tf = Image.new('RGBA', ART('f_torso').size); tf.alpha_composite(ART('f_collar')); tf.alpha_composite(ART('f_torso')); 
+def calm(im, cx, front):   # хажуу, мөрний толбыг ханцуйны өнгөтэй зөөлөн нийлүүлнэ, алтан зурвасыг хөндөхгүй
+    a = np.asarray(im).astype(float); y, x = np.mgrid[:a.shape[0], :a.shape[1]]; dx = np.abs(x - cx); ss = lambda v, p, q: (lambda t: t * t * (3 - 2 * t))(np.clip((v - p) / (q - p), 0, 1))
+    gold = (a[..., 0] > 120) & (a[..., 0] - a[..., 2] > 60); stray = gold & (y < 60) & (dx > (72 if front else 78)); l_, n_ = nd.label(gold & ~stray); sz = nd.sum(gold, l_, range(1, n_ + 1)); band = np.isin(l_, [i + 1 for i in range(n_) if sz[i] > 900])
+    keep = np.clip(nd.gaussian_filter(nd.binary_dilation(band, iterations=7).astype(float), 1.6), 0, 1); base = A((41, 71, 166.)); m = np.maximum(ss(dx, 46, 82), ss(-y, -70, -34) * (0 if front else 1)); m = np.maximum(m, nd.gaussian_filter(nd.binary_dilation(stray, iterations=5).astype(float), 2)) * (1 - keep)
+    return Image.fromarray(np.clip(a * (1 - m[..., None]) + base * m[..., None], 0, 255).astype('uint8'))
+put('tf', calm(filled(trim(tf, 134)), 134, True), 484, 0); put('tb', calm(filled(trim(ART('b_torso'), 120)), 120, False), 756, 0)
+sk = ART('f_skf').convert('RGB'); 
+def lapel(front):
+    n = 'tf' if front else 'tb'; x0, y0, w, h = RECT[n]; a = np.asarray(atlas.crop((x0, y0, x0 + w, y0 + h))).astype(float); y, x = np.mgrid[:h, :w].astype(float); base = A((41, 71, 166.)); out = a.copy()
+    if front:
+        d, n_ = A((-.535, .845)), A((.845, .535)); s = x * d[0] + y * d[1]; q = x * n_[0] + y * n_[1]; L_ = 36.2
+        top_ = y < 96; strip = (q > 154.5) & (q < 221); f = nd.gaussian_filter(((y < 118) & ~((q > 152) & (q < 223))).astype(float), 3); f[(q > 153) & (q < 222)] = 0; out = a * (1 - f[..., None]) + base * f[..., None]
+        for lo, hi, s0 in ((185.5, 221, -35.4),):
+            m = (q > lo) & (q <= hi) & (s < s0); k = np.ceil((s0 - s) / L_); sx, sy = x + d[0] * L_ * k, y + d[1] * L_ * k; g = np.stack([nd.map_coordinates(a[..., i], [sy, sx], order=1, mode='nearest') for i in range(3)], -1); out[m] = g[m]
+        d2, n2 = A((-.588, .809)), A((.809, .588)); s2 = x * d2[0] + y * d2[1]; q2 = x * n2[0] + y * n2[1]; qs = np.arange(154, 192, .5)   # цул алтан зурвас: доод хэсгийнхээ хөндлөн өнгөөр
+        ss_ = np.arange(6, 34, 1.); X_ = qs[:, None] * n2[0] + ss_ * d2[0]; Y_ = qs[:, None] * n2[1] + ss_ * d2[1]; pf = np.stack([np.median(nd.map_coordinates(a[..., i], [Y_, X_], order=1), 1) for i in range(3)], -1); wv = np.clip((4 - s2) / 8, 0, 1) * (q2 > 157) * (q2 < 189); g = np.stack([np.interp(q2, qs, pf[:, i]) for i in range(3)], -1); out = out * (1 - wv[..., None]) + g * wv[..., None]
+        out[(q2 <= 157.5) & (y < 88) & (x > 130)] = base
+        from PIL import ImageDraw as ID
+        im = Image.new('L', (w * 4, h * 4)); ID.Draw(im).polygon([(c * 4, e * 4) for c, e in [(112, -5), (115, 30), (122, 58), (134, 93), (146, 58), (153, 30), (156, -5)]], fill=255); v = np.asarray(im.resize((w, h), Image.LANCZOS)) / 255.; v = v[..., None]; out = out * (1 - v) + A((27, 34, 78.)) * (1 - .25 * np.clip((y - 40) / 50, 0, 1))[..., None] * v
+    else:
+        d, n_ = A((.593, .805)), A((.805, -.593)); s = x * d[0] + y * d[1]; q = x * n_[0] + y * n_[1]; f = nd.gaussian_filter(((y < 24) & ~((q > -12) & (q < 27))).astype(float), 2); f = np.maximum(f, (y < 18) * 1.); out = a * (1 - f[..., None]) + base * f[..., None]
+        m = (q > -10) & (q <= 26) & (s < 93.5); k = np.ceil((93.5 - s) / 32.5); sx, sy = x + d[0] * 32.5 * k, y + d[1] * 32.5 * k; g = np.stack([nd.map_coordinates(a[..., i], [sy, sx], order=1, mode='nearest') for i in range(3)], -1); out[m] = g[m]
+    put(n, Image.fromarray(np.clip(out, 0, 255).astype('uint8')), x0, y0)
+lapel(True); lapel(False)
+def clean(im):   # захын хар шүдийг ойрын алтан өнгөөр солино
+    a = np.asarray(im).copy(); h, w = a.shape[:2]; y, x = np.mgrid[:h, :w]; ed = np.minimum(np.minimum(x, w - 1 - x), h - 1 - y) < 26; g = (a[..., 0] > 200) & (a[..., 1] > 120) & (a[..., 2] < 110); bad = ed & ~g & (a[..., 2] < 95); bad = nd.binary_dilation(bad, iterations=2) & ed & (a[..., 2] < 120)
+    i = nd.distance_transform_edt(~(g & ~bad), return_distances=False, return_indices=True); b = a.copy(); b[bad] = a[i[0], i[1]][bad]; return Image.fromarray(b)
+put('skirt', clean(sk.transform((300, 330), Image.QUAD, (39, 6, 5, 219, 211, 219, 175, 6), 3)), 0, 364)
 put('medal', filled(ART('f_fur')).crop((241, 59, 324, 142)).resize((128, 128), 3), 304, 364)
 def meander():
     w, h, n = 1016, 44, 12; im = Image.new('RGB', (w * 2, h * 2), tuple((BLUE * 255).astype(int))); d = ImageDraw.Draw(im); g = tuple((GOLD * 255).astype(int)); s = w * 2 / n
@@ -626,7 +653,8 @@ def palette(n=32, own=True):
     open(OUT + 'pal.gd', 'w').write('# tools/build3d.py үүсгэсэн нөөц өнгөнүүд\nconst PAL := "const vec3 PAL[%d] = vec3[](%s);"\n' % (n, ', '.join('vec3(%.3f, %.3f, %.3f)' % tuple(c) for c in k)))
 
 # ---------- GLB бичих
-def write(path, whole=('body', 'deel', 'har'), own=True):   # whole: хар хүрээ нь тусдаа тортой хэсгүүд, own: нөөц өнгийг шинээр бодох эсэх (үгүй бол pal.gd-ээс)
+def write(path, whole=('body', 'deel', 'har'), own=True, line=None):   # line: хүрээ үүссэний дараа дуудагдах функц (build_jangar.py торыг цөөлнө)
+      # whole: хар хүрээ нь тусдаа тортой хэсгүүд, own: нөөц өнгийг шинээр бодох эсэх (үгүй бол pal.gd-ээс)
     buf = bytearray(); views = []; acc = []
     def ac(a, ct, ty, tgt=None, mm=False):
         while len(buf) % 4: buf.append(0)
@@ -645,6 +673,7 @@ def write(path, whole=('body', 'deel', 'har'), own=True):   # whole: хар хү
     ib = np.tile(np.eye(4, dtype='f4'), (len(BN), 1, 1)); ib[:, 3, :3] = -A([J[n] for n in BN]); ibm = ac(ib.reshape(-1, 16).astype('<f4'), 5126, 'MAT4'); top = [0]; tot = 0
     palette(own=own)
     for k in whole: M[k + '_l'] = [x[:6] + (x[6][x[7][x[6], 0].max(1) > .01],) + x[7:] for x in M[k] + (M['face'] if k == 'body' else [])]   # хар хүрээ тусдаа тор: жинхэнэ нормалиар тэлнэ, хүрээгүй хэсэггүй
+    if line: line()
     for name, L_ in M.items():
         o = 0; Fs = []; 
         for x in L_: Fs.append(x[6] + o); o += len(x[0])
@@ -654,4 +683,6 @@ def write(path, whole=('body', 'deel', 'har'), own=True):   # whole: хар хү
     g = dict(asset=dict(version='2.0'), scene=0, scenes=[dict(nodes=top)], nodes=nodes, meshes=meshes, skins=[dict(joints=list(range(len(BN))), inverseBindMatrices=ibm, skeleton=0)], accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(buf))])
     js = json.dumps(g).encode(); js += b' ' * (-len(js) % 4); buf += b'\0' * (-len(buf) % 4)
     open(path, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(js) + len(buf)) + struct.pack('<I4s', len(js), b'JSON') + js + struct.pack('<I4s', len(buf), b'BIN\0') + bytes(buf)); print('гурвалжин', tot)
-if __name__ == '__main__': write(OUT + 'jangar.glb'); atlas.save(OUT + 'atlas.png', optimize=True); import build_munkh; build_munkh.main(); import build_tseej; build_tseej.main(); import build_hongor; build_hongor.main(); import runpy; runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pack_tex.py'))
+if __name__ == '__main__':
+    write(os.devnull); atlas.save(OUT + 'atlas.png', optimize=True); import build_munkh; build_munkh.main(); import build_tseej; build_tseej.main(); import build_hongor; build_hongor.main(); import runpy; runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pack_tex.py'))
+    import subprocess; subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build_jangar.py')]).returncode and print('АНХААР: build_jangar.py ажилласангүй (pip install bpy), jangar.glb хуучнаараа')
