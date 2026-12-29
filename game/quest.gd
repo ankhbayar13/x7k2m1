@@ -26,7 +26,7 @@ var LIST := [
 	{"id": "aya", "say": "Намгийн цэцгүүдийг сонс", "tall": 1.4, "at": func(): return D.aya.goal_at(), "done": func(): return D.puzzles_done("aya")},
 	{"id": "gate", "say": "Чулуун хаалга руу оч", "tall": 3.4, "at": func(): return D.haalga.goal_at(), "done": func(): return D.haalga.done},
 	{"id": "avarga", "say": "Ойн аваргыг ол", "tall": 4.0, "at": func(): return D.foes.avarga().home, "done": func(): return won.has("avarga")},
-	{"id": "stone", "say": "Том чулууг «Хүч»-ээр хагал", "tall": 2.3, "at": func(): return D.road.stone_at() + Vector3(0, 0, 1.3), "done": func(): return D.road.broken},
+	{"id": "stone", "say": "Нээгдсэн замаар яв", "tall": 2.3, "at": func(): return D.road.stone_at() + Vector3(0, 0, 1.3), "done": func(): return D.road.broken},
 	{"id": "rim", "say": "Ойн зах руу гар", "tall": 1.6, "at": func(): return D.road.rim_at(), "done": func(): return D.road.ended}]
 const YELLOW := Color(1.0, 0.85, 0.47)
 const GREEN := Color(0.62, 0.92, 0.45)

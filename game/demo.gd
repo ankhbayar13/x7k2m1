@@ -59,7 +59,7 @@ var power: Node3D            # «Хүч» товч: хүчтэй сэлмийн 
 var road: Node3D             # ой сэргэх, хаалт чулуу, ойн зах (road.gd)
 var mur: Node3D; var ger: Node3D; var naimaa: Node3D; var gol: Node3D; var ard: Node3D               # Хонгорын хавцлын ам, хүмүүсийг хүргэх (ard.gd)
 var gurav: Node3D   # эхний 4 оньсого, наймаачин
-var ovoo: Node3D; var shagai: Node3D; var jil: Node3D; var aya: Node3D; var haalga: Node3D   # сахиулын нутаг: оньсого 5-8 (nutag.gd-ээс удамшина), дөрвөн дэнтэй хаалга
+var ovoo: Node3D; var shagai: Node3D; var jil: Node3D; var aya: Node3D; var haalga: Node3D; var ach: Node3D   # сахиулын нутаг: оньсого 5-8 (nutag.gd-ээс удамшина), дөрвөн дэнтэй хаалга
 var plays: Array = []         # scene.gd-ээс удамшсан бүх үзэгдэл: нэг нь on бол зөвхөн тэр ажиллана. step() хэсэх үед, use() -> товчны үг ("" бол алга), pressed() дарахад
 var davaa: Node3D             # хадан даваа, сал (davaa.gd)
 var signs: Node3D            # замын жижиг үзэгдлүүд: тэмдэг, суудал, исгэрээ (signs.gd)
@@ -138,7 +138,7 @@ func _ready() -> void:
 	field = Field.new(); field.env = env; add_child(field); arena = Arena.new(); add_child(arena); hero = J.new(); add_child(hero); hero.set_process(false); hero.land = Field.height; hero.position = field.solve(Vector3(0.9, 0, -0.7))
 	foes = Foes.new(); foes.D = self; add_child(foes); mob = foes.all[0]
 	bag = Bag.new(); bag.D = self; add_child(bag); munkh = Munkh.new(); munkh.D = self; add_child(munkh); sling = Sling.new(); sling.D = self; add_child(sling)
-	flee = Flee.new(); flee.D = self; add_child(flee); saga = Saga.new(); saga.D = self; add_child(saga); tseej = Tseej.new(); tseej.D = self; add_child(tseej); hongor = Hongor.new(); hongor.D = self; add_child(hongor); power = Power.new(); power.D = self; add_child(power); road = Road.new(); road.D = self; add_child(road); signs = Signs.new(); signs.D = self; add_child(signs); coda = Coda.new(); coda.D = self; mur = _part("mur"); ger = _part("ger"); naimaa = _part("naimaa"); gol = _part("gol"); gurav = _part("gurav"); ovoo = _part("ovoo5"); shagai = _part("shagai"); jil = _part("jil"); aya = _part("ayalguu"); haalga = _part("haalga"); ard = _part("ard"); coil = foes._thing("coil", Vector3.ZERO); coil.visible = false
+	flee = Flee.new(); flee.D = self; add_child(flee); saga = Saga.new(); saga.D = self; add_child(saga); tseej = Tseej.new(); tseej.D = self; add_child(tseej); hongor = Hongor.new(); hongor.D = self; add_child(hongor); power = Power.new(); power.D = self; add_child(power); road = Road.new(); road.D = self; add_child(road); signs = Signs.new(); signs.D = self; add_child(signs); coda = Coda.new(); coda.D = self; mur = _part("mur"); ger = _part("ger"); naimaa = _part("naimaa"); gol = _part("gol"); gurav = _part("gurav"); ovoo = _part("ovoo5"); shagai = _part("shagai"); jil = _part("jil"); aya = _part("ayalguu"); haalga = _part("haalga"); ach = _part("ach"); ard = _part("ard"); coil = foes._thing("coil", Vector3.ZERO); coil.visible = false
 	trail = MeshInstance3D.new(); trail.mesh = ImmediateMesh.new(); trail.material_override = _mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; varying vec4 vc; void vertex(){ vc = COLOR; } void fragment(){ float e = smoothstep(.62, .90, UV.y); float a = smoothstep(0., .45, UV.y) * (1. - smoothstep(.97, 1., UV.y)); ALBEDO = mix(vc.rgb, vec3(1.), e); ALPHA = vc.a * a * smoothstep(0., .45, UV.x) * mix(.72, 1., e); }"); trail.custom_aabb = AABB(Vector3(-90, -5, -330), Vector3(180, 30, 370)); add_child(trail)
 	cam.fov = FOV; cam.near = 0.3; cam.far = 60.0; add_child(cam); cam.current = true
 	font = ThemeDB.fallback_font
@@ -304,7 +304,7 @@ func do(b: String) -> void:
 		else: signs.whistle()
 		return
 	if foes.bound > 0:   # үндэст баригдсан: аль ч товчийг олон дарж тасална
-		foes.bound -= 1; punch = 0.35; hero.rotation_degrees.y += 24.0 * (1 if foes.bound % 2 else -1); sparks.append([hero.position + Vector3(0, 0.5, 0.2), 0.08]); if foes.bound <= 0: unbind()
+		foes.bound -= 1; punch = 0.35; duu.play("chop", .5, 1.3); hero.rotation_degrees.y += 24.0 * (1 if foes.bound % 2 else -1); sparks.append([hero.position + Vector3(0, 0.5, 0.2), 0.08]); if foes.bound <= 0: unbind()
 		return
 	if not spot.is_empty():   # авирч байхад үсрэх, бултах товч = тавьж үсрэх
 		if b in ["jump", "dodge"]: _let_go(1.3)
@@ -446,11 +446,11 @@ func _shift(d: float) -> void:
 func _enter(first: bool) -> void:
 	if not spot.is_empty(): _let_go(0.0)
 	back = hero.position; back_yaw = yaw; fell = mob.position; fight = true; field.visible = false; arena.visible = true; arena.theme(mob.kind); env.background_color = arena.fog; hero.land = Arena.flat; hero.position = Vector3(-1.35, 0, 0); hero.rotation_degrees.y = 90.0; yaw = 90.0; hero.act_name = ""; hero.lift = 0.0; hero.duck = 0.0; hero.spr.clear(); low = false; v = Vector3.ZERO; jv = 0.0; combo = 0; calm = 5.0
-	over = 0.0; ate = false; hp = bag.stat("hp"); nums.clear(); foes.begin(); sling.begin(); hongor.fight_begin()
+	over = 0.0; ate = false; hp = bag.stat("hp"); nums.clear(); foes.begin(); sling.begin(); hongor.fight_begin(); ach.begin()
 	if first: _hurt_mob(hit(10), 1.0)
 	look = Vector3.ZERO; _camera(1.0); power.stop()
 func _leave() -> void:
-	var won := mhp <= 0.0; fight = false; field.visible = true; sling.finish(); hongor.fight_end(); arena.visible = false; env.background_color = field.sky(); hero.land = Field.height; hero.position = back; yaw = back_yaw; hero.rotation_degrees.y = yaw; hero.act_name = ""; hero.lift = 0.0; hero.spr.clear(); v = Vector3.ZERO; over = 0.0; nums.clear(); peace = 3.5; calm = minf(calm, 5.0)
+	var won := mhp <= 0.0; fight = false; field.visible = true; sling.finish(); hongor.fight_end(); ach.end(); arena.visible = false; env.background_color = field.sky(); hero.land = Field.height; hero.position = back; yaw = back_yaw; hero.rotation_degrees.y = yaw; hero.act_name = ""; hero.lift = 0.0; hero.spr.clear(); v = Vector3.ZERO; over = 0.0; nums.clear(); peace = 3.5; calm = minf(calm, 5.0)
 	foes.finish(won); power.stop(); look = hero.position; _camera(1.0); if won: quest.won[mob.kind] = true
 	if won and mob.kind == "avarga": saga.begin("heal")
 	elif won: bag.drop(fell)
@@ -475,7 +475,7 @@ func _battle(d: float) -> void:
 		over += d
 		if mhp <= 0.0 and over > 0.75 and hero.lift < 0.02 and not hero.busy(): hero.act("win" if mob.kind != "avarga" else "sheath"); hero.armed = mob.kind != "avarga"
 		if over > (4.6 if mob.kind == "avarga" and mhp <= 0.0 else 2.5) and trans < 0.0 and not flee.start(): shift(_leave)
-	foes.battle(d); sling.step(d); hongor.fight_step(d)
+	foes.battle(d); sling.step(d); hongor.fight_step(d); ach.step(d)
 
 # ---- камер
 var look := Vector3.ZERO

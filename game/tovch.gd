@@ -6,9 +6,9 @@ extends Control
 const YELLOW := Color(1.0, 0.85, 0.47)
 const FILL := {"hit": Color(0.76, 0.20, 0.13, 0.95), "dodge": Color(0.15, 0.30, 0.66, 0.95), "duck": Color(0.42, 0.28, 0.17, 0.95), "jump": Color(0.16, 0.45, 0.24, 0.95), "bag": Color(0.13, 0.16, 0.22, 0.88), "sling": Color(0.68, 0.36, 0.10, 0.95), "whistle": Color(0.12, 0.42, 0.56, 0.95), "mirror": Color(0.66, 0.46, 0.10, 0.95), "power": Color(0.80, 0.50, 0.06, 0.95), "borts": Color(0.50, 0.20, 0.14, 0.95), "pause": Color(0.13, 0.16, 0.22, 0.88), "use": Color(0.66, 0.46, 0.10, 0.95)}
 const FIXED := ["bag", "pause"]      # баруун дээд булангийнх: томордоггүй, зөөгддөггүй, компьютер дээр ч үлдэнэ
-const KEYS := {"up": KEY_W, "down": KEY_S, "left": KEY_A, "right": KEY_D, "hit": KEY_J, "jump": KEY_SPACE, "dodge": KEY_SHIFT, "duck": KEY_C, "use": KEY_E, "sling": KEY_Q, "power": KEY_R, "borts": KEY_F, "bag": KEY_B, "pause": KEY_ESCAPE}
-const WHAT := {"up": "Урагш", "down": "Хойш", "left": "Зүүн тийш", "right": "Баруун тийш", "hit": "Цохих", "jump": "Үсрэх", "dodge": "Бултах", "duck": "Суух", "use": "Ярих, хэрэглэх", "sling": "Чавх", "power": "Хүч", "borts": "Борц идэх", "bag": "Цүнх", "pause": "Цэс"}
-const MORE := {KEY_K: "dodge", KEY_L: "duck", KEY_P: "pause", KEY_U: "use", KEY_I: "power"}   # өмнөх товчлуурууд: сул бол хэвээр ажиллана
+const KEYS := {"up": KEY_W, "down": KEY_S, "left": KEY_A, "right": KEY_D, "hit": KEY_J, "jump": KEY_SPACE, "dodge": KEY_SHIFT, "duck": KEY_C, "use": KEY_E, "sling": KEY_Q, "borts": KEY_F, "bag": KEY_B, "pause": KEY_ESCAPE}
+const WHAT := {"up": "Урагш", "down": "Хойш", "left": "Зүүн тийш", "right": "Баруун тийш", "hit": "Цохих", "jump": "Үсрэх", "dodge": "Бултах", "duck": "Суух", "use": "Ярих, хэрэглэх", "sling": "Чавх", "borts": "Борц идэх", "bag": "Цүнх", "pause": "Цэс"}
+const MORE := {KEY_K: "dodge", KEY_L: "duck", KEY_P: "pause", KEY_U: "use"}   # өмнөх товчлуурууд: сул бол хэвээр ажиллана
 const SHORT := {KEY_SPACE: "Зай", KEY_SHIFT: "Shift", KEY_ESCAPE: "Esc", KEY_CTRL: "Ctrl", KEY_ALT: "Alt", KEY_TAB: "Tab", KEY_ENTER: "Enter", KEY_UP: "↑", KEY_DOWN: "↓", KEY_LEFT: "←", KEY_RIGHT: "→", KEY_BACKSPACE: "⌫"}
 const TOUCH := 9                     # хулганы товшилтыг ийм дугаартай хуруу болгоно
 var D: Node

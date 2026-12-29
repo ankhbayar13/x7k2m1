@@ -26,6 +26,7 @@ const POSE := {
 	"wind_pound": [[0.0, {}], [0.30, {"torso": Vector3(-14, 0, 0), "head": Vector3(4, 0, 0), "uarmL": Vector3(-120, 0, 40), "farmL": Vector3(-60, 0, 0), "uarmR": Vector3(-120, 0, -40), "farmR": Vector3(-60, 0, 0)}]], "pound": [[0.0, {"torso": Vector3(-14, 0, 0), "uarmL": Vector3(-120, 0, 40), "farmL": Vector3(-60, 0, 0), "uarmR": Vector3(-120, 0, -40), "farmR": Vector3(-60, 0, 0)}], [0.12, LEAN, CROUCH]],
 	"wind_root": [[0.0, {}], [0.35, CAST]], "root": [[0.0, CAST], [0.14, {"torso": Vector3(18, -14, 0), "head": Vector3(-14, 12, 0), "uarmR": Vector3(-126, 0, -10), "farmR": Vector3(-34, 0, 0), "handR": Vector3(20, 0, 0), "uarmL": Vector3(-14, 0, 14), "farmL": Vector3(-78, 0, -10)}]],
 	"wind_sweep": [[0.0, {}], [0.42, BACK]], "sweep": [[0.0, BACK], [0.13, {"torso": Vector3(20, -6, 0), "head": Vector3(-14, 4, 0), "uarmL": Vector3(-58, 0, 12), "farmL": Vector3(-8, 0, 0), "uarmR": Vector3(20, 0, -24), "farmR": Vector3(-40, 0, 0)}], [0.27, {"torso": Vector3(18, -66, 0), "head": Vector3(-12, 46, 0), "uarmL": Vector3(-60, 0, -14), "farmL": Vector3(-16, 0, 0), "uarmR": Vector3(24, 0, -30), "farmR": Vector3(-40, 0, 0)}]],
+	"pinned": [[0.0, RAISE], [0.30, {"torso": Vector3(24, 0, 0), "head": Vector3(-16, 0, 0), "uarmL": Vector3(-104, 0, -10), "farmL": Vector3(-10, 0, 0), "uarmR": Vector3(-96, 0, 12), "farmR": Vector3(-14, 0, 0)}, CROUCH]],
 	"stun": [[0.0, {}], [0.20, {"torso": Vector3(-14, 0, 0), "head": Vector3(-26, 0, 10), "uarmL": Vector3(-34, 0, 46), "uarmR": Vector3(-30, 0, -46)}], [0.5, {"torso": Vector3(26, 0, 0), "head": Vector3(8, 0, 0), "uarmL": Vector3(-26, 0, 8), "farmL": Vector3(-12, 0, 0), "uarmR": Vector3(-26, 0, -8), "farmR": Vector3(-10, 0, 0)}, CROUCH]],
 	"pain": [[0.0, {}], [0.4, {"torso": Vector3(34, 0, 0), "head": Vector3(14, 0, 0), "uarmL": Vector3(-96, 0, 14), "farmL": Vector3(-104, 0, 0), "uarmR": Vector3(-96, 0, -14), "farmR": Vector3(-104, 0, 0)}, CROUCH]],
 	"wind_grab": [[0.0, {}], [0.35, CAST]], "grab": [[0.0, CAST], [0.14, {"torso": Vector3(10, -10, 0), "head": Vector3(-10, 10, 0), "uarmR": Vector3(-96, 0, -6), "farmR": Vector3(-50, 0, 0), "handR": Vector3(10, 0, 0), "uarmL": Vector3(-14, 0, 14), "farmL": Vector3(-78, 0, -10)}]], "hold": [[0.0, {"torso": Vector3(10, -10, 0), "head": Vector3(-10, 10, 0), "uarmR": Vector3(-96, 0, -6), "farmR": Vector3(-50, 0, 0), "handR": Vector3(10, 0, 0), "uarmL": Vector3(-14, 0, 14), "farmL": Vector3(-78, 0, -10)}]],
@@ -34,8 +35,9 @@ const POSE := {
 	"die": [[0.0, {"torso": Vector3(20, 0, 0)}, KNEEL], [0.12, {"torso": Vector3(-18, 0, 0), "head": Vector3(-26, 0, 0), "uarmL": Vector3(-30, 0, 70), "farmL": Vector3(-40, 0, 0), "uarmR": Vector3(-30, 0, -70), "farmR": Vector3(-40, 0, 0)}, KNEEL], [1.0, {"torso": Vector3(-14, 0, 0), "head": Vector3(-22, 0, 0), "uarmL": Vector3(-20, 0, 60), "farmL": Vector3(-30, 0, 0), "uarmR": Vector3(-20, 0, -60), "farmR": Vector3(-30, 0, 0)}, KNEEL], [1.9, {"torso": Vector3(30, 0, 0), "head": Vector3(26, 0, 0), "uarmL": Vector3(-34, 0, 6), "farmL": Vector3(-10, 0, 0), "uarmR": Vector3(-30, 0, -6), "farmR": Vector3(-10, 0, 0)}, KNEEL]],
 	"sit": [[0.0, {"torso": Vector3(22, 0, 0), "head": Vector3(12, 0, 0), "uarmL": Vector3(-26, 0, 10), "farmL": Vector3(-34, 0, -6), "uarmR": Vector3(-26, 0, -10), "farmR": Vector3(-34, 0, 6)}, KNEEL]],
 	"offer": [[0.0, {}], [0.8, {"torso": Vector3(30, 0, 0), "head": Vector3(4, 0, 0), "uarmL": Vector3(-26, 0, 10), "farmL": Vector3(-34, 0, -6), "uarmR": Vector3(-64, 0, 4), "farmR": Vector3(-26, 0, 0), "handR": Vector3(-84, 0, 0)}, KNEEL]],
+	"bless": [[0.0, {}], [0.9, {"torso": Vector3(-10, 0, 0), "head": Vector3(-14, 0, 0), "uarmL": Vector3(-132, 0, 30), "farmL": Vector3(-22, 0, 0), "handL": Vector3(-30, 0, 0), "uarmR": Vector3(-132, 0, -30), "farmR": Vector3(-22, 0, 0), "handR": Vector3(-30, 0, 0)}], [2.4, {"torso": Vector3(4, 0, 0), "head": Vector3(-8, 0, 0), "uarmL": Vector3(-88, 0, 70), "farmL": Vector3(-14, 0, 0), "handL": Vector3(-20, 0, 0), "uarmR": Vector3(-88, 0, -70), "farmR": Vector3(-14, 0, 0), "handR": Vector3(-20, 0, 0)}]],
 	"touch": [[0.0, {}], [0.8, {"torso": Vector3(26, 0, 0), "head": Vector3(6, 0, 0), "uarmL": Vector3(-70, 0, -6), "farmL": Vector3(-30, 0, 0), "handL": Vector3(-20, 0, 0), "uarmR": Vector3(-26, 0, -10), "farmR": Vector3(-34, 0, 6)}, KNEEL]]}
-const OPEN := {"stun": 3, "pain": 3, "wind_grab": 2, "grab": 2, "wind_pound": 3, "pound": 3, "wind_root": 2, "root": 2, "wind_sweep": 1, "sweep": 1, "offer": 2, "touch": 1, "still": 3, "flinch": 3, "die": 3, "sit": 3}   # алга дэлгэх: 1 зүүн, 2 баруун
+const OPEN := {"stun": 3, "pain": 3, "wind_grab": 2, "grab": 2, "wind_pound": 3, "pound": 3, "wind_root": 2, "root": 2, "wind_sweep": 1, "sweep": 1, "offer": 2, "touch": 1, "bless": 3, "still": 3, "flinch": 3, "die": 3, "sit": 3}   # алга дэлгэх: 1 зүүн, 2 баруун
 # царай (эзний зурсан 6 + 6): [дээд зовхи, доод зовхи, хөмсөгний налуу, хөмсөгний өндөр, эрүү 0..1, уруулын зураас, нүдний хэмжээ]
 const FACE := {"grim": [-14, 20, 18, -0.004, 0.0, "F", 1.0], "roar": [-22, 20, 16, 0.002, 1.0, "", 1.1], "snarl": [-14, 20, 20, -0.004, 0.30, "", 1.0], "rage": [-14, 18, 22, -0.002, 0.62, "", 1.05], "pain": [-12, 18, 12, 0.0, 0.14, "", 1.0], "sleep": [20, 20, -14, 0.002, 0.0, "F", 1.0],
 	"kind": [-24, -24, -8, 0.006, 0.0, "S", 1.0], "laugh": [-26, -26, -10, 0.010, 0.75, "", 1.0], "wow": [-48, 44, -10, 0.014, 0.34, "", 1.12], "stern": [-10, 12, 18, -0.002, 0.0, "F", 1.0], "calm": [20, 20, -4, 0.004, 0.0, "S", 1.0], "shout": [-24, 22, 18, 0.004, 0.95, "", 1.05], "soft": [-22, 24, -8, 0.006, 0.0, "S", 1.0], "sad": [-12, 18, -16, 0.004, 0.0, "F", 1.0]}
@@ -83,6 +85,7 @@ func pose() -> void:
 		"stun": P.torso += Vector3(sin(t * 3.0) * 4.0, 0, sin(t * 2.3) * 7.0); P.head += Vector3(cos(t * 4.0) * 8.0, 0, sin(t * 4.0) * 12.0)
 		"pain": P.torso += Vector3(sin(t * 5.0) * 3.0, sin(t * 3.1) * 8.0, 0); P.head.y += sin(t * 4.3) * 14.0
 		"hold": P.farmR.x += sin(t * 9.0) * 5.0
+		"pinned": P.torso += Vector3(sin(t * 31.0) * 1.4, sin(t * 4.0) * 3.0, 0); P.uarmL.x += sin(t * 27.0) * 2.0
 		"stuck", "still": P.torso.x += b * 1.6; P.head.x += sin(clock * 1.3) * 2.0
 		_: P.torso.x += b * 1.3; P.head.x -= b * 0.7; P.uarmL.z += b * 1.4; P.uarmR.z -= b * 1.4
 	var w := smoothstep(0.0, 0.16, t) if not act in ["slam", "pound", "sweep", "stuck", "flinch"] else 1.0
@@ -126,7 +129,7 @@ func _face() -> void:
 
 # ---- тулаан (foes.gd). stage 0: хүч, 1: хар хүч, 2: исгэрээ, зангилаа. Тоонууд foes.gd DATA.avarga-д
 const KNOTS := 3
-const TELL := {"wind_slam": "Бултах!", "wind_pound": "Үсэр!", "wind_root": "Бултах!", "wind_grab": "Бултах!", "wind_sweep": "Суу!", "still": "Үсэрч цохь!", "hold": "Олон дар!"}
+const TELL := {"wind_slam": "Бултах!", "wind_pound": "Үсэр!", "wind_root": "Бултах!", "wind_grab": "Бултах!", "wind_sweep": "Суу!", "still": "Үсэрч цохь!", "hold": "Олон дар!", "pinned": "Исгэр!"}
 var F: Node; var stage := 0; var last := ""; var way := 1.0; var goal_x := 0.0; var hitted := false; var chain := 0; var knots := KNOTS; var roots: Array = []; var echo := 9.0; var bite := 0.0
 func fresh() -> void: stage = 0; last = ""; knots = KNOTS; broken = false; heal = 0.0; knot = 0.0; knot_to = 0.0; echo = 9.0; mood = "grim"; look_(); _clear()
 func settle(won: bool) -> void:   # тулаан дууссан: ялсан бол эдгэрч, байрандаа сууна
@@ -136,7 +139,7 @@ func settle(won: bool) -> void:   # тулаан дууссан: ялсан бо
 func _clear() -> void:
 	for r in roots: r.n.queue_free()
 	roots.clear()
-func hint() -> String: return "" if act in ["wind_grab", "hold"] and F and not F.D.hongor.aid in ["", "lane"] else ("Одоо цохь!" if t < 0.8 else "") if act == "stuck" else TELL.get(act, "")
+func hint() -> String: return "" if act == "wind_grab" and F and F.D.hongor.ready() else ("Одоо цохь!" if t < 0.8 else "") if act == "stuck" else TELL.get(act, "")
 func reached(_h: float) -> bool: return true
 func soft() -> float: return 0.0 if act == "roar" else (1.25 if act == "stuck" else 1.0)
 func wake() -> void: play("walk")
@@ -147,6 +150,7 @@ func take(f: Node) -> bool:   # 3-р үед бие нь хатуу: зогссо
 	if act != "still":
 		if not act in ["flinch", "roar", "die"]: D.nums.append([position + Vector3(0, 1.5, 0), "хатуу", 0.0, Color(0.75, 0.75, 0.78)])
 		return true
+	if D.hero.lift < 0.05 and t < 0.5: D.nums.append([position + Vector3(0, 1.5, 0), "хатуу", 0.0, Color(0.75, 0.75, 0.78)]); return true   # зогсохоос нь өмнө эхэлсэн цохилтод зангилаа хаагдахгүй
 	if D.hero.lift < 0.05: knot_to = 0.0; play("roar"); f.call_out("Бие биш, зангилааг нь! Дахин хаагдлаа"); return true
 	knots -= 1; D.mhp = f.data(kind).hp * f.data(kind).stage[1] * knots / KNOTS; flash = 0.6; knot_to = 0.0; D.sparks.append([p, 0.0]); D.stop = 0.10; D.punch = 1.0; f.shake(1.0)
 	for i in 9: f.bits.append({"n": f._thing("stone", p, randf_range(0.5, 1.1)), "v": Vector3(randf_range(-2.0, 2.0), randf_range(0.6, 3.0), randf_range(0.2, 1.6)), "t": 0.0})
@@ -160,7 +164,7 @@ func step(d: float) -> void:
 	if act == "die": heal = clampf((t - 0.7) / 2.6, 0.0, 1.0); look_()
 	for r in roots.duplicate():
 		r.t += d; r.n.position.y = -1.25 * (1.0 - smoothstep(0.0, 0.10, r.t) + smoothstep(0.55, 0.95, r.t)); if r.t > 0.95: roots.erase(r); r.n.queue_free()
-	if not calm: mood = {"roar": "roar", "slam": "rage", "pound": "rage", "sweep": "rage", "root": "snarl", "grab": "snarl", "hold": "snarl", "stun": "pain", "stuck": "pain", "flinch": "roar", "pain": "pain", "still": "sleep"}.get(act, "snarl" if act.begins_with("wind") or stage == 1 else "grim") if act != "die" else ("roar" if t < 0.9 else "sleep")
+	if not calm: mood = {"roar": "roar", "slam": "rage", "pound": "rage", "sweep": "rage", "root": "snarl", "grab": "snarl", "hold": "snarl", "stun": "pain", "stuck": "pain", "pinned": "rage", "flinch": "roar", "pain": "pain", "still": "sleep"}.get(act, "snarl" if act.begins_with("wind") or stage == 1 else "grim") if act != "die" else ("roar" if t < 0.9 else "sleep")
 func ai(d: float, f: Node) -> void:
 	F = f; var W: Dictionary = F.data(kind); var k: float = W.haste[stage]; F.tv = 0.0; F.glide = false; var front: bool = F.dx * way > -0.2; var H: Node3D = F.hero()
 	if act != "roar" and stage == 0 and F.left() <= W.stage[0]: stage = 1; play("roar"); F.shake(0.6); F.call_out("Хар хүч аваргыг эзэмдлээ!"); return
@@ -173,6 +177,7 @@ func ai(d: float, f: Node) -> void:
 			if t > 1.75: play("walk"); F.cool = 0.2
 		"wind_slam":
 			F.mark(position.x + way * 0.6, position.x + way * W.reach, t / (W.wind[0] * k)); if t > W.wind[0] * k: play("slam"); hitted = false
+			elif stage == 2 and t > W.wind[0] * k * .45 and F.D.hongor.can_grip(): play("pinned"); F._calm(); F.D.hongor.grip(); F.D.sling.rest = 0.0; F.call_out("Хонгор мөчрийг нь барилаа!")
 		"slam":
 			if t > 0.10 and t < 0.22 and front and F.ad < W.reach and not hitted and F.open_to("roll"): hitted = true; F.strike(W.dmg[0])
 			if t > 0.13 and t - d <= 0.13: F.shake(1.2); F.dust(position.x + way * 1.7)
@@ -191,9 +196,16 @@ func ai(d: float, f: Node) -> void:
 			if t > 0.36:
 				if act == "root" and chain > 0: chain -= 1; play("wind_root"); t = W.wind[2] * k * 0.30
 				else: play("rest")
-		"hold":   # үндэс Жангарыг ороосон. Хонгортой уулзаж морийг нь аварсан бол тэр морьтой давхин ирж тас цавчина (hongor.gd fight_step), үгүй бол тоглогч өөрөө тасална
+		"hold":   # үндэс Жангарыг ороосон. Хонгортой хамтдаа тулалдсан бол тэр морьтой давхин ирж бүдүүн үндсийг тулна (saga.gd aid1, hongor.gd), үгүй бол тоглогч өөрөө тасална
+			if F.D.hongor.ready():
+				if t > .75: F.D.saga.begin("aid1")
+				return
+			if F.D.hongor.aid == "brace":   # Хонгор тулж байгаа тул яарах хэрэггүй
+				if F.bound <= 0: F.D.saga.begin("aid2")
+				return
 			bite -= d; if bite <= 0.0: bite = 0.8; F.D.squeeze(W.dmg[4])
-			if F.bound <= 0 or t > (3.4 if F.D.hongor.aid in ["", "lane"] else 6.0): F.D.unbind(); play("rest")
+			if F.bound <= 0 or t > 3.4: F.D.unbind(); play("rest")
+		"pinned": if t > F.D.hongor.GRIP: play("walk"); F.cool = 0.6   # Хонгор мөчрийг нь барьсан
 		"wind_sweep": if t > W.wind[3] * k: play("sweep"); hitted = false
 		"sweep":
 			if t > 0.08 and t < 0.21 and front and F.ad < W.reach and not hitted and F.open_to("duck"): hitted = true; F.strike(W.dmg[3])
@@ -212,9 +224,10 @@ func ai(d: float, f: Node) -> void:
 				if stage == 1: L.append("wind_grab")
 				if F.ad > 2.5: L = ["wind_pound", "wind_root"] + (["wind_grab"] if stage == 1 else [])
 				L = L.filter(func(a): return a != last); last = L[randi() % L.size()]; if stage == 1 and F.D.hongor.ready(): last = "wind_grab"   # эхний баглалт: Хонгор орж ирнэ
+				if stage == 2 and F.D.hongor.can_grip(): last = "wind_slam"
 				way = F.s; chain = [0, 2, 1][stage]; play(last)
 func _catch(W: Dictionary) -> void:
-	if act == "wind_grab" and F.D.hongor.ready(): bite = 0.5; F.D.bind(99); return
+	if act == "wind_grab" and F.D.hongor.ready(): bite = 0.5; F.D.bind(99); F.D.hero.armed = false; F.D.hero.face.mood = "angry"; return
 	if absf(F.hero().position.x - goal_x) > 0.58 or not F.open_to("roll") or F.hero().lift > 0.42: return
 	if act == "wind_grab": bite = 0.5; F.D.bind(6)
 	else: F.strike(W.dmg[2])

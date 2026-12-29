@@ -11,14 +11,14 @@ vec3 at(vec2 uv, float i){ vec3 k = i < .5 ? vec3(0., 0., 1024.) : (i < 1.5 ? ve
 vec3 paint(vec2 uv){ float l = clamp(lod_of(uv * 1024.), 0., 3.); float a = floor(l); if (tex_ok() < .5) return spare; return mix(at(uv, a), at(uv, min(a + 1., 3.)), l - a); }
 "
 const TOON := "shader_type spatial; render_mode unshaded; " + PAINT + "
-uniform vec3 sun = vec3(-.42, .62, .66); uniform vec3 shade: source_color = vec3(.60, .53, .72); uniform vec3 warm: source_color = vec3(.95, .80, .72); uniform float dye = 0.;
+uniform vec3 sun = vec3(-.42, .62, .66); uniform vec3 shade: source_color = vec3(.60, .53, .72); uniform vec3 warm: source_color = vec3(.95, .80, .72); uniform float dye = 0.; uniform float glow_ = 0.;
 varying vec3 wn; varying vec4 vc; varying float sk;
 void vertex(){ wn = (MODEL_MATRIX * vec4(NORMAL, 0.)).xyz; vc = COLOR; int i = int(UV2.y * .5 + .01); spare = PAL[i]; sk = UV2.y - 2. * float(i); }
 void fragment(){
 	vec3 c = paint(UV) * vc.rgb; if (dye > 0.){ float bl = smoothstep(.0, .06, c.b - max(c.r, c.g * .92)); float yl = smoothstep(.05, .2, min(c.r, c.g) - c.b * 1.5); float lu = dot(c, vec3(.3, .45, .55)); c = mix(c, vec3(1.9, .20, .16) * lu + vec3(.02, .0, .01), bl * dye); c = mix(c, c * vec3(1.25, 1.12, .8), yl * dye); }   // баатрын дээл: цэнхэр нь хүрэн улаан, шар нь алтан
 	vec3 n = normalize(wn); float l = dot(n, normalize(sun));
 	float s = smoothstep(-.03, .08, l - mix(-.45, .06, vc.a)); float r = pow(1. - max(dot(normalize(NORMAL), VIEW), 0.), 3.) * smoothstep(.1, .6, l) * .35;
-	ALBEDO = c * mix(mix(shade, warm, sk) * mix(1.18, 1., vc.a), vec3(1.), s) * (1. + .10 * smoothstep(.72, .80, l) * (1. - sk)) + c * r * (1. - sk);
+	ALBEDO = c * mix(mix(shade, warm, sk) * mix(1.18, 1., vc.a), vec3(1.), s) * (1. + .10 * smoothstep(.72, .80, l) * (1. - sk)) + c * r * (1. - sk) + vec3(1., .66, .20) * glow_ * (.10 + .95 * pow(1. - max(dot(normalize(NORMAL), VIEW), 0.), 1.6));
 }"
 # Хар хүрээ: зузаан нь цэг бүрт өөр (UV2.x), өнгө нь доорх өнгөнөөсөө бага зэрэг авна
 const LINE := "shader_type spatial; render_mode unshaded, cull_front; " + PAINT + "uniform float w = .0034; uniform vec3 ink: source_color = vec3(.09, .05, .06);
@@ -42,7 +42,7 @@ var rest := {}
 var mat: ShaderMaterial
 const WALK := 0.85
 const RUN := 2.3
-const LEN := {"hit1": 0.44, "hit2": 0.44, "stab": 0.46, "spin": 0.62, "smash": 0.82, "hit3": 0.62, "power": 1.15, "roll": 0.56, "hop": 0.42, "draw": 0.52, "sheath": 0.95, "hurt": 0.36, "down": 1.1, "win": 1.5, "vault": 0.85, "flip": 0.90, "cross": 0.40}
+const LEN := {"hit1": 0.44, "hit2": 0.44, "stab": 0.46, "spin": 0.62, "smash": 0.82, "hit3": 0.62, "power": 1.15, "roll": 0.56, "hop": 0.42, "draw": 0.52, "sheath": 0.95, "hurt": 0.36, "down": 1.1, "win": 1.5, "vault": 0.85, "flip": 0.90, "cross": 0.40, "kneel": 0.55}
 const SNAP := {"smash": [3], "spin": [1]}   # огцом хэсэг (эхэндээ хурдан): анхдагч нь 2, 3 дахь завсар
 const SOFT := ["draw", "hit1", "hit2", "stab", "spin", "smash"]   # дараалсан цохилт: өмнөхийнхөө позоос үсрэлтгүй үргэлжилнэ
 const UPPER := ["sheath"]   # зөвхөн дээд бие: хөл нь алхсаар байна
@@ -114,7 +114,7 @@ func _act(d: float) -> void:
 	if act_name == "draw" and act_t > L * 0.17 and not armed: armed = true
 	if act_name == "sheath" and act_t > L * 0.74 and armed: armed = false
 	if act_t >= L:
-		if act_name in ["down", "win", "cross"]: act_t = L - 0.001
+		if act_name in ["down", "win", "cross", "kneel"]: act_t = L - 0.001
 		else: act_name = ""
 func pose(d := 0.0) -> void:
 	P.clear(); O = Vector3.ZERO; air = 0.0

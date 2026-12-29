@@ -1,14 +1,14 @@
 # Ойн амьтан: буга (env/buga.glb), туулай (env/tuulai.glb), tools/build_road.py. mode: rest зогсоно, walk/hop goal руу явна, flee зугтаж алга болно
 extends "res://foe.gd"
 const FOUR := {"neck": "body", "head": "neck", "tail": "body", "fuL": "body", "flL": "fuL", "fuR": "body", "flR": "fuR", "buL": "body", "blL": "buL", "buR": "body", "blR": "buR"}
-const UPS := {"tuulai": {"head": "body", "earL": "head", "earR": "head", "leg": "body", "arm": "body"}, "temee": {"neck": "body", "head": "neck", "jaw": "head", "tail": "body"}}
-const PACE := {"buga": 0.95, "chono": 0.74, "yamaa": 0.66, "beltreg": 0.32}   # нэг алхааны урт
+const UPS := {"tuulai": {"head": "body", "earL": "head", "earR": "head", "leg": "body", "arm": "body"}, "temee": {"neck": "body", "head": "neck", "jaw": "head", "tail": "body"}, "temee2": {"neck": "body", "head": "neck", "jaw": "head", "tail": "body", "fuL": "body", "flL": "fuL", "fuR": "body", "flR": "fuR", "buL": "body", "blL": "buL", "buR": "body", "blR": "buR"}}
+const PACE := {"temee2": 1.45, "buga": 0.95, "chono": 0.74, "yamaa": 0.66, "beltreg": 0.32}   # нэг алхааны урт
 const LOW := {"buga": 0.34, "chono": 0.26, "yamaa": 0.25, "beltreg": 0.095}    # хэвтэхэд бие ийм доошилно
 var lie := 0.0; var sleep := 0.0; var limp := 0.0; var gaze_ := Vector2.ZERO; var sniff := 0.0   # хэвтэх, доголох 0..1; толгойн зүг (градус)
 const F := preload("res://field.gd")
 var way := Vector3.ZERO; var seed_ := 0.0; var graze := 0.0; var shown := 1.0
 static func make(k: String, size := 1.0) -> Node3D: var n: Node3D = load("res://amitan.gd").new(); n.setup(k, size); return n
-func setup(k: String, size: float) -> void: kind = k; wide = {"buga": Vector2(0.20, 0.42), "chono": Vector2(0.17, 0.36), "yamaa": Vector2(0.17, 0.30), "beltreg": Vector2(0.09, 0.16), "temee": Vector2(0.62, 0.95)}.get(k, Vector2(0.09, 0.12)) * size; seed_ = randf() * 9.0; clock = seed_; root.scale = Vector3.ONE * size; rig(k, UPS.get(k, FOUR), {"tuulai": 0.0030, "beltreg": 0.0034, "temee": 0.0065}.get(k, 0.0045), 1.30)
+func setup(k: String, size: float) -> void: kind = k; wide = {"buga": Vector2(0.20, 0.42), "chono": Vector2(0.17, 0.36), "yamaa": Vector2(0.17, 0.30), "beltreg": Vector2(0.09, 0.16), "temee": Vector2(0.62, 0.95), "temee2": Vector2(0.50, 0.85)}.get(k, Vector2(0.09, 0.12)) * size; seed_ = randf() * 9.0; clock = seed_; root.scale = Vector3.ONE * size; rig(k, UPS.get(k, FOUR), {"tuulai": 0.0030, "beltreg": 0.0034, "temee": 0.0065, "temee2": 0.0065}.get(k, 0.0045), 1.30)
 func at(x: float, z: float) -> void: position = Vector3(x, F.base(x, z), z); goal = position
 func off() -> float: return Vector2(goal.x - position.x, goal.z - position.z).length()
 func live(d: float, speed: float) -> void:   # goal руу явна, хүрвэл амарна

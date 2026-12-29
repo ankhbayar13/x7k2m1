@@ -200,6 +200,8 @@ func _shots(d: float) -> void:
 			var hit: bool = open_to("jump", 0.27) if w.kind == "wave" else (open_to("roll") and w.y + 0.09 > h.lift and w.y - 0.09 < h.lift + (0.58 if h.duck > 0.6 else 0.98))
 			if hit: strike(w.dmg); over = w.kind != "wave"; w.t = maxf(w.t, 2.0) if w.kind == "wave" else w.t
 		if over: shots.erase(w); w.n.queue_free()
+	crumbs(d)
+func crumbs(d: float) -> void:   # чулууны хэлтэрхий
 	for w in bits.duplicate():
 		w.t += d; w.v.y -= 9.6 * d; w.n.position += w.v * d; w.n.rotation += Vector3(7, 4, 5) * d
 		if w.n.position.y < 0.0 or w.t > 1.2: bits.erase(w); w.n.queue_free()

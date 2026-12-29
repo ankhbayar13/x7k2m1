@@ -107,13 +107,13 @@ func _things() -> void:
 	if ch("page", D.ard.scene) and D.ard.scene == "page": play("page", 0.9)
 	var H: Node3D = G.horse; if H.visible:
 		var v := 1.0 if D.fight else near(H.position, 9.0)
-		if ch("gait", H.gait) and H.gait == "rear" or up("kick", 1.0 if G.aid == "in" else 0.0, 0.5): play("neigh", 0.8 * maxf(v, 0.4))
+		if ch("gait", H.gait) and H.gait == "rear" or up("kick", 1.0 if G.aid == "scene" and G.ride > .5 and H.visible else 0.0, 0.5): play("neigh", 0.8 * maxf(v, 0.4))
 		if H.gait in ["walk", "trot", "gallop"] and ch("hoof", int(H.ph * (4.0 if H.gait == "walk" else 2.0))) and v > 0.05: play("hoofs" if H.gait == "gallop" else "hoof", (0.8 if H.gait == "gallop" else 0.45) * v)
 
 # ---- хөгжим, орчны чимээ
 func music() -> String:
 	if song != "": return song
-	if D.saga.on: return "boss" if D.saga.name_ in ["stop", "giant"] else "calm"
+	if D.saga.on: return "boss" if D.saga.name_ in ["stop", "giant", "aid1", "aid2"] else "calm"
 	if D.fight or D.trans >= 0.0 and D.trans < 0.45 and D.trans_do.is_valid() and D.trans_do.get_method() == "_enter":
 		return "none" if D.over > 0.0 and not D.flee.on else ("boss" if D.mob.big else "fight")
 	if D.f3.on and D.f3.state in ["in", "fight"]: return "none" if D.over > 0.0 else "fight"

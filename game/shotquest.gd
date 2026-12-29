@@ -67,11 +67,11 @@ func order() -> void:
 	await chase("boss", 12000); await talk(); await win(); await wait(120); ok(now() == "net", "after the boss: " + now()); await rescue(); put(0.6, D.Field.BOSS_SPOT.y + 8.4, 0); await wait(60 * 42); ok(not D.foes.all[-2].on and now() == "tseej", "boss stays away: " + now())
 	D.foes.all[-2].on = false; D.foes.all[-2].wait = 1e9
 	ok(now() == "tseej" and Q.line() == "Алтанцээжтэй уулз", "next: " + Q.line()); await chase("tseej", 6000); ok(D.tseej.on and not Q.visible, "met Altantseej, hidden in the talk"); await riddle(); ok(D.tseej.done, "riddle solved"); await wait(10); ok(Q.said == "Алтанцээжтэй уулз", "ticked"); await wait(200)
-	await chase("avarga", 9000); await talk(); await win(); await wait(30); ok(now() == "stone" and Q.said == "Ойн аваргыг ол", "last one ticked"); await wait(100); ok(Q.line() == "Том чулууг «Хүч»-ээр хагал", Q.line()); await smash(); await wait(200)
+	await chase("avarga", 9000); await talk(); await win(); await wait(30); ok(now() == "stone" and Q.said == "Ойн аваргыг ол", "last one ticked"); await wait(100); ok(Q.line() == "Нээгдсэн замаар яв", Q.line()); await smash(); await wait(200)
 	ok(now() == "rim" and Q.line() == "Ойн зах руу гар", Q.line()); await chase("rim", 6000); ok(D.road.on and D.road.scene == "edge", "they wait at the edge"); await talk(12000); await wait(20); ok(D.road.ended and now() == "end" and D.field.visible, "chapter over"); await wait(100); ok(Q.line() == "Нэгдүгээр бүлэг төгслөө", "all done line"); await shoot("end"); await wait(420); ok(Q.line() == "", "then nothing")
-func smash() -> void:   # том чулуу: сумыг дагаж очоод «Хүч»
-	var n := 0; while D.hero.position.distance_to(D.quest.goal().at.call()) > 2.4 and n < 12: await chase_to("stone", 2.3); n += 1
-	D.do("power"); await wait(90); ok(D.road.broken, "stone broken")
+func smash() -> void:   # том чулуу: сумыг дагаж очоход үндэс өргөнө
+	var n := 0; while D.hero.position.distance_to(D.quest.goal().at.call()) > 2.4 and n < 12 and not D.road.on: await chase_to("stone", 2.3); n += 1
+	await wait(460); ok(D.road.broken and not D.road.on, "stone is aside")
 func chase_to(id: String, d: float) -> void: STOP[id] = d; await chase(id, 1200)
 var STOP := {"net": 2.0, "root": 0.9}
 func rescue() -> void:   # тор, Хонгор, хүмүүс: эхний хэсгийг сумаар, цаашхыг хурдан

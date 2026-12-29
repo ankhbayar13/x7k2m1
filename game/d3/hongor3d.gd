@@ -15,6 +15,8 @@ var ride := false:
 	set(v): ride = v; if not part.is_empty(): _left()
 var rush := 0.0
 var beat := 0.0          # морины үе: савлах
+var shine := 0.0:        # дотор нь сэрэх гээд унтарсан хүч: алтан туяа 0..1
+	set(v): shine = v; if mat: mat.set_shader_parameter("glow_", v)
 func _init() -> void: super(); scale = Vector3.ONE * SIZE; zoom = SIZE
 func _file() -> String: return "res://d3/hongor.glb"
 func _who() -> String: return "hongor"
@@ -36,6 +38,8 @@ func _acts() -> Dictionary:   # Жангарын цохилтоос: hit1 бар
 		own.sheath = [[0.0, {}], [0.45, over], [0.78, over], [1.0, {}]]; own.draw = [[0.0, {}], [0.20, over], [0.55, {"pelvis": Vector3(8, 0, 0), "chest": Vector3(10, 0, 0), "head": Vector3(-10, 0, 0), "uarmR": Vector3(-40, 0, -52), "farmR": Vector3(-20, 0, 0), "handR": Vector3(40, 0, 0), "uarmL": Vector3(-40, 0, 52), "farmL": Vector3(-20, 0, 0), "handL": Vector3(40, 0, 0), "thighL": Vector3(-40, 0, 8), "shinL": Vector3(50, 0, 0), "footL": Vector3(-10, 0, 0), "thighR": Vector3(10, 0, -8), "shinR": Vector3(24, 0, 0), "footR": Vector3(-30, 0, 0)}], [1.0, {}]]
 		var brace := {"pelvis": Vector3(16, 0, 0), "belly": Vector3(8, 0, 0), "chest": Vector3(8, 0, 0), "head": Vector3(-24, 0, 0), "uarmR": Vector3(-70, 8, -6), "farmR": Vector3(-50, 0, 0), "handR": Vector3(10, 45, 0), "uarmL": Vector3(-70, -8, 6), "farmL": Vector3(-50, 0, 0), "handL": Vector3(10, -45, 0), "thighL": Vector3(-66, 0, 10), "shinL": Vector3(68, 0, 0), "footL": Vector3(-14, 0, 0), "thighR": Vector3(26, 0, -10), "shinR": Vector3(24, 0, 0), "footR": Vector3(-40, 0, 0)}
 		own.cross = [[0.0, {}], [0.70, brace], [1.0, brace]]
+		var knee := {"pelvis": Vector3(10, 0, 0), "belly": Vector3(12, 0, 0), "chest": Vector3(12, 0, 0), "head": Vector3(4, 0, 0), "uarmR": Vector3(-52, 10, -20), "farmR": Vector3(-30, 0, 0), "handR": Vector3(128, 0, 0), "uarmL": Vector3(-52, -10, 20), "farmL": Vector3(-30, 0, 0), "handL": Vector3(128, 0, 0), "thighL": Vector3(-92, 0, 12), "shinL": Vector3(90, 0, 0), "footL": Vector3(-4, 0, 0), "thighR": Vector3(-6, 0, -8), "shinR": Vector3(98, 0, 0), "footR": Vector3(34, 0, 0)}
+		own.kneel = [[0.0, {}], [0.80, knee], [1.0, knee]]   # хоёр сэлэм дээрээ тулж өвдөглөнө
 	return own
 static func _flip(d: Dictionary) -> Dictionary:   # зүүн, баруун талыг солино
 	var o := {}

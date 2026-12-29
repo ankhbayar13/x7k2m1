@@ -10,12 +10,15 @@ const LINES := [
 	["", "", "dark", 3.0],
 	["b", "Ойн сахиул чөлөөлөгдлөө. Нэг залуу… Намайг ч бас ялсан.", "dark", 0.0],
 	["b", "Гарт нь… тэр сэлэм байсан.", "dark", 0.0],
+	["b", "Тэр намайг цохиж чадах байсан. Гэвч өршөөсөн.", "dark", 0.0, 1],   # Сонголт 2: сэлмээ буулгасан
+	["", "", "club", 1.7, 0],                                                   # дахин цохисон: шийдмийнхээ ховилыг илнэ
+	["b", "Тэр хүүг би өөрөө иднэ.", "dark", 0.0, 0],
 	["", "", "wake", 2.6],
 	["k", "Ямар сэлэм?", "wake", 0.0],
 	["", "", "fear", 2.2],
-	["k", "Тэгэхээр тэр хүүхэд амьд үлджээ.", "wake", 0.0],
+	["k", "Тэгэхээр тэр хүүхэд амьд үлджээ. Хүч нь хараахан сэрээгүй байна.", "wake", 0.0],
 	["", "", "void", 1.8],
-	["k", "Бумбад хүрэхээс нь өмнө ол.", "void", 0.0],
+	["k", "Сэрэхээс нь өмнө ол.", "void", 0.0],
 	["", "", "ember", 3.4],
 	["c", "Тэгээд яасан бэ? Ээжийг нь олсон уу?", "ger", 0.0],
 	["u", "Жангарын бүх бүлгийг хайлсан туульчийн нас богиносдог гэдэг.", "ger", 0.0],
@@ -65,14 +68,17 @@ func _build() -> void:   # зөвхөн төгсгөлд хүрэхэд: эхл�
 	if have: pict.set_shader_parameter("a", tex[0]); pict.set_shader_parameter("b", tex[0])
 	pict.set_shader_parameter("have", 1.0 if have else 0.0)
 func start() -> void:
-	_build(); on = true; D.duu.song = "none"; visible = true; line = -1; open = 0.0; near = 0.0; card = 0.0; D.field.visible = false; D.foes.visible = false; D.hero.visible = false; D.munkh.visible = false; D.tseej.visible = false; D.hongor.visible = false; D.road.visible = false; D.trail.visible = false; D.power.visible = false; for w in D.bag.lying: w[1].visible = false
+	_build(); play = LINES.filter(func(q): return q.size() < 5 or q[4] == D.flee.spared); boss.notch(D.flee.spared == 0); on = true; D.duu.song = "none"; visible = true; line = -1; open = 0.0; near = 0.0; card = 0.0; D.field.visible = false; D.foes.visible = false; D.hero.visible = false; D.munkh.visible = false; D.tseej.visible = false; D.hongor.visible = false; D.road.visible = false; D.trail.visible = false; D.power.visible = false; for w in D.bag.lying: w[1].visible = false
 	D.env.background_color = Color(0.004, 0.002, 0.010); boss.play("kneel"); boss.t = 2.0; next()
 func finish() -> void:
 	on = false; D.duu.song = ""; visible = false; line = -1; pic.visible = false; D.field.visible = true; D.foes.visible = true; D.hero.visible = true; D.munkh.visible = true; D.tseej.visible = true; D.hongor.visible = true; D.road.visible = true; D.trail.visible = true; D.power.visible = true; for w in D.bag.lying: w[1].visible = true
 	D.env.background_color = D.field.sky(); D.road.home(); D.bag.say("", "Нэгдүгээр бүлэг төгслөө"); D.ui.queue_redraw(); D.save.now()
-func L() -> Array: return LINES[line]
+var play: Array = []
+func L() -> Array: return play[line]
 func next() -> void:
 	line += 1; t = 0.0; said = 0.0; var l := L(); if l[2] in SOUND: var q: Array = SOUND[l[2]]; if l[1] == "": D.duu.play(q[0], q[1], q[2], q[3])
+	if l[2] == "club": boss.play("guard"); D.duu.play("growl", .5, .6, .3)
+	elif boss.act == "guard" and l[2] == "wake": boss.play("kneel"); boss.t = 2.0
 	if l[2] == "toono": D.duu.song = "calm"
 	full = l[1] == ""; rows = D.munkh._wrap(l[1]); boss.hush(); if l[0] == "b": boss.speak(l[1])
 	pic.visible = l[2] in ["ember", "ger", "toono", "card"]; stage.visible = not pic.visible
@@ -86,7 +92,7 @@ func tap(p: Vector2) -> void:
 	if L()[2] == "card":
 		if card > 5.2 and button().grow(14 * D.u()).has_point(p): finish()
 		return
-	if D.munkh.skip_box().grow(8 * D.u()).has_point(p): line = LINES.size() - 2; next(); return
+	if D.munkh.skip_box().grow(8 * D.u()).has_point(p): line = play.size() - 2; next(); return
 	if L()[1] == "" or t < 0.25: return
 	if not full: full = true; boss.hush()
 	else: next()
@@ -106,7 +112,8 @@ func act(d: float) -> void:
 func _camera(d: float, how: String, who: String) -> void:
 	# өргөн: мангасын араас, эзэн нь урд нь; мангас ярихад нүүр талаас; эзэн ярихад нүд рүү
 	var A := Vector3(.55, 2.35, -1.2); var f := 11.0; var r := -13.0; var up := -2.0; var k := 1.0 - exp(-d * 2.2)
-	if who == "b" or how == "fear": A = Vector3(-.10, 1.02, 0); f = 5.4; r = 128.0; up = 1.0
+	if how == "club": A = Vector3(-.10, .86, 0); f = 4.7; r = 118.0; up = 6.0
+	elif who == "b" or how == "fear": A = Vector3(-.10, 1.02, 0); f = 5.4; r = 128.0; up = 1.0
 	elif who == "k" or how == "void": A = Vector3(.9, 4.0, -5.0); f = 11.5; r = -4.0; up = -6.0
 	if absf(r - turn) > 60.0 or line == 0 and t < .05: turn = r; aim = A; far = f; lift = up
 	aim = aim.lerp(A, k); far = lerpf(far, f, k); turn = lerpf(turn, r, k); lift = lerpf(lift, up, k); var z := Basis.from_euler(Vector3(deg_to_rad(-lift), deg_to_rad(turn), 0)); var c: Camera3D = D.cam; c.fov = D.FOV; c.position = aim + z.z * far; c.position.y = maxf(c.position.y, .2); c.basis = z * Basis(Vector3.BACK, PI / 2) if D.side else z
