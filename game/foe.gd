@@ -57,6 +57,9 @@ var guard := ""                                  # ehlel.gd: замын аль �
 var dig := false
 var keen := true                                # боссыг тойрч гараад дахин ойртоход л тулаан эхэлнэ
 var daze := 0.0                                  # манарсан: act = "stun", үлдсэн хугацаа. Хугацааг foes.gd тоолно
+func high() -> float: return 0.0                  # тулаанд нисэх өндөр
+var still := false                                # газрын зураг дээр хөдлөхгүй, хөөхгүй: дэргэд нь очиход л босно (Хожуул мангас)
+var touch_ := 0.52                                # хэр ойртоход тулаан эхлэх
 func wake() -> void: play("run")                 # манарал гарахад
 func crown() -> Vector3: return position + Vector3(0, 0.80, 0)   # толгойн орой: од эргэх, чулуу онох газар
 func hurt(_n: int) -> void: pass

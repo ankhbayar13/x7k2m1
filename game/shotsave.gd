@@ -62,7 +62,9 @@ func duu() -> void:   # хүснэгтийн бүх нэр байгаа юу, д
 	for T in [U.ACT] + U.FOE.values(): for k in T: for s in T[k]: names[s[0]] = 1
 	var src := FileAccess.get_file_as_string("res://duu.gd") + FileAccess.get_file_as_string("res://menu.gd"); var re := RegEx.create_from_string("play\\((?:\"(\\w+)\")"); for m in re.search_all(src): names[m.get_string(1)] = 1
 	for n in names: if not U.MAP.SFX.has(n): miss[n] = 1
-	ok(miss.is_empty(), "every name exists %s" % [miss.keys()]); var idle: Array = U.MAP.SFX.keys().filter(func(n): return not src.contains("\"%s\"" % n)); ok(idle.is_empty(), "every sound used %s" % [idle])
+	ok(miss.is_empty(), "every name exists %s" % [miss.keys()]); for q in ["scene", "nutag", "haalga", "ovoo5", "shagai", "jil", "ayalguu"]: src += FileAccess.get_file_as_string("res://%s.gd" % q)
+	for m in RegEx.create_from_string("duu\\.play\\(\"(\\w+)\"").search_all(src): if not U.MAP.SFX.has(m.get_string(1)): miss[m.get_string(1)] = 1
+	ok(miss.is_empty(), "names in the guardian's land %s" % [miss.keys()]); var idle: Array = U.MAP.SFX.keys().filter(func(n): return not src.contains("\"%s\"" % n)); ok(idle.is_empty(), "every sound used %s" % [idle])
 	for k in D.Foes.MAKE: var code := FileAccess.get_file_as_string("res://foe_%s.gd" % k) if k != "" else ""; for a in U.FOE.get(k, {}): if not code.contains("\"%s\"" % a) and not a in ["die", "stun"]: ok(false, "%s has no act %s" % [k, a])
 	await wait(20); U.log.clear(); var j := Vector2(130 * D.u(), D.size.y - 110 * D.u()); tap(0, j, true); drag(0, j + Vector2(20, 58) * D.u()); await wait(120); tap(0, j, false); D.joy = Vector2.ZERO; await wait(30); var st := count("step"); ok(st >= 5 and st <= 9, "%d steps in two seconds of running" % st)
 	U.log.clear(); await wait(120); ok(U.log.filter(func(l): return not l[1].begins_with("~")).is_empty(), "silent when standing %s" % [U.log]); D.do("jump"); await wait(80); ok(count("jump") == 1 and count("land") == 1, "one jump, one landing"); D.do("hit"); await wait(40); D.do("hit"); await wait(60); ok(count("draw") == 1 and count("swing") == 1, "draw, swing"); D.do("dodge"); await wait(50); ok(count("hop") == 1, "hop")

@@ -4,7 +4,7 @@ extends Node3D
 const Arena := preload("res://arena.gd")
 const Field := preload("res://field.gd")
 # **Тоонууд түр.** n нэг тулаанд хэдэн чулуу; sec манарах хугацаа; dmg чулууны хор; cool дараагийн харвалт хүртэл
-const DATA := {"small": {"n": 1, "sec": 2.5, "dmg": 4, "cool": 0.0}, "boss": {"n": 2, "sec": 2.0, "dmg": 8, "cool": 12.0}, "avarga": {"n": 2, "sec": 1.4, "dmg": 6, "cool": 14.0}}
+const DATA := {"small": {"n": 1, "sec": 2.5, "dmg": 4, "cool": 0.0}, "heree": {"n": 3, "sec": 3.0, "dmg": 6, "cool": 3.0}, "boss": {"n": 2, "sec": 2.0, "dmg": 8, "cool": 12.0}, "avarga": {"n": 2, "sec": 1.4, "dmg": 6, "cool": 14.0}}
 const SONG := 0.95                   # Ойн аваргын 3-р үе: «Исгэр» дарснаас аварга зогсох хүртэл
 const AGAIN := 9.0                   # дахин исгэрэх хүртэл (аварга 4 секунд зогсоно)
 const BLOW := {"uarmR": Vector3(-46, 38, -8), "farmR": Vector3(-128, 0, 0), "handR": Vector3(-20, 0, 0), "uarmL": Vector3(-46, -38, 8), "farmL": Vector3(-128, 0, 0), "handL": Vector3(-20, 0, 0), "chest": Vector3(-6, 0, 0)}

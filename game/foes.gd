@@ -4,13 +4,18 @@ extends Node3D
 const Arena := preload("res://arena.gd")
 const Ehlel := preload("res://ehlel.gd")
 const Foe := preload("res://foe.gd")
-const MAKE := {"navch": preload("res://foe_navch.gd"), "yast": preload("res://foe_yast.gd"), "ervee": preload("res://foe_ervee.gd"), "mogoi": preload("res://foe_mogoi.gd"), "boss": preload("res://foe_boss.gd"), "avarga": preload("res://foe_avarga.gd")}
+const MAKE := {"navch": preload("res://foe_navch.gd"), "yast": preload("res://foe_yast.gd"), "ervee": preload("res://foe_ervee.gd"), "mogoi": preload("res://foe_mogoi.gd"), "hojuul": preload("res://foe_hojuul.gd"), "aalz": preload("res://foe_aalz.gd"), "heree": preload("res://foe_heree.gd"), "melhii": preload("res://foe_melhii.gd"), "boss": preload("res://foe_boss.gd"), "avarga": preload("res://foe_avarga.gd")}
 # **Бүх нэр, тоо түр.** hp амь; dmg цохилт бүрийн хор; wind анхааруулах хугацаа (сек); fast хурд; rest цохиулах зай (сек); see харах зай; run хөөх хурд; tall цусны зурвасын өндөр; reach Жангарын сэлэм хүрэх зай; again дахин гарах хугацаа
 const DATA := {
 	"navch": {"name": "Навчин шулмас", "hp": 64, "dmg": [15, 11], "wind": [0.60, 0.55], "see": 3.1, "run": 1.5, "tall": 0.86, "reach": 1.08, "again": 25.0},
 	"yast": {"name": "Чулуун яст", "hp": 72, "dmg": [16], "wind": [0.70], "fast": 4.3, "rest": 2.1, "see": 2.7, "run": 1.1, "tall": 0.74, "reach": 1.12, "again": 25.0},
 	"ervee": {"name": "Шөнийн эрвээхэй", "hp": 48, "dmg": [10, 14], "wind": [0.75, 0.65], "fast": 3.3, "rest": 1.6, "see": 3.4, "run": 1.6, "tall": 0.84, "reach": 1.10, "again": 25.0},
 	"mogoi": {"name": "Мөөгөн могой", "hp": 64, "dmg": [16, 12], "wind": [0.62, 0.60], "fast": 2.3, "rest": 1.6, "see": 2.8, "run": 1.2, "tall": 0.96, "reach": 1.08, "again": 25.0},
+	# сахиулын нутгийнх: зөвхөн араас харсан тулаанд (tul3.gd)
+	"hojuul": {"name": "Хожуул мангас", "hp": 78, "dmg": [15, 17], "wind": [0.70, 0.85], "rest": 1.25, "see": 2.0, "run": 0.0, "tall": 0.98, "reach": 1.10, "again": 25.0},
+	"aalz": {"name": "Аалзан шулмас", "hp": 70, "dmg": [4, 16], "wind": [0.80, 0.85], "rest": 1.2, "see": 3.0, "run": 1.3, "tall": 0.86, "reach": 1.10, "again": 25.0},
+	"heree": {"name": "Хар хэрээ", "hp": 56, "dmg": [15, 9], "wind": [0.85, 0.70], "rest": 1.7, "see": 3.2, "run": 1.6, "tall": 0.88, "reach": 1.10, "again": 25.0},
+	"melhii": {"name": "Намгийн мэлхий", "hp": 82, "dmg": [17, 10, 12], "wind": [0.90, 0.75], "rest": 1.25, "see": 2.8, "run": 1.1, "tall": 0.82, "reach": 1.10, "again": 25.0},
 	# босс: dmg = буулгах, хамах, савах, үсрэх, давалгаа; stage = амь энэ хувьд хүрэхэд уурлана; haste = анхааруулгыг хэдээр үржих; cool = цохилт хоорондын зай, walk = алхах хурд (шат бүрт)
 	"boss": {"name": "Урт цагаан мангас", "hp": 380, "dmg": [26, 18, 18, 24, 12], "wind": [1.00, 0.85, 0.85, 0.85], "fast": 3.4, "rest": 1.5, "reach": 2.25, "stage": [0.65, 0.32], "haste": [1.0, 0.86, 0.74], "cool": [0.9, 0.6, 0.35], "walk": [0.75, 0.95, 1.15], "see": 1.75, "run": 0.0, "tall": 2.55, "again": 0.0},
 	# Ойн аварга (сүүлийн босс): dmg = буулгах, газар дэлдэх + давалгаа, үндэс, савах, ороосон үндсийн шахалт; still = исгэрээнд зогсох хугацаа; stage[1]-д 3-р үе: зөвхөн зангилаа, KNOTS удаа
@@ -78,7 +83,7 @@ func roam(d: float) -> void:
 			if far < DATA.avarga.see and told <= 0.0: told = 7.0; D.bag.say("", "Эндээс цааш Мөнхгүй явж болохгүй")
 			continue
 		if not veiled and D.DMG.has(h.act_name) and g > 0.3 and g < 0.6 and far < (1.9 if f.kind == "boss" else 1.05) and not f.kind == "avarga" and h.global_basis.z.dot(to.normalized()) < -0.3: f.flash = 1.0; D.sparks.append([f.position + Vector3(0, 0.4, 0), 0.0]); D.mob = f; D.f3.touch(f, true); return   # түрүүлж цохивол давуутай эхэлнэ
-		elif far < ((3.5 if veiled else DATA[f.kind].see) if big else 0.52):
+		elif far < ((3.5 if veiled else DATA[f.kind].see) if big else f.touch_):
 			if big and D.saga.meet(f): return   # анх удаа: тулааны өмнөх яриа
 			D.mob = f; D.f3.touch(f, false)
 			if big: f.play("roar")
@@ -88,6 +93,7 @@ func _guard(f: Node3D, d: float, to: Vector3, far: float) -> void:
 	f.vel = 0.0; if far < 7.0: f.rotation.y = lerp_angle(f.rotation.y, atan2(to.x, to.z), 1.0 - exp(-d * 2.5))
 	f.step(d)
 func _wander(f: Node3D, d: float, to: Vector3, far: float, see_ok: bool) -> void:
+	if f.still: f.step(d); return
 	var W: Dictionary = DATA[f.kind]; var see: float = (W.see if f.guard == "" else 4.4) * (0.55 if D.low else 1.0); var v := Vector3.ZERO
 	match f.act:
 		"alert": if f.t > 0.5: f.play("run")

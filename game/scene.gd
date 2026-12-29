@@ -52,6 +52,7 @@ func finish() -> void:   # дууссан, эсвэл алгассан
 	closed(n)
 func picked(_i: int) -> void: next()                    # сонголттой мөрөнд хариулахад
 func leave() -> void:   # тоглогчид удирдлагыг буцаана
+	focus = Vector3.INF; dark = 0.0
 	var H: Node3D = D.hero; var M: Node3D = D.munkh; on = false; scene = ""; H.vel = 0.0; H.position = D.field.solve(H.position); D.yaw = H.rotation_degrees.y; H.spr.clear()
 	if pair(): M.body.position = D.field.solve(M.body.position); M.yaw = M.body.rotation_degrees.y; M.trail = [H.position]; M.run = Vector3.ZERO; M.body.spr.clear()
 	D.look = H.position; D.peace = maxf(D.peace, 2.5); D.ui.queue_redraw()
@@ -91,7 +92,9 @@ func _camera(d: float) -> void:
 	if absf(wrapf(W[2] - turn, -180, 180)) > 50.0: turn = W[2]; aim = W[0]; far = W[1]; lift = W[3]
 	aim = aim.lerp(W[0], k); far = lerpf(far, W[1], k); turn = lerpf(turn, W[2], k); lift = lerpf(lift, W[3], k); eye(aim, far, turn, lift)
 func eye(a: Vector3, f: float, r: float, up: float) -> void:
-	var z := Basis.from_euler(Vector3(deg_to_rad(-up), deg_to_rad(r), 0)); var c: Camera3D = D.cam; c.position = a - z.y * f * (0.05 if talking() else 0.0) + z.z * f; c.position.y = maxf(c.position.y, F.base(c.position.x, c.position.z) + 0.25); c.basis = z * Basis(Vector3.BACK, PI / 2) if D.side else z; D.tilt = up; D.dist = f; D.field.follow(D.hero.position + Vector3(0, 0.5, veil), c.position)
+	var z := Basis.from_euler(Vector3(deg_to_rad(-up), deg_to_rad(r), 0)); var c: Camera3D = D.cam; c.position = a - z.y * f * (0.05 if talking() else 0.0) + z.z * f; c.position.y = maxf(c.position.y, F.base(c.position.x, c.position.z) + 0.25); c.basis = z * Basis(Vector3.BACK, PI / 2) if D.side else z; D.tilt = up; D.dist = f; D.field.follow(D.hero.position + Vector3(0, 0.5, veil) if focus == Vector3.INF else focus, c.position)
+var focus := Vector3.INF             # манан, ой энэ цэгийг тойрч зурагдана: баатруудаас хол газрыг харуулахад
+func snap() -> void: var W := view(); aim = W[0]; far = W[1]; turn = W[2]; lift = W[3]   # камерыг шууд шилжүүлнэ
 
 # ---- зурах
 func draw(ui: Control) -> void:
@@ -150,10 +153,13 @@ static func mesh_of(file: String) -> Dictionary:
 		g.free(); kit[file] = d
 	return kit[file]
 func thing(n: String, to: Node3D, file := "nuudel", ink := 0.0045) -> Node3D:
-	var M := mesh_of(file); var o := Node3D.new(); to.add_child(o); var m := ShaderMaterial.new(); m.shader = Foe._shader("c1.350", Foe.CODE.replace("GAMMA", "1.350")); var l := ShaderMaterial.new(); l.shader = Foe._shader("line", Foe.LINE); l.set_shader_parameter("w", ink); m.next_pass = l; o.set_meta("m", m)
+	var M := mesh_of(file); var o := Node3D.new(); to.add_child(o); var all := []; var m := ShaderMaterial.new(); m.shader = Foe._shader("c1.350", Foe.CODE.replace("GAMMA", "1.350")); var l := ShaderMaterial.new(); l.shader = Foe._shader("line", Foe.LINE); l.set_shader_parameter("w", ink); m.next_pass = l; o.set_meta("m", m)
 	for k in [n, n + "_n"]:
 		if not M.has(k): continue
-		var q := MeshInstance3D.new(); q.mesh = M[k]; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var b := m; if k != n: b = m.duplicate(); b.next_pass = null
-		q.material_override = b; o.add_child(q)
+		var q := MeshInstance3D.new(); q.mesh = M[k]; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var b := m; if k.ends_with("_n"): b = m.duplicate(); b.next_pass = null
+		q.material_override = b; o.add_child(q); all.append(b)
+	o.set_meta("all", all); o.set_meta("line", l)
 	return o
-func paint(o: Node3D, flash := 0.0, tint := Vector3.ONE) -> void: o.get_meta("m").set_shader_parameter("flash", flash); o.get_meta("m").set_shader_parameter("tint", tint)
+func paint(o: Node3D, flash := 0.0, tint := Vector3.ONE) -> void: for m in o.get_meta("all"): m.set_shader_parameter("flash", flash); m.set_shader_parameter("tint", tint)
+func ghost(o: Node3D, g: float) -> void:   # 0 бүтэн .. 1 алга болсон
+	o.visible = g < 1.0; o.get_meta("line").set_shader_parameter("gone", g); for m in o.get_meta("all"): m.set_shader_parameter("gone", g)

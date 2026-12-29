@@ -34,7 +34,7 @@ def ks(f, s, bright=.5, seed=0):   # татсан утас (товшуур)
     return o[:N] * np.minimum(1, np.arange(N)[::-1] / 800)
 S = {}
 # [дуу, чанга 0..1, өндөр нь бага зэрэг санамсаргүй өөрчлөгдөх үү]
-IMPACT = 'hit hit_big hurt slam crack chop tread land step step_wood step_stone hoof hoofs rolling burst fall roll door chest growl roar'.split()   # утсан дээр тод сонсогдохоор нягтруулна
+IMPACT = 'hit hit_big hurt slam crack chop tread land step step_wood step_stone hoof hoofs rolling burst fall roll door chest growl roar stone_put shagai'.split()   # утсан дээр тод сонсогдохоор нягтруулна
 def add(n, x, g=1.0, vary=1):
     x = np.asarray(x, float); x = filt(x, 75); x /= np.abs(x).max() + 1e-9
     if n in IMPACT: x = x * .8 + 1.5 * filt(x, 420, None, 1); x = np.tanh(2.4 * x / np.abs(x).max())
@@ -91,6 +91,15 @@ def sfx():
     dr2 = mix((thump(120, 60, .3), 0, 1), (filt(noise(.1), 300, 2500) * env(int(.1 * SR), .001, .1), 0, .4)); B = lambda L: khuur(L, 1.0)
     add('win', reverb(mix((B([(0, .22, 69), (.22, .22, 72), (.44, .22, 76), (.66, 1.3, 81)]), 0, .8), (B([(0, .66, 57), (.66, 1.3, 64)]), 0, .5), (dr2, 0, .8), (dr2, .44, .7), (dr2, .66, 1), (pl([69, 72, 76, 81, 84], 1.0, .07), .66, .5)), 1.1, .3), .75, 0)
     add('lose', reverb(mix((B([(0, .6, 69), (.6, .5, 67), (1.1, .5, 64), (1.6, 1.3, 57)]), 0, .8), (dr2, 0, .6), (dr2, 1.6, .6)), 1.2, .35), .6, 0)
+    # сахиулын нутаг: цэцгийн нот (өндрийг тоглоомд өөрчилнө), мэлхий, хэрээ, тор, шагай, чулуу
+    t = T(1.1); p = PI2 * 784 * t + .5 * np.sin(PI2 * 5.2 * t) * np.clip(t * 3, 0, 1); add('note', reverb((np.sin(p) + .22 * np.sin(2 * p) * np.exp(-t * 4) + .10 * np.sin(3 * p) * np.exp(-t * 7)) * np.interp(t, [0, .03, .25, 1.1], [0, 1, .62, 0]) + .35 * bell(1568, 1.1), 1.0, .35, 7000), .6, 0)
+    t = T(.34); cr = lambda f0, f1, rate: _voice(.34, f0, f1, rate, (420, 980, 2100), .15) * np.maximum(0, np.sin(PI2 * rate * t)) ** .6; add('croak', mix((cr(150, 118, 46), 0, 1), (cr(172, 122, 52), .40, .9)), .72)
+    add('caw', room(mix((_voice(.30, 620, 430, 74, (1100, 1900, 3300), .55), 0, 1), (_voice(.34, 590, 380, 70, (1000, 1800, 3100), .55), .36, .9)), .4, .25, 6000), .5)
+    add('web', mix((filt(noise(.32), 1200, 6500) * env(int(.32 * SR), .01, .32, 4), 0, .8), (np.sin(sweep(900, 260, .26, .6)) * env(int(.26 * SR), .004, .26, 4), 0, .6), (thump(210, 90, .12), .05, .6)), .5)
+    bn = lambda f: mix((tone(f, .11, .001, 7, (1, .5, .35)), 0, 1), (thump(f * .6, f * .3, .07), 0, .7), (filt(noise(.02), 2000, 7000) * env(int(.02 * SR), .001, .02), 0, .5)); add('shagai', mix((bn(520), 0, 1), (bn(640), .09, .7), (bn(480), .17, .45)), .6)
+    add('stone_put', room(mix((thump(120, 48, .30), 0, 1), (S['grind'][0][:int(.22 * SR)] * .5, 0, .6), (filt(noise(.08), 300, 2600) * env(int(.08 * SR), .001, .08, 5), .0, .7)), .35, .2, 2600), .8)
+    add('bloom', reverb(mix(*[(bell(hz(m), 1.2), i * .11, .35) for i, m in enumerate([69, 72, 76, 79, 81, 84, 88])], (moving(noise(1.1), 500, 3800, 2.) * np.sin(np.linspace(0, np.pi, int(1.1 * SR))) ** 1.6, 0, .35)), 1.4, .4, 8000), .6, 0)
+    fl = noise(.9); add('flame', mix((moving(fl, 260, 1500, 2.2) * np.interp(T(.9), [0, .10, .3, .9], [0, 1, .5, 0]), 0, 1), (thump(140, 70, .2), .02, .6), (bell(hz(76), .9), .05, .22), (bell(hz(81), .9), .13, .22)), .7, 0)
 
 def _voice(s, f0, f1, rough, form, breath):   # хоолой: хэрчсэн импульс, хэлбэржүүлэгч
     t = T(s); f = f0 * (f1 / f0) ** (t / s) * (1 + .05 * np.interp(t, np.linspace(0, s, int(s * 30) + 2), R.uniform(-1, 1, int(s * 30) + 2))); p = np.cumsum(f) / SR; x = 2 * (p % 1) - 1 + .7 * np.sign(np.sin(p * np.pi)); x += breath * noise(s)[:len(x)] * 1.6; x *= .6 + .4 * np.sin(PI2 * rough * t + 2 * np.sin(PI2 * 3 * t)); y = sum(filt(x, q / 1.35, q * 1.35, 1) * g for q, g in zip(form, (1, .8, .4))) + .25 * filt(x, None, 200)

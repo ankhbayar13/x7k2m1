@@ -16,12 +16,17 @@ const GUARDS := [
 	{"id": "navch", "say": "Навчин шулмасыг ял", "before": "ger", "at": Vector2(-1.5, -64.4), "kinds": ["navch"], "hp": [1.2], "dmg": 0.8},
 	{"id": "yast2", "say": "Чулуун ястыг ял", "before": "naim", "at": Vector2(3.0, -87.4), "kinds": ["yast"], "hp": [1.0], "dmg": 0.6},
 	{"id": "hoyor", "say": "Мөөгөн могойг ял", "before": "gurav", "at": Vector2(-1.4, -140.2), "kinds": ["mogoi", "navch"], "hp": [1.15, 1.0], "dmg": 1.0},
-	{"id": "ervee", "say": "Шөнийн эрвээхэйг ял", "before": "boss", "at": Vector2(0.0, -160.0), "kinds": ["ervee"], "hp": [1.6], "dmg": 1.1}]
+	{"id": "ervee", "say": "Шөнийн эрвээхэйг ял", "before": "boss", "at": Vector2(0.0, -160.0), "kinds": ["ervee"], "hp": [1.6], "dmg": 1.1},
+	{"id": "hojuul", "say": "Дараагийн дэн рүү яв", "before": "shagai", "at": Vector2(2.0, -212.0), "mark": Vector2(9.0, -218.6), "kinds": ["hojuul"], "hp": [1.5], "dmg": 1.0},
+	{"id": "aalz", "say": "Аалзан шулмасыг ял", "before": "jil", "at": Vector2(1.2, -223.8), "kinds": ["aalz"], "hp": [1.7], "dmg": 1.0},
+	{"id": "heree", "say": "Хар хэрээг ял", "before": "aya", "at": Vector2(1.6, -235.4), "kinds": ["heree"], "hp": [1.6], "dmg": 1.0},
+	{"id": "melhii", "say": "Намгийн мэлхийг ял", "before": "gate", "at": Vector2(1.0, -245.0), "kinds": ["melhii"], "hp": [1.9], "dmg": 1.0}]
 # үзэгдлээс дуудагдах тулаанууд (ard.gd): spring() хүртэл харагдахгүй, даалгаврын мөргүй. folk: хүмүүсийг хамгаална, ally: Хонгор хамт
 const EXTRA := [
 	{"id": "ard1", "at": Vector2(6.6, -169.0), "kinds": ["navch"], "hp": [1.8], "dmg": 0.9, "folk": true},
 	{"id": "ard2", "at": Vector2(12.0, -160.0), "kinds": ["yast", "navch"], "hp": [1.1, 1.2], "dmg": 0.9, "folk": true},
 	{"id": "am", "at": Vector2(-1.2, -184.6), "kinds": ["navch", "yast", "ervee"], "hp": [1.0, 0.9, 1.1], "dmg": 1.0, "ally": true}]
+const LATE := ["hojuul", "aalz", "heree", "melhii"]   # эхний боссын цаадах замын мангасууд
 const WALL_R := 5.0                  # боссын талбайг тойрсон манан
 const SEE := 3.5                     # анхны тулаан эхлэх зай
 var D: Node
@@ -37,18 +42,22 @@ func _ready() -> void:
 	for f in D.foes.all:
 		if f.guard != "": gang.get_or_add(f.guard, []).append(f)
 	_marks(); _trees(); _wall()
-	if Zaavar.off: fought = true; won = GUARDS.map(func(g): return g.id)
+	if Zaavar.off: fought = true; won = early() + LATE
 	else: D.hero.position = D.field.solve(Vector3(START.x, 0, START.y)); D.yaw = 180.0; D.hero.rotation_degrees.y = 180.0; D.look = D.hero.position
 	_sync()
 func keep() -> Dictionary: return {"fought": fought, "won": won}
 func restore(d: Dictionary) -> void:
-	fought = d.get("fought", false); won = Array(d.get("won", [])).filter(func(i): return i is String); if D.save.moved and "hoyor" in won: won = GUARDS.map(func(g): return g.id)   # богино ойд бүх замын тулааныг ялсан байсан
+	fought = d.get("fought", false); won = Array(d.get("won", [])).filter(func(i): return i is String); if D.save.moved and "hoyor" in won: won = early()   # богино ойд бүх замын тулааныг ялсан байсан
 	_sync()
 func old(j: Dictionary) -> void:   # энэ хэсэг нэмэгдэхээс өмнөх хадгалалт: Мөнхтэй уулзсан бол замын тулаан, манан байхгүй, буцаж явуулахгүй
 	var P: Dictionary = j.get("parts", {}); var met: bool = P.get("munkh", {}).get("met", false) or P.get("quest", {}).get("won", {}).has("boss")
-	fought = met; won = GUARDS.map(func(g): return g.id) if met else []; _sync()
+	fought = met; won = early() if met else []; _sync()
+func past() -> void:   # сахиулын нутгийг туулсан хуучин хадгалалт (haalga.gd)
+	for i in LATE: if not i in won: won.append(i)
+	_sync(); D.quest.sync()
 func beaten(id: String) -> bool: return fought if id == "first" else id in won
-func clear() -> bool: return GUARDS.all(func(g): return g.id in won)
+func early() -> Array: return GUARDS.map(func(g): return g.id).filter(func(i): return not i in LATE)
+func clear() -> bool: return early().all(func(i): return i in won)   # эхний боссын манан: түүний цаадахыг тоолохгүй
 func spec(id: String) -> Dictionary: return FIRST if id == "first" else (GUARDS + EXTRA).filter(func(g): return g.id == id)[0]
 func at(id: String) -> Vector3: var L: Array = gang[id].filter(func(f): return f.on); return (L[0] if not L.is_empty() else gang[id][0]).position
 func _sync() -> void:   # төлөвт тааруулна
@@ -75,6 +84,7 @@ func finish(ok: bool) -> void:   # тулаан дуусав
 		elif not now.id in won: won.append(now.id)
 		D.save.now.call_deferred()
 	elif now.all.any(func(f): return f.kind == "yast"): D.bag.say.call_deferred("", "Хуяг нь хатуу. Чавхаар мануулаад цохь")   # ялагдсаны дараах сэжүүр
+	elif now.id == "heree": D.bag.say.call_deferred("", "Шунгахад нь бултвал зоогдоно. Чавх ч унагана")
 	for f in now.all: f.fade(0.0)
 	now = {}; _sync()
 

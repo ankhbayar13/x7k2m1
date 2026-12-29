@@ -20,7 +20,7 @@ const HIGH := 1.60
 const SIDE := 0.30                   # мөрөн дээгүүр
 const YELLOW_ := Color(1.0, 0.85, 0.47)
 const SKEW := [0.52, 0.15]           # камер ингэж (радиан) хажуу тийш: ойр, хол үед. Жангар мангасыг халхлахгүй
-const HINT := {"wind_leap": "Бултах!", "wind_sweep": "Үсэр!", "wind_roll": "Бултах!", "wind_spit": "Бултах!", "wind_dive": "Бултах!", "wind_pop": "Бултах!", "wind_bite": "Бултах!", "rest": "Одоо цохь!", "dizzy": "Одоо цохь!", "stun": "Одоо цохь!"}
+const HINT := {"wind_leap": "Бултах!", "wind_sweep": "Үсэр!", "wind_roll": "Бултах!", "wind_spit": "Бултах!", "wind_dive": "Бултах!", "wind_pop": "Бултах!", "wind_bite": "Бултах!", "wind_rise": "Холдо!", "wind_slam": "Бултах!", "wind_web": "Бултах!", "wind_gust": "Холдо!", "wind_hop": "Холдо!", "wind_tongue": "Бултах!", "wind_puff": "Үсэр!", "stuck": "Одоо цохь!", "rest": "Одоо цохь!", "dizzy": "Одоо цохь!", "stun": "Одоо цохь!"}
 var D: Node
 var on := false
 var state := ""                      # in, fight, out
@@ -66,11 +66,12 @@ func _begin() -> void:
 	_center(); _mist(); D.field.crisp = D.gfx.crisp(true); up = 0.0; mist.visible = true; mv = Vector3.ZERO; cool = 1.2; row = 0; twice = false; way = 1.0 if randf() < 0.5 else -1.0; m.lift = 0.0; m.run = Vector3.ZERO; m.play("alert")
 	_measure(); cy = _aim(); look = h.position; far = BACK; was = _plain(D.cam.global_transform); was_fov = D.cam.fov; spot0 = was.origin - was.basis.z * D.dist
 	for f in D.foes.all: if f != m and not f.dig: f.visible = false
-	D.foes.clear(); if m.kind == "ervee": m.spat = 0; m.again = false
+	D.foes.clear(); if m.high() > 0.0: m.spat = 0
 	sling.begin(); D.zaa.begin(plan); prey_ = null; D.ard.fight_in(plan); D.ui.queue_redraw()
 	if first: hurt_mob(D.hit(10), 1.0); m.play("alert")
 	if m.kind == "ervee": m.play("rise")
-	kv = to * (5.6 if m.kind == "ervee" else 4.6)   # хоёр талдаа ухарч зай авна
+	elif m.kind == "heree": m.play("up")
+	mire = 0.0; kv = to * (5.6 if m.high() > 0.0 else 4.6)   # хоёр талдаа ухарч зай авна
 func _full() -> float: return roundf(D.foes.DATA[m.kind].hp * TOUGH * (1.0 if plan.is_empty() else float(plan.hp[plan.i])))
 func more() -> bool: return not plan.is_empty() and not plan.rest.is_empty()   # ялсан ч дараагийн мангас хүлээж байна
 func _next() -> void:   # дараагийн мангас: цагиргийн захаас (хонгил ухаж байсан бол тэндээсээ) үсэрч орж ирнэ
@@ -86,7 +87,7 @@ func _center() -> void:   # ойролцоох хамгийн задгай га�
 			for q in D.field.solid: var r: float = c.distance_to(q[0]); if r < R: s += (1.6 - 1.2 * r / R) * (1.0 if q[2] > 1.0 else 0.5)
 			if s < best: best = s; mid = Vector3(c.x, 0, c.y)
 func _end() -> void:   # ялагдвал манангийн ард, ялбал камер дээш гарсны дараа
-	var won: bool = D.mhp <= 0.0; var h: Node3D = D.hero; on = false; state = ""; D.cam.fov = D.FOV; _fwd(Vector2(0, 1)); mist.visible = false; strip.visible = false; ring.visible = false; sling.finish(); _drop_shots(); D.field.crisp = D.gfx.crisp(false)
+	var won: bool = D.mhp <= 0.0; var h: Node3D = D.hero; on = false; state = ""; D.cam.fov = D.FOV; _fwd(Vector2(0, 1)); mist.visible = false; strip.visible = false; ring.visible = false; sling.finish(); _drop_shots(); mire = 0.0; _mire(0.0); D.field.crisp = D.gfx.crisp(false)
 	if not won: h.position = home; D.yaw = home_yaw; h.rotation_degrees.y = home_yaw; h.spr.clear()
 	h.act_name = ""; h.lift = 0.0; D.v = Vector3.ZERO; D.jv = 0.0; D.over = 0.0; D.want = ""; D.nums.clear(); D.peace = 3.5; D.calm = minf(D.calm, 5.0); D.look = h.position; D.foes.finish(won); D.zaa.ended(plan); D.ehlel.finish(won); var was_ := plan; plan = {}; dead.clear(); D._camera(1.0)
 	if won: D.quest.won[m.kind] = true; D.bag.drop(D.fell)
@@ -105,7 +106,7 @@ func act(d: float) -> void:
 	up = move_toward(up, 0.0 if state == "out" else 1.0, d * 1.3); mist.material_override.set_shader_parameter("up", up)
 	if state == "in" and t > 0.8: state = "fight"
 	if D.stop <= 0.0:
-		D.calm += d; _measure(); _walk(d); _measure(); _strikes(); _monster(d); sling.step(d); D.ard.fight_step(d, plan); _bits(d); _shots(d); D.zaa.fight(d)
+		D.calm += d; _measure(); _walk(d); _measure(); _strikes(); _monster(d); _mire(d); sling.step(d); D.ard.fight_step(d, plan); _bits(d); _shots(d); D.zaa.fight(d)
 		for f in dead: if f.visible: f.step(d); if f.t > 1.6: f.visible = false
 		if more() and plan.rest[0].dig: plan.rest[0].step(d)
 	if D.over > 0.0 and state == "fight":
@@ -130,6 +131,7 @@ func do(b: String) -> void:
 		if D.trans < 0.0 and state in ["in", "fight"]: D.menu.open()
 		return
 	if D.over > 0.0 or state != "fight" or not D.zaa.allow(b): return
+	if mire > 0.0 and b in ["dodge", "jump"]: mire = maxf(0.0, mire - MIRE_CUT); D.duu.play("chop", 0.5, 1.3); D.punch = 0.3; if mire > 0.0: return   # торноос тасарна
 	D.zaa.pressed(b); var h: Node3D = D.hero
 	if b == "sling": sling.shoot(); return
 	if b == "borts": D.eat(); return
@@ -170,6 +172,7 @@ func _walk(d: float) -> void:   # demo.gd _walk-ийн тулааны хувил
 		var tv := Vector3.ZERO; var a := minf(s.length(), 1.0)
 		if a > 0.12: tv = s.normalized() * D.bag.stat("spd") / 10.0 * (lerpf(0.45, J.WALK, smoothstep(0.12, 0.45, a)) if a < 0.6 else lerpf(J.WALK, J.RUN, smoothstep(0.6, 0.92, a)))
 		v = v.move_toward(tv, d * (11.0 * D.pad.quick() if tv != Vector3.ZERO else 13.0) * (1.0 if h.lift < 0.02 else 0.35))
+	if mire > 0.0: v *= 0.34 if not lock else 0.6
 	D.v = v
 	if D.want != "" and (not lock or h.act_t >= h.LEN[h.act_name] * D.free_at()): do(D.want); v = D.v
 	lock = h.busy() and h.act_name != "sheath"
@@ -187,7 +190,7 @@ func _walk(d: float) -> void:   # demo.gd _walk-ийн тулааны хувил
 	else: h.lift = 0.0; D.jv = 0.0
 	h.duck = move_toward(h.duck, 0.0, d * 7.0); var fw: float = v.dot(h.global_basis.z); h.vel = fw if h.act_name == "flip" else fw * 0.6 if lock else clampf(real.length(), minf(v.length(), 0.35), v.length()); h.step(d)
 func _strikes() -> void:   # сэлмийн цохилт онох
-	var h: Node3D = D.hero; if not h.busy() or not D.DMG.has(h.act_name) or D.struck or D.mhp <= 0.0 or m.act == "rise": return   # дэгдэж холдож буй эрвээхэйд хүрэхгүй
+	var h: Node3D = D.hero; if not h.busy() or not D.DMG.has(h.act_name) or D.struck or D.mhp <= 0.0 or m.act == "up" or m.act == "rise" and m.kind == "ervee": return   # дэгдэж холдож буй эрвээхэйд хүрэхгүй
 	var S: Dictionary = D.STRIKE[h.act_name]; var f: float = h.act_t / h.LEN[h.act_name]; var w: Array = S.at
 	if f > w[0] and f < w[1] and gap < 1.14 + S.far and h.global_basis.z.dot(to) > (0.1 if S.force > 0 else 0.35) and m.reached(h.lift): D.struck = true; D.stop = S.stop; D.punch = S.punch; hurt_mob(D.hit(D.DMG[h.act_name]), S.push, h.act_name); if S.force == 2: D.foes.shake(0.7)
 func hurt_mob(n: int, push: float, how := "hit1") -> void:
@@ -231,18 +234,18 @@ func _monster(d: float) -> void:
 			turn = 0.0; _quiet(); m.lift = maxf(0.0, m.lift - d * 3.0); m.daze -= d
 			if m.daze <= 0.0 and D.over <= 0.0: m.wake(); cool = 0.7; row = 0
 		_:
-			if D.over > 0.0 and not m.act in ["leap", "sweep", "roll", "dive", "pop", "bite"]:
-				_quiet(); m.lift = move_toward(m.lift, m.HIGH if m.kind == "ervee" else 0.0, d * 2.0); if m.act != "idle" and m.t > 0.4: m.play("idle")
+			if D.over > 0.0 and not m.act in ["leap", "sweep", "roll", "dive", "pop", "bite", "rise", "slam", "hop", "tongue"]:
+				_quiet(); m.lift = move_toward(m.lift, m.high(), d * 2.0); if m.act != "idle" and m.t > 0.4: m.play("idle")
 			elif D.zaa.tame(plan): _tame()
 			else:
 				if D.zaa.hold(m): m.t = minf(m.t, 0.5)   # анх удаа: тоглогч бултах, үсрэхийг хүлээнэ
 				if D.zaa.want(plan, sling): cool = maxf(cool, 0.4)   # чавхыг сурах хүртэл дайрахгүй
 				call("_" + m.kind, d * lag, W)
 	# газрын тоос: өнхрөх, газар доогуур явах, үсрэх, буух
-	puff += d; var k: String = m.act; if k != old_: if k in ["leap", "pop", "tuck"] or old_ in ["leap", "dive"]: D.fx.dust(m.position, 6, 1.0, 2)
+	puff += d; var k: String = m.act; if k != old_: if k in ["leap", "pop", "tuck", "rise", "hop", "slam"] or old_ in ["leap", "dive", "hop", "rise"]: D.fx.dust(m.position, 6, 1.0, 2)
 	if puff > 0.07 and k in ["wind_roll", "roll", "under", "wind_pop"] and D.over <= 0.0: puff = 0.0; D.fx.add("dust", m.position + Vector3(0, 0.05, 0) + (to if k == "wind_roll" else -mv.normalized()) * 0.22, (to if k == "wind_roll" else Vector3.ZERO) * 1.2 + Vector3(D.fx.rng.randf_range(-0.3, 0.3), 0.35, D.fx.rng.randf_range(-0.3, 0.3)), 0.9)
 	old_ = k
-	var fast: bool = m.act in ["leap", "roll", "dive"]; mv = walk if fast else mv.move_toward(walk, d * 9.0)
+	var fast: bool = m.act in ["leap", "roll", "dive", "hop"]; mv = walk if fast else mv.move_toward(walk, d * 9.0)
 	kv = kv.move_toward(Vector3.ZERO, d * 9.0); var p: Vector3 = m.position; m.position = D.field.move(inside(p + (mv + kv) * d, R - 0.45), F.height(p.x, p.z))
 	stuck = mv.length() > 0.2 and ((m.position - p) * Vector3(1, 0, 1)).length() < 0.35 * mv.length() * d; if m.act == "run" and stuck: way = -way   # мод, мананд тулбал нөгөө тийш
 	_measure()
@@ -262,6 +265,10 @@ func _tame() -> void:   # анхны мангас: дайрахгүй, ойрх�
 func _up_yast() -> void: m.play("run"); cool = 0.7; way = -way
 func _up_ervee() -> void: m.play("rise"); kv = to * 4.0
 func _up_mogoi() -> void: m.play("sink")
+func _up_hojuul() -> void: m.play("sit")
+func _up_aalz() -> void: m.play("run"); cool = 0.6; way = -way; kv = to * 3.0
+func _up_heree() -> void: m.play("up"); kv = to * 4.0
+func _up_melhii() -> void: m.play("wind_puff" if gap < 1.6 else "run"); cool = 0.6
 func _circle(near: float, speed: float, side_: float) -> void:   # Жангарыг тойрч, зайгаа барина
 	if m.act != "run": m.play("run")
 	walk = -to * clampf((gap - near) * 1.6, -0.9, speed) - to.cross(Vector3.UP) * way * side_
@@ -369,15 +376,116 @@ func _mogoi(d: float, W: Dictionary) -> void:
 		_:
 			if m.act != "run": m.play("run")
 			if state == "fight" and cool <= 0.0: twice = false; m.play("sink")
-func _shoot(v: Vector3) -> void: var p: Vector3 = m.position + Vector3(0, 0.42 + m.lift * 0.4, 0) + v.normalized() * 0.3; shots.append({"n": D.foes._thing("orb", p), "p": p, "v": v, "t": 0.0})
+# Хожуул мангас: савж дэлсэнэ. Олон цохиулбал хожуул болж хатуураад (цохилт бараг орохгүй), газар чичирмэгц эргүү босож тойрныхоо бүхнийг цохино. Дараа нь толгой нь эргэнэ
+func _hojuul(_d: float, W: Dictionary) -> void:
+	match m.act:
+		"hurt":
+			if m.t > 0.30 + 0.10 * m.force:
+				if row >= 4: row = 0; m.play("sit")
+				else: m.play("run"); cool = minf(cool, 0.45)
+		"sit": turn = 0.0; mv = Vector3.ZERO; if m.t > (0.55 if twice else 1.0): m.play("wind_rise")
+		"wind_rise": turn = 0.0; mv = Vector3.ZERO; if _ring(W.wind[0] + 0.15, 1.45): m.play("rise"); D.foes.shake(0.45)
+		"rise":
+			turn = 0.0; if not done and m.t < 0.24 and gap < 1.42 and D.hero.lift < 0.26 and open(): strike(W.dmg[0])
+			if m.t > 0.42:
+				row = 0; D.foes.shake(0.3)
+				if D.mhp < full * 0.5 and not twice and not done: twice = true; m.play("wind_slam"); m.t = 0.25
+				else: twice = false; m.play("rest")
+		"wind_slam": if _line(W.wind[1], 0.55, 1.85): m.play("slam")
+		"slam":
+			turn = 0.0; walk = aim * (2.6 if m.t < 0.16 else 0.0); if m.t > 0.09 and m.t < 0.26 and not done and gap < 1.45 and to.dot(-aim) > 0.72 and D.hero.lift < 0.5 and open(): strike(W.dmg[1])
+			if m.t > 0.13 and m.t - _d <= 0.13: D.foes.shake(0.55); D.fx.dust(m.position + aim * 0.75, 8, 1.2, 4)
+			if m.t > 0.5: twice = false; row = 0; m.play("rest"); m.t = 0.2
+		"rest": if m.t > W.rest: m.play("run"); cool = randf_range(0.5, 0.9); if randf() < 0.5: way = -way
+		_:
+			_circle(1.45, 1.0, 0.5); if state == "fight" and cool <= 0.0 and gap < 2.6: twice = false; _quiet(); m.play("wind_slam" if randf() < 0.62 else "sit")
+# Аалзан шулмас: торон бөмбөлөг шиднэ, оновол хөл орооцолдож удаашрана (бултах товч хурдан тасална); дараа нь үсэрч дайрна
+func _aalz(_d: float, W: Dictionary) -> void:
+	match m.act:
+		"hurt": if m.t > 0.30 + 0.10 * m.force: m.play("run"); cool = minf(cool, 0.5); if row >= 5: row = 0; kv = to * 5.0; m.play("wind_leap")
+		"wind_web":
+			if _line(W.wind[0], 0.58, minf(gap + 1.3, 4.3)):
+				m.play("spit")
+				for a in ([-0.34, 0.0, 0.34] if D.mhp < full * 0.5 else [0.0]): _shoot(aim.rotated(Vector3.UP, a) * 4.8, "web")
+		"spit": if m.t > 0.34: m.play("run"); cool = 0.45; way = -way
+		"wind_leap": if _line(W.wind[1], LOCK, clampf(gap + 0.55, 1.7, 3.3)): m.play("leap")
+		"leap":
+			turn = 0.0; walk = aim * reach / LEAP; m.lift = maxf(0.0, sin(clampf(m.t / LEAP, 0.0, 1.0) * PI) * 0.62)
+			if not done and gap < 0.56 and open() and D.hero.lift < m.lift + 0.55: strike(W.dmg[1]); reach *= 0.35; mire = 0.0
+			if m.t > LEAP: m.lift = 0.0; row = 0; m.play("rest"); D.foes.shake(0.25)
+		"rest": if m.t > W.rest: m.play("run"); cool = randf_range(0.4, 0.8)
+		_:
+			_circle(2.35, 1.35, 0.95); if state == "fight" and gap < 3.8 and (cool <= 0.0 or mire > 0.6): twice = not twice; _quiet(); m.play("wind_leap" if mire > 0.0 or not twice else "wind_web")
+# Хар хэрээ: өндөрт эргэлдэнэ (сэлэм хүрэхгүй), шунгана. Оносонгүй бол хошуу нь газарт зоогдоно. Чавх унагана. Ойртвол далавчаараа түлхэнэ
+func _heree(d: float, W: Dictionary) -> void:
+	match m.act:
+		"hurt": if m.t > 0.3: m.play("rest"); m.t = 0.4
+		"fall": turn = 0.0; m.lift = maxf(0.0, m.lift - d * 3.4); if m.lift <= 0.0: m.play("rest"); D.foes.shake(0.25)
+		"rest", "stuck": turn = 0.0; m.lift = move_toward(m.lift, 0.0, d * 3.0); if m.t > W.rest or row >= 5: row = 0; m.play("wind_gust" if gap < 1.3 else "up"); kv = to * 1.0
+		"wind_gust": m.lift = move_toward(m.lift, 0.25, d); if _ring(W.wind[1], 1.40): m.play("gust")
+		"gust":
+			m.lift = move_toward(m.lift, m.HIGH, d * 2.0); if not done and m.t < 0.3 and gap < 1.4 and D.hero.lift < 0.3 and open(): strike(W.dmg[1]); D.dash = -to * 4.4
+			if m.t > 0.45: m.play("up")
+		"up": m.lift = move_toward(m.lift, m.HIGH, d * 1.9); walk = to * 1.2; if m.lift >= m.HIGH - 0.01: m.play("run"); cool = 0.5
+		"wind_dive": m.lift = move_toward(m.lift, m.HIGH + 0.22, d * 1.2); if _line(W.wind[0], 0.58, clampf(gap + 0.9, 2.2, 3.8)): m.play("dive")
+		"dive":
+			turn = 0.0; var f := clampf(m.t / 0.44, 0.0, 1.0); walk = aim * reach / 0.44; m.lift = lerpf(m.HIGH + 0.22, 0.12, f * f * (3.0 - 2.0 * f)); if not done and f > 0.4 and gap < 0.52 and open() and D.hero.lift < m.lift + 0.5: strike(W.dmg[0])
+			if f >= 1.0:
+				row = 0; D.foes.shake(0.4); D.fx.dust(m.position, 8, 1.2, 4)
+				if done: m.play("up"); twice = false
+				elif D.mhp < full * 0.5 and not twice: twice = true; m.play("up"); cool = 0.0
+				else: twice = false; m.lift = 0.0; m.play("stuck")
+		_:
+			m.lift = move_toward(m.lift, m.HIGH + 0.06 * sin(m.clock * 2.6), d * 1.4); _circle(2.4, 1.6, 1.25); if state == "fight" and cool <= 0.0 and gap < 4.2 or twice and gap > 1.4: m.play("wind_dive")
+# Намгийн мэлхий: үсрээд дээрээс бууна (цагираг буух газарт), хэлээрээ татна, олон цохиулбал хөөж түлхэнэ
+var land_at := Vector3.ZERO; var leap_from := Vector3.ZERO
+func _melhii(_d: float, W: Dictionary) -> void:
+	match m.act:
+		"hurt":
+			if m.t > 0.30 + 0.10 * m.force: m.play("run"); cool = minf(cool, 0.5); if row >= 3: row = 0; m.play("wind_puff")
+		"wind_hop":
+			if m.t < 0.62: var w: Vector3 = D.hero.position - m.position; w.y = 0.0; land_at = inside(m.position + w.limit_length(3.3), R - 0.6)
+			else: turn = 0.0
+			ring.visible = true; _disc(land_at, 0.95); ring.material_override.set_shader_parameter("f", clampf(m.t / W.wind[0], 0.0, 1.0)); if m.t > W.wind[0]: done = false; leap_from = m.position; aim = (land_at - m.position) * Vector3(1, 0, 1); aim = aim.normalized() if aim.length() > 0.1 else -to; m.play("hop")
+		"hop":
+			turn = 0.0; var f := clampf(m.t / 0.62, 0.0, 1.0); var l := ((land_at - leap_from) * Vector3(1, 0, 1)).length(); walk = aim * l / 0.62; m.lift = sin(f * PI) * 1.55
+			if f >= 1.0:
+				m.lift = 0.0; walk = Vector3.ZERO; mv = Vector3.ZERO; row = 0; ring.visible = false; _measure(); D.foes.shake(0.8); D.fx.dust(m.position, 12, 1.7, 5); if gap < 1.0 and D.hero.lift < 0.3 and open(): strike(W.dmg[0])
+				if D.mhp < full * 0.5 and not twice and not done: twice = true; m.play("wind_hop"); m.t = 0.2
+				else: twice = false; m.play("rest")
+		"wind_tongue": if _line(W.wind[1], 0.50, clampf(gap + 0.5, 1.6, 3.3)): m.play("tongue"); m.tongue = reach - 0.35
+		"tongue":
+			turn = 0.0; if m.t > 0.05 and m.t < 0.20 and not done and gap < reach - 0.05 and to.dot(-aim) > 0.94 and D.hero.lift < 0.6 and open(): m.tongue = gap - 0.35; strike(W.dmg[1]); D.dash = to * clampf((gap - 0.75) * 4.2, 0.0, 9.0)
+			if m.t > 0.42: m.play("run" if done else "rest"); cool = 0.25 if done else 0.7; row = 0
+		"wind_puff": turn = 6.0; if _ring(0.75, 1.40): m.play("puff"); D.foes.shake(0.4)
+		"puff":
+			if not done and m.t < 0.26 and gap < 1.36 and D.hero.lift < 0.26 and open(): strike(W.dmg[2]); D.dash = -to * 3.6
+			if m.t > 0.45: m.play("rest")
+		"rest": if m.t > W.rest: m.play("run"); cool = randf_range(0.4, 0.8); if randf() < 0.5: way = -way
+		_:
+			_circle(1.9, 1.1, 0.6); if state == "fight" and cool <= 0.0 and gap < 3.9: twice = false; _quiet(); m.play("wind_tongue" if gap > 1.3 and randf() < 0.5 else "wind_hop")
+func _shoot(v: Vector3, k := "orb") -> void: var p: Vector3 = m.position + Vector3(0, 0.42 + m.lift * 0.4, 0) + v.normalized() * 0.3; shots.append({"n": D.foes._thing("orb", p) if k == "orb" else _webs(p, 0.32), "p": p, "v": v, "t": 0.0, "k": k})
 func _drop_shots() -> void:
 	for w in shots: w.n.queue_free()
 	shots.clear()
 func _shots(d: float) -> void:
 	for w in shots.duplicate():
-		w.t += d; w.p += w.v * d; w.p.y = lerpf(w.p.y, F.height(w.p.x, w.p.z) + 0.45, 1.0 - exp(-d * 4.0)); w.n.position = w.p; w.n.rotation.x += d * 9.0; w.n.scale = Vector3.ONE * (1.0 + 0.12 * sin(w.t * 30.0)); var g: Vector3 = w.p - D.hero.position; var over: bool = w.t > 2.6 or Vector2(w.p.x - mid.x, w.p.z - mid.z).length() > R
-		if not over and Vector2(g.x, g.z).length() < 0.30 and open() and D.hero.lift < 0.42: strike(D.foes.DATA.ervee.dmg[0]); over = true
+		w.t += d; w.p += w.v * d; w.p.y = lerpf(w.p.y, F.height(w.p.x, w.p.z) + 0.45, 1.0 - exp(-d * 4.0)); w.n.position = w.p; w.n.rotation.x += d * (9.0 if w.k == "orb" else 0.0); w.n.rotation.z += d * (0.0 if w.k == "orb" else 7.0); w.n.scale = Vector3.ONE * (1.0 + 0.12 * sin(w.t * 30.0)) * (1.0 if w.k == "orb" else 0.32); var g: Vector3 = w.p - D.hero.position; var over: bool = w.t > 2.6 or Vector2(w.p.x - mid.x, w.p.z - mid.z).length() > R
+		if not over and Vector2(g.x, g.z).length() < 0.30 and open() and D.hero.lift < 0.42:
+			over = true; if w.k == "orb": strike(D.foes.DATA.ervee.dmg[0])
+			else: mire = MIRE; D.want = ""; D.hp = maxf(1.0, D.hp - D.foes.DATA.aalz.dmg[0]); D.nums.append([D.hero.position + Vector3(0, 1.15, 0), "Торонд орлоо! Бултаж тасал", 0.0, Color(0.92, 0.94, 1.0), 20]); D.duu.play("web", 0.9)
 		if over: shots.erase(w); w.n.queue_free()
+# аалзны тор: хөлд нь орооцолдоно
+const MIRE := 2.8                    # хэдэн секунд удаашрах; бултах, үсрэх бүрд MIRE_CUT-аар багасна
+const MIRE_CUT := 1.1
+var mire := 0.0; var net_: MeshInstance3D
+func _webs(p: Vector3, z: float) -> MeshInstance3D:
+	var n := MeshInstance3D.new(); n.mesh = preload("res://scene.gd").mesh_of("nutag")["web_n"]; n.material_override = D.foes.all[0].bare; n.scale = Vector3.ONE * z; n.position = p; add_child(n); return n
+func _mire(d: float) -> void:
+	if mire > 0.0 and not net_: net_ = _webs(Vector3.ZERO, 0.62)
+	elif mire <= 0.0 and net_: net_.queue_free(); net_ = null; D.fx.burst(D.hero.position + Vector3(0, 0.15, 0), Vector3.UP, "aalz", 7, 1.2)
+	mire = maxf(0.0, mire - d); if D.over > 0.0: mire = 0.0
+	if net_: var h: Vector3 = D.hero.position; net_.position = _p(h.x, h.z, 0.09); net_.basis = Basis(Vector3.RIGHT, -PI / 2).scaled(Vector3.ONE * (0.62 + 0.03 * sin(clock * 9.0))); net_.position -= net_.basis * Vector3(-0.25, 0.72, 0.0)
 func _bits(d: float) -> void:   # чулууны хэлтэрхий (foes.daze)
 	for w in D.foes.bits.duplicate():
 		w.t += d; w.v.y -= 9.6 * d; w.n.position += w.v * d; w.n.rotation += Vector3(7, 4, 5) * d

@@ -59,6 +59,7 @@ var power: Node3D            # «Хүч» товч: хүчтэй сэлмийн 
 var road: Node3D             # ой сэргэх, хаалт чулуу, ойн зах (road.gd)
 var mur: Node3D; var ger: Node3D; var naimaa: Node3D; var gol: Node3D; var ard: Node3D               # Хонгорын хавцлын ам, хүмүүсийг хүргэх (ard.gd)
 var gurav: Node3D   # эхний 4 оньсого, наймаачин
+var ovoo: Node3D; var shagai: Node3D; var jil: Node3D; var aya: Node3D; var haalga: Node3D   # сахиулын нутаг: оньсого 5-8 (nutag.gd-ээс удамшина), дөрвөн дэнтэй хаалга
 var plays: Array = []         # scene.gd-ээс удамшсан бүх үзэгдэл: нэг нь on бол зөвхөн тэр ажиллана. step() хэсэх үед, use() -> товчны үг ("" бол алга), pressed() дарахад
 var davaa: Node3D             # хадан даваа, сал (davaa.gd)
 var signs: Node3D            # замын жижиг үзэгдлүүд: тэмдэг, суудал, исгэрээ (signs.gd)
@@ -137,7 +138,7 @@ func _ready() -> void:
 	field = Field.new(); field.env = env; add_child(field); arena = Arena.new(); add_child(arena); hero = J.new(); add_child(hero); hero.set_process(false); hero.land = Field.height; hero.position = field.solve(Vector3(0.9, 0, -0.7))
 	foes = Foes.new(); foes.D = self; add_child(foes); mob = foes.all[0]
 	bag = Bag.new(); bag.D = self; add_child(bag); munkh = Munkh.new(); munkh.D = self; add_child(munkh); sling = Sling.new(); sling.D = self; add_child(sling)
-	flee = Flee.new(); flee.D = self; add_child(flee); saga = Saga.new(); saga.D = self; add_child(saga); tseej = Tseej.new(); tseej.D = self; add_child(tseej); hongor = Hongor.new(); hongor.D = self; add_child(hongor); power = Power.new(); power.D = self; add_child(power); road = Road.new(); road.D = self; add_child(road); signs = Signs.new(); signs.D = self; add_child(signs); coda = Coda.new(); coda.D = self; mur = _part("mur"); ger = _part("ger"); naimaa = _part("naimaa"); gol = _part("gol"); gurav = _part("gurav"); ard = _part("ard"); coil = foes._thing("coil", Vector3.ZERO); coil.visible = false
+	flee = Flee.new(); flee.D = self; add_child(flee); saga = Saga.new(); saga.D = self; add_child(saga); tseej = Tseej.new(); tseej.D = self; add_child(tseej); hongor = Hongor.new(); hongor.D = self; add_child(hongor); power = Power.new(); power.D = self; add_child(power); road = Road.new(); road.D = self; add_child(road); signs = Signs.new(); signs.D = self; add_child(signs); coda = Coda.new(); coda.D = self; mur = _part("mur"); ger = _part("ger"); naimaa = _part("naimaa"); gol = _part("gol"); gurav = _part("gurav"); ovoo = _part("ovoo5"); shagai = _part("shagai"); jil = _part("jil"); aya = _part("ayalguu"); haalga = _part("haalga"); ard = _part("ard"); coil = foes._thing("coil", Vector3.ZERO); coil.visible = false
 	trail = MeshInstance3D.new(); trail.mesh = ImmediateMesh.new(); trail.material_override = _mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; varying vec4 vc; void vertex(){ vc = COLOR; } void fragment(){ float e = smoothstep(.62, .90, UV.y); float a = smoothstep(0., .45, UV.y) * (1. - smoothstep(.97, 1., UV.y)); ALBEDO = mix(vc.rgb, vec3(1.), e); ALPHA = vc.a * a * smoothstep(0., .45, UV.x) * mix(.72, 1., e); }"); trail.custom_aabb = AABB(Vector3(-90, -5, -330), Vector3(180, 30, 370)); add_child(trail)
 	cam.fov = FOV; cam.near = 0.3; cam.far = 60.0; add_child(cam); cam.current = true
 	font = ThemeDB.fallback_font
@@ -162,7 +163,7 @@ void fragment(){
 	ui = Control.new(); ui.mouse_filter = Control.MOUSE_FILTER_IGNORE; cl.add_child(ui); ui.draw.connect(_draw_all); quest = Quest.new(); quest.D = self; ui.add_child(quest); add_child(coda)
 	f3 = Tul3.new(); f3.D = self; add_child(f3)
 	var sh_ := Suuder.new(); sh_.D = self; add_child(sh_); fx = Toos.new(); fx.D = self; add_child(fx)
-	davaa = Davaa.new(); davaa.D = self; add_child(davaa); plays = [mur, ger, naimaa, gol, gurav, ard, signs, road, coda, davaa]
+	davaa = Davaa.new(); davaa.D = self; add_child(davaa); plays = [mur, ger, naimaa, gol, gurav, ard, ovoo, shagai, jil, aya, haalga, signs, road, coda, davaa]
 	if Zaavar.off: solve_puzzles()
 	menu = Menu.new(); menu.D = self; add_child(menu); save = Save.new(); save.D = self; duu = Duu.new(); duu.D = self; add_child(save); add_child(duu)   # сүүлд: бусад хэсэг бүгд бэлэн
 	get_viewport().size_changed.connect(_fit); _fit(); _camera(1.0); _warm(); var bel := preload("res://beldel.gd").new(); bel.D = self; add_child(bel)
@@ -190,8 +191,9 @@ func using() -> Node3D:   # яг энд хийх зүйлтэй үзэгдэл
 	for s in plays: if s != coda and s.use() != "": return s
 	return null
 func solve_puzzles(v := true) -> void:   # шалгалтад: эхний 4 оньсогыг тайлсан, эсвэл цоо шинэ болгоно
-	mur.restore({"solved": 3, "seen": {"talk": true, "false": true, "utas": true}} if v else {}); ger.restore({"done": v}); naimaa.restore({"met": v, "gone": v}); gol.restore({"done": v, "across": v, "met": v, "gave": 0 if v else -1}); gurav.restore({"done": v}); quest.sync()
-func puzzles_done(id: String) -> bool: return {"mur": mur.solved >= 3, "ger": ger.done, "gol": gol.done, "gurav": gurav.done}.get(id, true)   # эхний 4 оньсого
+	mur.restore({"solved": 3, "seen": {"talk": true, "false": true, "utas": true}} if v else {}); ger.restore({"done": v}); naimaa.restore({"met": v, "gone": v}); gol.restore({"done": v, "across": v, "met": v, "gave": 0 if v else -1}); gurav.restore({"done": v}); solve_land(v); quest.sync()
+func solve_land(v := true) -> void: for p in [ovoo, shagai, jil, aya, haalga]: p.restore({"done": v, "seen": {"land": true} if v else {}})   # сахиулын нутаг
+func puzzles_done(id: String) -> bool: return {"mur": mur.solved >= 3, "ger": ger.done, "gol": gol.done, "gurav": gurav.done, "ovoo": ovoo.done, "shagai": shagai.done, "jil": jil.done, "aya": aya.done}.get(id, true)   # эхний 4 оньсого
 func buttons() -> Dictionary:
 	var c := func(x: float, y: float) -> Vector2: return Vector2(size.x - x * u(), size.y - y * u())
 	var all := {"hit": [c.call(96, 86), 46.0 * u()], "dodge": [c.call(200, 54), 34.0 * u()], "duck": [c.call(184, 138), 34.0 * u()], "jump": [c.call(98, 188), 36.0 * u()]}

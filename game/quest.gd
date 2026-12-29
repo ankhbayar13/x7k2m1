@@ -20,6 +20,11 @@ var LIST := [
 	{"id": "am", "say": "Хонгор руу буцаж гүй", "tall": 1.4, "at": func(): return D.ard.at(D.Field.HOLD), "done": func(): return D.hongor.saved()},
 	{"id": "tseej", "say": "Алтанцээжтэй уулз", "tall": 1.45, "at": func(): return D.tseej.body.position, "done": func(): return D.tseej.done or not D.tseej.state in ["wait", "meet"]},
 	{"id": "door", "say": "Сүүдрийн хаалгыг нээ", "tall": 1.3, "at": func(): return D.tseej.goal_at(), "done": func(): return D.tseej.done},
+	{"id": "ovoo", "say": "Нурсан овоог зас", "tall": 1.9, "at": func(): return D.ovoo.goal_at(), "done": func(): return D.puzzles_done("ovoo"), "live": func(): return D.ovoo.words()},
+	{"id": "shagai", "say": "Шагайтай хаалгыг нээ", "tall": 2.0, "at": func(): return D.shagai.goal_at(), "done": func(): return D.puzzles_done("shagai")},
+	{"id": "jil", "say": "Арван хоёр жилийг байранд нь тавь", "tall": 1.2, "at": func(): return D.jil.goal_at(), "done": func(): return D.puzzles_done("jil")},
+	{"id": "aya", "say": "Намгийн цэцгүүдийг сонс", "tall": 1.4, "at": func(): return D.aya.goal_at(), "done": func(): return D.puzzles_done("aya")},
+	{"id": "gate", "say": "Чулуун хаалга руу оч", "tall": 3.4, "at": func(): return D.haalga.goal_at(), "done": func(): return D.haalga.done},
 	{"id": "avarga", "say": "Ойн аваргыг ол", "tall": 4.0, "at": func(): return D.foes.avarga().home, "done": func(): return won.has("avarga")},
 	{"id": "stone", "say": "Том чулууг «Хүч»-ээр хагал", "tall": 2.3, "at": func(): return D.road.stone_at() + Vector3(0, 0, 1.3), "done": func(): return D.road.broken},
 	{"id": "rim", "say": "Ойн зах руу гар", "tall": 1.6, "at": func(): return D.road.rim_at(), "done": func(): return D.road.ended}]
@@ -45,7 +50,7 @@ var grid := AStarGrid2D.new()
 var box := StyleBoxFlat.new()
 
 func _ready() -> void:
-	for g in D.Ehlel.GUARDS: LIST.insert(LIST.find_custom(func(q): return q.id == g.before), {"id": "g_" + g.id, "say": g.say, "tall": 1.3, "at": func(): return D.ehlel.at(g.id), "done": func(): return D.ehlel.beaten(g.id)})   # замын тулаанууд (ehlel.gd)
+	for g in D.Ehlel.GUARDS: LIST.insert(LIST.find_custom(func(q): return q.id == g.before), {"id": "g_" + g.id, "say": g.say, "tall": 1.3, "at": func(): return D.ehlel.at(g.id) if not g.has("mark") else D.haalga.at(g.mark), "done": func(): return D.ehlel.beaten(g.id)})   # замын тулаанууд (ehlel.gd)
 	mouse_filter = MOUSE_FILTER_IGNORE; set_anchors_preset(PRESET_FULL_RECT); box.anti_aliasing = true; _grid(); now = _first()
 func keep() -> Dictionary: return {"won": won}   # бусад нь тухайн хэсгийнхээ төлвөөс мэдэгдэнэ
 func restore(d: Dictionary) -> void: won = d.get("won", {})
@@ -169,7 +174,7 @@ func room() -> float: return D.bar("tilt").position.x - (22 + 4 + 40) * D.u()   
 func line_box() -> Rect2:   # зүүн дээд булан; багтахгүй бол тохируулагчийн доор
 	var k: float = D.u(); var top := room() > 128 * k; var L := _rows(line(), ((room() if top else 210 * k) - 40 * k)); var w := 0.0
 	for s in L: w = maxf(w, _wide(s, _font()))
-	return Rect2(40 * k, (11 if top else 62) * k, w + 40.5 * k, (15 + 19 * float(D.ts()) * L.size()) * k)
+	return Rect2(40 * k, (11 if top else (62 if D.bag.toast.is_empty() else 112)) * k, w + 40.5 * k, (15 + 19 * float(D.ts()) * L.size()) * k)
 func _t(s: String, p: Vector2, z: float, c: Color) -> void:   # голлуулсан бичвэр
 	var f := int(z * D.u()); var q := p + Vector2(-_wide(s, f) / 2, f * 0.35); draw_string_outline(D.font, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, f, int(z * 0.24 * D.u()), Color(DARK, c.a)); draw_string(D.font, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, f, c)
 func _gem(p: Vector2, r: float, c: Color) -> void: draw_colored_polygon(PackedVector2Array([p + Vector2(0, -r), p + Vector2(r * 0.72, 0), p + Vector2(0, r), p + Vector2(-r * 0.72, 0)]), c)

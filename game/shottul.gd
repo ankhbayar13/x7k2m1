@@ -19,6 +19,7 @@ func _initialize() -> void:
 	if OS.has_environment("MET"): D.munkh.state = "follow"; D.munkh.body.position = D.field.solve(Vector3(-0.6, 0, 1.4)); D.munkh.trail = []
 	var kind := OS.get_environment("KIND") if OS.has_environment("KIND") else "navch"; var M: Node3D = D.foes.all.filter(func(f): return f.kind == kind)[0]
 	if OS.has_environment("IDX"): M = D.foes.all[int(OS.get_environment("IDX"))]; kind = M.kind
+	if M.guard in D.ehlel.LATE: D.ehlel.won.erase(M.guard); D.ehlel._sync(); D.haalga.seen.land = true   # сахиулын нутгийн мангас
 	var side_: bool = a[1] == "side"; if side_: T.pick = "side"
 	for f in D.foes.all: if f != M: f.on = false; f.wait = 1e9; f.visible = false
 	if OS.has_environment("AT"): var q := OS.get_environment("AT").split_floats(","); M.home = D.field.solve(Vector3(q[0], 0, q[1])); M.position = M.home
@@ -67,7 +68,7 @@ func _initialize() -> void:
 			if not seen.has(key) and m.t > {"wind_leap": 0.6, "wind_roll": 0.65, "wind_spit": 0.7, "wind_dive": 0.6, "wind_pop": 0.5, "wind_bite": 0.5, "roll": 0.25, "dive": 0.25, "dizzy": 0.5, "under": 0.4, "wind_sweep": 0.55, "leap": 0.2, "die": 0.7, "sweep": 0.15}.get(m.act, 0.12): seen[key] = 1; await shoot(key.replace("+", "_")); tris = maxi(tris, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)); draws = maxi(draws, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 	go(Vector3.ZERO); ok(fur < T.R and out < T.R + 0.1, "inside the ring: hero %.2f, monster %.2f of %.1f, centre %s" % [fur, out, T.R, T.mid]); ok(off < n * 0.06, "monster off the screen %d of %d frames" % [off, n]); print("%s: %.1f s, hp %d, foe %d, hits %s, slings %d, acts %s, tris %d, draws %d" % [a[1], n / 60.0, D.hp, D.mhp, hits, used, acts, tris, draws])
 	var N := {}; for q in D.duu.log: N[q[1]] = N.get(q[1], 0) + 1
-	print("sounds ", N); ok(N.has("~fight") and (a[1] == "lose" or a[1] == "run" or (N.has("hit") or N.has("clank")) and N.has("swing")), "sounds")
+	print("sounds ", N); ok(N.has("~fight") and (a[1] == "lose" or kind == "heree" and a[1] == "naive" or a[1] == "run" or (N.has("hit") or N.has("clank")) and N.has("swing")), "sounds")
 	if a[1] == "run": print("bad ", bad); quit(); return
 	await wait(70); await shoot("after"); ok(not T.on and not D.fight and D.trans < 0.0 and D.cam.fov == D.FOV and not T.mist.visible, "back to the forest"); var won: bool = a[1] == "win" or D.mhp <= 0.0
 	ok(D.mhp <= 0.0 if a[1] == "win" else true, "won" if won else "lost"); ok(M.on != won and (won or D.hero.position.distance_to(was) < 0.4), "monster and place as expected"); ok(D.foes.shots.is_empty() and D.foes.bits.is_empty() and D.nums.size() < 3, "clean")

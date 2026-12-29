@@ -3,6 +3,7 @@ extends "res://foe.gd"
 const HIGH := 0.56
 var low := false; var spat := 0; var again := false; var hitted := false; var way := 1.0
 func _init() -> void: kind = "ervee"; rig("ervee", {"wingL": "body", "wingR": "body", "hindL": "body", "hindR": "body", "tail": "body"})
+func high() -> float: return HIGH
 func hint() -> String: return {"wind_spit": "Үсэр!" if low else "Суу!", "wind_dive": "Суу!", "rest": "Одоо цохь!" if t < 0.9 else ""}.get(act, "")
 func reached(h: float) -> bool: return h - lift > -0.62 and h - lift < 0.75
 func solid() -> bool: return lift < 0.4
