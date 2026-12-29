@@ -52,15 +52,12 @@ const STATUE: Array[Vector2] = [Vector2(-1.55, -150.3), Vector2(0.0, -150.7), Ve
 const BOSS_SPOT := Vector2(0.0, -172.0)
 const NET := Vector2(-3.3, -175.15)
 const NET_R := 1.12
-# Хонгор (hongor.gd): чөлөөний төв, морь, түүний зүг, ороонгын гурван үндэс, уулзах үеийн байр [Хонгор, Жангар, Мөнх]
+# Хонгор (hongor.gd, ard.gd): морь нь чөлөөнд хүлээнэ, өөрөө хавцлын нарийн амыг барина
 const GLEN := Vector2(11.0, -154.0)
 const HORSE := GLEN + Vector2(0.25, -0.45)
 const HORSE_YAW := -60.0
-const THORN: Array[Vector2] = [GLEN + Vector2(-1.35, -1.85), GLEN + Vector2(2.4, -1.2), GLEN + Vector2(1.5, 1.45)]
-const RED := GLEN + Vector2(-0.85, 0.35)
-const RED_J := GLEN + Vector2(-1.8, 0.55)
-const RED_M := GLEN + Vector2(-2.38, 1.02)
 const VALLEY: Array[Vector2] = [Vector2(4.6, -170.4), Vector2(9.0, -167.6), Vector2(12.2, -161.6), Vector2(11.0, -154.0)]   # боссын талбайгаас морь руу
+const HOLD := Vector2(0.45, -185.9)      # Хонгорын зогсох газар: хойд хоолой
 const AMAN := Vector2(0.0, -183.0)       # Хонгорын барьж зогсдог нарийн ам
 # Алтанцээж, сүүдрийн оньсого (tseej.gd): чөлөө газрын төв, хаалгатай хад (урд талынх нь гол), толин чулуу 1-3, хөшөө [хүн, шувуу, хүн], гал, суух газар, ярих үеийн хоёрын байр
 const SEER := Vector2(-2.2, -194.0)

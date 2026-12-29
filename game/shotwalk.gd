@@ -34,7 +34,7 @@ func _initialize() -> void:
 		for i in range(1, L.size()):
 			var p: PackedVector2Array = D.quest.route(Vector3(L[i - 1][1].x, 0, L[i - 1][1].y), Vector3(L[i][1].x, 0, L[i][1].y)); var l := 0.0; for q in range(1, p.size()): l += p[q].distance_to(p[q - 1])
 			sum += l; print("  %s -> %s: %.0f м, шулуун %.0f" % [L[i - 1][0], L[i][0], l, L[i][1].distance_to(L[i - 1][1])])
-		print("  нийт %.0f м" % sum); ok(D.quest.route(Vector3(G.BOSS_SPOT.x, 0, G.BOSS_SPOT.y), D.hongor.body.position).size() > 40 and G.BOSS_SPOT.distance_to(G.RED) > 17.0, "Hongor is out of sight of the boss")
+		print("  нийт %.0f м" % sum); ok(D.quest.route(Vector3(G.BOSS_SPOT.x, 0, G.BOSS_SPOT.y), D.hongor.body.position).size() > 20 and G.BOSS_SPOT.distance_to(G.HOLD) > 12.0, "Hongor is away from the boss")
 	elif a == "flood":
 		D.signs._open(); D.road._open(); for s in D.tseej.lock: s[1] = -1.0
 		F.grid.clear(); for s in F.solid.duplicate(): F.solid.erase(s); if s[1] > 0.0: F._block(s[0], s[1], s[2], s[3])

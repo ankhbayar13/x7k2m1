@@ -24,7 +24,7 @@ func save() -> void:
 	put(0.6, D.Field.BOSS_SPOT.y + 5.0, 180); D.peace = 0.0; for f in D.foes.all: if not f.big: f.on = false; f.wait = 1e9; f.visible = false
 	D.foes.all[-2].keen = true; D.hero.position = D.field.solve(D.foes.all[-2].home + Vector3(0, 0, 1.6)); await wait(10); await talk(); ok(not D.save.now(), "no save in the fight"); await win(); await wait(100); D.peace = 1e9; await trip("boss", "net"); ok(not D.foes.all[-2].on and D.saga.greeted, "boss stays away for now")
 	put(D.Field.NET.x + 1.4, D.Field.NET.y + 1.2, 200); await wait(20); await swing(func(): return not D.hongor.freed); await talk(); await wait(20); await trip("freed", "hongor"); ok(D.hongor.folk[0].visible or D.hongor._far(D.Field.NET) > 17.0, "people stand by the net")
-	put(D.Field.RED_J.x, D.Field.RED_J.y, 90); await wait(60); await talk(); await wait(20); ok(D.hongor.state == "root", "Hongor asked"); await cut(1); await trip("root", "root"); ok(D.hongor.cut() == 1, "one root stays cut"); await cut(3); await talk(); await wait(60); await trip("hongor", "avarga"); ok(D.hongor.gone and not D.hongor.body.visible, "Hongor left with the people")
+	D.peace = 0.0; put(D.Field.HOLD.x - .6, D.Field.HOLD.y + 2.0, 180); await wait(30); await talk(); await wait(20); ok(D.hongor.state == "escort", "Hongor asked"); await trip("escort", "ard"); await quick_hongor(); await wait(400); D.peace = 1e9; await trip("hongor", "avarga"); ok(D.ard.brought == 1 and D.flee.spared == 1, "choices kept: %d %d" % [D.ard.brought, D.flee.spared]); ok(D.hongor.gone and not D.hongor.body.visible, "Hongor left with the people")
 	D.peace = 0.0; put(1.2, D.Field.AVARGA_SPOT.y + 4.0, 180); D.foes.avarga().keen = true; D.hero.position = D.field.solve(D.foes.avarga().home + Vector3(0, 0, 2.5)); await wait(10); await talk(); await wait(80); ok(D.hongor.aid == "ready" and D.fight, "Hongor will come after a reload"); await win(); await wait(60); D.peace = 1e9; await trip("avarga", "stone"); ok(D.foes.avarga().calm, "giant sits healed"); ok(D.power.have and D.road.awake and D.signs.perch.visible, "power and green forest kept")
 	var t: String = FileAccess.get_file_as_string(FILE); var e: Dictionary = JSON.parse_string(t); e.parts.erase("road"); e.parts.erase("signs"); put_file(JSON.stringify(e)); await fresh(); D.peace = 1e9; await wait(200); ok(D.road.on and D.road.scene == "gain" and D.power.have, "save from before the ending: power given now"); await talk(); await wait(30); ok(now() == "stone", "then the stone")
 	D.signs.seen["seal"] = true; D.signs.closed("seal"); D.signs.chest = true; await wait(90); put(D.Field.BOULDER.x, D.Field.BOULDER.y + 2.2, 180); await wait(10); D.do("power"); await wait(100); ok(D.road.broken, "stone broken"); await trip("stone", "rim"); ok(D.signs.chest and D.signs.seen.has("seal") and D.signs.vine.all(func(v): return not v.visible), "hidden path stays open")
@@ -32,8 +32,9 @@ func save() -> void:
 	put(D.Field.RIM.x, D.Field.RIM.y + 3.0, 180); await wait(40); ok(D.road.on, "the meeting"); ok(not D.save.now(), "no save in a scene"); await talk(12000); await trip("end", "end"); ok(D.road.ended and not D.road.on, "chapter stays finished")
 	# хуучин, дутуу, эвдэрсэн хадгалалт
 	var s := FileAccess.get_file_as_string(FILE); var d: Dictionary = JSON.parse_string(s); d.parts.erase("saga"); d.parts["unknown"] = {"x": 1}; d.parts.bag.have["gone_item"] = 2; put_file(JSON.stringify(d)); await fresh(); ok(now() == "end" and not D.bag.have.has("gone_item"), "old save with missing and unknown parts"); put_file("{broken"); await fresh(); ok(now() == "munkh", "broken save starts anew")
-	# морийг түрүүлж суллаад хүмүүсээ үлдээсэн
-	D.munkh.state = "follow"; D.tseej.restore({"state": "done"}); D.quest.won["boss"] = true; D.hongor.state = "root"; put(D.Field.RED_J.x, D.Field.RED_J.y, 90); await wait(4); await cut(3); await talk(); await wait(30); await trip("horse_first", "net"); ok(D.hongor.body.ride and D.hongor.ride >= 1.0, "Hongor waits on the horse")
+	# ороонгоноос морь гаргадаг байсан хуучин даалгаврын хадгалалтууд
+	for q in [["root", false, "wait", {}, "net"], ["root", true, "wait", {}, "hongor"], ["saved", true, "saved", {}, "tseej"], ["wait", true, "saved", {"state": "done"}, "avarga"]]:
+		var z: Dictionary = JSON.parse_string(s); z.parts.erase("ard"); z.parts.erase("road"); z.parts.erase("signs"); z.parts.erase("coda"); z.parts.quest.won = {"boss": true}; z.parts.foes = {"boss": false, "wait": 30.0, "calm": false}; z.parts.tseej = q[3]; z.parts.hongor = {"state": q[0], "freed": q[1], "gone": q[0] == "saved", "left": [1, 0, 0], "net": 0 if q[1] else 2}; z.at = [0.0, 0.0, -170.0, 180.0]; put_file(JSON.stringify(z)); await fresh(); await wait(30); ok(D.hongor.state == q[2] and now() == q[4], "old %s, %s: %s, %s" % [q[0], q[1], D.hongor.state, now()])
 func put_file(s: String) -> void: D.save.on = false; var f := FileAccess.open(FILE, FileAccess.WRITE); f.store_string(s); f.close()
 func riddle_half() -> void:
 	var S: Node3D = D.tseej; var n := 0
@@ -43,13 +44,6 @@ func riddle_half() -> void:
 		elif S.talking() and S.L()[0] == "ask" and S.full: S.tap(S.answer_box(S.RIGHT).get_center())
 		else: S.tap(Vector2.ZERO)
 	S.tap(D.munkh.skip_box().get_center()); await wait(5); ok(not S.on and S.step_ == 1, "left the puzzle half way")
-func cut(n: int) -> void:
-	var G: Node3D = D.hongor; var F: Script = D.Field
-	for i in 3:
-		if G.left[i] <= 0 or G.cut() >= n: continue
-		var p: Vector2 = F.THORN[i] + (F.GLEN - F.THORN[i]).normalized() * 0.75; put(p.x, p.y, 0); await wait(4); var m := 0
-		while G.left[i] > 0 and m < 9 and not G.on: var w: Vector2 = F.THORN[i] - Vector2(D.hero.position.x, D.hero.position.z); D.yaw = rad_to_deg(atan2(w.x, w.y)); await wait(12); D.do("hit"); await wait(26); m += 1
-	ok(G.cut() == n or G.on, "%d roots cut" % n)
 func touch(p: Vector2) -> void: tap(3, p, true); await wait(2); tap(3, p, false); await wait(2)
 func menu() -> void:
 	var M: Node = D.menu; var c := func(n: String) -> Vector2: return M.area(M.boxes()[n]).get_center()

@@ -21,7 +21,7 @@ func _initialize() -> void:
 	if "alone" in a: ok(not S.on and D.bag.toast.size() > 0, "without Munkh: no talk, a hint"); if pic: await shoot(o + "/s_alone.png")
 	if "alone" in a: n = await walk(F.DOOR, 500); ok(D.hero.position.z > -197.2, "door shut %s" % D.hero.position); print("bad ", bad); quit(); return
 	ok(S.on and S.state == "meet", "meets after %d" % n); var mid: Vector2 = D.size * Vector2(.5, .3); var t0 := 0; var seen := {}
-	if "skip" in a: await wait(30); await touch(D.munkh.skip_box().get_center()); ok(S.line == 6, "skip goes to the riddle"); await touch(D.munkh.skip_box().get_center()); ok(S.full, "riddle shown whole")
+	if "skip" in a: await wait(30); await touch(D.munkh.skip_box().get_center()); ok(S.line == S.ASK, "skip goes to the riddle"); await touch(D.munkh.skip_box().get_center()); ok(S.full, "riddle shown whole")
 	while S.state == "meet" and t0 < 5000:
 		var l: int = S.line; await wait(1); t0 += 1; if S.line != l or S.state != "meet": continue
 		if not seen.has(l) and (S.t > 1.2 or S.full): seen[l] = 1; if pic: await shoot(o + "/s_t%d.png" % l)

@@ -1,4 +1,4 @@
-# Алтанцээж: манан дундах галын дэргэд уулзах, оньсого таах, толин чулуугаар гэрэл тусгаж гурван хөшөөний сүүдрээр хаалга гаргах, «Туулийн хуудас» (docs/ZOHIOL.txt, 4.1). D = demo.gd
+# Алтанцээж: манан дундах галын дэргэд уулзах, оньсого таах, толин чулуугаар гэрэл тусгаж гурван хөшөөний сүүдрээр хаалга гаргах, «Туулийн хуудас» (docs/ZOHIOL.txt, 6). D = demo.gd
 # state: wait -> meet (яриа) -> puzzle (on: тоглож байна) -> open (хад нээгдэнэ) -> last (сүүлийн үг) -> page -> done. Мөнхтэй уулзаагүй бол ярихгүй: гурав дахь аяга эзэнгүй.
 # Байрлал field.gd SEER, DOOR, MIRROR, STONES..., загвар env/seer.glb (tools/build_seer.py), дүр d3/tseej3d.gd
 extends Node3D
@@ -10,15 +10,24 @@ const PLAY := {
 	"meet": [
 		["s", "Удлаа шүү. Цай хөрөх нь.", "wow", "wow", "calm", ""],
 		["j", "Та биднийг ирэхийг мэдсэн юм уу?", "wow", "doubt", "calm", "open"],
-		["s", "Би олон юм мэднэ. Замд чинь нэг улаан үстэй залуу хүлээж байгаа, би явуулсан юм.", "wow", "wow", "happy", ""],
-		["s", "Харин чи өөрийгөө мэдэх үү?", "calm", "calm", "wise", ""],
+		["s", "Би олон юм мэднэ. Харин чи өөрийгөө мэдэх үү?", "calm", "calm", "wise", ""],
 		["hush", "", "sad", "sad", "wise", ""],
-		["s", "Тэгвэл амархнаас нь эхэлье.", "calm", "calm", "happy", ""],
+		["j", "Мангас миний сэлмээс айсан. Би өөрөө айлгасангүй.", "sad", "sad", "calm", "chest"],
+		["s", "Сэлэм эзнийхээ унтаж байгааг мэддэг. Чи сэрэхэд тэр ч сэрнэ.", "wow", "wow", "wise", ""],
+		["m", "Жангар сэрүүн байна шүү дээ.", "calm", "doubt", "happy", "open"],
+		["s", "Нүд нь сэрүүн байна, хүү минь.", "calm", "wow", "happy", ""],
+		["s", "Амархнаас нь эхэлье.", "calm", "calm", "happy", ""],
 		["ask", "Өглөө урт, үдэд богино. Гэрэлд дагаж, харанхуйд алга болно. Тэр юу вэ?", "calm", "doubt", "sly", ""],
 		["j", "Сүүдэр!", "bold", "happy", "happy", "chest"]],
-	"last": [["s", "Санаж яв. Сүүдэр байгаа газар түүнийг үүсгэсэн нэг юм заавал бий.", "wow", "wow", "wise", "point"]]}
+	"last": [
+		["s", "Энэ хаалганы цаана сахиулын нутаг бий.", "wow", "wow", "wise", "point"],
+		["s", "Зүрхэнд нь хүрэхийн тулд дөрвөн дэнг асаах хэрэгтэй.", "calm", "wow", "calm", ""],
+		["s", "Сахиул хүчтэнд биш, ёс мэддэг хүнд замаа нээдэг байсан.", "calm", "calm", "wise", ""],
+		["j", "Байсан гэж үү?", "wow", "wow", "calm", ""],
+		["s", "Санаж яв. Сүүдэр байгаа газар түүнийг үүсгэсэн нэг юм заавал бий.", "wow", "wow", "wise", "point"]]}
 const ANSWERS := ["Утаа", "Сүүдэр", "Салхи"]
 const RIGHT := 1
+const ASK := 9                       # PLAY.meet дахь оньсогын мөр
 const PAGE := ["Алтанцээж", ["Туульд гардаг", "Өнгөрсөн 99, ирээдүйн 99 жилийг хардаг мэргэн."], ["Бидний зохиосон", "Ойд цай бэлдэж хүлээсэн нь."]]
 const HINT := ["Гэрлийг дараагийн толинд тусга", "Гэрлийг дараагийн толинд тусга", "Гурван сүүдрийг нийлүүлж хаалга болго"]
 # толь: [эхний өнцөг, бага, их] градус, 0 нь хойш (-z), + нь баруун тийш. Зөв өнцгийг байрлалаас нь бодно
@@ -135,7 +144,7 @@ func begin(n: String) -> void: state = n; on = true; line = -1; _calm(); next()
 func next() -> void:
 	line += 1; t = 0.0; full = false; if line >= PLAY[state].size(): _over(); return
 	var l := L(); var H: Node3D = D.hero; var B: Node3D = D.munkh.body; H.face.hush(); B.face.hush(); body.face.hush(); H.face.mood = l[2]; B.face.mood = l[3]; body.face.mood = l[4]; rows = _wrap(l[1], D.munkh.text_box().size.x - 52 * D.u(), 19)
-	H.gesture(D.munkh.GEST[l[5]] if l[0] == "j" and l[5] != "" else {}); H.hand = [2, 2] if l[0] == "j" and l[5] != "" else [0, 0]; H.hands(); B.gesture({}); body.gesture(T3.POSE[l[5]] if l[0] == "s" and l[5] != "" else {})
+	H.gesture(D.munkh.GEST[l[5]] if l[0] == "j" and l[5] != "" else {}); H.hand = [2, 2] if l[0] == "j" and l[5] != "" else [0, 0]; H.hands(); B.gesture(D.munkh.GEST[l[5]] if l[0] == "m" and l[5] != "" else {}); body.gesture(T3.POSE[l[5]] if l[0] == "s" and l[5] != "" else {})
 	H.face.look = Vector2(0, -3) if l[0] == "hush" else Vector2(0.8, -0.6); B.face.look = Vector2(0.8, 0.0); body.face.look = Vector2(-0.6, 1.0)
 	if l[0] != "hush": who().speak(l[1])
 	D.ui.queue_redraw()
@@ -178,7 +187,7 @@ func tap(p: Vector2) -> void:
 	elif state == "open": return
 	elif D.munkh.skip_box().grow(8 * D.u()).has_point(p):
 		if state == "puzzle": leave()
-		elif state == "meet" and line < 6: line = 5; next()   # оньсого хүртэл алгасна
+		elif state == "meet" and line < ASK: line = ASK - 1; next()   # оньсого хүртэл алгасна
 		elif state == "meet" and L()[0] == "ask": who().hush(); full = true
 		else: _over()
 	elif talking():
@@ -244,12 +253,14 @@ func _camera(d: float) -> void:
 		var l := L(); var s := body.position
 		if line == 0 or l[0] == "hush": A = at(F.FIRE).lerp(at(F.SEER_J), .30) + Vector3(0, .42, 0); f = 5.2; r = 16.0; up = 13.0
 		elif l[0] in ["s", "ask"]: A = s + Vector3(-.02, .50 if l[0] == "s" else .46, 0); f = 2.7 if l[0] == "s" else 3.1; r = -5.0; up = 6.0
+		elif l[0] == "m": A = D.munkh.body.position + Vector3(0, .58, 0); f = 2.5; r = 128.0; up = 5.0
 		else: A = at(F.SEER_J) + Vector3(.16, .70, .10); f = 3.1; r = 112.0; up = 6.0
 	elif state == "puzzle": var v: Array = VIEW[step_]; A = v[0] + Vector3(F.SEER.x, 0, F.SEER.y); f = v[1]; r = v[2]; up = v[3]; k = 1.0 - exp(-d * 2.6)
 	elif state == "open": A = at(F.DOOR) + Vector3(-.35, .78, 0); f = 7.2; r = 24.0; up = 13.0; k = 1.0 - exp(-d * 1.8)
+	elif state == "last" and L()[0] == "j": A = D.hero.position + Vector3(0, .74, 0); f = 2.8; r = 40.0; up = 4.0
 	elif state == "last": A = body.position + Vector3(-.10, .74, 0); f = 3.5; r = -14.0; up = 4.0
 	else: A = body.position + Vector3(.95, .74, 0); f = 4.0; r = -14.0; up = 3.0
-	if absf(r - turn) > 60.0 or state == "last" and aim.distance_to(A) > 1.2: turn = r; aim = A; far = f; lift = up
+	if absf(r - turn) > 60.0 or talking() and aim.distance_to(A) > 1.2 and state == "last": turn = r; aim = A; far = f; lift = up
 	aim = aim.lerp(A, k); far = lerpf(far, f, k); turn = lerpf(turn, r, k); lift = lerpf(lift, up, k)
 	var z := Basis.from_euler(Vector3(deg_to_rad(-lift), deg_to_rad(turn), 0)); var c: Camera3D = D.cam; c.position = aim - z.y * far * (0.05 if talking() else 0.0) + z.z * far; c.position.y = maxf(c.position.y, F.base(c.position.x, c.position.z) + 0.25); c.basis = z * Basis(Vector3.BACK, PI / 2) if D.side else z; D.tilt = lift; D.dist = far; D.field.follow(D.hero.position + Vector3(0, 0.5, 0), c.position)
 
@@ -269,7 +280,7 @@ func draw(ui: Control) -> void:
 	var s: Rect2 = N.skip_box(); N._box(ui, s, Color(0.10, 0.11, 0.14, 0.72), Color(YELLOW, 0.7), 1.5, 18); D._text("Гарах" if state == "puzzle" else "Алгасах", s.get_center(), 14)
 	if state == "puzzle": _guide(ui); return
 	var l := L(); if l[1] == "": return
-	var r: Rect2 = N.text_box(); N._box(ui, r, Color(0.09, 0.08, 0.09, 0.90), YELLOW, 2.5, 14); var j: bool = l[0] == "j"; var w := (108.0 if j else 142.0) * k; var tag := Rect2(r.position.x + 22 * k if j else r.end.x - 22 * k - w, r.position.y - 19 * k, w, 32 * k); N._box(ui, tag, Color(0.16, 0.30, 0.62) if j else Color(0.13, 0.36, 0.24), YELLOW, 2.0, 16); D._text("Жангар" if j else "Алтанцээж", tag.get_center(), 17)
+	var r: Rect2 = N.text_box(); N._box(ui, r, Color(0.09, 0.08, 0.09, 0.90), YELLOW, 2.5, 14); var j: bool = l[0] == "j"; var w := (108.0 if l[0] in ["j", "m"] else 142.0) * k; var tag := Rect2(r.position.x + 22 * k if j else r.end.x - 22 * k - w, r.position.y - 19 * k, w, 32 * k); var m: bool = l[0] == "m"; N._box(ui, tag, Color(0.16, 0.30, 0.62) if j else Color(0.68, 0.36, 0.10) if m else Color(0.13, 0.36, 0.24), YELLOW, 2.0, 16); D._text("Жангар" if j else "Мөнх" if m else "Алтанцээж", tag.get_center(), 17)
 	var c: int = l[1].length() if full else int(who().at); var y := r.position.y + (r.size.y - (rows.size() - 1) * 26 * float(D.ts()) * k) / 2 + 9 * k
 	for q in rows:
 		if c > 0: ui.draw_string(D.font, Vector2(r.position.x + 26 * k, y), q.left(c), HORIZONTAL_ALIGNMENT_LEFT, -1, int(19 * float(D.ts()) * k), Color(1, 0.97, 0.90))
@@ -291,10 +302,15 @@ func page(ui: Control, PAGE: Array, t: float, head := "Туулийн хууда
 	var k: float = D.u(); var N: Node3D = D.munkh; var a := smoothstep(0.3, 0.9, t); if a <= 0.0: return
 	var w := minf(400 * k, D.size.x * 0.56); var r := Rect2(D.size.x - w - 40 * k, 34 * k + (1.0 - a) * 30 * k, w, D.size.y - 68 * k); N._box(ui, r, Color(0.95, 0.88, 0.72, 0.97 * a), Color(0.62, 0.40, 0.14, a), 4.0, 14); ui.draw_rect(r.grow(-11 * k), Color(0.72, 0.50, 0.20, 0.8 * a), false, 1.5 * k)
 	var ink := Color(0.24, 0.13, 0.06, a); var red := Color(0.62, 0.18, 0.10, a); var x := r.position.x + 32 * k; var y := 0.0; var put := func(h: float, s: String, z: float, c: Color) -> void: ui.draw_string(D.font, Vector2(x, r.position.y + 46 * k + h), s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(z * k), c)
+	var z := 19.0; var fits := func() -> bool: 
+		var h: float = 88 * k
+		for p in PAGE.slice(1): h += 39 * k + _wrap(p[1], w - 64 * k, z).size() * z * 1.37 * float(D.ts()) * k
+		return h < r.size.y - 100 * k
+	while z > 13.0 and not fits.call(): z -= 1.0   # нарийн дэлгэцэнд багтаана
 	put.call(y, head, 15, red); y += 38 * k; put.call(y, PAGE[0], 32, ink); y += 16 * k; ui.draw_line(Vector2(x, r.position.y + 46 * k + y), Vector2(r.end.x - 32 * k, r.position.y + 46 * k + y), Color(0.72, 0.50, 0.20, a), 2 * k); y += 34 * k
 	for p in PAGE.slice(1):
 		put.call(y, p[0], 16, red); y += 27 * k
-		for q in _wrap(p[1], w - 64 * k, 19): put.call(y, q, 19, ink); y += 26 * float(D.ts()) * k
+		for q in _wrap(p[1], w - 64 * k, z): put.call(y, q, z, ink); y += z * 1.37 * float(D.ts()) * k
 		y += 12 * k
 	if t > 0.9: var b := Rect2(r.get_center().x - 62 * k, r.end.y - (58 if r.position.y + 46 * k + y < r.end.y - 36 * k else 20) * k, 124 * k, 38 * k); N._box(ui, b, Color(0.42, 0.22, 0.10), YELLOW, 2.0, 18); D._text("Хаах", b.get_center(), 17)
 func mark() -> void:   # газрын зураг дээрх тэмдэг: уулзаагүй бол толгой дээр нь, оньсого дутуу бол толин дээр

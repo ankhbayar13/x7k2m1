@@ -27,3 +27,23 @@ func _initialize() -> void:
 		tap(1, hit, true); await wait(2); print(D.hero.act_name); await wait([10, 9, 17][n]); await snap(o + "/%d_hit.png" % (4 + n)); tap(1, hit, false); await wait([10, 10, 30][n])
 	tap(1, dg, true); await wait(9); print(D.hero.act_name); await snap(o + "/7_hop.png"); tap(1, dg, false)
 	await wait(30); print("fps ", D.fps, " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)); quit()
+
+func quick_hongor(most := 40000) -> void:   # тор тайрагдсанаас Хонгор явтал хурдан өнгөрүүлнэ (ard.gd): тулааныг шууд ялж, газар газарт нь шилжинэ
+	var F: Script = D.Field; var P: Node3D = D.ard; var G: Node3D = D.hongor; var go := func(p: Vector2) -> void: D.hero.position = D.field.solve(Vector3(p.x, 0, p.y)); D.v = Vector3.ZERO; D.look = D.hero.position; if P.pair(): D.munkh.body.position = D.hero.position + Vector3(.4, 0, .5); D.munkh.trail = [D.hero.position]
+	while not (G.saved() and not P.on) and most > 0:
+		await wait(6); most -= 6; D.peace = 0.0
+		if G.on: G.tap(D.munkh.skip_box().get_center())
+		elif P.on:
+			if P.scene == "page": P.tap(Vector2.ZERO)
+			elif P.talking() and P.L_().size() > 4 and P.full: P.tap(P.choice_box(0).get_center())
+			else: P.tap(D.munkh.skip_box().get_center())
+		elif D.f3.on:
+			if D.f3.state == "fight" and D.over == 0.0: D.mhp = 0.0; D.over = 0.01
+		elif G.state in ["wait", "back"]: go.call(F.HOLD + Vector2(-.6, 2.0))
+		elif G.state == "escort":
+			if not P.near_: go.call(F.NET + Vector2(2.4, 1.6))
+			elif not D.ehlel.beaten("ard1"): go.call(P.WHERE.ard1)
+			elif P.brought < 0: go.call(P.HALF)
+			elif not D.ehlel.beaten("ard2"): go.call(P.WHERE.ard2)
+			else: go.call(F.HORSE + Vector2(-1.4, .9))
+			for n in G.folk: if P.near_: n.position = D.hero.position + Vector3(.3, 0, .8)

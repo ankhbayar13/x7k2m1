@@ -13,9 +13,10 @@ func _initialize() -> void:
 	while D.fight and n < 60 * 150:
 		n += 1; await wait(1)
 		if D.flee.on:
-			var l: int = D.flee.line; var g := "say%d%s" % [l, "b" if l == 2 and D.flee.t > 1.1 else ""]
-			if pic and i < 34 and not seen.has(g) and (D.flee.t > (1.0 if l != 1 else 1.7) or l == 2 and D.flee.t > 0.6): seen[g] = 1; await shoot(a, g)
-			elif D.flee.full and D.flee.t > 2.2: D.flee.tap(Vector2.ZERO)
+			var g: String = "say_" + D.flee.at_() + str(int(D.flee.t / .55)) if D.flee.L_()[0] in ["hush", "fog"] else "say_" + D.flee.at_()
+			if pic and i < 60 and not seen.has(g) and D.flee.t > (1.0 if D.flee.L_()[0] in ["b", "m", "j", "t"] else 0.0): seen[g] = 1; await shoot(a, g)
+			elif D.flee.asks(): await shoot(a, "ask") if pic else null; D.flee.tap(D.flee.choice_box(1 if OS.has_environment("CUT") else 0).get_center())
+			elif D.flee.full and D.flee.t > 2.2: D.flee.tap(D.flee.choice_box(0).get_center() if D.flee.asks() else Vector2.ZERO)
 			continue
 		var m: Node3D = D.mob; var ad: float = D.foes.ad; var w: float = 1.0; D.joy = Vector2.ZERO
 		if D.hp < hp0 and hp0 < 900.0: hits[m.act] = hits.get(m.act, 0) + 1

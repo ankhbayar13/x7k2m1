@@ -17,7 +17,7 @@ func _initialize() -> void:
 		while D.mhp > 0.0 and n < 300: await wait(1); n += 1; D._hurt_mob(9999, 1.0)
 		n = 0
 		while D.fight and n < 900:
-			if D.flee.on and n % 40 == 0: D.flee.tap(Vector2.ZERO)
+			if D.flee.on and n % 40 == 0: D.flee.tap(D.flee.choice_box(0).get_center() if D.flee.asks() else Vector2.ZERO)
 			await wait(1); n += 1
 		await wait(70); print("   left ", n, " on ", f.on, " visible ", f.visible, " fight ", D.fight, " trans ", D.trans); i += 1
 	quit()

@@ -57,7 +57,8 @@ var tseej: Node3D             # Алтанцээж: яриа, сүүдрийн �
 var hongor: Node3D            # Хонгор, морь, баригдсан хүмүүс (hongor.gd)
 var power: Node3D            # «Хүч» товч: хүчтэй сэлмийн цохилт (power.gd)
 var road: Node3D             # ой сэргэх, хаалт чулуу, ойн зах (road.gd)
-var mur: Node3D; var ger: Node3D; var naimaa: Node3D; var gol: Node3D; var gurav: Node3D   # эхний 4 оньсого, наймаачин
+var mur: Node3D; var ger: Node3D; var naimaa: Node3D; var gol: Node3D; var ard: Node3D               # Хонгорын хавцлын ам, хүмүүсийг хүргэх (ard.gd)
+var gurav: Node3D   # эхний 4 оньсого, наймаачин
 var plays: Array = []         # scene.gd-ээс удамшсан бүх үзэгдэл: нэг нь on бол зөвхөн тэр ажиллана. step() хэсэх үед, use() -> товчны үг ("" бол алга), pressed() дарахад
 var davaa: Node3D             # хадан даваа, сал (davaa.gd)
 var signs: Node3D            # замын жижиг үзэгдлүүд: тэмдэг, суудал, исгэрээ (signs.gd)
@@ -136,7 +137,7 @@ func _ready() -> void:
 	field = Field.new(); field.env = env; add_child(field); arena = Arena.new(); add_child(arena); hero = J.new(); add_child(hero); hero.set_process(false); hero.land = Field.height; hero.position = field.solve(Vector3(0.9, 0, -0.7))
 	foes = Foes.new(); foes.D = self; add_child(foes); mob = foes.all[0]
 	bag = Bag.new(); bag.D = self; add_child(bag); munkh = Munkh.new(); munkh.D = self; add_child(munkh); sling = Sling.new(); sling.D = self; add_child(sling)
-	flee = Flee.new(); flee.D = self; add_child(flee); saga = Saga.new(); saga.D = self; add_child(saga); tseej = Tseej.new(); tseej.D = self; add_child(tseej); hongor = Hongor.new(); hongor.D = self; add_child(hongor); power = Power.new(); power.D = self; add_child(power); road = Road.new(); road.D = self; add_child(road); signs = Signs.new(); signs.D = self; add_child(signs); coda = Coda.new(); coda.D = self; mur = _part("mur"); ger = _part("ger"); naimaa = _part("naimaa"); gol = _part("gol"); gurav = _part("gurav"); coil = foes._thing("coil", Vector3.ZERO); coil.visible = false
+	flee = Flee.new(); flee.D = self; add_child(flee); saga = Saga.new(); saga.D = self; add_child(saga); tseej = Tseej.new(); tseej.D = self; add_child(tseej); hongor = Hongor.new(); hongor.D = self; add_child(hongor); power = Power.new(); power.D = self; add_child(power); road = Road.new(); road.D = self; add_child(road); signs = Signs.new(); signs.D = self; add_child(signs); coda = Coda.new(); coda.D = self; mur = _part("mur"); ger = _part("ger"); naimaa = _part("naimaa"); gol = _part("gol"); gurav = _part("gurav"); ard = _part("ard"); coil = foes._thing("coil", Vector3.ZERO); coil.visible = false
 	trail = MeshInstance3D.new(); trail.mesh = ImmediateMesh.new(); trail.material_override = _mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; varying vec4 vc; void vertex(){ vc = COLOR; } void fragment(){ float e = smoothstep(.62, .90, UV.y); float a = smoothstep(0., .45, UV.y) * (1. - smoothstep(.97, 1., UV.y)); ALBEDO = mix(vc.rgb, vec3(1.), e); ALPHA = vc.a * a * smoothstep(0., .45, UV.x) * mix(.72, 1., e); }"); trail.custom_aabb = AABB(Vector3(-90, -5, -330), Vector3(180, 30, 370)); add_child(trail)
 	cam.fov = FOV; cam.near = 0.3; cam.far = 60.0; add_child(cam); cam.current = true
 	font = ThemeDB.fallback_font
@@ -161,7 +162,7 @@ void fragment(){
 	ui = Control.new(); ui.mouse_filter = Control.MOUSE_FILTER_IGNORE; cl.add_child(ui); ui.draw.connect(_draw_all); quest = Quest.new(); quest.D = self; ui.add_child(quest); add_child(coda)
 	f3 = Tul3.new(); f3.D = self; add_child(f3)
 	var sh_ := Suuder.new(); sh_.D = self; add_child(sh_); fx = Toos.new(); fx.D = self; add_child(fx)
-	davaa = Davaa.new(); davaa.D = self; add_child(davaa); plays = [mur, ger, naimaa, gol, gurav, signs, road, coda, davaa]
+	davaa = Davaa.new(); davaa.D = self; add_child(davaa); plays = [mur, ger, naimaa, gol, gurav, ard, signs, road, coda, davaa]
 	if Zaavar.off: solve_puzzles()
 	menu = Menu.new(); menu.D = self; add_child(menu); save = Save.new(); save.D = self; duu = Duu.new(); duu.D = self; add_child(save); add_child(duu)   # сүүлд: бусад хэсэг бүгд бэлэн
 	get_viewport().size_changed.connect(_fit); _fit(); _camera(1.0); _warm(); var bel := preload("res://beldel.gd").new(); bel.D = self; add_child(bel)
@@ -223,8 +224,7 @@ func _input(ev: InputEvent) -> void:
 		return
 	if menu.on: menu.input(ev); return
 	if flee.on:
-		if ev is InputEventScreenTouch and ev.pressed: flee.tap(to_l(ev.position))
-		elif ev is InputEventKey and ev.pressed and not ev.echo: flee.tap(Vector2.ZERO)
+		flee.input(ev)
 		return
 	if saga.on:
 		if ev is InputEventScreenTouch and ev.pressed: saga.tap(to_l(ev.position))
@@ -443,7 +443,7 @@ func _shift(d: float) -> void:
 	if trans >= 1.0: trans = -1.0; fog.visible = false
 func _enter(first: bool) -> void:
 	if not spot.is_empty(): _let_go(0.0)
-	back = hero.position; back_yaw = yaw; fell = mob.position; fight = true; field.visible = false; arena.visible = true; env.background_color = arena.fog; hero.land = Arena.flat; hero.position = Vector3(-1.35, 0, 0); hero.rotation_degrees.y = 90.0; yaw = 90.0; hero.act_name = ""; hero.lift = 0.0; hero.duck = 0.0; hero.spr.clear(); low = false; v = Vector3.ZERO; jv = 0.0; combo = 0; calm = 5.0
+	back = hero.position; back_yaw = yaw; fell = mob.position; fight = true; field.visible = false; arena.visible = true; arena.theme(mob.kind); env.background_color = arena.fog; hero.land = Arena.flat; hero.position = Vector3(-1.35, 0, 0); hero.rotation_degrees.y = 90.0; yaw = 90.0; hero.act_name = ""; hero.lift = 0.0; hero.duck = 0.0; hero.spr.clear(); low = false; v = Vector3.ZERO; jv = 0.0; combo = 0; calm = 5.0
 	over = 0.0; ate = false; hp = bag.stat("hp"); nums.clear(); foes.begin(); sling.begin(); hongor.fight_begin()
 	if first: _hurt_mob(hit(10), 1.0)
 	look = Vector3.ZERO; _camera(1.0); power.stop()

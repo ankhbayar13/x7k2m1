@@ -13,7 +13,9 @@ const PLAY := {
 		["m", "Ээжийн исгэрээ… Би исгэрье!", "calm", "bold", "pain", "pain", "self"],
 		["t", "Сүүдэр байгаа газар түүнийг үүсгэсэн юм заавал бий…", "bold", "calm", "pain", "pain", ""]],
 	"giant": [
-		["a", "Жижигхэн хоёр амттан өөрсдөө хүрээд ирэх нь тэр.", "wow", "scared", "", "idle", ""],
+		["hush", "", "wow", "wow", "", "idle", "net"],     # торон доторх гурван хүн; Жангар тэдэн рүү гүйнэ
+		["hush", "", "wow", "scared", "", "walk", "rise"],   # манан дундаас гарч ирнэ
+		["a", "Эднийг манаад уйдаж байлаа. Жижигхэн хоёр амттан өөрсдөө хүрээд ирэх нь тэр.", "wow", "scared", "", "idle", ""],
 		["m", "Энэ… энэ ярьдаг юм байна!", "wow", "scared", "", "idle", "guard"],
 		["j", "Чи мангас ярьдаггүй гэсэн биз дээ.", "calm", "scared", "", "idle", ""],
 		["m", "Урьд нь ярьдаггүй байсан!", "calm", "scared", "", "idle", ""]],
@@ -37,6 +39,8 @@ const PLAY := {
 		["a", "Зам нь уулсын цаагуур, хүмүүсийг чинь авч явсан зүгт.", "calm", "calm", "soft", "sit", ""],
 		["j", "Тэгвэл бидний зам нэг юм байна.", "bold", "happy", "kind", "sit", "chest"],
 		["hush", "", "wow", "wow", "kind", "touch", "gold"]]}   # аварга сэлмэнд хүрч, ир нь алтан гэрлээр гэрэлтэнэ; дараа нь road.gd gain()
+const STAND := Vector3(1.6, 0, -2.0) # Урт цагаан мангас ярихдаа зогсох газар, хаанаас алхаж гарах (home-оос)
+const BACK := Vector3(2.5, 0, -4.4)
 const FACE_A := 62.0                 # ярианд аварга энэ зүг рүү, хоёр баатар өөдөөс нь
 const AT_J := Vector3(2.45, 0, 0.75)
 const AT_M := Vector3(1.45, 0, 1.85)
@@ -52,8 +56,8 @@ func av() -> Node3D: return fig
 func keep() -> Dictionary: return {"met": met, "greeted": greeted}
 func restore(d: Dictionary) -> void: met = d.get("met", false); greeted = d.get("greeted", false); cloth.visible = not met
 func L() -> Array:
-	var l: Array = PLAY[name_][line]; if name_ != "giant" or line > 0 or D.hongor.freed: return l
-	l = l.duplicate(); l[1] = "Эднийг манаад уйдаж байлаа. " + l[1]; return l   # тор дотор хүмүүс байхад
+	var l: Array = PLAY[name_][line]; if name_ != "giant" or l[0] != "a" or not D.hongor.freed: return l
+	l = l.duplicate(); l[1] = l[1].trim_prefix("Эднийг манаад уйдаж байлаа. "); return l   # хуучин хадгалалт: тор хоосон
 func map() -> bool: return name_ != "stop"
 func meet(f: Node3D) -> bool:   # тулааны өмнөх яриа, нэг удаа
 	if f.kind == "boss":
@@ -75,7 +79,7 @@ func _g(p: Vector3) -> Vector3: return Vector3(p.x, F.height(p.x, p.z), p.z)
 func who() -> RefCounted: return {"j": D.hero.face, "t": D.hero.face, "m": D.munkh.body.face}.get(L()[0])
 func next() -> void:
 	line += 1; t = 0.0; full = false; if line >= PLAY[name_].size(): finish(); return
-	var l := L(); var H: Node3D = D.hero; var B: Node3D = D.munkh.body; var a := av(); H.face.hush(); B.face.hush(); a.hush(); H.face.mood = l[2]; B.face.mood = l[3]; a.face(l[4]); if a.act != l[5]: a.play(l[5])
+	var l := L(); var H: Node3D = D.hero; var B: Node3D = D.munkh.body; var a := av(); D.duu.play("roar", .8) if l[6] == "rise" else null; H.face.hush(); B.face.hush(); a.hush(); H.face.mood = l[2]; B.face.mood = l[3]; a.face(l[4]); if a.act != l[5] and (l[5] != "walk" or name_ == "giant"): a.play(l[5])
 	rows = D.munkh._wrap(l[1]); H.gesture(D.munkh.GEST[l[6]] if l[0] == "j" and l[6] != "" else {}); B.gesture(D.munkh.GEST[l[6]] if l[0] == "m" and l[6] != "" else {}); H.face.look = Vector2(-1.0, 2.0); B.face.look = Vector2(-1.0, 2.4)
 	if l[0] == "a": a.speak(l[1])
 	elif l[0] == "t": H.face.at = 0.0   # дотоод бодол: ам хөдлөхгүй
@@ -85,7 +89,9 @@ func next() -> void:
 func finish() -> void:
 	on = false; var H: Node3D = D.hero; var B: Node3D = D.munkh.body; H.face.hush(); B.face.hush(); av().hush(); H.gesture({}); B.gesture({}); H.tip = Vector3.ZERO; B.tip = Vector3.ZERO; H.face.look = Vector2.ZERO; B.face.look = Vector2.ZERO; H.face.mood = "calm"; av().spin = Vector3.ZERO; cloth.visible = not met; D.look = H.position
 	match name_:
-		"meet", "giant": B.face.mood = "scared"; D.mob = av(); D.shift(D._enter.bind(false)); av().play("roar")
+		"meet", "giant":
+			if name_ == "giant": av().vanish = 0.0; av().position = av().home; D.flee.wipe()
+			B.face.mood = "scared"; D.mob = av(); D.shift(D._enter.bind(false)); av().play("roar")
 		"stop": B.face.mood = "bold"; D.look = Vector3.ZERO; D.hero.armed = true; D.foes.cool = 1.5; D.foes.call_out("«Исгэр» дарж аваргыг зогсоо!")
 		"heal": av().face("soft"); av().play("sit"); B.face.mood = "happy"; D.peace = 3.0; D.munkh.trail = [B.position]; D.munkh.run = Vector3.ZERO; D.yaw = H.rotation_degrees.y; D.road.gain()
 	D.ui.queue_redraw()
@@ -98,7 +104,7 @@ func said() -> int: var l := L(); return l[1].length() if full else int(av().at 
 func act(d: float) -> void:
 	t += d; var l := L(); var H: Node3D = D.hero; var B: Node3D = D.munkh.body; var a := av()
 	if l[0] == "hush":
-		if t > (3.4 if l[6] == "gold" else 1.9 if name_ != "heal" or line > 0 else 3.4): next()
+		if t > (3.4 if l[6] == "gold" else 1.7 if l[6] == "net" else 2.2 if l[6] == "rise" else 1.9 if name_ != "heal" or line > 0 else 3.4): next()
 		if not on: return
 		l = L()
 	elif l[0] == "t":
@@ -110,6 +116,7 @@ func act(d: float) -> void:
 	if name_ == "meet" and line == 0 and Vector2(cloth.position.x - B.position.x, cloth.position.z - B.position.z).length() <= 0.55 or line > 0 or name_ != "meet": B.vel = move_toward(B.vel, 0.0, d * 8.0)
 	if name_ == "heal": yj += 26.0; yb += 34.0   # царай нь камерт харагдана
 	H.rotation.y = lerp_angle(H.rotation.y, deg_to_rad(yj), k); D.yaw = H.rotation_degrees.y; B.rotation.y = lerp_angle(B.rotation.y, deg_to_rad(yb), k); H.vel = 0.0; H.turn = 0.0; B.turn = 0.0
+	if name_ == "giant": _rise(d, l[6])
 	if name_ == "stop":   # аваргаас ухарч зогсоно
 		var s := -signf(to.x); var gx: float = clampf(a.position.x + s * 2.5, -D.foes.half - 0.4, D.foes.half + 0.4); if absf(gx - a.position.x) < 2.3: a.position.x = move_toward(a.position.x, gx - s * 2.5, d * 1.6)
 		var go := clampf(gx - H.position.x, -2.6 * d, 2.6 * d); H.position.x += go; H.vel = -absf(go) / maxf(d, 0.001) * 0.6; B.position.x = move_toward(B.position.x, gx + s * 0.75, d * 2.6); B.position.z = move_toward(B.position.z, 0.15, d)
@@ -117,7 +124,7 @@ func act(d: float) -> void:
 		if t > .25 and not H.armed and H.act_name == "": H.act("draw")
 		if t > .75: H.gesture(D.road.RAISE)
 		D.power.burst = 1.7 * smoothstep(1.1, 2.4, t)
-	var up: bool = l[0] in ["a", "hush"] or name_ == "heal" or name_ == "giant" and l[0] == "m" and line == 1
+	var up: bool = l[0] in ["a", "hush"] or name_ == "heal" or name_ == "giant" and l[0] == "m" and line == 3
 	H.tip = H.tip.lerp(Vector3(-15 if up else 4, 0, 0), k); B.tip = B.tip.lerp(Vector3(18 if name_ == "meet" and line == 0 else (-20 if up else -8), 0, 0), k); H.step(d); B.step(d)
 	if name_ in ["meet", "giant"]: a.rotation.y = lerp_angle(a.rotation.y, atan2(-to.x, -to.z), k)
 	if name_ == "heal":   # аварга ярьж буй хүн рүү харна; сэрээд эргэн тойрноо харна
@@ -125,6 +132,15 @@ func act(d: float) -> void:
 	a.vel = 0.0; a.step(d); if map(): D.foes.clock += d
 	else: D.hongor.fight_step(d)   # ард нь Хонгор тулалдсаар
 	_camera(d); D.ui.queue_redraw()
+func _rise(d: float, k: String) -> void:   # Жангар тор руу гүйнэ; мангас манан дундаас алхаж гарна
+	var a := av(); var H: Node3D = D.hero; var B: Node3D = D.munkh.body; var g: Node3D = D.hongor; D.foes.quake = maxf(0.0, D.foes.quake - d * 2.4); D.flee.fume(d)
+	a.visible = true; if k == "net": a.vanish = 1.0; a.position = _g(a.home + BACK); D.munkh._go(H, g.at(g.out(2.9, .0)), g_yaw(H.position, g.at(D.Field.NET)), d, 2.7); D.munkh._go(B, g.at(g.out(3.4, 1.8)), g_yaw(B.position, g.at(D.Field.NET)), d, 2.6); return
+	if k == "rise":
+		a.vanish = 1.0 - smoothstep(.35, 1.35, t); var f := smoothstep(.3, 1.9, t); a.position = _g(a.home + STAND.lerp(BACK, 1.0 - f)); a.vel = 1.0 if t > .3 and t < 1.9 else 0.0
+		if t < 1.1 and fmod(t, .035) < d: D.flee._puff(a.position)
+		for q in [.75, 1.3, 1.85]: if t >= q and t - d < q: D.foes.shake(.8); D.duu.play("tread", 1.0, .8)
+	elif a.vanish > 0.0 or a.position.distance_to(a.home) < .1: a.vanish = 0.0; a.position = _g(a.home + STAND)
+func g_yaw(a: Vector3, b: Vector3) -> float: return rad_to_deg(atan2(b.x - a.x, b.z - a.z))
 func _camera(d: float) -> void:
 	var l := L(); var o := av().position; var h: Vector3 = D.hero.position; var b: Vector3 = D.munkh.body.position; var A := Vector3.ZERO; var f := 5.0; var r := 0.0; var up := 5.0; var k := 1.0 - exp(-d * 3.0)
 	match name_:
@@ -137,8 +153,10 @@ func _camera(d: float) -> void:
 			if l[6] == "gold": A = h + Vector3(-.35, 1.0, 0); f = 4.0; r = -30.0; up = 2.0
 			if l[3] == "cry" and l[0] == "hush": A = b + Vector3(-0.05, 0.62, 0); f = 2.3; r = -58.0; up = 3.0
 		"giant":
-			if l[0] == "a": A = o.lerp(h, 0.30) + Vector3(0, 1.25, 0); f = 7.2; r = 6.0; up = 6.0
-			else: A = h.lerp(b, 0.5) + Vector3(0, 0.62, 0); f = 3.1; r = 150.0; up = 6.0
+			if l[6] == "net": A = D.hongor.at(D.hongor.out(1.5, 0.0)) + Vector3(0, .62, 0); f = 5.4; r = 8.0; up = 9.0
+			elif l[6] == "rise": A = o.lerp(h, 0.42) + Vector3(0, 1.22, 0); f = 7.4; r = -4.0; up = 6.0
+			elif l[0] == "a": A = o.lerp(h, 0.30) + Vector3(0, 1.25, 0); f = 7.2; r = 6.0; up = 6.0
+			else: A = h.lerp(b, 0.5) + Vector3(0, 0.62, 0); f = 3.1; r = 168.0; up = 6.0
 		"meet":
 			if l[0] == "m": A = b + Vector3(0.15, 0.10, 0); f = 3.9; r = 112.0; up = 11.0
 			elif l[0] == "hush": A = o + Vector3(0, 1.75, 0); f = 8.2; up = 4.0
@@ -150,7 +168,7 @@ func _camera(d: float) -> void:
 			else: A = Vector3(lerpf(h.x, o.x, 0.45), 1.15, 0); f = 6.0; r = 0.0
 	if absf(r - turn) > 60.0: turn = r; aim = A; far = f; lift = up   # эсрэг талаас: шууд огцом солино
 	aim = aim.lerp(A, k); far = lerpf(far, f, k); turn = lerpf(turn, r, k); lift = lerpf(lift, up, k)
-	var z := Basis.from_euler(Vector3(deg_to_rad(-lift), deg_to_rad(turn), 0)); var c: Camera3D = D.cam; c.position = aim - z.y * far * 0.05 + z.z * far; c.position.y = maxf(c.position.y, (F.base(c.position.x, c.position.z) if map() else 0.0) + 0.25); c.basis = z * Basis(Vector3.BACK, PI / 2) if D.side else z; D.tilt = lift; D.dist = far; (D.field if map() else D.arena).follow(h + Vector3(0, 0.5, 0), c.position)
+	var z := Basis.from_euler(Vector3(deg_to_rad(-lift), deg_to_rad(turn), 0)); var c: Camera3D = D.cam; c.position = aim - z.y * far * 0.05 + z.z * far + (D.foes.jolt() if name_ == "giant" else Vector3.ZERO); c.position.y = maxf(c.position.y, (F.base(c.position.x, c.position.z) if map() else 0.0) + 0.25); c.basis = z * Basis(Vector3.BACK, PI / 2) if D.side else z; D.tilt = lift; D.dist = far; (D.field if map() else D.arena).follow(h + Vector3(0, 0.5, 0), c.position)
 func draw(ui: Control) -> void:
 	var k: float = D.u(); var N: Node3D = D.munkh; var s: Rect2 = N.skip_box(); N._box(ui, s, Color(0.10, 0.11, 0.14, 0.72), Color(YELLOW, 0.7), 1.5, 18); D._text("Алгасах", s.get_center(), 14); var l := L(); if l[1] == "": return
 	var r: Rect2 = N.text_box(); N._box(ui, r, Color(0.09, 0.08, 0.09, 0.90), YELLOW, 2.5, 14); var n: String = {"a": "Ойн аварга" if name_ != "giant" else "Урт цагаан мангас", "m": "Мөнх", "j": "Жангар", "t": "Жангар (дотроо)"}[l[0]]; var w := (108.0 if l[0] in ["m", "j"] else 186.0 if l[0] == "t" or name_ == "giant" else 138.0) * k; var left: bool = l[0] == "a" if name_ == "heal" else l[0] in ["j", "t"]; var tag := Rect2(r.position.x + 22 * k if left else r.end.x - 22 * k - w, r.position.y - 19 * k, w, 32 * k)

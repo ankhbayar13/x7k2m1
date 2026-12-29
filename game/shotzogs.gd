@@ -31,6 +31,7 @@ func _initialize() -> void:
 	i = 0; while T.on and T.state == "puzzle" and i < 99: T.rotate_by(T.goal(T.step_) - T.ang[T.step_]); await wait(3); i += 1
 	await wait(260); ok(T.state == "last", "хаалганы дэргэд: " + T.state); await watch(T, "last", T.talking, func(): if T.on and T.talking(): T.next()); if T.on: T.tap(Vector2.ZERO)
 	await wait(120); if T.on: T.tap(Vector2.ZERO)
-	await wait(30); var G: Node3D = D.hongor; await mates(F.RED_J + Vector2(-1.2, .8), 90); G.begin("meet"); await watch(G, "meet", G.talking, func(): G.tap(Vector2.ZERO))
+	await wait(30); var G: Node3D = D.ard; D.hongor.freed = true; D.hongor.state = "wait"
+	for q in ["meet", "after"]: await mates(F.HOLD + Vector2(-.6, 2.4), 180); G.begin(q, G.lines(q)); await watch(G, q, G.talking, func(): G.tap(Vector2.ZERO)); G.on = false; await wait(10)
 	if pic: await snap(o + "/z_end.png")
 	print("bad ", bad); quit()

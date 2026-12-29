@@ -20,10 +20,20 @@ const POSE := {
 	# ялагдсаны дараа (flee.gd): өвдөг сөгдөх, шийдмээрээ заан заналхийлэх
 	"kneel": [[0.0, {}], [0.28, {"torso": Vector3(-14, 0, 0), "head": Vector3(-22, 0, 0), "jaw": Vector3(32, 0, 0), "uarmL": Vector3(-40, 0, 50), "uarmR": Vector3(-24, 0, -44), "club": Vector3(-14, 0, 0)}], [0.60, KNEEL]],
 	"recoil": [[0.0, KNEEL], [0.35, {"torso": Vector3(-10, 0, 0), "head": Vector3(-4, 0, 0), "jaw": Vector3(20, 0, 0), "uarmL": Vector3(-74, 0, 26), "farmL": Vector3(-64, 0, 0), "uarmR": Vector3(-20, 0, -30), "farmR": Vector3(-40, 0, 0), "club": Vector3(-10, 0, 0)}]],
+	"bow": [[0.0, KNEEL], [0.6, KNEEL]],
+	"guard": [[0.0, KNEEL], [0.30, {"torso": Vector3(18, 0, 0), "head": Vector3(-6, 0, 0), "jaw": Vector3(20, 0, 0), "uarmL": Vector3(-64, 0, 4), "farmL": Vector3(-74, 0, 0), "uarmR": Vector3(-50, 0, -4), "farmR": Vector3(-22, 0, 0), "club": Vector3(6, 0, -40), "thighL": Vector3(-92, 6, 6), "shinL": Vector3(92, 0, 0), "footL": Vector3(0, 0, 0), "thighR": Vector3(4, 0, -4), "shinR": Vector3(84, 0, 0), "footR": Vector3(34, 0, 0)}]],
+	"rage": [[0.0, {}], [0.35, {"torso": Vector3(-16, 0, 0), "head": Vector3(-20, 0, 0), "jaw": Vector3(14, 0, 0), "uarmL": Vector3(-24, 0, 74), "farmL": Vector3(-56, 0, 0), "uarmR": Vector3(-24, 0, -74), "farmR": Vector3(-50, 0, 0), "club": Vector3(-30, 0, 0)}]],
 	"threat": [[0.0, {}], [0.55, {"torso": Vector3(24, 0, 0), "head": Vector3(-16, 0, 0), "uarmL": Vector3(16, 0, 30), "farmL": Vector3(-46, 0, 0), "uarmR": Vector3(-50, 0, -10), "farmR": Vector3(-40, 0, 0)}], [0.95, {"torso": Vector3(24, -6, 0), "head": Vector3(-20, 6, 0), "uarmL": Vector3(18, 0, 34), "farmL": Vector3(-50, 0, 0), "uarmR": Vector3(-84, 0, 4), "farmR": Vector3(-12, 0, 0), "club": Vector3(-14, 0, 0)}]]}
 var cur := {}; var from := {}; var lag := Vector3.ZERO; var stage := 0; var last := ""; var way := 1.0; var goal_x := 0.0; var hitted := false; var next := ""; var jaw := 0.0; var vanish := 0.0   # flee.gd: ярих эрүү, мананд уусах
 func _init() -> void: kind = "boss"; big = true; wide = Vector2(0.62, 0.62); root.scale = Vector3.ONE * SIZE; rig("boss", UP, 0.0030, 1.45)
 func play(a: String) -> void: from = cur.duplicate(); super(a)
+var scar: Node3D                     # шийдмийн ховил: «Дахин цохих»-ыг сонгосон бол (flee.gd)
+func notch(v: bool) -> void:
+	if v and scar == null:
+		scar = Node3D.new(); part.club.add_child(scar); scar.position = Vector3(0, -0.36, 0.0)
+		for w in [[Vector3(.052, .030, .084), Color(0.08, 0.045, 0.03), 0.0], [Vector3(.054, .012, .086), Color(0.86, 0.66, 0.40), 0.020], [Vector3(.054, .010, .086), Color(0.76, 0.55, 0.32), -0.019]]:
+			var n := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = w[0]; n.mesh = b; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = w[1]; n.material_override = m; n.position = Vector3(.018, w[2], .012); n.rotation.z = 0.35; scar.add_child(n)
+	if scar: scar.visible = v
 func wake() -> void: play("walk"); next = ""
 # saga.gd-ийн яриа: аваргынхтай ижил нэртэй
 var say := ""; var at := 0.0; var talking := false; var spin := Vector3.ZERO

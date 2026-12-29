@@ -17,6 +17,11 @@ const GUARDS := [
 	{"id": "yast2", "say": "Чулуун ястыг ял", "before": "naim", "at": Vector2(3.0, -87.4), "kinds": ["yast"], "hp": [1.0], "dmg": 0.6},
 	{"id": "hoyor", "say": "Мөөгөн могойг ял", "before": "gurav", "at": Vector2(-1.4, -140.2), "kinds": ["mogoi", "navch"], "hp": [1.15, 1.0], "dmg": 1.0},
 	{"id": "ervee", "say": "Шөнийн эрвээхэйг ял", "before": "boss", "at": Vector2(0.0, -160.0), "kinds": ["ervee"], "hp": [1.6], "dmg": 1.1}]
+# үзэгдлээс дуудагдах тулаанууд (ard.gd): spring() хүртэл харагдахгүй, даалгаврын мөргүй. folk: хүмүүсийг хамгаална, ally: Хонгор хамт
+const EXTRA := [
+	{"id": "ard1", "at": Vector2(6.6, -169.0), "kinds": ["navch"], "hp": [1.8], "dmg": 0.9, "folk": true},
+	{"id": "ard2", "at": Vector2(12.0, -160.0), "kinds": ["yast", "navch"], "hp": [1.1, 1.2], "dmg": 0.9, "folk": true},
+	{"id": "am", "at": Vector2(-1.2, -184.6), "kinds": ["navch", "yast", "ervee"], "hp": [1.0, 0.9, 1.1], "dmg": 1.0, "ally": true}]
 const WALL_R := 5.0                  # боссын талбайг тойрсон манан
 const SEE := 3.5                     # анхны тулаан эхлэх зай
 var D: Node
@@ -44,21 +49,23 @@ func old(j: Dictionary) -> void:   # энэ хэсэг нэмэгдэхээс ө
 	fought = met; won = GUARDS.map(func(g): return g.id) if met else []; _sync()
 func beaten(id: String) -> bool: return fought if id == "first" else id in won
 func clear() -> bool: return GUARDS.all(func(g): return g.id in won)
-func spec(id: String) -> Dictionary: return FIRST if id == "first" else GUARDS.filter(func(g): return g.id == id)[0]
+func spec(id: String) -> Dictionary: return FIRST if id == "first" else (GUARDS + EXTRA).filter(func(g): return g.id == id)[0]
 func at(id: String) -> Vector3: var L: Array = gang[id].filter(func(f): return f.on); return (L[0] if not L.is_empty() else gang[id][0]).position
 func _sync() -> void:   # төлөвт тааруулна
 	for id in gang:
 		for i in gang[id].size():
-			var f: Node3D = gang[id][i]; f.on = not beaten(id); f.wait = 1e9; f.visible = f.on; f.position = f.home; f.goal = f.home; f.lift = 0.0; f.dig = id == "first"; f.play("dig" if f.dig else "idle")
+			var f: Node3D = gang[id][i]; f.on = not beaten(id) and not extra(id); f.wait = 1e9; f.visible = f.on; f.position = f.home; f.goal = f.home; f.lift = 0.0; f.dig = id == "first"; f.play("dig" if f.dig else "idle")
 			if f.dig: var to: Vector2 = F.MUNKH_SPOT + Vector2(.25, .15) - Vector2(f.home.x, f.home.z); f.rotation.y = atan2(to.x, to.y)
 			if i > 0 and not f.dig: f.on = false; f.visible = false   # хоёр дахь нь тулааны дундуур л гарч ирнэ
 	if clear(): _open(); up = 0.0
+func extra(id: String) -> bool: return EXTRA.any(func(g): return g.id == id)
+func spring(id: String, p: Vector3) -> void: var f: Node3D = gang[id][0]; f.on = true; f.visible = true; f.position = p; f.wait = 1e9; D.mob = f; D.peace = 0.0; D.f3.touch(f, false)   # отолт: шууд тулаан
 func _open() -> void: for s in lock: s[1] = -1.0
 
 # ---- тулаан (tul3.gd): {hp, dmg, floor, rest: дараалж орох мангасууд, teach}
 func plan(f: Node3D) -> Dictionary:
 	if f.guard == "" or beaten(f.guard): now = {}; return now
-	var L: Array = gang[f.guard].duplicate(); L.erase(f); L.push_front(f); var S := spec(f.guard); var e := maxi(0, int(lost.get(f.guard, 0)) - 1); now = {"id": f.guard, "hp": S.hp.map(func(h): return h * pow(0.9, e)), "dmg": S.dmg * pow(0.8, e), "floor": S.get("floor", 0.0), "rest": L.slice(1), "all": L, "teach": S.get("teach", ""), "i": 0}
+	var L: Array = gang[f.guard].duplicate(); L.erase(f); L.push_front(f); var S := spec(f.guard); var e := maxi(0, int(lost.get(f.guard, 0)) - 1); now = {"id": f.guard, "hp": S.hp.map(func(h): return h * pow(0.9, e)), "dmg": S.dmg * pow(0.8, e), "floor": S.get("floor", 0.0), "rest": L.slice(1), "all": L, "teach": S.get("teach", ""), "folk": S.get("folk", false), "ally": S.get("ally", false), "i": 0}
 	return now
 func finish(ok: bool) -> void:   # тулаан дуусав
 	if now.is_empty(): return
@@ -99,7 +106,7 @@ float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); ret
 void fragment(){ float x = UV.x + (n(UV * vec2(2., 1.6)) - .5) * .22; float s = UV.y; float r = n(vec2(x * 9., s * 2.2)); float w = .15 + .07 * n(vec2(3., s * 1.3)); float g = 0.; float rim = 0.;
 	for (int i = 0; i < 2; i++){ float c = i == 0 ? -.36 : .30; float e = abs(x - c) / w; g = max(g, 1. - smoothstep(.55, 1.05, e + (r - .5) * .7)); rim = max(rim, smoothstep(.9, 1.15, e + (r - .5) * .5) * (1. - smoothstep(1.25, 1.7, e))); }
 	float t = fract(s * .31); float claw = 0.; for (int i = 0; i < 3; i++){ float c = -.10 + .10 * float(i) + .16 * (t - .25); claw = max(claw, (1. - smoothstep(.012, .034, abs(x - c))) * step(t, .26) * smoothstep(0., .04, t)); }
-	float a = max(g * .74, claw * .80); vec3 c = mix(vec3(.095, .050, .026), vec3(.17, .095, .05), r); c = mix(c, vec3(.60, .43, .25), rim * (1. - a)); a = max(a, rim * .42); a *= smoothstep(0., .9, s) * (1. - smoothstep(9., 13., length(wp.xz - hero.xz))); ALBEDO = c; ALPHA = a; }"); g.material_override.render_priority = -2; add_child(g)
+	float a = max(g * .74, claw * .80); vec3 c = mix(vec3(.095, .050, .026), vec3(.17, .095, .05), r); c = mix(c, vec3(.60, .43, .25), rim * (1. - a)); a = max(a, rim * .42); a *= smoothstep(0., .9, s) * (1. - smoothstep(9., 13., length(wp.xz - hero.xz))); ALBEDO = c; ALPHA = a; }"); g.material_override.render_priority = -2; D.field.add_child(g)
 
 # ---- унасан мод, ёзоор
 func _trees() -> void:

@@ -12,7 +12,7 @@ const DATA := {
 	"ervee": {"name": "Шөнийн эрвээхэй", "hp": 48, "dmg": [10, 14], "wind": [0.75, 0.65], "fast": 3.3, "rest": 1.6, "see": 3.4, "run": 1.6, "tall": 0.84, "reach": 1.10, "again": 25.0},
 	"mogoi": {"name": "Мөөгөн могой", "hp": 64, "dmg": [16, 12], "wind": [0.62, 0.60], "fast": 2.3, "rest": 1.6, "see": 2.8, "run": 1.2, "tall": 0.96, "reach": 1.08, "again": 25.0},
 	# босс: dmg = буулгах, хамах, савах, үсрэх, давалгаа; stage = амь энэ хувьд хүрэхэд уурлана; haste = анхааруулгыг хэдээр үржих; cool = цохилт хоорондын зай, walk = алхах хурд (шат бүрт)
-	"boss": {"name": "Урт цагаан мангас", "hp": 380, "dmg": [26, 18, 18, 24, 12], "wind": [1.00, 0.85, 0.85, 0.85], "fast": 3.4, "rest": 1.5, "reach": 2.25, "stage": [0.65, 0.32], "haste": [1.0, 0.86, 0.74], "cool": [0.9, 0.6, 0.35], "walk": [0.75, 0.95, 1.15], "see": 1.75, "run": 0.0, "tall": 2.55, "again": 40.0},
+	"boss": {"name": "Урт цагаан мангас", "hp": 380, "dmg": [26, 18, 18, 24, 12], "wind": [1.00, 0.85, 0.85, 0.85], "fast": 3.4, "rest": 1.5, "reach": 2.25, "stage": [0.65, 0.32], "haste": [1.0, 0.86, 0.74], "cool": [0.9, 0.6, 0.35], "walk": [0.75, 0.95, 1.15], "see": 1.75, "run": 0.0, "tall": 2.55, "again": 0.0},
 	# Ойн аварга (сүүлийн босс): dmg = буулгах, газар дэлдэх + давалгаа, үндэс, савах, ороосон үндсийн шахалт; still = исгэрээнд зогсох хугацаа; stage[1]-д 3-р үе: зөвхөн зангилаа, KNOTS удаа
 	"avarga": {"name": "Ойн аварга", "hp": 390, "dmg": [26, 16, 18, 18, 4], "wind": [1.05, 0.90, 0.95, 0.90], "fast": 3.2, "rest": 1.5, "reach": 2.35, "stage": [0.62, 0.30], "haste": [1.0, 0.80, 0.86], "cool": [0.9, 0.45, 0.9], "walk": [0.60, 0.95, 0.70], "still": 4.2, "see": 2.7, "run": 0.0, "tall": 3.35, "again": 0.0}}
 const ORDER := ["navch", "yast", "ervee", "mogoi"]   # MOB_SPOTS-ын дарааллаар ээлжилнэ
@@ -29,7 +29,7 @@ func _ready() -> void:
 	var F: Script = D.Field; var c: Dictionary = F.get_script_constant_map(); var L: Array = c.get("MOB_SPOTS", [Vector2(-3.0, 1.6)])
 	for i in L.size(): _add(ORDER[i % ORDER.size()], L[i])
 	for i in 2: _add(Ehlel.FIRST.kinds[i], Ehlel.FIRST.at[i]); all[-1].guard = "first"   # ehlel.gd: эхний, замын заавал ялах мангасууд
-	for g in Ehlel.GUARDS: for k in g.kinds: _add(k, g.at); all[-1].guard = g.id
+	for g in Ehlel.GUARDS + Ehlel.EXTRA: for k in g.kinds: _add(k, g.at); all[-1].guard = g.id
 	_add("boss", c.get("BOSS_SPOT", Vector2(0, 5))); _add("avarga", c.get("AVARGA_SPOT", Vector2(0, 9)))
 	for n in ["zuil", "avzuil"]:
 		var g: Node3D = load("res://env/%s.glb" % n).instantiate(); for m in g.find_children("*", "MeshInstance3D", true, false): stuff[String(m.name)] = m.mesh
@@ -42,10 +42,10 @@ func _ready() -> void:
 func _add(k: String, at: Vector2) -> void:
 	var f: Node3D = MAKE[k].new(); add_child(f); f.home = D.field.solve(Vector3(at.x, 0, at.y)) if k != "avarga" else Vector3(at.x, D.Field.base(at.x, at.y), at.y); f.position = f.home; f.goal = f.home; all.append(f)
 func avarga() -> Node3D: return all[-1]
-func keep() -> Dictionary: return {"boss": all[-2].on, "wait": snappedf(all[-2].wait, 1.0), "calm": all[-1].calm}   # жижиг мангасууд үүрнээсээ шинээр эхэлнэ
+func keep() -> Dictionary: return {"boss": all[-2].on, "calm": all[-1].calm}   # жижиг мангасууд үүрнээсээ шинээр эхэлнэ
 func restore(d: Dictionary) -> void:
 	if d.get("calm", false): all[-1].settle(true)
-	if not d.get("boss", true): all[-2].on = false; all[-2].wait = maxf(10.0, d.get("wait", 40.0)); all[-2].visible = false
+	if not d.get("boss", true): all[-2].on = false; all[-2].wait = 1e9; all[-2].visible = false
 	show_all(true)
 func boss() -> Node3D:   # ойрын босс
 	var a: Node3D = all[-1]; var b: Node3D = all[-2]; var h: Vector3 = D.hero.position; return a if a.home.distance_to(h) < b.home.distance_to(h) else b
@@ -65,8 +65,9 @@ func roam(d: float) -> void:
 		if not f.on:
 			f.wait -= d; if f.wait <= 0.0 and h.position.distance_to(f.home) > 4.0: f.on = true; f.position = f.home; f.lift = 0.0; f.play("idle"); show_all(true)
 			continue
-		var near := far < 15.0; if f.visible != near: f.visible = near; if f.big: f.get_meta("ring").visible = near and not f.calm
-		if not near: continue
+		var veiled: bool = f.kind == "boss" and not D.saga.greeted and D.munkh.state == "follow"; if f.kind == "boss": f.vanish = 1.0 if veiled else 0.0   # анх уулзахаас өмнө манан дотор нуугдмал (saga.gd)
+		var near := far < 15.0 and not veiled; if f.visible != near: f.visible = near; if f.big: f.get_meta("ring").visible = near and not f.calm
+		if not near and not (veiled and far < 15.0): continue
 		if D.trans >= 0.0 or f.dig: f.step(d); continue
 		if f.big: _guard(f, d, to, far)
 		else: _wander(f, d, to, far, see_ok)
@@ -76,14 +77,14 @@ func roam(d: float) -> void:
 		if f.kind == "avarga" and D.munkh.state != "follow":   # исгэрээгүй бол ялах аргагүй: эхлээд Мөнхтэй уулзана
 			if far < DATA.avarga.see and told <= 0.0: told = 7.0; D.bag.say("", "Эндээс цааш Мөнхгүй явж болохгүй")
 			continue
-		if D.DMG.has(h.act_name) and g > 0.3 and g < 0.6 and far < (1.9 if f.kind == "boss" else 1.05) and not f.kind == "avarga" and h.global_basis.z.dot(to.normalized()) < -0.3: f.flash = 1.0; D.sparks.append([f.position + Vector3(0, 0.4, 0), 0.0]); D.mob = f; D.f3.touch(f, true); return   # түрүүлж цохивол давуутай эхэлнэ
-		elif far < (DATA[f.kind].see if big else 0.52):
+		if not veiled and D.DMG.has(h.act_name) and g > 0.3 and g < 0.6 and far < (1.9 if f.kind == "boss" else 1.05) and not f.kind == "avarga" and h.global_basis.z.dot(to.normalized()) < -0.3: f.flash = 1.0; D.sparks.append([f.position + Vector3(0, 0.4, 0), 0.0]); D.mob = f; D.f3.touch(f, true); return   # түрүүлж цохивол давуутай эхэлнэ
+		elif far < ((3.5 if veiled else DATA[f.kind].see) if big else 0.52):
 			if big and D.saga.meet(f): return   # анх удаа: тулааны өмнөх яриа
 			D.mob = f; D.f3.touch(f, false)
 			if big: f.play("roar")
 			return   # энэ кадрт бусад мангасыг дахин ил гаргахгүй
 func _guard(f: Node3D, d: float, to: Vector3, far: float) -> void:
-	if far > DATA[f.kind].see + 1.4: f.keen = true
+	if far > DATA[f.kind].see + 1.4: f.keen = true   # босс зугтсаны дараа буцаж ирэхгүй
 	f.vel = 0.0; if far < 7.0: f.rotation.y = lerp_angle(f.rotation.y, atan2(to.x, to.z), 1.0 - exp(-d * 2.5))
 	f.step(d)
 func _wander(f: Node3D, d: float, to: Vector3, far: float, see_ok: bool) -> void:
@@ -114,7 +115,7 @@ func begin() -> void:
 	elif big: m.stage = 0; m.vanish = 0.0; m.last = ""; m.next = ""; call_out("Боссын тулаан")
 	if m.kind == "ervee": m.lift = m.HIGH; m.spat = 0
 func finish(won: bool) -> void:
-	var m: Node3D = D.mob; clear(); m.on = not won; m.wait = DATA[m.kind].again; m.position = m.home; m.goal = m.home; m.lift = 0.0; m.play("idle"); bound = 0
+	var m: Node3D = D.mob; clear(); m.on = not won; m.wait = DATA[m.kind].again if m.kind != "boss" else 1e9; m.position = m.home; m.goal = m.home; m.lift = 0.0; m.play("idle"); bound = 0
 	if m.big: m.keen = false; m.stage = 0
 	if m.kind == "boss": m.vanish = 0.0
 	elif m.kind == "avarga": m.settle(won)

@@ -6,7 +6,7 @@
 extends Control
 var LIST := [
 	{"id": "trail", "say": "Чирсэн мөрийг дага", "tall": 1.1, "at": func(): return D.ehlel.at("first"), "done": func(): return D.ehlel.fought},
-	{"id": "munkh", "say": "Нуугдсан хүүтэй ярь", "tall": 1.28, "at": func(): return D.munkh.body.position, "done": func(): return D.munkh.state == "follow"},
+	{"id": "munkh", "say": "Нуугдсан хүүтэй ярь", "tall": 1.28, "at": func(): return D.munkh.body.position, "done": func(): return D.munkh.state in ["follow", "away"]},
 	{"id": "mur", "say": "Зөв мөрийг ол", "tall": 1.3, "at": func(): return D.mur.goal_at(), "done": func(): return D.puzzles_done("mur"), "live": func(): return D.mur.words()},
 	{"id": "utas", "say": "Өргөстэй бутыг үз", "tall": 1.1, "at": func(): return D.mur.at(D.mur.BUSH), "done": func(): return D.mur.seen.has("utas")},
 	{"id": "ger", "say": "Мөнхийн гэрт ор", "tall": 1.7, "at": func(): return D.ger.goal_at(), "done": func(): return D.puzzles_done("ger")},
@@ -15,8 +15,9 @@ var LIST := [
 	{"id": "gurav", "say": "Гурван хөшөөний оньсогыг тайл", "tall": 2.0, "at": func(): return D.gurav.goal_at(), "done": func(): return D.puzzles_done("gurav"), "live": func(): return D.gurav.words()},
 	{"id": "boss", "say": "Урт цагаан мангасыг ял", "tall": 3.0, "at": func(): return D.foes.all[-2].home, "done": func(): return won.has("boss")},
 	{"id": "net", "say": "Баригдсан хүмүүсийг сулла", "tall": 1.7, "at": func(): return D.hongor.at(D.Field.NET), "done": func(): return D.hongor.freed},
-	{"id": "hongor", "say": "Улаан үстэй залуутай уулз", "tall": 1.4, "at": func(): return D.hongor.body.position, "done": func(): return D.hongor.state != "wait"},
-	{"id": "root", "say": "Ороонгын үндсийг тайр 0/3", "tall": 0.9, "at": func(): return D.hongor.root_at(), "done": func(): return D.hongor.saved(), "now": func(): return D.hongor.state == "root", "live": func(): return "Ороонгын үндсийг тайр %d/3" % D.hongor.cut()},
+	{"id": "hongor", "say": "Хавцлын ам дахь залуу руу оч", "tall": 1.4, "at": func(): return D.hongor.body.position, "done": func(): return D.hongor.state != "wait"},
+	{"id": "ard", "say": "Хүмүүсийг морь хүртэл хүргэ", "tall": 1.6, "at": func(): return D.ard.goal_at(), "done": func(): return D.hongor.state in ["back", "saved"], "live": func(): return D.ard.words()},
+	{"id": "am", "say": "Хонгор руу буцаж гүй", "tall": 1.4, "at": func(): return D.ard.at(D.Field.HOLD), "done": func(): return D.hongor.saved()},
 	{"id": "tseej", "say": "Алтанцээжтэй уулз", "tall": 1.45, "at": func(): return D.tseej.body.position, "done": func(): return D.tseej.done or not D.tseej.state in ["wait", "meet"]},
 	{"id": "door", "say": "Сүүдрийн хаалгыг нээ", "tall": 1.3, "at": func(): return D.tseej.goal_at(), "done": func(): return D.tseej.done},
 	{"id": "avarga", "say": "Ойн аваргыг ол", "tall": 4.0, "at": func(): return D.foes.avarga().home, "done": func(): return won.has("avarga")},

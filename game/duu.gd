@@ -97,12 +97,10 @@ func _things() -> void:
 	var a: float = T.ang[0] + T.ang[1] + T.ang[2]; if T.on and absf(a - was.get("ang", a)) > 7.0: was.ang = a; play("grind", 0.3, 1.5)
 	elif not was.has("ang") or not T.on: was.ang = a
 	if ch("wrong", T.wrong.size()) and not T.wrong.is_empty(): play("wrong", 0.6)
-	var cuts: int = G.net + G.left[0] + G.left[1] + G.left[2]; if cuts < was.get("cuts", cuts): play("chop", 0.9)
+	var cuts: int = G.net; if cuts < was.get("cuts", cuts): play("chop", 0.9)
 	was.cuts = cuts
-	if ch("freed", G.freed) and G.freed or ch("roots", G.cut()) and G.cut() > 0: play("crack", 0.9)
-	if ch("page", G.scene) and G.scene == "page": play("page", 0.9)
-	if ch("beast", G.struck and G.scene == "beast") and G.struck: play("hit_big", 1.0); play("foe_die", 0.8, 0.8, 0.1)
-	if G.beast and _again("beast_", G.beast.act, G.beast.t): _all(FOE.navch.get(G.beast.act, []))
+	if ch("freed", G.freed) and G.freed: play("crack", 0.9)
+	if ch("page", D.ard.scene) and D.ard.scene == "page": play("page", 0.9)
 	var H: Node3D = G.horse; if H.visible:
 		var v := 1.0 if D.fight else near(H.position, 9.0)
 		if ch("gait", H.gait) and H.gait == "rear" or up("kick", 1.0 if G.aid == "in" else 0.0, 0.5): play("neigh", 0.8 * maxf(v, 0.4))

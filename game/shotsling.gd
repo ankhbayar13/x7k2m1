@@ -8,8 +8,8 @@ func fight(k: String, met := true) -> void:
 	D.mob.on = true; D.shift(D._enter.bind(false)); await wait(66)
 func end() -> void:
 	D._hurt_mob(9999, 1.0); D.mhp = 0.0; D.over = maxf(D.over, 0.01); var n := 0
-	while D.fight and n < 900:
-		if D.flee.on and n % 40 == 0: D.flee.tap(Vector2.ZERO)
+	while D.fight and n < 2400:
+		if D.flee.on and n % 40 == 0: D.flee.tap(D.flee.choice_box(0).get_center() if D.flee.asks() else Vector2.ZERO)
 		await wait(1); n += 1
 	await wait(40)
 func hold() -> void: D.hp = 999.0; D.hero.act_name = ""; D.over = 0.0

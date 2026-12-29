@@ -25,7 +25,7 @@ func watch(S: Node3D, name_: String, most := 3000) -> void:   # scene.gd үзэ�
 			if S.full and S.t > 1.3 and S.L_()[0] != "hush": await touch(D.size * .5)
 	print(name_, " %.1f s" % (n / 60.0))
 func ready_(aw := true, br := false) -> void:   # бүх ажил дууссан байдал
-	D.tseej.state = "done"; D.tseej.done = true; D.hongor.state = "saved"; D.hongor.freed = true; D.hongor.gone = true; D.hongor.net = 0; D.hongor.left = [0, 0, 0]; D.quest.won = {"boss": true, "avarga": true}; D.signs.seen.page = true; D.munkh.state = "follow"; D.munkh.body.duck = 0.0
+	D.tseej.state = "done"; D.tseej.done = true; D.hongor.state = "saved"; D.hongor.freed = true; D.hongor.gone = true; D.hongor.net = 0; D.quest.won = {"boss": true, "avarga": true}; D.signs.seen.page = true; D.munkh.state = "follow"; D.munkh.body.duck = 0.0
 	var A: Node3D = D.foes.avarga(); A.fresh(); A.settle(true); D.road.restore({"awake": aw, "broken": br}); D.power.have = aw
 func by(x: float, z: float, y := 180.0) -> void: put(x, z, y); D.hero.rotation_degrees.y = y; D.munkh.body.position = D.field.solve(Vector3(x - .5, 0, z + .8)); D.munkh.trail = []; D._camera(1.0); await wait(20)
 func _initialize() -> void:
