@@ -5,7 +5,8 @@
 # Зам: field.gd-ийн саад, жимээс 0.5 м-ийн тор (AStarGrid2D) үүсгэнэ, сум шууд бус жимээр заана.
 extends Control
 var LIST := [
-	{"id": "munkh", "say": "Мөнхийг ол", "tall": 1.28, "at": func(): return D.munkh.body.position, "done": func(): return D.munkh.state == "follow"},
+	{"id": "trail", "say": "Чирсэн мөрийг дага", "tall": 1.1, "at": func(): return D.ehlel.at("first"), "done": func(): return D.ehlel.fought},
+	{"id": "munkh", "say": "Нуугдсан хүүтэй ярь", "tall": 1.28, "at": func(): return D.munkh.body.position, "done": func(): return D.munkh.state == "follow"},
 	{"id": "tseej", "say": "Алтанцээжтэй уулз", "tall": 1.45, "at": func(): return D.tseej.body.position, "done": func(): return D.tseej.done or not D.tseej.state in ["wait", "meet"]},
 	{"id": "door", "say": "Сүүдрийн хаалгыг нээ", "tall": 1.3, "at": func(): return D.tseej.goal_at(), "done": func(): return D.tseej.done},   # оньсогоос дундуур нь гарвал
 	{"id": "boss", "say": "Урт цагаан мангасыг ял", "tall": 3.0, "at": func(): return D.foes.all[-2].home, "done": func(): return won.has("boss")},
@@ -37,6 +38,7 @@ var grid := AStarGrid2D.new()
 var box := StyleBoxFlat.new()
 
 func _ready() -> void:
+	for g in D.Ehlel.GUARDS: LIST.insert(LIST.find_custom(func(q): return q.id == g.before), {"id": "g_" + g.id, "say": g.say, "tall": 1.3, "at": func(): return D.ehlel.at(g.id), "done": func(): return D.ehlel.beaten(g.id)})   # замын тулаанууд (ehlel.gd)
 	mouse_filter = MOUSE_FILTER_IGNORE; set_anchors_preset(PRESET_FULL_RECT); box.anti_aliasing = true; _grid(); now = _first()
 func keep() -> Dictionary: return {"won": won}   # бусад нь тухайн хэсгийнхээ төлвөөс мэдэгдэнэ
 func restore(d: Dictionary) -> void: won = d.get("won", {})
@@ -49,7 +51,7 @@ func _first() -> int:
 	for i in LIST.size(): if LIST[i].has("now") and LIST[i].now.call() and not _is_done(LIST[i]): return i   # эхэлчихсэн ажил нь түрүүлнэ
 	for i in LIST.size(): if (not LIST[i].has("has") or LIST[i].has.call()) and not _is_done(LIST[i]): return i
 	return LIST.size()
-func free_() -> bool: return not (D.fight or D.trans >= 0.0 or D.over > 0.0 or D.menu.on or D.bag.open or D.flee.on or D.saga.on or D.munkh.talking() or D.tseej.on or D.hongor.on or D.signs.on or D.road.on or D.coda.on or D.f3.on)   # зөвхөн чөлөөтэй хэсэх үед харагдана
+func free_() -> bool: return not (D.fight or D.trans >= 0.0 or D.over > 0.0 or D.menu.on or D.bag.open or D.flee.on or D.saga.on or D.munkh.talking() or D.tseej.on or D.hongor.on or D.signs.on or D.road.on or D.coda.on or D.f3.on or D.zaa.step_ == "move")   # зөвхөн чөлөөтэй хэсэх үед харагдана
 
 func _process(d: float) -> void:
 	visible = free_(); if not visible: pin = Vector2.INF; return
@@ -88,8 +90,11 @@ func _along(h: Vector2) -> Vector2:   # жимээр AHEAD м урагшхи ц�
 	left = near; var out := path[-1]; var got := false
 	for i in range(k, path.size() - 1):
 		left += path[i].distance_to(path[i + 1])
-		if not got and left >= AHEAD: got = true; out = path[i + 1]
+		if not got and (left >= AHEAD or not _clear(h, path[i + 1])): got = true; out = path[i + 1] if left >= AHEAD else path[maxi(i, mini(k + 1, path.size() - 1))]   # хашлага, мод дундуур заахгүй
 	return out
+func _clear(a: Vector2, b: Vector2) -> bool:
+	var l := a.distance_to(b); var n := int(l / 0.12); for i in range(3, n): var c := Vector2i((a.lerp(b, i / float(n)) / CELL).round()); if grid.is_in_boundsv(c) and grid.is_point_solid(c): return false
+	return true
 
 # ---- тэмдэг, сум: байрыг нь тооцно
 func _guide(d: float) -> void:
@@ -108,6 +113,8 @@ func zones(m: float) -> Array:   # сум ийм дугуй, хайрцагт о
 	for b in B: Z.append([B[b][0], B[b][1] + m])
 	Z.append([D.joy_at if D.joy_id >= 0 else Vector2(122 * k, D.size.y - 96 * k), 58 * k + m]); Z.append(line_box().grow(m))
 	if D.foes.boss_near() < 0.6 and D.menu.o.tools: Z.append(D.bar("tilt").merge(D.bar("dist")).grow_individual(20 * k, 40 * k, 20 * k, 6 * k + m))
+	if D.zaa.busy(): Z.append(D.zaa.card().grow(m))
+	if D.zaa.early(): Z.append(D.zaa.skip_box().grow(m))
 	if not D.bag.toast.is_empty(): Z.append(Rect2(D.size.x / 2 - 190 * k, 0, 380 * k, 102 * k + m))
 	return Z
 func _edge(c: Vector2, to: Vector2) -> Vector2:   # баатраас to зүгт дэлгэцийн захад хүрээд, саадгүй болтол дотогшоо. Товч халхалбал хажуу тийш нь шилжинэ (зүг нь хэвээр)

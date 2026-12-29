@@ -62,7 +62,7 @@ func step(d: float) -> void:
 	if state == "hide":
 		var to: Vector3 = D.hero.position - body.position; var r := Vector2(to.x, to.z).length(); if r > 14.0: return
 		body.duck = lerpf(0.85, 0.35, smoothstep(2.6, 4.5, r)); body.face.look = Vector2(clampf(-to.x, -2.0, 2.0), 0); body.vel = 0.0; body.rotation.y = lerp_angle(body.rotation.y, atan2(to.x, to.z), 1.0 - exp(-d * 4.0)); body.step(d)
-		if r < 1.7 and D.trans < 0.0 and D.spot.is_empty() and D.hero.lift < 0.02 and not D.hero.act_name in ["roll", "flip", "hop", "vault"] and absf(to.y) < 0.6: begin()
+		if r < 1.7 and D.ehlel.fought and D.trans < 0.0 and D.spot.is_empty() and D.hero.lift < 0.02 and not D.hero.act_name in ["roll", "flip", "hop", "vault"] and absf(to.y) < 0.6: begin()
 	elif state == "follow": _follow(d)
 func begin() -> void:
 	state = "talk"; line = -1; mix = 0.0; pos = D.cam.position; D.joy_id = -1; D.joy = Vector2.ZERO; D.press.clear(); D.grab.clear(); D.want = ""; D.low = false; D.v = Vector3.ZERO; D.hero.duck = 0.0; D.bag.toast = []
@@ -153,5 +153,5 @@ func draw(ui: Control) -> void:
 		left -= q.length() + 1; y += 26 * k
 	if full: var c := Vector2(r.end.x - 20 * k, r.end.y - 17 * k + 2.5 * k * sin(t * 6.0)); ui.draw_colored_polygon(PackedVector2Array([c + Vector2(-7, -5) * k, c + Vector2(7, -5) * k, c + Vector2(0, 5) * k]), YELLOW)
 func mark() -> void:   # нуугдаж байхад толгой дээр нь
-	if state != "hide" or D.trans >= 0.0: return
+	if state != "hide" or D.trans >= 0.0 or not D.ehlel.fought: return
 	var to: Vector3 = body.position - D.hero.position; if to.length() < 7.0 and not D.cam.is_position_behind(body.position): D._text("!", D.at(body.position + Vector3(0, 0.92 + 0.04 * sin(Time.get_ticks_msec() * 0.005), 0)), 26, YELLOW)

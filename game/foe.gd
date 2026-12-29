@@ -53,6 +53,8 @@ func hint() -> String: return ""                 # толгой дээр гар�
 func ai(_d: float, _F: Node) -> void: pass
 var big := false                                  # босс: том самбар, хол камер
 var calm := false                                 # тайвширсан: дахиж тулалдахгүй (Ойн аварга)
+var guard := ""                                  # ehlel.gd: замын аль тулааны мангас; dig: хонгил ухаж байна
+var dig := false
 var keen := true                                # боссыг тойрч гараад дахин ойртоход л тулаан эхэлнэ
 var daze := 0.0                                  # манарсан: act = "stun", үлдсэн хугацаа. Хугацааг foes.gd тоолно
 func wake() -> void: play("run")                 # манарал гарахад

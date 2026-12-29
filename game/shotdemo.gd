@@ -1,6 +1,7 @@
 # Турших талбайг хуруугаар удирдаж байгаа мэт ажиллуулж зураг авна: godot --resolution 1688x780 -s shotdemo.gd -- хавтас
 extends SceneTree
 var D: Node
+func _init() -> void: load("res://zaavar.gd").off = OS.get_environment("EHLEL") == ""   # EHLEL=1: заавар, анхны тулаантай жинхэнэ эхлэл
 func tap(i: int, l: Vector2, down: bool) -> void:
 	var e := InputEventScreenTouch.new(); e.index = i; e.position = _s(l); e.pressed = down; Input.parse_input_event(e)
 func drag(i: int, l: Vector2) -> void:

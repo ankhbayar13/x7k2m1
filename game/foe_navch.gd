@@ -34,6 +34,8 @@ func pose() -> void:
 			var k := 1.0 if act == "walk" else 1.6; var up := absf(c); y = up * 0.045 * k; sq = 1.0 + (up - 0.55) * 0.13 * k; roll = s * 8.0; lean = 6.0 * k; spin = s * 7.0 * k; lL = s * 34.0 * k; lR = -s * 34.0 * k; hd = Vector3(-4, -s * 6.0, 0)
 			if act == "run": aL = Vector3(-74.0 - s * 34.0, 0, 26.0 + c * 10.0); aR = Vector3(-74.0 + s * 34.0, 0, -26.0 + c * 10.0)   # хумсаа сарвалзуулна
 			else: aL = Vector3(-s * 38.0, 0, 14); aR = Vector3(s * 38.0, 0, -14)
+		"dig":   # хонгил ухаж байна (ehlel.gd)
+			var q := sin(t * 12.0); var w := sin(t * 3.1); lean = 34.0 + 4.0 * q; y = 0.02 * absf(q); roll = w * 6.0; spin = w * 7.0; aL = Vector3(-74 - 46 * q, 0, 8); aR = Vector3(-74 + 46 * q, 0, -8); lL = -16.0; lR = 20.0; hd = Vector3(-8, q * 9.0, 0); sway.z = 0.03 * q
 		"alert": var f := clampf(t / 0.45, 0.0, 1.0); y = sin(f * PI) * 0.26; sq = 1.0 + 0.24 * sin(f * TAU); aL = Vector3(-165 * sin(f * PI), 0, 36); aR = Vector3(-165 * sin(f * PI), 0, -36); lL = 24.0 * sin(f * PI); lR = -lL
 		"wind_leap":   # намхан бөхийж, ташаагаа савлаад чичирнэ
 			var f := smoothstep(0.0, 0.28, t); var g := smoothstep(0.45, 0.80, t); sq = 1.0 - 0.27 * f - 0.05 * g + 0.02 * sin(t * 60.0) * g; lean = 20.0 * f + 6.0 * g; roll = sin(t * 19.0) * 8.0 * f * (1.0 - g); spin = sin(t * 19.0 + 0.6) * 9.0 * f * (1.0 - g); aL = Vector3(76, 0, 40) * f; aR = Vector3(76, 0, -40) * f; lL = -24 * f; lR = -24 * f; hd = Vector3(-16.0 * f, 0, 0); sway.z = -0.07 * f - 0.05 * g

@@ -56,7 +56,10 @@ func load_text(s: String) -> bool:
 	var j: Variant = JSON.parse_string(s); if not j is Dictionary or not j.get("parts") is Dictionary: push_error("save"); return false
 	var p: Array = j.get("at", []); if p.size() == 4:
 		var q := Vector3(p[0], p[1], p[2]); var g: Vector3 = D.field.solve(Vector3(q.x, 0, q.z)); D.hero.position = q if D.Field.base(q.x, q.z) > 1.0 and absf(D.Field.height(q.x, q.z) - q.y) < 0.3 else g; D.yaw = p[3]; D.hero.rotation_degrees.y = D.yaw
-	for n in parts(): var d: Variant = j.parts.get(key(n)); if d is Dictionary: n.restore(d)
+	for n in parts():
+		var d: Variant = j.parts.get(key(n))
+		if d is Dictionary: n.restore(d)
+		elif n.has_method("old"): n.old(j)   # энэ хэсэг нэмэгдэхээс өмнөх хадгалалт
 	var H: Node3D = D.hero; H.spr.clear(); H.act_name = ""; D.v = Vector3.ZERO; D.peace = 2.5; D.bag.toast = []; D.look = H.position; D._camera(1.0); D.quest.sync(); D.duu.hush = 3; core = JSON.stringify(data()); last = text(data()); D.ui.queue_redraw(); return true
 
 # ---- тохиргоо: шинээр эхлэхэд ч үлдэнэ

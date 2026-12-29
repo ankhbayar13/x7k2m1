@@ -1,0 +1,134 @@
+# Тоглож байхад нь заах: товч хэрэгтэй болоход нь нэг нэгээр гарна, хуруу, богино өгүүлбэр. D = demo.gd, хандах нь D.zaa
+# Хаана ч тоглоомыг түгжихгүй: алхам бүр тоглогч өөрөө хийж дуустал хүлээнэ. «Алгасах» дарвал бүх товч нэг дор гарч, заавар дахиж гарахгүй.
+# Шинэ товч заах: HAVE-д нэр, SAY-д өгүүлбэр, хэрэгтэй агшинд нь teach("нэр"). Тулаанд дайсныг хүлээлгэх бол hold().
+extends Node3D
+static var off := false              # хуучин шалгалтууд: бүгд заагдсан, хуучин эхлэх цэгээс (shotdemo.gd)
+const F := preload("res://field.gd")
+const YELLOW := Color(1.0, 0.85, 0.47)
+const HAVE := ["jump", "bag", "hit", "dodge", "duck"]   # нэг нэгээр гарах товчнууд; бусад нь (Чавх, Исгэр, Эргүүл, Хүч) түүхээрээ өөрөө гарна
+const SAY := {
+	"move": "Дугуйг дээш чирж яв", "jump": "Унасан модыг үсэрч дав", "bag": "Олсон зүйлээ цүнхнээс өмс", "hit": "Дараалан дарж цохь", "dodge": "Улаан зурааснаас булт",
+	"leap": "Цагираг гарвал үсэр", "sling": "Хуяг нь хатуу. Чавхаар мануул", "duck": "Дээгүүр савахад суу"}
+const NEED := {"leap": "jump"}       # заавар -> дарах товч (ижил бол бичихгүй)
+var D: Node
+var got := {}                        # гарсан товч -> гарснаас хойш (сек)
+var past := {}                       # дууссан заавар
+var skip := false                    # «Алгасах» дарсан эсвэл хуучин хадгалалт
+var step_ := ""                      # одоогийн заавар, "" бол алга
+var t := 0.0; var gone := 9.0; var last := ""; var ran := 0.0; var from := Vector3.INF; var hits := 0; var safe := 0.0; var clock := 0.0
+var held := false                    # дайсан тоглогчийг хүлээж байна
+var order: Array = []                # анхны тулааны хоёр дахь мангас ингэж дайрна
+var box := StyleBoxFlat.new()
+
+func _ready() -> void:
+	process_priority = 15; if off: all_()
+	else: step_ = "move"
+func all_() -> void: skip = true; step_ = ""; order = []; held = false; for b in HAVE: if not got.has(b): got[b] = 9.0
+func keep() -> Dictionary: return {"got": HAVE.filter(func(b): return got.has(b)), "past": SAY.keys().filter(func(s): return past.has(s)), "skip": skip}
+func restore(d: Dictionary) -> void:
+	got = {}; past = {}; step_ = ""; order = []; held = false; skip = d.get("skip", false)
+	for b in d.get("got", []): if b in HAVE: got[b] = 9.0
+	for s in d.get("past", []): past[s] = true
+	if skip: all_()
+	elif not past.has("move"): step_ = "move"; from = Vector3.INF; ran = 0.0
+func old(_j: Dictionary) -> void: all_()   # зааваргүй үеийн хадгалалт: товч бүгд хэвээр
+func has(b: String) -> bool: return got.has(b) or not b in HAVE
+func filter(B: Dictionary) -> Dictionary:
+	for b in HAVE: if not got.has(b): B.erase(b)
+	return B
+func learn(b: String) -> void: if b in HAVE and not got.has(b): got[b] = 0.0; D.duu.play("news", 0.6)
+func teach(s: String) -> void:   # заавар эхлэх. Нэг л удаа
+	if skip or past.has(s) or step_ == s: return
+	step_ = s; t = 0.0; learn(key(s)); D.ui.queue_redraw()
+func key(s: String) -> String: return NEED.get(s, s)
+func finish(s: String) -> void:   # тоглогч хийчихлээ
+	if past.has(s): return
+	past[s] = true; if step_ == s: last = s; gone = 0.0; step_ = ""; held = false; D.duu.play("done", 0.5, 1.15)
+func allow(b: String) -> bool: return b == "pause" or has(b) and (not held or b == key(step_))   # дайсан хүлээж байхад зөвхөн заасан товч
+func pop(b: String) -> float: var g: float = got.get(b, 9.0); return 1.0 if g > 0.6 else (1.25 * smoothstep(0.0, 0.28, g) if g < 0.28 else lerpf(1.25, 1.0, smoothstep(0.28, 0.6, g)))
+func busy() -> bool: return step_ != ""
+
+# ---- хэсэх үед (demo.gd _process)
+func step(d: float) -> void:
+	_tick(d); if skip: return
+	var h: Vector3 = D.hero.position; if from == Vector3.INF: from = h
+	if step_ == "move": ran += minf(0.2, Vector2(h.x - from.x, h.z - from.z).length()); from = h; if ran > 1.3: finish("move")
+	if not past.has("jump"):
+		var T: Vector2 = D.Ehlel.TRUNK
+		if step_ == "" and h.z < T.y + 1.75 and h.z > T.y: teach("jump")
+		if h.z < T.y - 0.32: learn("jump"); if step_ == "jump": finish("jump")
+		if h.z < T.y - 0.32: past["jump"] = true   # тойрч гарсан ч товчтой болно
+	if not past.has("bag") and not D.bag.have.is_empty() and step_ == "": teach("bag")
+	if step_ == "bag" and t > 7.0: finish("bag")   # заавал биш
+func _tick(d: float) -> void:
+	clock += d; t += d; gone += d; safe = maxf(0.0, safe - d); for b in got: got[b] += d
+	if step_ != "" or gone < 1.0 or got.values().any(func(g): return g < 0.7): D.ui.queue_redraw()
+func pressed(b: String) -> void:   # demo.gd, tul3.gd do()
+	if b == "bag" and step_ == "bag": finish("bag")
+
+# ---- анхны тулаан, замын тулаан (tul3.gd)
+func begin(p: Dictionary) -> void:   # тулаан эхлэв
+	hits = 0; order = []; held = false; if step_ in ["bag", "jump", "move"]: past[step_] = true; step_ = ""
+	if p.is_empty() or p.id != "first": for b in ["jump", "hit", "dodge"]: learn(b)
+	else: learn("jump"); learn("hit"); if not past.has("hit"): teach("hit")
+func wave(p: Dictionary) -> void:   # дараагийн мангас орж ирэв
+	if p.id == "first": finish("hit"); if not skip: order = ["wind_leap", "wind_sweep"].filter(func(a): return not past.has({"wind_leap": "dodge", "wind_sweep": "leap"}[a]))
+func ended(p: Dictionary) -> void:   # тулаан дууссаны дараа заагаагүй үлдсэн товч байхгүй
+	held = false; order = []; if step_ != "": past[step_] = true; step_ = ""
+	if not p.is_empty() and p.id == "first": for b in ["jump", "hit", "dodge"]: learn(b)
+func tame(p: Dictionary) -> bool: return not p.is_empty() and p.id == "first" and p.i == 0 and not skip   # эхний мангас дайрахгүй: цохилтоо сурна
+func hit_() -> void: hits += 1; if step_ == "hit" and hits >= 6: finish("hit")
+func fight(d: float) -> void:   # tul3.gd act(), foes.gd battle()
+	_tick(d); if skip: held = false; return
+	var h: Node3D = D.hero
+	if held:
+		if step_ == "dodge" and h.act_name in ["roll", "hop"]: safe = 0.9; order.erase("wind_leap"); finish("dodge")
+		elif step_ == "leap" and h.lift > 0.02: safe = 0.9; order.erase("wind_sweep"); finish("leap")
+		elif step_ == "duck" and h.duck > 0.5: safe = 0.7; finish("duck")
+func hold(m: Node3D) -> bool:   # дайсан бэлдчихээд тоглогчийг хүлээх үү. tul3.gd, foes.gd хугацааг нь зогсооно
+	if skip or D.over > 0.0: held = false; return false
+	var s := ""
+	if m.act == "wind_leap" and not m.big and order.has("wind_leap"): s = "dodge"
+	elif m.act == "wind_sweep" and not m.big and order.has("wind_sweep"): s = "leap"
+	elif m.big and m.hint() == "Суу!" and not past.has("duck"): s = "duck"
+	if s == "": held = false; return false
+	if m.t > 0.42: if step_ != s: teach(s); held = step_ == s
+	return true
+func want(p: Dictionary, sling: Node) -> bool:   # чавх заах: харвах хүртэл мангас дайрахгүй
+	if skip or p.is_empty() or p.teach != "sling" or past.has("sling") or not sling.on: return false
+	if sling.busy() or sling.left <= 0: finish("sling"); return false
+	teach("sling"); return true
+
+# ---- зурах
+func card() -> Rect2: var k: float = D.u(); var w: float = D.font.get_string_size(SAY.get(step_ if step_ != "" else last, ""), HORIZONTAL_ALIGNMENT_LEFT, -1, int(18 * k)).x + 44 * k; return Rect2(D.size.x / 2 - w / 2, (14 if not (D.fight and D.mob.big) else 58) * k, w, 40 * k)
+func skip_box() -> Rect2: var k: float = D.u(); return Rect2(40 * k, D.quest.line_box().end.y + 7 * k if D.quest.visible else 60 * k, 128 * k, 30 * k)
+func early() -> bool: return not skip and (step_ != "" or not D.ehlel.fought)
+func tap(p: Vector2) -> bool:   # «Заавар алгасах»
+	if not early() or not skip_box().grow(5 * D.u()).has_point(p): return false
+	all_(); D.duu.play("tick"); D.ui.queue_redraw(); return true
+func under(ui: Control) -> void:   # товчны доор: дайсан хүлээж байхад дэлгэц бүрхэнэ
+	if held: ui.draw_rect(Rect2(Vector2.ZERO, D.size), Color(0.02, 0.03, 0.08, 0.40 * smoothstep(0.0, 0.25, t)))
+func over(ui: Control, B: Dictionary) -> void:
+	var k: float = D.u()
+	if early(): var s := skip_box(); D.munkh._box(ui, s, Color(0.10, 0.11, 0.14, 0.62), Color(YELLOW, 0.5), 1.2, 15); D._text("Заавар алгасах", s.get_center(), 12.5)
+	var a := smoothstep(0.0, 0.25, t) if step_ != "" else 1.0 - smoothstep(0.55, 0.9, gone); var n := step_ if step_ != "" else last
+	if n == "" or a <= 0.01: return
+	var r := card(); var ok := step_ == ""; box.bg_color = Color(0.09, 0.09, 0.12, 0.86 * a); box.border_color = Color(Color(0.62, 0.92, 0.45) if ok else YELLOW, a); box.set_border_width_all(maxi(1, roundi(2 * k))); box.set_corner_radius_all(roundi(18 * k)); box.anti_aliasing = true; ui.draw_style_box(box, r); D._text(SAY[n], r.get_center(), 18, Color(Color(0.72, 0.95, 0.55) if ok else Color(1, 0.97, 0.9), a))
+	if ok: return
+	var b := key(n)
+	if n == "move":
+		var c: Vector2 = D.joy_at if D.joy_id >= 0 else Vector2(122 * k, D.size.y - 96 * k); if D.joy.length() > 0.3: return
+		var f := fposmod(t / 1.7, 1.0); var e := smoothstep(0.12, 0.55, f); var p := c + Vector2(0, -50 * k * e); ui.draw_line(c, p, Color(1, 1, 1, 0.55 * a), 7 * k, true); ui.draw_circle(p, 25 * k, Color(YELLOW, 0.55 * a)); _hand(ui, p, a * (1.0 - smoothstep(0.85, 1.0, f)), f > 0.08); return
+	if not B.has(b): return
+	var p: Vector2 = B[b][0]; var z: float = B[b][1]; for i in 2: var f := fposmod(clock * 0.9 + i * 0.5, 1.0); ui.draw_arc(p, z + (4 + 22 * f) * k, 0, TAU, 48, Color(1, 0.95, 0.7, (1.0 - f) * a), 4 * k, true)
+	if n == "hit": pips(ui, p, z)
+	if n != "hit" or hits < 3: _hand(ui, p + Vector2(z * 0.25, z * 0.35), a, fposmod(clock * 1.5, 1.0) < 0.5)
+func pips(ui: Control, p: Vector2, z: float) -> void:   # 5 цохилтын дараалал: товчны дээр 5 цэг
+	var k: float = D.u(); for i in 5: var q := p + Vector2.from_angle(deg_to_rad(-158.0 + i * 34.0)) * (z + 13 * k); var on: bool = i < D.combo and D.calm < 1.1; ui.draw_circle(q, (6.5 if i < 4 else 8.5) * k, Color(0.12, 0.07, 0.06, 0.9)); ui.draw_circle(q, (4.6 if i < 4 else 6.4) * k, (Color(1.0, 0.72, 0.30) if i == 4 else YELLOW) if on else Color(0.45, 0.42, 0.40))
+func _hand(ui: Control, p: Vector2, a: float, down: bool) -> void:   # заасан хуруу: үзүүр нь p дээр
+	var k: float = D.u(); var o := p + Vector2(0, 0 if down else 7) * k; var u := Vector2(0.30, 0.954); var v := Vector2(0.954, -0.30)
+	if down: ui.draw_arc(p, 15 * k, 0, TAU, 28, Color(1, 1, 1, 0.8 * a), 3 * k, true)
+	for w in [[3.2, Color(0.12, 0.07, 0.06, a)], [0.0, Color(1.0, 0.90, 0.78, a)]]:
+		var e: float = w[0] * k; var c: Color = w[1]
+		var bar := func(s: Vector2, q: Vector2, r: float) -> void: ui.draw_line(s, q, c, 2.0 * (r * k + e)); ui.draw_circle(s, r * k + e, c); ui.draw_circle(q, r * k + e, c)
+		bar.call(o + u * 6 * k, o + u * 34 * k, 6.0); bar.call(o + u * 27 * k + v * 11 * k, o + u * 38 * k + v * 9 * k, 5.4); bar.call(o + u * 29 * k + v * 20 * k, o + u * 39 * k + v * 17 * k, 5.0); bar.call(o + u * 36 * k - v * 9 * k, o + u * 26 * k - v * 13 * k, 4.8); bar.call(o + u * 42 * k + v * 0.5 * k, o + u * 44 * k + v * 12 * k, 9.5)

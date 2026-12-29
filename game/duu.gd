@@ -78,7 +78,7 @@ func _foes() -> void:
 	seen = D.nums.duplicate()
 	if ch("shots", F.shots.size()) and F.shots.any(func(w): return w.kind == "wave" and w.t < 0.05): play("rolling", 0.5, 0.7)
 	if ch("bound", D.coil.visible) and D.coil.visible: play("creak", 0.9, 0.8)
-	if up("over", D.over): play("win" if D.mhp <= 0.0 else "lose", 0.9, 1.0, 0.7 if D.mhp <= 0.0 else 0.4) if D.mob.kind != "avarga" or D.mhp > 0.0 else null
+	if up("over", D.over) and not (D.f3.on and D.f3.more()): play("win" if D.mhp <= 0.0 else "lose", 0.9, 1.0, 0.7 if D.mhp <= 0.0 else 0.4) if D.mob.kind != "avarga" or D.mhp > 0.0 else null
 	if up("trans", D.trans, -0.5): play("fog", 0.8)
 	if up("break", D.trans, 0.45): play("shatter", 0.7)
 func _things() -> void:

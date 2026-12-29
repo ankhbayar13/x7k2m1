@@ -2,6 +2,7 @@
 # Нэг дайсны өөрийн ухаан, поз нь foe_<төрөл>.gd-д.
 extends Node3D
 const Arena := preload("res://arena.gd")
+const Ehlel := preload("res://ehlel.gd")
 const Foe := preload("res://foe.gd")
 const MAKE := {"navch": preload("res://foe_navch.gd"), "yast": preload("res://foe_yast.gd"), "ervee": preload("res://foe_ervee.gd"), "mogoi": preload("res://foe_mogoi.gd"), "boss": preload("res://foe_boss.gd"), "avarga": preload("res://foe_avarga.gd")}
 # **Бүх нэр, тоо түр.** hp амь; dmg цохилт бүрийн хор; wind анхааруулах хугацаа (сек); fast хурд; rest цохиулах зай (сек); see харах зай; run хөөх хурд; tall цусны зурвасын өндөр; reach Жангарын сэлэм хүрэх зай; again дахин гарах хугацаа
@@ -27,6 +28,8 @@ var bound := 0                          # Ойн аваргын үндэс Жа�
 func _ready() -> void:
 	var F: Script = D.Field; var c: Dictionary = F.get_script_constant_map(); var L: Array = c.get("MOB_SPOTS", [Vector2(-3.0, 1.6)])
 	for i in L.size(): _add(ORDER[i % ORDER.size()], L[i])
+	for i in 2: _add(Ehlel.FIRST.kinds[i], Ehlel.FIRST.at[i]); all[-1].guard = "first"   # ehlel.gd: эхний, замын заавал ялах мангасууд
+	for g in Ehlel.GUARDS: for k in g.kinds: _add(k, g.at); all[-1].guard = g.id
 	_add("boss", c.get("BOSS_SPOT", Vector2(0, 5))); _add("avarga", c.get("AVARGA_SPOT", Vector2(0, 9)))
 	for n in ["zuil", "avzuil"]:
 		var g: Node3D = load("res://env/%s.glb" % n).instantiate(); for m in g.find_children("*", "MeshInstance3D", true, false): stuff[String(m.name)] = m.mesh
@@ -58,12 +61,13 @@ func roam(d: float) -> void:
 	clock += d; told = maxf(0.0, told - d); var h: Node3D = D.hero; var see_ok: bool = D.peace <= 0.0 and D.spot.is_empty() and h.act_name != "vault" and h.position.y < D.Field.TOP - 0.3
 	for f in all:
 		var to: Vector3 = h.position - f.position; to.y = 0.0; var far := to.length()
+		if f.guard == "" and not f.big and not D.ehlel.fought: f.visible = false; continue   # анхны тулаанаас өмнө бусад мангас гарахгүй
 		if not f.on:
 			f.wait -= d; if f.wait <= 0.0 and h.position.distance_to(f.home) > 4.0: f.on = true; f.position = f.home; f.lift = 0.0; f.play("idle"); show_all(true)
 			continue
 		var near := far < 15.0; if f.visible != near: f.visible = near; if f.big: f.get_meta("ring").visible = near and not f.calm
 		if not near: continue
-		if D.trans >= 0.0: f.step(d); continue
+		if D.trans >= 0.0 or f.dig: f.step(d); continue
 		if f.big: _guard(f, d, to, far)
 		else: _wander(f, d, to, far, see_ok)
 		if D.trans >= 0.0 or D.peace > 0.0 or not D.spot.is_empty() or absf(h.position.y + h.lift - f.position.y) > 0.6: continue
@@ -72,20 +76,22 @@ func roam(d: float) -> void:
 		if f.kind == "avarga" and D.munkh.state != "follow":   # исгэрээгүй бол ялах аргагүй: эхлээд Мөнхтэй уулзана
 			if far < DATA.avarga.see and told <= 0.0: told = 7.0; D.bag.say("", "Эндээс цааш Мөнхгүй явж болохгүй")
 			continue
-		if D.DMG.has(h.act_name) and g > 0.3 and g < 0.6 and far < (1.9 if f.kind == "boss" else 1.05) and not f.kind == "avarga" and h.global_basis.z.dot(to.normalized()) < -0.3: f.flash = 1.0; D.sparks.append([f.position + Vector3(0, 0.4, 0), 0.0]); D.mob = f; D.f3.touch(f, true)   # түрүүлж цохивол давуутай эхэлнэ
+		if D.DMG.has(h.act_name) and g > 0.3 and g < 0.6 and far < (1.9 if f.kind == "boss" else 1.05) and not f.kind == "avarga" and h.global_basis.z.dot(to.normalized()) < -0.3: f.flash = 1.0; D.sparks.append([f.position + Vector3(0, 0.4, 0), 0.0]); D.mob = f; D.f3.touch(f, true); return   # түрүүлж цохивол давуутай эхэлнэ
 		elif far < (DATA[f.kind].see if big else 0.52):
 			if big and D.saga.meet(f): return   # анх удаа: тулааны өмнөх яриа
-			D.mob = f; D.f3.touch(f, false); if big: f.play("roar")
+			D.mob = f; D.f3.touch(f, false)
+			if big: f.play("roar")
+			return   # энэ кадрт бусад мангасыг дахин ил гаргахгүй
 func _guard(f: Node3D, d: float, to: Vector3, far: float) -> void:
 	if far > DATA[f.kind].see + 1.4: f.keen = true
 	f.vel = 0.0; if far < 7.0: f.rotation.y = lerp_angle(f.rotation.y, atan2(to.x, to.z), 1.0 - exp(-d * 2.5))
 	f.step(d)
 func _wander(f: Node3D, d: float, to: Vector3, far: float, see_ok: bool) -> void:
-	var W: Dictionary = DATA[f.kind]; var see: float = W.see * (0.55 if D.low else 1.0); var v := Vector3.ZERO
+	var W: Dictionary = DATA[f.kind]; var see: float = (W.see if f.guard == "" else 4.4) * (0.55 if D.low else 1.0); var v := Vector3.ZERO
 	match f.act:
 		"alert": if f.t > 0.5: f.play("run")
 		"run":
-			if not see_ok or far > W.see + 1.5 or f.position.distance_to(f.home) > 6.0: f.play("idle"); f.goal = f.home
+			if not see_ok or far > see + 1.5 or f.position.distance_to(f.home) > 6.0: f.play("idle"); f.goal = f.home
 			else: v = to.normalized() * W.run
 		_:
 			if see_ok and far < see and h_flat(f): f.play("alert"); D.nums.append([f.position + Vector3(0, W.tall + 0.1, 0), "!", 0.0, Color(1, 0.35, 0.2)])
@@ -120,7 +126,7 @@ func facing() -> float: return s * deg_to_rad(68.0 if D.mob.kind == "boss" else 
 
 # ---- тулаан
 func open_to(way: String, need := 0.35) -> bool:   # Жангар энэ цохилтод өртөх үү
-	var h: Node3D = D.hero; if h.act_name in ["roll", "hop"] and h.act_t < h.LEN[h.act_name] * 0.75 or h.act_name in ["hurt", "down"] or D.power.guard > 0.0: return false
+	var h: Node3D = D.hero; if h.act_name in ["roll", "hop"] and h.act_t < h.LEN[h.act_name] * 0.75 or h.act_name in ["hurt", "down"] or D.power.guard > 0.0 or D.zaa.safe > 0.0: return false
 	return h.duck <= 0.6 if way == "duck" else (h.lift < need if way == "jump" else true)
 func strike(n: int) -> void: D._hurt_hero(n)
 func shake(a: float) -> void: quake = maxf(quake, a)
@@ -155,14 +161,16 @@ func battle(d: float) -> void:
 	if h.busy() and D.DMG.has(h.act_name) and not D.struck and D.mhp > 0.0:
 		var f: float = h.act_t / h.LEN[h.act_name]; var S: Dictionary = D.STRIKE[h.act_name]; var w: Array = S.at
 		if f > w[0] and f < w[1] and ad < (1.75 if m.kind == "avarga" else 1.45 if big else DATA[m.kind].reach) and -s * h.global_basis.z.x > 0.2 and m.reached(h.lift): D.struck = true; hurt_mob(D.hit(D.DMG[h.act_name]), S.push * (0.65 if S.force == 2 else 1.0), h.act_name); D.stop = S.stop; D.punch = S.punch; if S.force == 2: shake(0.7)
-	cool -= d; tv = 0.0
+	cool -= d; tv = 0.0; D.zaa.fight(d)
 	if not m.act in ["die", "kneel", "gone"]:
 		var lag: float = D.sling.slow(); if lag < 1.0: m.t -= d * (1.0 - lag)   # чулуу нисэж байхад бэлтгэж буй цохилт нь саатна
 		if bound > 0 and m.act == "stun": D.unbind()
 		if m.act == "stun":
 			glide = false; m.lift = maxf(0.0, m.lift - d * 3.0); m.daze -= d
 			if m.daze <= 0.0 and D.over <= 0.0: m.wake(); cool = 0.7; row = 0
-		elif D.over <= 0.0: m.ai(d * lag, self)
+		elif D.over <= 0.0:
+			if D.zaa.hold(m): m.t = minf(m.t, 0.45)   # анх удаа «Суух»: тоглогчийг хүлээнэ
+			m.ai(d * lag if not D.zaa.held else 0.0, self)
 		else: m.play("idle") if m.act != "idle" and m.lift <= 0.0 and m.t > 0.4 else null
 	else:
 		glide = false

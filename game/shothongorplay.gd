@@ -36,7 +36,7 @@ func meet() -> void:
 	for q in 3:
 		var p: Vector3 = G.root_at(); var x: int = [0, 1, 2].filter(func(z): return D.Field.THORN[z].distance_to(Vector2(p.x, p.z)) < .1)[0]; var c: Vector2 = D.Field.THORN[x]; var to: Vector2 = c + (D.Field.GLEN - c).normalized() * .75
 		await walk(to, .25, 600); if q == 1: await shot("root1")
-		await chop(c, func(): return G.left[x] > 0); if q < 2: await wait(20); ok(D.quest._say(D.quest.LIST[6]).ends_with("%d/3" % (q + 1)), D.quest._say(D.quest.LIST[6])); await shot("cut%d" % q)
+		await chop(c, func(): return G.left[x] > 0); if q < 2: await wait(20); ok(D.quest._say(D.quest.LIST.filter(func(w): return w.id == "root")[0]).ends_with("%d/3" % (q + 1)), D.quest._say(D.quest.LIST.filter(func(w): return w.id == "root")[0])); await shot("cut%d" % q)
 	ok(G.on and G.scene == "beast", "the big one"); await watch(); ok(G.saved(), "horse saved")
 func _initialize() -> void:
 	a = OS.get_cmdline_user_args(); o = a[0]; pic = not "none" in a; if not pic: root.size = Vector2i(1688, 780)

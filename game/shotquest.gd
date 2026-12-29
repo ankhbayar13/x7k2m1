@@ -43,7 +43,7 @@ func _initialize() -> void:
 	var us := Time.get_ticks_usec(); for x in 20: Q.route(D.hero.position, D.foes.avarga().home)
 	print("route us ", (Time.get_ticks_usec() - us) / 20); us = Time.get_ticks_usec(); Q._grid(); print("grid us ", Time.get_ticks_usec() - us); us = Time.get_ticks_usec(); for x in 200: Q._process(0.0)
 	print("frame us ", (Time.get_ticks_usec() - us) / 200)
-	ok(D.size.x > 1000 and now() == "munkh" and Q.line() == "Мөнхийг ол" and Q.visible, "starts with Munkh"); await shoot("start")
+	ok(D.size.x > 1000 and now() == "munkh" and Q.line() == "Нуугдсан хүүтэй ярь" and Q.visible, "starts with Munkh"); await shoot("start")
 	call(a[1]) if a[1] != "order" else null
 	if a[1] == "order": await order()
 	else: await done
@@ -57,7 +57,7 @@ func riddle() -> void:   # Алтанцээжийн яриа, оньсогыг �
 		else: S.tap(Vector2.ZERO)
 signal done
 func order() -> void:
-	var Q: Control = D.quest; await chase("munkh", 1500); ok(D.munkh.talking(), "met Munkh"); await wait(2); ok(not Q.visible, "hidden in the talk"); await talk(); await wait(10); ok(Q.said == "Мөнхийг ол" and Q.line() == "Мөнхийг ол", "tick on the old one"); await wait(40); await shoot("tick"); await wait(50); await shoot("new"); await wait(60)
+	var Q: Control = D.quest; await chase("munkh", 1500); ok(D.munkh.talking(), "met Munkh"); await wait(2); ok(not Q.visible, "hidden in the talk"); await talk(); await wait(10); ok(Q.said == "Нуугдсан хүүтэй ярь" and Q.line() == "Нуугдсан хүүтэй ярь", "tick on the old one"); await wait(40); await shoot("tick"); await wait(50); await shoot("new"); await wait(60)
 	ok(now() == "tseej" and Q.line() == "Алтанцээжтэй уулз", "next: " + Q.line()); await chase("tseej", 3600); ok(D.tseej.on and not Q.visible, "met Altantseej, hidden in the talk"); await riddle(); ok(D.tseej.done, "riddle solved"); await wait(10); ok(Q.said == "Алтанцээжтэй уулз", "ticked"); await wait(200)
 	ok(now() == "boss" and Q.line() == "Урт цагаан мангасыг ял", "next: " + Q.line()); D.bag.show_panel(true); await wait(2); ok(not Q.visible, "hidden with the bag open"); D.bag.show_panel(false); await wait(2); ok(Q.visible, "back after the bag")
 	D.munkh.trail = []; D.foes.all.filter(func(f): f.keen = true; return false); D.peace = 0.0; for f in D.foes.all: if not f.big: f.on = false; f.wait = 1e9; f.visible = false
@@ -92,5 +92,5 @@ func arrow() -> void:
 			for b in D.buttons(): if Q.pin.distance_to(D.buttons()[b][0]) < D.buttons()[b][1] + 20 * k: hits += 1; print("on ", b, " dir ", n)
 			if Q.line_box().grow(20 * k).has_point(Q.pin) or not Rect2(Vector2.ZERO, D.size).grow(-38 * k).has_point(Q.pin): hits += 1; print("box/edge ", n, Q.pin / k)
 			if z[0] == 1688 and n % 6 == 3: await shoot("arrow%d" % n)
-		var r: Rect2 = Q.line_box(); var bars: Rect2 = D.bar("tilt"); ok(worst < 6.0 and hits == 0, "%dx%d: worst angle %.1f, nearest %.0f, clashes %d" % [z[0], z[1], worst, close, hits]); ok(Q.LIST.all(func(q): Q.LIST[0].say = q.say; var x: Rect2 = Q.line_box(); return not x.intersects(bars.grow_individual(22 * k, 34 * k, 0, 16 * k)) and x.end.x < D.size.x), "every line clear of the sliders %s" % (r.size / k)); Q.LIST[0].say = "Мөнхийг ол"
+		var r: Rect2 = Q.line_box(); var bars: Rect2 = D.bar("tilt"); ok(worst < 6.0 and hits == 0, "%dx%d: worst angle %.1f, nearest %.0f, clashes %d" % [z[0], z[1], worst, close, hits]); ok(Q.LIST.all(func(q): Q.LIST[0].say = q.say; var x: Rect2 = Q.line_box(); return not x.intersects(bars.grow_individual(22 * k, 34 * k, 0, 16 * k)) and x.end.x < D.size.x), "every line clear of the sliders %s" % (r.size / k)); Q.LIST[0].say = "Нуугдсан хүүтэй ярь"
 	done.emit()
