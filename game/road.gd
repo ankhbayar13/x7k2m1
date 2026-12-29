@@ -17,7 +17,7 @@ const HARE := [[Vector2(-2.0, -65.0), Vector2(0.9, -65.2)], [Vector2(-3.7, -70.6
 var awake := false; var broken := false; var ended := false
 var part := {}; var bul: Node3D; var lock: Array = []; var chunks: Array = []; var jolt := 0.0; var told := 0.0
 var uul: Node3D; var savar: Node3D; var wild: Array = []; var birds: MultiMeshInstance3D; var fly := 9.0
-var gathered := false; var clock := 0.0; var black := 0.0; var hush_ := 0.0
+var gathered := false; var loaded := false; var lag := 0.0; var clock := 0.0; var black := 0.0; var hush_ := 0.0
 
 func _ready() -> void:
 	var g: Node3D = load("res://env/zam.glb").instantiate()
@@ -43,7 +43,9 @@ func _birds() -> void:   # бөөн шувуу: далавчаа шэйдэрэ�
 
 # ---- ой сэргэх: saga.gd-ийн "heal" эхлэхэд
 func revive() -> void: if not awake: awake = true; D.field.wave = 0.0; D.field.seen[0] = Vector3.INF; fly = 0.0
-func restore(a: bool, b: bool, e: bool) -> void:   # хадгалсан тоглоом ачаалахад
+func keep() -> Dictionary: return {"awake": awake, "broken": broken, "ended": ended}
+func restore(k: Dictionary) -> void:   # хадгалсан тоглоом ачаалахад (save.gd). Сэлмийн хүч awake-ээс мэдэгдэнэ
+	var a: bool = k.get("awake", false); var b: bool = k.get("broken", false); var e: bool = k.get("ended", false); loaded = true
 	awake = a; D.field.wave = 99.0 if a else -1.0; D.field.seen[0] = Vector3.INF; if a: D.power.have = true
 	if b: _open(); for c in chunks: c[0].queue_free()
 	if b: chunks.clear()
@@ -63,7 +65,9 @@ func tick(d: float) -> void:   # demo.gd: үргэлж (үзэгдэл, тула
 # ---- хэсэх үед кадр бүрд
 func step(d: float) -> void:
 	told = maxf(0.0, told - d); var h: Vector3 = D.hero.position; bul.visible = not broken and h.z < -46.0; uul.visible = h.z < -70.0; D.cam.far = 90.0 if uul.visible else 60.0; _wild(d, h)
-	if awake and not gathered and all_done(): _gather()
+	if awake and not gathered and all_done(): _gather(loaded)
+	loaded = false; lag = lag + d if D.quest.won.has("avarga") and not awake and idle_() else 0.0
+	if lag > 1.5: revive(); D.field.wave = 99.0; gain(); return   # аваргыг ялсны дараа хадгалсан хуучин тоглоом: хүчээ одоо авна
 	if gathered: _wait(d, h)
 	if not idle_(): return
 	if not broken and far_(F.BOULDER) < 2.9 and told <= 0.0 and h.z > F.BOULDER.y and not D.power.have: told = 8.0; D.bag.say("", "Асар том чулуу замыг хаажээ")
@@ -77,7 +81,7 @@ func all_done() -> bool: return D.quest.won.has("avarga") and D.tseej.done and D
 func aimed() -> bool: return D.power.have and not broken and not D.fight and far_(F.BOULDER) < 3.3 and D.hero.position.z > F.BOULDER.y
 func hit(p: Vector3) -> bool:   # power.gd-ийн долгион
 	if broken or absf(p.x - F.BOULDER.x) > 2.0 or absf(p.z - F.BOULDER.y) > 1.25: return false
-	_open(); D.stop = 0.12; D.punch = 1.4; jolt = 1.6; D.sparks.append([stone_at() + Vector3(0, .9, .9), 0.0]); D.sparks.append([stone_at() + Vector3(.5, 1.3, .8), 0.04]); D.bag.say("", "Зам нээгдлээ!"); return true
+	_open(); D.stop = 0.12; D.punch = 1.4; jolt = 1.6; D.sparks.append([stone_at() + Vector3(0, .9, .9), 0.0]); D.sparks.append([stone_at() + Vector3(.5, 1.3, .8), 0.04]); D.bag.say("", "Зам нээгдлээ!"); D.duu.play("slam", 1.0, .9); D.duu.play("burst", 1.0, .8); D.duu.play("crack", .9, .8, .06); return true
 func _open() -> void:
 	broken = true; bul.visible = false; for s in lock: s[1] = -1.0
 	for i in 7 * 2: var j := i % 7; var n: MeshInstance3D = D.field._prop(part["hag%d" % j], stone_at() + HAG[j] + Vector3(randf_range(-.2, .2), 0, -.4 if i > 6 else 0.0), "step", D.field); n.scale = Vector3.ONE * (1.0 if i < 7 else .55); n.rotation = Vector3(randf(), randf(), randf()) * 6.0; chunks.append([n, Vector3((HAG[j].x if absf(HAG[j].x) > .1 else (.8 if i % 2 else -.8)) * randf_range(2.6, 4.2), randf_range(1.6, 4.2), randf_range(-3.0, -.4)), 0.0, Vector3(randf_range(-5, 5), randf_range(-5, 5), randf_range(-5, 5))])
@@ -101,7 +105,7 @@ func _gather(now := false) -> void:
 	G.horse.position = at(SPOT.horse); G.horse.rotation_degrees = Vector3(0, -38.0, 0); G.horse.step(0.01); G.folk[2].ride = true; _wait(0.01, D.hero.position)
 func crew() -> Array: return [D.tseej.body, D.hongor.body, D.hongor.folk[0], D.hongor.folk[1]]
 func _wait(d: float, h: Vector3) -> void:   # тэнд зогсож хүлээнэ
-	var near: bool = Vector2(h.x - F.RIM.x, h.z - F.RIM.y).length() < 18.0; var G: Node3D = D.hongor
+	var near: bool = Vector2(h.x - F.RIM.x, h.z - F.RIM.y).length() < 14.0; var G: Node3D = D.hongor
 	for n in crew() + [G.horse, G.folk[2]]: n.visible = near
 	if not near or on: return
 	for n in crew(): var to: Vector3 = h - n.position; n.tip = n.tip.lerp(Vector3(0, clampf(wrapf(rad_to_deg(atan2(to.x, to.z)) - n.rotation_degrees.y, -180, 180), -50, 50) if to.length() < 9.0 else 0.0, 0), 1.0 - exp(-d * 3.0)); n.vel = 0.0; n.step(d)
@@ -109,7 +113,7 @@ func _wait(d: float, h: Vector3) -> void:   # тэнд зогсож хүлээн
 func _horse(d: float) -> void: var G: Node3D = D.hongor; G.horse.vel = 0.0; G.horse.step(d); var n: Node3D = G.folk[2]; n.step(d); G.horse.seat(n)
 
 # ---- үзэгдэл
-func gain() -> void: begin("gain", []); D.power.have = true; D.power.burst = 1.3   # аварга сэлмэнд хүрсний дараа: шинэ чадвар
+func gain() -> void: begin("gain", []); D.duu.play("done", .9); D.power.have = true; D.power.burst = 1.3   # аварга сэлмэнд хүрсний дараа: шинэ чадвар
 func cast() -> Array: return [D.hero, D.munkh.body] + (crew() if scene in ["edge", "go"] else [])
 func skip() -> void:
 	if scene == "gain" and st < .5: return
@@ -140,7 +144,8 @@ func stage(d: float) -> void:
 			if D.hero.gesture and st < .1: H.gesture({}); B.gesture({}); for n in crew(): n.gesture(WAVE if n != D.tseej.body else {}); n.face.mood = "smile"
 			var a := at(Vector2(-1.0, -96.0)); var b := at(Vector2(-0.2, -96.0)); go(H, a, 180.0, d, 1.05); go(B, b, 180.0, d, 1.05); nod(H, Vector3.ZERO, d); nod(B, Vector3.ZERO, d)
 			for n in crew(): n.vel = 0.0; go(n, n.position, yaw_to(n.position, H.position), d, 1.0); nod(n, Vector3.ZERO, d)
-			_horse(d); black = smoothstep(8.6, 9.8, st); if st > 10.0: finish()
+			_horse(d); if st > 4.75: for n in crew() + [H, D.munkh, D.hongor.horse, D.hongor.folk[2]]: n.visible = false   # уул руу ойртоход кадрт байхгүй: зурахгүй
+			black = smoothstep(8.6, 9.8, st); if st > 10.0: finish()
 func view() -> Array:
 	var H: Vector3 = D.hero.position
 	match scene:

@@ -27,6 +27,7 @@ func _initialize() -> void:
 		for i in 2000: F.move(D.hero.position, 0.0)
 		print("move us ", (Time.get_ticks_usec() - t0) / 2000)
 	elif a == "flood":
+		D.signs._open(); D.road._open()   # ороонго, том чулууны цаадах газар ч бас
 		var st := 0.2; var open := {}; var q: Array = [Vector2i(roundi(.9 / st), roundi(-.7 / st))]; open[q[0]] = true; var n := 0
 		while n < q.size():
 			var c: Vector2i = q[n]; n += 1; var p := Vector2(c) * st; var y: float = D.Field.height(p.x, p.y)
@@ -34,8 +35,8 @@ func _initialize() -> void:
 				if open.has(c + e): continue
 				var t := p + Vector2(e) * st; var r: Vector3 = F.move(Vector3(t.x, 0, t.y), y); if Vector2(r.x, r.z).distance_to(t) < 0.05: open[c + e] = true; q.append(c + e)
 		var lost := []; var all := 0
-		for x in range(-78, 79):
-			for z in range(-232, 38):
+		for x in range(-78, 102):
+			for z in range(-444, 38):
 				var p := Vector2(x, z) * st; if D.Field.rim(p.x, p.y) < 0.2 or not inside(p): continue
 				var r: Vector3 = F.move(Vector3(p.x, 0, p.y), D.Field.height(p.x, p.y)); if Vector2(r.x, r.z).distance_to(p) > 0.01: continue
 				all += 1; if not open.has(Vector2i(x, z)): lost.append(p)

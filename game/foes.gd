@@ -39,6 +39,11 @@ func _ready() -> void:
 func _add(k: String, at: Vector2) -> void:
 	var f: Node3D = MAKE[k].new(); add_child(f); f.home = D.field.solve(Vector3(at.x, 0, at.y)) if k != "avarga" else Vector3(at.x, D.Field.base(at.x, at.y), at.y); f.position = f.home; f.goal = f.home; all.append(f)
 func avarga() -> Node3D: return all[-1]
+func keep() -> Dictionary: return {"boss": all[-2].on, "wait": snappedf(all[-2].wait, 1.0), "calm": all[-1].calm}   # жижиг мангасууд үүрнээсээ шинээр эхэлнэ
+func restore(d: Dictionary) -> void:
+	if d.get("calm", false): all[-1].settle(true)
+	if not d.get("boss", true): all[-2].on = false; all[-2].wait = maxf(10.0, d.get("wait", 40.0)); all[-2].visible = false
+	show_all(true)
 func boss() -> Node3D:   # ойрын босс
 	var a: Node3D = all[-1]; var b: Node3D = all[-2]; var h: Vector3 = D.hero.position; return a if a.home.distance_to(h) < b.home.distance_to(h) else b
 func data(k: String) -> Dictionary: return DATA[k]
@@ -67,10 +72,10 @@ func roam(d: float) -> void:
 		if f.kind == "avarga" and D.munkh.state != "follow":   # исгэрээгүй бол ялах аргагүй: эхлээд Мөнхтэй уулзана
 			if far < DATA.avarga.see and told <= 0.0: told = 7.0; D.bag.say("", "Эндээс цааш Мөнхгүй явж болохгүй")
 			continue
-		if D.DMG.has(h.act_name) and g > 0.3 and g < 0.6 and far < (1.9 if f.kind == "boss" else 1.05) and not f.kind == "avarga" and h.global_basis.z.dot(to.normalized()) < -0.3: f.flash = 1.0; D.sparks.append([f.position + Vector3(0, 0.4, 0), 0.0]); D.mob = f; D.shift(D._enter.bind(true))   # түрүүлж цохивол давуутай эхэлнэ
+		if D.DMG.has(h.act_name) and g > 0.3 and g < 0.6 and far < (1.9 if f.kind == "boss" else 1.05) and not f.kind == "avarga" and h.global_basis.z.dot(to.normalized()) < -0.3: f.flash = 1.0; D.sparks.append([f.position + Vector3(0, 0.4, 0), 0.0]); D.mob = f; D.f3.touch(f, true)   # түрүүлж цохивол давуутай эхэлнэ
 		elif far < (DATA[f.kind].see if big else 0.52):
 			if big and D.saga.meet(f): return   # анх удаа: тулааны өмнөх яриа
-			D.mob = f; D.shift(D._enter.bind(false)); if big: f.play("roar")
+			D.mob = f; D.f3.touch(f, false); if big: f.play("roar")
 func _guard(f: Node3D, d: float, to: Vector3, far: float) -> void:
 	if far > DATA[f.kind].see + 1.4: f.keen = true
 	f.vel = 0.0; if far < 7.0: f.rotation.y = lerp_angle(f.rotation.y, atan2(to.x, to.z), 1.0 - exp(-d * 2.5))

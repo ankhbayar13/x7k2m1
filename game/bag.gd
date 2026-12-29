@@ -41,6 +41,15 @@ func _ready() -> void:
 	var c := CylinderMesh.new(); c.top_radius = 0.27; c.bottom_radius = 0.27; c.height = 0.02; c.radial_segments = 48; disc.mesh = c; disc.position = AT - Vector3(0, 0.012, 0); disc.material_override = D._mat("shader_type spatial; render_mode unshaded; void fragment(){ ALBEDO = vec3(.022, .026, .038); }"); add_child(disc)
 	for g in I.GROUND: _lay(g[0], D.field.solve(Vector3(g[1], D.Field.height(g[1], g[2]), g[2])))
 	doll.position = D.hero.position; doll.visible = true   # warm() хүртэл нэг удаа зурагдана
+func keep() -> Dictionary: return {"worn": worn, "have": have, "fresh": fresh, "kills": kills, "ground": I.GROUND.size(), "lying": lying.map(func(w): return [w[0], snappedf(w[3].x, 0.01), snappedf(w[3].y, 0.01), snappedf(w[3].z, 0.01)])}
+func restore(d: Dictionary) -> void:
+	for w in lying: w[1].queue_free()
+	lying.clear(); worn = {}; have = {}; fresh = int(d.get("fresh", 0)); kills = int(d.get("kills", 0)); var W: Dictionary = d.get("worn", {}); var X: Dictionary = d.get("have", {})
+	for s in W: if I.SLOT.has(s) and I.ITEM.has(W[s]): worn[s] = W[s]
+	for n in X: if I.ITEM.has(n): have[n] = int(X[n])
+	for w in d.get("lying", []): if I.ITEM.has(w[0]): _lay(w[0], Vector3(w[1], w[2], w[3]))
+	for i in range(int(d.get("ground", 0)), I.GROUND.size()): var g: Array = I.GROUND[i]; _lay(g[0], D.field.solve(Vector3(g[1], D.Field.height(g[1], g[2]), g[2])))   # хадгалснаас хойш нэмэгдсэн зүйлс
+	dress()
 func warm() -> void: doll.position = AT; doll.visible = open; disc.visible = open
 func stat(k: String) -> float:
 	var s: float = I.BASE[k]

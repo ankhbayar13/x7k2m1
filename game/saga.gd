@@ -49,6 +49,8 @@ var cloth: MeshInstance3D
 func _ready() -> void:
 	fig = D.foes.avarga(); cloth = D.foes._thing("cloth", Vector3.ZERO); cloth.reparent(D.field); var c: Vector3 = av().home + CLOTH; cloth.position = Vector3(c.x, F.base(c.x, c.z) + 0.02, c.z); cloth.rotation.y = 0.5
 func av() -> Node3D: return fig
+func keep() -> Dictionary: return {"met": met, "greeted": greeted}
+func restore(d: Dictionary) -> void: met = d.get("met", false); greeted = d.get("greeted", false); cloth.visible = not met
 func L() -> Array:
 	var l: Array = PLAY[name_][line]; if name_ != "giant" or line > 0 or D.hongor.freed: return l
 	l = l.duplicate(); l[1] = "Эднийг манаад уйдаж байлаа. " + l[1]; return l   # тор дотор хүмүүс байхад

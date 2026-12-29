@@ -4,7 +4,7 @@
 import sys, os, base64, shutil, urllib.parse as U
 here = os.path.dirname(os.path.abspath(__file__)); O, K, pck, wasm = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 size = lambda i, n: int(sys.argv[i]) if len(sys.argv) > i else os.path.getsize(f'{O}/{n}')
-for f in ('kino.mp4', 'kino.jpg', 'ner.jpg', 'manan_oir.webp', 'manan_hol.webp'):
+for f in ('kino.mp4', 'kino.jpg', 'ner.jpg', 'manan_oir.webp', 'manan_hol.webp', 'thumb.jpg'):
     if os.path.abspath(O) != os.path.abspath(K): shutil.copy(f'{K}/{f}', f'{O}/{f}')
 def plate(a, b, rim='#ffd368'):   # логоны туузтай ижил булантай самбар
     o = 'M22 3H298L303 16Q305 24 317 27L309 40L317 53Q305 56 303 64L298 77H22L17 64Q15 56 3 53L11 40L3 27Q15 24 17 16Z'
@@ -12,7 +12,16 @@ def plate(a, b, rim='#ffd368'):   # логоны туузтай ижил бул�
 play = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#7d1015" stroke="#ffd368" stroke-width="5"/><path d="M40 29L73 50L40 71Z" fill="#ffe08a"/></svg>'
 uri = lambda s: 'data:image/svg+xml,' + U.quote(s, safe="=:/ ,;'()")
 font = f"@font-face{{font-family:Ner;font-display:block;src:url(data:font/woff2;base64,{base64.b64encode(open(f'{here}/../web/ner.woff2', 'rb').read()).decode()}) format('woff2')}}"
-t = open(f'{here}/../web/index.html').read()
+# дуу: web/duu/*.mp3, duu.json (tools/build_duu.py). index.js: тоглоомын цаг, зургийн дараалал хоёрыг л хуудас барьж чадахаар нэрийг нь сольно
+W = f'{here}/../web'
+for f in sorted(os.listdir(f'{W}/duu')):
+    if f.endswith('.mp3'): shutil.copy(f'{W}/duu/{f}', f'{O}/{f}')
+if os.path.exists(f'{O}/index.js'):
+    j = open(f'{O}/index.js').read(); old, new = 'if(typeof requestAnimationFrame=="function"){requestAnimationFrame(func);return}', 'jangarRaf(func);return;'
+    if 'jangarRaf' not in j:
+        assert j.count(old) == 1 and j.count('_emscripten_get_now=()=>performance.now()') == 1, 'index.js changed'
+        open(f'{O}/index.js', 'w').write(j.replace(old, new).replace('_emscripten_get_now=()=>performance.now()', '_emscripten_get_now=()=>jangarNow()'))
+t = open(f'{W}/index.html').read().replace('@JANGAR@', open(f'{W}/jangar.js').read().rstrip().replace('@DUU@', open(f'{W}/duu/duu.json').read().strip()))
 w, g = 'engine.wasm.gz.b64.txt', 'game.pck.gz.b64.txt'
 for a, b in {'@FONT@': font, '@RED@': uri(plate('#b3202a', '#6d0d14')), '@BLUE@': uri(plate('#1f4c86', '#10264c')), '@PLAY@': uri(play), '@KINO@': str(os.path.getsize(f'{O}/kino.mp4')),
              '@FILES@': f"{{ 'index.wasm': ['{w}', {size(6, w)}], 'index.pck': ['{g}', {size(5, g)}] }}", '@SIZES@': f"{{ 'index.pck': {pck}, 'index.wasm': {wasm} }}"}.items(): t = t.replace(a, b)

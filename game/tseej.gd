@@ -98,6 +98,15 @@ func _still(q: Mesh, m: Material, p: Vector3) -> void: var n := MeshInstance3D.n
 func at(q: Vector2) -> Vector3: return Vector3(q.x, F.height(q.x, q.y), q.y)
 func goal_at() -> Vector3: return at(F.MIRROR[step_])
 func talking() -> bool: return state in ["meet", "last"]
+func keep() -> Dictionary: return {"state": "wait" if state in ["wait", "meet"] else ("puzzle" if state == "puzzle" else "done"), "step": step_, "ang": ang}
+func restore(d: Dictionary) -> void:
+	var s: String = d.get("state", "wait"); if s == "wait": return
+	state = s; step_ = clampi(int(d.get("step", 0)), 0, 2); var a: Array = d.get("ang", ang); for i in 3: ang[i] = clampf(a[i], TURN[i][1], TURN[i][2]) if a.size() == 3 else ang[i]
+	if s == "done":
+		done = true; step_ = 2; for i in 3: ang[i] = goal(i)
+		opened = 1.0; leaf.position = at(F.DOOR) + Vector3(0, -1.86, 0); for q in lock: q[1] = -1.0
+		_rest(); body.face.mood = "happy"
+	_light(0.0)
 func busy() -> bool: return on
 func who() -> RefCounted: return {"s": body.face, "ask": body.face, "j": D.hero.face, "m": D.munkh.body.face}.get(L()[0])
 func L() -> Array: return PLAY[state][line]

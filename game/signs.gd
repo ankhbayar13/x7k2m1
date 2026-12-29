@@ -43,10 +43,10 @@ func step(d: float) -> void:   # хэсэх үед кадр бүрд
 		if not seen.has("mark") and far_(F.MARK) < 1.95: begin("mark", PLAY.mark); return
 		if not seen.has("seat") and far_(F.SEAT) < 1.75: begin("seat", PLAY.seat); return
 	elif far_(F.SEAL) < 1.4 and told <= 0.0: told = 7.0; D.bag.say("", "Ороонго замыг хаажээ")
-	if seen.has("seal") and not chest and Vector2(h.x - box_.position.x, h.z - box_.position.z).length() < 1.4: chest = true; D.bag.say("", "Авдар онгойлоо!")
+	if seen.has("seal") and not chest and Vector2(h.x - box_.position.x, h.z - box_.position.z).length() < 1.4: chest = true; D.bag.say("", "Авдар онгойлоо!"); D.duu.play("chest", .9)
 	# нууц хуудас: хоёр баатрын хуудсыг цуглуулсны дараа, чөлөөтэй болоход
-	if not seen.has("page") and D.tseej.done and D.hongor.saved():
-		wait += d; if wait > 3.0 and D.quest.free_() and D.bag.toast.is_empty(): begin("page", [])
+	if not seen.has("page") and D.tseej.done and D.hongor.saved() and D.hongor.gone:
+		wait += d; if wait > 3.0 and D.quest.free_() and D.bag.toast.is_empty(): begin("page", []); D.duu.play("page", .9)
 	else: wait = 0.0
 func _lid(d: float) -> void:
 	var was := opened; opened = minf(1.0, opened + d / 0.7); lid.rotation.x = -1.95 * (1.0 - pow(1.0 - opened, 3.0)) - 0.12 * sin(opened * PI)
@@ -58,8 +58,9 @@ func _hares(d: float, h: Vector3) -> void:
 		if r < 3.4 and not a.has_meta("run"): a.set_meta("run", 0.0); a.goal = at(HARES[i][1])
 		a.live(d, 3.4 if a.has_meta("run") else 0.0)
 		if a.has_meta("run"): var q: float = a.get_meta("run") + d; a.set_meta("run", q); a.fade(smoothstep(.9, 1.4, q)); if q > 1.4: a.set_meta("gone", true); a.visible = false
-func restore(s: Dictionary, c: bool) -> void:   # хадгалсан тоглоом ачаалахад
-	seen = s.duplicate(); chest = c; opened = 1.0 if c else 0.0; if c: lid.rotation.x = -1.95
+func keep() -> Dictionary: return {"seen": seen, "chest": chest and opened >= 0.6}
+func restore(k: Dictionary) -> void:   # хадгалсан тоглоом ачаалахад (save.gd)
+	var c: bool = k.get("chest", false); seen = k.get("seen", {}).duplicate(); chest = c; opened = 1.0 if c else 0.0; if c: lid.rotation.x = -1.95
 	if seen.has("seal"): part_ = 1.0; _open()
 func _open() -> void: for s in lock: s[1] = -1.0
 	
@@ -82,7 +83,9 @@ func stage(d: float) -> void:
 		"seal":
 			quiet = 3.4; var mb := at(F.SEAL + Vector2(-1.15, .22)); var mj := at(F.SEAL + Vector2(-1.55, -.75)); var talk: bool = L_()[0] == "m"; go(B, mb, 90.0 if not talk else yaw_to(mb, mj) + 20.0, d, 1.6); go(H, mj, 80.0 if not talk else yaw_to(mj, mb), d, 1.6)
 			if not talk:
-				if t > .7: B.gesture(Sling.BLOW); rings = t - .7
+				if t > .7:
+					if rings < 0.0: D.duu.play("whistle"); D.duu.play("creak", .8, 1.0, 1.0); D.duu.play("leaf", .9, .7, 1.2); D.duu.play("leaf", .8, .9, 1.7)
+					B.gesture(Sling.BLOW); rings = t - .7
 				if t > 1.5: part_ = clampf((t - 1.5) / 1.6, 0.0, 1.0); _part()
 			else: rings = -1.0; part_ = 1.0; _part()
 		"page": go(H, H.position, 28.0, d, 1.0); go(B, B.position, -10.0, d, 1.0); H.face.mood = "kind"; B.face.mood = "smile"; nod(H, Vector3(-10, 0, 0), d); nod(B, Vector3(-14, 0, 0), d)

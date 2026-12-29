@@ -4,6 +4,7 @@
 extends Node3D
 const Boss := preload("res://foe_boss.gd")
 const WY := 1.6                       # эзний зургийн төв: толгой нь мангасын дээгүүр харагдана
+const SOUND := {"wake": ["roar", .8, .5, .7], "fear": ["growl", .6, .8, .1], "void": ["fog", .9, .6, 0.0], "toono": ["door", .7, .7, .9]}   # чимээгүй мөрийн дуу
 const YELLOW := Color(1.0, 0.85, 0.47)
 const LINES := [
 	["", "", "dark", 3.0],
@@ -64,14 +65,16 @@ func _build() -> void:   # зөвхөн төгсгөлд хүрэхэд: эхл�
 	if have: pict.set_shader_parameter("a", tex[0]); pict.set_shader_parameter("b", tex[0])
 	pict.set_shader_parameter("have", 1.0 if have else 0.0)
 func start() -> void:
-	_build(); on = true; visible = true; line = -1; open = 0.0; near = 0.0; card = 0.0; D.field.visible = false; D.foes.visible = false; D.hero.visible = false; D.munkh.visible = false; D.tseej.visible = false; D.hongor.visible = false; D.road.visible = false; D.trail.visible = false; D.power.visible = false; for w in D.bag.lying: w[1].visible = false
+	_build(); on = true; D.duu.song = "none"; visible = true; line = -1; open = 0.0; near = 0.0; card = 0.0; D.field.visible = false; D.foes.visible = false; D.hero.visible = false; D.munkh.visible = false; D.tseej.visible = false; D.hongor.visible = false; D.road.visible = false; D.trail.visible = false; D.power.visible = false; for w in D.bag.lying: w[1].visible = false
 	D.env.background_color = Color(0.004, 0.002, 0.010); boss.play("kneel"); boss.t = 2.0; next()
 func finish() -> void:
-	on = false; visible = false; line = -1; pic.visible = false; D.field.visible = true; D.foes.visible = true; D.hero.visible = true; D.munkh.visible = true; D.tseej.visible = true; D.hongor.visible = true; D.road.visible = true; D.trail.visible = true; D.power.visible = true; for w in D.bag.lying: w[1].visible = true
-	D.env.background_color = D.field.sky(); D.road.home(); D.bag.say("", "Нэгдүгээр бүлэг төгслөө"); D.ui.queue_redraw()
+	on = false; D.duu.song = ""; visible = false; line = -1; pic.visible = false; D.field.visible = true; D.foes.visible = true; D.hero.visible = true; D.munkh.visible = true; D.tseej.visible = true; D.hongor.visible = true; D.road.visible = true; D.trail.visible = true; D.power.visible = true; for w in D.bag.lying: w[1].visible = true
+	D.env.background_color = D.field.sky(); D.road.home(); D.bag.say("", "Нэгдүгээр бүлэг төгслөө"); D.ui.queue_redraw(); D.save.now()
 func L() -> Array: return LINES[line]
 func next() -> void:
-	line += 1; t = 0.0; said = 0.0; var l := L(); full = l[1] == ""; rows = D.munkh._wrap(l[1]); boss.hush(); if l[0] == "b": boss.speak(l[1])
+	line += 1; t = 0.0; said = 0.0; var l := L(); if l[2] in SOUND: var q: Array = SOUND[l[2]]; if l[1] == "": D.duu.play(q[0], q[1], q[2], q[3])
+	if l[2] == "toono": D.duu.song = "calm"
+	full = l[1] == ""; rows = D.munkh._wrap(l[1]); boss.hush(); if l[0] == "b": boss.speak(l[1])
 	pic.visible = l[2] in ["ember", "ger", "toono", "card"]; stage.visible = not pic.visible
 	if l[2] in ["toono", "card"] and have: pict.set_shader_parameter("a", tex[1]); pict.set_shader_parameter("b", tex[2])
 	elif have: pict.set_shader_parameter("a", tex[0]); pict.set_shader_parameter("b", tex[0])
