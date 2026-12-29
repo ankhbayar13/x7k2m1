@@ -42,7 +42,7 @@ var rest := {}
 var mat: ShaderMaterial
 const WALK := 0.85
 const RUN := 2.3
-const LEN := {"hit1": 0.44, "hit2": 0.44, "stab": 0.46, "spin": 0.62, "smash": 0.82, "hit3": 0.62, "power": 1.15, "roll": 0.56, "hop": 0.42, "draw": 0.52, "sheath": 0.95, "hurt": 0.36, "down": 1.1, "win": 1.5, "vault": 0.85, "flip": 0.90}
+const LEN := {"hit1": 0.44, "hit2": 0.44, "stab": 0.46, "spin": 0.62, "smash": 0.82, "hit3": 0.62, "power": 1.15, "roll": 0.56, "hop": 0.42, "draw": 0.52, "sheath": 0.95, "hurt": 0.36, "down": 1.1, "win": 1.5, "vault": 0.85, "flip": 0.90, "cross": 0.40}
 const SNAP := {"smash": [3], "spin": [1]}   # огцом хэсэг (эхэндээ хурдан): анхдагч нь 2, 3 дахь завсар
 const SOFT := ["draw", "hit1", "hit2", "stab", "spin", "smash"]   # дараалсан цохилт: өмнөхийнхөө позоос үсрэлтгүй үргэлжилнэ
 const UPPER := ["sheath"]   # зөвхөн дээд бие: хөл нь алхсаар байна
@@ -114,7 +114,7 @@ func _act(d: float) -> void:
 	if act_name == "draw" and act_t > L * 0.17 and not armed: armed = true
 	if act_name == "sheath" and act_t > L * 0.74 and armed: armed = false
 	if act_t >= L:
-		if act_name in ["down", "win"]: act_t = L - 0.001
+		if act_name in ["down", "win", "cross"]: act_t = L - 0.001
 		else: act_name = ""
 func pose(d := 0.0) -> void:
 	P.clear(); O = Vector3.ZERO; air = 0.0
@@ -335,8 +335,9 @@ const ACT := {
 		[0.20, {"pelvis": Vector3(30, 0, 0), "belly": Vector3(26, 0, 0), "chest": Vector3(30, 0, 0), "head": Vector3(30, 0, 0), "uarmR": Vector3(-86, 0, -10), "farmR": Vector3(-60, 0, 0), "uarmL": Vector3(-86, 0, 10), "farmL": Vector3(-60, 0, 0), "thighL": Vector3(-96, 0, 4), "shinL": Vector3(104, 0, 0), "footL": Vector3(16, 0, 0), "thighR": Vector3(-88, 0, -4), "shinR": Vector3(110, 0, 0), "footR": Vector3(16, 0, 0)}],
 		[0.72, {"pelvis": Vector3(20, 0, 0), "belly": Vector3(30, 0, 0), "chest": Vector3(32, 0, 0), "head": Vector3(26, 0, 0), "uarmR": Vector3(-70, 0, -10), "farmR": Vector3(-70, 0, 0), "uarmL": Vector3(-70, 0, 10), "farmL": Vector3(-70, 0, 0), "thighL": Vector3(-104, 0, 4), "shinL": Vector3(112, 0, 0), "footL": Vector3(4, 0, 0), "thighR": Vector3(-96, 0, -4), "shinR": Vector3(114, 0, 0), "footR": Vector3(4, 0, 0)}],
 		[1.0, {}]]}
+func _acts() -> Dictionary: return ACT
 func _action() -> void:
-	var K: Array = ACT[act_name]; var f := clampf(act_t / LEN[act_name], 0.0, 1.0); var i := 0
+	var K: Array = _acts()[act_name]; var f := clampf(act_t / LEN[act_name], 0.0, 1.0); var i := 0
 	while i < K.size() - 2 and f > K[i + 1][0]: i += 1
 	var u := clampf((f - K[i][0]) / (K[i + 1][0] - K[i][0]), 0.0, 1.0); var A: Dictionary = K[i][1]; var B: Dictionary = K[i + 1][1]
 	u = u * u * (3.0 - 2.0 * u) if not i in SNAP.get(act_name, [1, 2]) else 1.0 - (1.0 - u) * (1.0 - u)

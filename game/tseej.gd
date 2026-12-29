@@ -16,6 +16,17 @@ const PLAY := {
 		["s", "Сэлэм эзнийхээ унтаж байгааг мэддэг. Чи сэрэхэд тэр ч сэрнэ.", "wow", "wow", "wise", ""],
 		["m", "Жангар сэрүүн байна шүү дээ.", "calm", "doubt", "happy", "open"],
 		["s", "Нүд нь сэрүүн байна, хүү минь.", "calm", "wow", "happy", ""],
+		["j", "Тэгвэл би яаж сэрэх вэ?", "bold", "calm", "calm", "open"],
+		["s", "Өвлийн мөсийг цохиж хагалбал ус гарна. Харин хавар болгож чадахгүй.", "wow", "wow", "wise", "point"],
+		["m", "Энэ чинь юу гэсэн үг вэ?", "calm", "doubt", "happy", "open"],
+		["s", "Унага төрсөн өдрөө босдог. Гэвч тэр өдрөө уралдаанд гардаггүй.", "calm", "wow", "happy", ""],
+		["hush", "", "sad", "calm", "calm", ""],
+		["s", "Тэр сэлэм чамаас ах. Хүлээж сурсан. Чи л яараад байна.", "wow", "calm", "wise", ""],
+		["s", "Улаан үстэйг хавцлын аманд би зогсоосон юм. Тэгээгүй бол тэр хүмүүс гарч чадахгүй байсан.", "wow", "wow", "calm", ""],
+		["j", "Хонгор ч бас дотор нь нэг юм архирдаг гэсэн.", "calm", "calm", "wise", "chest"],
+		["s", "Нойрмог арсланг эрт сэрээвэл эхлээд эзнээ хаздаг.", "wow", "scared", "wise", ""],
+		["j", "Та шууд хэлж болохгүй юу?", "calm", "smile", "happy", "open"],
+		["s", "Шууд хэлсэн үг чихэнд үлддэг. Өөрөө олсон нь зүрхэнд үлддэг.", "calm", "calm", "wise", ""],
 		["s", "Амархнаас нь эхэлье.", "calm", "calm", "happy", ""],
 		["ask", "Өглөө урт, үдэд богино. Гэрэлд дагаж, харанхуйд алга болно. Тэр юу вэ?", "calm", "doubt", "sly", ""],
 		["j", "Сүүдэр!", "bold", "happy", "happy", "chest"]],
@@ -27,7 +38,8 @@ const PLAY := {
 		["s", "Санаж яв. Сүүдэр байгаа газар түүнийг үүсгэсэн нэг юм заавал бий.", "wow", "wow", "wise", "point"]]}
 const ANSWERS := ["Утаа", "Сүүдэр", "Салхи"]
 const RIGHT := 1
-const ASK := 9                       # PLAY.meet дахь оньсогын мөр
+const HILT := 12                     # Жангар сэлмээ харах мөр
+const ASK := 20                      # PLAY.meet дахь оньсогын мөр
 const PAGE := ["Алтанцээж", ["Туульд гардаг", "Өнгөрсөн 99, ирээдүйн 99 жилийг хардаг мэргэн."], ["Бидний зохиосон", "Ойд цай бэлдэж хүлээсэн нь."]]
 const HINT := ["Гэрлийг дараагийн толинд тусга", "Гэрлийг дараагийн толинд тусга", "Гурван сүүдрийг нийлүүлж хаалга болго"]
 # толь: [эхний өнцөг, бага, их] градус, 0 нь хойш (-z), + нь баруун тийш. Зөв өнцгийг байрлалаас нь бодно
@@ -210,7 +222,7 @@ func act(d: float) -> void:
 		if l[0] == "hush" and t > 1.9: next(); return
 		if l[0] != "hush" and not full and not who().talking: full = true
 		if nod <= 0.0 and body.face.mood == "laugh": body.face.mood = l[4]
-		H.tip = H.tip.lerp(Vector3(14 if l[0] == "hush" else 4, 0, 0), k); B.tip = B.tip.lerp(Vector3(-4, 0, 0), k); body.tip = body.tip.lerp(Vector3(-6 if body.seat else 2, (-10.0 if line % 2 else 6.0) + 16.0 * sin(nod * 18.0) * nod, 0), k)
+		H.tip = H.tip.lerp(Vector3(14 if l[0] == "hush" else 4, 0, 0) if state != "meet" or line != HILT else Vector3(26, 38, 0), k); B.tip = B.tip.lerp(Vector3(-4, 0, 0), k); body.tip = body.tip.lerp(Vector3(-6 if body.seat else 2, (-10.0 if line % 2 else 6.0) + 16.0 * sin(nod * 18.0) * nod, 0), k)
 	elif state == "puzzle":
 		idle += d; var q := at(F.MIRROR[step_]); _go(H, at(F.MIRROR[step_] + Vector2(-0.42, 0.62)), rad_to_deg(atan2(q.x - H.position.x, q.z - H.position.z)), d, 2.6); _go(B, at(F.MIRROR[step_] + Vector2(0.75, 0.85)), rad_to_deg(atan2(q.x - B.position.x, q.z - B.position.z)), d, 2.3)
 		var there: bool = H.position.distance_to(at(F.MIRROR[step_] + Vector2(-0.42, 0.62))) < 0.1; H.gesture(D.munkh.GEST.open if there else {}); H.face.mood = "bold"; B.face.mood = "wow"; H.tip = H.tip.lerp(Vector3.ZERO, k); B.tip = B.tip.lerp(Vector3.ZERO, k); body.face.mood = "calm"; body.tip = body.tip.lerp(Vector3(0, clampf(wrapf(rad_to_deg(atan2(q.x - body.position.x, q.z - body.position.z)) + 40.0, -180, 180), -55, 55), 0), k)
@@ -251,7 +263,8 @@ func _camera(d: float) -> void:
 	var A := aim; var f := far; var r := 0.0; var up := 8.0; var k := 1.0 - exp(-d * 3.2)
 	if state == "meet":
 		var l := L(); var s := body.position
-		if line == 0 or l[0] == "hush": A = at(F.FIRE).lerp(at(F.SEER_J), .30) + Vector3(0, .42, 0); f = 5.2; r = 16.0; up = 13.0
+		if state == "meet" and line == HILT: A = D.hero.position + Vector3(.05, .52, 0); f = 2.2; r = rad_to_deg(D.hero.rotation.y) + 66.0; up = 6.0
+		elif line == 0 or l[0] == "hush": A = at(F.FIRE).lerp(at(F.SEER_J), .30) + Vector3(0, .42, 0); f = 5.2; r = 16.0; up = 13.0
 		elif l[0] in ["s", "ask"]: A = s + Vector3(-.02, .50 if l[0] == "s" else .46, 0); f = 2.7 if l[0] == "s" else 3.1; r = -5.0; up = 6.0
 		elif l[0] == "m": A = D.munkh.body.position + Vector3(0, .58, 0); f = 2.5; r = 128.0; up = 5.0
 		else: A = at(F.SEER_J) + Vector3(.16, .70, .10); f = 3.1; r = 112.0; up = 6.0

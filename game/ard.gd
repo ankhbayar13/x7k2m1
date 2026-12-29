@@ -97,11 +97,14 @@ func _hold(d: float, busy := true) -> void:
 		else:
 			n.fade(0.0); if n.act != "run": n.play("run")
 			g.p += w.normalized() * 1.9 * d; if r < best: best = r; to = -w
-			if r < .85 and b.act_name in ["hit1", "hit2", "hit3"] and b.act_t > b.LEN[b.act_name] * .40: g.hp = false; g.t = 0.0; g.v = -w.normalized() * 3.6; n.flash = 1.0; n.play("die"); D.sparks.append([at(g.p) + Vector3(0, .45, 0), 0.0]); if G._far(me) < 9.0: D.duu.play("hit", .35)
+			if r < (.85 if b.act_name != "spin" else 1.45) and b.act_name in CUT and b.act_t > b.LEN[b.act_name] * .40: g.hp = false; g.t = 0.0; g.v = -w.normalized() * 3.6; n.flash = 1.0; n.play("die"); D.sparks.append([at(g.p) + Vector3(0, .45, 0), 0.0]); if G._far(me) < 9.0: D.duu.play("hit", .35)
 			elif r < .62: g.p -= w.normalized() * (.62 - r)
 		n.position = at(g.p); n.rotation.y = lerp_angle(n.rotation.y, atan2(w.x, w.y), 1.0 - exp(-d * 8.0)); n.vel = 1.9 if n.act == "run" else 0.0; n.step(d)
-	if best < 1.15 and not b.act_name in ["hit1", "hit2", "hit3"]: beat += 1.0; b.act("hit1" if int(beat) % 2 else "hit2")
+	if best < 1.15 and not b.act_name in CUT: _cut(b, me)
 	if busy: b.rotation.y = lerp_angle(b.rotation.y, atan2(to.x, to.y), 1.0 - exp(-d * 9.0)); b.vel = 0.0; b.face.mood = "angry" if not tired else "sad"; b.duck = .55 if tired and b.act_name == "" else 0.0
+const CUT := ["hit1", "hit2", "hit3", "spin"]
+func _cut(b: Node3D, me: Vector2) -> void:   # хоёр сэлмээр ээлжлэн; хоёроос олон мангас ойртвол эргэж зэрэг шиднэ
+	var n := gang.filter(func(g): return g.hp and g.t >= 0.0 and g.n.visible and g.p.distance_to(me) < 1.75).size(); beat += 1.0; b.act("spin" if n >= 2 else ("hit1" if int(beat) % 2 else "hit2")); if n >= 2 and G._far(me) < 9.0: D.duu.play("swing_big", .5)
 func _hide_gang() -> void: for g in gang: g.n.visible = false
 
 # ---- хэсэх үед
@@ -299,9 +302,9 @@ func fight_step(d: float, P: Dictionary) -> void:
 		else:
 			n.fade(maxf(0.0, n.faded - d * 3.0)); if n.act != "run": n.play("run")
 			var w: Vector2 = c - g.p; var r := w.length(); g.p += w.normalized() * minf(2.1 * d, maxf(0.0, r - .6)); if r < best: best = r; to = -w
-			if r < .9 and b.act_name in ["hit1", "hit2"] and b.act_t > b.LEN[b.act_name] * .40: g.hp = false; g.t = 0.0; g.v = -w.normalized() * 3.4; n.flash = 1.0; n.play("die"); D.sparks.append([at(g.p) + Vector3(0, .45, 0), 0.0]); D.duu.play("hit", .4)
+			if r < (.9 if b.act_name != "spin" else 1.5) and b.act_name in CUT and b.act_t > b.LEN[b.act_name] * .40: g.hp = false; g.t = 0.0; g.v = -w.normalized() * 3.4; n.flash = 1.0; n.play("die"); D.sparks.append([at(g.p) + Vector3(0, .45, 0), 0.0]); D.duu.play("hit", .4)
 		n.position = at(g.p); n.rotation.y = atan2(c.x - g.p.x, c.y - g.p.y); n.vel = 2.0; n.step(d)
-	if best < 1.2 and not b.busy(): beat += 1.0; b.act("hit1" if int(beat) % 2 else "hit2")
+	if best < 1.2 and not b.busy(): _cut(b, c)
 	var w3 := Vector3(goal.x - b.position.x, 0, goal.y - b.position.z); if w3.length() > .35 and not b.busy(): b.position = D.field.move(b.position + w3.normalized() * minf(1.8 * d, w3.length()), b.position.y); b.vel = 1.6
 	else: b.vel = 0.0
 	b.rotation.y = lerp_angle(b.rotation.y, atan2(to.x, to.y) if best < 9.0 else atan2(w3.x, w3.z), 1.0 - exp(-d * 9.0)); b.face.mood = "angry" if not won else "smile"; b.step(d)

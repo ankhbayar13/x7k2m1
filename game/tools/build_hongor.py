@@ -74,7 +74,21 @@ def hongor():
     for s in (1, -1): B.arm(s)
     B.belt(); B.BROWN = BOOT; B.DBROWN = c_(70, 44, 36)
     for s in (1, -1): B.leg(s)
-    B.BROWN = c_(66, 46, 44); B.DBROWN = c_(80, 52, 42); B.sword(); [setattr(B, k, v) for k, v in old.items()]; B.RECT.clear(); B.RECT.update(rc); skirt(); K.hands(); print('Хонгор'); B.write(B.OUT + 'hongor.glb', whole=('body',), own=False)
+    B.BROWN = c_(66, 46, 44); B.DBROWN = c_(80, 52, 42); swords(); [setattr(B, k, v) for k, v in old.items()]; B.RECT.clear(); B.RECT.update(rc); skirt(); K.hands(); print('Хонгор'); B.write(B.OUT + 'hongor.glb', whole=('body',), own=False)
+def swords():
+    """хоёр сэлэм: хуй нь нуруун дээр зөрсөн (chest яс), иш hilt/hiltL мөрөн дээгүүр; гарт барих sword (баруун), swordL (зүүн, толин тусгал)"""
+    J = B.J; blade, STEEL = B.blade_path, B.STEEL
+    for s, z, S_ in ((-1, -.112, ''), (1, -.134, 'L')):   # баруун мөрнөөс зүүн ташаа, нөгөө нь эсрэгээр
+        o = A([s * .125, .742, z + .012]); d = nrm(A([-s * .60, -.80, -.03])); up = nrm(np.cross(A([0, 0, 1.]), d)) * s; side = np.cross(d, up); m = 14; L_ = .40; C = blade(o, d, up, L_, .020, m); w = np.full(m, .0180); X = np.tile(side, (m, 1)); Z = np.tile(up, (m, 1)); V, F, _, _ = loft(C, X, Z, w * .55, w, w, 14, 2.4); add(V, F, B.BROWN * .95, 'chest', out=C.mean(0))
+        for a, b, g in ((0, .10, 1.12), (.30, .35, 1.12), (.62, .67, 1.12), (.88, 1.02, 1.12)):
+            q = np.linspace(a, b, 5); C2 = o + np.outer(q * L_, d) + np.outer(.020 * q ** 2, up); e = np.where(q > .97, .75, 1); V, F, _, _ = loft(C2, X[:5], Z[:5], .0180 * .62 * g * e, .0180 * g * e, .0180 * g * e, 14, 2.4); add(V, F, B.GOLD, 'chest')
+        B.hilt(o - d * .004, -d, up, 'chest', 'hilt' + S_)
+    c = J['handL'] * A([-1, 1, 1]); e = J['handL'] - J['farmL']; e = nrm(e) * A([-1, 1, 1]); o = c + e * .062 + A([.012, 0, .047]); d = A([-.05, .10, 1.]); d -= e * (d @ e); d = nrm(d); up = -e; side = np.cross(d, up)
+    m = 18; k = np.linspace(0, 1, m); C = blade(o, d, up, .40, .045, m); w = .0165 * np.where(k > .8, np.sqrt(np.clip(1 - (k - .8) / .2, 0, 1)) + .02, 1); X = np.tile(side, (m, 1)); Z = np.tile(up, (m, 1)); V, F, t, kk = loft(C, X, Z, np.full(m, .0032), w, w, 8, 1.6); add(V, F, STEEL * np.where(np.sin(t) > .3, .82, 1.05)[:, None], 'handR', 'sword', shade=.6); B.hilt(o, -d, up, 'handR', 'sword')
+    B.M['swordL'] = [mirror(x) for x in B.M['sword']]
+def mirror(x):
+    """баруун гарын торыг зүүн гарт: x тэнхлэгээр эргүүлнэ, ясыг нь солино"""
+    V, N, C, U, B_, W, F, O2, SN = x; m = A([-1, 1, 1]); return V * m, N * m, C.copy(), U.copy(), np.full_like(B_, B.BI['handL']) * (W > 0), W.copy(), F[:, ::-1], O2.copy(), SN * m
 def skirt():
     y1, y0 = .452, .200; m, n = 6, 9; pi = np.pi
     def panel(ac, wt, wb, bone, rt, rb, z1, u0):
