@@ -208,7 +208,7 @@ func _camera(d: float) -> void:
 			else: A = o + Vector3(1.05, 1.18, 0.5); f = 7.4; up = 7.0
 			if l[5] in ["offer", "touch"] and l[0] != "j": A = o + Vector3(1.15, 1.22, 0.6); f = 5.7; r = 4.0; up = 4.0
 			if l[6] == "stand" or l[5] == "idle" and l[0] == "a": A = o + Vector3(.75, 2.0 if l[6] == "stand" else 1.75, .4); f = 8.4 if l[6] == "stand" else 7.6; r = 8.0; up = 1.0
-			elif l[6] == "path": A = Vector3(-1.35, 1.75, o.z - 6.0); f = 14.5; r = 5.0; up = 8.0
+			elif l[6] == "path": A = Vector3(-.85, 1.75, o.z - 6.0); f = 14.5; r = 5.0; up = 8.0
 			elif l[6] == "leave": A = o.lerp(av().home, .5) + Vector3(.4, 1.85, .2); f = 11.0; r = -12.0; up = 7.0
 			if l[6] == "gold": A = h + Vector3(-.35, 1.0, 0); f = 4.0; r = -30.0; up = 2.0
 			if l[3] == "cry" and l[0] == "hush": A = b + Vector3(-0.05, 0.62, 0); f = 2.3; r = -58.0; up = 3.0

@@ -15,7 +15,7 @@ uniform vec3 sun = vec3(-.42, .62, .66); uniform vec3 shade: source_color = vec3
 varying vec3 wn; varying vec4 vc; varying float sk;
 void vertex(){ wn = (MODEL_MATRIX * vec4(NORMAL, 0.)).xyz; vc = COLOR; int i = int(UV2.y * .5 + .01); spare = PAL[i]; sk = UV2.y - 2. * float(i); }
 void fragment(){
-	vec3 c = paint(UV) * vc.rgb; if (dye > 0.){ float bl = smoothstep(.0, .06, c.b - max(c.r, c.g * .92)); float yl = smoothstep(.05, .2, min(c.r, c.g) - c.b * 1.5); float lu = dot(c, vec3(.3, .45, .55)); c = mix(c, vec3(1.9, .20, .16) * lu + vec3(.02, .0, .01), bl * dye); c = mix(c, c * vec3(1.25, 1.12, .8), yl * dye); }   // баатрын дээл: цэнхэр нь хүрэн улаан, шар нь алтан
+	vec3 c = paint(UV) * vc.rgb; if (dye > 0.){ float bl = smoothstep(.0, .06, c.b - max(c.r, c.g * .92)) * smoothstep(.40, .60, (c.b - c.r) / max(c.b, .01)); float yl = smoothstep(.05, .2, min(c.r, c.g) - c.b * 1.5); float lu = dot(c, vec3(.3, .45, .55)); c = mix(c, vec3(1.9, .20, .16) * lu + vec3(.02, .0, .01), bl * dye); c = mix(c, c * vec3(1.25, 1.12, .8), yl * dye); }   // баатрын дээл: цэнхэр нь хүрэн улаан, шар нь алтан
 	vec3 n = normalize(wn); float l = dot(n, normalize(sun));
 	float s = smoothstep(-.03, .08, l - mix(-.45, .06, vc.a)); float r = pow(1. - max(dot(normalize(NORMAL), VIEW), 0.), 3.) * smoothstep(.1, .6, l) * .35;
 	ALBEDO = c * mix(mix(shade, warm, sk) * mix(1.18, 1., vc.a), vec3(1.), s) * (1. + .10 * smoothstep(.72, .80, l) * (1. - sk)) + c * r * (1. - sk) + vec3(1., .66, .20) * glow_ * (.10 + .95 * pow(1. - max(dot(normalize(NORMAL), VIEW), 0.), 1.6));
