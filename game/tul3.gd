@@ -288,6 +288,7 @@ func _hurt(n: int, push: float, how: String) -> void:   # how: D.STRIKE-ийн �
 		else: m.play("knock"); m.toss(3.0)
 	elif hard == 2 and m.downs() and not D.zaa.held: m.play("knock"); m.toss(3.0); row = 0; twice = false; _quiet()   # хүчтэй цохилт: шидэгдэж унана, бэлдэж байсан дайралт нь тасарна
 	elif m.act == "knock": pass
+	elif m.act == "hurt" and row >= (6 if D.zaa.order.is_empty() else 3): m.t = 1.0   # гурван хөнгөн цохилтын дарааллаар тасралтгүй зогсоож болохгүй: дараалан цохиулбал сэргэж хариулна
 	elif m.kind == "navch" and m.act.begins_with("wind"): pass   # дайрахаар бэлдчихсэн бол цохилтоос болж зогсохгүй: бултах ёстой
 	else:
 		var was_: String = m.act; m.hurt(n); if m.act != was_: _quiet()

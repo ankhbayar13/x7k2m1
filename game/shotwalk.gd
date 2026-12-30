@@ -74,7 +74,7 @@ func _initialize() -> void:
 		for w in [[-4.4, -105.6], [-4.2, -110], [-3.4, -114], [-6.2, -117.4], [-7.0, -118.1]]:
 			while Vector2(D.hero.position.x, D.hero.position.z).distance_to(Vector2(w[0], w[1])) > 0.3 and t < 3000: n_to(Vector2(w[0], w[1]), j, k); await wait(1); t += 1
 		tap(0, j, false); print("key to chest %.1f s" % (t / 60.0)); await wait(20); ok(F.opened >= 0.0 and not B.have.has("tulhuur"), "chest opens"); await wait(90)
-		ok(B.lying.any(func(q): return q[0] == "gutal2") or B.have.has("gutal2"), "content out"); for w in B.lying.duplicate(): if w[0] in B.I.CHEST: put(w[3].x, w[3].z, 0); await wait(5)
-		ok(B.have.has("muruvch") and B.have.has("gutal2"), "content picked")
+		ok(B.lying.any(func(q): return q[0] == "borts") or B.have.has("borts"), "content out"); for w in B.lying.duplicate(): if w[0] in B.I.CHEST: put(w[3].x, w[3].z, 0); await wait(5)
+		ok(B.have.has("zoos") and B.have.has("borts"), "content picked")
 	print("bad ", bad); quit()
 func n_to(p: Vector2, j: Vector2, k: float) -> void: drag(0, j + (p - Vector2(D.hero.position.x, D.hero.position.z)).normalized() * 58 * k)

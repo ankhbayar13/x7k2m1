@@ -35,6 +35,9 @@ const PLAY := {
 		["s", "Зүрхэнд нь хүрэхийн тулд дөрвөн дэнг асаах хэрэгтэй.", "calm", "wow", "calm", ""],
 		["s", "Сахиул хүчтэнд биш, ёс мэддэг хүнд замаа нээдэг байсан.", "calm", "calm", "wise", ""],
 		["j", "Байсан гэж үү?", "wow", "wow", "calm", ""],
+		["s", "Явахын өмнө нэг юм сур. Сүүдэр эзнээ тойрдог. Сэлэм ч бас тойрч чадна.", "wow", "wow", "wise", "point"],
+		["hush", "", "bold", "wow", "wise", "spin"],
+		["s", "Одоо ард чинь ч бас хамгаалалттай боллоо.", "smile", "happy", "happy", ""],
 		["s", "Санаж яв. Сүүдэр байгаа газар түүнийг үүсгэсэн нэг юм заавал бий.", "wow", "wow", "wise", "point"]]}
 const ANSWERS := ["Утаа", "Сүүдэр", "Салхи"]
 const RIGHT := 1
@@ -219,10 +222,15 @@ func act(d: float) -> void:
 	if talking():
 		var l := L()
 		if state != "last": _go(H, at(F.SEER_J), 126.0, d, 1.5); _go(B, at(F.SEER_M), 150.0, d, 1.3)   # last-д хаалганы дэргэд зогсоно: хоёр байр руу зэрэг явуулбал газар дээрээ гүйнэ
-		if l[0] == "hush" and t > 1.9: next(); return
+		if l[5] == "spin":   # Жангар эргэж цавчихыг сурна
+			if t <= d * 1.5: H.armed = true; H.act_name = ""; H.act("spin"); D.duu.play("swing_big", 1.0)
+			if t > .28 and t - d <= .28: D.fx.dust(H.position, 10, 1.6, 0)
+			if t > 1.15 and H.armed and H.act_name == "": H.act("sheath")
+			if t > 2.7: next(); return
+		elif l[0] == "hush" and t > 1.9: next(); return
 		if l[0] != "hush" and not full and not who().talking: full = true
 		if nod <= 0.0 and body.face.mood == "laugh": body.face.mood = l[4]
-		H.tip = H.tip.lerp(Vector3(14 if l[0] == "hush" else 4, 0, 0) if state != "meet" or line != HILT else Vector3(26, 38, 0), k); B.tip = B.tip.lerp(Vector3(-4, 0, 0), k); body.tip = body.tip.lerp(Vector3(-6 if body.seat else 2, (-10.0 if line % 2 else 6.0) + 16.0 * sin(nod * 18.0) * nod, 0), k)
+		H.tip = H.tip.lerp(Vector3(14 if l[0] == "hush" and state != "last" else 4, 0, 0) if state != "meet" or line != HILT else Vector3(26, 38, 0), k); B.tip = B.tip.lerp(Vector3(-4, 0, 0), k); body.tip = body.tip.lerp(Vector3(-6 if body.seat else 2, (-10.0 if line % 2 else 6.0) + 16.0 * sin(nod * 18.0) * nod, 0), k)
 	elif state == "puzzle":
 		idle += d; var q := at(F.MIRROR[step_]); _go(H, at(F.MIRROR[step_] + Vector2(-0.42, 0.62)), rad_to_deg(atan2(q.x - H.position.x, q.z - H.position.z)), d, 2.6); _go(B, at(F.MIRROR[step_] + Vector2(0.75, 0.85)), rad_to_deg(atan2(q.x - B.position.x, q.z - B.position.z)), d, 2.3)
 		var there: bool = H.position.distance_to(at(F.MIRROR[step_] + Vector2(-0.42, 0.62))) < 0.1; H.gesture(D.munkh.GEST.open if there else {}); H.face.mood = "bold"; B.face.mood = "wow"; H.tip = H.tip.lerp(Vector3.ZERO, k); B.tip = B.tip.lerp(Vector3.ZERO, k); body.face.mood = "calm"; body.tip = body.tip.lerp(Vector3(0, clampf(wrapf(rad_to_deg(atan2(q.x - body.position.x, q.z - body.position.z)) + 40.0, -180, 180), -55, 55), 0), k)
@@ -270,6 +278,7 @@ func _camera(d: float) -> void:
 		else: A = at(F.SEER_J) + Vector3(.16, .70, .10); f = 3.1; r = 112.0; up = 6.0
 	elif state == "puzzle": var v: Array = VIEW[step_]; A = v[0] + Vector3(F.SEER.x, 0, F.SEER.y); f = v[1]; r = v[2]; up = v[3]; k = 1.0 - exp(-d * 2.6)
 	elif state == "open": A = at(F.DOOR) + Vector3(-.35, .78, 0); f = 7.2; r = 24.0; up = 13.0; k = 1.0 - exp(-d * 1.8)
+	elif state == "last" and L()[5] == "spin": A = D.hero.position + Vector3(0, .62, 0); f = 3.7; r = 34.0; up = 11.0
 	elif state == "last" and L()[0] == "j": A = D.hero.position + Vector3(0, .74, 0); f = 2.8; r = 40.0; up = 4.0
 	elif state == "last": A = body.position + Vector3(-.10, .74, 0); f = 3.5; r = -14.0; up = 4.0
 	else: A = body.position + Vector3(.95, .74, 0); f = 4.0; r = -14.0; up = 3.0

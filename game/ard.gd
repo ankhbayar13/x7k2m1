@@ -28,6 +28,11 @@ const PLAY := {
 		["h", "Заримдаа дотор минь нэг юм архираад байх шиг болдог.", {"j": "wow", "m": "wow", "h": "sad"}, "self"],
 		["h", "Гаргах гэхээр л чимээгүй болчихдог юм.", {"j": "calm", "m": "calm", "h": "sad"}, ""],
 		["j", "Надад ч бас тийм юм бий. Сэлэм минь надаас илүү их зүйл мэддэг юм шиг.", {"j": "sad", "m": "calm", "h": "wow"}, "chest"],
+		["h", "Харин олон мангасыг нэг дор унагадаг нэг цохилт бий. Хараарай.", {"j": "wow", "m": "wow", "h": "bold"}, "self"],
+		["hush", "", {"j": "wow", "m": "wow", "h": "angry"}, "smash_h"],
+		["h", "Үсрээд, бүх жингээрээ буулга. Одоо та.", {"j": "bold", "m": "happy", "h": "smile"}, "ask"],
+		["hush", "", {"j": "angry", "m": "wow", "h": "smile"}, "smash_j"],
+		["h", "Яг тэгж! Би бол гурван өдөр сурсан шүү.", {"j": "smile", "m": "laugh", "h": "laugh"}, "shy"],
 		["h", "Хүмүүсийг би аюулгүй газар хүргэе. Та цаашаа яв. Би буцаж ирнэ.", {"j": "calm", "m": "happy", "h": "bold"}, "self"],
 		["j", "Чи миний нэрийг яаж мэдсэн юм бэ?", {"j": "wow", "m": "wow", "h": "calm"}, "open"],
 		["h", "Алтанцээж хэлсэн. Намайг энд зогс гэж явуулсан хүн.", {"j": "wow", "m": "wow", "h": "calm"}, "point"],
@@ -189,7 +194,7 @@ func _go_away(d: float) -> void:   # Хонгор морь руугаа явна
 func begin(n: String, L: Array) -> void: hit_ = false; hold = 0.0; super(n, L); if n in ["meet", "after"]: G.body.gesture({})
 func act(d: float) -> void:
 	hold -= d; if hold > 0.0: d *= .06
-	quiet = {"rumble": 3.0, "meet": 1.7, "half": 2.6, "home": 2.2, "after": 1.8}.get(scene, 1.9)
+	quiet = {"rumble": 3.0, "meet": 1.7, "half": 2.6, "home": 2.2, "after": 1.8 if not talking() or not L_()[3].begins_with("smash") else 2.5}.get(scene, 1.9)
 	if scene == "join": quiet = [1.8, 1.7, 1.1][clampi(line, 0, 2)]
 	jolt = maxf(0.0, jolt - d * 1.6); for s in D.sparks: s[1] += d
 	D.sparks = D.sparks.filter(func(s): return s[1] < .22); super(d)
@@ -219,6 +224,7 @@ func stage(d: float) -> void:
 			if b.armed and b.act_name == "" and st > .6: b.act("sheath")
 			go(b, hold_, yaw_to(b.position, H.position if not k == "m" else M.position) if scene == "after" else 60.0, d, 1.6); nod(M, Vector3(-9, 0, 0), d); var hand: bool = talking() and L_()[3] == "hand"; nod(b, Vector3(20, -8, 0) if hand else Vector3(3, 0, 0), d); b.gesture(D.munkh.GEST.show if hand else H3.POSE.get(L_()[3], {}) if k == "h" else {}) if talking() else null
 			if scene == "page": b.face.mood = "smile"
+			if talking() and L_()[3].begins_with("smash"): _show(d, b if L_()[3] == "smash_h" else H, t <= d * 1.5)
 	for i in 3: G.folk[i].visible = G.folk[i].position.distance_to(D.cam.position) < 16.0
 func _join(d: float, H: Node3D, M: Node3D, b: Node3D) -> void:
 	var c := at(F.HOLD); b.visible = true; b.armed = true; b.vel = 0.0
@@ -255,7 +261,11 @@ func view() -> Array:
 	if k == "h": return [b + Vector3(-.10, .74, 0), 2.7, -24.0, 4.0]
 	if k == "m": return [m + Vector3(0, .60, 0), 2.4, 192.0, 4.0]
 	if k == "j": return [h + Vector3(.05, .76, 0), 2.7, 60.0, 4.0]
-	return [c + Vector3(-.45, .72, .5), 4.0 if L_()[3] != "hand" else 3.0, -10.0, 6.0]
+	return [c + Vector3(-.45, .72, .5), 4.0 if L_()[3] != "hand" else 3.0, -10.0, 6.0] if not L_()[3].begins_with("smash") else [(b if L_()[3] == "smash_h" else h) + Vector3(0, .66, 0) + j, 3.9, -14.0 if L_()[3] == "smash_h" else 24.0, 8.0]
+func _show(d: float, n: Node3D, first: bool) -> void:   # үсэрч буулгахыг үзүүлнэ: "after" үзэгдэл
+	if first: n.armed = true; n.act_name = ""; n.act("smash"); D.duu.play("swing_big", .9)
+	if n.act_name == "smash" and n.act_t >= n.LEN.smash * .62 and n.act_t - d < n.LEN.smash * .62: jolt = 1.0; D.duu.play("slam", .9); var p: Vector3 = n.position + Basis(Vector3.UP, n.rotation.y) * Vector3(0, 0, .75); D.fx.dust(p, 12, 1.5, 0); D.fx.burst(p, Vector3.UP, "yast", 8, 2.2)
+	if n.armed and n.act_name == "" and t > 1.5: n.act("sheath")
 func skip() -> void: finish()
 func tap(p: Vector2) -> void:
 	if scene == "page":

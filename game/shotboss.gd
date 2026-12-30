@@ -14,6 +14,7 @@ func _initialize() -> void:
 	a = OS.get_cmdline_user_args(); var how := a[1]; pic = a.size() < 3; seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 4); D = load("res://demo.tscn").instantiate(); root.add_child(D); if not pic: root.size = Vector2i(1688, 780)
 	await wait(6)
 	if not pic: root.size = Vector2i(1690, 780); await wait(4)
+	gear()
 	var P: Script = D.Field; D.ehlel.fought = true; D.ehlel.won = D.ehlel.GUARDS.map(func(g): return g.id); D.ehlel._sync(); D.zaa.all_()
 	RenderingServer.render_loop_enabled = false; D.peace = 0.0; for f in D.foes.all: if not f.big: f.on = false; f.wait = 1e9; f.visible = false
 	var M: Node3D = D.foes.all[-2]; var T: Node3D = D.f3; var B: Node3D = T.B; var S: Node3D = D.saga; if not OS.has_environment("ALONE"): D.munkh.state = "follow"

@@ -61,6 +61,7 @@ func run(until: Callable, most := 15000) -> void:
 			elif T.state == "fight" and T.t > 1.2 and D.over <= 0.0: await once("fight_%s_%d" % [T.plan.get("id", "free"), T.plan.get("i", 0)])
 			await fight(); continue
 		if D.trans >= 0.0: pad(Vector2.ZERO); continue
+		if D.chad.on: pad(Vector2.ZERO); D.chad.choose(0); continue   # оньсогын шагнал: shotchad.gd шалгана
 		if D.munkh.talking() or D.saga.on or D.hongor.on or D.plays.any(func(q): return q.on): pad(Vector2.ZERO); await once("talk"); await talk(); continue
 		if D.tseej.on: pad(Vector2.ZERO); await riddle(); continue
 		if D.using() == D.davaa and D.quest.crosses(): pad(Vector2.ZERO); await push("use"); await wait(10); continue

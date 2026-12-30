@@ -18,6 +18,7 @@ func _initialize() -> void:
 	# бусад товчтой давхцахгүй
 	var P: Dictionary = D.buttons(); for b in P: if b != "bag": ok(P.bag[0].distance_to(P[b][0]) > P.bag[1] + P[b][1] + 8 * D.u(), "bag clear of " + b)
 	for n in D.KNOB: ok(D.bar(n).end.x + 22 * D.u() < P.bag[0].x - P.bag[1] or D.bar(n).end.y + 16 * D.u() < P.bag[0].y - P.bag[1], "bag clear of slider " + n)
+	for g in [["har", 1.75, -0.7], ["malgai", 0.1, 1.0], ["bugui", 3.0, -0.3], ["bus", -2.2, -2.6]]: B._lay(g[0], D.field.solve(Vector3(g[1], D.Field.height(g[1], g[2]), g[2])))   # мангасаас унасан мэт
 	# joystick-ээр алхаж түүх
 	put(0.9, 1.0, -90); var k: float = D.u(); var j := Vector2(130 * k, D.size.y - 110 * k); await wait(5); tap(0, j, true); drag(0, j + Vector2(-50, 0) * k); var n := 0
 	while B.have.is_empty() and n < 120: await wait(1); n += 1
@@ -30,7 +31,7 @@ func _initialize() -> void:
 	await touch(D.buttons().bag[0]); await touch(slot("body")); ok(B.worn.body == "deel" and B.have.has("har") and not B.have.has("deel") and D.hero.look == "deel" and D.hero.part.deel.visible and not D.hero.part.har.visible, "take off: blue deel back"); await touch(cell("har")); await touch(cell("deel")); ok(D.hero.look == "deel" and B.have.has("har"), "swap by touching deel"); B.fresh = 4; await touch(B.area(B.CLOSE).get_center()); put(-1.2, 1.4, 0); await wait(20)
 	# самбар, зогсолт
 	await touch(D.buttons().bag[0]); ok(B.open, "panel open"); var was: Vector3 = D.mob.position; var t0: float = D.mob.t; var q0: Vector3 = D.hero.position; print("size ", D.size); await wait(60); ok(D.mob.position == was and D.mob.t == t0 and D.hero.position == q0, "world paused"); await snap(o + "/p0.png")
-	await touch(cell("malgai")); await touch(cell("bugui")); ok(B.stat("def") == 2 and B.stat("atk") == 13 and B.worn.head == "malgai" and not B.have.has("malgai"), "wear hat, bracer"); await snap(o + "/p1.png")
+	await touch(cell("malgai")); await touch(cell("bugui")); ok(B.stat("def") == 2 and B.stat("atk") == 12 and B.worn.head == "malgai" and not B.have.has("malgai"), "wear hat, bracer"); await snap(o + "/p1.png")
 	await touch(cell("tulhuur")); ok(B.have.has("tulhuur") and B.note.begins_with("Түлхүүр"), "key not worn"); await touch(cell("bus")); ok(B.stat("hp") == 130, "belt hp 130")
 	await touch(slot("body")); ok(B.stat("hp") == 110 and B.have.has("deel"), "take off deel"); await touch(slot("chest")); await snap(o + "/p2.png"); await touch(cell("deel")); ok(B.stat("hp") == 130, "deel back on")
 	var full := Rect2(Vector2.ZERO, D.size); var fit := full.encloses(B.area(B.CLOSE)); for i in 12: fit = fit and full.encloses(B.area(B.cell_at(i))) and full.encloses(B.area(B.slot_at(i % 6)))
@@ -38,8 +39,8 @@ func _initialize() -> void:
 	var x: Vector2 = B.area(B.CLOSE).get_center(); await touch(x); ok(not B.open and D.field.visible and D.hero.visible and D.mob.visible, "closed"); await wait(10); await snap(o + "/b3.png")
 	# хурд
 	var v := []; for w in [false, true]:
-		put(-1.5, 0.8, 90); tap(0, j, true); drag(0, j + Vector2(56, 0) * k); await wait(40); v.append(D.v.length()); tap(0, j, false); await wait(20); if not w: B._give("gutal2", 1); B.put_on("gutal2")
-	ok(B.stat("spd") == 12 and absf(v[1] / v[0] - 1.2) < 0.02 and B.have.get("gutal", 0) == 1, "boots swapped, speed %.2f -> %.2f" % v)
+		put(-1.5, 0.8, 90); tap(0, j, true); drag(0, j + Vector2(56, 0) * k); await wait(40); v.append(D.v.length()); tap(0, j, false); await wait(20); if not w: B.take("gutal"); ok(B.level("gutal") == 2 and not B.have.has("gutal"), "second pair raises the level")
+	ok(B.stat("spd") == 12 and absf(v[1] / v[0] - 1.2) < 0.02 and B.worn.foot == "gutal", "boots level 2, speed %.2f -> %.2f" % v)
 	# тулаан: хувцастай, хувцасгүй
 	var got := []; for w in [true, false]:
 		if not w: for s in B.worn.keys(): B.take_off(s)
@@ -51,6 +52,6 @@ func _initialize() -> void:
 		var q: Vector3 = B.lying[-1][3]; put(q.x, q.z, 0); await wait(4); ok(B.lying.size() == left_, "drop picked")
 	print("dressed/naked [hp, taken, dealt]: ", got); ok(got[0] == [130.0, 13.0, 10.0] and got[1] == [80.0, 15.0, 8.0], "fight numbers")
 	# бүгдийг цүнхэнд: 8 нүдэнд багтана; авирч байхад нээх
-	B._give("muruvch", 1); await touch(D.buttons().bag[0]); await wait(4); ok(B.list().size() == 9, "9 kinds %s" % [B.list()]); await snap(o + "/p3.png"); await touch(B.area(B.CLOSE).get_center())
+	B._give("huyag", 1); await touch(D.buttons().bag[0]); await wait(4); ok(B.list().size() == 8, "9 kinds %s" % [B.list()]); await snap(o + "/p3.png"); await touch(B.area(B.CLOSE).get_center())
 	put(-8.0, -94.8, 180); await wait(3); tap(0, j, true); drag(0, j + Vector2(0, -56) * k); await wait(40); var y: float = D.hero.position.y; await touch(D.buttons().bag[0]); await wait(20); ok(B.open and absf(D.hero.position.y - y) < 0.1, "open while climbing"); await touch(B.area(B.CLOSE).get_center()); ok(not D.spot.is_empty(), "still on ladder"); await wait(5); await snap(o + "/b4.png")
 	print("bad ", bad); quit()

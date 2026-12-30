@@ -22,7 +22,7 @@ func _initialize() -> void:
 	a = OS.get_cmdline_user_args(); var how := a[1]; pic = a.size() < 3; seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 4); D = load("res://demo.tscn").instantiate(); root.add_child(D); if not pic: root.size = Vector2i(1688, 780)
 	await wait(6)
 	if not pic: root.size = Vector2i(1690, 780); await wait(4)
-	D.ehlel.fought = true; D.ehlel.won = D.ehlel.GUARDS.map(func(g): return g.id); D.ehlel._sync(); D.zaa.all_()
+	gear(); D.ehlel.fought = true; D.ehlel.won = D.ehlel.GUARDS.map(func(g): return g.id); D.ehlel._sync(); D.zaa.all_()
 	D.peace = 0.0; RenderingServer.render_loop_enabled = false; var A: Node3D = D.foes.avarga(); var o := Vector2(A.home.x, A.home.z); var T: Node3D = D.f3; for f in D.foes.all: if not f.big: f.on = false; f.wait = 1e9; f.visible = false
 	if how == "talk":
 		put(o.x, o.y + 5.0, 180); D.munkh.body.position = D.hero.position; await wait(40); D.joy = Vector2(0, -1); await wait(120); ok(not D.saga.on and not T.on and D.hero.position.z > o.y + 0.8, "without Munkh no fight, z %.2f" % (D.hero.position.z - o.y)); D.joy = Vector2.ZERO

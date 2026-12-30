@@ -15,6 +15,7 @@ func _initialize() -> void:
 	var a := OS.get_cmdline_user_args(); o = a[0]; pic = not "none" in a; if not pic and DisplayServer.get_name() == "headless": root.size = Vector2i(1688, 780)
 	seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 4); D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(12)
 	if not pic and DisplayServer.get_name() == "headless": root.size = Vector2i(1690, 780); await wait(4)
+	gear()
 	var T: Node = D.f3; j = Vector2(130 * D.u(), D.size.y - 110 * D.u()); RenderingServer.render_loop_enabled = false
 	if OS.has_environment("MET"): D.munkh.state = "follow"; D.munkh.body.position = D.field.solve(Vector3(-0.6, 0, 1.4)); D.munkh.trail = []
 	var kind := OS.get_environment("KIND") if OS.has_environment("KIND") else "navch"; var M: Node3D = D.foes.all.filter(func(f): return f.kind == kind)[0]

@@ -130,7 +130,7 @@ func over(ui: Control, B: Dictionary) -> void:
 	if n == "hit": pips(ui, p, z)
 	if n != "hit" or hits < 3: _hand(ui, p + Vector2(z * 0.25, z * 0.35), a, fposmod(clock * 1.5, 1.0) < 0.5)
 func pips(ui: Control, p: Vector2, z: float) -> void:   # 5 цохилтын дараалал: товчны дээр 5 цэг
-	var k: float = D.u(); for i in 5: var q := p + Vector2.from_angle(deg_to_rad(-158.0 + i * 34.0)) * (z + 13 * k); var on: bool = i < D.combo and D.calm < 1.1; ui.draw_circle(q, (6.5 if i < 4 else 8.5) * k, Color(0.12, 0.07, 0.06, 0.9)); ui.draw_circle(q, (4.6 if i < 4 else 6.4) * k, (Color(1.0, 0.72, 0.30) if i == 4 else YELLOW) if on else Color(0.45, 0.42, 0.40))
+	var k: float = D.u(); var N: int = D.chain().size(); for i in N: var q := p + Vector2.from_angle(deg_to_rad(-90.0 + (i - (N - 1) / 2.0) * 34.0)) * (z + 13 * k); var on: bool = i < D.combo and D.calm < 1.1; ui.draw_circle(q, (6.5 if i < 4 else 8.5) * k, Color(0.12, 0.07, 0.06, 0.9)); ui.draw_circle(q, (4.6 if i < 4 else 6.4) * k, (Color(1.0, 0.72, 0.30) if i == 4 else YELLOW) if on else Color(0.45, 0.42, 0.40))
 func _hand(ui: Control, p: Vector2, a: float, down: bool) -> void:   # заасан хуруу: үзүүр нь p дээр
 	var k: float = D.u(); var o := p + Vector2(0, 0 if down else 7) * k; var u := Vector2(0.30, 0.954); var v := Vector2(0.954, -0.30)
 	if down: ui.draw_arc(p, 15 * k, 0, TAU, 28, Color(1, 1, 1, 0.8 * a), 3 * k, true)

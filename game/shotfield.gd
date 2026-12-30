@@ -22,3 +22,10 @@ func roam(j: Vector2, k: float) -> void:
 		await wait(12); tap(0, j, false); var q := Vector2(D.hero.position.x, D.hero.position.z); mx = maxf(mx, q.length())
 		for s in D.field.solid: if q.distance_to(s[0]) < s[1] + 0.1: bad += 1
 	print("max r ", mx, " in tree ", bad); print("tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)); quit()
+func gear() -> void:   # GEAR='{"worn": {"head": "malgai"}, "lvl": {"malgai": 2}, "picks": {"hp": 1}, "all": true}': тэнцвэр шалгахад хувцас, түвшин, цохилт, шагналыг тохируулна
+	if not OS.has_environment("GEAR"): return
+	var g: Dictionary = JSON.parse_string(OS.get_environment("GEAR")); for s in g.get("worn", {}): D.bag.worn[s] = g.worn[s]
+	for n in g.get("lvl", {}): D.bag.lvl[n] = int(g.lvl[n])
+	for k in g.get("picks", {}): D.chad.picks[k] = int(g.picks[k])
+	if g.has("all"): D.hongor.state = "saved"; D.tseej.done = g.all
+	D.chad.known = D.chad.strikes(); D.hp = D.bag.stat("hp")

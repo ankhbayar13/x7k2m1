@@ -59,7 +59,7 @@ var power: Node3D            # «Хүч» товч: хүчтэй сэлмийн 
 var road: Node3D             # ой сэргэх, хаалт чулуу, ойн зах (road.gd)
 var mur: Node3D; var ger: Node3D; var naimaa: Node3D; var gol: Node3D; var ard: Node3D               # Хонгорын хавцлын ам, хүмүүсийг хүргэх (ard.gd)
 var gurav: Node3D   # эхний 4 оньсого, наймаачин
-var ovoo: Node3D; var shagai: Node3D; var jil: Node3D; var aya: Node3D; var haalga: Node3D; var garalt: Node3D           # жижиг мангас анх гарч ирэх үзэгдэл
+var ovoo: Node3D; var shagai: Node3D; var jil: Node3D; var aya: Node3D; var haalga: Node3D; var chad: Node3D; var garalt: Node3D           # жижиг мангас анх гарч ирэх үзэгдэл
 var ach: Node3D   # сахиулын нутаг: оньсого 5-8 (nutag.gd-ээс удамшина), дөрвөн дэнтэй хаалга
 var plays: Array = []         # scene.gd-ээс удамшсан бүх үзэгдэл: нэг нь on бол зөвхөн тэр ажиллана. step() хэсэх үед, use() -> товчны үг ("" бол алга), pressed() дарахад
 var davaa: Node3D             # хадан даваа, сал (davaa.gd)
@@ -140,7 +140,7 @@ func _ready() -> void:
 	field = Field.new(); field.env = env; add_child(field); arena = Arena.new(); add_child(arena); hero = J.new(); add_child(hero); hero.set_process(false); hero.land = Field.height; hero.position = field.solve(Vector3(0.9, 0, -0.7))
 	foes = Foes.new(); foes.D = self; add_child(foes); mob = foes.all[0]
 	bag = Bag.new(); bag.D = self; add_child(bag); munkh = Munkh.new(); munkh.D = self; add_child(munkh); sling = Sling.new(); sling.D = self; add_child(sling)
-	flee = Flee.new(); flee.D = self; add_child(flee); saga = Saga.new(); saga.D = self; add_child(saga); tseej = Tseej.new(); tseej.D = self; add_child(tseej); hongor = Hongor.new(); hongor.D = self; add_child(hongor); power = Power.new(); power.D = self; add_child(power); road = Road.new(); road.D = self; add_child(road); signs = Signs.new(); signs.D = self; add_child(signs); coda = Coda.new(); coda.D = self; mur = _part("mur"); ger = _part("ger"); naimaa = _part("naimaa"); gol = _part("gol"); gurav = _part("gurav"); ovoo = _part("ovoo5"); shagai = _part("shagai"); jil = _part("jil"); aya = _part("ayalguu"); haalga = _part("haalga"); ach = _part("ach"); garalt = _part("garalt"); ard = _part("ard"); coil = foes._thing("coil", Vector3.ZERO); coil.visible = false
+	chad = load("res://chadvar.gd").new(); chad.D = self; add_child(chad); flee = Flee.new(); flee.D = self; add_child(flee); saga = Saga.new(); saga.D = self; add_child(saga); tseej = Tseej.new(); tseej.D = self; add_child(tseej); hongor = Hongor.new(); hongor.D = self; add_child(hongor); power = Power.new(); power.D = self; add_child(power); road = Road.new(); road.D = self; add_child(road); signs = Signs.new(); signs.D = self; add_child(signs); coda = Coda.new(); coda.D = self; mur = _part("mur"); ger = _part("ger"); naimaa = _part("naimaa"); gol = _part("gol"); gurav = _part("gurav"); ovoo = _part("ovoo5"); shagai = _part("shagai"); jil = _part("jil"); aya = _part("ayalguu"); haalga = _part("haalga"); ach = _part("ach"); garalt = _part("garalt"); ard = _part("ard"); coil = foes._thing("coil", Vector3.ZERO); coil.visible = false
 	trail = MeshInstance3D.new(); trail.mesh = ImmediateMesh.new(); trail.material_override = _mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; varying vec4 vc; void vertex(){ vc = COLOR; } void fragment(){ float e = smoothstep(.62, .90, UV.y); float a = smoothstep(0., .45, UV.y) * (1. - smoothstep(.97, 1., UV.y)); ALBEDO = mix(vc.rgb, vec3(1.), e); ALPHA = vc.a * a * smoothstep(0., .45, UV.x) * mix(.72, 1., e); }"); trail.custom_aabb = AABB(Vector3(-90, -5, -330), Vector3(180, 30, 370)); add_child(trail)
 	cam.fov = FOV; cam.near = 0.3; cam.far = 60.0; add_child(cam); cam.current = true
 	font = ThemeDB.fallback_font
@@ -166,7 +166,7 @@ void fragment(){
 	f3 = Tul3.new(); f3.D = self; add_child(f3)
 	var sh_ := Suuder.new(); sh_.D = self; add_child(sh_); fx = Toos.new(); fx.D = self; add_child(fx)
 	mask = preload("res://haar.gd").new(); mask.D = self; add_child(mask)
-	davaa = Davaa.new(); davaa.D = self; add_child(davaa); plays = [mur, ger, naimaa, gol, gurav, ard, ovoo, shagai, jil, aya, haalga, signs, road, coda, davaa, garalt]
+	davaa = Davaa.new(); davaa.D = self; add_child(davaa); plays = [mur, ger, naimaa, gol, gurav, ard, ovoo, shagai, jil, aya, haalga, signs, road, coda, davaa, chad, garalt]
 	if Zaavar.off: solve_puzzles()
 	menu = Menu.new(); menu.D = self; add_child(menu); save = Save.new(); save.D = self; duu = Duu.new(); duu.D = self; add_child(save); add_child(duu)   # сүүлд: бусад хэсэг бүгд бэлэн
 	get_viewport().size_changed.connect(_fit); _fit(); _camera(1.0); _warm(); var bel := preload("res://beldel.gd").new(); bel.D = self; add_child(bel)
@@ -277,10 +277,11 @@ func _input(ev: InputEvent) -> void:
 func stick() -> Vector2:
 	var k: Vector2 = pad.vec(); if k == Vector2.ZERO: k = joy
 	return Vector2(k.x, 0.0) if fight and absf(k.x) > 0.12 else (Vector2.ZERO if fight else k)
+func chain() -> Array: return chad.strikes()   # сурсан цохилтууд (chadvar.gd)
 func free_at() -> float: return {"roll": 0.8, "flip": 0.94, "hurt": 0.9, "vault": 1.0, "power": 0.86, "down": 9.0, "win": 9.0, "sheath": 0.0, "stab": 0.66, "spin": 0.74, "smash": 0.76}.get(hero.act_name, 0.62)
 func next_hit() -> String:   # дарааллын дараагийн цохилт
 	if not hero.armed: combo = 0; return "draw"
-	combo = combo % CHAIN.size() + 1 if calm < 1.1 else 1; return CHAIN[combo - 1]
+	var C := chain(); combo = combo % C.size() + 1 if calm < 1.1 and combo <= C.size() else 1; return C[combo - 1]
 func surge(f: float) -> float: var g: Array = STRIKE[hero.act_name].go if STRIKE.has(hero.act_name) and STRIKE[hero.act_name].has("go") else [0.2, 0.32, 0.5, 0.66]; return smoothstep(g[0], g[1], f) * (1.0 - smoothstep(g[2], g[3], f))   # цохихдоо урагш давших
 func spark(p: Vector3, how: String) -> void: var S: Dictionary = STRIKE.get(how, STRIKE.hit1); sparks.append([p, 0.0, S.force, S.cut])
 func ahead() -> Vector3: return Vector3(sin(deg_to_rad(yaw)), 0, cos(deg_to_rad(yaw)))

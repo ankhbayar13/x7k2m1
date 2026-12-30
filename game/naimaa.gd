@@ -81,7 +81,8 @@ func use() -> String: return "Наймаа" if met and idle_() and pair() and fa
 func pressed() -> void: _open_shop()
 func _open_shop() -> void: begin("shop", []); note = ["Юу авах вэ? Дээр нь дар." if coins() > 0 else _hint(), 0.0]; cur = 0; D.duu.play("panel", .7)
 func _hint() -> String:
-	var G: Array = D.bag.lying.filter(func(w): return w[0] == "zoos"); if G.is_empty(): return "Зоосгүй юу? Зам нээгдэхээр дахиад ирээрэй."
+	var G: Array = D.bag.lying.filter(func(w): return w[0] == "zoos" and w[3].z < -95.0)   # авдрынх биш
+	if G.is_empty(): return "Зоосгүй юу? Зам нээгдэхээр дахиад ирээрэй."
 	return "Давааны тавцан дээр нэг юм гялалзаад байсан шүү." if G.any(func(w): return w[3].x < 5.0) else "Голын эргийн элсэнд нэг юм гялалзаад байсан шүү."
 
 # ---- дэлгүүр

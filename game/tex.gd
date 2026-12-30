@@ -13,12 +13,22 @@ static func get_face() -> ImageTexture:   # царайны SDF зураг (tools
 	if ftex == null: fimg = load("res://env/tsarai.png"); if fimg.get_format() != Image.FORMAT_RGBA8: fimg.convert(Image.FORMAT_RGBA8)
 	if ftex == null: ftex = ImageTexture.create_from_image(fimg)
 	return ftex
-static func again() -> void: get_face().update(fimg); get_tex().update(img)   # дахин ачаалах: програм руу эргэж ороход
+static var cimg: Image
+static var ctex: ImageTexture
+static func get_cloth() -> ImageTexture:   # эзний зурсан хувцас (tools/build_huvtsas.py): мөн mipmap-гүй RGBA
+	if ctex == null: cimg = load("res://env/huvtsas.png"); if cimg.get_format() != Image.FORMAT_RGBA8: cimg.convert(Image.FORMAT_RGBA8)
+	if ctex == null: ctex = ImageTexture.create_from_image(cimg)
+	return ctex
+const CLOTH := ["malgai", "malgai2", "huyag", "huyag2", "bugui", "bugui2", "bus", "bus2", "gutal", "gutal2", "sahiul"]   # build_huvtsas.py L-тэй ижил
+static func pic(n: String, l := 1) -> Array:   # зүйлийн зураг: [texture, хэсэг]. l түвшин
+	var i := 10 if n == "bugui2" else CLOTH.find(n + ("2" if l > 1 else "")); if n in ["malgai", "huyag", "bugui", "bus", "gutal", "bugui2"]: return [get_cloth(), Rect2(i % 8 * 128 + 1, i / 8 * 128 + 1, 126, 126)]
+	return [get_tex(), item(n)]
+static func again() -> void: get_cloth().update(cimg); get_face().update(fimg); get_tex().update(img)   # дахин ачаалах: програм руу эргэж ороход
 const FACE := Rect2(1300, 700, 160, 160)
 const ITEMS := ["malgai", "muruvch", "deel", "bugui", "bus", "gutal", "gutal2", "tulhuur", "tsunh", "har", "zoos", "baatar", "chuluu", "borts", "sahius"]   # tools/build_icons.py-ийн дараалал
 const MORE := [Vector2(1102, 772), Vector2(1793, 512), Vector2(1920, 512), Vector2(1793, 640), Vector2(1920, 640), Vector2(1102, 898), Vector2(1300, 866), Vector2(1409, 512)]   # tools/pack_tex.py ITEM_AT
 static func item(n: String) -> Rect2:
-	var i := ITEMS.find({"bugui2": "bugui"}.get(n, n))   # өөрийн зураггүй зүйл
+	var i := ITEMS.find(n)
 	if i > 7: return Rect2(MORE[i - 8], Vector2(126, 126))
 	return Rect2(1538 + i % 4 * 127, 769 + i / 4 * 127, 126, 126)
 const HEAD := "uniform sampler2D tex: filter_linear, repeat_disable;
