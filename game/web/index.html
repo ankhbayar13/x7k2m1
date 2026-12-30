@@ -169,7 +169,10 @@ button:disabled{opacity:.5}
   };
   // хадгалсан явцтай хүн: кинонд хүргэлгүй шууд нэрийн дэлгэц, «Үргэлжлүүлэх»
   const buts = () => { if (!asked && !used && jangar.has() && (at === 'achaalah' || at === 'belen')) { songoh(); game(); } };
-  $('dahin').onclick = () => { try { v.currentTime = 0; } catch (e) {} play(); };
+  const olstoi = () => {   // гэрийн зураг, олс: эхлэхэд ч, «Кино үзэх» дарахад ч
+    asked = true; at = 'belen'; v.pause(); try { v.currentTime = 0; } catch (e) {} hide($('songo'), true); hide(alga, false); $('post').style.opacity = 1; tatah(0); ols.classList.remove('yav'); hide($('orkh'), false); kino.classList.add('hurdan'); kino.classList.remove('uus');
+  };
+  $('dahin').onclick = () => { if (kinoUrl) olstoi(); else play(); };
   alga.onclick = () => songoh();
   // нэрийн дэлгэц гарсан ч дуу үргэлжилж байгаа тул «Эхлэх» дарвал дууны төгсгөл ойн эхний агшинд дагаж орно (suult)
   let suult = false;
@@ -196,7 +199,7 @@ button:disabled{opacity:.5}
     if (loading) return Promise.resolve(); loading = true;
     return again(getKino).then((u) => {
       loading = false; $('dahin').disabled = false; if (at === 'togloom') { URL.revokeObjectURL(u); return; }
-      kinoUrl = u; v.src = u; v.load(); if (at === 'achaalah') { at = 'belen'; hide($('kach'), true); if (go) play(); else hide($('orkh'), false); }
+      kinoUrl = u; v.src = u; v.load(); if (at === 'achaalah') { at = 'belen'; hide($('kach'), true); if (go) olstoi(); else hide($('orkh'), false); }
     }).catch((e) => { loading = false; console.error(e); hide($('dahin'), true); songoh(); });
   };
   const nerAch = () => realFetch('ner.mp4').then((r) => { if (!r.ok) throw new Error('ner ' + r.status); return r.blob(); }).then((b) => { nvUrl = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); nv.src = nvUrl; nv.load(); });
