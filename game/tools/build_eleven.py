@@ -19,7 +19,7 @@ SFX = {
     # мангасууд
     'alert': ['mangas_anzaarah', -21, 1, {}], 'foe_die': ['mangas_unah', -18, 1, {}], 'navch': ['shulmas', -17, 1, {}], 'yast': ['yast_bodon', -18, 1, {}], 'ervee': ['ervee', -20, 1, {}], 'mogoi': ['mogoi', -17.5, 1, {}], 'hojuul': ['hojuul', -17, 1, {}], 'aalz': ['aalz', -18.5, 1, {}], 'caw': ['heree', -18, 1, {}], 'croak': ['melhii', -19, 1, {}],
     'flutter': ['dalavch', -20.5, 1, {}], 'web': ['aalz_tor', -20, 1, {}], 'burrow': ['mogoi_uhah', -18, 1, {}], 'burst': ['chuluu_butrah', -15.5, 1, {}],
-    'roar': ['tom_mangas_arhiraa', -11, 1, {}], 'rage': ['boss_uurlah', -11.5, 1, {}], 'slam': ['borohoi_gazar', -13.5, 1, {}], 'avarga': ['oin_avarga', -12, 1, {}], 'tread': ['avarga_alham', -18.5, 1, {'to': 1.1}],
+    'roar': ['tom_mangas_arhiraa', -11, 1, {}], 'rage': ['boss_uurlah', -11.5, 1, {}], 'slam': ['borohoi_gazar', -13.5, 1, {}], 'avarga': ['oin_avarga', -12, 1, {}], 'tread': ['avarga_alham', -18.5, 1, {'to': 1.1}], 'treefly': ['mod_niseh', -15, 0, {}],
     'howl': ['chono_ulih', -18, 0, {}], 'pup': ['beltreg', -21, 1, {}], 'owl': ['shar_shuvuu', -22, 1, {}],
     # эд зүйл, оньсого, зам
     'chop': ['undes_tsavchih', -18.5, 1, {}], 'crack': ['mod_hugarah', -15.5, 1, {'from': .95}], 'grind': ['bul_chuluu_loop', -20, 1, {'to': .8, 'body': 1}], 'rolling': ['bul_chuluu_loop', -20.5, 1, {'from': .8, 'to': 2.0, 'body': 1}], 'boulder': ['bul_chuluu_loop', -16, 1, {'body': 1}],
@@ -32,7 +32,7 @@ CODE = 'charge creak fall flame hoof knot leaf note orb panel pull shatter stars
 # нэр -> [эх, дундаж чанга дБ, утасны (350 Гц+) чангын дээд хэр, 1 хөгжим, 0 чимээ, 2 хэмнэлтэй чимээ, 0 биш бол утасны чангыг энэ хүртэл дээд авиагаар нэмнэ]
 LOOP = {'calm': ['hogjim_oi_amgalan', -20, -24.5, 1, 0], 'manan': ['hogjim_oi_manan', -19, -26, 1, -28.5], 'fight': ['hogjim_jijig_tulaan', -16.5, -22.5, 1, 0], 'boss': ['hogjim_boss', -15.5, -22, 1, 0], 'sahiul': ['hogjim_sahiul_nutag', -20, -23.5, 1, 0], 'end': ['hogjim_tugsgul', -18.5, -24.5, 1, -25], 'tuulch': ['hogjim_tuulch', -19.5, -25, 1, -26],
         'shuvuu': ['shuvuu_loop', -30, -29, 0, 0], 'salhi': ['salhi_loop', -30, -30, 0, 0], 'har': ['har_manan_loop', -27, -27, 0, 0], 'gol': ['gol_loop', -25, -25.5, 0, 0], 'gorhi': ['gorhi_loop', -28, -28, 0, 0], 'sal': ['sal_loop', -27, -27, 0, 0], 'namag': ['namag_loop', -28, -28, 0, 0], 'gal': ['gal_loop', -29, -29, 0, 0], 'zurh': ['zurh_loop', -20, -25, 2, -26], 'mori': ['mori_davhih_loop', -23, -25, 2, -27]}
-READY = {'suuder': ['hogjim_suuder', -17, -24, 1, -25]}; READY_SFX = {'mod_niseh': -15}   # хараахан тоглоомд ордоггүй: beldsen/ дотор
+READY = {'suuder': ['hogjim_suuder', -17, -24, 1, -25]}; READY_SFX = {}   # хараахан тоглоомд ордоггүй: beldsen/ дотор
 PAD = .4; HP = butter(2, 350, 'high', fs=SR, output='sos')
 def read(n, ch=1): r = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{IN}/{n}.mp3', '-ac', str(ch), '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout; return np.frombuffer(r, '<f4').astype(float).reshape(-1, ch).T
 db = lambda v: 20 * np.log10(v + 1e-9); amp = lambda d: 10 ** (d / 20); rms = lambda x: np.sqrt((x ** 2).mean())

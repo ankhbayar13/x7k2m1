@@ -42,7 +42,7 @@ var rest := {}
 var mat: ShaderMaterial
 const WALK := 0.85
 const RUN := 2.3
-const LEN := {"hit1": 0.44, "hit2": 0.44, "stab": 0.46, "spin": 0.62, "smash": 0.82, "hit3": 0.62, "power": 1.15, "roll": 0.56, "hop": 0.42, "draw": 0.52, "sheath": 0.95, "hurt": 0.36, "down": 1.1, "win": 1.5, "vault": 0.85, "flip": 0.90, "cross": 0.40, "kneel": 0.55}
+const LEN := {"hit1": 0.44, "hit2": 0.44, "stab": 0.46, "spin": 0.62, "smash": 0.82, "hit3": 0.62, "power": 1.15, "roll": 0.56, "hop": 0.42, "draw": 0.52, "sheath": 1.15, "hurt": 0.36, "down": 1.1, "win": 1.5, "vault": 0.85, "flip": 0.90, "cross": 0.40, "kneel": 0.55}
 const SNAP := {"smash": [3], "spin": [1]}   # огцом хэсэг (эхэндээ хурдан): анхдагч нь 2, 3 дахь завсар
 const SOFT := ["draw", "hit1", "hit2", "stab", "spin", "smash"]   # дараалсан цохилт: өмнөхийнхөө позоос үсрэлтгүй үргэлжилнэ
 const UPPER := ["sheath"]   # зөвхөн дээд бие: хөл нь алхсаар байна
@@ -111,8 +111,8 @@ func q(b: String, x := 0.0, y := 0.0, z := 0.0) -> void: P[b] = Vector3(x, y, z)
 func _act(d: float) -> void:
 	if act_name == "": return
 	act_t += d; var L: float = LEN[act_name]
-	if act_name == "draw" and act_t > L * 0.17 and not armed: armed = true
-	if act_name == "sheath" and act_t > L * 0.74 and armed: armed = false
+	if act_name == "draw" and act_t > L * 0.15 and not armed: armed = true
+	if act_name == "sheath" and act_t > L * 0.80 and armed: armed = false
 	if act_t >= L:
 		if act_name in ["down", "win", "cross", "kneel"]: act_t = L - 0.001
 		else: act_name = ""
@@ -144,9 +144,32 @@ func pose(d := 0.0) -> void:
 		var e: Vector3 = P.get(b, Vector3.ZERO)
 		if spr.has(b): e += spr[b][0]
 		sk.set_bone_pose_rotation(rest[b], Quaternion.from_euler(e * (PI / 180.0)))
+	if act_name in ["sheath", "draw"] and _who() == "jangar": _saya()
 	if climb != "" or act_name == "vault": sk.set_bone_pose_position(rest.pelvis, sk.get_bone_rest(rest.pelvis).origin + O); return
 	if land.is_valid() and lift < 0.05 and not act_name in ["roll", "down"]: _slope()
 	_ground()
+# ---- хуй: зүүн гар нь хуйн амыг барьж, сэлэм хуйн тэнхлэгийн дагуу л гулсана. SAYA: гарт байгаа сэлмийг хуйндаа бүрэн орсон байранд нь тавих хувиргалт (загвараас хэмжсэн, алдаагүй)
+static var SAYA := Transform3D(Basis(Vector3(-.98546, .11497, -.12511), Vector3(.16632, .80343, -.5717), Vector3(.03478, -.58419, -.81087)), Vector3(-.11458, .2532, .30604))
+const ALONG := Vector3(.1001, -.4606, -.8811)   # хуйн амнаас үзүүр рүү
+const MOUTH := Vector3(.116, .455, .052)        # зүүн гар барих цэг (загварын тайван байрлалд)
+func _gp(i: int) -> Transform3D:   # ясны байрлал араг ясан дотор: эцгүүдээр нь үржүүлнэ (sk.get_bone_global_pose энэ кадрын эргэлтийг хараахан мэдэхгүй байж болно)
+	var x := sk.get_bone_pose(i); i = sk.get_bone_parent(i)
+	while i >= 0: x = sk.get_bone_pose(i) * x; i = sk.get_bone_parent(i)
+	return x
+func _reach(s: String, goal: Transform3D, w: float) -> void:   # гарыг goal байранд хүргэнэ: тохой нугална, w: жин
+	if w <= 0.001: return
+	var u: int = rest["uarm" + s]; var f: int = rest["farm" + s]; var h: int = rest["hand" + s]; var U := _gp(u); var E := _gp(f); var G := _gp(h); var t_ := G.interpolate_with(goal, w); var l1 := U.origin.distance_to(E.origin); var l2 := E.origin.distance_to(G.origin)
+	var g := t_.origin - U.origin; var d := clampf(g.length(), absf(l1 - l2) + 0.005, (l1 + l2) * 0.998); var n := g.normalized(); var c := (l1 * l1 + d * d - l2 * l2) / (2.0 * d); var pole := (E.origin - U.origin) + Vector3(0.0, -0.05, -0.05); pole = (pole - n * pole.dot(n)).normalized(); var e := U.origin + n * c + pole * sqrt(maxf(l1 * l1 - c * c, 0.0)); var hand_ := U.origin + n * d
+	var bu := Basis(Quaternion((E.origin - U.origin).normalized(), (e - U.origin).normalized())) * U.basis; var pu := _gp(sk.get_bone_parent(u)).basis; sk.set_bone_pose_rotation(u, (pu.inverse() * bu).get_rotation_quaternion())
+	E = _gp(f); G = _gp(h); var bf := Basis(Quaternion((G.origin - E.origin).normalized(), (hand_ - E.origin).normalized())) * E.basis; sk.set_bone_pose_rotation(f, (bu.inverse() * bf).get_rotation_quaternion()); sk.set_bone_pose_rotation(h, (bf.inverse() * t_.basis).get_rotation_quaternion())
+var saya_off := 0.0                  # шалгалтад: гар зорилгодоо хэр дутсан
+func _saya() -> void:
+	var f := act_t / float(LEN[act_name]); var w := 0.0; var x := 0.0; var l := 0.0   # w баруун гар, l зүүн гар, x сэлмийн хуйнаас гарсан урт
+	if act_name == "sheath": w = smoothstep(0.26, 0.44, f) * (1.0 - smoothstep(0.84, 0.98, f)); x = 0.27 * (1.0 - smoothstep(0.46, 0.80, f)); l = smoothstep(0.08, 0.30, f) * (1.0 - smoothstep(0.86, 1.0, f))
+	else: w = smoothstep(0.0, 0.10, f) * (1.0 - smoothstep(0.27, 0.36, f)); x = 0.27 * smoothstep(0.13, 0.27, f); l = smoothstep(0.0, 0.10, f) * (1.0 - smoothstep(0.30, 0.48, f))
+	var S := _gp(rest.scab) * sk.get_bone_global_rest(rest.scab).affine_inverse()
+	var L := _gp(rest.handL); var m := S * MOUTH; _reach("L", Transform3D(L.basis, m + L.basis * Vector3(0.0, 0.052, -0.02)), l)
+	var R := S * Transform3D(Basis(), -ALONG * x) * SAYA * sk.get_bone_global_rest(rest.handR); _reach("R", R, w); saya_off = _gp(rest.handR).origin.distance_to(R.origin) if w > 0.99 else 0.0
 # мөрний нөмрөг: хоёр тал нь гараа, ар нь биеийн бөхийлтийг дагана
 func _cape() -> void:
 	for k in ["L", "R"]:
@@ -293,11 +316,11 @@ const ACT := {
 		[0.50, {"pelvis": Vector3(6, -28, 0), "belly": Vector3(0, -14, 0), "chest": Vector3(-4, -30, 0), "head": Vector3(-2, 56, 0), "uarmR": Vector3(-92, -56, 0), "farmR": Vector3(-6, 0, 0), "handR": Vector3(88, 0, 0), "uarmL": Vector3(20, 0, 30), "farmL": Vector3(-50, 0, 0), "thighR": Vector3(-50, -6, -6), "shinR": Vector3(46, 0, 0), "footR": Vector3(-2, 0, 0), "thighL": Vector3(24, 8, 6), "shinL": Vector3(18, 0, 0), "footL": Vector3(-22, 0, 0)}],
 		[0.72, {"pelvis": Vector3(5, -32, 0), "belly": Vector3(0, -16, 0), "chest": Vector3(-4, -34, 0), "head": Vector3(-2, 62, 0), "uarmR": Vector3(-96, -80, 0), "farmR": Vector3(-18, 0, 0), "handR": Vector3(76, 0, 0), "uarmL": Vector3(18, 0, 28), "farmL": Vector3(-50, 0, 0), "thighR": Vector3(-44, -6, -6), "shinR": Vector3(42, 0, 0), "footR": Vector3(-2, 0, 0), "thighL": Vector3(20, 8, 6), "shinL": Vector3(18, 0, 0), "footL": Vector3(-20, 0, 0)}],
 		[1.0, {}]],
-	"sheath": [   # сэлмээ эргүүлж, зүүн ташаан дахь хуйнд хийнэ
+	"sheath": [   # сэлмээ урдаа эргүүлж, зүүн гараар хуйгаа барин, үзүүрийг аманд нь тааруулж гулсуулна (_saya)
 		[0.0, {}],
-		[0.30, {"belly": Vector3(2, 4, 0), "chest": Vector3(2, 8, 0), "head": Vector3(12, 14, 0), "uarmR": Vector3(-62, 26, -14), "farmR": Vector3(-42, 0, 0), "handR": Vector3(-24, 46, 0), "uarmL": Vector3(14, 0, 14), "farmL": Vector3(-64, 0, 0)}],
-		[0.56, {"belly": Vector3(4, 8, 0), "chest": Vector3(4, 16, 0), "head": Vector3(20, 20, 0), "uarmR": Vector3(-67, 38, -30), "farmR": Vector3(-20, 0, 0), "handR": Vector3(-28, 80, 0), "uarmL": Vector3(18, 0, 12), "farmL": Vector3(-70, 0, 0)}],
-		[0.76, {"belly": Vector3(4, 8, 0), "chest": Vector3(6, 18, 0), "head": Vector3(20, 18, 0), "uarmR": Vector3(-12, 32, 14), "farmR": Vector3(-93, 0, 0), "handR": Vector3(-42, 80, 21), "uarmL": Vector3(18, 0, 12), "farmL": Vector3(-72, 0, 0)}],
+		[0.24, {"belly": Vector3(2, 6, 0), "chest": Vector3(2, 12, 0), "head": Vector3(10, 10, 0), "uarmR": Vector3(-66, 10, -16), "farmR": Vector3(-30, 0, 0), "handR": Vector3(62, 34, 0), "uarmL": Vector3(-4, 0, 16), "farmL": Vector3(-52, 0, 0), "scab": Vector3(-14, 0, 0)}],
+		[0.46, {"belly": Vector3(4, 16, 0), "chest": Vector3(4, 30, 0), "head": Vector3(22, -6, 0), "uarmR": Vector3(-78, 46, -20), "farmR": Vector3(-24, 0, 0), "handR": Vector3(96, 60, 0), "uarmL": Vector3(0, 0, 14), "farmL": Vector3(-46, 0, 0), "scab": Vector3(-22, 0, 0)}],
+		[0.80, {"belly": Vector3(5, 10, 0), "chest": Vector3(8, 20, 0), "head": Vector3(22, 0, 0), "uarmR": Vector3(-24, 40, 8), "farmR": Vector3(-84, 0, 0), "handR": Vector3(-42, 80, 21), "uarmL": Vector3(4, 0, 14), "farmL": Vector3(-50, 0, 0), "scab": Vector3(-8, 0, 0)}],
 		[1.0, {}]],
 	"hurt": [
 		[0.0, {}],

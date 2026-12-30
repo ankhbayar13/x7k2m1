@@ -92,12 +92,13 @@ const SFX := {
 	"swing_low": [91.537, 0.882, true],
 	"tick": [92.539, 0.025, true],
 	"tread": [92.684, 0.85, true],
-	"web": [93.654, 0.475, true],
-	"whistle": [94.249, 2.175, false],
-	"win": [96.544, 2.61, false],
-	"wrong": [99.274, 0.705, false],
-	"yast": [100.099, 0.985, true],
-	"yast_s": [100.299, 0.7, true],
+	"treefly": [93.654, 1.395, false],
+	"web": [95.169, 0.475, true],
+	"whistle": [95.764, 2.175, false],
+	"win": [98.059, 2.61, false],
+	"wrong": [100.789, 0.705, false],
+	"yast": [101.614, 0.985, true],
+	"yast_s": [101.814, 0.7, true],
 	"yelp": [56.21, 0.55, true]}
 const MUSIC := ["calm", "manan", "fight", "boss", "sahiul", "end", "tuulch"]
 const LOOPS := ["shuvuu", "salhi", "har", "gol", "gorhi", "sal", "namag", "gal", "zurh", "mori"]

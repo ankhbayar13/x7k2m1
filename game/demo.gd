@@ -63,6 +63,7 @@ var ovoo: Node3D; var shagai: Node3D; var jil: Node3D; var aya: Node3D; var haal
 var plays: Array = []         # scene.gd-ээс удамшсан бүх үзэгдэл: нэг нь on бол зөвхөн тэр ажиллана. step() хэсэх үед, use() -> товчны үг ("" бол алга), pressed() дарахад
 var davaa: Node3D             # хадан даваа, сал (davaa.gd)
 var signs: Node3D            # замын жижиг үзэгдлүүд: тэмдэг, суудал, исгэрээ (signs.gd)
+var mask: Node3D             # ярианы үед цаадхыг нуух хар манан (haar.gd)
 var coda: Node3D             # бүлгийн төгсгөл: эзэн, туульч (coda.gd)
 var coil: MeshInstance3D      # Жангарыг ороосон үндэс
 var f3: Node3D                # туршилт: араас харсан 3D тулаан (tul3.gd)
@@ -163,6 +164,7 @@ void fragment(){
 	ui = Control.new(); ui.mouse_filter = Control.MOUSE_FILTER_IGNORE; cl.add_child(ui); ui.draw.connect(_draw_all); quest = Quest.new(); quest.D = self; ui.add_child(quest); add_child(coda)
 	f3 = Tul3.new(); f3.D = self; add_child(f3)
 	var sh_ := Suuder.new(); sh_.D = self; add_child(sh_); fx = Toos.new(); fx.D = self; add_child(fx)
+	mask = preload("res://haar.gd").new(); mask.D = self; add_child(mask)
 	davaa = Davaa.new(); davaa.D = self; add_child(davaa); plays = [mur, ger, naimaa, gol, gurav, ard, ovoo, shagai, jil, aya, haalga, signs, road, coda, davaa]
 	if Zaavar.off: solve_puzzles()
 	menu = Menu.new(); menu.D = self; add_child(menu); save = Save.new(); save.D = self; duu = Duu.new(); duu.D = self; add_child(save); add_child(duu)   # сүүлд: бусад хэсэг бүгд бэлэн
@@ -343,7 +345,7 @@ func _process(d: float) -> void:
 	pace = 1.0
 	if crawl > 0.0 and stop <= 0.0: crawl -= d; pace = 0.28 if fight or f3.on else 1.0; d *= pace   # сүүлийн цохилт
 	if stop > 0.0: pace = 0.0
-	power.step(d); road.tick(d)
+	power.step(d); road.tick(d); _veil(d)
 	if flee.on: flee.act(d); return
 	if saga.on:
 		_shift(d); if saga.on: saga.act(d)
@@ -437,6 +439,10 @@ func _vault(d: float) -> void:
 	if f >= 1.0: hero.position = Vector3(vault.x, W.top, W.z - 0.34)
 
 # ---- шилжилт
+func _veil(d: float) -> void:   # яриа эхлэхэд тойрог хар манан босож, дараагийн даалгавар, мангасыг харуулахгүй
+	var on: bool = munkh.talking() or hongor.on or saga.on and saga.name_ == "meet"
+	if on and mask.up <= 0.0: var q: Vector3 = hero.position; mask.set_ring(Vector3(q.x, 0, q.z), 5.4, 4.6)
+	if on or mask.up > 0.0: mask.show_(clampf(mask.up + (d * 1.3 if on else -d * 1.1), 0.0, 1.0), cam.global_position)
 func shift(f: Callable) -> void: trans = 0.0; trans_do = f; fog.visible = true; want = ""
 func _shift(d: float) -> void:
 	if trans < 0.0: return

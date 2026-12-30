@@ -32,6 +32,7 @@ const SEE := 3.5                     # анхны тулаан эхлэх зай
 var D: Node
 var fought := false                  # Мөнхийн модны дэргэдэх тулааныг ялсан
 var lost := {}                       # хэдэн удаа ялагдсан: хоёр дахиас нь мангас бага багаар суларна, хэн ч гацахгүй
+var opened_ := false
 var won: Array = []                  # ялсан GUARDS-ын id
 var gang := {}                       # id -> [мангас, ...]
 var lock: Array = []; var wall := MeshInstance3D.new(); var up := 1.0; var told := 0.0; var chip := 0.0
@@ -96,9 +97,10 @@ func step(d: float) -> void:
 		if chip <= 0.0: chip = 0.24; var f: Node3D = G[randi() % 2]; var a: Vector3 = f.global_basis.z; D.fx.dust(f.position + a * 0.42, 2, 0.5, 2); D.duu.play("dig" if randf() < 0.5 else "chop", 0.55 * D.duu.near(f.position, 9.0), randf_range(0.9, 1.2))
 		var mid: Vector3 = (G[0].position + G[1].position) / 2; var on: bool = D.hero.act_name == "" or D.hero.act_name == "sheath"
 		if Vector2(h.x - mid.x, h.z - mid.z).length() < SEE and D.trans < 0.0 and D.spot.is_empty() and D.hero.lift < 0.02 and on: var f: Node3D = G[0] if G[0].position.distance_to(h) < G[1].position.distance_to(h) else G[1]; D.mob = f; D.f3.touch(f, false); return
-	var c: bool = clear(); if c and up > 0.0: if up == 1.0: _open(); D.duu.play("fog", 0.6)
-	if c: up = maxf(0.0, up - d / 1.6)
+	var c: bool = clear(); if c and not opened_: opened_ = true; _open(); D.duu.play("fog", 0.6)
 	var r := Vector2(h.x - F.BOSS_SPOT.x, h.z - F.BOSS_SPOT.y).length(); wall.visible = up > 0.0 and r < 19.0; if wall.visible: wall.material_override.set_shader_parameter("up", up); wall.material_override.set_shader_parameter("hero", h)
+	if c and up > 0.0 and (up < 1.0 or r < WALL_R - 0.2 or D.saga.greeted or not D.foes.all[-2].on): up = maxf(0.0, up - d / 1.1)   # зам нээгдсэн ч дотор нь ортол манан цаадхыг нуана
+	if c and up == 1.0 and r < WALL_R + 3.0 and told <= 0.0: told = 60.0; D.bag.say("", "Манан дундуур орох зам гарлаа")
 	if not c and r < WALL_R + 1.1 and told <= 0.0: told = 6.0; D.bag.say("", "Хар манан замыг хаажээ. Эхлээд замын мангасуудыг ял")
 
 # ---- чирсэн мөр: газрын хэлбэрийг дагасан тууз, хоёр ховил, хумсны зураас
@@ -137,9 +139,9 @@ func _stump(z: float, sd: int) -> ArrayMesh:   # хугарсан ёзоор: и
 func _wall() -> void:
 	for i in 40: var a := i * TAU / 40; D.field._block(F.BOSS_SPOT + Vector2(cos(a), sin(a)) * WALL_R, 0.42, 99.0, false); D.field.solid[-1].append("lock"); lock.append(D.field.solid[-1])
 	var V := PackedVector3Array(); var U := PackedVector2Array(); var I := PackedInt32Array(); var n := 60
-	for i in n + 1: for j in 4: var a := i * TAU / n; var r := WALL_R - 0.10 + 0.14 * j; var p := F.BOSS_SPOT + Vector2(cos(a), sin(a)) * r; V.append(Vector3(p.x, F.base(p.x, p.y) - 0.15 + j * 0.80, p.y)); U.append(Vector2(i / float(n), j / 3.0)); if i < n and j < 3: var k := i * 4 + j; I.append_array([k, k + 1, k + 4, k + 1, k + 5, k + 4])
+	for i in n + 1: for j in 4: var a := i * TAU / n; var r := WALL_R - 0.10 + 0.14 * j; var p := F.BOSS_SPOT + Vector2(cos(a), sin(a)) * r; V.append(Vector3(p.x, F.base(p.x, p.y) - 0.15 + j * 1.45, p.y)); U.append(Vector2(i / float(n), j / 3.0)); if i < n and j < 3: var k := i * 4 + j; I.append_array([k, k + 1, k + 4, k + 1, k + 5, k + 4])
 	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_TEX_UV] = U; A[Mesh.ARRAY_INDEX] = I; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); wall.mesh = m; wall.visible = false; add_child(wall)
 	wall.material_override = D._mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; uniform float up = 1.; uniform vec3 hero;  varying vec3 wp; void vertex(){ wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; }
 float n(vec2 p){ return sin(p.x + sin(p.y * 1.7)) * sin(p.y + sin(p.x * 1.3)) * .5 + .5; }
-void fragment(){ vec2 q = vec2(UV.x * 46., UV.y * 3.2); float a = n(q + vec2(TIME * .4, -TIME * .6)) * .6 + n(q * 2.3 + vec2(-TIME * .6, -TIME)) * .4; float h = UV.y + (a - .5) * .75; float k = smoothstep(up * 1.05, up * .15 - .1, h) * step(.001, up);
+void fragment(){ vec2 q = vec2(UV.x * 46., UV.y * 5.4); float a = n(q + vec2(TIME * .4, -TIME * .6)) * .6 + n(q * 2.3 + vec2(-TIME * .6, -TIME)) * .4; float h = UV.y + (a - .5) * .75; float k = smoothstep(up * 1.05, up * .15 - .1, h) * step(.001, up);
 	ALBEDO = mix(vec3(.030, .014, .055), vec3(.20, .10, .30), smoothstep(.45, .95, a) * smoothstep(.1, .8, UV.y)); ALPHA = k * .93 * (1. - smoothstep(12., 17., length(wp.xz - hero.xz))); }")
