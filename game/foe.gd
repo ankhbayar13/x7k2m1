@@ -53,8 +53,10 @@ func hint() -> String: return ""                 # толгой дээр гар�
 func ai(_d: float, _F: Node) -> void: pass
 var big := false                                  # босс: том самбар, хол камер
 var calm := false                                 # тайвширсан: дахиж тулалдахгүй (Ойн аварга)
+var mind := ""; var sus := 0.0; var heard := Vector3.ZERO; var gazed := 0.0; var seen_ := false; var lost := 0.0   # мэдрэхүй (foes.gd _sense): "" тайван, "?" шалгана, "!" хөөнө; сэжиг 0..1; чимээ гарсан газар
 var guard := ""                                  # ehlel.gd: замын аль тулааны мангас; dig: хонгил ухаж байна
 var dig := false
+var hid := false                                # овоолсон навчинд нуугдсан: дэргэд нь очиход үсрэн гарна (ehlel.gd hide)
 var keen := true                                # боссыг тойрч гараад дахин ойртоход л тулаан эхэлнэ
 var daze := 0.0                                  # манарсан: act = "stun", үлдсэн хугацаа. Хугацааг foes.gd тоолно
 func high() -> float: return 0.0                  # тулаанд нисэх өндөр

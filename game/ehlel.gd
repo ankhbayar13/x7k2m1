@@ -4,23 +4,27 @@
 extends Node3D
 const F := preload("res://field.gd")
 const Zaavar := preload("res://zaavar.gd")
+const Garalt := preload("res://garalt.gd")
 const START := Vector2(0.35, 5.0)    # шинэ тоглоом эндээс эхэлнэ
 const TRUNK := Vector2(0.30, 2.55)   # замыг хөндөлсөн унасан мод
 const TRUNK_H := 0.34
 const MARKS: Array[Vector2] = [Vector2(.45, 6.4), Vector2(.30, 4.2), Vector2(.35, 2.4), Vector2(.75, .2), Vector2(1.25, -1.9), Vector2(2.35, -4.4), Vector2(2.45, -6.1), Vector2(1.55, -8.1), Vector2(.55, -10.1), Vector2(-.9, -11.7), Vector2(-2.1, -12.9), Vector2(-2.6, -15.0)]   # чирсэн мөр
 const STUMPS := [[Vector2(-1.75, 3.35), 1.0, 0.4], [Vector2(2.05, 1.35), 0.85, 2.0], [Vector2(-.75, -2.6), 0.9, 3.4], [Vector2(3.95, -5.1), 1.0, 5.0], [Vector2(.35, -6.7), 0.8, 1.2]]   # хугарсан модны ёзоор: [байр, хэмжээ, эргэлт]
+# hide: овоолсон навчинд нуугдаж отно; pair: хоёулаа зэрэг тулалдана (бусад нь дараалж орж ирнэ).
 # **Тоонууд түр.** hp амь, dmg хор хэд дахин; kinds дараалж орж ирэх мангасууд; teach энэ тулаанд заах товч
 const FIRST := {"id": "first", "at": [Vector2(2.22, -7.30), Vector2(2.62, -8.72)], "kinds": ["navch", "navch"], "hp": [0.66, 0.85], "dmg": 0.6, "floor": 20.0}
 const GUARDS := [
 	{"id": "yast", "say": "Чулуун ястыг ял", "before": "mur", "at": Vector2(-2.3, -13.7), "kinds": ["yast"], "hp": [1.0], "dmg": 0.55, "teach": "sling"},
-	{"id": "navch", "say": "Навчин шулмасыг ял", "before": "ger", "at": Vector2(-1.5, -64.4), "kinds": ["navch"], "hp": [1.2], "dmg": 0.8},
-	{"id": "yast2", "say": "Чулуун ястыг ял", "before": "naim", "at": Vector2(3.0, -87.4), "kinds": ["yast"], "hp": [1.0], "dmg": 0.6},
+	{"id": "navch", "say": "Навчин шулмасыг ял", "before": "ger", "at": Vector2(-1.5, -64.4), "kinds": ["navch"], "hp": [1.2], "dmg": 0.8, "hide": true},
+	{"id": "yast2", "say": "Хоёр мангасыг ял", "before": "naim", "at": Vector2(3.0, -87.4), "kinds": ["yast", "navch"], "hp": [0.9, 0.8], "dmg": 0.6, "pair": true},
 	{"id": "hoyor", "say": "Мөөгөн могойг ял", "before": "gurav", "at": Vector2(-1.4, -140.2), "kinds": ["mogoi", "navch"], "hp": [1.15, 1.0], "dmg": 1.0},
 	{"id": "ervee", "say": "Шөнийн эрвээхэйг ял", "before": "boss", "at": Vector2(0.0, -160.0), "kinds": ["ervee"], "hp": [1.6], "dmg": 1.1},
 	{"id": "hojuul", "say": "Дараагийн дэн рүү яв", "before": "shagai", "at": Vector2(2.0, -212.0), "mark": Vector2(9.0, -218.6), "kinds": ["hojuul"], "hp": [1.5], "dmg": 1.0},
 	{"id": "aalz", "say": "Аалзан шулмасыг ял", "before": "jil", "at": Vector2(1.2, -223.8), "kinds": ["aalz"], "hp": [1.7], "dmg": 1.0},
 	{"id": "heree", "say": "Хар хэрээг ял", "before": "aya", "at": Vector2(1.6, -235.4), "kinds": ["heree"], "hp": [1.6], "dmg": 1.0},
 	{"id": "melhii", "say": "Намгийн мэлхийг ял", "before": "gate", "at": Vector2(1.0, -245.0), "kinds": ["melhii"], "hp": [1.9], "dmg": 1.0}]
+# заавал биш: замын хажуугаар тэнүүчилнэ. Суугаад тойроод явж болно, ялбал хувцас унана
+const ROAM := [["navch", Vector2(0.0, -53.5)], ["yast", Vector2(.8, -72.0)], ["mogoi", Vector2(2.4, -121.0)], ["navch", Vector2(3.4, -132.5)], ["hojuul", Vector2(-4.0, -233.4)], ["aalz", Vector2(6.0, -240.0)]]
 # үзэгдлээс дуудагдах тулаанууд (ard.gd): spring() хүртэл харагдахгүй, даалгаврын мөргүй. folk: хүмүүсийг хамгаална, ally: Хонгор хамт
 const EXTRA := [
 	{"id": "ard1", "at": Vector2(6.6, -169.0), "kinds": ["navch"], "hp": [1.8], "dmg": 0.9, "folk": true},
@@ -92,10 +96,24 @@ func at(id: String) -> Vector3: var L: Array = gang[id].filter(func(f): return f
 func _sync() -> void:   # төлөвт тааруулна
 	for id in gang:
 		for i in gang[id].size():
-			var f: Node3D = gang[id][i]; f.on = not beaten(id) and not extra(id); f.wait = 1e9; f.visible = f.on; f.position = f.home; f.goal = f.home; f.lift = 0.0; f.dig = id == "first"; f.play("dig" if f.dig else "idle")
+			var f: Node3D = gang[id][i]; f.on = not beaten(id) and not extra(id); f.wait = 1e9; f.visible = f.on; f.position = f.home; f.goal = f.home; f.lift = 0.0; f.dig = id == "first"; f.mind = ""; f.sus = 0.0; f.hid = f.on and i == 0 and spec(id).get("hide", false); f.play("dig" if f.dig else "idle")
 			if f.dig: var to: Vector2 = F.MUNKH_SPOT + Vector2(.25, .15) - Vector2(f.home.x, f.home.z); f.rotation.y = atan2(to.x, to.y)
 			if i > 0 and not f.dig: f.on = false; f.visible = false   # хоёр дахь нь тулааны дундуур л гарч ирнэ
-	if clear(): _open(); up = 0.0
+	_heaps(); if clear(): _open(); up = 0.0
+var heaps := {}                      # id -> овоолсон навч
+func _heaps() -> void:
+	for id in gang:
+		var f: Node3D = gang[id][0]
+		if f.hid and not heaps.has(id): heaps[id] = Garalt.pile(D, f.home, self)
+		elif not f.hid and heaps.has(id): heaps[id].queue_free(); heaps.erase(id)
+func _lurk(d: float) -> void:   # хажуугаар нь өнгөрөхөд сэрхийнэ, ойртоход үсрэн гарна; түрүүлж цохивол чимээгүй цохилт
+	for id in heaps:
+		var f: Node3D = gang[id][0]; var n: Node3D = heaps[id]; var h: Node3D = D.hero; var r: float = f.home.distance_to(h.position); n.visible = r < 30.0; if r > 5.0 or not f.hid: continue
+		var k := maxf(0.0, sin(chip_ * 2.3)); chip_ += d; n.scale = Vector3(1, 1.0 + .10 * k * absf(sin(chip_ * 31.0)), 1); if k > .7 and randf() < d * 5.0: D.fx.add("leaf", f.home + Vector3(randf_range(-.3, .3), .35, randf_range(-.3, .3)), Vector3(randf_range(-.3, .3), randf_range(.3, .7), randf_range(-.3, .3)), .8)
+		if D.trans >= 0.0 or not D.spot.is_empty() or h.lift > 0.3: continue
+		var g: float = h.act_t / h.LEN[h.act_name] if h.busy() else 0.0; var cut: bool = D.DMG.has(h.act_name) and g > .3 and g < .6 and r < 1.3
+		if r < 1.55 or cut: f.hid = false; f.visible = true; f.position = f.home; D.garalt.burst(f.home); D.foes.shake(.6); n.visible = false; D.mob = f; D.f3.sneak = cut; D.f3.caught = not cut; D.f3.touch(f, cut); return
+var chip_ := 0.0
 func extra(id: String) -> bool: return EXTRA.any(func(g): return g.id == id)
 func spring(id: String, p: Vector3) -> void: var f: Node3D = gang[id][0]; f.on = true; f.visible = true; f.position = p; f.wait = 1e9; D.mob = f; D.peace = 0.0; D.f3.touch(f, false)   # отолт: шууд тулаан
 func _open() -> void: for s in lock: s[1] = -1.0
@@ -103,7 +121,7 @@ func _open() -> void: for s in lock: s[1] = -1.0
 # ---- тулаан (tul3.gd): {hp, dmg, floor, rest: дараалж орох мангасууд, teach}
 func plan(f: Node3D) -> Dictionary:
 	if f.guard == "" or beaten(f.guard): now = {}; return now
-	var L: Array = gang[f.guard].duplicate(); L.erase(f); L.push_front(f); var S := spec(f.guard); var e := maxi(0, int(lost.get(f.guard, 0)) - 1); now = {"id": f.guard, "hp": S.hp.map(func(h): return h * pow(0.9, e)), "dmg": S.dmg * pow(0.8, e), "floor": S.get("floor", 0.0), "rest": L.slice(1), "all": L, "teach": S.get("teach", ""), "folk": S.get("folk", false), "ally": S.get("ally", false), "i": 0}
+	var L: Array = gang[f.guard].duplicate(); L.erase(f); L.push_front(f); var S := spec(f.guard); var e := maxi(0, int(lost.get(f.guard, 0)) - 1); now = {"id": f.guard, "hp": S.hp.map(func(h): return h * pow(0.9, e)), "dmg": S.dmg * pow(0.8, e), "floor": S.get("floor", 0.0), "rest": L.slice(1), "all": L, "teach": S.get("teach", ""), "folk": S.get("folk", false), "ally": S.get("ally", false), "pair": S.get("pair", false), "i": 0}
 	return now
 func finish(ok: bool) -> void:   # тулаан дуусав
 	if now.is_empty(): return
@@ -125,6 +143,7 @@ func step(d: float) -> void:
 		if chip <= 0.0: chip = 0.24; var f: Node3D = G[randi() % 2]; var a: Vector3 = f.global_basis.z; D.fx.dust(f.position + a * 0.42, 2, 0.5, 2); D.duu.play("dig" if randf() < 0.5 else "chop", 0.55 * D.duu.near(f.position, 9.0), randf_range(0.9, 1.2))
 		var mid: Vector3 = (G[0].position + G[1].position) / 2; var on: bool = D.hero.act_name == "" or D.hero.act_name == "sheath"
 		if Vector2(h.x - mid.x, h.z - mid.z).length() < SEE and D.trans < 0.0 and D.spot.is_empty() and D.hero.lift < 0.02 and on: var f: Node3D = G[0] if G[0].position.distance_to(h) < G[1].position.distance_to(h) else G[1]; D.mob = f; D.f3.touch(f, false); return
+	_lurk(d); if D.f3.on: return
 	var c: bool = clear(); if c and not opened_: opened_ = true; _open(); D.duu.play("fog", 0.6)
 	var r := Vector2(h.x - F.BOSS_SPOT.x, h.z - F.BOSS_SPOT.y).length(); wall.visible = up > 0.0 and r < 19.0; if wall.visible: wall.material_override.set_shader_parameter("up", up); wall.material_override.set_shader_parameter("hero", h)
 	if c and up > 0.0 and (up < 1.0 or r < WALL_R - 0.2 or D.saga.greeted or not D.foes.all[-2].on): up = maxf(0.0, up - d / 1.1)   # зам нээгдсэн ч дотор нь ортол манан цаадхыг нуана

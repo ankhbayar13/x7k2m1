@@ -9,15 +9,16 @@ func _init() -> void:
 func _dress() -> void:   # үндсэн хашаа: архирахад газраас цухуйж талбайг хаана
 	var K: Mesh = D.field.meshes().broot; var g := RandomNumberGenerator.new(); g.seed = 7
 	for i in RING:
-		var a := i * TAU / RING + g.randf_range(-.10, .10); var r: float = R + g.randf_range(.05, .45); var p := MID + Vector3(sin(a), 0, cos(a)) * r; p.y = F.base(p.x, p.z); var n: MeshInstance3D = D.field._prop(K, p, "step", self); var z := g.randf_range(1.5, 2.3); n.scale = Vector3(z, z * g.randf_range(1.5, 2.2), z); n.rotation = Vector3(g.randf_range(-.2, .2), a + g.randf_range(-.6, .6), 0); n.visible = false; spine.append({"n": n, "p": p, "h": n.scale.y * K.get_aabb().size.y * 1.1, "t": g.randf() * .5})
+		var a := i * TAU / RING + g.randf_range(-.10, .10); var r: float = R + g.randf_range(.05, .45); var p := MID + Vector3(sin(a), 0, cos(a)) * r; p.y = F.base(p.x, p.z); var n: MeshInstance3D = D.field._prop(K, p, "step", self); var z := g.randf_range(1.5, 2.3); n.scale = Vector3(z, z * g.randf_range(1.5, 2.2), z); n.rotation = Vector3(g.randf_range(-.2, .2), a + g.randf_range(-.6, .6), 0); n.visible = false; spine.append({"n": n, "p": p, "h": n.scale.y * K.get_aabb().size.y * 1.1, "t": g.randf() * .5, "odd": i % 2 == 1})
 func _process(d: float) -> void:
 	var near: bool = on or D.saga.on and D.saga.name_ in ["meet", "stop", "aid1", "aid2"]; if not near: grow = 0.0
 	if grow <= 0.0:
 		if spine[0].n.visible: for w in spine: w.n.visible = false
 		return
 	grow += d; var e: Vector3 = D.cam.global_position; var h: Vector3 = D.hero.position
+	var low: bool = int(D.menu.o.gfx) == 0
 	for w in spine:   # камер, Жангар хоёрын хооронд орсон нь газарт орно
-		var q := Geometry3D.get_closest_point_to_segment(w.p + Vector3(0, .8, 0), e, h + Vector3(0, .7, 0)); var c: float = smoothstep(.7, 1.6, Vector2(q.x - w.p.x, q.z - w.p.z).length()); var k: float = clampf((grow - w.t) / .28, 0.0, 1.0); k = 1.0 - pow(1.0 - k, 3.0); w.n.visible = k * c > .02; w.n.position = w.p - Vector3(0, w.h * (1.0 - k * c), 0)
+		var q := Geometry3D.get_closest_point_to_segment(w.p + Vector3(0, .8, 0), e, h + Vector3(0, .7, 0)); var c: float = smoothstep(.7, 1.6, Vector2(q.x - w.p.x, q.z - w.p.z).length()); var k: float = clampf((grow - w.t) / .28, 0.0, 1.0); k = 1.0 - pow(1.0 - k, 3.0); w.n.visible = k * c > .02 and not (low and w.odd); w.n.position = w.p - Vector3(0, w.h * (1.0 - k * c), 0)
 		if grow > w.t and grow - d <= w.t: D.fx.dust(w.p, 3, 1.3, 2)
 func W() -> Dictionary: return D.foes.DATA.avarga
 func floor_() -> float: return f.full * float(W().stage[1]) if m.stage < 2 else 1.0

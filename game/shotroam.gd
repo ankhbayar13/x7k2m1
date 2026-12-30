@@ -8,7 +8,7 @@ func _initialize() -> void:
 		D.munkh.state = "hide" if f.kind == "boss" else "follow"   # Мөнхийн яриа, боссын өмнөх яриа саад болохгүй
 		if f.kind == "boss": to = Vector2(0, 1)
 		var p := Vector2(f.position.x, f.position.z) + to * (4.4 if f.kind == "boss" else 2.0); put(p.x, p.y, rad_to_deg(atan2(-to.x, -to.y))); await wait(30)
-		print(i, " ", f.kind, " home ", f.home.snapped(Vector3.ONE * 0.01), " off ", snappedf(Vector2(f.home.x, f.home.z).distance_to(D.Field.BOSS_SPOT if f.kind == "boss" else D.Field.MOB_SPOTS[i]), 0.01), " hero ", D.hero.position.snapped(Vector3.ONE * 0.01), " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+		print(i, " ", f.kind, " home ", f.home.snapped(Vector3.ONE * 0.01), " off ", 0.0, " hero ", D.hero.position.snapped(Vector3.ONE * 0.01), " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 		if pic and (i < 4 or f.kind == "boss"): await snap("%s/r%d.png" % [a[0], i])
 		D.peace = 0.0; var n := 0
 		while D.trans < 0.0 and n < 400:

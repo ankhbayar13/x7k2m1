@@ -26,6 +26,7 @@ func _warm() -> void:   # шэйдэрийг эхний кадруудад бэ�
 	for i in 4: await get_tree().process_frame
 	wave.extra_cull_margin = 2.0; if run < 0.0: wave.visible = false
 func _get_it(v: bool) -> void: have = v; if D: D.ui.queue_redraw()
+var wet: Array = []
 func ready_() -> bool: return have and cool <= 0.0 and run < 0.0 and D.hero.act_name != "power"
 func shown() -> bool: return have and not D.tseej.near() and D.spot.is_empty()
 func use() -> void:   # demo.gd do("power")
@@ -51,7 +52,7 @@ func step(d: float) -> void:   # demo.gd: хэсэх, тулаан, үзэгдэ
 	for m in motes: m[2] += d; m[0] += m[1] * d
 	motes = motes.filter(func(m): return m[2] < m[3])
 func _fire() -> void:
-	fired = true; hit = false; var H: Node3D = D.hero; dir = D.ahead(); from = H.position + dir * 0.45; run = 0.0; wave.visible = true; wave.rotation.y = atan2(dir.x, dir.z); D.stop = 0.06; D.punch = 1.0; D.foes.shake(1.2); D.road.jolt = 1.0
+	fired = true; hit = false; wet.clear(); var H: Node3D = D.hero; dir = D.ahead(); from = H.position + dir * 0.45; run = 0.0; wave.visible = true; wave.rotation.y = atan2(dir.x, dir.z); D.stop = 0.06; D.punch = 1.0; D.foes.shake(1.2); D.road.jolt = 1.0
 	for i in 12: motes.append([from + dir * .2, Vector3(randf_range(-1.6, 1.6), randf_range(.8, 2.8), randf_range(-1.6, 1.6)), 0.0, 0.6])
 	if D.fight: D.foes.dust(from.x)
 	_touch(H.position + dir * 0.55)
@@ -61,6 +62,7 @@ func _touch(p: Vector3) -> void:
 		return
 	if D.f3.on:
 		var m: Node3D = D.f3.m; if D.mhp > 0.0 and m.act != "rise" and m.lift < 0.9 and Vector2(p.x - m.position.x, p.z - m.position.z).length() < 0.6: hit = true; D.stop = 0.10; D.punch = 1.2; D.f3.hurt_mob(D.hit(DATA.dmg), 5.4, "power")
+		var q: Node3D = D.f3.pal; if q and q.lift < 0.9 and not q in wet and Vector2(p.x - q.position.x, p.z - q.position.z).length() < 0.6: wet.append(q); D.f3.hit_pal(D.hit(DATA.dmg), 2, 0.0)
 		return
 	if D.road.hit(p): hit = true; return
 	if D.peace <= 0.0: for f in D.foes.all:   # ойд: мангаст хүрвэл давуутай тулаан эхэлнэ

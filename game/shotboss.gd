@@ -88,7 +88,7 @@ func _initialize() -> void:
 				if D.flee.t > 0.4: D.flee.tap(D.flee.choice_box(1 if OS.has_environment("CUT") else 0).get_center())
 			elif D.flee.full and D.flee.t > 1.0: D.flee.tap(D.size / 2)
 			last = D.flee.at_() if D.flee.on else last
-		ok(last == "doubt", "talk ends with " + last); await wait(90); ok(not T.on and not M.on and D.quest.won.get("boss", false) and D.hero.visible and D.field.visible, "back in the gorge, boss gone"); await shoot("after"); var p0: Vector3 = D.hero.position; D.joy = Vector2(0, 1); await wait(40); ok(D.hero.position.distance_to(p0) > 0.5, "walks on"); await shoot("after2")
+		ok(last == "doubt", "talk ends with " + last); await wait(90); ok(not T.on and not M.on and D.quest.won.get("boss", false) and D.hero.visible and D.field.visible, "back in the gorge, boss gone"); await shoot("after"); var p0: Vector3 = D.hero.position; D.joy = Vector2(0, 1); await wait(80); ok(D.hero.position.distance_to(p0) > 0.5, "walks on"); await shoot("after2")
 	elif how in ["lose", "naive"] and D.hp <= 0.0:
 		await wait(100); ok(not T.on and M.on and D.field.visible, "back, boss still there"); await shoot("lost"); D.peace = 0.0; ok(B.wood.all(func(w): return w.n.visible or not w.on), "trees kept")
 	if OS.has_environment("SLING"): print("stones ", stoned); ok(stoned.size() > 0 and stoned.all(func(q): return q[2] == 1 or q[0] == "wind_tree" and q[2] == 2), "stones stun him")

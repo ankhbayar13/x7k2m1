@@ -7,15 +7,15 @@ const Foe := preload("res://foe.gd")
 const MAKE := {"navch": preload("res://foe_navch.gd"), "yast": preload("res://foe_yast.gd"), "ervee": preload("res://foe_ervee.gd"), "mogoi": preload("res://foe_mogoi.gd"), "hojuul": preload("res://foe_hojuul.gd"), "aalz": preload("res://foe_aalz.gd"), "heree": preload("res://foe_heree.gd"), "melhii": preload("res://foe_melhii.gd"), "boss": preload("res://foe_boss.gd"), "avarga": preload("res://foe_avarga.gd")}
 # **Бүх нэр, тоо түр.** hp амь; dmg цохилт бүрийн хор; wind анхааруулах хугацаа (сек); fast хурд; rest цохиулах зай (сек); see харах зай; run хөөх хурд; tall цусны зурвасын өндөр; reach Жангарын сэлэм хүрэх зай; again дахин гарах хугацаа
 const DATA := {
-	"navch": {"name": "Навчин шулмас", "hp": 64, "dmg": [15, 11], "wind": [0.60, 0.55], "see": 3.1, "run": 1.5, "tall": 0.86, "reach": 1.08, "again": 25.0},
-	"yast": {"name": "Чулуун яст", "hp": 72, "dmg": [16], "wind": [0.70], "fast": 4.3, "rest": 2.1, "see": 2.7, "run": 1.1, "tall": 0.74, "reach": 1.12, "again": 25.0},
-	"ervee": {"name": "Шөнийн эрвээхэй", "hp": 48, "dmg": [10, 14], "wind": [0.75, 0.65], "fast": 3.3, "rest": 1.6, "see": 3.4, "run": 1.6, "tall": 0.84, "reach": 1.10, "again": 25.0},
-	"mogoi": {"name": "Мөөгөн могой", "hp": 64, "dmg": [16, 12], "wind": [0.62, 0.60], "fast": 2.3, "rest": 1.6, "see": 2.8, "run": 1.2, "tall": 0.96, "reach": 1.08, "again": 25.0},
+	"navch": {"name": "Навчин шулмас", "hp": 64, "dmg": [15, 11], "wind": [0.60, 0.55], "see": 3.1, "run": 1.5, "tall": 0.86, "reach": 1.08, "again": 240.0},
+	"yast": {"name": "Чулуун яст", "hp": 72, "dmg": [16], "wind": [0.70], "fast": 4.3, "rest": 2.1, "see": 2.7, "run": 1.1, "tall": 0.74, "reach": 1.12, "again": 240.0},
+	"ervee": {"name": "Шөнийн эрвээхэй", "hp": 48, "dmg": [10, 14], "wind": [0.75, 0.65], "fast": 3.3, "rest": 1.6, "see": 3.4, "run": 1.6, "tall": 0.84, "reach": 1.10, "again": 240.0},
+	"mogoi": {"name": "Мөөгөн могой", "hp": 64, "dmg": [16, 12], "wind": [0.62, 0.60], "fast": 2.3, "rest": 1.6, "see": 2.8, "run": 1.2, "tall": 0.96, "reach": 1.08, "again": 240.0},
 	# сахиулын нутгийнх: зөвхөн араас харсан тулаанд (tul3.gd)
-	"hojuul": {"name": "Хожуул мангас", "hp": 78, "dmg": [15, 17], "wind": [0.70, 0.85], "rest": 1.25, "see": 2.0, "run": 0.0, "tall": 0.98, "reach": 1.10, "again": 25.0},
-	"aalz": {"name": "Аалзан шулмас", "hp": 70, "dmg": [4, 16], "wind": [0.80, 0.85], "rest": 1.2, "see": 3.0, "run": 1.3, "tall": 0.86, "reach": 1.10, "again": 25.0},
-	"heree": {"name": "Хар хэрээ", "hp": 56, "dmg": [15, 9], "wind": [0.85, 0.70], "rest": 1.7, "see": 3.2, "run": 1.6, "tall": 0.88, "reach": 1.10, "again": 25.0},
-	"melhii": {"name": "Намгийн мэлхий", "hp": 82, "dmg": [17, 10, 12], "wind": [0.90, 0.75], "rest": 1.25, "see": 2.8, "run": 1.1, "tall": 0.82, "reach": 1.10, "again": 25.0},
+	"hojuul": {"name": "Хожуул мангас", "hp": 78, "dmg": [15, 17], "wind": [0.70, 0.85], "rest": 1.25, "see": 2.0, "run": 0.0, "tall": 0.98, "reach": 1.10, "again": 240.0},
+	"aalz": {"name": "Аалзан шулмас", "hp": 70, "dmg": [4, 16], "wind": [0.80, 0.85], "rest": 1.2, "see": 3.0, "run": 1.3, "tall": 0.86, "reach": 1.10, "again": 240.0},
+	"heree": {"name": "Хар хэрээ", "hp": 56, "dmg": [15, 9], "wind": [0.85, 0.70], "rest": 1.7, "see": 3.2, "run": 1.6, "tall": 0.88, "reach": 1.10, "again": 240.0},
+	"melhii": {"name": "Намгийн мэлхий", "hp": 82, "dmg": [17, 10, 12], "wind": [0.90, 0.75], "rest": 1.25, "see": 2.8, "run": 1.1, "tall": 0.82, "reach": 1.10, "again": 240.0},
 	# босс: dmg = буулгах, хамах, савах, үсрэх, давалгаа; stage = амь энэ хувьд хүрэхэд уурлана; haste = анхааруулгыг хэдээр үржих; cool = цохилт хоорондын зай, walk = алхах хурд (шат бүрт)
 	"boss": {"name": "Урт цагаан мангас", "hp": 380, "dmg": [26, 18, 18, 24, 12], "wind": [1.00, 0.85, 0.85, 0.85], "fast": 3.4, "rest": 1.5, "reach": 2.25, "stage": [0.65, 0.32], "haste": [1.0, 0.86, 0.74], "cool": [0.9, 0.6, 0.35], "walk": [0.75, 0.95, 1.15], "see": 1.75, "run": 0.0, "tall": 2.55, "again": 0.0},
 	# Ойн аварга (сүүлийн босс): dmg = буулгах, газар дэлдэх + давалгаа, үндэс, савах, ороосон үндсийн шахалт; still = исгэрээнд зогсох хугацаа; stage[1]-д 3-р үе: зөвхөн зангилаа, KNOTS удаа
@@ -32,13 +32,15 @@ var bound := 0                          # Ойн аваргын үндэс Жа�
 
 func _ready() -> void:
 	var F: Script = D.Field; var c: Dictionary = F.get_script_constant_map(); var L: Array = c.get("MOB_SPOTS", [Vector2(-3.0, 1.6)])
-	for i in L.size(): _add(ORDER[i % ORDER.size()], L[i])
+	for i in L.size(): if Ehlel.GUARDS.all(func(g): return g.at.distance_to(L[i]) > 2.5): _add(ORDER[i % ORDER.size()], L[i])   # замын мангастай нэг газар давхар тэнүүчлэхгүй
+	for w in Ehlel.ROAM: _add(w[0], w[1])
 	for i in 2: _add(Ehlel.FIRST.kinds[i], Ehlel.FIRST.at[i]); all[-1].guard = "first"   # ehlel.gd: эхний, замын заавал ялах мангасууд
 	for g in Ehlel.GUARDS + Ehlel.EXTRA: for k in g.kinds: _add(k, g.at); all[-1].guard = g.id
 	_add("boss", c.get("BOSS_SPOT", Vector2(0, 5))); _add("avarga", c.get("AVARGA_SPOT", Vector2(0, 9)))
 	for n in ["zuil", "avzuil"]:
 		var g: Node3D = load("res://env/%s.glb" % n).instantiate(); for m in g.find_children("*", "MeshInstance3D", true, false): stuff[String(m.name)] = m.mesh
 		g.free()
+	cone.mesh = ImmediateMesh.new(); cone.visible = false; cone.custom_aabb = AABB(Vector3(-90, -5, -330), Vector3(180, 30, 370)); cone.material_override = D._mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; void fragment(){ ALBEDO = COLOR.rgb; ALPHA = COLOR.a; }"); add_child(cone)
 	for w in [[zone, "vec2 q = abs(UV - .5) * 2.; float e = max(q.x, q.y); float a = .16 + .30 * step(UV.x, f) + .45 * smoothstep(.93, .97, e); a *= 1. - smoothstep(.985, 1., e);"], [spotm, "float e = length(UV - .5) * 2.; float a = .16 + .30 * step(e, f) + .5 * smoothstep(.88, .92, e); a *= 1. - smoothstep(.97, 1., e);"]]:
 		var p := PlaneMesh.new(); p.size = Vector2.ONE; w[0].mesh = p; w[0].visible = false; w[0].material_override = D._mat("shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; uniform float f = 0.; void fragment(){ %s ALBEDO = vec3(.95, .10, .05); ALPHA = a; }" % w[1]); add_child(w[0])
 	arc.mesh = ImmediateMesh.new(); arc.material_override = D._mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; void fragment(){ ALBEDO = vec3(1., .86, .66); ALPHA = COLOR.a * smoothstep(0., .6, UV.y) * .42; }"); arc.custom_aabb = AABB(Vector3(-90, -5, -330), Vector3(180, 30, 370)); add_child(arc)
@@ -63,9 +65,10 @@ func show_all(v: bool) -> void:
 
 # ---- газрын зураг: тэнүүчилнэ, харвал хөөнө. Босс байрандаа хүлээнэ
 func roam(d: float) -> void:
-	clock += d; told = maxf(0.0, told - d); var h: Node3D = D.hero; var see_ok: bool = D.peace <= 0.0 and D.spot.is_empty() and h.act_name != "vault" and D.Field.level(h.position.x, h.position.z) == 0
+	clock += d; told = maxf(0.0, told - d); _pebble(d); _cone(d); var h: Node3D = D.hero; var see_ok: bool = D.peace <= 0.0 and D.spot.is_empty() and h.act_name != "vault" and D.Field.level(h.position.x, h.position.z) == 0
 	for f in all:
 		var to: Vector3 = h.position - f.position; to.y = 0.0; var far := to.length(); if far > 40.0 and f.on and not f.visible: continue
+		if f.hid: f.visible = false; continue   # навчинд нуугдсан (ehlel.gd _lurk)
 		if f.guard == "" and not f.big and not D.ehlel.fought: f.visible = false; continue   # анхны тулаанаас өмнө бусад мангас гарахгүй
 		if not f.on:
 			f.wait -= d; if f.wait <= 0.0 and h.position.distance_to(f.home) > 4.0: f.on = true; f.position = f.home; f.lift = 0.0; f.play("idle"); show_all(true)
@@ -82,10 +85,10 @@ func roam(d: float) -> void:
 		if f.kind == "avarga" and D.munkh.state != "follow":   # исгэрээгүй бол ялах аргагүй: эхлээд Мөнхтэй уулзана
 			if far < DATA.avarga.see and told <= 0.0: told = 7.0; D.bag.say("", "Эндээс цааш Мөнхгүй явж болохгүй")
 			continue
-		if not veiled and D.DMG.has(h.act_name) and g > 0.3 and g < 0.6 and far < (1.9 if f.kind == "boss" else 1.05) and not f.kind == "avarga" and h.global_basis.z.dot(to.normalized()) < -0.3: f.flash = 1.0; D.sparks.append([f.position + Vector3(0, 0.4, 0), 0.0]); D.mob = f; D.f3.touch(f, true); return   # түрүүлж цохивол давуутай эхэлнэ
+		if not veiled and D.DMG.has(h.act_name) and g > 0.3 and g < 0.6 and far < (1.9 if f.kind == "boss" else 1.05) and not f.kind == "avarga" and h.global_basis.z.dot(to.normalized()) < -0.3: f.flash = 1.0; D.sparks.append([f.position + Vector3(0, 0.4, 0), 0.0]); D.mob = f; D.f3.sneak = f.mind != "!" and not f.act in ["alert", "run"] and f.global_basis.z.dot(to.normalized()) < 0.1; D.f3.touch(f, true); return   # түрүүлж цохивол давуутай эхэлнэ
 		elif far < ((3.5 if veiled else DATA[f.kind].see) if big else f.touch_):
 			if big and D.saga.meet(f): return   # анх удаа: тулааны өмнөх яриа
-			D.mob = f; D.f3.touch(f, false)
+			D.mob = f; D.f3.caught = not big and f.act == "run" and h.global_basis.z.dot(to.normalized()) > 0.35; D.f3.touch(f, false)
 			if big: f.play("roar")
 			return   # энэ кадрт бусад мангасыг дахин ил гаргахгүй
 func _guard(f: Node3D, d: float, to: Vector3, far: float) -> void:
@@ -96,26 +99,81 @@ func _guard(f: Node3D, d: float, to: Vector3, far: float) -> void:
 		f.get_meta("ring").visible = false; f.step(d); return
 	if far < 7.0: f.rotation.y = lerp_angle(f.rotation.y, atan2(to.x, to.z), 1.0 - exp(-d * 2.5))
 	f.step(d)
+# ---- мэдрэхүй: урдаа л харна, гүйхийг холоос, алхахыг ойроос сонсоно; суугаад удаан, юмны ард явбал анзаарахгүй. «?» очиж шалгана, «!» хөөнө
+const HEAR := [0.45, 1.9, 4.4]       # **Түр**: мөлхөх, алхах, гүйх чимээ хэр хол сонсогдох (м)
+const FACE := 0.50                   # харах өнцгийн хагас: cos
+func _loud() -> float:
+	var h: Node3D = D.hero; var v: float = Vector2(D.v.x, D.v.z).length(); if D.DMG.has(h.act_name) or h.act_name == "power": return 4.0
+	if h.act_name in ["roll", "flip"]: return 3.0
+	return 0.0 if v < 0.12 else (HEAR[0] if D.low else (HEAR[1] if v < 1.3 else HEAR[2]))
+func _hid(a: Vector3, b: Vector3) -> bool:   # хооронд нь мод, чулуу байна уу
+	var p := Vector2(a.x, a.z); var q := Vector2(b.x, b.z); var hi: float = maxf(a.y, b.y) + (0.34 if D.low else 0.75)
+	for w in D.field.solid: if w[2] > hi and w[1] > 0.12 and absf(w[0].x - p.x) < 7.0 and absf(w[0].y - p.y) < 7.0: if Geometry2D.get_closest_point_to_segment(w[0], p, q).distance_to(w[0]) < w[1] and w[0].distance_to(p) > w[1] + 0.05: return true
+	return false
+func sight(f: Node3D) -> float: return float(DATA[f.kind].see) * (1.25 if f.guard == "" else 1.4) * (0.50 if D.low else 1.0)
+func _sense(f: Node3D, d: float, to: Vector3, far: float) -> void:
+	var h: Vector3 = D.hero.position; f.gazed -= d
+	if f.gazed <= 0.0: f.gazed = 0.12; var n: Vector3 = to / maxf(far, 0.01); f.seen_ = far < sight(f) and (f.global_basis.z.dot(n) > FACE or far < 0.8 and not D.low) and not _hid(f.position, h)
+	if f.seen_: f.sus = minf(1.0, f.sus + d * lerpf(4.0, 1.1, far / sight(f))); f.heard = h
+	elif far < _loud(): f.sus = minf(maxf(f.sus, 0.75), f.sus + d * 1.8); f.heard = h
+	else: f.sus = maxf(0.0, f.sus - d * 0.22)
 func _wander(f: Node3D, d: float, to: Vector3, far: float, see_ok: bool) -> void:
 	if f.still: f.step(d); return
-	var W: Dictionary = DATA[f.kind]; var see: float = (W.see if f.guard == "" else 4.4) * (0.55 if D.low else 1.0); var v := Vector3.ZERO
+	var W: Dictionary = DATA[f.kind]; var v := Vector3.ZERO; var ok_: bool = see_ok and h_flat(f); if ok_: _sense(f, d, to, far)
+	else: f.sus = maxf(0.0, f.sus - d); f.seen_ = false
 	match f.act:
-		"alert": if f.t > 0.5: f.play("run")
+		"alert": if f.t > 0.5: f.play("run"); f.mind = "!"
 		"run":
-			if not see_ok or far > see + 1.5 or f.position.distance_to(f.home) > 6.0: f.play("idle"); f.goal = f.home
+			if f.seen_: f.lost = 0.0
+			else: f.lost += d
+			if not see_ok or f.position.distance_to(f.home) > 7.0: f.play("idle"); f.goal = f.home; f.mind = ""; f.sus = 0.0
+			elif f.lost > 1.8 and far > 1.2: f.play("walk"); f.mind = "?"; f.sus = 0.5; f.goal = f.heard   # алдчихлаа: сүүлд харсан газрыг нь шалгана
 			else: v = to.normalized() * W.run
 		_:
-			if see_ok and far < see and h_flat(f): f.play("alert"); D.nums.append([f.position + Vector3(0, W.tall + 0.1, 0), "!", 0.0, Color(1, 0.35, 0.2)])
+			if ok_ and f.sus >= 1.0: f.play("alert"); f.lost = 0.0; f.mind = "!"; D.nums.append([f.position + Vector3(0, W.tall + 0.1, 0), "!", 0.0, Color(1, 0.35, 0.2), 40])
 			else:
-				var g: Vector3 = f.goal - f.position; g.y = 0.0
-				if g.length() < 0.25:
+				if f.sus > 0.45:
+					if f.mind != "?": f.play("idle"); f.mind = "?"
+					if not "?" in D.garalt.seen and D.zaa.has("duck"): D.garalt.seen.append("?"); D.bag.say("", "Мангас чимээ сонслоо. Суугаад удаан ойртвол анзаарахгүй")
+					if f.sus > 0.6 or f.t < d * 1.5: f.goal = f.position + (f.heard - f.position).limit_length(4.0)
+				var g: Vector3 = f.goal - f.position; g.y = 0.0; var look_: bool = f.mind == "?"
+				if g.length() < (0.25 if not look_ else 0.5):
 					if f.act != "idle": f.play("idle")
-				elif f.act != "walk": f.play("walk")
-				if f.act == "walk": v = g.normalized() * 0.5
-				if f.act == "idle" and f.t > 1.6 or f.t > 6.0: f.goal = f.home + Vector3(randf_range(-1.3, 1.3), 0, randf_range(-1.1, 1.1)); f.t = 0.0
+				elif f.act != "walk" and (not look_ or f.t > 0.45): f.play("walk")
+				if f.act == "walk": v = g.normalized() * (0.5 if not look_ else 0.85)
+				if look_ and f.act == "idle":
+					if g.length() > 0.5: f.rotation.y = lerp_angle(f.rotation.y, atan2(g.x, g.z), 1.0 - exp(-d * 7.0))   # чимээ рүү эргэнэ
+					else:
+						f.rotation.y += sin(f.t * 2.2) * 1.5 * d; if f.t > 2.4: f.mind = ""; f.sus = 0.0; f.goal = f.home; f.t = 0.0
+				elif not look_ and (f.act == "idle" and f.t > 1.6 or f.t > 6.0): f.goal = f.home + Vector3(randf_range(-1.3, 1.3), 0, randf_range(-1.1, 1.1)); f.t = 0.0
 	f.run = f.run.move_toward(v, d * 7.0); f.position = D.field.move(f.position + f.run * d, 0.0); f.vel = f.run.length()
 	if f.run.length() > 0.1 or f.act == "alert": f.rotation.y = lerp_angle(f.rotation.y, atan2(f.run.x, f.run.z) if f.act != "alert" else atan2(to.x, to.z), 1.0 - exp(-d * 10.0))
 	f.step(d)
+# ---- Мөнхийн чулуу: суугаад ойртоход «Чулуу» товч гарна, өөр тийш шидэж сатааруулна (garalt.gd use)
+var pebble := {}; var idle_ := 0.0   # нисэж буй чулуу; дахин шидэх хүртэл
+func prey() -> Node3D:   # анзаараагүй ойрын мангас
+	var best := 7.5; var out: Node3D = null; for f in all: if f.on and f.visible and not f.big and not f.still and not f.dig and f.mind != "!" and not f.act in ["alert", "run"]: var l: float = f.position.distance_to(D.hero.position); if l < best: best = l; out = f
+	return out
+func can_lure() -> bool: return D.low and idle_ <= 0.0 and pebble.is_empty() and D.munkh.state == "follow" and prey() != null
+func lure() -> void:
+	var f := prey(); if f == null: return
+	idle_ = 5.0; var a: Vector3 = (f.position - D.hero.position) * Vector3(1, 0, 1); a = a.normalized(); var p: Vector3 = f.position; for w in [55.0, -55.0, 100.0, -100.0, 0.0]: p = f.position + a.rotated(Vector3.UP, deg_to_rad(w)) * 2.8; if D.field.solve(p).distance_to(p) < 0.4: break
+	p = D.field.solve(p); p.y = D.Field.height(p.x, p.z); var b: Vector3 = D.munkh.body.position + Vector3(0, .55, 0); pebble = {"n": _thing("stone", b, 1.1), "a": b, "b": p, "t": 0.0}; D.duu.play("sling", .8)
+func _pebble(d: float) -> void:
+	idle_ = maxf(0.0, idle_ - d); if pebble.is_empty(): return
+	pebble.t += d; var q: float = pebble.t / .55; pebble.n.position = (pebble.a as Vector3).lerp(pebble.b, q) + Vector3(0, 1.3 * sin(q * PI), 0); if q < 1.0: return
+	D.fx.dust(pebble.b, 5, .9, 3); D.duu.play("chop", .8, 1.2)
+	for f in all: if f.on and f.visible and not f.big and not f.still and f.mind != "!" and f.position.distance_to(pebble.b) < 5.0: f.mind = "?"; f.sus = .55; f.heard = pebble.b; f.goal = pebble.b; f.play("idle"); f.t = 0.0
+	pebble.n.queue_free(); pebble = {}
+# суусан үед ойрын мангасын харах талбай газарт бүдэг харагдана
+var cone := MeshInstance3D.new(); var cone_a := 0.0; var ahead_ := Vector3.ZERO   # cone_a: сэм мөлхөж буй 0..1, камер холдож мангас руу хазайна (demo.gd _camera)
+func _cone(d: float) -> void:
+	var f := prey() if D.low and D.trans < 0.0 and D.quest.free_() else null; cone_a = move_toward(cone_a, 1.0 if f else 0.0, d * 4.0); cone.visible = cone_a > .01
+	if f == null: return
+	ahead_ = ahead_.lerp(((f.position - D.hero.position) * Vector3(1, 0, 1)).limit_length(5.0) * 0.38, 1.0 - exp(-d * 3.0))
+	var q: ImmediateMesh = cone.mesh; q.clear_surfaces(); q.surface_begin(Mesh.PRIMITIVE_TRIANGLES); var a: float = f.rotation.y; var r := sight(f); var c := Color(1.0, lerpf(.86, .30, f.sus), lerpf(.45, .15, f.sus)); var V := func(u: float, e: float) -> void: var b := a - acos(FACE) + 2.0 * acos(FACE) * u; var x: float = f.position.x + sin(b) * e * r; var z: float = f.position.z + cos(b) * e * r; q.surface_set_color(Color(c, cone_a * lerpf(.34, .05, e))); q.surface_add_vertex(Vector3(x, D.Field.height(x, z) + .05, z))
+	for i in 14: for j in 4: for w in [[0, 0], [1, 0], [0, 1], [1, 0], [1, 1], [0, 1]]: V.call((i + w[0]) / 14.0, lerpf(.08, 1.0, (j + w[1]) / 4.0))
+	q.surface_end()
 func h_flat(f: Node3D) -> bool: return absf(D.hero.position.y - f.position.y) < 1.2
 
 # ---- тулааны эхлэл, төгсгөл
@@ -241,7 +299,12 @@ func draw(ui: Control) -> void:
 			ui.draw_circle(p, 9 * k, Color(1, 0.75, 1, 0.45 * m.knot))
 		if call[1] < 1.9 and D.mhp > 0.0: D._text(call[0], Vector2(D.size.x / 2, 62 * k), 21, Color(1, 0.42, 0.30, 1.0 - smoothstep(1.4, 1.9, call[1])))
 	else:
+		if D.trans < 0.0 and D.quest.free_(): for f in all: if f.on and f.visible and not f.big and not f.hid and (f.mind == "?" or f.sus > .12 and f.mind == ""): _wonder(ui, f, k)
 		var b := boss(); if b.on and b.visible and D.trans < 0.0 and (b.kind != "avarga" or D.saga.met) and b.position.distance_to(D.hero.position) < 9.0 and not b.calm and not D.cam.is_position_behind(b.position): var p: Vector2 = D.at(b.position + Vector3(0, DATA[b.kind].tall + 0.2, 0)); p = _clear(p, D.quest._wide(DATA[b.kind].name, int(19 * k)) / 2 + 8 * k, k); D._text("БОСС", p - Vector2(0, 19 * k), 15, Color(1, 0.36, 0.26)); D._text(DATA[b.kind].name, p, 19, Color(1, 0.90, 0.80))
+func _wonder(ui: Control, f: Node3D, k: float) -> void:   # толгой дээр нь «?»: хэр сэжиглэснээ цагирагаар харуулна
+	var p3: Vector3 = f.position + Vector3(0, DATA[f.kind].tall + .30, 0); if D.cam.is_position_behind(p3) or f.position.distance_to(D.hero.position) > 9.0: return
+	var p: Vector2 = D.at(p3); var q := Vector2(clampf(p.x, 150 * k, D.size.x - 150 * k), clampf(p.y, 96 * k, D.size.y - 60 * k)); if q.distance_to(p) > 2.0: var e := (p - q).normalized(); ui.draw_colored_polygon(PackedVector2Array([q + e * 25 * k, q + e.orthogonal() * 8 * k + e * 14 * k, q - e.orthogonal() * 8 * k + e * 14 * k]), Color(1.0, .86, .40))
+	p = q; var a: float = 1.0 if f.mind == "?" else smoothstep(.12, .45, f.sus); ui.draw_circle(p, 13 * k, Color(.08, .07, .10, .72 * a)); ui.draw_arc(p, 13 * k, -PI / 2, -PI / 2 + TAU * clampf(f.sus, 0.0, 1.0), 28, Color(1.0, lerpf(.86, .32, f.sus), .30, a), 3 * k, true); D._text("?", p, 17, Color(1.0, .90, .55, a))
 func _clear(p: Vector2, w: float, k: float) -> Vector2:   # боссын нэр: дэлгэцээс гарахгүй, даалгаврын самбар, товчтой давхцахгүй
 	p = Vector2(clampf(p.x, w, D.size.x - w), maxf(p.y, 96 * k)); if not D.quest.visible: return p
 	var q: Rect2 = D.quest.line_box().grow(6 * k); if Rect2(p.x - w, p.y - 32 * k, w * 2, 46 * k).intersects(q): p.y = q.end.y + 32 * k
