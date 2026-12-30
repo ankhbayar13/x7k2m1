@@ -1,3 +1,4 @@
 .godot/
 __pycache__/
 env/ger*.bin
+env/tsonh*.bin

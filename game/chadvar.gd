@@ -67,25 +67,28 @@ func glyph(ui: Control, n: String, c: Vector2, r: float, a := 1.0) -> void:   # 
 	ui.draw_colored_polygon(P, col); ui.draw_polyline(P + PackedVector2Array([P[0]]), Color(.08, .05, .06, a), r * .11, true)
 	if n == "def": ui.draw_colored_polygon(PackedVector2Array([c - Vector2(0, .52) * r, c + Vector2(.34, 0) * r, c + Vector2(0, .52) * r, c - Vector2(.34, 0) * r]), Color(.96, .80, .36, a))
 
-# ---- самбарын «Чадвар» хуудас (bag.gd-ийн нэгжээр)
-func cell(i: int) -> Rect2: return Rect2(370 + i * 79.75, 124, 75, 102)
+# ---- самбарын «Чадвар» хуудас (байрлал tsonh.gd: эзний зургийн таван цагираг, гурван самбар)
+func cell(i: int) -> Rect2: var W: Script = D.bag.Win; return Rect2(W.RING[i] - Vector2(W.RR, W.RR), Vector2(W.RR, W.RR) * 2)
+func first() -> void: show = strikes()[0]   # хуудас нээхэд эхний цохилт сонгоотой
 func tap_page(p: Vector2) -> void:
 	var B: Node3D = D.bag
 	for i in D.CHAIN.size():
-		var s: String = D.CHAIN[i]; if not B.area(cell(i)).grow(2 * B.un()).has_point(p): continue
+		var s: String = D.CHAIN[i]; if not B.area(cell(i)).grow(8 * B.un()).has_point(p): continue
 		if not taught(s): B.note = "Энэ цохилтыг хараахан сураагүй байна."; show = ""
-		else: show = s; B.doll.armed = true; B.doll.act_name = ""; B.doll.act(s); D.duu.play("swing_big" if s in ["spin", "smash"] else "swing", .8); B.note = "%s: дарааллын %d дэх цохилт, хүч %d." % [NAME[s], strikes().find(s) + 1, D.hit(D.DMG[s])]
+		else: show = s; B.doll.armed = true; B.doll.act_name = ""; B.doll.act(s); D.duu.play("swing_big" if s in ["spin", "smash"] else "swing", .8); B.note = "Дарааллын %d дэх цохилт, хүч %d." % [strikes().find(s) + 1, D.hit(D.DMG[s])]
 		D.ui.queue_redraw(); return
 func draw_page(ui: Control) -> void:
-	var B: Node3D = D.bag; var z: float = B.un(); B._t("Цохилтын дараалал", Vector2(565, 111), 15, YELLOW)
+	var B: Node3D = D.bag; var W: Node3D = B.win; var z: float = B.un(); W.t("Цохилт", Vector2(1246, 351), 15.5, Color(1, .90, .60))
 	for i in D.CHAIN.size():
-		var s: String = D.CHAIN[i]; var r := cell(i); var ok := taught(s); var m := r.get_center().x; B._box(ui, r, Color(.33, .31, .30) if show == s else Color(.15, .165, .205) if ok else Color(.12, .13, .16, .6), YELLOW if ok else Color(.36, .37, .42))
-		var c: Vector2 = B.px(Vector2(m, r.position.y + 34)); _swing(ui, s, c, 21 * z, ok); var W: PackedStringArray = NAME[s].split(" ") if ok else PackedStringArray(["Хараахан", "сураагүй"])
-		for j in W.size(): B._t(W[j], Vector2(m, r.position.y + 70 + (j if W.size() > 1 else .5) * 15), 11.5, Color(1, .97, .9) if ok else Color(.55, .55, .58))
-	B._t("Оньсогын шагнал", Vector2(565, 244), 15, YELLOW)
+		var s: String = D.CHAIN[i]; var c: Vector2 = W.RING[i]; var ok := taught(s); if show == s: _lit(ui, W.px(c), W.RR * z, z)
+		_swing(ui, s, W.px(c + Vector2(0, 2)), 31 * z, ok); ui.draw_circle(W.px(c + Vector2(-45, -48)), 18 * z, Color(.10, .05, .05)); ui.draw_circle(W.px(c + Vector2(-45, -48)), 15.5 * z, Color(.70, .13, .10) if ok else Color(.26, .22, .22)); W.t(str(i + 1), c + Vector2(-45, -48), 11, Color(1, .95, .80) if ok else Color(.62, .58, .56))
+	if show != "": W.t(NAME[show], Vector2(W.HX, 128), 21, Color(1, .88, .52), 620)
+	W.t("Оньсогын шагнал", Vector2(1252, 604), 13, Color(1, .90, .60), 400)
 	for i in 3:
-		var n: String = PICK.keys()[i]; var r := Rect2(370 + i * 133.3, 258, 127.3, 66); B._box(ui, r, Color(.15, .165, .205), Color(.42, .42, .46)); glyph(ui, n, B.px(r.position + Vector2(26, 33)), 15 * z, 1.0 if picks[n] > 0 else .35)
-		B._t(PICK[n][0], r.position + Vector2(82, 23), 12, Color(.86, .85, .81)); B._t("+%d" % (picks[n] * PICK[n][1]), r.position + Vector2(82, 45), 16, Color(.60, .93, .52) if picks[n] > 0 else Color(.55, .55, .58))
+		var n: String = PICK.keys()[i]; var r: Rect2 = W.PLATE[i]; var on_: bool = picks[n] > 0; W.icon(n, r.position + Vector2(43, r.size.y / 2), 66, Color(1, 1, 1, 1.0 if on_ else .38)); W.t(PICK[n][0], r.position + Vector2(140, 42), 11.5, W.CREAM if on_ else W.DIM, 122); W.t("+%d" % (picks[n] * PICK[n][1]), r.position + Vector2(140, 86), 17, W.GREEN if on_ else Color(.60, .57, .54))
+func _lit(ui: Control, c: Vector2, r: float, z: float) -> void:   # сонгосон цагираг гэрэлтэнэ
+	ui.draw_circle(c, r, Color(1, .72, .20, .16)); for i in 9: ui.draw_arc(c, r + (4 + i * 3.2) * z, 0, TAU, 64, Color(1, .78, .28, .34 * pow(1.0 - i / 9.0, 1.6)), 3.6 * z, true)
+	ui.draw_arc(c, r + 5 * z, 0, TAU, 64, Color(1, .95, .70, .95), 4 * z, true)
 func _swing(ui: Control, s: String, c: Vector2, r: float, ok: bool) -> void:   # цохилтын мөр: нум, сум
 	var a := 1.0 if ok else .28; var w := Color(1, .95, .80, a); var g := Color(1, .74, .30, a)
 	var arc := func(m: Vector2, q: float, a0: float, a1: float) -> void:

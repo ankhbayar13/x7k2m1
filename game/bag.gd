@@ -5,9 +5,9 @@ const I := preload("res://items.gd")
 const J := preload("res://d3/jangar3d.gd")
 const Tex := preload("res://tex.gd")
 const Uut := preload("res://uut.gd")
+const Win := preload("res://tsonh.gd")
 const AT := Vector3(60, 0, 0)          # doll зогсох газар
 const BG := Color(0.215, 0.235, 0.285)
-const CELL := Vector2(94, 88)
 const LENS := 7.6                      # холоос, нарийн өнцгөөр: дүр гажихгүй
 const YELLOW := Color(1.0, 0.85, 0.47)
 const PICK := "shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; " + Tex.HEAD + "uniform vec2 at; uniform vec2 size = vec2(2048., 1024.); uniform float when = 0.;
@@ -25,6 +25,9 @@ var page := 0                  # самбарын хуудас: 0 хувцас, 
 var worn := {}                 # нүд -> зүйл
 var have := {}                 # цүнхэнд: зүйл -> тоо
 var fresh := 0                 # хараагүй шинэ зүйл
+var neu: Array = []            # «Шинэ» тэмдэгтэй зүйлс: самбарыг хаахад арилна
+var pick := ""                 # самбарт сонгосон нүд ("head"...) эсвэл цүнхний зүйл: алтаар гэрэлтэнэ
+var win: Node3D                # цонхны зураг, байрлал, бичиг (tsonh.gd)
 var lying: Array = []          # газар дээр: [зүйл, node, хугацаа]
 var kills := 0
 var toast: Array = []          # [зураг, бичвэр, хугацаа]
@@ -36,7 +39,6 @@ var diff := {}                 # сүүлийн солилтоор үзүүлэ�
 var diff_t := 0.0
 var clock := 0.0
 var doll: Node3D
-var disc := MeshInstance3D.new()
 var box := StyleBoxFlat.new()
 var env_was := Color.BLACK
 
@@ -44,15 +46,15 @@ func _ready() -> void:
 	for n in I.START: worn[I.ITEM[n][1]] = n
 	doll = J.new(); add_child(doll); doll.set_process(false); doll.position = AT
 	for m in doll.part: var a: ShaderMaterial = doll.part[m].material_override; var b: ShaderMaterial = D.hero.part[m].material_override; a.shader = b.shader; if a.next_pass: a.next_pass.shader = b.next_pass.shader   # шэйдэрийг дахин хөрвүүлэхгүй
-	var c := CylinderMesh.new(); c.top_radius = 0.27; c.bottom_radius = 0.27; c.height = 0.02; c.radial_segments = 48; disc.mesh = c; disc.position = AT - Vector3(0, 0.012, 0); disc.material_override = D._mat("shader_type spatial; render_mode unshaded; void fragment(){ ALBEDO = vec3(.022, .026, .038); }"); add_child(disc)
+	win = Win.new(); win.B = self; add_child(win)
 	for g in I.GROUND: _lay(g[0], D.field.solve(Vector3(g[1], D.Field.height(g[1], g[2]), g[2])))
 	doll.position = D.hero.position; doll.visible = true   # warm() хүртэл нэг удаа зурагдана
-func keep() -> Dictionary: return {"worn": worn, "have": have, "lvl": lvl, "fresh": fresh, "kills": kills, "ground": I.GROUND.size(), "lying": lying.map(func(w): return [w[0], snappedf(w[3].x, 0.01), snappedf(w[3].y, 0.01), snappedf(w[3].z, 0.01)] + ([1] if w[1] is Uut and w[1].big else []))}
+func keep() -> Dictionary: return {"worn": worn, "have": have, "lvl": lvl, "fresh": fresh, "neu": neu, "kills": kills, "ground": I.GROUND.size(), "lying": lying.map(func(w): return [w[0], snappedf(w[3].x, 0.01), snappedf(w[3].y, 0.01), snappedf(w[3].z, 0.01)] + ([1] if w[1] is Uut and w[1].big else []))}
 func restore(d: Dictionary) -> void:
 	for w in lying: w[1].queue_free()
 	for u in opening: u.queue_free()
 	opening.clear(); after = []; card = []
-	lying.clear(); worn = {}; have = {}; fresh = int(d.get("fresh", 0)); kills = int(d.get("kills", 0)); var W: Dictionary = d.get("worn", {}); var X: Dictionary = d.get("have", {})
+	lying.clear(); worn = {}; have = {}; fresh = int(d.get("fresh", 0)); neu = d.get("neu", []).filter(func(n): return I.ITEM.has(n)); kills = int(d.get("kills", 0)); var W: Dictionary = d.get("worn", {}); var X: Dictionary = d.get("have", {})
 	lvl = {}; var V: Dictionary = d.get("lvl", {}); for n in V: if n in I.LEVELS: lvl[n] = clampi(int(V[n]), 1, 3)
 	var was := not d.has("lvl"); var A := {"muruvch": "huyag", "gutal2": "gutal"} if was else {}   # түвшин нэмэгдэхээс өмнөх хадгалалт: үслэг мөрөвч -> хуяг, хөнгөн гутал -> 2-р түвшний гутал
 	for s in W: var n: String = A.get(W[s], W[s]); if I.SLOT.has(s) and I.ITEM.has(n): worn[s] = n; if W[s] == "gutal2" and was: lvl.gutal = 2
@@ -65,7 +67,7 @@ func restore(d: Dictionary) -> void:
 		var n: String = A.get(w[0], w[0]); if I.ITEM.has(n) and not (was and I.ITEM[n][1] != "" and not A.has(w[0]) and w[0] != "bugui2"): _lay(n, Vector3(w[1], w[2], w[3]), w.size() > 4)   # хуучин ойд газарт хэвтэж байсан хувцас алга болно
 	for i in range(maxi(0, int(d.get("ground", 0)) - (4 if was else 0)), I.GROUND.size()): var g: Array = I.GROUND[i]; _lay(g[0], D.field.solve(Vector3(g[1], D.Field.height(g[1], g[2]), g[2])))   # хадгалснаас хойш нэмэгдсэн зүйлс
 	dress()
-func warm() -> void: doll.position = AT; doll.visible = open; disc.visible = open
+func warm() -> void: doll.position = AT; doll.visible = open; win.show_(open)
 func stat(k: String) -> float:
 	var s: float = I.BASE[k]
 	for w in worn: s += plus(worn[w], k)
@@ -119,7 +121,8 @@ func _unpack(w: Array) -> void:   # уут задарна: хувцас нь т�
 	for i in 3: D.fx.burst(w[3] + Vector3(0, .25 + .1 * i, 0), Vector3.UP, "ervee", 5, 1.6)
 
 func take(n: String) -> void:   # авах: байгаа хувцас дахин олдвол түвшин нь ахина
-	fresh += 1; if n in I.LEVELS and owns(n): lvl[n] = mini(level(n) + 1, 3); say(n, "%s %d-р түвшинд хүрлээ" % [full(n), level(n)]); D.duu.play("orb", .8); return
+	fresh += 1; if not n in neu: neu.append(n)
+	if n in I.LEVELS and owns(n): lvl[n] = mini(level(n) + 1, 3); say(n, "%s %d-р түвшинд хүрлээ" % [full(n), level(n)]); D.duu.play("orb", .8); return
 	have[n] = have.get(n, 0) + 1; say(n, "%s цүнхэнд орлоо" % full(n))
 func _ours(w: Array) -> void:   # мангасаас авсан анхны хувцас: Мөнх таньна
 	if I.ITEM[w[0]][1] == "" or not w.size() > 4 or D.munkh.state != "follow" or "uur" in D.garalt.seen: return
@@ -127,26 +130,26 @@ func _ours(w: Array) -> void:   # мангасаас авсан анхны ху�
 
 # ---- самбар нээх, хаах
 func show_panel(on: bool) -> void:
-	open = on; doll.visible = on; disc.visible = on; D.field.visible = not on; D.hero.visible = not on; D.munkh.visible = not on; D.trail.visible = not on; D.foes.show_all(not on)
+	open = on; doll.visible = on; win.show_(on); D.field.visible = not on; D.hero.visible = not on; D.munkh.visible = not on; D.trail.visible = not on; D.foes.show_all(not on)
 	D.joy_id = -1; D.joy = Vector2.ZERO; D.press.clear(); D.grab.clear(); D.want = ""; D.ui.queue_redraw()
-	if on: env_was = D.env.background_color; D.env.background_color = BG; D.cam.fov = LENS; turn_page(0); diff = {}; toast = []; idle(0.0)
-	else: D.env.background_color = env_was; D.cam.fov = D.FOV; fresh = 0; D._camera(1.0)
+	if on: env_was = D.env.background_color; D.env.background_color = BG; D.cam.fov = LENS; pick = ""; turn_page(0); diff = {}; toast = []; idle(0.0)
+	else: D.env.background_color = env_was; D.cam.fov = D.FOV; fresh = 0; neu = []; D._camera(1.0)
 func turn_page(i: int) -> void:
-	page = i; doll.act_name = ""; doll.armed = i == 1; note = "Дарж өмсөнө. Өмссөнийг дарж тайлна." if i == 0 else D.chad.words(); D.ui.queue_redraw()
+	page = i; win.turn(i); doll.act_name = ""; doll.armed = i == 1; pick = ""; note = "Дарж өмсөнө. Өмссөнийг дарж тайлна." if i == 0 else D.chad.words(); D.ui.queue_redraw()
+	if i == 1: D.chad.first()
 func idle(d: float) -> void:   # зогссон үед зөвхөн энэ ажиллана
-	var x: float = 94 + 10 + 73; var far: float = 12.0 * D.size.y / 390.0 / un(); var w: float = 2.0 * far * tan(deg_to_rad(LENS) / 2) / D.size.y; var side: float = (D.size.x / 2 - px(Vector2(x, 0)).x) * w; doll.rotation.y = atan2(side, far) * 0.8; doll.step(d)
-	var cam: Camera3D = D.cam; var y: float = (px(Vector2(0, 330)).y - D.size.y / 2) * w; cam.position = AT + Vector3(side, y, far); cam.basis = Basis(Vector3.BACK, PI / 2) if D.side else Basis.IDENTITY
+	win.stand(AT, LENS, d)
 	if diff_t > 0.0: diff_t -= d; D.ui.queue_redraw()
 	elif not diff.is_empty(): diff = {}; D.ui.queue_redraw()
 
-# ---- байрлал: 764 x 366 нэгжийн самбар дэлгэцийн голд
-func un() -> float: return minf(D.size.y / 390.0, D.size.x / (784.0 if D.size.x < D.size.y * 2.0 else 864.0))   # урт дэлгэцэнд камерын хонхороос зай авна
-func px(p: Vector2) -> Vector2: return D.size / 2 + (p - Vector2(382, 183)) * un()
-func area(r: Rect2) -> Rect2: return Rect2(px(r.position), r.size * un())
-func slot_at(i: int) -> Rect2: return Rect2(Vector2(0 if i < 3 else 94 + 166, 42 + (i % 3) * 98), CELL)
-func cell_at(i: int) -> Rect2: return Rect2(Vector2(370 + (i % 4) * 100, 124 + (i / 4) * 74), Vector2(94, 70))
-const CLOSE := Rect2(726, -4, 44, 44)
-const TABS := [Rect2(370, 0, 150, 34), Rect2(528, 0, 150, 34)]
+# ---- байрлал: эзний зургийн цэгээр (tsonh.gd), зураг дэлгэцийн голд
+func un() -> float: return win.un()
+func px(p: Vector2) -> Vector2: return win.px(p)
+func area(r: Rect2) -> Rect2: return win.area(r)
+func slot_at(i: int) -> Rect2: return Win.SLOT[i]
+func cell_at(i: int) -> Rect2: return Rect2(Win.COL[i % 4], Win.ROW[i / 4][0], 163, Win.ROW[i / 4][1])
+const CLOSE := Rect2(1565, 5, 94, 94)
+const TABS := [Rect2(896, 33, 342, 96), Rect2(1244, 33, 306, 96)]
 func list() -> Array: return I.ITEM.keys().filter(func(n): return have.get(n, 0) > 0)
 func tap(p: Vector2) -> void:
 	if area(CLOSE).grow(6 * un()).has_point(p): show_panel(false); return
@@ -156,8 +159,15 @@ func tap(p: Vector2) -> void:
 		return
 	if page == 1: D.chad.tap_page(p); return
 	var k: Array = I.SLOT.keys()
-	for i in k.size(): if area(slot_at(i)).grow(3 * un()).has_point(p): take_off(k[i]); return
-	var L: Array = list(); for i in L.size(): if area(cell_at(i)).grow(3 * un()).has_point(p): put_on(L[i]); return
+	for i in k.size(): if area(slot_at(i)).grow(9 * un()).has_point(p): take_off(k[i]); return
+	var L: Array = list(); for i in L.size(): if area(cell_at(i)).grow(7 * un()).has_point(p): put_on(L[i]); return
+func better(n: String) -> bool:   # өмсвөл аль нэг үзүүлэлт өсөж, нэг нь ч буурахгүй
+	var s: String = I.ITEM[n][1]; if s == "": return false
+	var up := false
+	for k in I.STAT:
+		var c: int = plus(n, k) - (plus(worn[s], k) if worn.has(s) else 0); if c < 0: return false
+		up = up or c > 0
+	return up
 func _change(f: Callable) -> void:
 	var was := {}; for k in I.STAT: was[k] = stat(k)
 	f.call(); diff = {}; for k in I.STAT: if stat(k) != was[k]: diff[k] = int(stat(k) - was[k])
@@ -165,13 +175,13 @@ func _change(f: Callable) -> void:
 func _give(n: String, c: int) -> void: have[n] = have.get(n, 0) + c; if have[n] <= 0: have.erase(n)
 func put_on(n: String) -> void:
 	var s: String = I.ITEM[n][1]
-	if s == "": note = "%s: %s" % [I.ITEM[n][0], I.USE[n][1] if not "%d" in I.USE[n][1] else I.USE[n][1] % roundi((I.HEAVY - 1.0) * 100.0)]; D.ui.queue_redraw(); return
+	pick = s if s != "" else n; if s == "": note = "%s: %s" % [I.ITEM[n][0], I.USE[n][1] if not "%d" in I.USE[n][1] else I.USE[n][1] % roundi((I.HEAVY - 1.0) * 100.0)]; D.ui.queue_redraw(); return
 	_change(func():
 		_give(n, -1); if worn.has(s): _give(worn[s], 1)
 		worn[s] = n)
 	note = "%s өмслөө." % full(n); dress()
 func take_off(s: String) -> void:
-	if not worn.has(s): note = "%s: цүнхнээсээ дарж өмсөнө." % I.SLOT[s][0]; D.ui.queue_redraw(); return
+	pick = s; if not worn.has(s): note = "%s: цүнхнээсээ дарж өмсөнө." % I.SLOT[s][0]; D.ui.queue_redraw(); return
 	var n: String = worn[s]; note = "%s тайллаа." % full(n)
 	_change(func():
 		_give(n, 1); worn.erase(s)
@@ -179,35 +189,32 @@ func take_off(s: String) -> void:
 	dress()
 
 # ---- зурах
-func _t(s: String, p: Vector2, z: float, c := Color(1, 0.97, 0.9)) -> void: D._text(s, px(p), z * un() / D.u(), c)
-func _box(ui: Control, r: Rect2, fill: Color, edge: Color, w := 1.5) -> void: box.bg_color = fill; box.border_color = edge; box.set_border_width_all(maxi(1, roundi(w * un()))); box.set_corner_radius_all(roundi(9 * un())); box.anti_aliasing = true; ui.draw_style_box(box, area(r))
 func _icon(ui: Control, n: String, r: Rect2, c := Color.WHITE, l := 1) -> void: var P := Tex.pic(n, l); ui.draw_texture_rect_region(P[0], r, P[1], c)
-func _cell(ui: Control, r: Rect2, n: String, count: int, on: bool) -> void:
-	_box(ui, r, Color(0.33, 0.31, 0.30) if on else Color(0.13, 0.145, 0.18), YELLOW if on else Color(0.55, 0.52, 0.48)); var m := r.get_center().x; var h := r.size.y; var z := h * 0.59; _icon(ui, n, area(Rect2(m - z / 2, r.position.y + 2, z, z)), Color.WHITE, level(n)); _dots(ui, r, level(n)); _t(I.ITEM[n][0], Vector2(m, r.position.y + h * 0.70), 12); _t(effect(n), Vector2(m, r.position.y + h * 0.88), 11, Color(0.72, 0.90, 0.62) if I.ITEM[n][1] != "" else Color(0.78, 0.76, 0.72))
-	if count > 1: _t("x%d" % count, Vector2(r.end.x - 14, r.position.y + 12), 13, YELLOW)
-func _dots(ui: Control, r: Rect2, l: int) -> void:   # түвшин: 3 цэг, 1-р бүлэгт гурав дахь нь хоосон
-	if l > 0: for i in 3: var p := px(r.position + Vector2(10, 11 + i * 11)); ui.draw_circle(p, 4.6 * un(), Color(0.05, 0.05, 0.07)); ui.draw_circle(p, 3.5 * un(), YELLOW if i < l else Color(0.24, 0.25, 0.30))
 func draw(ui: Control) -> void:
-	for i in 2: _box(ui, TABS[i], Color(0.33, 0.27, 0.16) if page == i else Color(0.14, 0.155, 0.19), YELLOW if page == i else Color(0.42, 0.42, 0.46), 2.0 if page == i else 1.5); _t(["Хувцас", "Чадвар"][i], TABS[i].get_center(), 17, YELLOW if page == i else Color(0.78, 0.77, 0.74))
-	_stats(ui); var c := px(CLOSE.get_center()); ui.draw_circle(c, 19 * un(), Color(0.70, 0.20, 0.15)); ui.draw_arc(c, 19 * un(), 0, TAU, 40, YELLOW, 2.5 * un(), true)
-	for s in [-1, 1]: ui.draw_line(c + Vector2(-7, -7 * s) * un(), c + Vector2(7, 7 * s) * un(), Color(1, 0.97, 0.9), 3.5 * un(), true)
-	_t(note, Vector2(565, 354), 13.5, Color(0.92, 0.89, 0.82))
+	if not win.ready_(): win.frames()
+	for i in 2: win.t(["Хувцас", "Чадвар"][i], Win.TAB[page][i], 17 if page == i else 15.5, Color(1, .90, .60) if page == i else Color(.80, .68, .54))
+	_stats(); win.t(note, Vector2(1252, 856), 12, Win.CREAM, 550)
 	if page == 1: D.chad.draw_page(ui); return
-	_t("Цүнх", Vector2(565, 111), 16, YELLOW)
-	var k: Array = I.SLOT.keys()
-	for i in k.size():
-		var r := slot_at(i)
-		if worn.has(k[i]): _cell(ui, r, worn[k[i]], 1, true)
-		else: _box(ui, r, Color(0.13, 0.145, 0.18, 0.75), Color(0.42, 0.42, 0.44)); _icon(ui, I.SLOT[k[i]][1], area(Rect2(r.get_center().x - 26, r.position.y + 3, 52, 52)), Color(0.5, 0.5, 0.55, 0.28)); _t(I.SLOT[k[i]][0], Vector2(r.get_center().x, r.position.y + 68), 12, Color(0.72, 0.71, 0.70))
-	var L := list()
-	for i in 12:
-		if i < L.size(): _cell(ui, cell_at(i), L[i], have[L[i]], false)
-		else: _box(ui, cell_at(i), Color(0.13, 0.145, 0.18, 0.55), Color(0.34, 0.35, 0.40))
-func _stats(ui: Control) -> void:
+	win.t("Цүнх", Vector2(1248, 351), 15.5, Color(1, .90, .60)); var k: Array = I.SLOT.keys()
+	for i in k.size(): _slot(slot_at(i), k[i])
+	var L := list(); for i in mini(L.size(), 12): _cell(cell_at(i), L[i])
+func _slot(r: Rect2, s: String) -> void:   # өмссөн хувцас
+	var c := r.get_center().x; if pick == s: win.lit(r, 1.0 + clampf(diff_t - 1.7, 0.0, .8))
+	if not worn.has(s): win.pic(I.SLOT[s][1], Vector2(c, r.position.y + 76), 112, 1, Color(.75, .75, .85, .22)); win.t(I.SLOT[s][0], Vector2(c, r.end.y - 36), 12, Color(.72, .68, .62), 176); return
+	var n: String = worn[s]; win.pic(n, Vector2(c + (8 if level(n) > 0 else 0), r.position.y + 74), 126, level(n)); win.dots(r, level(n)); win.t(I.ITEM[n][0], Vector2(c, r.end.y - 48), 12, Win.CREAM, 166); win.t(effect(n), Vector2(c, r.end.y - 20), 11.5, Win.GREEN, 164)
+	if n in neu: win.tag(Vector2(r.end.x - 34, r.position.y + 14))
+func _cell(r: Rect2, n: String) -> void:   # цүнхэнд байгаа зүйл
+	var c := r.get_center().x; var h := r.size.y; var z := h - 54; var wear: bool = I.ITEM[n][1] != ""; if pick == n: win.lit(r)
+	win.pic(n, Vector2(c + (13 if n in neu else 0), r.position.y + z / 2 + 3), z, maxi(1, level(n))); win.t(I.ITEM[n][0], Vector2(c, r.end.y - 42), 11, Win.CREAM, 148); win.t(effect(n), Vector2(c, r.end.y - 17), 10.5, Win.GREEN if wear else Win.DIM, 146)
+	if have[n] > 1: win.t("x%d" % have[n], Vector2(r.end.x - 26, r.position.y + 21), 12.5, Win.GOLD)
+	if better(n): win.arrow(Vector2(r.end.x - 17, r.position.y + 17))
+	if n in neu: win.tag(Vector2(r.position.x + 34, r.position.y + 10))
+func _stats() -> void:
 	var j := 0
 	for s in I.STAT:
-		var r := Rect2(370 + j * 100, 42, 94, 56); j += 1; _box(ui, r, Color(0.16, 0.18, 0.225), Color(0.36, 0.38, 0.44)); var m := r.get_center().x; _t(I.STAT[s], Vector2(m, 55), 12.5, Color(0.82, 0.81, 0.78)); _t("%d" % stat(s), Vector2(m, 78), 21)
-		if diff.has(s): _t("%+d" % diff[s], Vector2(m + 32, 78), 13, Color(0.55, 0.92, 0.50) if diff[s] > 0 else Color(1, 0.50, 0.40))
+		var x: float = Win.STAT[j]; j += 1; win.icon(s, Vector2(x, 181), 58); win.t(I.STAT[s], Vector2(x, 222), 11.5, Win.CREAM, 164); var g: bool = diff.has(s); var v := "%d" % stat(s)
+		if not g: win.t(v, Vector2(x, 262), 18); continue
+		var w: float = win.t(v, Vector2(x - 24, 262), 18); win.t("%+d" % diff[s], Vector2(x - 24 + w / 2 + 8, 262), 15, Win.GREEN if diff[s] > 0 else Color(1, .48, .38), 80, -1.0)
 func draw_button(ui: Control, p: Vector2, r: float) -> void:
 	var k: float = D.u(); _icon(ui, "tsunh", Rect2(p - Vector2(24, 25) * k, Vector2(48, 48) * k)); D._text("Цүнх", p + Vector2(0, r + 10 * k), 13)
 	if fresh > 0: var q := p + Vector2(23, -21) * k; ui.draw_circle(q, 11 * k, Color(0.82, 0.20, 0.14)); D._text(str(fresh), q, 13)
