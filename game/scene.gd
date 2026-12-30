@@ -105,16 +105,12 @@ func draw(ui: Control) -> void:
 		speech(ui); if L_().size() > 4 and full: for i in L_()[4].size(): pill(ui, choice_box(i), L_()[4][i], D.pad.keys and i == cur, 20)
 	elif doc != "": strip(ui)
 func quit_word() -> String: return "Алгасах" if scene != "puzzle" else "Гарах"
-func _skip(ui: Control) -> void: var k: float = D.u(); var N: Node3D = D.munkh; var s: Rect2 = N.skip_box(); N._box(ui, s, Color(0.10, 0.11, 0.14, 0.72), Color(YELLOW, 0.7), 1.5, 18); D._text(quit_word(), s.get_center(), 14)
+func _skip(ui: Control) -> void: D.uge.skip(ui, D.munkh.skip_box(), quit_word())
 func speech(ui: Control) -> void:
 	var l := L_(); if l[1] == "": return
-	box(ui, TAG[l[0]], l[0] == "j", rows, l[1].length() if full else int(who_is(l[0]).face.at), full, t)
+	box(ui, TAG[l[0]], l[0] == "j", rows, l[1].length() if full else int(who_is(l[0]).face.at), full and l.size() <= 4, t)
 func box(ui: Control, g: Array, left: bool, R: PackedStringArray, c: int, tip_: bool, tm: float) -> void:
-	var k: float = D.u(); var N: Node3D = D.munkh; var r: Rect2 = N.text_box(); N._box(ui, r, Color(0.09, 0.08, 0.09, 0.90), YELLOW, 2.5, 14); var tag := Rect2(r.position.x + 22 * k if left else r.end.x - (22 + g[2]) * k, r.position.y - 19 * k, g[2] * k, 32 * k); N._box(ui, tag, g[1], YELLOW, 2.0, 16); D._text(g[0], tag.get_center(), 17); var y := r.position.y + (r.size.y - (R.size() - 1) * 26 * float(D.ts()) * k) / 2 + 9 * k
-	for q in R:
-		if c > 0: ui.draw_string(D.font, Vector2(r.position.x + 26 * k, y), q.left(c), HORIZONTAL_ALIGNMENT_LEFT, -1, int(19 * float(D.ts()) * k), Color(1, 0.97, 0.90))
-		c -= q.length() + 1; y += 26 * float(D.ts()) * k
-	if tip_: var e := Vector2(r.end.x - 20 * k, r.end.y - 17 * k + 2.5 * k * sin(tm * 6.0)); ui.draw_colored_polygon(PackedVector2Array([e + Vector2(-7, -5) * k, e + Vector2(7, -5) * k, e + Vector2(0, 5) * k]), YELLOW)
+	D.uge.talk(ui, D.munkh.text_box(), g[0], g[1], left, R, c, tip_, tm)
 
 # ---- сонголт, оньсогын нийтлэг хэсэг
 var dark := 0.0                # дэлгэцийг харанхуйлах 0..1
@@ -122,19 +118,13 @@ var cur := 0                   # гарын сумаар сонгож буй н�
 var doc := ""                  # оньсогын үед доод зурваст гарах үг, хэн хэлж байна
 var doc_who := "m"; var doc_t := 0.0
 func choice_box(i: int) -> Rect2: var k: float = D.u(); var n: int = L_()[4].size(); var w := minf(232 * k, (D.size.x - 60 * k) / n - 14 * k); var r: Rect2 = D.munkh.text_box(); return Rect2(D.size.x / 2 + (i - (n - 1) / 2.0) * (w + 18 * k) - w / 2, r.end.y + 12 * k, w, 48 * k)
-func pill(ui: Control, r: Rect2, s: String, sel := false, z := 17) -> void: D.munkh._box(ui, r, Color(0.30, 0.22, 0.08, 0.96) if sel else Color(0.12, 0.16, 0.22, 0.94), Color.WHITE if sel else YELLOW, 3.0 if sel else 2.5, 22); D._text(s, r.get_center(), z)
+func pill(ui: Control, r: Rect2, s: String, sel := false, z := 17) -> void: D.uge.pill(ui, r, s, sel, z)
 func say(s: String, w := "m") -> void:   # оньсогын дундах үг: тоглолт зогсохгүй
 	doc = s; doc_who = w; doc_t = 0.0; for c in cast(): c.face.hush()
 	who_is(w).face.speak(s)
 func strip_box() -> Rect2: var k: float = D.u(); var w := minf(D.size.x - 60 * k, 620 * k); return Rect2((D.size.x - w) / 2, D.size.y - 72 * k, w, 58 * k)
 func strip(ui: Control) -> void:
-	var k: float = D.u(); var r := strip_box(); D.munkh._box(ui, r, Color(0.09, 0.08, 0.09, 0.86), YELLOW, 2.0, 14); var g: Array = TAG[doc_who]; var tag := Rect2(r.position.x + 18 * k, r.position.y - 15 * k, g[2] * k * 0.82, 26 * k); D.munkh._box(ui, tag, g[1], YELLOW, 1.5, 13); D._text(g[0], tag.get_center(), 14)
-	var z := 16.0 * minf(float(D.ts()), 1.25); while z > 11.0 and D.font.get_string_size(doc, HORIZONTAL_ALIGNMENT_LEFT, -1, int(z * k)).x > (r.size.x - 40 * k) * (1.0 if z > 14.0 else 1.9): z -= 0.5
-	var L := [doc]
-	if D.font.get_string_size(doc, HORIZONTAL_ALIGNMENT_LEFT, -1, int(z * k)).x > r.size.x - 40 * k:   # хоёр мөр болгоно
-		z = maxf(z, 14.0); var W := doc.split(" "); var a := ""; var n := 0; while n < W.size() and D.font.get_string_size(a + W[n], HORIZONTAL_ALIGNMENT_LEFT, -1, int(z * k)).x < r.size.x - 40 * k and a.length() < doc.length() * 0.56: a += W[n] + " "; n += 1
-		L = [a.strip_edges(), " ".join(W.slice(n))]
-	for i in L.size(): D._text(L[i], r.get_center() + Vector2(0, (3 + (i - (L.size() - 1) / 2.0) * z * 1.35) * k), z)
+	var g: Array = TAG[doc_who]; D.uge.strip(ui, strip_box(), g[0], g[1], doc)
 func key_of(ev: InputEventKey) -> String:   # сум, WASD, Enter, E, зай
 	if ev.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E]: return "ok"
 	if ev.keycode == KEY_BACKSPACE: return "back"

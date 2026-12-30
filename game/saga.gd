@@ -295,7 +295,7 @@ func _camera(d: float) -> void:
 			if t < .03 and l[6] in ["eyes", "crush", "pan"] or l[6] == "blow" and t < .03: turn = r; aim = A; far = f; lift = up   # огцом солино
 		"meet":
 			match l[6]:
-				"": A = b + Vector3(0.15, 0.10, 0); f = 3.9; r = 112.0; up = 11.0
+				"": A = b + Vector3(0.15, 0.24, 0); f = 5.1; r = 112.0; up = 11.0
 				"tree": A = o + Vector3(.25, lerpf(1.1, 2.3, smoothstep(.2, 2.6, t)), .6); f = 7.2; r = 16.0; up = -4.0
 				"wake": A = av().spot("head", Vector3(0, .02, .08)); f = 3.0 - t * .35; r = rad_to_deg(LURK) - 26.0; up = -8.0
 				"uproot": A = o + Vector3(0, lerpf(.7, 1.7, smoothstep(.6, 2.2, t)), .2); f = 7.6; r = 26.0 - 8.0 * t; up = 3.0
@@ -323,10 +323,6 @@ func draw(ui: Control) -> void:
 		for n in D.nums: D._text(n[1], D.at(n[0]) - Vector2(0, 46 * k * n[2]), 26, Color(n[3], 1.0 - smoothstep(.55, .9, n[2])))
 		D.hongor.fight_draw(ui)
 	D.power.draw(ui)
-	N._box(ui, s, Color(0.10, 0.11, 0.14, 0.72), Color(YELLOW, 0.7), 1.5, 18); D._text("Алгасах", s.get_center(), 14); var l := L(); if l[1] == "": return
-	var r: Rect2 = N.text_box(); N._box(ui, r, Color(0.09, 0.08, 0.09, 0.90), YELLOW, 2.5, 14); var n: String = {"a": "Ойн аварга" if name_ != "giant" else "Урт цагаан мангас", "m": "Мөнх", "j": "Жангар", "t": "Жангар (дотроо)", "h": "Хонгор"}[l[0]]; var w := (108.0 if l[0] in ["m", "j", "h"] else 186.0 if l[0] == "t" or name_ == "giant" else 138.0) * k; var left: bool = l[0] == "a" if name_ == "heal" else l[0] in ["j", "t"]; var tag := Rect2(r.position.x + 22 * k if left else r.end.x - 22 * k - w, r.position.y - 19 * k, w, 32 * k)
-	N._box(ui, tag, {"a": Color(0.20, 0.42, 0.14) if name_ != "giant" else Color(0.46, 0.10, 0.12), "m": Color(0.68, 0.36, 0.10), "j": Color(0.16, 0.30, 0.62), "t": Color(0.24, 0.26, 0.40), "h": Color(0.62, 0.13, 0.11)}[l[0]], YELLOW, 2.0, 16); D._text(n, tag.get_center(), 17); var c := said(); var y := r.position.y + (r.size.y - (rows.size() - 1) * 26 * float(D.ts()) * k) / 2 + 9 * k
-	for q in rows:
-		if c > 0: ui.draw_string(D.font, Vector2(r.position.x + 26 * k, y), q.left(c), HORIZONTAL_ALIGNMENT_LEFT, -1, int(19 * float(D.ts()) * k), Color(1, 0.97, 0.90))
-		c -= q.length() + 1; y += 26 * float(D.ts()) * k
-	if full: var e := Vector2(r.end.x - 20 * k, r.end.y - 17 * k + 2.5 * k * sin(t * 6.0)); ui.draw_colored_polygon(PackedVector2Array([e + Vector2(-7, -5) * k, e + Vector2(7, -5) * k, e + Vector2(0, 5) * k]), YELLOW)
+	D.uge.skip(ui, s, "Алгасах"); var l := L(); if l[1] == "": return
+	var n: String = {"a": "Ойн аварга" if name_ != "giant" else "Урт цагаан мангас", "m": "Мөнх", "j": "Жангар", "t": "Жангар (дотроо)", "h": "Хонгор"}[l[0]]; var c: Color = {"a": Color(0.20, 0.42, 0.14) if name_ != "giant" else Color(0.46, 0.10, 0.12), "m": Color(0.68, 0.36, 0.10), "j": Color(0.16, 0.30, 0.62), "t": Color(0.24, 0.26, 0.40), "h": Color(0.62, 0.13, 0.11)}[l[0]]
+	D.uge.talk(ui, N.text_box(), n, c, l[0] == "a" if name_ == "heal" else l[0] in ["j", "t"], rows, said(), full, t)

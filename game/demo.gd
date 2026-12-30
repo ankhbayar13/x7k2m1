@@ -76,6 +76,7 @@ var zaa: Node3D               # заавар, товч нэг нэгээр (zaav
 var ehlel: Node3D             # анхны тулаан, чирсэн мөр, замын мангасууд (ehlel.gd)
 var menu: Node                # түр зогсоох цэс, тохиргоо (menu.gd)
 var duu: Node                 # дуу: D.duu.play("нэр") (duu.gd)
+var uge: Node   # ярианы цонхны төрх (uge.gd)
 var munkh: Node3D             # Мөнх: анх танилцах яриа, дагаж явах (munkh.gd)
 var sling: Node3D             # тулаан дахь Мөнх, чавх (sling.gd)
 var fell := Vector3.ZERO      # мангастай тулгарсан газар
@@ -139,7 +140,7 @@ func _ready() -> void:
 	var e := WorldEnvironment.new(); e.environment = env; env.background_mode = Environment.BG_COLOR; env.background_color = Field.FOG; add_child(e)
 	field = Field.new(); field.env = env; add_child(field); arena = Arena.new(); add_child(arena); hero = J.new(); add_child(hero); hero.set_process(false); hero.land = Field.height; hero.position = field.solve(Vector3(0.9, 0, -0.7))
 	foes = Foes.new(); foes.D = self; add_child(foes); mob = foes.all[0]
-	bag = Bag.new(); bag.D = self; add_child(bag); munkh = Munkh.new(); munkh.D = self; add_child(munkh); sling = Sling.new(); sling.D = self; add_child(sling)
+	bag = Bag.new(); bag.D = self; add_child(bag); uge = load("res://uge.gd").new(); uge.D = self; add_child(uge); munkh = Munkh.new(); munkh.D = self; add_child(munkh); sling = Sling.new(); sling.D = self; add_child(sling)
 	chad = load("res://chadvar.gd").new(); chad.D = self; add_child(chad); nuuts = load("res://nuuts.gd").new(); nuuts.D = self; flee = Flee.new(); flee.D = self; add_child(flee); saga = Saga.new(); saga.D = self; add_child(saga); tseej = Tseej.new(); tseej.D = self; add_child(tseej); hongor = Hongor.new(); hongor.D = self; add_child(hongor); power = Power.new(); power.D = self; add_child(power); road = Road.new(); road.D = self; add_child(road); signs = Signs.new(); signs.D = self; add_child(signs); coda = Coda.new(); coda.D = self; mur = _part("mur"); ger = _part("ger"); naimaa = _part("naimaa"); gol = _part("gol"); gurav = _part("gurav"); ovoo = _part("ovoo5"); shagai = _part("shagai"); jil = _part("jil"); aya = _part("ayalguu"); haalga = _part("haalga"); ach = _part("ach"); garalt = _part("garalt"); ard = _part("ard"); coil = foes._thing("coil", Vector3.ZERO); coil.visible = false
 	trail = MeshInstance3D.new(); trail.mesh = ImmediateMesh.new(); trail.material_override = _mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; varying vec4 vc; void vertex(){ vc = COLOR; } void fragment(){ float e = smoothstep(.62, .90, UV.y); float a = smoothstep(0., .45, UV.y) * (1. - smoothstep(.97, 1., UV.y)); ALBEDO = mix(vc.rgb, vec3(1.), e); ALPHA = vc.a * a * smoothstep(0., .45, UV.x) * mix(.72, 1., e); }"); trail.custom_aabb = AABB(Vector3(-90, -5, -330), Vector3(180, 30, 370)); add_child(trail)
 	cam.fov = FOV; cam.near = 0.3; cam.far = 60.0; add_child(cam); cam.current = true

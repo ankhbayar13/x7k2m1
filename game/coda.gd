@@ -140,7 +140,7 @@ func draw(ui: Control) -> void:
 		var a := smoothstep(0.0, 1.5, t) if l[1] == "" else 1.0; ui.draw_rect(Rect2(Vector2.ZERO, S), Color(0, 0, 0, a)); var m := smoothstep(0.0, 1.5, t) if l[1] == "" else 1.0; var W: Array = _seen_eyes(); _eyes(ui, (W[0] as Vector2).lerp(Vector2(S.x / 2, S.y * .40), m), lerpf(W[1], 1.0, m), 1.0)
 	if how == "ember": var f := smoothstep(0.0, 1.5, t); _eyes(ui, Vector2(S.x / 2, S.y * .40).lerp(Vector2(S.x * .533, S.y * .80), f * f * (3.0 - 2.0 * f)), 1.0 - .8 * f, 1.0 - smoothstep(1.3, 2.4, t))
 	if how == "card": _card(ui, k, S); return
-	var N: Node3D = D.munkh; var s: Rect2 = N.skip_box(); N._box(ui, s, Color(0.10, 0.11, 0.14, 0.72), Color(YELLOW, 0.7), 1.5, 18); D._text("Алгасах", s.get_center(), 14); if l[1] == "": return
+	var N: Node3D = D.munkh; var s: Rect2 = N.skip_box(); D.uge.skip(ui, s, "Алгасах"); if l[1] == "": return
 	D.road.box(ui, TAG[l[0]], l[0] in ["b", "u"], rows, l[1].length() if full else int(said), full, t)
 func _seen_eyes() -> Array:   # зурган дээрх нүдний дэлгэцийн байр, хэмжээ
 	var g := 1.0 + near * .22; var y := (1.62 * g + .35 + near * .35) * 14.6 / 9.0; var x := .245 * g * 26.0 / 16.0; var a: Vector2 = D.at(wall.position + Vector3(-x, y, 0)); var b: Vector2 = D.at(wall.position + Vector3(x, y, 0)); return [(a + b) / 2, a.distance_to(b) / (92.0 * D.u())]
@@ -159,5 +159,5 @@ func _card(ui: Control, k: float, S: Vector2) -> void:
 	ui.draw_colored_polygon(PackedVector2Array([Vector2(S.x / 2, y + 88 * k), Vector2(S.x / 2 + 6 * k, y + 96 * k), Vector2(S.x / 2, y + 104 * k), Vector2(S.x / 2 - 6 * k, y + 96 * k)]), Color(YELLOW, b))
 	_fit_text(ui, CREDIT, Vector2(S.x / 2, y + 150 * k), 14, Color(.86, .82, .74, b * .9), S.x - 80 * k)
 	D._text("Нууц %d/1" % (1 if D.nuuts.state == "done" else 0), Vector2(S.x / 2, y + 124 * k), 17, Color(1, .97, .88, b * .9))
-	if card > 5.2: var r := button(); D.munkh._box(ui, r, Color(0.42, 0.10, 0.10, .95), YELLOW, 2.5, 22); D._text("Үргэлжлүүлэх", r.get_center(), 19)
+	if card > 5.2: var r := button(); D.uge.pill(ui, r, "Үргэлжлүүлэх", false, 19)
 func _fit_text(ui: Control, s: String, p: Vector2, z: float, c: Color, wide: float) -> void: var w: float = D.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(z * D.u())).x; D._text(s, p, z * minf(1.0, wide / w), c)

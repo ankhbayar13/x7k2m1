@@ -133,14 +133,8 @@ func _follow(d: float) -> void:
 	var old: float = body.rotation_degrees.y; body.rotation.y = lerp_angle(body.rotation.y, deg_to_rad(yaw), 1.0 - exp(-d * (11.0 if not still else 4.0))); body.turn = wrapf(body.rotation_degrees.y - old, -180, 180) / maxf(d, 0.001); body.vel = lerpf(body.vel, real.length() / body.zoom, 1.0 - exp(-d * 14.0)); body.tip = body.tip.lerp(Vector3(-9, 0, 0) if still else Vector3.ZERO, 1.0 - exp(-d * 5.0)); body.step(d)
 
 # ---- бичвэр
-func _wrap(s: String) -> PackedStringArray:
-	var out: PackedStringArray = []; var w: float = text_box().size.x - 52 * D.u(); var f := int(19 * float(D.ts()) * D.u()); var cur := ""
-	for x in s.split(" "):
-		var n: String = x if cur == "" else cur + " " + x
-		if D.font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, f).x > w and cur != "": out.append(cur); cur = x
-		else: cur = n
-	out.append(cur); return out
-func text_box() -> Rect2: var k: float = D.u(); var h: float = (92 + 130 * (float(D.ts()) - 1.0)) * k; var w := minf(D.size.x - 120 * k, 640 * k); return Rect2((D.size.x - w) / 2, D.size.y - (20 if not _asks() else 76) * k - h, w, h)
+func _wrap(s: String) -> PackedStringArray: return D.uge.wrap(s)
+func text_box() -> Rect2: return D.uge.box(_asks())
 func _asks() -> bool:   # сонголттой мөр: хайрцаг өргөгдөж, товчнууд доор нь багтана, царай халхлахгүй
 	if D.flee.on: return D.flee.line >= 0 and D.flee.line < D.flee.seq.size() and D.flee.L_().size() > 6
 	for s in D.plays: if s.on: return s.has_method("talking") and s.talking() and s.L_().size() > 4
@@ -148,22 +142,17 @@ func _asks() -> bool:   # сонголттой мөр: хайрцаг өргөг
 func skip_box() -> Rect2: var k: float = D.u(); return Rect2(D.size.x - 148 * k, 16 * k, 92 * k, 36 * k)
 func _box(ui: Control, r: Rect2, c: Color, e: Color, w := 2.0, rad := 12.0) -> void: var k: float = D.u(); box.bg_color = c; box.border_color = e; box.set_border_width_all(maxi(1, roundi(w * k))); box.set_corner_radius_all(roundi(rad * k)); box.anti_aliasing = true; ui.draw_style_box(box, r)
 func draw(ui: Control) -> void:
-	var k: float = D.u(); var s := skip_box(); _box(ui, s, Color(0.10, 0.11, 0.14, 0.72), Color(YELLOW, 0.7), 1.5, 18); D._text("Алгасах", s.get_center(), 14)
+	var k: float = D.u(); var s := skip_box(); D.uge.skip(ui, s, "Алгасах")
 	if line < 0 or line >= LINES.size() or not LINES[line][0] in ["j", "m"]: return
-	var L: Array = LINES[line]; var r := text_box(); var j: bool = L[0] == "j"; _box(ui, r, Color(0.09, 0.08, 0.09, 0.90), YELLOW, 2.5, 14)
-	var n := "Жангар" if j else ("Мөнх" if line > 6 else "Хүү"); var tag := Rect2(r.position.x + 22 * k if j else r.end.x - 130 * k, r.position.y - 19 * k, 108 * k, 32 * k); _box(ui, tag, Color(0.16, 0.30, 0.62) if j else Color(0.68, 0.36, 0.10), YELLOW, 2.0, 16); D._text(n, tag.get_center(), 17)
-	var left: int = count if full else int(who().face.at); var f := int(19 * float(D.ts()) * k); var y := r.position.y + (r.size.y - (rows.size() - 1) * 26 * float(D.ts()) * k) / 2 + 9 * k
-	for q in rows:
-		if left > 0: ui.draw_string(D.font, Vector2(r.position.x + 26 * k, y), q.left(left), HORIZONTAL_ALIGNMENT_LEFT, -1, f, Color(1, 0.97, 0.90))
-		left -= q.length() + 1; y += 26 * float(D.ts()) * k
-	if full: var c := Vector2(r.end.x - 20 * k, r.end.y - 17 * k + 2.5 * k * sin(t * 6.0)); ui.draw_colored_polygon(PackedVector2Array([c + Vector2(-7, -5) * k, c + Vector2(7, -5) * k, c + Vector2(0, 5) * k]), YELLOW)
+	var L: Array = LINES[line]; var j: bool = L[0] == "j"
+	D.uge.talk(ui, text_box(), "Жангар" if j else ("Мөнх" if line > 6 else "Хүү"), Color(0.16, 0.30, 0.62) if j else Color(0.68, 0.36, 0.10), j, rows, L[1].length() if full else int(who().face.at), full, t)
 var word := ""; var word_t := 0.0     # явж байхад хэлэх ганц өгүүлбэр: тоглолт зогсохгүй
 func bark(s: String) -> void: word = s; word_t = 0.0; body.face.mood = "wow"; body.face.speak(s)
 func murmur(ui: Control) -> void:
 	if word == "": return
-	var k: float = D.u(); var z := 15.0; var w: float = D.font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, int(z * k)).x + 34 * k; var p: Vector2 = D.at(body.position + Vector3(0, 1.12, 0)) if not D.cam.is_position_behind(body.position) else Vector2(D.size.x / 2, D.size.y * .6)
+	var k: float = D.u(); var z := 16.0; var w: float = D.font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, int(z * k)).x + 34 * k; var p: Vector2 = D.at(body.position + Vector3(0, 1.12, 0)) if not D.cam.is_position_behind(body.position) else Vector2(D.size.x / 2, D.size.y * .6)
 	var c := Vector2(clampf(p.x, w / 2 + 12 * k, D.size.x - w / 2 - 12 * k), clampf(p.y - 14 * k, 120 * k, D.size.y - 128 * k)); var a := minf(1.0, minf(word_t * 6.0, (2.0 + word.length() * .055 - word_t) * 4.0))
-	_box(ui, Rect2(c - Vector2(w / 2, 17 * k), Vector2(w, 34 * k)), Color(0.09, 0.08, 0.09, 0.88 * a), Color(YELLOW, a), 2.0, 15); D._text(word, c, z, Color(1, .97, .9, a))
+	D.uge.flat(ui, Rect2(c - Vector2(w / 2, 17 * k), Vector2(w, 34 * k)), Color(D.uge.NAVY, .88 * a), Color(D.uge.GOLD, a), 1.6, 11); D._text(word, c, z, Color(D.uge.CREAM, a))
 func mark() -> void:   # нуугдаж байхад толгой дээр нь
 	if state != "hide" or D.trans >= 0.0 or not D.ehlel.fought: return
 	var to: Vector3 = body.position - D.hero.position; if to.length() < 7.0 and not D.cam.is_position_behind(body.position): D._text("!", D.at(body.position + Vector3(0, 0.92 + 0.04 * sin(Time.get_ticks_msec() * 0.005), 0)), 26, YELLOW)

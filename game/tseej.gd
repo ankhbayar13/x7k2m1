@@ -158,7 +158,7 @@ func _calm() -> void:   # тоглогчийн удирдлагыг зогсоо
 func begin(n: String) -> void: state = n; on = true; line = -1; _calm(); next()
 func next() -> void:
 	line += 1; t = 0.0; full = false; if line >= PLAY[state].size(): _over(); return
-	var l := L(); var H: Node3D = D.hero; var B: Node3D = D.munkh.body; H.face.hush(); B.face.hush(); body.face.hush(); H.face.mood = l[2]; B.face.mood = l[3]; body.face.mood = l[4]; rows = _wrap(l[1], D.munkh.text_box().size.x - 52 * D.u(), 19)
+	var l := L(); var H: Node3D = D.hero; var B: Node3D = D.munkh.body; H.face.hush(); B.face.hush(); body.face.hush(); H.face.mood = l[2]; B.face.mood = l[3]; body.face.mood = l[4]; rows = D.munkh._wrap(l[1])
 	H.gesture(D.munkh.GEST[l[5]] if l[0] == "j" and l[5] != "" else {}); H.hand = [2, 2] if l[0] == "j" and l[5] != "" else [0, 0]; H.hands(); B.gesture(D.munkh.GEST[l[5]] if l[0] == "m" and l[5] != "" else {}); body.gesture(T3.POSE[l[5]] if l[0] == "s" and l[5] != "" else {})
 	H.face.look = Vector2(0, -3) if l[0] == "hush" else Vector2(0.8, -0.6); B.face.look = Vector2(0.8, 0.0); body.face.look = Vector2(-0.6, 1.0)
 	if l[0] != "hush": who().speak(l[1])
@@ -299,20 +299,13 @@ func draw(ui: Control) -> void:
 	var k: float = D.u(); var N: Node3D = D.munkh
 	if state == "page": page(ui, PAGE, t); return
 	if state == "open": return
-	var s: Rect2 = N.skip_box(); N._box(ui, s, Color(0.10, 0.11, 0.14, 0.72), Color(YELLOW, 0.7), 1.5, 18); D._text("Гарах" if state == "puzzle" else "Алгасах", s.get_center(), 14)
+	var s: Rect2 = N.skip_box(); D.uge.skip(ui, s, "Гарах" if state == "puzzle" else "Алгасах")
 	if state == "puzzle": _guide(ui); return
 	var l := L(); if l[1] == "": return
-	var r: Rect2 = N.text_box(); N._box(ui, r, Color(0.09, 0.08, 0.09, 0.90), YELLOW, 2.5, 14); var j: bool = l[0] == "j"; var w := (108.0 if l[0] in ["j", "m"] else 142.0) * k; var tag := Rect2(r.position.x + 22 * k if j else r.end.x - 22 * k - w, r.position.y - 19 * k, w, 32 * k); var m: bool = l[0] == "m"; N._box(ui, tag, Color(0.16, 0.30, 0.62) if j else Color(0.68, 0.36, 0.10) if m else Color(0.13, 0.36, 0.24), YELLOW, 2.0, 16); D._text("Жангар" if j else "Мөнх" if m else "Алтанцээж", tag.get_center(), 17)
-	var c: int = l[1].length() if full else int(who().at); var y := r.position.y + (r.size.y - (rows.size() - 1) * 26 * float(D.ts()) * k) / 2 + 9 * k
-	for q in rows:
-		if c > 0: ui.draw_string(D.font, Vector2(r.position.x + 26 * k, y), q.left(c), HORIZONTAL_ALIGNMENT_LEFT, -1, int(19 * float(D.ts()) * k), Color(1, 0.97, 0.90))
-		c -= q.length() + 1; y += 26 * float(D.ts()) * k
-	if not full: return
-	if l[0] == "ask":
-		for i in 3: var b := answer_box(i); var no := wrong.has(i); N._box(ui, b, Color(0.12, 0.16, 0.22, 0.55 if no else 0.94), Color(0.5, 0.5, 0.5, 0.6) if no else YELLOW, 2.5, 22); D._text(ANSWERS[i], b.get_center(), 20, Color(0.7, 0.7, 0.7, 0.7) if no else Color(1, 0.97, 0.9))
-	else: var e := Vector2(r.end.x - 20 * k, r.end.y - 17 * k + 2.5 * k * sin(t * 6.0)); ui.draw_colored_polygon(PackedVector2Array([e + Vector2(-7, -5) * k, e + Vector2(7, -5) * k, e + Vector2(0, 5) * k]), YELLOW)
+	var j: bool = l[0] == "j"; var m: bool = l[0] == "m"; D.uge.talk(ui, N.text_box(), "Жангар" if j else "Мөнх" if m else "Алтанцээж", Color(0.16, 0.30, 0.62) if j else Color(0.68, 0.36, 0.10) if m else Color(0.13, 0.36, 0.24), j, rows, l[1].length() if full else int(who().at), full and l[0] != "ask", t)
+	if full and l[0] == "ask": for i in 3: D.uge.pill(ui, answer_box(i), ANSWERS[i], false, 20, wrong.has(i))
 func _guide(ui: Control) -> void:   # заавар нэг мөр, идэвхтэй толины хоёр сум, хүрэх ёстой толь дээр цагираг, хуруу
-	var k: float = D.u(); var N: Node3D = D.munkh; var f := int(18 * k); var w: float = D.font.get_string_size(HINT[step_], HORIZONTAL_ALIGNMENT_LEFT, -1, f).x + 44 * k; var b := Rect2((D.size.x - w) / 2, 14 * k, w, 40 * k); N._box(ui, b, Color(0.09, 0.08, 0.09, 0.82), YELLOW, 2.0, 18); D._text(HINT[step_], b.get_center(), 18)
+	var k: float = D.u(); var N: Node3D = D.munkh; var f := int(18 * k); var w: float = D.font.get_string_size(HINT[step_], HORIZONTAL_ALIGNMENT_LEFT, -1, f).x + 44 * k; var b := Rect2((D.size.x - w) / 2, 14 * k, w, 40 * k); D.uge.flat(ui, b, Color(D.uge.NAVY, .86), D.uge.GOLD, 1.8, 12); D._text(HINT[step_], b.get_center(), 18)
 	for i in 3: ui.draw_circle(Vector2(D.size.x / 2 + (i - 1) * 20 * k, 66 * k), 5 * k, YELLOW if i < step_ else Color(1, 1, 1, 0.35 + (0.4 * absf(sin(t * 3.0)) if i == step_ else 0.0)))
 	var m := at(F.MIRROR[step_]) + Vector3(0, .58, 0); var o: Vector2 = D.at(m); var r := 46.0 * k; var a := dir(ang[step_]); var e: Vector2 = (D.at(m + a * 1.2) - o).normalized(); var h := e.angle(); var pul := 1.0 + 0.05 * sin(t * 5.0)
 	for s in [-1.0, 1.0]:

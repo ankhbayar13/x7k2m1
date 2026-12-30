@@ -159,7 +159,7 @@ func _camera(d: float) -> void:
 # ---- зурах
 func draw(ui: Control) -> void:
 	var k: float = D.u(); var N: Node3D = D.munkh; for s in D.sparks: D.fx.spark(ui, s, k, 1.2)
-	var s: Rect2 = N.skip_box(); N._box(ui, s, Color(0.10, 0.11, 0.14, 0.72), Color(YELLOW, 0.7), 1.5, 18); D._text("Алгасах", s.get_center(), 14)
+	var s: Rect2 = N.skip_box(); D.uge.skip(ui, s, "Алгасах")
 	var l := L(); if l[1] != "": D.ard.box(ui, D.ard.TAG[l[0]], l[0] == "j", rows, l[1].length() if full else int(who().at), full, t)
 func mark() -> void:   # газрын зураг дээр: тайраагүй тор
 	if D.trans >= 0.0 or freed or not D.quest.won.has("boss"): return

@@ -198,7 +198,7 @@ func view() -> Array:
 		"puzzle": 
 			if phase == "bad": return [Vector3(.8, .1, F.DOCK[side].y + (1.3 if side == 0 else -.7)), 6.6 if wide else 8.6, 0.0, 40.0, 4.0]
 			var z: float = rf().position.z; return [Vector3(1.15, 0, z + lerpf(1.35, .15, smoothstep(-125.6, -129.2, z))), 7.6 if wide else 10.6, 0.0, 46.0, 3.0]
-		"after": return [at(NEST) + Vector3(-.6, .42, 0), 4.0, -8.0, 13.0, 2.4] if line == 0 else [D.hero.position + Vector3(.50, .12 if line == 2 else .32, 0), 3.7, 4.0, 10.0]
+		"after": return [at(NEST) + Vector3(-.6, .42, 0), 4.0, -8.0, 13.0, 2.4] if line == 0 else [D.hero.position + Vector3(.50, .16 if line == 2 else .32, 0), 5.0 if line == 2 else 3.7, 4.0, 10.0]
 		"give": return [D.hero.position + Vector3(.32, .28, 0), 2.3, 18.0, 13.0] if line == 0 else [at(Vector2(5.0, -132.8)) + Vector3(0, .45, 0), 4.0, -12.0, 9.0]
 		"home": return [at(Vector2(1.5, -131.95)) + Vector3(0, .46, 0), 3.5, 24.0, 11.0] if line < 2 else [at(Vector2(1.5, -131.2)) + Vector3(0, .42, 0), 4.6, 6.0, 15.0]
 	return [at(Vector2(3.4, -132.4)) + Vector3(0, .4, 0), 4.0, -4.0, 12.0]
