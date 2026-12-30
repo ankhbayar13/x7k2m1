@@ -75,11 +75,11 @@ func _rise() -> void:
 	for i in 16:
 		var v := Vector3(sin(a0 + i * TAU / 16), 0, cos(a0 + i * TAU / 16)); var q: Vector3 = D.field.solve(h + v * 1.9); var s := -(q - h - v * 1.9).length() * 6.0 - absf(q.y - h.y) * 4.0 - i * .02 - (3.0 if Vector2(q.x, q.z).distance_to(F.NUUTS) < .9 else 0.0); for w in D.field.solid: var g: float = Vector2(q.x, q.z).distance_to(w[0]) - w[1]; if g < 1.5: s -= (1.5 - g) * (1.0 + w[1] * 2.0)
 		if s > best: best = s; spot = q
-	foe.position = spot; foe.home = spot; foe.goal = spot; foe.rotation.y = atan2(h.x - spot.x, h.z - spot.z); foe.lift = 0.0; foe.play("under"); foe.shown = 0.0; foe.fade(0.0); foe.visible = false
+	foe.position = spot; foe.home = spot; foe.goal = spot; foe.rotation.y = atan2(h.x - spot.x, h.z - spot.z); foe.lift = 0.0; foe.play("under"); foe._veil(0.0); foe.fade(0.0); foe.visible = false
 	if met: begin("rise", [RISE[2], RISE[4]])
 	else: begin("rise", RISE if pair() else [RISE[0], RISE[2], RISE[3], RISE[4]])
 	met = true; D.duu.play("fog", .9, .8)
-func started(_l: Array) -> void: quiet = {"look": 2.0, "rise": 2.5, "draw": 1.0, "bow": 2.3, "melt": 3.0}.get(L_()[3], 1.9)
+func started(_l: Array) -> void: quiet = {"look": 2.0, "rise": 2.5, "draw": 1.0, "bow": 3.9, "melt": 3.0}.get(L_()[3], 1.9)
 func stage(d: float) -> void:
 	var H: Node3D = D.hero; var M: Node3D = D.munkh.body; var k: String = L_()[3] if talking() else ""; H.vel = 0.0; H.turn = 0.0; var h: Vector3 = H.position; var P := Vector2(h.x, h.z); var S := Vector2(spot.x, spot.z)
 	if pair(): var side_ := (h - spot).normalized(); go(M, D.field.solve(h + side_ * .75 + side_.cross(Vector3.UP) * .55), yaw_to(M.position, spot), d, 2.2)
@@ -99,17 +99,23 @@ func stage(d: float) -> void:
 		"back":
 			foe.visible = true; H.hand = [0, 0]
 			if k == "melt":
-				var u := smoothstep(.1, .9, t); foe.shown = 1.0 - u; _melt(d, u); foe.visible = u < 1.0; var w := smoothstep(.95, 1.9, t)
+				var u := smoothstep(.1, .9, t); _melt(d, u); foe.visible = u < 1.0; var w := smoothstep(.95, 1.9, t)
 				if t > .85 and t < 2.3: man.visible = true; lay(man, S.lerp(P, w), (S - P).normalized().rotated(wrapf(SUN.angle() - (S - P).angle(), -PI, PI) * smoothstep(1.7, 2.2, t)), 1.3, 1.3); man.material_override.set_shader_parameter("wave", 0.0); man.material_override.set_shader_parameter("a", .95 * smoothstep(.85, 1.0, t) * (1.0 - smoothstep(2.1, 2.3, t)))
 				if t >= 1.9 and t - d < 1.9: _blob(true); D.fx.burst(h + Vector3(0, .1, 0), Vector3.UP, "suuder", 16, 1.6); D.duu.play("mirror", 1.0, .8); jolt_ = 1.0
 				H.mat.set_shader_parameter("glow_", 0.0); jolt_ = maxf(0.0, jolt_ - d * 1.5)
 			elif not talking() or line > 2: foe.visible = false
-			else: foe.t = maxf(foe.t, .6); foe.rotation.y = atan2(h.x - spot.x, h.z - spot.z); foe.step(d); if k == "bow": foe.body.tip = Vector3(22.0 * smoothstep(.5, 1.1, t) * (1.0 - smoothstep(1.6, 2.1, t)), 0, 0)
+			else: foe.t = maxf(foe.t, .6); foe.rotation.y = atan2(h.x - spot.x, h.z - spot.z); _bare(d, k)
+func _bare(d: float, k: String) -> void:   # харанхуй нь хуурч, хар хувцас нь анх удаа ил гарна; дараа нь бөхийнө
+	foe.step(d); if k != "bow": foe._veil(1.0); return
+	foe._veil(clampf((t - .7) / 1.4, 0.0, 1.0)); foe.body.tip = Vector3(22.0 * smoothstep(2.3, 2.9, t) * (1.0 - smoothstep(3.3, 3.8, t)), 0, 0); foe.body.face.mood = "angry" if t < 1.4 else "calm"
+	if t > .7 and t < 1.9 and int(t / .16) != int((t - d) / .16): D.fx.burst(spot + Vector3(0, .1 + .9 * (t - .7), 0), Vector3.UP, "suuder", 6, 1.3)
+	if t >= .7 and t - d < .7: D.duu.play("fog", .9, 1.2)
+	if t >= 1.9 and t - d < 1.9: D.duu.play("mirror", .9, 1.1)
 var jolt_ := 0.0
 func _foe(d: float, a: float, l: float) -> void:   # газраас босно
 	var u := smoothstep(0.0, l, a); if foe.act != "idle": foe.play("idle")
-	foe.step(d); foe.shown = smoothstep(.45, 1.0, u); foe._uni("shown", foe.shown); foe.root.visible = u > .01; foe.root.scale = Vector3(1.0 + .4 * (1.0 - u), maxf(.02, u), 1.0 + .4 * (1.0 - u)); foe.flat = 1.0 - u
-func _melt(d: float, u: float) -> void: foe.step(d); foe._uni("shown", 1.0 - u); foe.shown = 1.0 - u; foe.root.scale = Vector3(1.0 + .4 * u, maxf(.02, 1.0 - u), 1.0 + .4 * u); foe.flat = u
+	foe.step(d); foe.root.visible = u > .01; foe.root.scale = Vector3(1.0 + .4 * (1.0 - u), maxf(.02, u), 1.0 + .4 * (1.0 - u)); foe.flat = 1.0 - u
+func _melt(d: float, u: float) -> void: foe.step(d); foe._veil(1.0 - u); foe.root.scale = Vector3(1.0 + .4 * u, maxf(.02, 1.0 - u), 1.0 + .4 * u); foe.flat = u
 func view() -> Array:
 	var h: Vector3 = D.hero.position; var a := yaw_to(h, spot); var k: String = L_()[3] if talking() else ""; var m := (h + spot) / 2
 	if scene == "rise":
@@ -123,12 +129,12 @@ func view() -> Array:
 func closed(n: String) -> void:
 	leave()
 	if n == "rise":   # тулаан: tul3.gd _suuder
-		_blob(false); foe.on = true; foe.visible = true; foe.play("idle"); foe.shown = 1.0; foe._uni("shown", 1.0); D.hero.armed = true; D.peace = 0.0; out = true; D.mob = foe; D.f3.touch(foe, false)
+		_blob(false); foe.on = true; foe.visible = true; foe.play("idle"); foe._veil(0.0); D.hero.armed = true; D.peace = 0.0; out = true; D.mob = foe; D.f3.touch(foe, false)
 	else:
 		foe.visible = false; _blob(true); state = "done"; if not D.bag.have.get("har", 0) and not D.bag.worn.values().has("har"): D.bag._give("har", 1); D.bag.fresh += 1; D.bag.say("har", "Хар сүүдрийн хувцас цүнхэнд орлоо"); D.duu.play("chest", .8)
 		D.save.now()
 func after(won: bool) -> void:   # tul3.gd _end-ээс
 	out = false; foe.on = false
 	if not won: foe.visible = false; _blob(true); D.peace = 5.0; return
-	state = "done"; spot = D.field.solve(D.hero.position + Basis(Vector3.UP, D.hero.rotation.y) * Vector3(0, 0, 1.35)); foe.position = spot; foe.visible = true; foe.fade(0.0); foe.play("die"); foe.t = .6; D.hero.armed = false; begin("back", BACK if pair() else BACK.slice(0, 3))
+	state = "done"; spot = D.field.solve(D.hero.position + Basis(Vector3.UP, D.hero.rotation.y) * Vector3(0, 0, 1.35)); foe.position = spot; foe.visible = true; foe.fade(0.0); foe.play("die"); foe.t = .6; foe._veil(0.0); foe.body.face.mood = "angry"; D.hero.armed = false; begin("back", BACK if pair() else BACK.slice(0, 3))
 func skip() -> void: finish()
