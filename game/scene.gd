@@ -27,7 +27,7 @@ func pressed() -> void: pass                            # тэр товчийг 
 func started(_l: Array) -> void: pass
 func begin(n: String, L: Array) -> void:   # L хоосон бол яриагүй үзэгдэл: удамшигч өөрөө finish() дуудна
 	if not on:
-		D.joy_id = -1; D.joy = Vector2.ZERO; D.press.clear(); D.grab.clear(); D.want = ""; D.low = false; D.v = Vector3.ZERO; D.jv = 0.0; D.hero.duck = 0.0; D.hero.lift = 0.0; D.bag.toast = []; D.hist.clear(); (D.trail.mesh as ImmediateMesh).clear_surfaces(); D.stop = 0.0
+		D.joy_id = -1; D.joy = Vector2.ZERO; D.press.clear(); D.grab.clear(); D.want = ""; D.low = false; D.v = Vector3.ZERO; D.jv = 0.0; D.hero.duck = 0.0; D.hero.lift = 0.0; D.bag.hush(); D.hist.clear(); (D.trail.mesh as ImmediateMesh).clear_surfaces(); D.stop = 0.0
 		if D.hero.armed: D.hero.act("sheath")
 		elif D.hero.act_name != "": D.hero.act_name = ""
 		if pair(): D.munkh.body.armed = false; D.munkh.body.duck = 0.0; D.munkh.body.lift = 0.0

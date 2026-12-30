@@ -66,7 +66,7 @@ func step(d: float) -> void:
 		if r < 1.7 and D.ehlel.fought and D.trans < 0.0 and D.spot.is_empty() and D.hero.lift < 0.02 and not D.hero.act_name in ["roll", "flip", "hop", "vault"] and absf(to.y) < 0.6: begin()
 	elif state == "follow": _follow(d)
 func begin() -> void:
-	state = "talk"; line = -1; mix = 0.0; pos = D.cam.position; D.joy_id = -1; D.joy = Vector2.ZERO; D.press.clear(); D.grab.clear(); D.want = ""; D.low = false; D.v = Vector3.ZERO; D.hero.duck = 0.0; D.bag.toast = []
+	state = "talk"; line = -1; mix = 0.0; pos = D.cam.position; D.joy_id = -1; D.joy = Vector2.ZERO; D.press.clear(); D.grab.clear(); D.want = ""; D.low = false; D.v = Vector3.ZERO; D.hero.duck = 0.0; D.bag.hush()
 	if D.hero.armed: D.hero.act("sheath")
 	elif D.hero.act_name != "": D.hero.act_name = ""
 	aim = D.look + Vector3(0, 0.5, 0); far = D.dist; turn = 0.0; lift = D.tilt; yj = 52.0; ym = -50.0; next()

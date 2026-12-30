@@ -46,7 +46,7 @@ func step(d: float) -> void:   # хэсэх үед кадр бүрд
 	if seen.has("seal") and not chest and Vector2(h.x - box_.position.x, h.z - box_.position.z).length() < 1.4: chest = true; D.bag.say("", "Авдар онгойлоо!"); D.duu.play("chest", .9)
 	# нууц хуудас: хоёр баатрын хуудсыг цуглуулсны дараа, чөлөөтэй болоход
 	if not seen.has("page") and D.tseej.done and D.hongor.saved() and D.hongor.gone:
-		wait += d; if wait > 3.0 and D.quest.free_() and D.bag.toast.is_empty(): begin("page", []); D.duu.play("page", .9)
+		wait += d; if wait > 3.0 and D.quest.free_() and D.bag.quiet(): begin("page", []); D.duu.play("page", .9)
 	else: wait = 0.0
 func _lid(d: float) -> void:
 	var was := opened; opened = minf(1.0, opened + d / 0.7); lid.rotation.x = -1.95 * (1.0 - pow(1.0 - opened, 3.0)) - 0.12 * sin(opened * PI)

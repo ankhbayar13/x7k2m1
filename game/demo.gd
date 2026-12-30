@@ -462,7 +462,7 @@ func _leave() -> void:
 	var won := mhp <= 0.0; fight = false; field.visible = true; sling.finish(); hongor.fight_end(); ach.end(); arena.visible = false; env.background_color = field.sky(); hero.land = Field.height; hero.position = back; yaw = back_yaw; hero.rotation_degrees.y = yaw; hero.act_name = ""; hero.lift = 0.0; hero.spr.clear(); v = Vector3.ZERO; over = 0.0; nums.clear(); peace = 3.5; calm = minf(calm, 5.0)
 	foes.finish(won); power.stop(); look = hero.position; _camera(1.0); if won: quest.won[mob.kind] = true
 	if won and mob.kind == "avarga": saga.begin("heal")
-	elif won: bag.drop(fell)
+	elif won: bag.drop(fell, mob.big)
 func bind(n: int) -> void:   # Ойн аваргын үндэс ороолоо
 	foes.bound = n; hero.act_name = ""; hero.lift = 0.0; jv = 0.0; low = false; v = Vector3.ZERO; want = ""; combo = 0; coil.position = hero.position; coil.visible = true; stop = 0.05; punch = 0.6
 func unbind() -> void:

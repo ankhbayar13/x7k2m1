@@ -4,6 +4,7 @@ extends Node3D
 const I := preload("res://items.gd")
 const J := preload("res://d3/jangar3d.gd")
 const Tex := preload("res://tex.gd")
+const Uut := preload("res://uut.gd")
 const AT := Vector3(60, 0, 0)          # doll зогсох газар
 const BG := Color(0.215, 0.235, 0.285)
 const CELL := Vector2(94, 88)
@@ -27,6 +28,9 @@ var fresh := 0                 # хараагүй шинэ зүйл
 var lying: Array = []          # газар дээр: [зүйл, node, хугацаа]
 var kills := 0
 var toast: Array = []          # [зураг, бичвэр, хугацаа]
+var card: Array = []           # уутнаас гарсан хувцас дэлгэцэнд: [зүйл, түвшин, мөр, хугацаа, уутны байрлал]
+var opening: Array = []        # нээгдэж байгаа уутнууд
+var after: Array = []          # [хэдэн секундийн дараа, газар дээрх мөр]: Мөнхийн үг
 var note := ""
 var diff := {}                 # сүүлийн солилтоор үзүүлэлт хэд өөрчлөгдсөн
 var diff_t := 0.0
@@ -43,9 +47,11 @@ func _ready() -> void:
 	var c := CylinderMesh.new(); c.top_radius = 0.27; c.bottom_radius = 0.27; c.height = 0.02; c.radial_segments = 48; disc.mesh = c; disc.position = AT - Vector3(0, 0.012, 0); disc.material_override = D._mat("shader_type spatial; render_mode unshaded; void fragment(){ ALBEDO = vec3(.022, .026, .038); }"); add_child(disc)
 	for g in I.GROUND: _lay(g[0], D.field.solve(Vector3(g[1], D.Field.height(g[1], g[2]), g[2])))
 	doll.position = D.hero.position; doll.visible = true   # warm() хүртэл нэг удаа зурагдана
-func keep() -> Dictionary: return {"worn": worn, "have": have, "lvl": lvl, "fresh": fresh, "kills": kills, "ground": I.GROUND.size(), "lying": lying.map(func(w): return [w[0], snappedf(w[3].x, 0.01), snappedf(w[3].y, 0.01), snappedf(w[3].z, 0.01)])}
+func keep() -> Dictionary: return {"worn": worn, "have": have, "lvl": lvl, "fresh": fresh, "kills": kills, "ground": I.GROUND.size(), "lying": lying.map(func(w): return [w[0], snappedf(w[3].x, 0.01), snappedf(w[3].y, 0.01), snappedf(w[3].z, 0.01)] + ([1] if w[1] is Uut and w[1].big else []))}
 func restore(d: Dictionary) -> void:
 	for w in lying: w[1].queue_free()
+	for u in opening: u.queue_free()
+	opening.clear(); after = []; card = []
 	lying.clear(); worn = {}; have = {}; fresh = int(d.get("fresh", 0)); kills = int(d.get("kills", 0)); var W: Dictionary = d.get("worn", {}); var X: Dictionary = d.get("have", {})
 	lvl = {}; var V: Dictionary = d.get("lvl", {}); for n in V: if n in I.LEVELS: lvl[n] = clampi(int(V[n]), 1, 3)
 	var was := not d.has("lvl"); var A := {"muruvch": "huyag", "gutal2": "gutal"} if was else {}   # түвшин нэмэгдэхээс өмнөх хадгалалт: үслэг мөрөвч -> хуяг, хөнгөн гутал -> 2-р түвшний гутал
@@ -56,7 +62,7 @@ func restore(d: Dictionary) -> void:
 		if not n in I.LEVELS: have[n] = int(X[k])
 		elif not owns(n): have[n] = 1
 	for w in d.get("lying", []):
-		var n: String = A.get(w[0], w[0]); if I.ITEM.has(n) and not (was and I.ITEM[n][1] != "" and not A.has(w[0]) and w[0] != "bugui2"): _lay(n, Vector3(w[1], w[2], w[3]))   # хуучин ойд газарт хэвтэж байсан хувцас алга болно
+		var n: String = A.get(w[0], w[0]); if I.ITEM.has(n) and not (was and I.ITEM[n][1] != "" and not A.has(w[0]) and w[0] != "bugui2"): _lay(n, Vector3(w[1], w[2], w[3]), w.size() > 4)   # хуучин ойд газарт хэвтэж байсан хувцас алга болно
 	for i in range(maxi(0, int(d.get("ground", 0)) - (4 if was else 0)), I.GROUND.size()): var g: Array = I.GROUND[i]; _lay(g[0], D.field.solve(Vector3(g[1], D.Field.height(g[1], g[2]), g[2])))   # хадгалснаас хойш нэмэгдсэн зүйлс
 	dress()
 func warm() -> void: doll.position = AT; doll.visible = open; disc.visible = open
@@ -73,27 +79,44 @@ func effect(n: String) -> String:
 	return I.USE.get(n, ["Өмсөхгүй"])[0]
 
 # ---- газар дээрх зүйл
-func _lay(n: String, p: Vector3) -> void:
+func _lay(n: String, p: Vector3, big := false) -> void:   # мангасаас унадаг хувцас үргэлж уутандаа, бусад нь зургаараа
+	if n in I.DROP: var u := Uut.new(big); u.base = p; u.position = p; D.field.add_child(u); lying.append([n, u, 0.0, p]); return
 	if pick_shader == null: pick_shader = Shader.new(); pick_shader.code = PICK
 	var m := ShaderMaterial.new(); m.shader = pick_shader; var P := Tex.pic(n, ahead(n)); m.set_shader_parameter("tex", P[0]); m.set_shader_parameter("at", P[1].position); m.set_shader_parameter("size", P[0].get_size())
 	var q := MeshInstance3D.new(); var mesh := QuadMesh.new(); mesh.size = Vector2(0.62, 0.62); q.mesh = mesh; q.material_override = m; q.position = p; D.field.add_child(q); lying.append([n, q, 0.0, p])
 func next_() -> String:   # дараа нь юу унах: шинэ хувцас, дараа нь түвшин ахиулах. Газарт авалгүй үлдээснээ давтахгүй
 	for up in [false, true]: for n in I.DROP: if owns(n) == up and level(n) < (I.TOP if up else 9) and not lying.any(func(w): return w[0] == n): return n
 	return ""
-func drop(p: Vector3) -> void:   # мангас ялсны дараа
+func drop(p: Vector3, big := false) -> void:   # мангас ялсны дараа. p мангасын унасан газар
 	kills += 1; var n := next_(); if n == "": return
 	var h: Vector3 = D.hero.position; var to := p - h; to.y = 0.0; if to.length() < 0.05: to = Vector3.LEFT
 	var best := h; for i in 8:   # Жангараас 0.9 зайд, саадгүй газар
 		var q: Vector3 = D.field.solve(h + to.normalized().rotated(Vector3.UP, i * PI / 4) * 0.9); best = q; if q.distance_to(h) > 0.7 and absf(q.y - h.y) < 0.5: break
-	_lay(n, best); lying[-1].append(true); say(n, "Мангасаас %s уналаа" % I.ITEM[n][0].to_lower() if not owns(n) else "Мангасаас %s уналаа: түвшин ахина" % I.ITEM[n][0].to_lower())
+	_lay(n, best, big); lying[-1].append(true); var a := Vector3(p.x, best.y, p.z); lying[-1][1].from = best + (a - best).limit_length(2.2); say("", "Мангасаас алтан уяатай уут уналаа" if big else "Мангасаас уут уналаа"); D.duu.play("cloth", .7, .8)
 func say(n: String, s: String) -> void: toast = [n, s, 2.6]
+func quiet() -> bool: return toast.is_empty() and card.is_empty()
+func low() -> float: return 114.0 if not card.is_empty() else 106.0 if not toast.is_empty() else 0.0   # дэлгэцийн дээд голын мэдэгдэл хаа хүрч байгаа (D.u() нэгж)
+func hush() -> void:   # үзэгдэл эхлэхэд
+	toast = []; card = []
+	for u in opening: u.queue_free()
+	opening.clear()
 func step(d: float) -> void:
 	clock += d; if not toast.is_empty(): toast[2] -= d; D.ui.queue_redraw(); if toast[2] <= 0.0: toast = []
 	var h: Vector3 = D.hero.position + Vector3(0, D.hero.lift, 0); D.field.chest_step(self, h, d)
 	for w in lying.duplicate():
-		w[2] += d; var q: MeshInstance3D = w[1]; q.position = w[3] + Vector3(0, 0.36 + 0.04 * sin(clock * 2.6 + w[3].x) + 0.5 * maxf(0.0, sin(minf(w[2] * 2.2, 1.0) * PI)), 0); q.rotation.x = -deg_to_rad(D.tilt); q.material_override.set_shader_parameter("when", clock)
-		var o: Vector3 = h - w[3]
-		if w[2] > 0.6 and Vector2(o.x, o.z).length() < 0.48 and o.y > -0.3 and o.y < 0.7: lying.erase(w); q.queue_free(); take(w[0]); _ours(w)
+		w[2] += d; var o: Vector3 = h - w[3]; var near: bool = w[2] > 0.6 and Vector2(o.x, o.z).length() < 0.48 and o.y > -0.3 and o.y < 0.7
+		if w[1] is Uut:
+			w[1].tick(d, clock); if near: lying.erase(w); _unpack(w)
+			continue
+		var q: MeshInstance3D = w[1]; q.position = w[3] + Vector3(0, 0.36 + 0.04 * sin(clock * 2.6 + w[3].x) + 0.5 * maxf(0.0, sin(minf(w[2] * 2.2, 1.0) * PI)), 0); q.rotation.x = -deg_to_rad(D.tilt); q.material_override.set_shader_parameter("when", clock)
+		if near: lying.erase(w); q.queue_free(); take(w[0])
+	for u in opening.duplicate(): if u.tick(d, clock): opening.erase(u); u.queue_free()
+	if not after.is_empty(): after[0] -= d; if after[0] <= 0.0: var w: Array = after[1]; after = []; _ours(w)
+	if not card.is_empty(): card[3] += d; D.ui.queue_redraw(); if card[3] > SHOW: card = []
+const SHOW := 3.4
+func _unpack(w: Array) -> void:   # уут задарна: хувцас нь тэр даруй цүнхэнд орно, зураг, нэр, тоо нь дэлгэцэнд гарна
+	var n: String = w[0]; var up := owns(n); take(n); toast = []; card = [n, level(n), "%d-р түвшинд хүрлээ" % level(n) if up else "Шинэ хувцас", 0.0, w[3]]; w[1].start(); opening.append(w[1]); D.duu.play("rope", .7, 1.5); D.duu.play("orb", .8, 1.0, .25); after = [1.5, w]
+	for i in 3: D.fx.burst(w[3] + Vector3(0, .25 + .1 * i, 0), Vector3.UP, "ervee", 5, 1.6)
 
 func take(n: String) -> void:   # авах: байгаа хувцас дахин олдвол түвшин нь ахина
 	fresh += 1; if n in I.LEVELS and owns(n): lvl[n] = mini(level(n) + 1, 3); say(n, "%s %d-р түвшинд хүрлээ" % [full(n), level(n)]); D.duu.play("orb", .8); return
@@ -188,7 +211,15 @@ func _stats(ui: Control) -> void:
 func draw_button(ui: Control, p: Vector2, r: float) -> void:
 	var k: float = D.u(); _icon(ui, "tsunh", Rect2(p - Vector2(24, 25) * k, Vector2(48, 48) * k)); D._text("Цүнх", p + Vector2(0, r + 10 * k), 13)
 	if fresh > 0: var q := p + Vector2(23, -21) * k; ui.draw_circle(q, 11 * k, Color(0.82, 0.20, 0.14)); D._text(str(fresh), q, 13)
+func draw_card(ui: Control) -> void:   # уутнаас гарсан хувцас: зураг нь уутнаас хөөрч ирээд, нэр, тоо нь дэлгэгдэнэ
+	if card.is_empty() or card[3] < .22: return
+	var k: float = D.u(); var c := Vector2(D.size.x / 2, 60 * k); var a := 1.0 - smoothstep(SHOW - .35, SHOW, card[3]); var u := clampf((card[3] - .22) / .42, 0.0, 1.0); u = 1.0 - pow(1.0 - u, 3.0); var v := smoothstep(.50, .75, card[3]); var n: String = card[0]; var name_ := full(n)
+	var fx: String = effect(n); var w: float = maxf(D.font.get_string_size(name_, HORIZONTAL_ALIGNMENT_LEFT, -1, int(21 * k)).x, D.font.get_string_size(fx, HORIZONTAL_ALIGNMENT_LEFT, -1, int(17 * k)).x + 2 * k); w = maxf(w, D.font.get_string_size(card[2], HORIZONTAL_ALIGNMENT_LEFT, -1, int(14 * k)).x) + 14 * k; var full_: float = w + 104 * k
+	if v > 0.0: var r := Rect2(c.x - full_ / 2 * v, c.y - 48 * k, full_ * v, 96 * k); box.bg_color = Color(0.10, 0.11, 0.14, 0.90 * a * v); box.border_color = Color(YELLOW, 0.9 * a * v); box.set_border_width_all(maxi(1, int(2 * k))); box.set_corner_radius_all(int(16 * k)); box.anti_aliasing = true; ui.draw_style_box(box, r)
+	var from: Vector2 = D.at(card[4] + Vector3(0, .3, 0)) if not D.cam.is_position_behind(card[4]) else c; var seat := c + Vector2(-full_ / 2 + 52 * k, 0) * v; var p := from.lerp(seat, u) - Vector2(0, sin(u * PI) * 40 * k); var z := lerpf(26, lerpf(112, 82, v), u) * k; _icon(ui, n, Rect2(p - Vector2(z, z) / 2, Vector2(z, z)), Color(1, 1, 1, a), maxi(1, card[1]))
+	if v > .6: var b := a * (v - .6) / .4; var x: float = c.x - full_ / 2 + 98 * k + (w - 14 * k) / 2; D._text(card[2], Vector2(x, c.y - 26 * k), 14, Color(YELLOW, b)); D._text(name_, Vector2(x, c.y - 1 * k), 21, Color(1, .97, .9, b)); D._text(fx, Vector2(x, c.y + 26 * k), 17, Color(.55, .92, .50, b))
 func draw_toast(ui: Control) -> void:
+	draw_card(ui)
 	if toast.is_empty(): return
 	var k: float = D.u(); var a := clampf(toast[2] / 0.4, 0.0, 1.0); var w: float = D.font.get_string_size(toast[1], HORIZONTAL_ALIGNMENT_LEFT, -1, int(16 * k)).x; var c := Vector2(D.size.x / 2, 78 * k); box.bg_color = Color(0.10, 0.11, 0.14, 0.82 * a); box.border_color = Color(YELLOW, 0.8 * a); box.set_border_width_all(maxi(1, int(1.5 * k))); box.set_corner_radius_all(int(20 * k)); ui.draw_style_box(box, Rect2(c.x - w / 2 - 34 * k, c.y - 21 * k, w + 60 * k, 42 * k))
 	if toast[0] == "": D._text(toast[1], c, 16, Color(1, 0.97, 0.9, a)); return

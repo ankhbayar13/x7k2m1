@@ -27,8 +27,8 @@ func old(_j: Dictionary) -> void: known = ["old"]   # хуучин хадгал�
 # ---- хэсэх үед
 func step(d: float) -> void:
 	var S := strikes(); if known.is_empty() or known == ["old"] or known.size() > S.size(): known = S
-	elif S.size() > known.size() and D.bag.toast.is_empty() and D.peace > 0.0: var n: String = S.filter(func(s): return not s in known)[0]; known = known + [n]; D.bag.say("", "Шинэ цохилт: %s" % NAME[n].to_lower()); D.duu.play("orb", .9)
-	hold = hold + d if due() and idle_() and not D.hero.busy() and D.bag.toast.is_empty() else 0.0
+	elif S.size() > known.size() and D.bag.quiet() and D.peace > 0.0: var n: String = S.filter(func(s): return not s in known)[0]; known = known + [n]; D.bag.say("", "Шинэ цохилт: %s" % NAME[n].to_lower()); D.duu.play("orb", .9)
+	hold = hold + d if due() and idle_() and not D.hero.busy() and D.bag.quiet() else 0.0
 	if hold > .8: hold = 0.0; begin("pick", []); cur = 0; got = -1; got_t = 0.0; D.duu.play("panel", .7)
 
 # ---- шагнал сонгох

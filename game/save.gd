@@ -61,7 +61,7 @@ func load_text(s: String) -> bool:
 		var d: Variant = j.parts.get(key(n))
 		if d is Dictionary: n.restore(d)
 		elif n.has_method("old"): n.old(j)   # энэ хэсэг нэмэгдэхээс өмнөх хадгалалт
-	var H: Node3D = D.hero; H.spr.clear(); H.act_name = ""; D.v = Vector3.ZERO; D.peace = 2.5; D.bag.toast = []; D.look = H.position; D._camera(1.0); moved = false; D.quest.sync(); D.duu.hush = 3; core = JSON.stringify(data()); last = text(data()); D.ui.queue_redraw(); return true
+	var H: Node3D = D.hero; H.spr.clear(); H.act_name = ""; D.v = Vector3.ZERO; D.peace = 2.5; D.bag.hush(); D.look = H.position; D._camera(1.0); moved = false; D.quest.sync(); D.duu.hush = 3; core = JSON.stringify(data()); last = text(data()); D.ui.queue_redraw(); return true
 
 # богино ойн хадгалалт: явцаар нь шинэ газарт тавина, унасан зүйлсийг хөлд нь
 func _moved(j: Dictionary) -> void:

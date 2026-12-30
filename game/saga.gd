@@ -104,7 +104,7 @@ func meet(f: Node3D) -> bool:   # тулааны өмнөх яриа, нэг у�
 	if met: return false
 	met = true; begin("meet"); return true
 func begin(n: String) -> void:
-	name_ = n; on = true; play = PLAY[n].filter(func(q): return q.size() < 8 or D.hongor.gift()); fig = D.foes.all[-2] if n == "giant" else D.foes.avarga(); line = -1; var H: Node3D = D.hero; var B: Node3D = D.munkh.body; D.joy_id = -1; D.joy = Vector2.ZERO; D.press.clear(); D.grab.clear(); D.want = ""; D.low = false; D.v = Vector3.ZERO; H.duck = 0.0; H.lift = 0.0; D.jv = 0.0; B.duck = 0.0; D.bag.toast = []
+	name_ = n; on = true; play = PLAY[n].filter(func(q): return q.size() < 8 or D.hongor.gift()); fig = D.foes.all[-2] if n == "giant" else D.foes.avarga(); line = -1; var H: Node3D = D.hero; var B: Node3D = D.munkh.body; D.joy_id = -1; D.joy = Vector2.ZERO; D.press.clear(); D.grab.clear(); D.want = ""; D.low = false; D.v = Vector3.ZERO; H.duck = 0.0; H.lift = 0.0; D.jv = 0.0; B.duck = 0.0; D.bag.hush()
 	if H.armed and map(): H.act("sheath")
 	elif H.act_name != "": H.act_name = ""
 	aim = D.cam.position - D.cam.global_basis.z * D.dist; far = D.dist; turn = 0.0; lift = D.tilt; D.sling._drop(); D.sling._clear(); B.gesture({}); B.armed = false

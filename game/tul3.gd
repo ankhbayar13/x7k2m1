@@ -138,7 +138,7 @@ func _end() -> void:   # ялагдвал манангийн ард, ялбал 
 	if won:
 		D.quest.won[m.kind] = true
 		if m.kind == "avarga": D.saga.begin("heal"); return
-		if D.mob.kind != "suuder": D.bag.drop(D.fell)
+		if D.mob.kind != "suuder": D.bag.drop(D.fell, m.big)
 	D.ard.fight_out(was_, won); if D.mob.kind == "suuder": D.nuuts.after(won)
 	D.ui.queue_redraw()
 

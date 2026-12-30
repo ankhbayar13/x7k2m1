@@ -126,10 +126,10 @@ func _guide(d: float) -> void:
 	if not D.cam.is_position_behind(g):
 		var foot: Vector2 = D.at(g + Vector3(0, minf(up, 1.2) * 0.5, 0))
 		if Rect2(Vector2.ZERO, S).grow_individual(-20 * k, 0.0, -20 * k, -20 * k).has_point(foot):
-			mark = D.at(g + Vector3(0, up, 0)); mark = Vector2(clampf(mark.x, 30 * k, S.x - 30 * k), maxf(mark.y, (70 if D.bag.toast.is_empty() or absf(mark.x - S.x / 2) > 230 * k else 146) * k)); pin = Vector2.INF; dir = Vector2.ZERO; return
+			mark = D.at(g + Vector3(0, up, 0)); mark = Vector2(clampf(mark.x, 30 * k, S.x - 30 * k), maxf(mark.y, (70 if D.bag.quiet() or absf(mark.x - S.x / 2) > 230 * k else D.bag.low() + 40) * k)); pin = Vector2.INF; dir = Vector2.ZERO; return
 	var c: Vector2 = D.at(h + Vector3(0, 0.5, 0)); var a := Vector3(to.x - h.x, 0, to.y - h.z); if a.length() < 0.05: return
 	var w: Vector2 = (D.at(h + Vector3(0, 0.5, 0) + a.normalized() * 0.5) - c).normalized(); dir = w if dir == Vector2.ZERO else Vector2.from_angle(lerp_angle(dir.angle(), w.angle(), 1.0 - exp(-d * 6.0)))
-	var p := _edge(c, dir); pin = p if pin == Vector2.INF or p == Vector2.INF or not D.bag.toast.is_empty() and Rect2(S.x / 2 - 255 * k, 0, 510 * k, 118 * k).has_point(pin) else pin.lerp(p, 1.0 - exp(-d * 9.0))
+	var p := _edge(c, dir); pin = p if pin == Vector2.INF or p == Vector2.INF or not D.bag.quiet() and Rect2(S.x / 2 - 255 * k, 0, 510 * k, (D.bag.low() + 12) * k).has_point(pin) else pin.lerp(p, 1.0 - exp(-d * 9.0))
 func zones(m: float) -> Array:   # сум ийм дугуй, хайрцагт орохгүй: товч, joystick, даалгаврын мөр, тохируулагч, зурвас бичиг. m захын зай
 	var k: float = D.u(); var Z := []; var B: Dictionary = D.pad.live(D.buttons()); m *= k
 	for b in B: Z.append([B[b][0], B[b][1] + m])
@@ -139,7 +139,7 @@ func zones(m: float) -> Array:   # сум ийм дугуй, хайрцагт о
 	if D.foes.boss_near() < 0.6 and D.menu.o.tools: Z.append(D.bar("tilt").merge(D.bar("dist")).grow_individual(20 * k, 40 * k, 20 * k, 6 * k + m))
 	if D.zaa.busy(): Z.append(D.zaa.card().grow(m))
 	if D.zaa.early(): Z.append(D.zaa.skip_box().grow(m))
-	if not D.bag.toast.is_empty(): Z.append(Rect2(D.size.x / 2 - 255 * k, 0, 510 * k, 106 * k + m))
+	if not D.bag.quiet(): Z.append(Rect2(D.size.x / 2 - 255 * k, 0, 510 * k, D.bag.low() * k + m))
 	return Z
 func _edge(c: Vector2, to: Vector2) -> Vector2:   # баатраас to зүгт дэлгэцийн захад хүрээд, саадгүй болтол дотогшоо. Товч халхалбал хажуу тийш нь шилжинэ (зүг нь хэвээр)
 	var k: float = D.u(); var R := Rect2(Vector2.ZERO, D.size).grow_individual(-64 * k, -40 * k, -64 * k, -58 * k); var A := zones(36.0); var B := zones(23.0)
@@ -174,7 +174,7 @@ func room() -> float: return D.bar("tilt").position.x - (22 + 4 + 40) * D.u()   
 func line_box() -> Rect2:   # зүүн дээд булан; багтахгүй бол тохируулагчийн доор
 	var k: float = D.u(); var top := room() > 128 * k; var L := _rows(line(), ((room() if top else 210 * k) - 40 * k)); var w := 0.0
 	for s in L: w = maxf(w, _wide(s, _font()))
-	return Rect2(40 * k, (11 if top else (62 if D.bag.toast.is_empty() else 112)) * k, w + 40.5 * k, (15 + 19 * float(D.ts()) * L.size()) * k)
+	return Rect2(40 * k, (11 if top else (62 if D.bag.quiet() else D.bag.low() + 6)) * k, w + 40.5 * k, (15 + 19 * float(D.ts()) * L.size()) * k)
 func _t(s: String, p: Vector2, z: float, c: Color) -> void:   # голлуулсан бичвэр
 	var f := int(z * D.u()); var q := p + Vector2(-_wide(s, f) / 2, f * 0.35); draw_string_outline(D.font, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, f, int(z * 0.24 * D.u()), Color(DARK, c.a)); draw_string(D.font, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, f, c)
 func _gem(p: Vector2, r: float, c: Color) -> void: draw_colored_polygon(PackedVector2Array([p + Vector2(0, -r), p + Vector2(r * 0.72, 0), p + Vector2(0, r), p + Vector2(-r * 0.72, 0)]), c)

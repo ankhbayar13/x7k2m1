@@ -151,7 +151,7 @@ func _alive(d: float, h: Vector3) -> void:   # Алтанцээж амьсгал
 func _rest() -> void: body.seat = true; body.armed = false; body.gesture({}); body.position = at(F.SEER_SPOT); body.rotation_degrees.y = -40.0; glow.visible = false
 func near() -> bool: return state == "puzzle" and not on and Vector2(D.hero.position.x, D.hero.position.z).distance_to(F.MIRROR[step_]) < 2.2 and D.hero.lift < 0.02
 func _calm() -> void:   # тоглогчийн удирдлагыг зогсооно
-	D.joy_id = -1; D.joy = Vector2.ZERO; D.press.clear(); D.grab.clear(); D.want = ""; D.low = false; D.v = Vector3.ZERO; D.jv = 0.0; D.hero.duck = 0.0; D.hero.lift = 0.0; D.bag.toast = []; D.hist.clear(); finger = -1
+	D.joy_id = -1; D.joy = Vector2.ZERO; D.press.clear(); D.grab.clear(); D.want = ""; D.low = false; D.v = Vector3.ZERO; D.jv = 0.0; D.hero.duck = 0.0; D.hero.lift = 0.0; D.bag.hush(); D.hist.clear(); finger = -1
 	if D.hero.armed: D.hero.act("sheath")
 	elif D.hero.act_name != "": D.hero.act_name = ""
 	aim = D.cam.position - D.cam.global_basis.z * D.dist; far = D.dist; turn = 0.0; lift = D.tilt
