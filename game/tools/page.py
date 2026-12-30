@@ -4,7 +4,7 @@
 import sys, os, json, base64, shutil, urllib.parse as U
 here = os.path.dirname(os.path.abspath(__file__)); O, K, pck, wasm = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 size = lambda i, n: int(sys.argv[i]) if len(sys.argv) > i else os.path.getsize(f'{O}/{n}')
-for f in ('kino.mp4', 'kino.jpg', 'ner.jpg', 'manan_oir.webp', 'manan_hol.webp', 'thumb.jpg'):
+for f in ('kino.mp4', 'kino.jpg', 'ner.jpg', 'ner.mp4', 'manan_oir.webp', 'manan_hol.webp', 'thumb.jpg'):
     if os.path.abspath(O) != os.path.abspath(K): shutil.copy(f'{K}/{f}', f'{O}/{f}')
 def plate(a, b, rim='#ffd368'):   # логоны туузтай ижил булантай самбар
     o = 'M22 3H298L303 16Q305 24 317 27L309 40L317 53Q305 56 303 64L298 77H22L17 64Q15 56 3 53L11 40L3 27Q15 24 17 16Z'

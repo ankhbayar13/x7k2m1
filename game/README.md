@@ -236,10 +236,10 @@ Godot 4.5.1, Compatibility. 3D дүр бөхийн `body.gd`-тэй ижил н�
 ## Эхлэлийн кино, нэрийн дэлгэц
 
 - Godot-д биш, холбоосны хуудсанд (`web/index.html`): дарах зураг, кино, нэрийн дэлгэц, «Эхлэх», «Кино үзэх», «Алгасах». Тоглоом киноны ард ачаалж, 24 зураг зурчихаад «Эхлэх» дартал зогсоно: `tools/page.py` `index.js` дэх хоёр дуудлагыг `jangarRaf`, `jangarNow` болгож сольдог, хуудас түүгээр нь барина. Тиймээс цаг, FPS тоолуур үсрэхгүй. Godot-ийн хувилбар солигдвол тэнд assert гарна
-- Зураг, кино **repo-д байхгүй** (нийтэд нээлттэй учраас): төслийн хавтас `jangar/ehlel/web/` дотор `kino.mp4`, `kino.jpg` (эхний зураг), `ner.jpg`, `manan_oir.webp`, `manan_hol.webp`
+- Зураг, кино **repo-д байхгүй** (нийтэд нээлттэй учраас): төслийн хавтас `jangar/ehlel/web/` дотор `kino.mp4`, `kino.jpg` (эхний зураг), `ner.jpg`, `ner.mp4`, `manan_oir.webp`, `manan_hol.webp`
 - Кино: `kino_duu_bichvertei.mp4`-ийн 54.28 секунд хүртэлх зураг (түүнээс хойш бясалгаж суусан үзэгдэл эхэлдэг), дуу нь 64.5 хүртэл бүтнээрээ. `UUS` = 53.3 секундэд нэр рүү 1.5 секунд уусна:
   `ffmpeg -i kino_duu_bichvertei.mp4 -filter_complex "[0:v]trim=0:54.28,setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=10.22[v]" -map "[v]" -map 0:a -t 64.5 -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart kino.mp4`
-- **`ner.jpg` түр**: эзний зургийн хоёр тал таслагдсан тул `tools/build_ner.py` тольдож нөхсөн, лого хөндөөгүй. 16:9 эх зураг ирвэл `ner.jpg`-г л солиод `tools/page.py` ажиллуулна (дэлгэцийг дүүргэж, төвөөр нь тайрна)
+- Нэрийн дэлгэц (2026-12-30, эзний хөдөлгөөнт нэр `jangar/ehlel/ner_hudulguun_12-30.mov`): `ner.mp4` 5 сек, дуугүй, 1600x900, сүүлийн зураг нь `ner.jpg`. Кино уусахад тоглоод (киноны дууны төгсгөл дээр нь үргэлжилнэ), дуусмагц товчнууд гарна; киноны дуу дуусахад туульчийн хөгжим. «Алгасах», цэснээс буцах, утас тоглуулахгүй үед шууд `ner.jpg`. Солих бол: `ffmpeg -i X.mov -an -vf scale=1600:900:flags=lanczos -c:v libx264 -preset veryslow -crf 24 -pix_fmt yuv420p -movflags +faststart ner.mp4`, `ner.jpg` нь яг сүүлийн кадр. Логоны байр, хэмжээ `index.html` `#nerz`-д. Хуучин зураг `jangar/ehlel/web_huuchin/`. Англи нэр `ner_hudulguun_angli_12-30.mov` орчуулгын үед
 - Манан `tools/build_manan.py`, үсгийн фонт `web/ner.woff2` (Yeseva One-ий хэсэг, `web/ner-OFL.txt`)
 - Тоглоом өөрчлөгдөөгүй бол Godot хэрэггүй: `tools/page.py` ганцаараа хуудсыг угсарна
 - Шалгах: `tools/page_test.js`, `bad 0` бол зөв
