@@ -87,6 +87,7 @@ func _begin() -> void:
 	sneak = false; caught = false
 	if m.kind == "ervee": m.play("rise")
 	elif m.kind == "heree": m.play("up")
+	elif m.kind == "suuder": m.play("run")
 	mire = 0.0; kv = Vector3.ZERO if m.big else to * (5.6 if m.high() > 0.0 else 4.6)   # хоёр талдаа ухарч зай авна
 func _full() -> float: return roundf(D.foes.DATA[m.kind].hp * (TOUGH if not m.big else 1.5) * (1.0 if plan.is_empty() else float(plan.hp[plan.i])))
 func more() -> bool: return pal != null or not plan.is_empty() and not plan.rest.is_empty()   # ялсан ч дараагийн мангас хүлээж байна
@@ -137,8 +138,8 @@ func _end() -> void:   # ялагдвал манангийн ард, ялбал 
 	if won:
 		D.quest.won[m.kind] = true
 		if m.kind == "avarga": D.saga.begin("heal"); return
-		D.bag.drop(D.fell)
-	D.ard.fight_out(was_, won)
+		if D.mob.kind != "suuder": D.bag.drop(D.fell)
+	D.ard.fight_out(was_, won); if D.mob.kind == "suuder": D.nuuts.after(won)
 	D.ui.queue_redraw()
 
 # ---- кадр бүр (demo.gd _process)
@@ -340,7 +341,7 @@ func _monster(d: float) -> void:
 	puff += d; var k: String = m.act; if k != old_: if k in ["leap", "pop", "tuck", "rise", "hop", "slam"] or old_ in ["leap", "dive", "hop", "rise"]: D.fx.dust(m.position, 6, 1.0, 2)
 	if puff > 0.07 and k in ["wind_roll", "roll", "under", "wind_pop"] and D.over <= 0.0: puff = 0.0; D.fx.add("dust", m.position + Vector3(0, 0.05, 0) + (to if k == "wind_roll" else -mv.normalized()) * 0.22, (to if k == "wind_roll" else Vector3.ZERO) * 1.2 + Vector3(D.fx.rng.randf_range(-0.3, 0.3), 0.35, D.fx.rng.randf_range(-0.3, 0.3)), 0.9)
 	old_ = k
-	var fast: bool = m.act in ["leap", "roll", "dive", "hop"]; mv = walk if fast else mv.move_toward(walk, d * 9.0)
+	var fast: bool = m.act in ["leap", "roll", "dive", "hop"] or m.kind == "suuder" and m.act == "slam"; mv = walk if fast else mv.move_toward(walk, d * 9.0)
 	kv = kv.move_toward(Vector3.ZERO, d * 9.0); var p: Vector3 = m.position; m.position = D.field.move(inside(p + (mv + kv) * d, R - 0.45), F.height(p.x, p.z))
 	stuck = mv.length() > 0.2 and ((m.position - p) * Vector3(1, 0, 1)).length() < 0.35 * mv.length() * d; if m.act == "run" and stuck: way = -way   # мод, мананд тулбал нөгөө тийш
 	_measure()
@@ -363,6 +364,7 @@ func _up_mogoi() -> void: m.play("sink")
 func _up_hojuul() -> void: m.play("sit")
 func _up_aalz() -> void: m.play("run"); cool = 0.6; way = -way; kv = to * 3.0
 func _up_heree() -> void: m.play("up"); kv = to * 4.0
+func _up_suuder() -> void: m.play("run"); cool = .35; way = -way
 func _up_melhii() -> void: m.play("wind_puff" if gap < 1.6 else "run"); cool = 0.6
 func _circle(near: float, speed: float, side_: float) -> void:   # Жангарыг тойрч, зайгаа барина
 	if m.act != "run": m.play("run")
@@ -559,6 +561,56 @@ func _melhii(_d: float, W: Dictionary) -> void:
 		"rest": if m.t > W.rest: m.play("run"); cool = randf_range(0.4, 0.8); if randf() < 0.5: way = -way
 		_:
 			_circle(1.9, 1.1, 0.6); if state == "fight" and cool <= 0.0 and gap < 3.9: twice = false; _quiet(); m.play("wind_tongue" if gap > 1.3 and randf() < 0.5 else "wind_hop")
+# Жангарын сүүдэр: Жангарын сүүлийн цохилтыг дуурайж дайрна, цохилтоос зайлна, амь нь багасахад газарт шингэж ард нь гарна
+var copy := ""; var seen_ := ""; var mark := Vector3.ZERO; var slip := 0.0
+func _next_suuder() -> String:
+	var L := ["wind_leap", "wind_sweep", "wind_slam"]; if copy != "" and randf() < .55: var c := copy; copy = ""; return c
+	if D.mhp < full * .62 and slip <= 0.0 and randf() < .55: slip = 5.0; return "sink"
+	return "wind_leap" if gap > 1.9 and randf() < .7 else L[randi() % 3]
+func _suuder(d: float, W: Dictionary) -> void:
+	slip -= d; var h: Node3D = D.hero; var a: String = h.act_name if D.DMG.has(h.act_name) else ""
+	if a != seen_:
+		seen_ = a
+		if a != "": copy = {"spin": "wind_sweep", "smash": "wind_slam"}.get(a, "wind_leap")
+		if a != "" and m.act == "run" and gap < 1.6 and cool > .1 and randf() < .26: _quiet(); m.play("hop"); way = -way; kv = to * 5.0 + to.cross(Vector3.UP) * way * 1.6   # цохихыг нь хармагц ухарна
+	match m.act:
+		"hurt":
+			if m.t > .30 + .10 * m.force:
+				m.play("run"); cool = minf(cool, .4)
+				if row >= 4: row = 0; twice = false; kv = to * 4.6; m.play("hop" if slip > 0.0 or D.mhp > full * .62 else "sink"); if m.act == "sink": slip = 5.0
+		"hop": turn = 9.0; if m.t > .42: row = 0; twice = false; m.play(copy if copy != "" else "wind_leap")
+		"wind_leap": if _line(.66, .44, clampf(gap + .6, 1.8, 3.2)): m.play("leap")
+		"leap":
+			turn = 0.0; walk = aim * reach / .36 if m.t < .36 else Vector3.ZERO
+			if not done and m.t < .40 and gap < .72 and h.lift < .62 and open(): strike(W.dmg[0]); reach *= .3
+			if m.t > .46:
+				row = 0
+				if D.mhp < full * .5 and not twice: twice = true; m.play("wind_sweep" if gap < 1.5 else "wind_leap"); m.t = .18
+				else: twice = false; m.play("rest")
+		"wind_sweep": if _ring(.70, 1.35): m.play("sweep")
+		"sweep":
+			turn = 0.0; walk = -to * .8
+			if not done and m.t > .06 and m.t < .34 and gap < 1.30 and h.lift < .24 and open(): strike(W.dmg[1])
+			if m.t > .50: m.play("rest"); row = 0
+		"wind_slam":
+			if m.t < .55: mark = inside(h.position, R - .6)
+			ring.visible = true; _disc(mark, .95); ring.material_override.set_shader_parameter("f", clampf(m.t / .85, 0.0, 1.0)); if m.t > .85: ring.visible = false; done = false; aim = ((mark - m.position) * Vector3(1, 0, 1)); reach = maxf(0.0, aim.length() - .35); aim = aim.normalized() if aim.length() > .05 else -to; m.play("slam")
+		"slam":
+			turn = 0.0; walk = aim * reach / .42 if m.t < .42 else Vector3.ZERO; m.lift = maxf(0.0, sin(clampf(m.t / .42, 0.0, 1.0) * PI) * .55)
+			if not done and m.t > .40:
+				done = true; D.foes.shake(.7); D.fx.dust(mark, 10, 1.5, 2); D.fx.burst(mark, Vector3.UP, "suuder", 8, 2.0); if Vector2(h.position.x - mark.x, h.position.z - mark.z).length() < .98 and h.lift < .45 and open(): strike(W.dmg[2])
+			if m.t > .78: m.lift = 0.0; m.play("rest"); row = 0
+		"sink": turn = 0.0; if m.t > .34: m.play("under"); D.fx.burst(m.position + Vector3(0, .1, 0), Vector3.UP, "suuder", 8, 1.2)
+		"under": walk = -to * 3.0 if gap > .3 else Vector3.ZERO; if m.t > .5 and gap < .5 or m.t > 1.7: m.play("wind_pop")
+		"wind_pop":
+			if m.t < .40: walk = -to * 1.6 if gap > .2 else Vector3.ZERO
+			if _ring(.82, 1.0): m.play("pop"); D.foes.shake(.4); D.fx.burst(m.position + Vector3(0, .1, 0), Vector3.UP, "suuder", 10, 1.8)
+		"pop":
+			turn = 0.0; if not done and m.t < .20 and gap < .98 and open(): strike(W.dmg[3])
+			if m.t > .46: m.play("rest"); row = 0
+		"rest": if m.t > W.rest * (1.0 if D.mhp > full * .5 else .8): m.play("run"); cool = randf_range(.35, .8); if randf() < .5: way = -way
+		_:
+			_circle(1.75, 1.5, .75); if state == "fight" and cool <= 0.0 and gap < 3.6: twice = false; _quiet(); m.play(_next_suuder())
 func _shoot(v: Vector3, k := "orb") -> void: var p: Vector3 = m.position + Vector3(0, 0.42 + m.lift * 0.4, 0) + v.normalized() * 0.3; shots.append({"n": D.foes._thing("orb", p) if k == "orb" else _webs(p, 0.32), "p": p, "v": v, "t": 0.0, "k": k})
 func _drop_shots() -> void:
 	for w in shots: w.n.queue_free()

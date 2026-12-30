@@ -4,7 +4,7 @@ extends Node3D
 const Arena := preload("res://arena.gd")
 const Ehlel := preload("res://ehlel.gd")
 const Foe := preload("res://foe.gd")
-const MAKE := {"navch": preload("res://foe_navch.gd"), "yast": preload("res://foe_yast.gd"), "ervee": preload("res://foe_ervee.gd"), "mogoi": preload("res://foe_mogoi.gd"), "hojuul": preload("res://foe_hojuul.gd"), "aalz": preload("res://foe_aalz.gd"), "heree": preload("res://foe_heree.gd"), "melhii": preload("res://foe_melhii.gd"), "boss": preload("res://foe_boss.gd"), "avarga": preload("res://foe_avarga.gd")}
+const MAKE := {"navch": preload("res://foe_navch.gd"), "yast": preload("res://foe_yast.gd"), "ervee": preload("res://foe_ervee.gd"), "mogoi": preload("res://foe_mogoi.gd"), "hojuul": preload("res://foe_hojuul.gd"), "aalz": preload("res://foe_aalz.gd"), "heree": preload("res://foe_heree.gd"), "melhii": preload("res://foe_melhii.gd"), "boss": preload("res://foe_boss.gd"), "avarga": preload("res://foe_avarga.gd"), "suuder": preload("res://foe_suuder.gd")}
 # **Бүх нэр, тоо түр.** hp амь; dmg цохилт бүрийн хор; wind анхааруулах хугацаа (сек); fast хурд; rest цохиулах зай (сек); see харах зай; run хөөх хурд; tall цусны зурвасын өндөр; reach Жангарын сэлэм хүрэх зай; again дахин гарах хугацаа
 const DATA := {
 	"navch": {"name": "Навчин шулмас", "hp": 64, "dmg": [15, 11], "wind": [0.60, 0.55], "see": 3.1, "run": 1.5, "tall": 0.86, "reach": 1.08, "again": 240.0},
@@ -17,6 +17,7 @@ const DATA := {
 	"heree": {"name": "Хар хэрээ", "hp": 70, "dmg": [19, 12], "wind": [0.85, 0.70], "rest": 1.7, "see": 3.2, "run": 1.6, "tall": 0.88, "reach": 1.10, "again": 240.0},
 	"melhii": {"name": "Намгийн мэлхий", "hp": 94, "dmg": [21, 13, 15], "wind": [0.90, 0.75], "rest": 1.25, "see": 2.8, "run": 1.1, "tall": 0.82, "reach": 1.10, "again": 240.0},
 	# босс: dmg = буулгах, хамах, савах, үсрэх, давалгаа; stage = амь энэ хувьд хүрэхэд уурлана; haste = анхааруулгыг хэдээр үржих; cool = цохилт хоорондын зай, walk = алхах хурд (шат бүрт)
+	"suuder": {"name": "Жангарын сүүдэр", "hp": 330, "dmg": [32, 28, 38, 32], "wind": [0.62, 0.62], "rest": 1.0, "see": 3.0, "run": 1.4, "tall": 1.12, "reach": 1.10, "again": 1e9},   # нууц: nuuts.gd. Хор: хатгах, эргэх, үсэрч буулгах, газраас гарах
 	"boss": {"name": "Урт цагаан мангас", "hp": 400, "dmg": [29, 21, 21, 27, 14], "wind": [1.00, 0.85, 0.85, 0.85], "fast": 3.4, "rest": 1.5, "reach": 2.25, "stage": [0.65, 0.32], "haste": [1.0, 0.86, 0.74], "cool": [0.9, 0.6, 0.35], "walk": [0.75, 0.95, 1.15], "see": 1.75, "run": 0.0, "tall": 2.55, "again": 0.0},
 	# Ойн аварга (сүүлийн босс): dmg = буулгах, газар дэлдэх + давалгаа, үндэс, савах, ороосон үндсийн шахалт; still = исгэрээнд зогсох хугацаа; stage[1]-д 3-р үе: зөвхөн зангилаа, KNOTS удаа
 	"avarga": {"name": "Ойн аварга", "hp": 550, "dmg": [36, 26, 28, 28, 8], "wind": [1.05, 0.90, 0.95, 0.90], "fast": 3.2, "rest": 1.5, "reach": 2.35, "stage": [0.62, 0.30], "haste": [1.0, 0.80, 0.86], "cool": [0.9, 0.45, 0.9], "walk": [0.60, 0.95, 0.70], "still": 4.2, "see": 2.7, "run": 0.0, "tall": 3.35, "again": 0.0}}

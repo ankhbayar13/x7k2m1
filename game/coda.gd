@@ -157,6 +157,7 @@ func _card(ui: Control, k: float, S: Vector2) -> void:
 	var y := S.y * .36 - (1.0 - b) * 14 * k; _fit_text(ui, END[1], Vector2(S.x / 2, y), 42, Color(YELLOW, b), S.x - 80 * k); _fit_text(ui, END[2], Vector2(S.x / 2, y + 56 * k), 42, Color(YELLOW, b), S.x - 80 * k)
 	var w := 150.0 * k * b; ui.draw_line(Vector2(S.x / 2 - w, y + 96 * k), Vector2(S.x / 2 + w, y + 96 * k), Color(YELLOW, .8 * b), 2 * k, true); for s in [-1.0, 1.0]: ui.draw_circle(Vector2(S.x / 2 + s * w, y + 96 * k), 3.5 * k, Color(YELLOW, b))
 	ui.draw_colored_polygon(PackedVector2Array([Vector2(S.x / 2, y + 88 * k), Vector2(S.x / 2 + 6 * k, y + 96 * k), Vector2(S.x / 2, y + 104 * k), Vector2(S.x / 2 - 6 * k, y + 96 * k)]), Color(YELLOW, b))
-	_fit_text(ui, CREDIT, Vector2(S.x / 2, y + 122 * k), 14, Color(.86, .82, .74, b * .9), S.x - 80 * k)
+	_fit_text(ui, CREDIT, Vector2(S.x / 2, y + 150 * k), 14, Color(.86, .82, .74, b * .9), S.x - 80 * k)
+	D._text("Нууц %d/1" % (1 if D.nuuts.state == "done" else 0), Vector2(S.x / 2, y + 124 * k), 17, Color(1, .97, .88, b * .9))
 	if card > 5.2: var r := button(); D.munkh._box(ui, r, Color(0.42, 0.10, 0.10, .95), YELLOW, 2.5, 22); D._text("Үргэлжлүүлэх", r.get_center(), 19)
 func _fit_text(ui: Control, s: String, p: Vector2, z: float, c: Color, wide: float) -> void: var w: float = D.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(z * D.u())).x; D._text(s, p, z * minf(1.0, wide / w), c)

@@ -75,6 +75,7 @@ const SHAGAI := Vector2(9.0, -221.0)
 const JIL := Vector2(-7.4, -233.5)
 const JIL_R := 2.9
 const SWAMP := Vector2(8.6, -243.0)
+const NUUTS := Vector2(-1.3, -219.8)      # нууц сүүдэр (nuuts.gd): ганц мод, гурван чулуу
 const GATE := Vector2(0.0, -253.6)       # дөрвөн дэнтэй чулуун хаалга
 # ойн гүн: чулуун хаалганы цаана хавцал замаар орох дугуй талбай, Ойн аварга голд нь
 const AVARGA_SPOT := Vector2(1.2, -268.5)

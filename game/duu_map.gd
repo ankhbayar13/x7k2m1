@@ -100,5 +100,5 @@ const SFX := {
 	"yast": [101.614, 0.985, true],
 	"yast_s": [101.814, 0.7, true],
 	"yelp": [56.21, 0.55, true]}
-const MUSIC := ["calm", "manan", "fight", "boss", "sahiul", "end", "tuulch"]
+const MUSIC := ["calm", "manan", "fight", "boss", "suuder", "sahiul", "end", "tuulch"]
 const LOOPS := ["shuvuu", "salhi", "har", "gol", "gorhi", "sal", "namag", "gal", "zurh", "mori"]
