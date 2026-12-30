@@ -68,7 +68,7 @@ func put(i: int) -> void:
 func _send(i: int, to: Transform3D) -> void: fly[i] = [stone[i].transform, to, 0.0]
 func _judge() -> void:
 	check = -1.0; if pile == [0, 1, 2]: doc = ""; glow_ = 1.0; D.duu.play("done", 1.0); begin("top", []); return
-	fails += 1; D.duu.play("slam", .7, 1.2); D.duu.play("wrong", .6); D.munkh.body.face.mood = "doubt"; for i in pile: _send(i, bed(i))
+	fails += 1; D.duu.play("burst", .7); D.duu.play("wrong", .6); D.munkh.body.face.mood = "doubt"; for i in pile: _send(i, bed(i))
 	pile = []; D.fx.dust(at(F.OVOO5) + Vector3(0, .3, .6), 8, 1.3, 2)
 	say(["Нурчихлаа. Хээг нь сайн хараарай.", "Уул юун дээр тогтдог вэ? Гол хаагуур урсдаг вэ? Үүл хаана байдаг вэ?", "Доор нь газар, дунд нь ус, дээр нь тэнгэр."][mini(fails - 1, 2)])
 func input(ev: InputEvent) -> void:

@@ -1,7 +1,7 @@
 # Холбоосны хуудсыг угсарна (web.sh дуудна). Тоглоом өөрчлөгдөөгүй бол ганцаараа хангалттай:
 #   python3 tools/page.py гаралтын_хавтас кинотой_хавтас pck_хэмжээ wasm_хэмжээ
 # Хавтсанд engine.wasm.gz.b64.txt, game.pck.gz.b64.txt байхгүй бол 5, 6-р утгаар хэмжээг нь өгнө
-import sys, os, base64, shutil, urllib.parse as U
+import sys, os, json, base64, shutil, urllib.parse as U
 here = os.path.dirname(os.path.abspath(__file__)); O, K, pck, wasm = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 size = lambda i, n: int(sys.argv[i]) if len(sys.argv) > i else os.path.getsize(f'{O}/{n}')
 for f in ('kino.mp4', 'kino.jpg', 'ner.jpg', 'manan_oir.webp', 'manan_hol.webp', 'thumb.jpg'):
@@ -12,10 +12,10 @@ def plate(a, b, rim='#ffd368'):   # логоны туузтай ижил бул�
 play = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#7d1015" stroke="#ffd368" stroke-width="5"/><path d="M40 29L73 50L40 71Z" fill="#ffe08a"/></svg>'
 uri = lambda s: 'data:image/svg+xml,' + U.quote(s, safe="=:/ ,;'()")
 font = f"@font-face{{font-family:Ner;font-display:block;src:url(data:font/woff2;base64,{base64.b64encode(open(f'{here}/../web/ner.woff2', 'rb').read()).decode()}) format('woff2')}}"
-# дуу: web/duu/*.mp3, duu.json (tools/build_duu.py). index.js: тоглоомын цаг, зургийн дараалал хоёрыг л хуудас барьж чадахаар нэрийг нь сольно
+# дуу: mp3-ууд төслийн хавтаст (repo нийтэд нээлттэй), тоо нь web/duu/duu.json (tools/build_eleven.py). index.js: тоглоомын цаг, зургийн дараалал хоёрыг л хуудас барьж чадахаар нэрийг нь сольно
 W = f'{here}/../web'
-for f in sorted(os.listdir(f'{W}/duu')):
-    if f.endswith('.mp3'): shutil.copy(f'{W}/duu/{f}', f'{O}/{f}')
+DUU = os.environ.get('JANGAR_DUU', '/mnt/project-files/jangar/duu_web')
+for f in ['duu.mp3'] + [q[0] for q in json.load(open(f'{W}/duu/duu.json'))['loops'].values()]: shutil.copy(f'{DUU}/{f}', f'{O}/{f}')
 if os.path.exists(f'{O}/index.js'):
     j = open(f'{O}/index.js').read(); old, new = 'if(typeof requestAnimationFrame=="function"){requestAnimationFrame(func);return}', 'jangarRaf(func);return;'
     if 'jangarRaf' not in j:

@@ -62,7 +62,7 @@ func move_(k: String) -> void:   # эргээс сал руу, эсвэл буц
 		var l := load_(); if l != "": where[l] = side; hop[l] = [who[l].global_position, 0.0]
 		where[k] = 2
 	else: D.duu.play("wrong", .4); return
-	hop[k] = [who[k].global_position, 0.0]; D.duu.play("hop", .7)
+	hop[k] = [who[k].global_position, 0.0]; D.duu.play("pup" if k == "beltreg" else "hop", .7)
 func cross() -> void:
 	if phase != "wait" or not hop.is_empty(): return
 	phase = "go"; ft = 0.0; D.duu.play("creak", .6); bad = ""; var b := func(a: String, c: String) -> bool: return where[a] == side and where[c] == side

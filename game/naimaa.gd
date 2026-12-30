@@ -80,7 +80,7 @@ func buy(i: int) -> void:
 	var g: Array = GOODS[i]
 	if g[0] != "borts" and paid.has(g[0]): note = ["Энийг чи авчихсан шүү дээ.", 0.0]; D.duu.play("wrong", .5); return
 	if coins() < g[1]: note = [_hint(), 0.0]; D.duu.play("wrong", .5); body.face.mood = "doubt"; return
-	D.bag._give("zoos", -int(g[1])); paid[g[0]] = paid.get(g[0], 0) + 1; D.duu.play("pickup", 1.0); D.duu.play("tick", .8, 1.0, .12); body.face.mood = "happy"
+	D.bag._give("zoos", -int(g[1])); paid[g[0]] = paid.get(g[0], 0) + 1; D.duu.play("coin", 1.0); D.duu.play("pickup", .6, 1.0, .35); body.face.mood = "happy"
 	if g[0] == "baatar": D.bag._give("baatar", 1); D.bag.put_on("baatar"); D.duu.play("cloth", .9); note = ["Өө, яг чамд таарч байна!", 0.0]
 	elif g[0] == "chuluu": D.bag._give("chuluu", 1); note = ["Хүнд шүү, хөл дээрээ бүү унагаарай!", 0.0]
 	else: D.bag._give("borts", 1); note = ["Хатуу ч гэсэн хүч орно шүү.", 0.0]

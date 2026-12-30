@@ -175,7 +175,7 @@ func stage(d: float) -> void:
 			bul.position = stone_at() + ASIDE * off + Vector3(0, y + .02 * sin(st * 31.0) * up * (1.0 - dn), 0); bul.rotation = Vector3(.10, .35, -.16) * off
 			for w in roots: w[0].position = stone_at() + ASIDE * off * .92 + Vector3(w[1][0], lerpf(-1.6, -.62, g) + y * .92 - 1.3 * gone_, w[1][1]); w[0].rotation.z = w[1][2] * (.5 + .3 * up) + .03 * sin(st * 5.0 + w[1][0] * 4.0)
 			if beat == 0 and st > .35: beat = 1; D.duu.play("creak", 1.0, .7); D.foes.shake(.5); for i in 10: D.fx.dust(stone_at() + Vector3(randf_range(-1.8, 1.8), 0, .9), 2, .8)
-			if beat == 1 and st > 1.4: beat = 2; D.duu.play("grind", 1.0, .6); D.duu.play("creak", .9, .5, .5)
+			if beat == 1 and st > 1.4: beat = 2; D.duu.play("boulder", .9, .9); D.duu.play("creak", .9, .5, .5)
 			if beat == 2 and st > 4.25: beat = 3; jolt = 1.4; D.duu.play("slam", 1.0, .75); D.fx.dust(bul.position + Vector3(0, 0, .8), 14, 1.4, 4)
 			if beat == 3 and st > 4.6: beat = 4; D.duu.play("done", .8, 1.1); H.face.mood = "smile"; B.face.mood = "happy"
 			if beat == 4: H.face.mood = "smile"; B.face.mood = "happy"

@@ -4,7 +4,7 @@
 extends Node3D
 const Boss := preload("res://foe_boss.gd")
 const WY := 1.6                       # эзний зургийн төв: толгой нь мангасын дээгүүр харагдана
-const SOUND := {"wake": ["roar", .8, .5, .7], "fear": ["growl", .6, .8, .1], "void": ["fog", .9, .6, 0.0], "toono": ["door", .7, .7, .9]}   # чимээгүй мөрийн дуу
+const SOUND := {"wake": ["growl", 1.0, .5, .7], "fear": ["growl", .6, .8, .1], "void": ["fog", .9, .6, 0.0], "toono": ["door", .7, .7, .9]}   # чимээгүй мөрийн дуу
 const YELLOW := Color(1.0, 0.85, 0.47)
 const LINES := [
 	["", "", "dark", 3.0],
@@ -28,6 +28,7 @@ const LINES := [
 	["", "", "card", 1e9]]
 const TAG := {"b": ["Урт цагаан мангас", Color(0.46, 0.10, 0.12), 186.0], "k": ["Хар хүчний эзэн", Color(0.20, 0.05, 0.26), 172.0], "c": ["Хүүхэд", Color(0.60, 0.34, 0.12), 104.0], "u": ["Туульч", Color(0.42, 0.24, 0.10), 104.0]}
 const END := ["«Энэ бол Жангарын жинхэнэ аяллын эхлэл байлаа…»", "НЭГДҮГЭЭР БҮЛЭГ", "ТӨГСӨВ"]
+const CREDIT := "Дуу, хөгжим: ElevenLabs (Eleven Music)"
 const NOISE := "float gh(vec2 q){ q = mod(q, 64.); return fract(sin(dot(q, vec2(12.71, 31.17))) * 437.585); } float gn(vec2 q){ vec2 i = floor(q); vec2 f = q - i; f = f * f * (3. - 2. * f); return mix(mix(gh(i), gh(i + vec2(1., 0.)), f.x), mix(gh(i + vec2(0., 1.)), gh(i + vec2(1.)), f.x), f.y); } "
 # эзний сүүдэр: ягаан гэрлийн өмнө утаан хувцастай, эвэр титэмтэй дүрс; open улаан нүд, near томорч ойртох
 const SHADOW := "shader_type spatial; render_mode unshaded; uniform float open = 0.; uniform float near = 0.; " + NOISE + "
@@ -79,7 +80,8 @@ func next() -> void:
 	line += 1; t = 0.0; said = 0.0; var l := L(); if l[2] in SOUND: var q: Array = SOUND[l[2]]; if l[1] == "": D.duu.play(q[0], q[1], q[2], q[3])
 	if l[2] == "club": boss.play("guard"); D.duu.play("growl", .5, .6, .3)
 	elif boss.act == "guard" and l[2] == "wake": boss.play("kneel"); boss.t = 2.0
-	if l[2] == "toono": D.duu.song = "calm"
+	if l[2] == "ember": D.duu.song = "tuulch"
+	elif l[2] == "toono": D.duu.song = "end"
 	full = l[1] == ""; rows = D.munkh._wrap(l[1]); boss.hush(); if l[0] == "b": boss.speak(l[1])
 	pic.visible = l[2] in ["ember", "ger", "toono", "card"]; stage.visible = not pic.visible
 	if l[2] in ["toono", "card"] and have: pict.set_shader_parameter("a", tex[1]); pict.set_shader_parameter("b", tex[2])
@@ -155,5 +157,6 @@ func _card(ui: Control, k: float, S: Vector2) -> void:
 	var y := S.y * .36 - (1.0 - b) * 14 * k; _fit_text(ui, END[1], Vector2(S.x / 2, y), 42, Color(YELLOW, b), S.x - 80 * k); _fit_text(ui, END[2], Vector2(S.x / 2, y + 56 * k), 42, Color(YELLOW, b), S.x - 80 * k)
 	var w := 150.0 * k * b; ui.draw_line(Vector2(S.x / 2 - w, y + 96 * k), Vector2(S.x / 2 + w, y + 96 * k), Color(YELLOW, .8 * b), 2 * k, true); for s in [-1.0, 1.0]: ui.draw_circle(Vector2(S.x / 2 + s * w, y + 96 * k), 3.5 * k, Color(YELLOW, b))
 	ui.draw_colored_polygon(PackedVector2Array([Vector2(S.x / 2, y + 88 * k), Vector2(S.x / 2 + 6 * k, y + 96 * k), Vector2(S.x / 2, y + 104 * k), Vector2(S.x / 2 - 6 * k, y + 96 * k)]), Color(YELLOW, b))
+	_fit_text(ui, CREDIT, Vector2(S.x / 2, y + 122 * k), 14, Color(.86, .82, .74, b * .9), S.x - 80 * k)
 	if card > 5.2: var r := button(); D.munkh._box(ui, r, Color(0.42, 0.10, 0.10, .95), YELLOW, 2.5, 22); D._text("Үргэлжлүүлэх", r.get_center(), 19)
 func _fit_text(ui: Control, s: String, p: Vector2, z: float, c: Color, wide: float) -> void: var w: float = D.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(z * D.u())).x; D._text(s, p, z * minf(1.0, wide / w), c)

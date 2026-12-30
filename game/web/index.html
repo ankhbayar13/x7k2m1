@@ -94,13 +94,13 @@ button:disabled{opacity:.5}
   const tovch = () => { const h = used || jangar.has(); hide($('urgel'), !h); $('ehle').classList.toggle('gol', !h); };   // хадгалсан явц байвал «Үргэлжлүүлэх» түрүүнд нь
   const songoh = () => {
     if (at === 'songoh' || at === 'togloom') return;
-    ner(true); at = 'songoh'; v.pause(); hide(alga, true); hide($('asuu'), true); hide($('songo'), false); tovch(); if (bad) state();
+    ner(true); at = 'songoh'; v.pause(); jangar.ner(true); hide(alga, true); hide($('asuu'), true); hide($('songo'), false); tovch(); if (bad) state();
   };
   jangar.onsave(tovch);
   // ---- кино. iPhone дээр дуу гаргахын тулд хүн заавал нэг дарах ёстой
   const play = () => {
     if (!kinoUrl) { at = 'achaalah'; kino.classList.remove('uus'); hide($('songo'), true); hide($('kach'), false); hide(alga, false); $('post').style.opacity = 1; kinoAch(true); return; }   // тоглоомоос буцаж ирсэн: киног дахин ачаална
-    at = 'kino'; hide($('dar'), true); hide($('songo'), true); hide(alga, false); kino.classList.add('hurdan'); kino.classList.remove('uus'); $('post').style.opacity = 0;
+    at = 'kino'; jangar.ner(false, .3); hide($('dar'), true); hide($('songo'), true); hide(alga, false); kino.classList.add('hurdan'); kino.classList.remove('uus'); $('post').style.opacity = 0;
     const p = v.play(); if (p && p.catch) p.catch(() => { if (at === 'kino') stopped(); });
   };
   const stopped = () => { at = 'zogs'; text($('dar'), 'Үргэлжлүүлэх'); hide($('dar'), false); };
@@ -153,7 +153,7 @@ button:disabled{opacity:.5}
     used = true; kept.splice(0).forEach((cb) => realRaf(cb));
     const open = () => {
       if (at !== 'togloom' || eh.classList.contains('off')) return;
-      eh.classList.add('off'); jangar.live(); $('canvas').focus();
+      eh.classList.add('off'); jangar.live(); jangar.ner(false); $('canvas').focus();
       setTimeout(() => { if (at !== 'togloom') return; eh.style.display = 'none'; v.removeAttribute('src'); v.load(); if (kinoUrl) URL.revokeObjectURL(kinoUrl); kinoUrl = ''; }, 1000);
     };
     if (slow) { jangar.live(); jangar.shown = open; setTimeout(open, slow); } else open();

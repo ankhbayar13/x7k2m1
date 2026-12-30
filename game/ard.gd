@@ -146,7 +146,7 @@ func _follow(d: float) -> void:   # гурвуулаа Жангарын мөрө
 		if off > 5.0 and gap > 7.0: all_near = false
 		D.munkh._go(n, p, yaw_to(n.position, h), d, clampf(off * 2.4 + .3, .5, 3.3)); n.duck = move_toward(n.duck, 0.0, d * 3.0); n.face.mood = "scared" if i != 1 else "sad"; n.tip = Vector3.ZERO; n.step(d)
 	near_ = all_near
-	if heard > 7.0 and brought < 0 and D.ehlel.beaten("ard1") == false: heard = -9.0; D.bag.say("", "Алсад Хонгорын хашхирах дуу сонсогдоно"); D.duu.play("growl", .30, 1.5)
+	if heard > 7.0 and brought < 0 and D.ehlel.beaten("ard1") == false: heard = -9.0; D.bag.say("", "Алсад Хонгорын хашхирах дуу сонсогдоно"); D.duu.play("far_shout", .45, .92)
 func _ambush(id: String) -> void: var h: Vector3 = D.hero.position; var p: Vector2 = WHERE[id]; var w := p - Vector2(h.x, h.z); D.ehlel.spring(id, D.field.solve(h + Vector3(w.x, 0, w.y).normalized() * 2.6) if w.length() > .3 else D.field.solve(h + Vector3(0, 0, -2.6)))
 
 # ---- Сонголт 3

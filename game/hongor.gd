@@ -251,10 +251,10 @@ func aid_step(k: String, t: float, d: float) -> void:
 			if beat == 5 and t > 1.60: beat = 6; body.act("spin")
 			if beat == 6 and t > 1.92: beat = 7; _chop(2); _chop(3); _chop(4); _grow(.66, -.30); _grow(.92, -.44)
 		"cross":
-			if beat == 0: beat = 1; _heavy(); D.duu.play("growl", .8, .7)
+			if beat == 0: beat = 1; _heavy(); D.duu.play("avarga_s", .9)
 			if beat == 1 and t > .42: beat = 2; body.act("cross")
 			if beat == 2 and t > .74: beat = 3; D.stop = 0.0; D.foes.shake(1.4); D.foes.dust(post); D.duu.play("clank", 1.0, .7); D.duu.play("slam", .9); D.sparks.append([Vector3(post - side * .25, 1.0, .35), 0.0]); D.sparks.append([Vector3(post - side * .2, 1.15, .3), .05])
-			if beat == 3 and t > 1.15: beat = 4; D.duu.play("roar", .55, .55); D.foes.shake(.9)   # дотор нь нэг юм архирах шиг болоод чимээгүй болно
+			if beat == 3 and t > 1.15: beat = 4; D.duu.play("avarga", .6, .8); D.foes.shake(.9)   # дотор нь нэг юм архирах шиг болоод чимээгүй болно
 			if beat == 4: body.shine = sin(clampf((t - 1.15) / .75, 0.0, 1.0) * PI)
 		"throw":
 			var g := _lies(); var c := Vector3(g.x + side * .12, 0, .22)
