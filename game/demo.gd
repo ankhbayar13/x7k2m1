@@ -441,7 +441,7 @@ func _vault(d: float) -> void:
 
 # ---- шилжилт
 func _veil(d: float) -> void:   # яриа эхлэхэд тойрог хар манан босож, дараагийн даалгавар, мангасыг харуулахгүй
-	var on: bool = munkh.talking() or hongor.on or saga.on and saga.name_ == "meet"
+	var on: bool = munkh.talking() or hongor.on
 	if on and mask.up <= 0.0: var q: Vector3 = hero.position; mask.set_ring(Vector3(q.x, 0, q.z), 5.4, 4.6)
 	if on or mask.up > 0.0: mask.show_(clampf(mask.up + (d * 1.3 if on else -d * 1.1), 0.0, 1.0), cam.global_position)
 func shift(f: Callable) -> void: trans = 0.0; trans_do = f; fog.visible = true; want = ""
@@ -464,7 +464,7 @@ func _leave() -> void:
 func bind(n: int) -> void:   # Ойн аваргын үндэс ороолоо
 	foes.bound = n; hero.act_name = ""; hero.lift = 0.0; jv = 0.0; low = false; v = Vector3.ZERO; want = ""; combo = 0; coil.position = hero.position; coil.visible = true; stop = 0.05; punch = 0.6
 func unbind() -> void:
-	if foes.bound > 0 or coil.visible: foes.dust(hero.position.x)
+	if foes.bound > 0 or coil.visible: foes.dust(hero.position.x, hero.position.z)
 	foes.bound = 0; coil.visible = false
 func squeeze(n: int) -> void: hp = maxf(1.0, hp - n); nums.append([hero.position + Vector3(0, 1.15, 0), str(n), 0.0, Color(1, 0.36, 0.26)])
 

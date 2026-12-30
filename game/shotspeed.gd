@@ -29,7 +29,7 @@ func _initialize() -> void:
 		for x in D.foes.all: if x.kind == k and (x.guard != "" or x.big) and x.guard != "first": f = x
 		f.on = true; f.position = f.home; var p: Vector3 = D.field.solve(f.home + Vector3(0, 0, 1.6 if not f.big else 3.0)); put(p.x, p.z, 180); D.munkh.body.position = D.field.solve(p + Vector3(.7, 0, .5)); D.peace = 9999.0; await wait(70)
 		D.hero.armed = true; start(k); f.visible = true
-		if f.big: D.mob = f; D.shift(D._enter.bind(false))
+		if f.big: D.mob = f; D.saga.met = true; D.f3.touch(f, false)
 		else: D.f3.touch(f, false)
 		var i := 0; var hits := 0; var was := ""; var big: bool = f.big
 		while i < N:

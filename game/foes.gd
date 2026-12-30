@@ -19,7 +19,7 @@ const DATA := {
 	# босс: dmg = буулгах, хамах, савах, үсрэх, давалгаа; stage = амь энэ хувьд хүрэхэд уурлана; haste = анхааруулгыг хэдээр үржих; cool = цохилт хоорондын зай, walk = алхах хурд (шат бүрт)
 	"boss": {"name": "Урт цагаан мангас", "hp": 380, "dmg": [26, 18, 18, 24, 12], "wind": [1.00, 0.85, 0.85, 0.85], "fast": 3.4, "rest": 1.5, "reach": 2.25, "stage": [0.65, 0.32], "haste": [1.0, 0.86, 0.74], "cool": [0.9, 0.6, 0.35], "walk": [0.75, 0.95, 1.15], "see": 1.75, "run": 0.0, "tall": 2.55, "again": 0.0},
 	# Ойн аварга (сүүлийн босс): dmg = буулгах, газар дэлдэх + давалгаа, үндэс, савах, ороосон үндсийн шахалт; still = исгэрээнд зогсох хугацаа; stage[1]-д 3-р үе: зөвхөн зангилаа, KNOTS удаа
-	"avarga": {"name": "Ойн аварга", "hp": 390, "dmg": [26, 16, 18, 18, 4], "wind": [1.05, 0.90, 0.95, 0.90], "fast": 3.2, "rest": 1.5, "reach": 2.35, "stage": [0.62, 0.30], "haste": [1.0, 0.80, 0.86], "cool": [0.9, 0.45, 0.9], "walk": [0.60, 0.95, 0.70], "still": 4.2, "see": 2.7, "run": 0.0, "tall": 3.35, "again": 0.0}}
+	"avarga": {"name": "Ойн аварга", "hp": 460, "dmg": [26, 16, 18, 18, 4], "wind": [1.05, 0.90, 0.95, 0.90], "fast": 3.2, "rest": 1.5, "reach": 2.35, "stage": [0.62, 0.30], "haste": [1.0, 0.80, 0.86], "cool": [0.9, 0.45, 0.9], "walk": [0.60, 0.95, 0.70], "still": 4.2, "see": 2.7, "run": 0.0, "tall": 3.35, "again": 0.0}}
 const ORDER := ["navch", "yast", "ervee", "mogoi"]   # MOB_SPOTS-ын дарааллаар ээлжилнэ
 const HALF_BOSS := 4.0
 const HALF_AVARGA := 4.6
@@ -90,7 +90,11 @@ func roam(d: float) -> void:
 			return   # энэ кадрт бусад мангасыг дахин ил гаргахгүй
 func _guard(f: Node3D, d: float, to: Vector3, far: float) -> void:
 	if far > DATA[f.kind].see + 1.4: f.keen = true   # босс зугтсаны дараа буцаж ирэхгүй
-	f.vel = 0.0; if far < 7.0: f.rotation.y = lerp_angle(f.rotation.y, atan2(to.x, to.z), 1.0 - exp(-d * 2.5))
+	f.vel = 0.0
+	if f.kind == "avarga" and not D.saga.met:   # анх уулзтал мод шиг зогсоно (saga.gd "meet")
+		if f.act != "tree": f.play("tree"); f.rotation.y = D.saga.LURK; f.face("sleep"); f.snap()
+		f.get_meta("ring").visible = false; f.step(d); return
+	if far < 7.0: f.rotation.y = lerp_angle(f.rotation.y, atan2(to.x, to.z), 1.0 - exp(-d * 2.5))
 	f.step(d)
 func _wander(f: Node3D, d: float, to: Vector3, far: float, see_ok: bool) -> void:
 	if f.still: f.step(d); return
@@ -145,7 +149,7 @@ func _thing(k: String, p: Vector3, z := 1.0) -> MeshInstance3D: var n := MeshIns
 func shot(k: String, x: float, y: float, v: float, n: int) -> void:
 	var w := {"n": _thing(k, Vector3(x, y, 0)), "x": x, "y": y, "v": v, "dmg": n, "kind": k, "t": 0.0}; shots.append(w)
 	if v < 0.0: w.n.rotation.y = PI
-func dust(x: float) -> void: for i in 9: bits.append({"n": _thing("stone", Vector3(x, 0.05, 0), randf_range(0.6, 1.5)), "v": Vector3(randf_range(-1.6, 1.6), randf_range(1.6, 3.4), randf_range(-0.9, 0.9)), "t": 0.0})
+func dust(x: float, z := 0.0) -> void: for i in 9: bits.append({"n": _thing("stone", Vector3(x, 0.05, z), randf_range(0.6, 1.5)), "v": Vector3(randf_range(-1.6, 1.6), randf_range(1.6, 3.4), randf_range(-0.9, 0.9)), "t": 0.0})
 func hurt_mob(n: int, push: float, how := "hit1") -> void:
 	var m: Node3D = D.mob; if m.kind == "avarga" and m.take(self): return
 	var soft: float = 1.0 if m.act == "stun" else m.soft(); if soft <= 0.0: return
@@ -237,7 +241,7 @@ func draw(ui: Control) -> void:
 			ui.draw_circle(p, 9 * k, Color(1, 0.75, 1, 0.45 * m.knot))
 		if call[1] < 1.9 and D.mhp > 0.0: D._text(call[0], Vector2(D.size.x / 2, 62 * k), 21, Color(1, 0.42, 0.30, 1.0 - smoothstep(1.4, 1.9, call[1])))
 	else:
-		var b := boss(); if b.on and b.visible and D.trans < 0.0 and b.position.distance_to(D.hero.position) < 9.0 and not b.calm and not D.cam.is_position_behind(b.position): var p: Vector2 = D.at(b.position + Vector3(0, DATA[b.kind].tall + 0.2, 0)); p = _clear(p, D.quest._wide(DATA[b.kind].name, int(19 * k)) / 2 + 8 * k, k); D._text("БОСС", p - Vector2(0, 19 * k), 15, Color(1, 0.36, 0.26)); D._text(DATA[b.kind].name, p, 19, Color(1, 0.90, 0.80))
+		var b := boss(); if b.on and b.visible and D.trans < 0.0 and (b.kind != "avarga" or D.saga.met) and b.position.distance_to(D.hero.position) < 9.0 and not b.calm and not D.cam.is_position_behind(b.position): var p: Vector2 = D.at(b.position + Vector3(0, DATA[b.kind].tall + 0.2, 0)); p = _clear(p, D.quest._wide(DATA[b.kind].name, int(19 * k)) / 2 + 8 * k, k); D._text("БОСС", p - Vector2(0, 19 * k), 15, Color(1, 0.36, 0.26)); D._text(DATA[b.kind].name, p, 19, Color(1, 0.90, 0.80))
 func _clear(p: Vector2, w: float, k: float) -> Vector2:   # боссын нэр: дэлгэцээс гарахгүй, даалгаврын самбар, товчтой давхцахгүй
 	p = Vector2(clampf(p.x, w, D.size.x - w), maxf(p.y, 96 * k)); if not D.quest.visible: return p
 	var q: Rect2 = D.quest.line_box().grow(6 * k); if Rect2(p.x - w, p.y - 32 * k, w * 2, 46 * k).intersects(q): p.y = q.end.y + 32 * k

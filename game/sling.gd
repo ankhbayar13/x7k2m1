@@ -59,13 +59,15 @@ func step(d: float) -> void:
 	var to := _goal() - body.position.x; var v := 0.0; if not busy() and D.over <= 0.0 and (absf(to) > 0.22 or absf(body.vel) > 0.1 and absf(to) > 0.05): v = clampf(to * 4.0, -2.7, 2.7)
 	var now := move_toward(body.vel * body.zoom * signf(body.global_basis.z.x), v, d * 11.0); body.position.x += now * d; var still := absf(now) < 0.25
 	var face: float = (90.0 if now > 0.0 else -90.0) if not still else (72.0 if m.position.x > body.position.x else -72.0); var old: float = body.rotation_degrees.y; body.rotation.y = lerp_angle(body.rotation.y, deg_to_rad(face), 1.0 - exp(-d * 12.0)); body.turn = wrapf(body.rotation_degrees.y - old, -180, 180) / maxf(d, 0.001); body.vel = absf(now) / body.zoom
+	_song(d, m)
+	_act(d, m); _mood(d, m); body.step(d); _draw_lines(m)
+func _song(d: float, m: Node3D) -> void:   # исгэрээ
 	rest = maxf(0.0, rest - d)
 	if song >= 0.0:
 		song += d; if D.over > 0.0: song = -1.0
 		elif song >= SONG:
 			if m.act in ["roar"]: song = SONG   # архирч дуусахыг хүлээнэ
 			else: song = -1.0; rest = AGAIN; m.lull(); feel("wow", 1.2)
-	_act(d, m); _mood(d, m); body.step(d); _draw_lines(m)
 func _mood(d: float, m: Node3D) -> void:
 	if mood_t > 0.0: mood_t -= d
 	elif D.over > 0.0:
@@ -121,7 +123,7 @@ func draw_whistle(ui: Control, p: Vector2, r: float) -> void:
 	else: ui.draw_circle(p, r, Color(0.05, 0.05, 0.07, 0.5)); if rest > 0.0: ui.draw_arc(p, r - 5 * k, -PI / 2, -PI / 2 + TAU * (1.0 - rest / AGAIN), 40, Color(1, 0.97, 0.9, 0.85), 4 * k, true)
 func draw_song(ui: Control) -> void:   # исгэрээний долгион: Мөнхийн амнаас
 	if song < 0.0: return
-	var k: float = D.u(); var p: Vector2 = D.at(body.position + Vector3(0, 0.66, 0)); var q: Vector2 = D.at(D.mob.position + Vector3(0, 1.6, 0)); var a: float = (q - p).angle()
+	var k: float = D.u(); var p: Vector2 = D.at(body.position + Vector3(0, 0.66, 0)); var q: Vector2 = D.at(D.mob.position + Vector3(0, 1.8, 0)); var a: float = (q - p).angle()
 	for i in 4: var f := fposmod(song * 1.6 + i * 0.25, 1.0); ui.draw_arc(p, (16.0 + 150.0 * f) * k, a - 0.55, a + 0.55, 20, Color(0.78, 0.96, 1.0, (1.0 - f) * 0.9), 4.0 * k * (1.0 - 0.5 * f), true)
 func draw_button(ui: Control, p: Vector2, r: float) -> void:
 	var k: float = D.u(); var n: int = rule().n

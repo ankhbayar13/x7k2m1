@@ -90,7 +90,7 @@ func pose() -> void:
 	# гар, шийдэм
 	var C := _dir(X.C); if CLUB > 0.0 and not air: var ry: float = X.R.y; if ry + C.y * CLUB < 0.035: var sy := clampf((0.035 - ry) / CLUB, -1.0, 1.0); var hz := Vector2(C.x, C.z).normalized() * sqrt(1.0 - sy * sy); C = Vector3(hz.x, sy, hz.y)   # үзүүр нь газар руу орохгүй
 	hands.C = C; _arm("R", T, X.R + push * 0.3, C, X.eR); var two := clampf(m.y, 0.0, 1.0); hands.R = X.R
-	var gl: Vector3 = (hands.R_at as Vector3) - C * 0.108; var free_: Vector3 = X.L; _arm("L", T, free_.lerp(gl, smoothstep(0.0, 1.0, two)), C if two > 0.5 else Vector3(-0.35, 0.10, 0.93).normalized(), X.eL)
+	var gl: Vector3 = (hands.R_at as Vector3) - C * 0.108; var free_: Vector3 = X.L; _arm("L", T, free_.lerp(gl, smoothstep(0.0, 1.0, two)), C if two > 0.5 else (_dir(X.D) if X.has("D") else Vector3(-0.35, 0.10, 0.93).normalized()), X.eL)
 	_cloth()
 	if not air: pass
 	fade(_gone())

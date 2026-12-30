@@ -16,5 +16,5 @@ func step(d: float) -> void:
 	var g := w - p; g.y = 0.0; var v := Vector3.ZERO; if not busy() and D.over <= 0.0 and (g.length() > 0.30 or run.length() > 0.15 and g.length() > 0.08): v = g.normalized() * clampf(g.length() * 3.6, 0.0, 3.1)
 	run = run.move_toward(v, d * 11.0); body.position = D.field.move(p + run * d, p.y); var real := (body.position - p) * Vector3(1, 0, 1) / maxf(d, 0.001); var still := real.length() < 0.15; var f: Vector3 = m.position - body.position if still else real
 	var old: float = body.rotation_degrees.y; body.rotation.y = lerp_angle(body.rotation.y, atan2(f.x, f.z) + (deg_to_rad(-18.0) if busy() else 0.0), 1.0 - exp(-d * 12.0)); body.turn = wrapf(body.rotation_degrees.y - old, -180, 180) / maxf(d, 0.001); body.vel = lerpf(body.vel, real.length() / body.zoom, 1.0 - exp(-d * 14.0))
-	_act(d, m); _mood(d, m); body.step(d); _draw_lines(m)
+	_song(d, m); _act(d, m); _mood(d, m); body.step(d); _draw_lines(m)
 func _target(m: Node3D) -> Vector3: return m.crown() - Vector3(0, 0.12, 0) + (body.position - m.position).normalized() * Vector3(1, 0, 1) * 0.10

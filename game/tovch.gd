@@ -99,7 +99,7 @@ func _button(ui: Control, b: String, p: Vector2, r0: float) -> void:
 		"pause": D.menu.draw_button(ui, p)
 		"sling": (D.f3.sling if D.f3.on else D.sling).draw_button(ui, p, r)
 		"whistle":
-			if D.fight: D.sling.draw_whistle(ui, p, r)
+			if D.f3.on: D.f3.sling.draw_whistle(ui, p, r)
 			else: D.signs.draw_whistle(ui, p, r)
 		"power": D.power.draw_button(ui, p, r)
 		"borts": ui.draw_arc(p, r + (5.0 + 3.0 * sin(Time.get_ticks_msec() * 0.006)) * k, 0, TAU, 40, Color(1, 0.92, 0.6, 0.9), 3 * k, true)

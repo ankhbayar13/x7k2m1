@@ -2,14 +2,14 @@
 # Цохилтууд: дээрээс буулгах (хажуу тийш бултана, шийдэм нь гацна), доогуур хамах (үсэрнэ), дээгүүр савах (сууна), үсэрч буух (холдоод давалгааг давж үсэрнэ), дэвсэх (үсэрнэ). 65%, 32%-д уурлана.
 extends Node3D
 const F := preload("res://field.gd")
-const R := 5.4                       # манан цагиргийн радиус
-const TALL := 5.0
-const MID := Vector3(0.5, 0, -171.6)
-const HOME := Vector3(1.2, 0, -174.9)       # мод цохихоос өмнө зогсох газар
-const HERO := Vector3(0.45, 0, -167.6)      # архирахад Жангар энд хүртэл түлхэгдэнэ
+var R := 5.4                       # манан цагиргийн радиус
+var TALL := 5.0
+var MID := Vector3(0.5, 0, -171.6)
+var HOME := Vector3(1.2, 0, -174.9)       # мод цохихоос өмнө зогсох газар
+var HERO := Vector3(0.45, 0, -167.6)      # архирахад Жангар энд хүртэл түлхэгдэнэ
 const TREES := [Vector2(-1.25, -172.6), Vector2(3.55, -170.6)]   # хатсан хоёр мод: тулааны эхэнд, дундуур нь
 const HIT_AT := Vector3(-1.30, 1.2, 2.75)   # шийдэм модонд хүрэх цэг, мангасаас (tree поз)
-const BODY := 0.95                   # Жангар үүнээс ойртохгүй
+var BODY := 0.95; var STEP := 1.28; var POISE := Vector2(115, 85); var REACH := 1.62; var HEAD := 3.25; var NAME := "Урт цагаан мангас"                   # Жангар үүнээс ойртохгүй
 const TREE_CUT := 0.20               # модонд оновол бүтэн амийн 20%
 var D: Node; var f: Node; var m: Node3D
 var on := false; var stage := 0; var last := ""; var next := ""; var hug := 0.0; var poise := 0.0; var goal := Vector3.ZERO; var from := Vector3.ZERO; var hide_ := -1.0; var side := 1.0; var hidden := false; var count := 0
@@ -24,6 +24,8 @@ func _ready() -> void:
 	for w in [[fan, "float e = UV.x; float a = .13 + .30 * step(e, f) + .5 * smoothstep(.90, .94, e); a *= 1. - smoothstep(.985, 1., e); a = max(a, .45 * smoothstep(.05, .01, min(UV.y, 1. - UV.y)));", "vec3(.95, .10, .05)"], [wave, "float a = (1. - UV.y) * smoothstep(0., .25, UV.y + .1) * f;", "vec3(.90, .78, .56)"], [cracks, "float a = COLOR.a;", "vec3(.055, .03, .045)"]]:
 		w[0].mesh = ImmediateMesh.new(); w[0].visible = false; w[0].custom_aabb = AABB(Vector3(-90, -5, -330), Vector3(180, 30, 370)); w[0].material_override = D._mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; uniform float f = 0.; void fragment(){ %s ALBEDO = %s; ALPHA = a; }" % [w[1], w[2]]); add_child(w[0])
 	cracks.material_override.render_priority = -1
+	_dress()
+func _dress() -> void:
 	for i in TREES.size(): _plant_tree(i)
 	_decor()
 # ---- хавцлын чимэг: env/havtsal.glb (tools/build_havtsal.py), манан дундуур туссан туяа
@@ -57,6 +59,9 @@ func end() -> void:
 func _quiet() -> void: f._quiet(); fan.visible = false
 func left() -> float: return D.mhp / f.full
 func W() -> Dictionary: return D.foes.DATA.boss
+func floor_() -> float: return 0.0      # амь үүнээс доош буухгүй (boss4.gd: үе солигдтол)
+func take() -> bool: return false       # цохилтыг өөрөө шийдвэрлэсэн үү (boss4.gd: зангилаа)
+func held() -> void: pass               # чавхаар тэнэгтсэн үед
 # ---- ухаан
 func _dir() -> Vector3: return m.global_basis.z * Vector3(1, 0, 1)
 func _rel() -> Vector2: var g: Vector3 = D.hero.position - m.position; var a := _dir().normalized(); return Vector2(g.dot(a.cross(Vector3.UP)), g.dot(a))   # x хажуу (мангасын баруун гар +), y урагш
@@ -238,7 +243,7 @@ func hurt(n: int, hard: int) -> void:   # tul3.gd _hurt дараа
 	if D.mhp <= 0.0: fall(); return
 	poise += n * (1.6 if m.act == "stuck" else 1.0)
 	if m.act in ["stuck", "rest", "walk", "pull", "flinch"]:
-		if poise > 115.0 or hard == 2 and m.act == "stuck" and poise > 85.0: poise = 0.0; _quiet(); m.play("stagger"); D.duu.play("rage", .8, 1.1)
+		if poise > POISE.x or hard == 2 and m.act == "stuck" and poise > POISE.y: poise = 0.0; _quiet(); m.play("stagger"); D.duu.play("rage", .8, 1.1)
 		elif hard >= 1 and m.act in ["rest", "walk"] and m.t > 0.2 and D.f3.clock - sore > 5.0: sore = D.f3.clock; m.play("flinch")
 func fall() -> void:   # сүүлийн цохилт: цаг удааширч, камер тойрно
 	_quiet(); waves.clear(); turn_ = -1; m.vanish = 0.0; m.eyes(0.0); hidden = false; m.lift = 0.0; m.air = false; m.play("kneel"); D.stop = 0.22; D.crawl = 0.0; orbit = 0.01; D.punch = 2.0; D.foes.shake(1.2); D.duu.play("last", 1.0); D.fx.burst(m.position + Vector3(0, 1.2, 0) - f.to * 0.5, f.to, "boss", 26, 3.0)
@@ -251,7 +256,7 @@ func cam_yaw() -> float: return atan2(f.to.x, f.to.z) + 0.20
 var view_ := 48.0
 func want() -> Transform3D:   # Жангарын мөрөн дээгүүр, доороос дээш: хөл нь доод захад, мангасын толгой дээд захад багтахаар өнцөг, томруулалт нь өөрөө тохирно
 	var h: Vector3 = f.look; var a: Vector3 = f.ahead(); var r: Vector3 = f.right(); var e: Vector3 = h - a * (f.far + 0.35) + r * 0.62 + Vector3(0, 1.10, 0); e.y = maxf(e.y, F.height(e.x, e.z) + 0.45)
-	var foot := atan2(e.y - h.y, (h - e).dot(a)); var c: Vector3 = m.position + Vector3(0, (3.25 if not hidden else 1.6) + m.lift * 0.8, 0); var head := atan2(c.y - e.y, maxf((c - e).dot(a), 2.2)); var T := clampf(tan((foot + head) * 0.5) / 0.75, 0.30, 0.74); view_ = rad_to_deg(2.0 * atan(T)); var pitch := atan(0.70 * T) - foot
+	var foot := atan2(e.y - h.y, (h - e).dot(a)); var c: Vector3 = m.position + Vector3(0, (HEAD if not hidden else 1.6) + m.lift * 0.8, 0); var head := atan2(c.y - e.y, maxf((c - e).dot(a), 2.2)); var T := clampf(tan((foot + head) * 0.5) / 0.75, 0.30, 0.74); view_ = rad_to_deg(2.0 * atan(T)); var pitch := atan(0.70 * T) - foot
 	var d := a * cos(pitch) + Vector3.UP * sin(pitch); f.spot = e + d * (f.far + 0.8 * f.gap); return Transform3D(Basis.looking_at(d - r * 0.06, Vector3.UP), e)
 func cam() -> Array:   # [байрлал, fov] эсвэл хоосон: tul3.gd-ийн камер
 	if flying() and fell.real < 0.62 and not fell.won:   # модыг дагана: Жангар руу нисэж байгааг харуулна
@@ -261,7 +266,8 @@ func cam() -> Array:   # [байрлал, fov] эсвэл хоосон: tul3.gd-
 	if orbit > 0.0 and orbit < 2.4:   # сүүлийн цохилт
 		var q := orbit / 2.4; var c: Vector3 = D.hero.position.lerp(m.position, 0.55) + Vector3(0, 1.15, 0); var b: float = atan2(-f.to.x, -f.to.z) + 0.35 + 1.0 * smoothstep(0.0, 1.0, q); var e := c + Vector3(sin(b), 0, cos(b)) * lerpf(3.8, 5.6, smoothstep(0.0, 1.0, q)); e.y = maxf(c.y - 0.35 + 0.5 * q, F.height(e.x, e.z) + .4); return [Transform3D(Basis.looking_at(c - e, Vector3.UP), e), 48.0]
 	return []
+func draw(_ui: Control, _k: float) -> void: pass
 func draw_title(ui: Control) -> void:   # нэр: том, алтан, аажим гарна
 	if title > 2.4: return
 	var k: float = D.u(); var a := smoothstep(0.0, 0.25, title) * (1.0 - smoothstep(1.7, 2.4, title)); var c := Vector2(D.size.x / 2, D.size.y * 0.80); var w := 210.0 * k * smoothstep(0.0, 0.5, title); for y in [-30, 30]: ui.draw_line(c + Vector2(-w, y * k), c + Vector2(w, y * k), Color(0.92, 0.72, 0.36, a), 2.0 * k, true)
-	D._text("Урт цагаан мангас", c, 40, Color(1.0, 0.90, 0.72, a))
+	D._text(NAME, c, 40, Color(1.0, 0.90, 0.72, a))

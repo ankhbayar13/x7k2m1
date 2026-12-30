@@ -1,4 +1,4 @@
-# Жангарын араас харсан 3D тулаан: бүх жижиг мангас, Урт цагаан мангас (B = boss3.gd). Ойн аварга одоогоор хажуугаас (demo.gd _enter, foes.gd battle). D = demo.gd
+# Жангарын араас харсан 3D тулаан: бүх жижиг мангас, хоёр босс (B: Урт цагаан мангас boss3.gd, Ойн аварга boss4.gd). D = demo.gd
 # Тулаан ойд, байсан газраа: камер буун мангас руу өөрөө эргэнэ, хар манан тойрч талбай болно. Мөнхийн чавх sling3.gd.
 # Мангас бүрийн ухаан _navch, _yast, _ervee, _mogoi-д; поз, загвар нь foe_*.gd-ийнх хэвээр.
 extends Node3D
@@ -10,7 +10,8 @@ const R0 := 4.7                      # манан цагиргийн радиу�
 const Haar := preload("res://haar.gd")
 const Boss3 := preload("res://boss3.gd")
 var R := R0; var tall := 3.2; var half := 0.42      # манангийн өндөр; улаан зурвасын хагас өргөн
-var B: Node3D                        # Урт цагаан мангасын тулаан (boss3.gd)
+const Boss4 := preload("res://boss4.gd")
+var B: Node3D; var B3: Node3D; var B4: Node3D   # энэ тулааны босс: B3 Урт цагаан мангас, B4 Ойн аварга
 var drift := Vector3.ZERO; var blind := 0.0; var counter := 0.0; var haste_ := 0.0; var dodged := 9.0; var rl := 0.0; var fv := 44.0   # архиралт түлхэх, мангас нуугдсан, төгс бултсаны дараах хүчтэй цохилт, удаашрал
 const TOUGH := 1.5                   # амь foes.gd DATA-гаас ингэж их: гурав орчим удаа ойртож цохиход ялна
 const WIND_LEAP := 0.85              # үсрэхийн өмнөх анхааруулга; LOCK-оос хойш чиглэлээ солихгүй
@@ -53,19 +54,20 @@ func _ready() -> void:
 	sling = Sling3.new(); sling.D = D; sling.f3 = self; add_child(sling)
 	for w in [[strip, "vec2 q = abs(UV - .5) * 2.; float e = max(q.x, q.y); float a = .18 + .34 * step(UV.x, f) + .45 * smoothstep(.90, .95, e);"], [ring, "float e = UV.x; float a = .14 + .32 * step(e, f) + .5 * smoothstep(.90, .94, e); a *= 1. - smoothstep(.985, 1., e);"]]:
 		w[0].mesh = ImmediateMesh.new(); w[0].visible = false; w[0].custom_aabb = AABB(Vector3(-90, -5, -330), Vector3(180, 30, 370)); w[0].material_override = D._mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; uniform float f = 0.; uniform vec3 col = vec3(.95, .10, .05); void fragment(){ %s ALBEDO = col; ALPHA = a; }" % w[1]); add_child(w[0])
-	mist.D = D; add_child(mist); B = Boss3.new(); B.D = D; B.f = self; add_child(B)
+	mist.D = D; add_child(mist); B3 = Boss3.new(); B4 = Boss4.new(); for b in [B3, B4]: b.D = D; b.f = self; add_child(b)
+	B = B3
 	_disc(Vector3(0, -40, 0), 0.1); _strip(Vector3(0, -40, 0), Vector3.FORWARD, 0.1)   # шэйдэрийг эхэнд бэлдэнэ
 
 # ---- foes.gd roam(): мангаст хүрлээ. Босс хуучин тулаанаараа
 func touch(f: Node3D, hit_first: bool) -> void:
-	if f.big and f.kind != "boss" or pick == "side" and not f.big: D.shift(D._enter.bind(hit_first)); return
+	if pick == "side" and not f.big: D.shift(D._enter.bind(hit_first)); return
 	m = f; first = hit_first; clock = 0.0; _begin()
 
 # ---- эхлэл, төгсгөл
 func _begin() -> void:
 	var h: Node3D = D.hero; if not D.spot.is_empty(): D._let_go(0.0)
 	on = true; state = "in"; t = 0.0; home = h.position; home_yaw = D.yaw; D.fell = m.position; D.hp = D.bag.stat("hp"); D.ate = false; plan = D.ehlel.plan(m); dead.clear(); full = _full(); D.mhp = full; D.over = 0.0; D.low = false; D.combo = 0; D.nums.clear(); D.press.clear(); D.grab.clear(); D.struck = true
-	R = R0 if not m.big else B.R; tall = 3.2 if not m.big else B.TALL; half = 0.42; drift = Vector3.ZERO; blind = 0.0; counter = 0.0; haste_ = 0.0; dodged = 9.0; mist.mad = 0.0
+	B = B4 if m.kind == "avarga" else B3; R = R0 if not m.big else B.R; tall = 3.2 if not m.big else B.TALL; half = 0.42; drift = Vector3.ZERO; blind = 0.0; counter = 0.0; haste_ = 0.0; dodged = 9.0; mist.mad = 0.0
 	if m.big: mid = B.MID
 	else: _center()
 	_mist(); D.field.crisp = D.gfx.crisp(true); up = 0.0; mist.visible = true; mv = Vector3.ZERO; cool = 1.2; row = 0; twice = false; way = 1.0 if randf() < 0.5 else -1.0; m.lift = 0.0; m.run = Vector3.ZERO; m.play("alert")
@@ -94,10 +96,14 @@ func _center() -> void:   # ойролцоох хамгийн задгай га�
 			if s < best: best = s; mid = Vector3(c.x, 0, c.y)
 func _end() -> void:   # ялагдвал манангийн ард, ялбал камер дээш гарсны дараа
 	var won: bool = D.mhp <= 0.0; var h: Node3D = D.hero; on = false; state = ""; D.cam.fov = D.FOV; _fwd(Vector2(0, 1)); mist.show_(0.0, Vector3.ZERO); strip.visible = false; ring.visible = false; sling.finish(); if m.big: B.end()
+	D.unbind()
 	_drop_shots(); mire = 0.0; _mire(0.0); D.field.crisp = D.gfx.crisp(false)
 	if not won: h.position = home; D.yaw = home_yaw; h.rotation_degrees.y = home_yaw; h.spr.clear()
 	h.act_name = ""; h.lift = 0.0; D.v = Vector3.ZERO; D.jv = 0.0; D.over = 0.0; D.want = ""; D.nums.clear(); D.peace = 3.5; D.calm = minf(D.calm, 5.0); D.look = h.position; D.foes.finish(won); D.zaa.ended(plan); D.ehlel.finish(won); var was_ := plan; plan = {}; dead.clear(); D._camera(1.0)
-	if won: D.quest.won[m.kind] = true; D.bag.drop(D.fell)
+	if won:
+		D.quest.won[m.kind] = true
+		if m.kind == "avarga": D.saga.begin("heal"); return
+		D.bag.drop(D.fell)
 	D.ard.fight_out(was_, won)
 	D.ui.queue_redraw()
 
@@ -107,7 +113,7 @@ func act(d: float) -> void:
 	if haste_ > 0.0: haste_ -= rl; d *= lerpf(1.0, 0.30, smoothstep(0.0, 0.18, haste_))
 	D.pace *= d / maxf(rl, 0.0001); counter = maxf(0.0, counter - rl); dodged += rl; clock += d; D.ui.queue_redraw()
 	D._shift(rl); if not on: return
-	t += d; D.punch = maxf(0.0, D.punch - d * 4.0); D.stop -= rl; D.foes.quake = maxf(0.0, D.foes.quake - rl * 2.4)
+	t += d; D.punch = maxf(0.0, D.punch - d * 4.0); D.stop -= rl; D.foes.quake = maxf(0.0, D.foes.quake - rl * 2.4); D.foes.call[1] += rl
 	for n in D.nums: n[2] += d
 	D.nums = D.nums.filter(func(n): return n[2] < 0.9)
 	for s in D.sparks: s[1] += d
@@ -124,9 +130,9 @@ func act(d: float) -> void:
 		if won and more():
 			if D.over > 0.8: _next()
 		elif won and not B.on and D.over > 0.75 and h.lift < 0.02 and not h.busy() and h.act_name != "win": h.act("win")
-		if B.on and won: B.over(d, rl)
+		if B.on and won: B.over(d, rl); if not on: return
 		if won and B.on:
-			if D.over > 2.1 and B.orbit > 2.4 and not B.done and D.flee.start(): return
+			if B == B3 and D.over > 2.1 and B.orbit > 2.4 and not B.done and D.flee.start(): return
 		elif won and D.over > 2.7 and not more(): _out()
 		elif not won and D.over > 2.5 and D.trans < 0.0: D.shift(_end)
 	if D.stop > 0.0: m.shiver(sin(D.stop * 190.0) * [0.022, 0.032, 0.050][m.force])
@@ -138,12 +144,16 @@ func inside(p: Vector3, r: float) -> Vector3: var q := Vector3(p.x - mid.x, 0, p
 # ---- Жангар: гарын удирдлага камертай хамт эргэнэ
 func ahead() -> Vector3: return Vector3(sin(cy), 0, cos(cy))
 func right() -> Vector3: return ahead().cross(Vector3.UP)
-func stick() -> Vector3: var s: Vector2 = D.stick() if D.over <= 0.0 and state == "fight" else Vector2.ZERO; return right() * s.x - ahead() * s.y
+func stick() -> Vector3: var s: Vector2 = D.stick() if D.over <= 0.0 and state == "fight" and D.foes.bound <= 0 else Vector2.ZERO; return right() * s.x - ahead() * s.y
 func do(b: String) -> void:
 	if b == "pause":
 		if D.trans < 0.0 and state in ["in", "fight"]: D.menu.open()
 		return
 	if D.over > 0.0 or state != "fight" or not D.zaa.allow(b): return
+	if b == "whistle": sling.whistle(); return
+	if D.foes.bound > 0 and b != "sling":   # үндэст баригдсан: аль ч товчийг олон дарж тасална
+		D.foes.bound -= 1; D.punch = 0.35; D.duu.play("chop", .5, 1.3); D.hero.rotation_degrees.y += 16.0 * (1 if D.foes.bound % 2 else -1); D.sparks.append([D.hero.position + Vector3(0, 0.5, 0), 0.08]); if D.foes.bound <= 0: D.unbind()
+		return
 	if B.on and B.flying():
 		if b == "dodge": B.fly_dodge()
 		return
@@ -165,7 +175,7 @@ func do(b: String) -> void:
 			if go: D.yaw = rad_to_deg(atan2(s.x, s.z)); D.jv = D.FLIP; h.act("flip"); D.dash = D.ahead() * clampf(D.v.length() * 1.05, 1.25, 2.4)
 			elif h.act_name != "sheath": h.act_name = ""
 		"hit":   # мангас ойр бол өөрөө түүн рүү эргэж, дутуу зайгаа алхаж нөхнө
-			var body: float = 0.72 if not m.big else 1.28; var near: bool = gap < (2.4 if not m.big else 3.0) and D.mhp > 0.0 and blind <= 0.0 and not B.hidden
+			var body: float = 0.72 if not m.big else B.STEP; var near: bool = gap < (2.4 if not m.big else 3.0) and D.mhp > 0.0 and blind <= 0.0 and not B.hidden
 			if near: D.yaw = rad_to_deg(atan2(to.x, to.z))
 			elif go: D.yaw = rad_to_deg(atan2(s.x, s.z))
 			D.struck = false; h.act(D.next_hit()); var S: Dictionary = D.STRIKE[h.act_name]; var g: Array = S.go
@@ -214,15 +224,16 @@ func _walk(d: float) -> void:   # demo.gd _walk-ийн тулааны хувил
 func _strikes() -> void:   # сэлмийн цохилт онох
 	var h: Node3D = D.hero; if not h.busy() or not D.DMG.has(h.act_name) or D.struck or D.mhp <= 0.0 or m.act == "up" or m.act == "rise" and m.kind == "ervee": return   # дэгдэж холдож буй эрвээхэйд хүрэхгүй
 	var S: Dictionary = D.STRIKE[h.act_name]; var f: float = h.act_t / h.LEN[h.act_name]; var w: Array = S.at
-	if f > w[0] and f < w[1] and gap < (1.14 if not m.big else 1.62) + S.far and not (B.on and B.hidden) and h.global_basis.z.dot(to) > (0.1 if S.force > 0 else 0.35) and m.reached(h.lift):
+	if f > w[0] and f < w[1] and gap < (1.14 if not m.big else B.REACH) + S.far and not (B.on and B.hidden) and h.global_basis.z.dot(to) > (0.1 if S.force > 0 else 0.35) and m.reached(h.lift):
 		D.struck = true; D.stop = S.stop; D.punch = S.punch; var back_: bool = counter > 0.0; hurt_mob(roundi(D.hit(D.DMG[h.act_name]) * (1.8 if back_ else 1.0)), S.push, h.act_name)
 		if S.force == 2: D.foes.shake(0.7)
 		if back_: counter = 0.0; D.stop = maxf(D.stop, 0.14); D.punch = 1.4; D.foes.shake(0.8)
 func hurt_mob(n: int, push: float, how := "hit1") -> void:
 	if B.on and m.act != "stun" and m.soft() <= 0.0: D.duu.play("clank", .6); return   # архирч байхад нь цохилт орохгүй
+	if B.on and B.take(): return
 	D.zaa.hit_(); _hurt(n, push, how)
 func _hurt(n: int, push: float, how: String) -> void:   # how: D.STRIKE-ийн нэр, мангас хүчээс нь хамаарч өөр хариулна
-	var soft: float = 1.0 if m.act == "stun" else m.soft(); n = maxi(1, roundi(n * soft)); D.mhp = maxf(0.0 if D.zaa.order.is_empty() else 12.0, D.mhp - n); m.flash = 1.0; row += 1; var S: Dictionary = D.STRIKE.get(how, D.STRIKE.hit1); var hard: int = S.force if soft >= 1.0 else 0; kv = (to * push + right() * S.side * push * 0.35) * (0.3 if soft < 1.0 else 1.0) if not m.big else Vector3.ZERO; m.struck(hard, S.side); var hy: float = 0.85 if not m.big else 1.55
+	var soft: float = 1.0 if m.act == "stun" else m.soft(); n = maxi(1, roundi(n * soft)); D.mhp = maxf(B.floor_() if B.on else 0.0 if D.zaa.order.is_empty() else 12.0, D.mhp - n); m.flash = 1.0; row += 1; var S: Dictionary = D.STRIKE.get(how, D.STRIKE.hit1); var hard: int = S.force if soft >= 1.0 else 0; kv = (to * push + right() * S.side * push * 0.35) * (0.3 if soft < 1.0 else 1.0) if not m.big else Vector3.ZERO; m.struck(hard, S.side); var hy: float = 0.85 if not m.big else 1.55
 	D.nums.append([m.position + Vector3(0, hy + m.lift, 0) + right() * (0.34 if row % 2 else -0.30), str(n) if soft >= 1.0 else "%d хатуу" % n, 0.0, D.YELLOW if soft >= 1.0 else Color(0.75, 0.75, 0.78), [28, 31, 42][hard]]); var sp: Vector3 = m.position + Vector3(0, (0.40 if not m.big else 0.62) + m.lift, 0) - to * (0.18 if not m.big else 0.75); D.sparks.append([sp, 0.0, hard, S.cut]); D.fx.burst(sp, (to + right() * S.side * 0.8).normalized(), m.kind, [6, 8, 14][hard], [1.3, 1.7, 2.4][hard])
 	if m.big:
 		if D.mhp <= 0.0: D.over = 0.01; D.want = ""
@@ -262,7 +273,7 @@ func _monster(d: float) -> void:
 	if m.big:
 		if state == "fight" and D.over <= 0.0 and m.act != "stun": cool -= d
 		if m.act == "stun":
-			B._quiet(); m.daze -= d; m.gaze = Vector3.INF; m.step(d); _measure(); if m.daze <= 0.0: m.wake(); cool = 0.6
+			B._quiet(); B.held(); m.daze -= d; m.gaze = Vector3.INF; m.step(d); _measure(); if m.daze <= 0.0: m.wake(); cool = 0.6
 		else: B.ai(d)
 		return
 	if lag < 1.0: m.t -= d * (1.0 - lag)
@@ -572,6 +583,7 @@ func _camera(d: float) -> void:
 	x.origin += x.basis.x * sin(clock * 71.0) * D.foes.quake * 0.05 * float(D.quiver()) + x.basis.y * sin(clock * 93.0 + 1.0) * D.foes.quake * 0.05 * float(D.quiver())
 	D.cam.fov = fov; D.cam.transform = Transform3D(x.basis * Basis(Vector3.BACK, PI / 2), x.origin) if D.side else x
 	var e: Vector3 = x.origin - D.hero.position; _fwd(Vector2(e.x, e.z).normalized() if Vector2(e.x, e.z).length() > 0.1 else Vector2(0, 1)); D.field.follow(D.hero.position + Vector3(0, 0.5 + D.hero.lift, 0), x.origin); mist.show_(up, x.origin)
+func resume() -> void: look = D.hero.position; _measure(); cy = _aim(); far = BACK; D.punch = 0.0; mv = Vector3.ZERO; fv = B.fov(); _camera(0.0)   # тулааны доторх үзэгдлийн дараа (saga.gd)
 func _out() -> void:   # хэсэх камер руу буцна
 	state = "out"; t = 0.0; D.hero.act_name = ""; D.v = Vector3.ZERO; var f: float = D.cam.fov; D.look = D.hero.position; D.cam.fov = D.FOV; D._camera(1.0); was = _plain(D.cam.transform); spot0 = was.origin - was.basis.z * D.dist; D.cam.fov = f; D.cam.transform = Transform3D(goal.basis * Basis(Vector3.BACK, PI / 2), goal.origin) if D.side else goal
 
@@ -581,7 +593,8 @@ func buttons() -> Dictionary:
 	var c := func(x: float, y: float) -> Vector2: return Vector2(D.size.x - x * k, D.size.y - y * k)
 	var all := {"hit": [c.call(100, 90), 48.0 * k], "dodge": [c.call(208, 62), 38.0 * k], "jump": [c.call(112, 196), 36.0 * k]}
 	all["pause"] = [Vector2(D.size.x - 80 * k, 40 * k), 21.0 * k]
-	if sling.on: all["sling"] = [c.call(206, 158), 34.0 * k]
+	if sling.tune(): all["whistle"] = [c.call(206, 158), 36.0 * k]
+	elif sling.on: all["sling"] = [c.call(206, 158), 34.0 * k]
 	if D.power.have: all["power"] = [c.call(300, 98), 36.0 * k]
 	if B.on: all["duck"] = [c.call(292, 74), 34.0 * k]
 	if D.can_eat(): all["borts"] = [c.call(300, 184), 31.0 * k]
@@ -618,6 +631,7 @@ func _paint_boss(ui: Control, k: float, hint: String) -> void:
 		if D.over <= 0.0 and hint != "" and F_.is_empty(): D._text(hint, c + Vector2(0, 74 * k), 27, Color(0.70, 0.95, 0.50) if hint.ends_with("цохь!") else Color(1, 0.55, 0.3))
 		if B.hidden and m.vanish > 0.5:
 			var p: Vector3 = m.crown(); if B.hide_ > 1.0 and (D.cam.is_position_behind(p) or not Rect2(Vector2.ZERO, D.size).has_point(D.at(p))): var x: float = right().dot(to); var q := Vector2(D.size.x - 40 * k if x > 0.0 else 40 * k, D.size.y * 0.42); var s := signf(x) if x != 0.0 else 1.0; ui.draw_colored_polygon(PackedVector2Array([q + Vector2(16 * s, 0) * k, q + Vector2(-10 * s, -16) * k, q + Vector2(-10 * s, 16) * k]), Color(1, 0.30, 0.2))
+	B.draw(ui, k)
 	if B.flying() and not F_.won:   # модноос бултах тэмдэг: хугацаа нь цагираг болж багасна
 		var q: float = clampf(F_.t / B.FLY, 0.0, 1.0); var p := Vector2(D.size.x * 0.70, D.size.y * 0.28); var g_: Array = D.pad.live(buttons()).dodge; ui.draw_arc(g_[0], g_[1] * (1.12 + 0.10 * sin(F_.real * 16.0)), 0, TAU, 40, Color(1, 0.80, 0.35), 5 * k, true); var z := 1.0 + 0.08 * sin(F_.real * 18.0); ui.draw_circle(p, 58 * k * z, Color(0.10, 0.05, 0.05, 0.62)); ui.draw_arc(p, 58 * k * z, -PI / 2, -PI / 2 + TAU * (1.0 - q), 48, Color(1, 0.42, 0.20), 7 * k, true); D._text("Бултах!", p, 27, Color(1, 0.90, 0.62))
 func _paint(ui: Control) -> void:
@@ -626,7 +640,7 @@ func _paint(ui: Control) -> void:
 	for s in D.sparks: D.fx.spark(ui, s, k, 1.1)
 	var cry: bool = plan.get("id", "") == "first" and plan.i == 0 and t < 2.6 and D.over <= 0.0   # анхны тулааны эхэнд зорилгыг нь хэлнэ
 	var W: Dictionary = D.foes.DATA[m.kind]; var hint: String = HINT.get(m.act, "") if m.act != "rest" or m.t < 1.1 else ""; if prey_ and m.act.begins_with("wind"): hint = "Түүнийг цохь!"
-	if B.on: _paint_boss(ui, k, hint)
+	if B.on: _paint_boss(ui, k, hint if B == B3 or m.act == "stun" else m.hint() if m.act in m.TELL or m.act in ["stuck", "stagger"] else "")
 	elif D.mhp > 0.0:
 		var w: Vector3 = m.position + Vector3(0, W.tall + 0.08 + m.lift * 0.6, 0); var seen: bool = not D.cam.is_position_behind(w); var p: Vector2 = D.at(w) if seen else Vector2.INF
 		if seen and Rect2(Vector2.ZERO, D.size).grow(-20 * k).has_point(p):
@@ -637,7 +651,7 @@ func _paint(ui: Control) -> void:
 			var x: float = right().dot(to); var q := Vector2(D.size.x - 40 * k if x > 0.0 else 40 * k, D.size.y * 0.42); var s := signf(x) if x != 0.0 else 1.0; ui.draw_colored_polygon(PackedVector2Array([q + Vector2(16 * s, 0) * k, q + Vector2(-10 * s, -16) * k, q + Vector2(-10 * s, 16) * k]), Color(1, 0.42, 0.25))
 	sling.draw_stars(ui); D.power.draw(ui)
 	for n in D.nums: if not D.cam.is_position_behind(n[0]): D._text(n[1], D.at(n[0]) - Vector2(0, 46 * k * n[2]), n[4] if n.size() > 4 else 28, Color(n[3], 1.0 - smoothstep(0.55, 0.9, n[2])))
-	if D.over > 0.5 and D.trans < 0.45 and not (D.mhp <= 0.0 and more()) and not (B.on and D.over < 0.9): D._text("Яллаа!" if D.mhp <= 0.0 else "Ялагдлаа", Vector2(D.size.x / 2, 92 * k), 40, D.YELLOW if D.mhp <= 0.0 else Color(0.85, 0.80, 0.95))
+	if D.over > 0.5 and D.trans < 0.45 and not (D.mhp <= 0.0 and more()) and not (B.on and D.over < 0.9): D._text(("Яллаа!" if m.kind != "avarga" else "Зангилаа хагарлаа!") if D.mhp <= 0.0 else "Ялагдлаа", Vector2(D.size.x / 2, 92 * k), 40, D.YELLOW if D.mhp <= 0.0 else Color(0.85, 0.80, 0.95))
 	if cry: D._text("Хүүг авар!", Vector2(D.size.x / 2, 92 * k), 34, Color(YELLOW_, 1.0 - smoothstep(2.0, 2.6, t)))
 	if B.on and D.over > 0.0 and D.mhp <= 0.0: return   # сүүлийн цохилт: товчгүй, кино шиг
 	D.ard.fight_draw(ui, plan); D.zaa.under(ui); var B_ := buttons(); D.pad.draw_all(ui, B_)

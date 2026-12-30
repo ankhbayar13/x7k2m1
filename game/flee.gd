@@ -51,7 +51,7 @@ func start() -> bool:   # ялсны дараа demo.gd _battle дуудна
 	O = m.position; U = H.position - O; U.y = 0.0; U = U.normalized() if U.length() > 0.1 else Vector3.BACK; mx = 0.0; jx = (H.position - O).dot(U); hx = GAP; m.rotation.y = atan2(U.x, U.z); m.gaze = Vector3.INF; m.eyes(0.0); way = 1.0
 	for w in [1.0, -1.0]: var c: Vector3 = O + U * 1.4 + U.cross(Vector3.UP) * w * 7.0; if F.base(c.x, c.z) < F.base(O.x, O.z) + 1.6 or w < 0.0: way = w; break   # камер задгай талаас
 	yaw0 = atan2(-U.z * way, U.x * way)
-	D.joy_id = -1; D.joy = Vector2.ZERO; D.press.clear(); D.want = ""; D.low = false; D.v = Vector3.ZERO; H.duck = 0.0; H.lift = 0.0; H.act_name = ""; aim = O + U * 1.4 + Vector3(0, 1.2, 0); far = 8.0; turn = 0.0; lift = 6.0; D.f3.mist.show_(0.0, Vector3.ZERO); D.f3._drop_shots(); D.trail.mesh.clear_surfaces(); D.hist.clear(); D.f3.B.orbit = 9.0
+	D.joy_id = -1; D.joy = Vector2.ZERO; D.press.clear(); D.want = ""; D.low = false; D.v = Vector3.ZERO; H.duck = 0.0; H.lift = 0.0; H.act_name = ""; aim = O + U * 1.4 + Vector3(0, 1.2, 0); far = 8.0; turn = 0.0; lift = 6.0; D.f3.mist.show_(0.0, Vector3.ZERO); D.f3._drop_shots(); D.trail.mesh.clear_surfaces(); D.hist.clear(); D.f3.B3.orbit = 9.0
 	if pair: S._drop(); S._clear(); var b: Node3D = M.body; b.gesture({}); b.armed = false; b.lift = 0.0; b.duck = 0.0; b.turn = 0.0; b.spr.clear(); bx = (b.position - O).dot(U); bz = (b.position - O).dot(_side())   # sling3.gd дуусгана
 	next(); return true
 func _side() -> Vector3: return U.cross(Vector3.UP) * way   # камер тал
@@ -72,7 +72,7 @@ func next() -> void:
 func finish() -> void:
 	on = false; line = -1; var H: Node3D = D.hero; H.face.hush(); H.face.mood = "calm"; H.face.look = Vector2.ZERO; H.gesture({}); H.tip = Vector3.ZERO; D.power.burst = 0.0; D.mob.jaw = 0.0; D.mob.play("gone"); wipe()
 	if pair: D.munkh.body.face.hush()
-	D.f3.B.done = true; D.shift(D.f3._end)
+	D.f3.B3.done = true; D.shift(D.f3._end)
 func tap(p: Vector2) -> void:
 	if D.munkh.skip_box().grow(8 * D.u()).has_point(p):   # алгасах: сонгоогүй бол сонголт руу нь
 		if spared_() or asks(): if spared_(): finish(); return
