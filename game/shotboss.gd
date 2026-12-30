@@ -31,7 +31,7 @@ func _initialize() -> void:
 			tt += 1
 		ok(T.on and not D.fight, "fight on the map after %.1f s" % (tt / 60.0))
 	ok(T.m == M and T.R > 5.0 and not D.save.free_(), "boss fight from behind")
-	var hits := {}; var acts := {}; var hp0: float = D.hp; n = 0; var fur := 0.0; var out := 0.0; var trees := 0; var had := false; var tris := 0; var draws := 0; var perf := 0; var big := 0; var off := 0; var low_ := 0.0; var every := int(OS.get_environment("EVERY")) if OS.has_environment("EVERY") else 0; var from := float(OS.get_environment("FROM")) if OS.has_environment("FROM") else 0.0
+	var hits := {}; var acts := {}; var hp0: float = D.hp; n = 0; var fur := 0.0; var out := 0.0; var trees := 0; var had := false; var tris := 0; var draws := 0; var perf := 0; var big := 0; var off := 0; var low_ := 0.0; var stoned := []; var every := int(OS.get_environment("EVERY")) if OS.has_environment("EVERY") else 0; var from := float(OS.get_environment("FROM")) if OS.has_environment("FROM") else 0.0
 	if OS.has_environment("HP"): D.mhp *= float(OS.get_environment("HP"))
 	while T.on and not D.flee.on and n < 60 * 200:
 		n += 1; await wait(1); if not T.on or D.flee.on: break
@@ -47,6 +47,9 @@ func _initialize() -> void:
 		if T.state == "fight" and D.over <= 0.0:
 			if B.flying():
 				if B.fell.real > 0.5 and not B.fell.won and OS.get_environment("TREE") != "0" and how != "lose": await press("dodge")
+			elif stoned.size() > 0 and stoned[-1][2] == 0:   # чулуу нисэж байна: онож ухаан балартах ёстой
+				stoned[-1][1] += 1; if m.act == "stun" or T.sling.left == stoned[-1][3] or stoned[-1][1] > 70: stoned[-1][2] = 1 if m.act == "stun" else 2
+			elif OS.has_environment("SLING") and m.act.begins_with("wind") and m.t > 0.1 and T.sling.left > 0 and T.sling.cool <= 0.0 and not T.sling.busy(): stoned.append([m.act, 0, 0, T.sling.left]); await press("sling")
 			elif how in ["win", "skip"]:
 				var k: float = D.foes.DATA.boss.haste[B.stage]; var W: Array = D.foes.DATA.boss.wind; var P2: Vector2 = B._rel(); var free: bool = not h.busy() or h.act_t > 0.24
 				match m.act:
@@ -88,4 +91,5 @@ func _initialize() -> void:
 		ok(last == "doubt", "talk ends with " + last); await wait(90); ok(not T.on and not M.on and D.quest.won.get("boss", false) and D.hero.visible and D.field.visible, "back in the gorge, boss gone"); await shoot("after"); var p0: Vector3 = D.hero.position; D.joy = Vector2(0, 1); await wait(40); ok(D.hero.position.distance_to(p0) > 0.5, "walks on"); await shoot("after2")
 	elif how in ["lose", "naive"] and D.hp <= 0.0:
 		await wait(100); ok(not T.on and M.on and D.field.visible, "back, boss still there"); await shoot("lost"); D.peace = 0.0; ok(B.wood.all(func(w): return w.n.visible or not w.on), "trees kept")
+	if OS.has_environment("SLING"): print("stones ", stoned); ok(stoned.size() > 0 and stoned.all(func(q): return q[2] == 1 or q[0] == "wind_tree" and q[2] == 2), "stones stun him")
 	print("bad ", bad); quit()

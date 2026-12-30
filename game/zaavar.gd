@@ -90,7 +90,7 @@ func hold(m: Node3D) -> bool:   # дайсан бэлдчихээд тоглог
 	var s := ""
 	if m.act == "wind_leap" and not m.big and order.has("wind_leap"): s = "dodge"
 	elif m.act == "wind_sweep" and not m.big and order.has("wind_sweep"): s = "leap"
-	elif m.big and m.hint() == "Суу!" and not past.has("duck"): s = "duck"
+	elif m.big and (m.act == "wind_high" or m.hint() == "Суу!") and not past.has("duck"): s = "duck"
 	if s == "": held = false; return false
 	if m.t > 0.42: if step_ != s: teach(s); held = step_ == s
 	return true

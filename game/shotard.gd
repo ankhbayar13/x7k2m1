@@ -50,7 +50,7 @@ func rise() -> void:
 		var l: int = D.saga.line; for q in ([.5, 1.5] if l == 0 else [.5, 1.0, 1.5, 2.0] if l == 1 else [1.2]): if D.saga.t >= q and not got.has([l, q]): got[[l, q]] = 1; await shoot("b_%d_%d" % [l, int(q * 10)])
 		if l > 1 and D.saga.t > 1.3: D.saga.tap(Vector2(400, 200))
 		await wait(3)
-	await until(func(): return D.fight and D.trans < 0.0, 400); ok(D.fight and D.mob.kind == "boss" and D.mob.vanish == 0.0, "boss fight"); D.mhp = 0.0; D.over = .01; await until(func(): return D.flee.on, 400); ok(D.flee.on, "kneels")
+	await until(func(): return D.f3.on and D.f3.state == "fight", 600); ok(D.f3.on and D.mob.kind == "boss" and D.mob.vanish == 0.0, "boss fight"); D.f3._hurt(9999, 0.0, "smash"); await until(func(): return D.flee.on, 400); ok(D.flee.on, "kneels")
 	D.flee.tap(D.munkh.skip_box().get_center()); await wait(3); ok(D.flee.asks(), "skip stops at the choice")
 	if keys: await key(KEY_2)
 	else: D.flee.tap(D.flee.choice_box(1 if hurry else 0).get_center())

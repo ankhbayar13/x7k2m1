@@ -94,6 +94,7 @@ func ai(d: float) -> void:
 		"stuck": if m.t > w.rest * (1.0 if stage < 2 else 0.8) * (1.25 if stage == 0 else 1.0): m.play("pull")
 		"pull": if m.t > 0.6: _after()
 		"wind_low", "wind_high":
+			if m.act == "wind_high" and D.zaa.hold(m): m.t = minf(m.t, 0.5)   # анх удаа «Суух»: тоглогчийг хүлээнэ
 			var i := 1 if m.act == "wind_low" else 2; f.turn = 3.4 if m.t < w.wind[i] * k * 0.7 else 0.0; fan.visible = true; _fan(m.position, atan2(_dir().x, _dir().z), 3.25, 1.25); _fill(fan, m.t / (w.wind[i] * k)); if m.t > w.wind[i] * k: _quiet(); f.done = false; m.play("low" if i == 1 else "high")
 		"low", "high":
 			if m.t < 0.12: f.walk = _dir() * 1.6
@@ -237,8 +238,8 @@ func hurt(n: int, hard: int) -> void:   # tul3.gd _hurt дараа
 	if D.mhp <= 0.0: fall(); return
 	poise += n * (1.6 if m.act == "stuck" else 1.0)
 	if m.act in ["stuck", "rest", "walk", "pull", "flinch"]:
-		if poise > 88.0 or hard == 2 and m.act == "stuck" and poise > 60.0: poise = 0.0; _quiet(); m.play("stagger"); D.duu.play("rage", .8, 1.1)
-		elif hard >= 1 and m.act in ["rest", "walk"] and m.t > 0.2 and D.f3.clock - sore > 2.6: sore = D.f3.clock; m.play("flinch")
+		if poise > 115.0 or hard == 2 and m.act == "stuck" and poise > 85.0: poise = 0.0; _quiet(); m.play("stagger"); D.duu.play("rage", .8, 1.1)
+		elif hard >= 1 and m.act in ["rest", "walk"] and m.t > 0.2 and D.f3.clock - sore > 5.0: sore = D.f3.clock; m.play("flinch")
 func fall() -> void:   # сүүлийн цохилт: цаг удааширч, камер тойрно
 	_quiet(); waves.clear(); turn_ = -1; m.vanish = 0.0; m.eyes(0.0); hidden = false; m.lift = 0.0; m.air = false; m.play("kneel"); D.stop = 0.22; D.crawl = 0.0; orbit = 0.01; D.punch = 2.0; D.foes.shake(1.2); D.duu.play("last", 1.0); D.fx.burst(m.position + Vector3(0, 1.2, 0) - f.to * 0.5, f.to, "boss", 26, 3.0)
 func over(d: float, real: float) -> void:

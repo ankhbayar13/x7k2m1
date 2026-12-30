@@ -19,10 +19,12 @@ func busy() -> Node:
 	return null
 func win() -> void:   # тулааныг хурдан ялна
 	var n := 0; while D.trans >= 0.0 and n < 200: await wait(1); n += 1
-	ok(D.fight and not D.quest.visible, "hidden in the fight with " + D.mob.kind); n = 0
-	while D.fight and n < 4000:
+	ok((D.fight or D.f3.on) and not D.quest.visible, "hidden in the fight with " + D.mob.kind); n = 0
+	while (D.fight or D.f3.on) and n < 4000:
 		n += 1; await wait(1); await talk()
 		if D.mob.kind == "avarga" and D.mhp > 0.0 and n > 30: D.foes.avarga().play("die"); D.foes.avarga().broken = true; D.mhp = 0.0; D.over = 0.01
+		elif D.mhp > 0.0 and D.f3.on:
+			if D.f3.state == "fight": D.f3._hurt(9999, 0.0, "smash")
 		elif D.mhp > 0.0: D._hurt_mob(9999, 1.0)
 	await talk(); n = 0; while D.trans >= 0.0 and n < 200: await wait(1); n += 1
 	await talk()

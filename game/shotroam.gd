@@ -13,10 +13,13 @@ func _initialize() -> void:
 		D.peace = 0.0; var n := 0
 		while D.trans < 0.0 and n < 400:
 			n += 1; await wait(1); var g: Vector3 = f.position - D.hero.position; D.joy = Vector2(g.x, g.z).normalized() * (0.0 if n < 60 else 1.0)
-		D.joy = Vector2.ZERO; print("   touched after ", n, " with ", D.mob.kind, " same ", D.mob == f); await wait(80); print("   fight ", D.fight, " hp ", D.mhp); D._hurt_mob(9999, 1.0); n = 0
-		while D.mhp > 0.0 and n < 300: await wait(1); n += 1; D._hurt_mob(9999, 1.0)
+		D.joy = Vector2.ZERO; print("   touched after ", n, " with ", D.mob.kind, " same ", D.mob == f); await wait(80); print("   fight ", D.fight or D.f3.on, " hp ", D.mhp); n = 0
+		while D.mhp > 0.0 and n < 300: 
+			await wait(1); n += 1
+			if D.f3.on: D.f3._hurt(9999, 0.0, "smash")
+			else: D._hurt_mob(9999, 1.0)
 		n = 0
-		while D.fight and n < 900:
+		while (D.fight or D.f3.on) and n < 1600:
 			if D.flee.on and n % 40 == 0: D.flee.tap(D.flee.choice_box(0).get_center() if D.flee.asks() else Vector2.ZERO)
 			await wait(1); n += 1
 		await wait(70); print("   left ", n, " on ", f.on, " visible ", f.visible, " fight ", D.fight, " trans ", D.trans); i += 1

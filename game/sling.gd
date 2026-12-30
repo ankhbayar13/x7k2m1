@@ -39,7 +39,7 @@ func tune() -> bool: return on and D.mob.kind == "avarga" and D.mob.stage == 2  
 func whistle() -> void:
 	if not tune() or song >= 0.0 or rest > 0.0 or D.over > 0.0 or D.mob.act in ["still", "flinch", "die"]: return
 	song = 0.0; body.gesture(BLOW); body.armed = false; feel("wow", 1.6)
-func can() -> bool: return D.mhp > 0.0 and not tune() and not D.mob.act in ["die", "roar", "jump"]   # архирах, агаарт үсрэх үед нь босс мэдрэхгүй
+func can() -> bool: return D.mhp > 0.0 and not tune() and not D.mob.act in ["die", "roar", "jump", "tree", "wind_tree"] and not (D.f3.B.on and (D.f3.B.turn_ >= 0 or D.f3.B.hidden or D.f3.B.hide_ >= 0.0))   # архирах, агаарт үсрэх үед нь босс мэдрэхгүй
 func busy() -> bool: return pull >= 0.0 or fly >= 0.0 or song >= 0.0
 func ready() -> bool: return on and left > 0 and cool <= 0.0 and not busy()
 func slow() -> float: return (0.35 if song >= 0.0 else 0.12) if busy() and D.mob.act.begins_with("wind") else 1.0

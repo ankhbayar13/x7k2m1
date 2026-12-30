@@ -58,7 +58,7 @@ func _ready() -> void:
 
 # ---- foes.gd roam(): мангаст хүрлээ. Босс хуучин тулаанаараа
 func touch(f: Node3D, hit_first: bool) -> void:
-	if f.big and f.kind != "boss" or pick == "side": D.shift(D._enter.bind(hit_first)); return
+	if f.big and f.kind != "boss" or pick == "side" and not f.big: D.shift(D._enter.bind(hit_first)); return
 	m = f; first = hit_first; clock = 0.0; _begin()
 
 # ---- эхлэл, төгсгөл
@@ -78,7 +78,7 @@ func _begin() -> void:
 	if m.kind == "ervee": m.play("rise")
 	elif m.kind == "heree": m.play("up")
 	mire = 0.0; kv = Vector3.ZERO if m.big else to * (5.6 if m.high() > 0.0 else 4.6)   # хоёр талдаа ухарч зай авна
-func _full() -> float: return roundf(D.foes.DATA[m.kind].hp * (TOUGH if not m.big else 1.3) * (1.0 if plan.is_empty() else float(plan.hp[plan.i])))
+func _full() -> float: return roundf(D.foes.DATA[m.kind].hp * (TOUGH if not m.big else 1.5) * (1.0 if plan.is_empty() else float(plan.hp[plan.i])))
 func more() -> bool: return not plan.is_empty() and not plan.rest.is_empty()   # ялсан ч дараагийн мангас хүлээж байна
 func _next() -> void:   # дараагийн мангас: цагиргийн захаас (хонгил ухаж байсан бол тэндээсээ) үсэрч орж ирнэ
 	dead.append(m); var was_: Node3D = m; m = plan.rest.pop_front(); plan.i += 1; D.mob = m; full = _full(); D.mhp = full; D.over = 0.0; D.struck = true; D.combo = 0; row = 0; twice = false; cool = 1.3; old_ = ""; land_ = 0; mv = Vector3.ZERO; kv = Vector3.ZERO; m.on = true; m.visible = true; sling.mood_t = 0.0; _quiet()

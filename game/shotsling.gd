@@ -1,6 +1,6 @@
 # Мөнхийн чавхыг бүх дайсан, бүх үйлдэл дээр шалгах: godot --headless --fixed-fps 60 -s shotsling.gd -- хавтас none [төрөл]. none-гүй бол зураг авна (xvfb, --resolution 1688x780). bad 0 бол зөв
 extends "res://shottalk.gd"
-const ACTS := {"navch": ["run", "wind_leap", "leap", "wind_sweep", "sweep", "rest"], "yast": ["run", "wind_roll", "roll", "dizzy", "tuck"], "ervee": ["run", "wind_spit", "wind_dive", "dive", "rest", "rise"], "mogoi": ["run", "sink", "under", "wind_pop", "pop", "wind_bite", "rest"], "boss": ["walk", "wind_slam", "slam", "stuck", "wind_low", "wind_high", "wind_jump", "rest"]}
+const ACTS := {"navch": ["run", "wind_leap", "leap", "wind_sweep", "sweep", "rest"], "yast": ["run", "wind_roll", "roll", "dizzy", "tuck"], "ervee": ["run", "wind_spit", "wind_dive", "dive", "rest", "rise"], "mogoi": ["run", "sink", "under", "wind_pop", "pop", "wind_bite", "rest"]}
 var pic := false
 func fight(k: String, met := true) -> void:
 	D.munkh.state = "follow" if met else "hide"

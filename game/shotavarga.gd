@@ -18,7 +18,7 @@ func _initialize() -> void:
 	if how == "giant":   # Урт цагаан мангастай тулалдахын өмнөх яриа
 		D.munkh.state = "follow"; put(0.3, D.Field.BOSS_SPOT.y + 4.6, 180); D.munkh.body.position = D.field.solve(Vector3(-0.4, 0, D.Field.BOSS_SPOT.y + 5.4)); D.munkh.trail = []; D.joy = Vector2(0, -1); var q := 0
 		while not D.saga.on and q < 400: await wait(1); q += 1
-		D.joy = Vector2.ZERO; await watch("giant"); await wait(80); ok(D.fight and D.mob.kind == "boss", "fight with him"); print("bad ", bad); quit(); return
+		D.joy = Vector2.ZERO; await watch("giant"); await wait(80); ok(D.f3.on and D.mob.kind == "boss", "fight with him"); print("bad ", bad); quit(); return
 	if how == "talk":
 		put(o.x, o.y + 5.0, 180); D.munkh.body.position = D.hero.position; await wait(40); D.joy = Vector2(0, -1); await wait(120); ok(not D.saga.on and not D.fight and D.hero.position.z > o.y + 0.8, "without Munkh no fight, z %.2f" % (D.hero.position.z - o.y)); D.joy = Vector2.ZERO
 	if OS.has_environment("HONGOR"): D.hongor.state = "saved"; D.hongor.freed = true; D.hongor.gone = true; D.ard.brought = int(OS.get_environment("BR")) if OS.has_environment("BR") else 1

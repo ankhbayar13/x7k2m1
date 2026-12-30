@@ -118,7 +118,7 @@ func h_flat(f: Node3D) -> bool: return absf(D.hero.position.y - f.position.y) < 
 func begin() -> void:
 	var m: Node3D = D.mob; var big: bool = m.big; var av: bool = m.kind == "avarga"; half = HALF_AVARGA if av else (HALF_BOSS if big else Arena.HALF); bound = 0; show_all(false); m.visible = true; m.position = Vector3(1.9 if av else (1.5 if big else 1.05), 0, 0); D.hero.position.x = -2.5 if av else (-2.2 if big else -1.35); m.lift = 0.0; m.run = Vector3.ZERO; s = -1.0; m.rotation.y = facing(); m.play("roar" if big else "idle"); D.mhp = float(DATA[m.kind].hp); cool = 1.0; vx = 0.0; row = 0; call = ["", 9.0]; quake = 0.0; tip.clear()
 	if av: m.fresh(); call_out("Ойн аварга!")
-	elif big: m.stage = 0; m.vanish = 0.0; m.last = ""; m.next = ""; call_out("Боссын тулаан")
+	elif big: m.stage = 0; m.vanish = 0.0; call_out("Боссын тулаан")
 	if m.kind == "ervee": m.lift = m.HIGH; m.spat = 0
 func finish(won: bool) -> void:
 	var m: Node3D = D.mob; clear(); m.on = not won; m.wait = DATA[m.kind].again if m.kind != "boss" else 1e9; m.position = m.home; m.goal = m.home; m.lift = 0.0; m.play("idle"); bound = 0
