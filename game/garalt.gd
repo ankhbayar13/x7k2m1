@@ -143,13 +143,13 @@ func _heree(d: float) -> void:   # тэнгэрээс эргэж бууна
 func _melhii(d: float) -> void:   # шавраас хоёр нүд, дараа нь үсэрнэ
 	if d == 0.0: go_("idle"); f.faded = 1.0; return
 	if beat == 0:
-		f.faded = 1.0; f.position = P - Vector3(0, lerpf(.62, .40, smoothstep(.2, 1.0, t)) - .015 * sin(t * 5.0), 0); if fmod(t, .30) < d: D.fx.dust(P + Vector3(randf_range(-.3, .3), .02, randf_range(-.3, .3)), 1, .5, 0)
+		f.position = P - Vector3(0, lerpf(.62, .40, smoothstep(.2, 1.0, t)) - .015 * sin(t * 5.0), 0); if fmod(t, .30) < d: D.fx.dust(P + Vector3(randf_range(-.3, .3), .02, randf_range(-.3, .3)), 1, .5, 0)
 		if at_t(.5, d): D.duu.play("splash", .5, .8)
 		if t > 1.42: beat = 1; f.faded = 0.0; f.position = P; go_("hop"); D.duu.play("croak", 1.0, .8); D.duu.play("splash", .9); D.fx.burst(P, Vector3.UP, "melhii", 14, 2.4); D.foes.shake(.5)
 	elif beat == 1:
 		var q := clampf((t - 1.42) / .70, 0.0, 1.0); f.position = P - a * .85 * q; f.position.y = F.height(f.position.x, f.position.z); f.lift = 1.2 * sin(q * PI); if q >= 1.0: beat = 2; f.lift = 0.0; go_("croak"); boom(f.position, .9); D.duu.play("croak", .9, .7)
 	elif beat == 2 and t > 3.3: beat = 3; go_("idle")
-	f.step(d)
+	f.step(d); if beat == 0: f.faded = 1.0   # сүүдэргүй: газар доор байна
 # ---- зурах
 func draw(ui: Control) -> void:
 	super(ui); var k: float = D.u(); var T := over()
