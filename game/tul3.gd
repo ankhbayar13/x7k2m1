@@ -567,7 +567,7 @@ func _shots(d: float) -> void:
 		w.t += d; w.p += w.v * d; w.p.y = lerpf(w.p.y, F.height(w.p.x, w.p.z) + 0.45, 1.0 - exp(-d * 4.0)); w.n.position = w.p; w.n.rotation.x += d * (9.0 if w.k == "orb" else 0.0); w.n.rotation.z += d * (0.0 if w.k == "orb" else 7.0); w.n.scale = Vector3.ONE * (1.0 + 0.12 * sin(w.t * 30.0)) * (1.0 if w.k == "orb" else 0.32); var g: Vector3 = w.p - D.hero.position; var over: bool = w.t > 2.6 or Vector2(w.p.x - mid.x, w.p.z - mid.z).length() > R
 		if not over and Vector2(g.x, g.z).length() < 0.30 and open() and D.hero.lift < 0.42:
 			over = true; if w.k == "orb": strike(D.foes.DATA.ervee.dmg[0])
-			else: mire = MIRE; D.want = ""; D.hp = maxf(1.0, D.hp - D.foes.DATA.aalz.dmg[0]); D.nums.append([D.hero.position + Vector3(0, 1.15, 0), "Торонд орлоо! Бултаж тасал", 0.0, Color(0.92, 0.94, 1.0), 20]); D.duu.play("web", 0.9)
+			else: mire = MIRE; D.want = ""; D.hp = maxf(1.0, D.hp - D.foes.DATA.aalz.dmg[0]); D.duu.play("web", 0.9)
 		if over: shots.erase(w); w.n.queue_free()
 # аалзны тор: хөлд нь орооцолдоно
 const MIRE := 2.8                    # хэдэн секунд удаашрах; бултах, үсрэх бүрд MIRE_CUT-аар багасна
@@ -695,6 +695,7 @@ func _paint(ui: Control) -> void:
 	sling.draw_stars(ui); D.power.draw(ui)
 	for n in D.nums: if not D.cam.is_position_behind(n[0]): D._text(n[1], D.at(n[0]) - Vector2(0, 46 * k * n[2]), n[4] if n.size() > 4 else 28, Color(n[3], 1.0 - smoothstep(0.55, 0.9, n[2])))
 	if D.over > 0.5 and D.trans < 0.45 and not (D.mhp <= 0.0 and more()) and not (B.on and D.over < 0.9): D._text(("Яллаа!" if m.kind != "avarga" else "Зангилаа хагарлаа!") if D.mhp <= 0.0 else "Ялагдлаа", Vector2(D.size.x / 2, 92 * k), 40, D.YELLOW if D.mhp <= 0.0 else Color(0.85, 0.80, 0.95))
+	if mire > 0.0 and D.over <= 0.0: D._text("Торонд орлоо! Бултаж тасал", Vector2(D.size.x / 2, D.size.y - 78 * k), 19, Color(0.92, 0.94, 1.0, minf(1.0, mire * 4.0)))   # мангасын дээрх сануулгатай давхцахгүй, доор
 	if cry: D._text("Хүүг авар!", Vector2(D.size.x / 2, 92 * k), 34, Color(YELLOW_, 1.0 - smoothstep(2.0, 2.6, t)))
 	if B.on and D.over > 0.0 and D.mhp <= 0.0: return   # сүүлийн цохилт: товчгүй, кино шиг
 	D.ard.fight_draw(ui, plan); D.zaa.under(ui); var B_ := buttons(); D.pad.draw_all(ui, B_)

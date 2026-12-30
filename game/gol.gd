@@ -9,6 +9,10 @@ const TALK := [
 	["j", "Ямаа чинь юу гэх бол?", {"j": "smile", "m": "calm"}, "open"],
 	["m", "Ямаа ч дуртай биш байна.", {"m": "smile", "j": "smile"}, ""]]
 const ASK := ["m", "Өлссөн байна. Гэхдээ энэ чинь бидний сүүлчийн хэрчим шүү.", {"m": "sad", "j": "calm"}, "self", ["Борцоо өгөх", "Үлдээх"]]
+const HOME := [
+	["m", "Цаашаа мангас олон. Чи буцаад гэрээ сахиж бай.", {"m": "kind", "j": "smile"}, "self"],
+	["m", "Наймаачин ах салаар гаргаад өгнө. Удахгүй ирнэ ээ.", {"m": "smile", "j": "smile"}, "point"],
+	["hush", "", {"m": "sad", "j": "kind"}, ""]]
 const WHO := ["yamaa", "beltreg", "ovs"]
 const NAME := {"yamaa": "Ямаа", "beltreg": "Бэлтрэг", "ovs": "Өвс"}
 const BANK := [{"yamaa": Vector2(.15, -123.45), "ovs": Vector2(-1.15, -123.3), "beltreg": Vector2(3.15, -123.3)}, {"yamaa": Vector2(.15, -131.1), "ovs": Vector2(-1.15, -131.2), "beltreg": Vector2(3.15, -131.1)}]
@@ -39,9 +43,9 @@ func ready_() -> bool: return D.naimaa.met and pair() and not done
 
 # ---- хэсэх үед кадр бүрд
 func step(d: float) -> void:
-	var near: bool = absf(D.hero.position.z + 127.0) < 21.0; for k in WHO: who[k].visible = near and (D.naimaa.met or done) and (k != "beltreg" or not done)
+	var near: bool = absf(D.hero.position.z + 127.0) < 21.0; for k in WHO: who[k].visible = near and (D.naimaa.met or done) and not done
 	if not near: return
-	who.yamaa.graze = lerpf(who.yamaa.graze, 1.0 if done else .0, 1.0 - exp(-d)); who.yamaa.live(d, .9); if not done: who.beltreg.live(d, .4)
+	if not done: who.yamaa.graze = lerpf(who.yamaa.graze, .0, 1.0 - exp(-d)); who.yamaa.live(d, .9); who.beltreg.live(d, .4)
 	if not idle_() or D.hero.busy() or not ready_(): return
 	if across: begin("after", _after()); return
 	if not met and D.naimaa.gone and far_(F.DOCK[0]) < 2.6: begin("meet", TALK)
@@ -115,6 +119,7 @@ func stage(d: float) -> void:
 		"puzzle": _play(d, H, B)
 		"after": _after_(d, H, B, Y, C)
 		"give", "keep": _choice(d, H, B, Y, C)
+		"home": _home(d, H, B, Y)
 func _play(d: float, H: Node3D, B: Node3D) -> void:
 	var R: Node3D = rf(); ft += d; var a: Vector3 = D.davaa._berth(side); var b: Vector3 = D.davaa._berth(1 - side)
 	if not on_:   # хоёул сал дээр гарна
@@ -173,6 +178,16 @@ func _choice(d: float, H: Node3D, B: Node3D, Y: Node3D, C: Node3D) -> void:
 			if t > 3.4: mum.goal = at(wood + Vector2(1.6, -.9)); C.goal = at(wood + Vector2(1.2, -.5)); var g := smoothstep(3.7, 4.7, t); mum.fade(g); C.fade(g)
 			C.live(d, 1.5); mum.live(d, 1.1)
 	else: C.sniff = 0.0; C.limp = 1.0; C.gaze_ = C.gaze_.lerp(Vector2(0, 14), 1.0 - exp(-d * 2.0)); C.goal = at(wood); C.live(d, .85); C.fade(smoothstep(2.8, 3.8, st)); nod(H, Vector3(6, 0, 0), d)
+func _home(d: float, H: Node3D, B: Node3D, Y: Node3D) -> void:   # ямаа гэрээ сахихаар сал руу буцна
+	H.land = F.height; B.land = F.height; var a := at(Vector2(.55, -132.7)); var b := at(Vector2(1.15, -132.05)); go(H, a, yaw_to(a, Y.position), d, 1.9); go(B, b, yaw_to(b, Y.position), d, 1.9); nod(B, Vector3(8, 0, 0), d); nod(H, Vector3(5, 0, 0), d)
+	if line == 0 and t <= d * 1.5: Y.at(2.7, -132.75); D.davaa.raft.position = D.davaa._berth(1)
+	var r: Vector3 = D.davaa.raft.position; if line < 2: Y.goal = at(Vector2(1.95, -131.95)); Y.live(d, 1.1); if Y.off() < .1: Y.gaze_ = Y.gaze_.lerp(Vector2(-34, -10), 1.0 - exp(-d * 3.0)); Y.rotation.y = lerp_angle(Y.rotation.y, deg_to_rad(yaw_to(Y.position, B.position)), 1.0 - exp(-d * 4.0))
+	else:
+		var e := clampf((t - 1.5) / .5, 0.0, 1.0); var edge := at(Vector2(1.62, -130.95)); Y.goal = edge; Y.gaze_ = Y.gaze_.lerp(Vector2.ZERO, 1.0 - exp(-d * 4.0))
+		if e <= 0.0: Y.live(d, 1.15)
+		else: Y.position = edge.lerp(r + Vector3(0, DECK, .1), smoothstep(0.0, 1.0, e)) + Vector3(0, .34 * sin(e * PI), 0); Y.rotation.y = lerp_angle(Y.rotation.y, 0.0, 1.0 - exp(-d * 7.0)); Y.vel = 0.0; Y.step(d)
+		if D.duu.up("goathop", t, 2.0): D.duu.play("step_wood", .8)
+	D.davaa._float(d, 0.0)
 func view() -> Array:
 	var wide: bool = D.size.x > D.size.y * 1.7
 	match scene:
@@ -185,10 +200,11 @@ func view() -> Array:
 			var z: float = rf().position.z; return [Vector3(1.15, 0, z + lerpf(1.35, .15, smoothstep(-125.6, -129.2, z))), 7.6 if wide else 10.6, 0.0, 46.0, 3.0]
 		"after": return [at(NEST) + Vector3(-.6, .42, 0), 4.0, -8.0, 13.0, 2.4] if line == 0 else [D.hero.position + Vector3(.50, .12 if line == 2 else .32, 0), 3.7, 4.0, 10.0]
 		"give": return [D.hero.position + Vector3(.32, .28, 0), 2.3, 18.0, 13.0] if line == 0 else [at(Vector2(5.0, -132.8)) + Vector3(0, .45, 0), 4.0, -12.0, 9.0]
+		"home": return [at(Vector2(1.5, -131.95)) + Vector3(0, .46, 0), 3.5, 24.0, 11.0] if line < 2 else [at(Vector2(1.5, -131.2)) + Vector3(0, .42, 0), 4.6, 6.0, 15.0]
 	return [at(Vector2(3.4, -132.4)) + Vector3(0, .4, 0), 4.0, -4.0, 12.0]
 func quit_word() -> String: return "Гарах" if scene == "puzzle" else "Алгасах"
 func started(_l: Array) -> void:
-	quiet = 3.4 if scene == "after" and line == 0 else (2.0 if scene == "after" else (2.4 if scene == "meet" else (3.2 if scene == "give" and line == 0 else 4.8)))
+	quiet = 3.4 if scene == "after" and line == 0 else (2.0 if scene == "after" else (2.4 if scene == "meet" else (3.2 if scene == "give" and line == 0 or scene == "home" else 4.8)))
 func picked(i: int) -> void:
 	if D.bag.have.get("borts", 0) < 1: D.bag._give("borts", 1)   # замдаа идчихсэн бол Мөнхөд үлдсэн хэрчим
 	gave = 1 if i == 0 else 0; who_is("m").face.hush()
@@ -206,5 +222,6 @@ func closed(n: String) -> void:
 		"puzzle":
 			if across: D.davaa.dock = 1; H.position = at(F.DOCK[1] + Vector2(-.2, -.3)); B.position = at(F.DOCK[1] + Vector2(.4, -.4)); begin("after", _after()); return
 			_reset(); D.davaa.dock = 0; D.davaa.raft.position = D.davaa._berth(0); H.position = at(F.DOCK[0] + Vector2(-.2, .5)); B.position = at(F.DOCK[0] + Vector2(.4, .7)); H.rotation_degrees.y = 180.0
-		"give", "keep": done = true; across = true; mum.visible = false; lump.visible = false; who.beltreg.visible = false; who.beltreg.fade(0.0); leave(); D.bag.say("" if n == "give" else "borts", "Эх чоно чамайг харж байна" if n == "give" else "Борц цүнхэнд үлдлээ"); return
+		"give", "keep": done = true; across = true; mum.visible = false; lump.visible = false; who.beltreg.visible = false; who.beltreg.fade(0.0); begin("home", HOME); return
+		"home": who.yamaa.visible = false; leave(); n = "give" if gave == 1 else "keep"; D.bag.say("" if n == "give" else "borts", "Эх чоно чамайг харж байна" if n == "give" else "Борц цүнхэнд үлдлээ"); return
 	leave()

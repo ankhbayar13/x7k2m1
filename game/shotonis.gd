@@ -58,11 +58,11 @@ func ger() -> void:
 			tap(1, b, false); await wait(4); ok(P.rest.has(n), "dragged " + n); await wait(20)
 		P.leave_(); await wait(10); ok(not P.on, "left the puzzle"); await reload(); ok(P.rest.size() == 4, "kept 4 things"); mates(.2, -75.4, 180); await wait(8); ok(P.use() == "Гэрт ор", "go in again"); await use_(); await wait(80); await shoot("g_four")
 		for n in ["hazaar", "suuu"]: await tch(D.at(P.item[n].global_position + Vector3(0, .12, 0))); await tch(D.at(P.g(P.SLOT[P.ITEMS.find(n)], .12))); await wait(10)
-	ok(P.scene == "fire", "fire"); await wait(75); await shoot("g_fire"); await wait(90); await shoot("g_lid"); await until(func(): return P.scene == "map"); await lines(P, "map", {0: "g_map", 1: "g_map1"}); ok(P.scene == "bye", "leaves"); await lines(P, "bye", {0: "g_bye", 1: "g_bye1"}); ok(P.done and not P.on, "ger done"); await wait(30); ok(D.quest.goal().id != "ger", "quest moved on"); await shoot("g_after")
+	ok(P.scene == "fire", "fire"); await wait(75); await shoot("g_fire"); await wait(90); await shoot("g_lid"); await until(func(): return P.scene == "map"); await lines(P, "map", {0: "g_map", 1: "g_map1"}); ok(P.scene == "bye", "leaves"); await lines(P, "bye", {0: "g_bye", 1: "g_bye1", 3: "g_goat", 4: "g_goat1"}); ok(P.done and not P.on, "ger done"); await wait(30); ok(D.quest.goal().id != "ger", "quest moved on"); await shoot("g_after")
 	mates(5.0, -80.0, 180); push(0, -1); await wait(170); off(); ok(D.hero.position.z < F.VINE.y - 1.2, "vine opens %s" % D.hero.position); await reload(); ok(P.done and P.parted == 1.0, "kept")
 func naim() -> void:
 	var P: Node3D = D.naimaa; var F: Script = D.Field; D.ger.restore({"done": true}); D.bag._give("zoos", 1); await start(4.6, -112.2); await wait(20); mates(F.SHOP.x - 2.4, F.SHOP.y + 4.6, 160); await wait(40); await shoot("n_far"); push(.4, -1); await until(func(): return P.on, 200); off(); ok(P.scene == "meet", "merchant jumps out")
-	await wait(34); await shoot("n_hop"); await lines(P, "meet", {1: "n_1", 2: "n_2", 3: "n_3", 4: "n_4", 6: "n_6", 7: "n_7", 10: "n_10", 13: "n_13", 14: "n_14"}); ok(P.scene == "shop", "shop opens"); await wait(60); await shoot("n_shop")
+	await wait(34); await shoot("n_hop"); await lines(P, "meet", {1: "n_1", 2: "n_2", 3: "n_3", 4: "n_4", 5: "n_5", 9: "n_9", 10: "n_10", 11: "n_11", 12: "n_12", 16: "n_16", 18: "n_18", 19: "n_19", 25: "n_25", 26: "n_26"}); ok(P.scene == "shop", "shop opens"); await wait(60); await shoot("n_shop")
 	if keys: await key(KEY_ENTER)
 	else: await tch(P.row(0).get_center())
 	await wait(20); ok(D.bag.worn.body == "baatar" and P.coins() == 0 and D.hero.look == "baatar", "hero's deel on"); await shoot("n_bought")
@@ -89,6 +89,7 @@ func gol() -> void:
 	if keys: await key(KEY_RIGHT); await key(KEY_ENTER)
 	else: await tch(P.choice_box(0).get_center())
 	await wait(70); ok(P.scene == ("give" if give else "keep"), "chosen"); await shoot("r_give" if give else "r_keep"); if give: await until(func(): return P.line == 1); await wait(150); await shoot("r_mum")
+	await until(func(): return P.scene == "home"); await lines(P, "home", {0: "r_home", 1: "r_home1", 2: "r_home2"})
 	await until(func(): return not P.on); ok(P.done and P.gave == (1 if give else 0) and D.bag.have.get("borts", 0) == (0 if give else 1), "choice kept in the game %d" % P.gave); await wait(20); await shoot("r_end"); await reload(); ok(P.done and P.gave == (1 if give else 0), "kept")
 	mates(1.6, -131.4, 0); await wait(8); ok(D.davaa.use() == "Сал", "raft works afterwards")
 func pick(P: Node, k: String) -> void:

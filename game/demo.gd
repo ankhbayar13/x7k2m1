@@ -536,7 +536,7 @@ func _draw_ui() -> void:
 	var k := u(); var hide := trans >= 0.25 and trans < 0.75
 	for s in sparks: fx.spark(ui, s, k)
 	if not hide:
-		foes.draw(ui); if not fight: munkh.mark(); tseej.mark(); hongor.mark(); signs.mark(); road.mark()
+		foes.draw(ui); if not fight: munkh.murmur(ui); munkh.mark(); tseej.mark(); hongor.mark(); signs.mark(); road.mark()
 		power.draw(ui)
 		for n in nums: _text(n[1], at(n[0]) - Vector2(0, 46 * k * n[2]), (26 if n[1] != "!" else 34) if n.size() < 5 else n[4], Color(n[3], 1.0 - smoothstep(0.55, 0.9, n[2])))
 		if over > 0.5 and trans < 0.45: _text(("Яллаа!" if mob.kind != "avarga" else "Зангилаа хагарлаа!") if mhp <= 0.0 else "Ялагдлаа", Vector2(size.x / 2, 92 * k), 40, YELLOW if mhp <= 0.0 else Color(0.85, 0.80, 0.95))

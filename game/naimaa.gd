@@ -8,17 +8,29 @@ const TALK := [
 	["m", "Толгой дээр чинь тогоо байна.", {"n": "wow", "j": "calm", "m": "doubt"}, "point"],
 	["n", "…Дуулга юм. Үнэтэй дуулга.", {"n": "shy", "j": "smile", "m": "doubt"}, ""],
 	["hush", "", {"n": "calm", "j": "calm", "m": "calm"}, ""],
-	["n", "Гүүр нурсан. Урагшаа ч, хойшоо ч явж чадахгүй гурав хонолоо. Та нар хаашаа явж байгаа юм бэ?", {"n": "sad", "j": "calm", "m": "calm"}, "open"],
-	["j", "Тэр манан руу.", {"j": "bold", "n": "wow", "m": "bold"}, "point"],
-	["hush", "", {"n": "sad", "j": "calm", "m": "calm"}, ""],
+	["n", "Гүүр нурсан. Ард маань мангас, урд маань гол. Гурав хонолоо. Та нар хаашаа явж байгаа юм бэ?", {"n": "smile", "j": "calm", "m": "calm"}, "open"],
+	["j", "Хавцал руу. Мангасууд нутгийнхныг минь тийш авч явсан.", {"j": "bold", "n": "wow", "m": "bold"}, "point"],
+	["hush", "", {"n": "sad", "j": "calm", "m": "calm"}, ""],                                     # 6: инээмсэглэл нь алга болно
+	["n", "…Тэр хүмүүсийг би харсан.", {"n": "sad", "j": "wow", "m": "wow"}, ""],
+	["m", "Харсан аа?!", {"m": "wow", "j": "wow", "n": "sad"}, ""],
+	["n", "Голын цаагуур туугаад, хар манан руу орсон. Нэг эмэгтэй нь хөх алчууртай байсан.", {"n": "sad", "j": "calm", "m": "wow"}, "point"],
+	["n", "Намайг хараад «Бүү дуугар» гэж толгой сэгсэрсэн.", {"n": "sad", "j": "sad", "m": "sad"}, ""],   # 10: өөрөө сэгсэрч үзүүлнэ
+	["m", "…Миний ээж.", {"m": "sad", "j": "sad", "n": "wow"}, "self"],
+	["n", "Би ачааныхаа ард нуугдсан. Юу ч хийж чадаагүй.", {"n": "sad", "j": "calm", "m": "sad"}, "self"],
+	["j", "Амьд байсан уу?", {"j": "calm", "n": "sad", "m": "wow"}, ""],
+	["n", "Амьд. Бүгд өөрсдөө алхаж явсан.", {"n": "calm", "j": "calm", "m": "smile"}, "open"],
+	["j", "Тэгвэл амжина.", {"j": "bold", "n": "wow", "m": "bold"}, "chest"],
+	["hush", "", {"n": "sad", "j": "calm", "m": "calm"}, ""],                                     # 16: урагдсан ханцуй, хуучин сэлмийг харна
+	["n", "Ингээд явах гэж үү? …Түр хүлээ.", {"n": "calm", "j": "wow", "m": "wow"}, ""],
+	["hush", "", {"n": "calm", "j": "calm", "m": "wow"}, ""],                                     # 18: авдраа онгойлгоно
 	["n", "Баатрын дээл. Өмссөн хүнийхээ хүч, хурдыг нэмдэг. Гурван алтан зоос.", {"n": "calm", "j": "wow", "m": "wow"}, "open"],
 	["m", "Гурав аа?!", {"m": "wow", "j": "calm", "n": "calm"}, ""],
-	["hush", "", {"n": "sad", "j": "calm", "m": "sad"}, ""],
-	["n", "Чи дайн руу явж байгаа юм байна. Тэгвэл чамд нэг зоосоор өгье.", {"n": "kind", "j": "wow", "m": "wow"}, "chest"],
+	["n", "Чамд нэгээр өгье.", {"n": "kind", "j": "wow", "m": "wow"}, "chest"],
 	["j", "Яагаад?", {"j": "wow", "n": "calm", "m": "calm"}, ""],
-	["n", "Чи ялбал зам нээгдэнэ. Зам нээгдвэл би баяжина. Наймаа л даа.", {"n": "happy", "j": "smile", "m": "calm"}, "open"],
-	["m", "Энэ хүн сайн хүн байна.", {"m": "happy", "j": "smile", "n": "calm"}, "self"],
-	["n", "Сонсогдож байна шүү! Бүү тараа!", {"n": "shy", "j": "laugh", "m": "laugh"}, "point"]]
+	["n", "Тэр өдөр би зүрхлээгүй. Чи харин явж байна.", {"n": "sad", "j": "calm", "m": "calm"}, "self"],
+	["n", "…Бас зам нээгдвэл би баяжина. Наймаа л даа.", {"n": "happy", "j": "smile", "m": "calm"}, "open"],
+	["m", "Энэ хүн сайн хүн байна.", {"m": "happy", "j": "smile", "n": "calm"}, "self"],         # 25: шивнэнэ
+	["n", "Чшш! Битгий хүнд хэлээрэй. Дараа нь бүгд хямдхан авна гэж ирнэ!", {"n": "shy", "j": "laugh", "m": "laugh"}, "point"]]
 const BYE := [["n", "Хөөе, хүү минь! Дээлээ урж болохгүй шүү!", {"n": "happy", "j": "wow", "m": "wow"}, "cheer"], ["hush", "", {"n": "calm", "j": "smile", "m": "happy"}, ""], ["hush", "", {"n": "sad", "j": "smile", "m": "happy"}, ""]]
 const GOODS := [["baatar", 1, "Хүч, хурд нэмнэ"], ["chuluu", 1, "Мөнхийн чавх мангасыг илүү удаан тогтооно"], ["borts", 1, "Тулаанд нэг удаа амь нөхнө"]]
 const PRICE3 := 3                      # баатрын дээлийн өмнөх үнэ: зурж харуулна
@@ -118,16 +130,17 @@ func stage(d: float) -> void:
 	match scene:
 		"meet":
 			var hop: float = maxf(0.0, sin(clampf((st - .25) / .5, 0.0, 1.0) * PI)) if line == 0 else 0.0; body.lift = hop * .32; if line == 0 and D.duu.up("naimhop", st, .75): D.duu.play("bonk", .8); D.duu.play("clank", .5, 1.3)
-			var f: float = {5: 150.0, 6: 150.0, 13: 24.0, 14: 30.0}.get(line, 0.0); go(H, hx, yaw_to(hx, body.position) if f != 150.0 else 175.0, d, 2.0); go(B, mx, yaw_to(mx, body.position) if line != 13 else yaw_to(mx, hx), d, 2.2); body.rotation.y = lerp_angle(body.rotation.y, deg_to_rad(y0 if line != 6 else 200.0), 1.0 - exp(-d * 6.0))
+			var f: float = 150.0 if line in [5, 9] else 0.0; go(H, hx, yaw_to(hx, body.position) if f != 150.0 else 175.0, d, 2.0); go(B, mx, yaw_to(mx, body.position) if line != 25 else yaw_to(mx, hx), d, 2.2); body.rotation.y = lerp_angle(body.rotation.y, deg_to_rad({18: 200.0, 9: 160.0}.get(line, y0)), 1.0 - exp(-d * 6.0))
 			if line == 0: body.tip = Vector3(0, 0, 3.0 * sin(clock * 34.0) * .5)
 			elif line == 3:
 				hatless = 1.0 if t > .7 else hatless; nod(body, Vector3(12, 30 if t > 1.0 else 0, 0), d); if D.duu.up("naimhat", t, .7): D.duu.play("clank", .6)
-			elif line in [6, 9]:
-				nod(body, Vector3(10, 0, 0), d)
-				if line == 6:
+			elif line == 10: nod(body, Vector3(4, 15.0 * sin(t * 5.5) * smoothstep(1.9, 1.3, t), 0), d)
+			elif line in [6, 12, 16, 18]:
+				nod(body, Vector3(13 if line == 12 else 10, 0, 0), d)
+				if line == 18:
 					opened = maxf(opened, smoothstep(.6, 1.5, t)); if D.duu.up("naimlid", t, .6): D.duu.play("chest", .9)
-			else: nod(body, Vector3(-4 if line in [2, 14] else 2, 0, 0), d)
-			nod(H, Vector3(2, 0, 0), d); nod(B, Vector3(-6 if line != 13 else -16, 0, 0), d)
+			else: nod(body, Vector3(-4 if line in [2, 26] else 2, 0, 0), d)
+			nod(H, Vector3(2, 0, 0), d); nod(B, Vector3({25: -16, 11: 12}.get(line, -6), 0, 0), d)
 		"shop": go(H, hx, yaw_to(hx, body.position), d, 2.0); go(B, mx, yaw_to(mx, body.position), d, 2.2); body.rotation.y = lerp_angle(body.rotation.y, deg_to_rad(y0), 1.0 - exp(-d * 6.0)); nod(body, Vector3(2, 0, 0), d)
 		"bye":
 			H.vel = 0.0; B.vel = 0.0; var to := yaw_to(H.position, body.position); H.rotation.y = lerp_angle(H.rotation.y, deg_to_rad(to), 1.0 - exp(-d * 7.0)); B.rotation.y = lerp_angle(B.rotation.y, deg_to_rad(to), 1.0 - exp(-d * 7.0)); body.rotation.y = lerp_angle(body.rotation.y, deg_to_rad(to + 180.0), 1.0 - exp(-d * 7.0))
@@ -142,9 +155,12 @@ func view() -> Array:
 	match scene:
 		"meet":
 			if line in [0, 2]: return [c + Vector3(-.05, .78, 0), 2.9 if line == 0 else 2.3, -26.0, 6.0]
-			if line in [1, 13]: return [at(s_(-.95, 1.45)) + Vector3(0, .58, 0), 2.8, 204.0 if line == 1 else 132.0, 9.0 if line == 1 else 17.0]
-			if line in [5, 8, 11]: return [h + Vector3(.25, .70, .1), 2.9, 128.0, 9.0]
-			if line in [6, 7]: return [stall.position + Vector3(-.15, .42, -.1), 2.5, -14.0, 24.0]
+			if line in [1, 25]: return [at(s_(-.95, 1.45)) + Vector3(0, .58, 0), 2.8 if line == 1 else 2.5, 204.0 if line == 1 else 176.0, 9.0 if line == 1 else 11.0]
+			if line in [8, 11, 20]: return [D.munkh.body.position + Vector3(.05, .56, 0), 2.35 if line != 11 else 2.0, 176.0, 8.0]
+			if line in [5, 13, 15, 22]: return [h + Vector3(.10, .70, .1), 2.4, 158.0, 8.0]
+			if line == 16: return [h + Vector3(.0, .66, 0), 1.75, 196.0, 5.0]
+			if line in [9, 14]: return [c + Vector3(-.35, .80, .1), 3.3, -44.0, 6.0]
+			if line in [18, 19]: return [stall.position + Vector3(-.15, .42, -.1), 2.5, -14.0, 24.0]
 			if line == 3: return [c + Vector3(.35, .72, 0), 3.6, -18.0, 9.0]
 			return [c + Vector3(-.05, .84, 0), 2.35, -26.0, 5.0]
 		"shop": return [c + Vector3(-.4, .55, .3), 4.2, -20.0, 16.0]

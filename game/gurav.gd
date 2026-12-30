@@ -1,7 +1,9 @@
 # Оньсого 4 «Ертөнцийн гурав» (docs/ZOHIOL.txt): гурван хөшөөний нүхэнд таарах зурагтай чулууг дарааллаар нь тавина. Гурвуулаа эргэхэд хавцал нээгдэнэ. D = demo.gd
 # Байрлал field.gd STATUE; загвар env/nuudel.glb hosh0-2, z_*. Чулуун дээр дарахад дараагийн хоосон нүхэнд орно, тавьсан чулуун дээр дарвал буцна. Буруу нь унаж, зөв нь үлдэнэ. Гурав буруудвал Мөнх сэжүүр өгнө
 extends "res://scene.gd"
-const TALK := [["hush", "", {"j": "wow", "m": "wow"}, ""], ["j", "Өсөхөд цагаан, өтлөхөд цагаан, үхэхэд цагаан… Энэ чинь оньсого юм байна.", {"j": "wow", "m": "doubt"}, "point"], ["m", "Ертөнцийн гурав! Аав галын дэргэд асуудаг байсан.", {"m": "happy", "j": "smile"}, "self"]]
+const TALK := [["hush", "", {"j": "wow", "m": "wow"}, ""],
+	["m", "Хүмүүсийг энүүгээр авч явсан. Яагаад хаалттай байгаа юм бэ?", {"m": "doubt", "j": "calm"}, "point"], ["j", "Мангасууд ард нь замаа хаажээ.", {"j": "calm", "m": "wow"}, ""], ["m", "Биднээс айж байна!", {"m": "happy", "j": "smile"}, "self"],
+	["j", "Өсөхөд цагаан, өтлөхөд цагаан, үхэхэд цагаан… Энэ чинь оньсого юм байна.", {"j": "wow", "m": "doubt"}, "point"], ["m", "Ертөнцийн гурав! Аав галын дэргэд асуудаг байсан.", {"m": "happy", "j": "smile"}, "self"]]
 const TITLE := ["Гурван цагаан", "Гурван баян", "Гурван хурдан"]
 const LINES := [[["Өсөхөд", "цагаан"], ["Өтлөхөд", "цагаан"], ["Үхэхэд", "цагаан"]], [["Хөх тэнгэр", "юугаар баян?"], ["Хөрст газар", "юугаар баян?"], ["Хөлгүй далай", "юугаар баян?"]], [["Тэнгэрт", "юу хурдан?"], ["Ухаантанд", "юу хурдан?"], ["Морьтонд", "юу хурдан?"]]]
 const ANSWER := [["shud", "us", "yas"], ["uul", "undes", "zagas"], ["uul", "sanaa", "davhil"]]
@@ -112,7 +114,7 @@ func draw(ui: Control) -> void:
 # ---- үзэгдэл
 func stage(d: float) -> void:
 	var H: Node3D = D.hero; var B: Node3D = D.munkh.body; glow = maxf(0.0, glow - d * .8); var c := at(F.STATUE[now]); doc_t += d
-	if scene == "talk": var a := at(Vector2(-.50, -148.7)); var b := at(Vector2(.60, -148.6)); go(H, a, yaw_to(a, at(F.STATUE[0])), d, 1.8); go(B, b, yaw_to(b, at(F.STATUE[1])) if line < 2 else yaw_to(b, a), d, 2.0); nod(H, Vector3(-4, 0, 0), d); nod(B, Vector3(-12, 0, 0), d); return
+	if scene == "talk": var a := at(Vector2(-.50, -148.7)); var b := at(Vector2(.60, -148.6)); go(H, a, yaw_to(a, at(F.STATUE[0])), d, 1.8); go(B, b, yaw_to(b, at(F.STATUE[1])) if line in [0, 1, 4] else yaw_to(b, a), d, 2.0); nod(H, Vector3(-4, 0, 0), d); nod(B, Vector3(-12, 0, 0), d); return
 	var a := at(Vector2(-2.0, -148.9)); var b := at(Vector2(2.1, -148.9)); go(H, a, yaw_to(a, c), d, 2.0); go(B, b, yaw_to(b, c), d, 2.0); nod(H, Vector3(-3, 0, 0), d); nod(B, Vector3(-10, 0, 0), d)
 	for n in fly.keys():
 		var w: Array = fly[n]; w[2] += d / .42; var e := minf(1.0, w[2]); var T: Transform3D = (w[0] as Transform3D).interpolate_with(w[1], smoothstep(0.0, 1.0, e)); T.origin += Vector3(0, .30 * sin(e * PI), .22 * sin(e * PI)); tile[n].transform = T
@@ -129,7 +131,7 @@ func stage(d: float) -> void:
 		B.face.mood = "scared" if st > 2.5 else "wow"; H.face.mood = "bold" if st > 2.5 else "wow"; if st > 4.4: finish()
 func view() -> Array:
 	var wide: bool = D.size.x > D.size.y * 1.7
-	if scene == "talk": return [at(Vector2(0, -150.2)) + Vector3(0, .85, 0), 5.4 - .25 * minf(st, 4.0), 0.0, 5.0, 2.0] if line == 0 else ([D.hero.position + Vector3(.2, .74, 0), 2.7, 150.0, 4.0] if line == 1 else [D.munkh.body.position + Vector3(-.1, .60, 0), 2.6, -20.0, 5.0])
+	if scene == "talk": return [at(Vector2(0, -150.2)) + Vector3(0, .85, 0), 5.4 - .25 * minf(st, 4.0), 0.0, 5.0, 2.0] if line == 0 else ([D.hero.position + Vector3(.2, .74, 0), 2.7, 150.0, 4.0] if L_()[0] == "j" else [D.munkh.body.position + Vector3(-.1, .60, 0), 2.6, -20.0, 5.0])
 	if scene == "puzzle": return [at(Vector2(0, -149.55)) + Vector3(0, .54, 0), 5.9 if wide else 7.2, 0.0, 31.0, 2.6]
 	return [at(Vector2(0, -150.4)) + Vector3(0, .80, 0), 5.8 - .5 * smoothstep(2.0, 4.4, st), 0.0, 14.0, 2.0]
 func quit_word() -> String: return "Гарах" if scene == "puzzle" else "Алгасах"

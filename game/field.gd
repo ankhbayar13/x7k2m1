@@ -228,7 +228,7 @@ func build() -> void:
 		var small: bool = k in SMALL; var v: Array = [k, map.kind[k][0], {}, _grow(mesh[k], _plant(k, "small" if small else "tree"), null if small else _plant(k, "line")), null]
 		if mesh.has(k + "_lo"): v[4] = _grow(mesh[k + "_lo"], _plant(k, "tree"), null)
 		veg.append(v)
-	_soil(); for w in map.water: _water(w)
+	_bed(mesh.flower); _soil(); for w in map.water: _water(w)
 	_cliff(); _creep(); _flies(); _prop(mesh.bridge, Vector3(BRIDGE.x, DECK, BRIDGE.y), "log", self)
 	for i in WALL.size(): for a in WALL[i].at: _prop(mesh[a[0]], Vector3(a[1], (base(a[1], WALL[i].z + .3) if i == 0 else WALL[i - 1].top) - 0.02, WALL[i].z), "step", self)
 	var lg := _prop(mesh.log, Vector3(NOOK.x, base(NOOK.x, NOOK.y) - 0.03, NOOK.y), "step", self); lg.scale = Vector3(0.80, 0.95, 0.90); lg.rotation.y = -0.06
@@ -236,6 +236,13 @@ func build() -> void:
 		var m: ShaderMaterial = g.material_override.duplicate(); m.shader = Shader.new(); m.shader.code = g.material_override.shader.code.replace("smoothstep(1.2, 2.8, length(wp - eye))", "1.").replace("length(wp - eye) < 2.8", "length(wp - eye) < .1"); g.material_override = m; mats.append(m); g.extra_cull_margin = 9999.0; nook.append(g)   # эхний кадрт шэйдэрээ бэлдэнэ (demo.gd _warm)
 	for i in 8: _block(NOOK + Vector2(-0.88 + i * 0.25, 0.0), 0.17, base(NOOK.x, NOOK.y) + 0.36)
 	chest = Node3D.new(); chest.position = Vector3(CHEST.x, base(CHEST.x, CHEST.y), CHEST.y); add_child(chest); _prop(mesh.chest, Vector3.ZERO, "step", chest); lid = _prop(mesh.lid, Vector3(0, .345, -.22), "step", chest)
+var bed: MultiMeshInstance3D         # унасан хар үндэсний оронд ургах цэцэг
+func _bed(mesh: Mesh) -> void:
+	var L: Array[Transform3D] = []; var r := RandomNumberGenerator.new(); r.seed = 31
+	for v in veg: if v[0] == "broot": for c in v[1].size() - 1: var b: PackedFloat32Array = _cell(v, c); for i in range(0, b.size(), 12):
+		for j in 7: var q := Vector2(b[i + 3], b[i + 11]) + Vector2.from_angle(j * .9 + r.randf()) * r.randf_range(.06, .62); L.append(Transform3D(Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3.ONE * r.randf_range(.9, 1.45)), Vector3(q.x, base(q.x, q.y) - .01, q.y)))
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = mesh; mm.instance_count = L.size(); for i in L.size(): mm.set_instance_transform(i, L[i])
+	bed = MultiMeshInstance3D.new(); bed.multimesh = mm; bed.material_override = _plant("spring", "small"); bed.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; bed.custom_aabb = AABB(Vector3(-90, -5, -330), Vector3(180, 30, 370)); bed.visible = false; add_child(bed)
 func _block(c: Vector2, r: float, top: float, up: Variant = 0) -> void:   # up: давааны хэддүгээр шат дээр (0 бол газар)
 	var s := [c, r, top, int(up)]; solid.append(s); var a := ((c - Vector2(r + .2, r + .2)) / 2.0).floor(); var b := ((c + Vector2(r + .2, r + .2)) / 2.0).floor()
 	for x in range(int(a.x), int(b.x) + 1): for y in range(int(a.y), int(b.y) + 1): grid.get_or_add(Vector2i(x, y), []).append(s)
@@ -243,16 +250,17 @@ func _block(c: Vector2, r: float, top: float, up: Variant = 0) -> void:   # up: 
 func _haze(c: String) -> String: assert(c.contains("uniform vec3 hero = vec3(0.);")); return c.replace(OLD, FAR).replace("FOGC", "air").replace("uniform vec3 hero = vec3(0.);", LIFE)
 # бүх ургамал 3 шэйдэр хуваана (утсан дээр хурдан эхэлнэ), ялгаа нь тохируулгаараа
 func _plant(k: String, how: String) -> ShaderMaterial:
-	var w: Array = KIND[k]; var key := str(how, w, k in AFTER); if shared.has(key): return shared[key]
+	var w: Array = KIND[k]; var key := str(how, w, k in AFTER, k == "broot"); if shared.has(key): return shared[key]
 	if not shaders.has(how):
 		var c: String = _haze((TLINE.replace("ALBEDO = vec3(.030, .038, .026);", "ALBEDO = mix(vec3(.030, .038, .026), FOGC, %s);" % OLD) if how == "line" else TREE) % FADE); var q := "smoothstep(1.6, .9, abs(dot(o.xz - hero.xz, vec2(fwd.y, -fwd.x))))"; assert(c.contains(q))
 		c = c.replace(q, "(1. - smoothstep(1. + wide, 1.8 + wide, abs(dot(o.xz - hero.xz, vec2(fwd.y, -fwd.x))) - 1.4 * clamp(dz / max(dot(eye.xz - hero.xz, fwd), .3) - .1, 0., .9)))").replace("vis = 1. - .80 * cover(o);", "vis = 1. - mix(.82, 1., smoothstep(.12, .45, dot(o.xz - hero.xz, fwd) / max(dot(eye.xz - hero.xz, fwd), .3))) * cover(o);").replace("smoothstep(.8, 1.8, length(wp - eye))", "smoothstep(1.2, 2.8, length(wp - eye))").replace("length(wp - eye) < 1.8", "length(wp - eye) < 2.8").replace("SWAY", "sway").replace("TALL", "tall").replace("shader_type spatial;", "shader_type spatial; uniform float grow; uniform float sway; uniform float tall; uniform float wide; uniform float glow;")
-		if how != "line": c = c.replace("ALBEDO = mix(c", "c = wither(c, wp, base_); c *= mix(vec3(1.02, 1.0, .96), vec3(.70, .84, 1.08), %s); c *= 1. + .16 * bloom(wp.xz); c = tint(c, wp.xz); c = mix(c, smoke(wp.xz), murk(wp.xz, wp.y - base_)); c = mix(c, vc.rgb * (1.25 + .2 * sin(TIME * 1.8 + wp.x * 2. + wp.z)), glow * vc.a); ALBEDO = mix(c" % DUSK)
-		c = c.replace("VERTEX.x += sin(TIME * 1.7", ("VERTEX *= mix(1., bloom(o.xz), grow); " if how == "small" else "if (grow > .5){ float gr = bloom(o.xz); VERTEX = mix(vec3(0., VERTEX.y * .96, 0.), VERTEX, gr * (1. + .22 * sin(gr * 3.14))); } ") + ("" if how == "small" else "VERTEX += bend_(MODEL_MATRIX, VERTEX); ") + "VERTEX.x += sin(TIME * 1.7")
+		if how != "line": c = c.replace("ALBEDO = mix(c", "c = wither(c, wp, base_); c *= mix(vec3(1.02, 1.0, .96), vec3(.70, .84, 1.08), %s); c *= 1. + .16 * bloom(wp.xz); if (grow < -.5) c = mix(c, mix(vec3(.27, .19, .11), vec3(.42, .33, .18), clamp(wn.y, 0., 1.)) * (.75 + .5 * dot(c, vec3(1.))), smoothstep(0., .5, bloom(wp.xz))); c = tint(c, wp.xz); c = mix(c, smoke(wp.xz), murk(wp.xz, wp.y - base_)); c = mix(c, vc.rgb * (1.25 + .2 * sin(TIME * 1.8 + wp.x * 2. + wp.z)), glow * vc.a); ALBEDO = mix(c" % DUSK)
+		c = c.replace("VERTEX.x += sin(TIME * 1.7", ("VERTEX *= mix(1., bloom(o.xz), grow); " if how == "small" else "if (grow > .5){ float gr = bloom(o.xz); VERTEX = mix(vec3(0., VERTEX.y * .96, 0.), VERTEX, gr * (1. + .22 * sin(gr * 3.14))); } else if (grow < -.5){ float gr = smoothstep(.25, 1., bloom(o.xz)); VERTEX = vec3(VERTEX.xz * (1. + .45 * gr * clamp(VERTEX.y * 1.4, 0., 1.)), VERTEX.y * mix(1., .13, gr)).xzy; } ") + ("" if how == "small" else "VERTEX += bend_(MODEL_MATRIX, VERTEX); ") + "VERTEX.x += sin(TIME * 1.7")
 		if how != "line": c = c.replace("void vertex(){", "varying flat float base_; vec3 wither(vec3 k, vec3 p, float b){ float w = wilt(p.xz); float g = smoothstep(.96, 1.14, k.g / max(k.r, .01)) * (1. - smoothstep(1.0, 1.4, k.b / max(k.g, .01))); float l = dot(k, vec3(.30, .55, .15)); k = mix(k, l * vec3(1.42, 1.02, .46), g * smoothstep(.04, .42, w) * .85); return mix(k, vec3(dot(k, vec3(.33))) * vec3(.80, .74, .82), smoothstep(.45, 1., w) * .62); }\nvoid vertex(){ base_ = MODEL_MATRIX[3].y;")
 		if how == "small": c = c.replace("render_mode unshaded;", "render_mode unshaded, cull_disabled;").replace("void vertex(){ base_ = MODEL_MATRIX[3].y; vec3 o = MODEL_MATRIX[3].xyz;", "void vertex(){ base_ = MODEL_MATRIX[3].y; vec3 o = MODEL_MATRIX[3].xyz; VERTEX *= 1. - smoothstep(8.5, 10.5, min(length(o.xz - hero.xz), length(o.xz - eye.xz)));")
 		var sh := Shader.new(); sh.code = c; shaders[how] = sh
-	var m := ShaderMaterial.new(); m.shader = shaders[how]; m.set_shader_parameter("grow", 1.0 if k in AFTER else 0.0); m.set_shader_parameter("sway", w[0]); m.set_shader_parameter("tall", w[1]); m.set_shader_parameter("wide", w[2]); m.set_shader_parameter("glow", w[3])
+	var m := ShaderMaterial.new(); m.shader = shaders[how]; m.set_shader_parameter("grow", 1.0 if k in AFTER else (-1.0 if k == "broot" else 0.0))   # broot: ой сэргэхэд хатаж, газар унана
+	m.set_shader_parameter("sway", w[0]); m.set_shader_parameter("tall", w[1]); m.set_shader_parameter("wide", w[2]); m.set_shader_parameter("glow", w[3])
 	if how != "line": m.set_shader_parameter("tex", Tex.get_tex())
 	mats.append(m); shared[key] = m; return m
 func _grow(mesh: Mesh, mat: Material, line: Material) -> MultiMesh:
@@ -373,7 +381,7 @@ func follow(hero: Vector3, eye: Vector3) -> void:
 	var c := get_viewport().get_camera_3d(); if c: c.far = maxf(vast, 18.5 * reach * view + eye.distance_to(hero) + 2.0)
 	var P := [wave, lamps.duplicate(), reach * view * (1.0 - 0.22 * dawn), Vector3(a.r, a.g, a.b), dawn]
 	if P != sent:
-		sent = P; for m in mats: m.set_shader_parameter("wave", wave); m.set_shader_parameter("lamp", lamps); m.set_shader_parameter("reach", P[2]); m.set_shader_parameter("air", P[3]); m.set_shader_parameter("dawn", dawn)   # өөрчлөгдсөн үед л
+		bed.visible = wave > 0.0 or lamps[0].z + lamps[1].z + lamps[2].z + lamps[3].z > 0.0; sent = P; for m in mats: m.set_shader_parameter("wave", wave); m.set_shader_parameter("lamp", lamps); m.set_shader_parameter("reach", P[2]); m.set_shader_parameter("air", P[3]); m.set_shader_parameter("dawn", dawn)   # өөрчлөгдсөн үед л
 	if hero.distance_squared_to(sent_at[0]) + eye.distance_squared_to(sent_at[1]) > 0.000004:
 		sent_at = [hero, eye]; for m in mats: m.set_shader_parameter("hero", hero); m.set_shader_parameter("eye", eye)
 var sent := []; var sent_at := [Vector3.INF, Vector3.INF]

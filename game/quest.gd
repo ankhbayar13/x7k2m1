@@ -153,7 +153,7 @@ func _edge(c: Vector2, to: Vector2) -> Vector2:   # баатраас to зүгт
 				var p := c + w * r; var ok := true
 				for z in (A if m == 0 else B): ok = ok and not (z.has_point(p) if z is Rect2 else p.distance_to(z[0]) < z[1])
 				var q := p + (Vector2(0, 30 * k) if to.y > -0.6 else Vector2((56 if to.x >= 0.0 else -56) * k, 0)); for z in B:   # алхамын тоо ч товчинд дарагдахгүй
-					if z is Array: for e in [-28.0, 0.0, 28.0]: ok = ok and (q + Vector2(e * k, 0)).distance_to(z[0]) > z[1] - 17.0 * k
+					if z is Array: for e in [-40.0, -20.0, 0.0, 20.0, 40.0]: ok = ok and (q + Vector2(e * k, 0)).distance_to(z[0]) > z[1] - 12.0 * k
 				if ok: return p
 				r -= 5.0 * k
 	return Vector2.INF

@@ -93,7 +93,7 @@ func input(ev: InputEvent) -> void:
 			elif ev.keycode in [KEY_1, KEY_2]: pick(ev.keycode - KEY_1)
 			return
 		tap(D.munkh.skip_box().get_center() if ev.keycode == KEY_ESCAPE else Vector2.ZERO)
-func choice_box(i: int) -> Rect2: var k: float = D.u(); var w := minf(232 * k, (D.size.x - 60 * k) / 2 - 14 * k); var r: Rect2 = D.munkh.text_box(); return Rect2(D.size.x / 2 + (i - 0.5) * (w + 18 * k) - w / 2, r.position.y - 84 * k, w, 50 * k)
+func choice_box(i: int) -> Rect2: var k: float = D.u(); var w := minf(232 * k, (D.size.x - 60 * k) / 2 - 14 * k); var r: Rect2 = D.munkh.text_box(); return Rect2(D.size.x / 2 + (i - 0.5) * (w + 18 * k) - w / 2, r.end.y + 12 * k, w, 48 * k)
 func said() -> int: return L_()[1].length() if full else int(maxf(0.0, t - 0.25) * 16.0)
 func act(d: float) -> void:
 	hold -= d; if hold > 0.0: d *= 0.04

@@ -24,7 +24,7 @@ const GUARDS := [
 	{"id": "heree", "say": "Хар хэрээг ял", "before": "aya", "at": Vector2(1.6, -235.4), "kinds": ["heree"], "hp": [1.6], "dmg": 1.0},
 	{"id": "melhii", "say": "Намгийн мэлхийг ял", "before": "gate", "at": Vector2(1.0, -245.0), "kinds": ["melhii"], "hp": [1.9], "dmg": 1.0}]
 # заавал биш: замын хажуугаар тэнүүчилнэ. Суугаад тойроод явж болно, ялбал хувцас унана
-const ROAM := [["navch", Vector2(0.0, -53.5)], ["yast", Vector2(.8, -72.0)], ["mogoi", Vector2(2.4, -121.0)], ["navch", Vector2(3.4, -132.5)], ["hojuul", Vector2(-4.0, -233.4)], ["aalz", Vector2(6.0, -240.0)]]
+const ROAM := [["navch", Vector2(0.0, -53.5)], ["yast", Vector2(.8, -72.0)], ["mogoi", Vector2(2.4, -121.0)], ["navch", Vector2(-2.4, -134.8)], ["hojuul", Vector2(-4.0, -233.4)], ["aalz", Vector2(6.0, -240.0)]]
 # үзэгдлээс дуудагдах тулаанууд (ard.gd): spring() хүртэл харагдахгүй, даалгаврын мөргүй. folk: хүмүүсийг хамгаална, ally: Хонгор хамт
 const EXTRA := [
 	{"id": "ard1", "at": Vector2(6.6, -169.0), "kinds": ["navch"], "hp": [1.8], "dmg": 0.9, "folk": true},

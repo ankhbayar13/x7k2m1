@@ -69,7 +69,7 @@ func drop(p: Vector3) -> void:   # мангас ялсны дараа
 	var h: Vector3 = D.hero.position; var to := p - h; to.y = 0.0; if to.length() < 0.05: to = Vector3.LEFT
 	var best := h; for i in 8:   # Жангараас 0.9 зайд, саадгүй газар
 		var q: Vector3 = D.field.solve(h + to.normalized().rotated(Vector3.UP, i * PI / 4) * 0.9); best = q; if q.distance_to(h) > 0.7 and absf(q.y - h.y) < 0.5: break
-	_lay(n, best); say(n, "Мангасаас %s уналаа" % I.ITEM[n][0].to_lower())
+	_lay(n, best); lying[-1].append(true); say(n, "Мангасаас %s уналаа" % I.ITEM[n][0].to_lower())
 func say(n: String, s: String) -> void: toast = [n, s, 2.6]
 func step(d: float) -> void:
 	clock += d; if not toast.is_empty(): toast[2] -= d; D.ui.queue_redraw(); if toast[2] <= 0.0: toast = []
@@ -77,7 +77,11 @@ func step(d: float) -> void:
 	for w in lying.duplicate():
 		w[2] += d; var q: MeshInstance3D = w[1]; q.position = w[3] + Vector3(0, 0.36 + 0.04 * sin(clock * 2.6 + w[3].x) + 0.5 * maxf(0.0, sin(minf(w[2] * 2.2, 1.0) * PI)), 0); q.rotation.x = -deg_to_rad(D.tilt); q.material_override.set_shader_parameter("when", clock)
 		var o: Vector3 = h - w[3]
-		if w[2] > 0.6 and Vector2(o.x, o.z).length() < 0.48 and o.y > -0.3 and o.y < 0.7: lying.erase(w); q.queue_free(); have[w[0]] = have.get(w[0], 0) + 1; fresh += 1; say(w[0], "%s цүнхэнд орлоо" % full(w[0]))
+		if w[2] > 0.6 and Vector2(o.x, o.z).length() < 0.48 and o.y > -0.3 and o.y < 0.7: lying.erase(w); q.queue_free(); have[w[0]] = have.get(w[0], 0) + 1; fresh += 1; say(w[0], "%s цүнхэнд орлоо" % full(w[0])); _ours(w)
+
+func _ours(w: Array) -> void:   # мангасаас авсан анхны хувцас: Мөнх таньна
+	if I.ITEM[w[0]][1] == "" or not w.size() > 4 or D.munkh.state != "follow" or "uur" in D.garalt.seen: return
+	D.garalt.seen.append("uur"); D.munkh.bark("Энэ манай нутгийнхны юм! Дээрэмдсэн байна.")
 
 # ---- самбар нээх, хаах
 func show_panel(on: bool) -> void:

@@ -6,6 +6,8 @@ const Amitan := preload("res://amitan.gd")
 const Hun := preload("res://d3/hun3d.gd")
 const EDGE := [
 	["hush", "", {"j": "smile", "m": "happy", "h": "smile", "s": "happy"}, "camel"],   # наймаачин тэмээгээ хөтлөөд өнгөрнө
+	["h", "Өвгөн чинь эдгэж байгаа. Чамайг асуусан.", {"j": "wow", "m": "happy", "h": "kind", "s": "happy"}, ""],
+	["j", "…Баярлалаа.", {"j": "smile", "m": "happy", "h": "smile", "s": "happy"}, "chest"],
 	["h", "Бид хүмүүсийг хамгаална. Би ч бас хүчирхэг болно оо. Дахин уулзана аа.", {"j": "smile", "m": "happy", "h": "bold", "s": "calm"}, "self"],
 	["s", "Уулын аманд нэг хүн чамайг хүлээж байгаа. Гар нь жаахан завгүй.", {"j": "wow", "m": "wow", "h": "smile", "s": "happy"}, "point"],
 	["j", "Би түүнийг яаж таних вэ?", {"j": "calm", "m": "doubt", "s": "happy"}, "open"],
@@ -199,7 +201,7 @@ func view() -> Array:
 			match L_()[0]:
 				"hush": return [Vector3(-1.25 + .22 * (trader.position.x + 1.0), 1.12, -297.6), 6.3, -3.0, 4.0, 2.6]
 				"h": return [D.hongor.body.position + Vector3(.05, .74, 0), 3.7, -10.0, 3.0]
-				"s": return [D.tseej.body.position + Vector3(.18, .78, 0), 3.7 if line == 1 else 3.3, 9.0, 3.0]
+				"s": return [D.tseej.body.position + Vector3(.18, .78, 0), 3.7 if L_()[3] == "point" else 3.3, 9.0, 3.0]
 				_: return [H + Vector3(.18, .74, 0), 3.0, 164.0, 4.0]
 	return [Vector3(-.6, 1.25, -295.0), 6.5, 0.0, 3.0]
 func _camera(d: float) -> void:

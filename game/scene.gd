@@ -31,6 +31,7 @@ func begin(n: String, L: Array) -> void:   # L хоосон бол яриагү�
 		if D.hero.armed: D.hero.act("sheath")
 		elif D.hero.act_name != "": D.hero.act_name = ""
 		if pair(): D.munkh.body.armed = false; D.munkh.body.duck = 0.0; D.munkh.body.lift = 0.0
+		for q in D.foes.all: if q.guard == "" and not q.big: q.visible = false   # ярианд тэнүүлч мангас харагдахгүй; дараа нь foes.gd өөрөө гаргана
 		aim = D.cam.position - D.cam.global_basis.z * D.dist; far = D.dist; turn = 0.0; lift = D.tilt
 	scene = n; on = true; play = L; line = -1; t = 0.0; st = 0.0
 	if not L.is_empty(): next()
@@ -120,7 +121,7 @@ var dark := 0.0                # дэлгэцийг харанхуйлах 0..1
 var cur := 0                   # гарын сумаар сонгож буй нь
 var doc := ""                  # оньсогын үед доод зурваст гарах үг, хэн хэлж байна
 var doc_who := "m"; var doc_t := 0.0
-func choice_box(i: int) -> Rect2: var k: float = D.u(); var n: int = L_()[4].size(); var w := minf(232 * k, (D.size.x - 60 * k) / n - 14 * k); var r: Rect2 = D.munkh.text_box(); return Rect2(D.size.x / 2 + (i - (n - 1) / 2.0) * (w + 18 * k) - w / 2, r.position.y - 84 * k, w, 50 * k)
+func choice_box(i: int) -> Rect2: var k: float = D.u(); var n: int = L_()[4].size(); var w := minf(232 * k, (D.size.x - 60 * k) / n - 14 * k); var r: Rect2 = D.munkh.text_box(); return Rect2(D.size.x / 2 + (i - (n - 1) / 2.0) * (w + 18 * k) - w / 2, r.end.y + 12 * k, w, 48 * k)
 func pill(ui: Control, r: Rect2, s: String, sel := false, z := 17) -> void: D.munkh._box(ui, r, Color(0.30, 0.22, 0.08, 0.96) if sel else Color(0.12, 0.16, 0.22, 0.94), Color.WHITE if sel else YELLOW, 3.0 if sel else 2.5, 22); D._text(s, r.get_center(), z)
 func say(s: String, w := "m") -> void:   # оньсогын дундах үг: тоглолт зогсохгүй
 	doc = s; doc_who = w; doc_t = 0.0; for c in cast(): c.face.hush()

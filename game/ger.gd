@@ -1,6 +1,7 @@
 # Оньсого 2 «Анчны гэр» (docs/ZOHIOL.txt): хөмөрсөн 6 зүйлийг ёсоор нь байранд нь тавина. Дараа нь гал дүрэлзэж, авдраас аавын зураг гарна. D = demo.gd
 # Байрлал field.gd GER, гарцын ороонго VINE; загвар env/nuudel.glb. Зүйлийг чирнэ, эсвэл дараад байр руу нь дарна; гараар: сум, Enter. Хоёр буруудсан зүйлийн байр өөрөө гялалзана
 extends "res://scene.gd"
+const Amitan := preload("res://amitan.gd")
 const ITEMS := ["emeel", "hazaar", "num", "suuu", "ayaga", "avdar"]
 const NAME := {"emeel": "Эмээл", "hazaar": "Хазаар", "num": "Нум", "suuu": "Саалийн сав", "ayaga": "Аяга, шанага", "avdar": "Авдар"}
 const MEMO := {"emeel": "Аав ирээд эмээлээ үүдний баруун талд буулгадаг.", "hazaar": "Хазаар эмээлээсээ хол байдаггүй. Гэхдээ үүдэнд биш.", "num": "Нумаа аав баруун ханад, хойморт ойр өлгөдөг. Би хүрдэггүй байлаа.", "suuu": "Ээж саасан сүүгээ оруулаад, үүдний зүүн талд тавьдаг.", "ayaga": "Аяга шанага зүүн талд, галынхаа яг тушаа байдаг.", "avdar": "Авдар үүднийхээ өөдөөс харж зогсдог."}
@@ -12,7 +13,12 @@ const FELL := {"emeel": Vector3(0, 40, 62), "hazaar": Vector3(74, 20, 0), "num":
 const LIFT := {"emeel": .13, "hazaar": .06, "num": .10, "suuu": .15, "ayaga": .20, "avdar": 0.0}
 const TALK := [["hush", "", {"m": "sad", "j": "calm"}, ""], ["m", "…Би ингэж орхихгүй.", {"m": "sad", "j": "kind"}, ""], ["m", "Ээж ирэхэд гэр нь гэр шигээ байх ёстой.", {"m": "bold", "j": "kind"}, "self"]]
 const MAP := [["m", "Аавын зураг!", {"m": "wow", "j": "smile"}, ""], ["m", "Голын цаана нэг хавцал байна. Хүмүүсийг тийш нь л авч явсан байж таарна.", {"m": "bold", "j": "bold"}, "point"]]
-const BYE := [["hush", "", {"m": "calm", "j": "calm"}, ""], ["m", "Удахгүй ирнэ ээ.", {"m": "happy", "j": "kind"}, ""]]
+const BYE := [["hush", "", {"m": "calm", "j": "calm"}, ""], ["m", "Удахгүй ирнэ ээ.", {"m": "happy", "j": "kind"}, ""],
+	["hush", "", {"m": "wow", "j": "calm"}, ""],                     # Мөнхийн ямаа гэрийн цаанаас гарч ирнэ
+	["m", "Ямаа минь! Чи нуугдаж чадсан юм уу!", {"m": "happy", "j": "smile"}, "cheer"],
+	["m", "Ганцаараа бүү үлд. Биднийг дагаад яв.", {"m": "smile", "j": "smile"}, "point"]]
+const PEN := [Vector2(-2.5, .1), Vector2(-1.35, 2.75)]                 # ямаа: гэрийн цаана, дараа нь Мөнхийн дэргэд
+var pet: Node3D
 var done := false; var seen := {}; var fails := 0; var miss := {}
 var home: Node3D; var inside: Node3D; var fire: MeshInstance3D; var map_: Node3D; var lid: Node3D; var item := {}; var rest := {}; var ring: Array = []; var vine: Array = []; var lock: Array = []
 var held := ""; var finger := -1; var moved := 0.0; var down := Vector2.ZERO; var spot := -1; var blaze := 0.0; var fly := {}; var parted := 0.0; var told := 0.0
@@ -30,6 +36,7 @@ func _ready() -> void:
 	for i in SLOT.size(): var n := MeshInstance3D.new(); var p := PlaneMesh.new(); p.size = Vector2(.54, .54); n.mesh = p; n.material_override = sh.duplicate(); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; inside.add_child(n); n.position = Vector3(SLOT[i].x, .06, SLOT[i].y); n.visible = false; ring.append(n)
 	for i in 2: var v: Node3D = f._prop(D.road.part["hana%d" % i], at(F.VINE) + Vector3(0, 0, -.5), "fern2", f); v.rotation.y = PI / 2; vine.append(v)
 	for x in [-1.05, -.55, 0.0, .55, 1.05]: f._block(F.VINE + Vector2(x, -.5), .34, 99.0, false); f.solid[-1].append("lock"); lock.append(f.solid[-1])
+	pet = Amitan.make("yamaa"); f.add_child(pet); pet.visible = false
 	_mess()
 func _mess() -> void:
 	rest = {}; for i in 6: _put(ITEMS[i], MESS[i], true)
@@ -52,6 +59,10 @@ func goal_at() -> Vector3: return g(Vector2(0, 1.9))
 func step(d: float) -> void:
 	told = maxf(0.0, told - d); home.visible = far_(F.GER) < 21.0; var near: bool = far_(F.VINE) < 19.0
 	for i in 2: vine[i].visible = near and parted < 1.0; vine[i].position.y = at(F.VINE).y - 2.4 * parted
+	pet.visible = home.visible and done and (scene == "bye" or not D.gol.met or D.gol.done)   # голоос наана үлдсэн, эсвэл буцаж ирээд гэрээ сахиж байна
+	if pet.visible and scene != "bye":
+		if pet.goal.distance_to(g(PEN[1])) > 2.0: pet.position = g(PEN[1]); pet.goal = pet.position; pet.rotation_degrees.y = 70.0
+		pet.graze = lerpf(pet.graze, 1.0, 1.0 - exp(-d)); pet.gaze_ = Vector2.ZERO; pet.live(d, .8)
 	if done and parted < 1.0 and (parted > 0.0 or far_(F.VINE) < 3.4):
 		if parted == 0.0: D.duu.play("leaf", .9, .8)
 		parted = minf(1.0, parted + d / .9); if parted >= 1.0: _open()
@@ -118,9 +129,10 @@ func leave_() -> void:
 # ---- үзэгдэл
 func stage(d: float) -> void:
 	var H: Node3D = D.hero; var B: Node3D = D.munkh.body; var within: bool = scene in ["in", "puzzle", "fire", "map"]; home.visible = not within; inside.visible = within; fire.visible = blaze > 0.0; fire.scale = Vector3.ONE * (maxf(blaze, .01) * (1.0 + .05 * sin(st * 13.0)))
-	var a := g(Vector2(-.36, 1.98)); var b := g(Vector2(.36, 1.90)); if scene == "bye": a = g(Vector2(-.55, 3.1)); b = g(Vector2(.10, 2.30 if line < 1 else 2.35))
+	var a := g(Vector2(-.36, 1.98)); var b := g(Vector2(.36, 1.90)); if scene == "bye": a = g(Vector2(-.55, 3.1)); b = g(Vector2(.10, 2.30 if line < 1 else 2.35)); _goat(d)
 	var ya := yaw_to(a, g(Vector2.ZERO)); var yb := yaw_to(b, g(Vector2.ZERO)); if scene == "map": yb = 215.0
-	go(H, a, ya if scene != "bye" else yaw_to(a, b), d, 1.8); go(B, b, yb, d, 1.8); nod(H, Vector3(6, 0, 0), d); nod(B, Vector3(8 if scene in ["in", "puzzle"] else -4, 0, 0), d)
+	if scene == "bye" and line >= 2: yb = yaw_to(b, pet.position); a = g(Vector2(.75, 3.05)); ya = yb
+	go(H, a, ya if scene != "bye" else yaw_to(a, b if line < 2 else pet.position), d, 1.8); go(B, b, yb, d, 1.8); nod(H, Vector3(6, 0, 0), d); nod(B, Vector3(8 if scene in ["in", "puzzle"] else -4, 0, 0), d)
 	for n in fly.keys(): fly[n] += d / .45; var e: float = fly[n]; item[n].scale = Vector3.ONE * (1.0 + .16 * sin(minf(e, 1.0) * PI)); paint(item[n], .7 * maxf(0.0, 1.0 - e)); if e >= 1.0: fly.erase(n)
 	for i in 7: ring[i].visible = scene == "puzzle" and not rest.values().has(i) and (held != "" or i < 0)
 	match scene:
@@ -136,8 +148,12 @@ func stage(d: float) -> void:
 			if st > 1.9: lid.rotation.x = -1.9 * smoothstep(1.9, 2.6, st)
 			if st > 2.5: map_.visible = true; var k := smoothstep(2.5, 3.4, st); map_.position = item.avdar.position + Vector3(0, .25 + .50 * k, .16 + .30 * k); map_.rotation_degrees = Vector3(38, 0, 0); map_.scale = Vector3.ONE * (.35 + .75 * k)
 			if st > 3.7: begin("map", MAP)
+func _goat(d: float) -> void:
+	pet.visible = line >= 2; pet.graze = 0.0; if line < 2: pet.position = g(PEN[0]); pet.goal = pet.position; pet.rotation_degrees.y = 0.0; return
+	pet.goal = g(PEN[1]); pet.live(d, 1.25); if pet.off() < .1: pet.gaze_ = pet.gaze_.lerp(Vector2(24, -10), 1.0 - exp(-d * 3.0)); pet.rotation.y = lerp_angle(pet.rotation.y, deg_to_rad(105.0), 1.0 - exp(-d * 4.0))
 func view() -> Array:
 	var c := at(F.GER)
+	if scene == "bye" and line >= 2: return [g(Vector2(-.75, 2.55), .50), 3.5, -14.0, 10.0]
 	match scene:
 		"in": return [c + Vector3(0, .30, .30), 5.0 - .3 * minf(st, 3.0), 0.0, 40.0, 2.2] if line == 0 else [D.munkh.body.position + Vector3(-.12, .58, 0), 2.7, 152.0, 6.0]
 		"puzzle": return [c + Vector3(0, .02, .36), 7.3 if D.size.x > D.size.y * 1.7 else 9.2, 0.0, 54.0, 2.6]
@@ -148,7 +164,7 @@ func draw(ui: Control) -> void:
 	super(ui); if scene != "puzzle": return
 	for q in [["Баруун тал", Vector3(-2.35, .3, 0)], ["Зүүн тал", Vector3(2.35, .3, 0)], ["Хоймор", Vector3(0, .98, -1.72)], ["Үүд", Vector3(0, 0, 1.36)]]: D._text(q[0], D.at(at(F.GER) + q[1]), 14, Color(1, .90, .62))
 func quit_word() -> String: return "Гарах" if scene == "puzzle" else "Алгасах"
-func started(_l: Array) -> void: quiet = 2.2; if scene == "map": D.duu.play("page", .6)
+func started(_l: Array) -> void: quiet = 2.2 if scene != "bye" or line < 2 else 2.8; if scene == "map": D.duu.play("page", .6)
 func closed(n: String) -> void:
 	doc = ""; veil = 0.0
 	match n:
