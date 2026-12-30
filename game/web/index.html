@@ -55,6 +55,29 @@ button:disabled{opacity:.5}
 #dar{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(10,3,14,.5);transition:opacity .4s}
 #dar b{position:absolute;left:50%;top:50%;width:calc(var(--H)*.26);height:calc(var(--H)*.26);margin:calc(var(--H)*-.17) 0 0 calc(var(--H)*-.13);background:url("@PLAY@") center/contain no-repeat}
 #dar span{position:absolute;left:0;width:100%;top:66%;text-align:center;font-size:calc(var(--H)*.056);text-shadow:0 1px 5px #000}
+/* өрхний олс: доош чирнэ (эсвэл дарна) */
+#orkh{position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(rgba(10,3,14,.15),rgba(10,3,14,.55));transition:opacity .5s;touch-action:none;overflow:hidden}
+#orkh:active{transform:none}
+#ols{position:absolute;left:50%;top:calc(var(--H)*-.32);width:calc(var(--H)*.088);height:calc(var(--H)*.9);margin-left:calc(var(--H)*-.044);transform:translateY(var(--t,0px));transition:transform .45s cubic-bezier(.3,1.7,.5,1);filter:drop-shadow(0 3px 5px #000a)}
+#ols.bar_{transition:none}
+#ols.yav{transform:translateY(calc(var(--H)*-.7));transition:transform .5s ease-in}
+#ols svg{display:block;width:100%;height:100%;transform-origin:50% 0;animation:sav 3.2s ease-in-out infinite}
+@keyframes sav{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+#orkh span{position:absolute;left:0;width:100%;top:74%;text-align:center;font-size:calc(var(--H)*.074);color:#ffe08a;text-shadow:0 2px 6px #000,0 0 14px #000}
+#orkh em{position:absolute;left:50%;top:86%;width:calc(var(--H)*.05);height:calc(var(--H)*.05);margin-left:calc(var(--H)*-.025);border:solid #ffe08a;border-width:0 3px 3px 0;transform:rotate(45deg);animation:doosh 1.3s ease-in-out infinite;filter:drop-shadow(0 1px 3px #000)}
+@keyframes doosh{0%,100%{margin-top:calc(var(--H)*-.02);opacity:.55}50%{margin-top:calc(var(--H)*.015);opacity:1}}
+/* кинон дунд: сэлмээ өөрөө авна */
+#selem{position:absolute;left:36%;top:4%;width:32%;height:78%;transition:opacity .4s}
+#selem:active{transform:none}
+#selem b{position:absolute;left:50%;top:42%;width:calc(var(--H)*.62);height:calc(var(--H)*.62);margin:calc(var(--H)*-.31);border-radius:50%;background:radial-gradient(circle,#fff6cc66,#ffd76033 45%,transparent 68%);animation:tsohi 1.1s ease-in-out infinite}
+@keyframes tsohi{0%,100%{transform:scale(.8);opacity:.6}50%{transform:scale(1.08);opacity:1}}
+#selem span{position:absolute;left:50%;bottom:0;height:max(48px,calc(var(--H)*.15));line-height:max(48px,calc(var(--H)*.15));width:calc(var(--H)*.6);margin-left:calc(var(--H)*-.3);background:url("@RED@") center/100% 100% no-repeat;color:#ffe08a;font-size:calc(var(--H)*.066);text-align:center;text-shadow:0 2px 3px #3a0508}
+#gyal{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;pointer-events:none;background:radial-gradient(circle at 50% 42%,#fffdf0,#ffe28a 30%,#ffb52e55 62%,transparent 85%)}
+#gyal.on{animation:gyal 1.1s ease-out}
+@keyframes gyal{0%{opacity:0}9%{opacity:1}100%{opacity:0}}
+#v.oroh{animation:oroh 1.8s ease-out}
+@keyframes oroh{from{filter:brightness(.12)}to{filter:brightness(1)}}
+@media (prefers-reduced-motion:reduce){#ols svg,#orkh em,#selem b{animation:none}}
 #kach{position:absolute;left:0;top:0;width:100%;height:100%;box-sizing:border-box;padding-top:calc(var(--H)*.6);background:rgba(10,3,14,.5);text-align:center;text-shadow:0 1px 5px #000}
 #alga{position:absolute;right:calc(var(--H)*.05);top:calc(var(--H)*.05);box-sizing:border-box;width:calc(var(--H)*.36);height:max(44px,calc(var(--H)*.12));line-height:max(40px,calc(var(--H)*.12 - 4px));text-align:center;border:2px solid #ffd770;border-radius:99px;background:#140719b8;color:#ffe08a;font-size:calc(var(--H)*.046);transition:opacity .4s}
 </style>
@@ -74,6 +97,8 @@ button:disabled{opacity:.5}
     <img id="post" src="kino.jpg" alt="">
     <div id="kach" role="status"><div class="bar"><i></i></div><span>Ачаалж байна</span></div>
     <button id="dar" class="nuu"><b></b><span>Дарж үзнэ үү</span></button>
+    <button id="orkh" class="nuu"><i id="ols"><svg viewBox="0 0 40 412" aria-hidden="true"><path d="M13 7Q12 -2 27 -9L27 3Q14 9 13 18Z" fill="#d3ad69" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 5Q17 -1 25 -5" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 18Q12 9 27 2L27 14Q14 20 13 29Z" fill="#e6c98c" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 16Q17 10 25 6" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 29Q12 20 27 13L27 25Q14 31 13 40Z" fill="#d3ad69" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 27Q17 21 25 17" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 40Q12 31 27 24L27 36Q14 42 13 51Z" fill="#e6c98c" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 38Q17 32 25 28" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 51Q12 42 27 35L27 47Q14 53 13 62Z" fill="#d3ad69" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 49Q17 43 25 39" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 62Q12 53 27 46L27 58Q14 64 13 73Z" fill="#e6c98c" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 60Q17 54 25 50" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 73Q12 64 27 57L27 69Q14 75 13 84Z" fill="#d3ad69" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 71Q17 65 25 61" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 84Q12 75 27 68L27 80Q14 86 13 95Z" fill="#e6c98c" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 82Q17 76 25 72" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 95Q12 86 27 79L27 91Q14 97 13 106Z" fill="#d3ad69" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 93Q17 87 25 83" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 106Q12 97 27 90L27 102Q14 108 13 117Z" fill="#e6c98c" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 104Q17 98 25 94" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 117Q12 108 27 101L27 113Q14 119 13 128Z" fill="#d3ad69" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 115Q17 109 25 105" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 128Q12 119 27 112L27 124Q14 130 13 139Z" fill="#e6c98c" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 126Q17 120 25 116" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 139Q12 130 27 123L27 135Q14 141 13 150Z" fill="#d3ad69" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 137Q17 131 25 127" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 150Q12 141 27 134L27 146Q14 152 13 161Z" fill="#e6c98c" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 148Q17 142 25 138" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 161Q12 152 27 145L27 157Q14 163 13 172Z" fill="#d3ad69" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 159Q17 153 25 149" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 172Q12 163 27 156L27 168Q14 174 13 183Z" fill="#e6c98c" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 170Q17 164 25 160" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 183Q12 174 27 167L27 179Q14 185 13 194Z" fill="#d3ad69" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 181Q17 175 25 171" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 194Q12 185 27 178L27 190Q14 196 13 205Z" fill="#e6c98c" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 192Q17 186 25 182" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 205Q12 196 27 189L27 201Q14 207 13 216Z" fill="#d3ad69" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 203Q17 197 25 193" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 216Q12 207 27 200L27 212Q14 218 13 227Z" fill="#e6c98c" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 214Q17 208 25 204" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 227Q12 218 27 211L27 223Q14 229 13 238Z" fill="#d3ad69" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 225Q17 219 25 215" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 238Q12 229 27 222L27 234Q14 240 13 249Z" fill="#e6c98c" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 236Q17 230 25 226" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 249Q12 240 27 233L27 245Q14 251 13 260Z" fill="#d3ad69" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 247Q17 241 25 237" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 260Q12 251 27 244L27 256Q14 262 13 271Z" fill="#e6c98c" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 258Q17 252 25 248" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 271Q12 262 27 255L27 267Q14 273 13 282Z" fill="#d3ad69" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 269Q17 263 25 259" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 282Q12 273 27 266L27 278Q14 284 13 293Z" fill="#e6c98c" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 280Q17 274 25 270" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 293Q12 284 27 277L27 289Q14 295 13 304Z" fill="#d3ad69" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 291Q17 285 25 281" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 304Q12 295 27 288L27 300Q14 306 13 315Z" fill="#e6c98c" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 302Q17 296 25 292" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 315Q12 306 27 299L27 311Q14 317 13 326Z" fill="#d3ad69" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 313Q17 307 25 303" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M13 326Q12 317 27 310L27 322Q14 328 13 337Z" fill="#e6c98c" stroke="#5a3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 324Q17 318 25 314" fill="none" stroke="#fff0c4" stroke-width="1.3" opacity=".7"/><path d="M8 366L2.3 404" stroke="#a01a1c" stroke-width="3.4" stroke-linecap="round"/><path d="M11 366L6.3 409" stroke="#d8362f" stroke-width="3.4" stroke-linecap="round"/><path d="M14 366L10.4 404" stroke="#a01a1c" stroke-width="3.4" stroke-linecap="round"/><path d="M17 366L14.4 409" stroke="#d8362f" stroke-width="3.4" stroke-linecap="round"/><path d="M20 366L18.5 404" stroke="#a01a1c" stroke-width="3.4" stroke-linecap="round"/><path d="M23 366L22.6 409" stroke="#d8362f" stroke-width="3.4" stroke-linecap="round"/><path d="M26 366L26.6 404" stroke="#a01a1c" stroke-width="3.4" stroke-linecap="round"/><path d="M29 366L30.6 409" stroke="#d8362f" stroke-width="3.4" stroke-linecap="round"/><path d="M32 366L34.7 404" stroke="#a01a1c" stroke-width="3.4" stroke-linecap="round"/><path d="M8 352Q20 346 32 352L33 370Q20 376 7 370Z" fill="#b3202a" stroke="#4a0a0d" stroke-width="2"/><path d="M7.5 360Q20 366 32.500 360" fill="none" stroke="#ffd368" stroke-width="2.6"/><circle cx="20" cy="336" r="15" fill="#d6962f" stroke="#5a3210" stroke-width="2.4"/><circle cx="20" cy="336" r="9.500" fill="#ffd368"/><path d="M20 329L22 334L27 336L22 338L20 343L18 338L13 336L18 334Z" fill="#8a4a12"/><path d="M11 330Q14 324 20 323" fill="none" stroke="#fff6d2" stroke-width="2.4" stroke-linecap="round"/></svg></i><span>Өрхөө тат</span><em></em></button>
+    <button id="selem" class="nuu"><b></b><span>Сэлмээ ав</span></button><div id="gyal"></div>
   </div>
   <button id="alga">Алгасах</button>
 </div>
@@ -81,6 +106,8 @@ button:disabled{opacity:.5}
 {
   // ---- Кино -> нэрийн дэлгэц -> тоглоом. Нэрийн хөдөлгөөн ner.mp4 (5 сек, дуугүй), сүүлийн зураг нь ner.jpg: хоёуланг хамт солино
   const UUS = 53.3;            // энэ секундэд кино уусаж нэр тодорно (54.3-аас хойших бясалгалын үзэгдлийг файлаас хассан)
+  const AV = [41, 45.3];       // сэлмийн зураг: энэ хооронд «Сэлмээ ав» гарна, дарахгүй бол төгсгөлд нь кино хүлээнэ
+  const GARAH = UUS + 2.6;     // нэр алтлаг тодорсон: дуу дуусахыг хүлээлгүй «Эхлэх» гарна
   const KINO = @KINO@;         // киноны файлын хэмжээ
   const $ = (i) => document.getElementById(i), eh = $('eh'), v = $('v'), nv = $('nv'), kino = $('kino'), alga = $('alga');
   const hide = (e, h) => e.classList.toggle('nuu', h), text = (e, s) => { e.querySelector('span').textContent = s; };
@@ -102,29 +129,57 @@ button:disabled{opacity:.5}
   const ner = (fast) => {
     if (at === 'ner' || at === 'songoh' || at === 'togloom') return;
     if (fast) still(); else anim();
-    at = 'ner'; hide($('dar'), true); hide($('kach'), true); kino.classList.toggle('hurdan', !!fast); kino.classList.add('uus');
+    at = 'ner'; huleej = false; hide($('selem'), true); hide($('orkh'), true); hide($('dar'), true); hide($('kach'), true); kino.classList.toggle('hurdan', !!fast); kino.classList.add('uus');
   };
   const tovch = () => { const h = used || jangar.has(); hide($('urgel'), !h); $('ehle').classList.toggle('gol', !h); };   // хадгалсан явц байвал «Үргэлжлүүлэх» түрүүнд нь
   const songoh = (song) => {   // song: нэр бүтэн тодорсон, киноны дууны төгсгөл дуустал үргэлжилнэ, дараа нь нэрийн хөгжим
     if (at === 'songoh' || at === 'togloom') return;
     ner(true); at = 'songoh'; if (song !== true || v.paused) { still(); v.pause(); jangar.ner(true); } hide(alga, true); hide($('asuu'), true); hide($('songo'), false); tovch(); if (bad) state();
   };
-  jangar.onsave(tovch);
+  jangar.onsave(() => { tovch(); buts(); });
   // ---- кино. iPhone дээр дуу гаргахын тулд хүн заавал нэг дарах ёстой
   const play = () => {
     if (!kinoUrl) { at = 'achaalah'; kino.classList.remove('uus'); hide($('songo'), true); hide($('kach'), false); hide(alga, false); $('post').style.opacity = 1; kinoAch(true); return; }   // тоглоомоос буцаж ирсэн: киног дахин ачаална
-    at = 'kino'; jangar.ner(false, .3); hide($('dar'), true); hide($('songo'), true); hide(alga, false); kino.classList.add('hurdan'); kino.classList.remove('uus'); $('post').style.opacity = 0;
+    if (at !== 'zogs') avsan = false;
+    asked = true; at = 'kino'; jangar.ner(false, .3); jangar.see(true); hide($('dar'), true); hide($('orkh'), true); hide($('songo'), true); hide(alga, false); kino.classList.add('hurdan'); kino.classList.remove('uus'); $('post').style.opacity = 0;
     const p = v.play(); if (p && p.catch) p.catch(() => { if (at === 'kino') stopped(); });
   };
   const stopped = () => { at = 'zogs'; text($('dar'), 'Үргэлжлүүлэх'); hide($('dar'), false); };
   $('dar').onclick = play;
+  // ---- «Өрхөө тат»: олсыг доош чирж тавихад гэр харанхуйлж, кино эхэлнэ. Зүгээр дарсан ч болно
+  let asked = false, avsan = false, huleej = false, y0 = null, tat = 0, dutuu = false;
+  const orkh = $('orkh'), ols = $('ols');
+  const doosh = (e) => { const m = (getComputedStyle(eh).transform || '').match(/matrix\(([^)]+)\)/), q = m ? m[1].split(',').map(Number) : [1, 0, 0, 1]; return e.clientX * q[2] + e.clientY * q[3]; };   // босоо барьсан утсанд дэлгэц эргэсэн байдаг
+  const H_ = () => Math.min(innerWidth, innerHeight) || 390;
+  const tatah = (k) => { tat = k; ols.style.setProperty('--t', (k * H_() * .24).toFixed(1) + 'px'); $('post').style.filter = k ? 'brightness(' + (1 - .72 * k).toFixed(2) + ')' : ''; };
+  const nee = () => { if (at !== 'belen') return; ols.classList.remove('bar_'); ols.classList.add('yav'); v.classList.add('oroh'); jangar.see(true); play(); setTimeout(() => { $('post').style.filter = ''; }, 700); };
+  orkh.addEventListener('pointerdown', (e) => { y0 = doosh(e); dutuu = false; ols.classList.add('bar_'); try { orkh.setPointerCapture(e.pointerId); } catch (x) {} });
+  orkh.addEventListener('pointermove', (e) => { if (y0 !== null) tatah(Math.max(0, Math.min(1, (doosh(e) - y0) / (H_() * .24)))); });
+  orkh.addEventListener('pointerup', () => { if (y0 === null) return; y0 = null; ols.classList.remove('bar_'); if (tat > .5) nee(); else { dutuu = tat > .1; tatah(0); } });
+  orkh.addEventListener('pointercancel', () => { y0 = null; ols.classList.remove('bar_'); tatah(0); });
+  orkh.onclick = () => { if (dutuu) { dutuu = false; return; } nee(); };
+  // ---- «Сэлмээ ав»
+  $('selem').onclick = () => {
+    if (at !== 'kino' || avsan) return; avsan = true; hide($('selem'), true); const g = $('gyal'); g.classList.remove('on'); void g.offsetWidth; g.classList.add('on'); jangar.play('draw', 1, .8, 0); jangar.play('bloom', .7, 1, .15);
+    if (huleej) { huleej = false; const p = v.play(); if (p && p.catch) p.catch(() => { if (at === 'kino') stopped(); }); }
+  };
+  const selem = () => {
+    const t = v.currentTime, on = at === 'kino' && !avsan && t >= AV[0] && t < AV[1] + 1; hide($('selem'), !on);
+    if (on && t >= AV[1] && !v.paused) { huleej = true; v.pause(); }
+  };
+  // хадгалсан явцтай хүн: кинонд хүргэлгүй шууд нэрийн дэлгэц, «Үргэлжлүүлэх»
+  const buts = () => { if (!asked && !used && jangar.has() && (at === 'achaalah' || at === 'belen')) { songoh(); game(); } };
   $('dahin').onclick = () => { try { v.currentTime = 0; } catch (e) {} play(); };
   alga.onclick = () => songoh();
+  // нэрийн дэлгэц гарсан ч дуу үргэлжилж байгаа тул «Эхлэх» дарвал дууны төгсгөл ойн эхний агшинд дагаж орно (suult)
+  let suult = false;
+  const duussan = () => { if (!suult) return; suult = false; clearTimeout(duussan.t); jangar.quiet(false); if (at === 'togloom') tseverle(); };
+  const tseverle = () => { if (at !== 'togloom' || suult) return; eh.style.display = 'none'; eh.style.visibility = ''; v.pause(); v.removeAttribute('src'); v.load(); if (kinoUrl) URL.revokeObjectURL(kinoUrl); kinoUrl = ''; };
   nv.addEventListener('ended', () => { if (at === 'ner') songoh(true); });
-  v.addEventListener('ended', () => { if (at === 'songoh') jangar.ner(true); else songoh(); });
+  v.addEventListener('ended', () => { if (suult) duussan(); else if (at === 'songoh') jangar.ner(true); else songoh(); });
   v.addEventListener('error', () => { if (at === 'togloom') return; hide($('dahin'), true); songoh(); });
-  v.addEventListener('pause', () => { if (v.ended) return; if (at === 'kino') stopped(); else if (at === 'ner') songoh(); else if (at === 'songoh') jangar.ner(true); });   // утас дуугарах, өөр програм руу гарах
-  setInterval(() => { if (at === 'kino' && v.currentTime >= UUS) ner(false); }, 60);
+  v.addEventListener('pause', () => { if (v.ended) return; if (suult) { duussan(); return; } if (huleej) return; if (at === 'kino') stopped(); else if (at === 'ner') songoh(); else if (at === 'songoh') jangar.ner(true); });   // утас дуугарах, өөр програм руу гарах
+  setInterval(() => { if (at === 'kino' && v.currentTime >= UUS) ner(false); else if (at === 'ner' && v.currentTime >= GARAH && !v.paused) songoh(true); selem(); }, 60);
 
   const getKino = async () => {
     const res = await realFetch('kino.mp4'); if (!res.ok) throw new Error('kino ' + res.status);
@@ -141,7 +196,7 @@ button:disabled{opacity:.5}
     if (loading) return Promise.resolve(); loading = true;
     return again(getKino).then((u) => {
       loading = false; $('dahin').disabled = false; if (at === 'togloom') { URL.revokeObjectURL(u); return; }
-      kinoUrl = u; v.src = u; v.load(); if (at === 'achaalah') { at = 'belen'; hide($('kach'), true); if (go) play(); else hide($('dar'), false); }
+      kinoUrl = u; v.src = u; v.load(); if (at === 'achaalah') { at = 'belen'; hide($('kach'), true); if (go) play(); else hide($('orkh'), false); }
     }).catch((e) => { loading = false; console.error(e); hide($('dahin'), true); songoh(); });
   };
   const nerAch = () => realFetch('ner.mp4').then((r) => { if (!r.ok) throw new Error('ner ' + r.status); return r.blob(); }).then((b) => { nvUrl = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); nv.src = nvUrl; nv.load(); });
@@ -162,7 +217,7 @@ button:disabled{opacity:.5}
   };
   const enter = () => {
     if (!up || !want || at === 'togloom') return;
-    at = 'togloom'; if (!v.paused) v.pause(); const how = want; want = ''; if (hold) { lost += realNow() - t0; hold = false; }
+    at = 'togloom'; if (!v.paused) { if (want === 'new' && !used && v.currentTime > UUS) { suult = true; jangar.quiet(true); duussan.t = setTimeout(duussan, 14000); } else v.pause(); } const how = want; want = ''; if (hold) { lost += realNow() - t0; hold = false; }
     let slow = 0;
     const begin = (s, n = 0) => { if (jangar.ready()) jangar.start(s); else if (n < 200) setTimeout(() => begin(s, n + 1), 50); };   // Godot-ийн тайз бэлэн болохыг хүлээнэ
     if (how === 'new' && !used) begin('go'); else if (how !== 'go') { begin(how); slow = 9000; }   // хадгалсныг сэргээх, хуучныг цэвэрлэх хооронд нэрийн дэлгэц хэвээр
@@ -170,14 +225,15 @@ button:disabled{opacity:.5}
     const open = () => {
       if (at !== 'togloom' || eh.classList.contains('off')) return;
       eh.classList.add('off'); jangar.live(); jangar.ner(false); $('canvas').focus();
-      setTimeout(() => { if (at !== 'togloom') return; eh.style.display = 'none'; v.removeAttribute('src'); v.load(); if (kinoUrl) URL.revokeObjectURL(kinoUrl); kinoUrl = ''; }, 1000);
+      setTimeout(() => { if (at !== 'togloom') return; if (suult) eh.style.visibility = 'hidden'; else tseverle(); }, 1000);
     };
     if (slow) { jangar.live(); jangar.shown = open; setTimeout(open, slow); } else open();
   };
   // цэснээс «Нэрийн дэлгэц»: тоглоом байрандаа зогсоно
   jangar.title = () => {
     if (at !== 'togloom') return;
-    jangar.rest(); hold = true; t0 = realNow(); eh.style.display = ''; hide($('ach'), true); at = 'ner'; void eh.offsetWidth; eh.classList.remove('off'); songoh();
+    if (suult) { duussan(); v.pause(); }
+    jangar.rest(); hold = true; t0 = realNow(); eh.style.display = ''; eh.style.visibility = ''; hide($('ach'), true); at = 'ner'; void eh.offsetWidth; eh.classList.remove('off'); songoh();
   };
   const state = () => {
     if (!want && !bad) return;
@@ -233,6 +289,7 @@ button:disabled{opacity:.5}
       await engine.startGame(); up = true; enter();
     } catch (e) { console.error(e); fail('Ачаалж чадсангүй: ' + (e && e.message ? e.message : e)); }
   };
+  buts();
 }
 </script>
 </body>

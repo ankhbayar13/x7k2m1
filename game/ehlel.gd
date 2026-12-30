@@ -44,10 +44,38 @@ func _ready() -> void:
 		if f.guard != "": gang.get_or_add(f.guard, []).append(f)
 	_marks(); _trees(); _wall()
 	if Zaavar.off: fought = true; won = early() + LATE
-	else: D.hero.position = D.field.solve(Vector3(START.x, 0, START.y)); D.yaw = 180.0; D.hero.rotation_degrees.y = 180.0; D.look = D.hero.position
+	else: _dawn(); D.yaw = 180.0; D.hero.rotation_degrees.y = 180.0
 	_sync()
+# ---- эхний агшин: киноны сүүлийн зураг шиг. Камер Жангарын араас, газраас өргөгдөнө; ой нил ягаан, манантай, анхны тулаан хүртэл аажмаар ердийн болно
+const FROM := 7.4                    # эндээс ой руу алхаж орно
+const RISE := [1.5, 5.2]             # камер өргөгдөж эхлэх, дуусах (сек)
+var rise := -1.0                     # -1 бол үзэгдэл байхгүй
+var beam := Node3D.new(); var quick := false
+func _dawn() -> void:
+	rise = 0.0; D.hero.position = D.field.solve(Vector3(START.x, 0, FROM)); D.look = D.hero.position; add_child(beam); D.field.dawn = 1.0
+	var m: ShaderMaterial = D._mat("shader_type spatial; render_mode unshaded, blend_add, cull_disabled, depth_draw_never; uniform float k = 1.; uniform vec3 eye; varying vec3 wp; varying float s; void vertex(){ wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; s = MODEL_MATRIX[3].x * 3.7 + MODEL_MATRIX[3].z; } void fragment(){ float x = abs(UV.x - .5) * 2.; float a = 0.; vec3 c = vec3(.62, .30, .95); if (COLOR.r > .5){ float r = length((UV - .5) * vec2(2., 2.)); a = pow(max(0., 1. - r), 1.6) * .80; c = mix(vec3(.55, .28, .85), vec3(1., .80, 1.), pow(max(0., 1. - r), 2.5)); } else { float y = UV.y; a = (exp(-x * x * 26.) + .28 * exp(-x * x * 4.)) * smoothstep(0., .12, y) * smoothstep(1., .82, y) * (.55 + .45 * sin(y * 9. + s * 5. - TIME * 1.1)) * .62; } ALBEDO = c; ALPHA = a * k * smoothstep(1.5, 3.5, distance(wp, eye)); }")
+	for w in [[Vector3(.4, 2.0, -5.6), Vector2(9.0, 6.4), 1.0], [Vector3(-2.6, 2.3, -.6), Vector2(.5, 4.4), 0.0], [Vector3(-1.7, 2.5, -2.4), Vector2(.36, 4.6), 0.0], [Vector3(3.0, 2.4, -1.4), Vector2(.5, 4.6), 0.0], [Vector3(2.0, 2.6, -3.4), Vector2(.36, 4.8), 0.0], [Vector3(-3.8, 2.4, 1.4), Vector2(.4, 4.6), 0.0], [Vector3(4.3, 2.4, 1.0), Vector2(.4, 4.6), 0.0]]:
+		var n := MeshInstance3D.new(); var q := ArrayMesh.new(); var z: Vector2 = w[1] / 2.0; var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(-z.x, -z.y, 0), Vector3(z.x, -z.y, 0), Vector3(z.x, z.y, 0), Vector3(-z.x, z.y, 0)]); A[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]); var c := Color(w[2], 0, 0); A[Mesh.ARRAY_COLOR] = PackedColorArray([c, c, c, c]); A[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3]); q.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); n.mesh = q; n.material_override = m; n.position = w[0] + Vector3(0, F.base(w[0].x, w[0].z), 0); beam.add_child(n)
+func undawn() -> void: rise = -1.0; D.field.dawn = 0.0; D.ui.modulate.a = 1.0; D.pad.modulate.a = 1.0; if beam.get_parent(): beam.queue_free(); beam = Node3D.new()
+func rising() -> bool: return rise >= 0.0 and rise < RISE[1]
+func rise_step(d: float) -> void:   # demo.gd _camera-ийн дараа
+	if rise < 0.0: return
+	var run: bool = D.save.js == null or D.save.on; var h: Node3D = D.hero; var z: float = h.position.z
+	if fought: undawn(); return
+	var k := smoothstep(-6.5, 1.0, z) * lerpf(1.0, 0.62, smoothstep(RISE[0], RISE[1] + 1.5, rise)); D.field.dawn = k; if beam.get_child_count() > 0: var m: ShaderMaterial = beam.get_child(0).material_override; m.set_shader_parameter("k", k); m.set_shader_parameter("eye", D.cam.global_position); beam.visible = k > 0.01
+	if not run: rise = 0.0
+	elif rise < RISE[1] + 1.5:
+		if D.stick().length() > 0.2: quick = true
+		rise += d * (2.2 if quick and rise > 0.8 else 1.0)
+	D.ui.modulate.a = smoothstep(RISE[1] - 1.6, RISE[1] - 0.8, rise); D.pad.modulate.a = D.ui.modulate.a
+	var q := smoothstep(RISE[0], RISE[1], rise); if q >= 1.0: D.cam.fov = D.FOV; return
+	var c: Transform3D = D.cam.global_transform; var p: Vector3 = h.position; var e := p + Vector3(0.16, 0.30, 1.75 - 0.25 * smoothstep(0.0, RISE[0], rise)); e.y = maxf(e.y, F.height(e.x, e.z) + 0.22); var a := Transform3D(Basis.looking_at(p + Vector3(-0.02, 0.74, -1.2) - e, Vector3.UP), e)
+	var mid := e.lerp(c.origin, q) + Vector3(0, 0.0, 0.5 * sin(q * PI)); D.cam.global_transform = Transform3D(Basis(a.basis.get_rotation_quaternion().slerp(c.basis.orthonormalized().get_rotation_quaternion(), smoothstep(0.0, 1.0, q))), mid); D.cam.fov = lerpf(52.0, D.FOV, q)
+	D.field.follow(p + Vector3(0, 0.5, 0), D.cam.global_position)
+func strolls() -> bool: return rise >= 0.0 and rise < 2.9 and not quick and D.hero.position.z > START.y + 0.1 and (D.save.js == null or D.save.on)   # тоглогч хөдөлгөөгүй бол өөрөө алхана
 func keep() -> Dictionary: return {"fought": fought, "won": won}
 func restore(d: Dictionary) -> void:
+	undawn()
 	fought = d.get("fought", false); won = Array(d.get("won", [])).filter(func(i): return i is String); if D.save.moved and "hoyor" in won: won = early()   # богино ойд бүх замын тулааныг ялсан байсан
 	_sync()
 func old(j: Dictionary) -> void:   # энэ хэсэг нэмэгдэхээс өмнөх хадгалалт: Мөнхтэй уулзсан бол замын тулаан, манан байхгүй, буцаж явуулахгүй

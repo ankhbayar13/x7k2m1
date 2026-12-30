@@ -51,7 +51,8 @@ func busy() -> bool: return step_ != ""
 # ---- хэсэх үед (demo.gd _process)
 func step(d: float) -> void:
 	_tick(d); if skip: return
-	var h: Vector3 = D.hero.position; if from == Vector3.INF: from = h
+	var h: Vector3 = D.hero.position; if D.ehlel.strolls() or D.ehlel.rising() and not D.ehlel.quick: from = h; return
+	if from == Vector3.INF: from = h
 	if step_ == "move": ran += minf(0.2, Vector2(h.x - from.x, h.z - from.z).length()); from = h; if ran > 1.3: finish("move")
 	if not past.has("jump"):
 		var T: Vector2 = D.Ehlel.TRUNK

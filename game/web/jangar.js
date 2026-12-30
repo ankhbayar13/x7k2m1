@@ -3,14 +3,14 @@
     const DUU = @DUU@;          // {sfx: {нэр: [эхлэх, урт, чанга]}, loops: {нэр: [файл, давтах эхлэл, төгсгөл, чанга, 1 бол хөгжим]}}. Хөгжим файлын эхнээс эхлээд давтах хэсгээ эргэнэ
     // ---- дуу: бүх богино дуу нэг файлд (duu.mp3), хөгжим тус тусдаа. Godot-ийн дуу тоглуулагч iPhone дээр чимээгүй горимд дуугардаггүй, цохилт бүрд дууг хуулдаг тул ашиглаагүй
     const AC = window.AudioContext || window.webkitAudioContext, OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    let ctx = null, sfx = null, bus = {}, live = false, title = false, busy = 0, amount = { hogjim: .7, duu: .9 };
+    let ctx = null, sfx = null, bus = {}, live = false, title = false, seen = false, still_ = false, busy = 0, amount = { hogjim: .7, duu: .9 };
     const loops = {};
     const raw = {}, get_ = (file) => (raw[file] = raw[file] || again(async () => { const r = await realFetch(file); if (!r.ok) throw new Error(file + ' ' + r.status); return r.arrayBuffer(); }).catch((e) => { raw[file] = null; throw e; }));   // шахсан хэвээр нь санана: дараа нь дахин татахгүй
     const load = async (file, rate) => { const b = await get_(file); return new OC(1, 1, rate).decodeAudioData(b.slice(0)); };
     const soon = (n) => { const m = DUU.loops[n]; if (ctx && m) get_(m[0]).catch(() => {}); };
     // хүн дарсан агшинд л дуудна: iPhone түүнээс өмнө дуу гаргуулахгүй
     const wake = () => {
-      if (!AC || !(live || title)) return;
+      if (!AC || !(live || title || seen)) return;
       try {
         if (!ctx) {
           try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // утас чимээгүй горимд байсан ч дуугарна
@@ -24,8 +24,11 @@
       } catch (e) { console.error(e); }
     };
     const rest = () => { live = false; };
+    // кино үзэж байхад зөвхөн богино дуу (сэлэм); still_: киноны дууны төгсгөл дуустал тоглоомын хөгжим хүлээнэ
+    const see = (on) => { if (seen === on) return; seen = on; if (on) wake(); for (const n in loops) spin(n); };
+    const quiet = (on) => { if (still_ === on) return; still_ = on; for (const n in loops) { if (!on) loops[n].fade = 3; spin(n); } };
     // нэрийн дэлгэцийн хөгжим: асаахад тоглоомын давтагдах дуунууд намдаж, унтраахад буцаж ирнэ
-    const ner = (on, fade = 1.2) => { if (title === on) return; title = on; Object.assign(loops['@ner'] = loops['@ner'] || {}, { v: 1, fade, of: 'tuulch' }); if (on) wake(); for (const n in loops) spin(n); if (!on) setTimeout(() => { if (ctx && !title && !live) ctx.suspend().catch(() => {}); }, fade * 1000 + 100); };
+    const ner = (on, fade = 1.2) => { if (on) seen = false; if (title === on) return; title = on; Object.assign(loops['@ner'] = loops['@ner'] || {}, { v: 1, fade, of: 'tuulch' }); if (on) wake(); for (const n in loops) spin(n); if (!on) setTimeout(() => { if (ctx && !title && !live && !seen) ctx.suspend().catch(() => {}); }, fade * 1000 + 100); };
     for (const k of ['touchend', 'pointerup', 'keydown']) window.addEventListener(k, wake, true);   // утас дуугарсны дараа ч сэргээнэ
     const play = (n, v, p, w) => {
       const m = DUU.sfx[n]; if (!ctx || !sfx || !m || ctx.state !== 'running' || busy > 18) return;
@@ -36,7 +39,7 @@
     // давтагдах дуу: чанга 0 болоход аажим намдаж, хөгжмийн задалсан санах ойг чөлөөлнө (газрын хөгжим зогссон газраасаа үргэлжилнэ, тулааных эхнээсээ)
     const pos = (t, m) => (t < m[2] ? t : m[1] + (t - m[1]) % (m[2] - m[1]));
     const spin = async (n) => {
-      const L = loops[n], m = DUU.loops[L.of || n], loud = () => ((n === '@ner') === title ? L.v : 0); if (!ctx || !m || L.wait) return;
+      const L = loops[n], m = DUU.loops[L.of || n], loud = () => ((n === '@ner') === title && !seen && !(still_ && m[4]) ? L.v : 0); if (!ctx || !m || L.wait) return;
       if (loud() > 0 && !L.src) {
         L.wait = true; try { L.buf = L.buf || await load(m[0], m[4] ? 32000 : 24000); } catch (e) { console.error(e); } L.wait = false; if (!L.buf || loud() <= 0 || L.src) return;
         L.g = ctx.createGain(); L.g.gain.value = 0; L.g.connect(bus[m[4] ? 'hogjim' : 'duu']); const at = m[4] ? L.at || 0 : m[1];
@@ -78,14 +81,14 @@
     cloud().catch((e) => console.error(e));
     const save = (text) => { game = game || String(Date.now()); rec = { text, at: Date.now(), game }; ls = put(KEY, rec) && ls; push(); };
     const flush = () => { if (!live) return; if (godot) godot('save'); push(true); };
-    document.addEventListener('visibilitychange', () => { if (document.hidden) { flush(); if (ctx) ctx.suspend().catch(() => {}); } else if ((live || title) && ctx) ctx.resume().catch(() => {}); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { flush(); if (ctx) ctx.suspend().catch(() => {}); } else if ((live || title || seen) && ctx) ctx.resume().catch(() => {}); });
     window.addEventListener('pagehide', flush);
     return {
-      play, loop, soon, ner, levels, save, title: () => {}, shown: () => {},
+      play, loop, soon, ner, see, quiet, levels, save, title: () => {}, shown: () => {},
       bind: (f) => { godot = f; }, settings: () => (set ? JSON.stringify(set) : ''), saveSettings: (t) => { set = JSON.parse(t); put(SET, set); push(); },
       where: () => (ok ? 'cloud' : ls ? 'local' : 'none'),
       // хуудасны тал
-      has: () => !!rec, onsave: (f) => { tell = f; }, live: () => { live = true; wake(); }, rest,
+      has: () => !!rec, onsave: (f) => { tell = f; }, live: () => { live = true; see(false); wake(); }, rest,
       start: (how) => { if (how === 'load') { game = rec.game || String(rec.at); godot('load', rec.text); } else { game = String(Date.now()); rec = null; godot(how); } },
       ready: () => !!godot,
     };

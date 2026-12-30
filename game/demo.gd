@@ -370,11 +370,12 @@ func _process(d: float) -> void:
 		else: peace = maxf(0.0, peace - d); foes.roam(d); bag.step(d); munkh.step(d); tseej.step(d); hongor.step(d); zaa.step(d); ehlel.step(d)
 		if not fight and trans < 0.0: for s in plays: if s != coda: s.step(d); if s.on: break
 	if stop > 0.0 and fight: mob.shiver(sin(stop * 190.0) * 0.05)
-	_camera(1.0 - exp(-d * (7.0 if not fight else 9.0) * float(menu.o.turn))); _trail(d if stop <= 0.0 else 0.0)
+	_camera(1.0 - exp(-d * (7.0 if not fight else 9.0) * float(menu.o.turn))); ehlel.rise_step(d); _trail(d if stop <= 0.0 else 0.0)
 	if Engine.get_process_frames() % 20 == 0 or fight or trans >= 0.0 or not nums.is_empty() or peace > 0.0: ui.queue_redraw()
 
 func _walk(d: float) -> void:
-	var s := stick() if over <= 0.0 and trans < 0.0 and foes.bound <= 0 else Vector2.ZERO; var tv := Vector3.ZERO; var lock: bool = hero.busy() and hero.act_name != "sheath"
+	var s := stick() if over <= 0.0 and trans < 0.0 and foes.bound <= 0 else Vector2.ZERO; if ehlel.strolls(): s = Vector2(0, -0.46)
+	var tv := Vector3.ZERO; var lock: bool = hero.busy() and hero.act_name != "sheath"
 	if lock:
 		var f: float = hero.act_t / hero.LEN[hero.act_name]; var k := 1.0
 		match hero.act_name:

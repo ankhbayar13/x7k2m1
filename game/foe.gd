@@ -24,7 +24,7 @@ func rig(file: String, up := {}, ink := 0.0065, gamma := 1.35) -> void:
 func play(a: String) -> void:
 	act = a; t = 0.0
 	if not a in ["knock", "die"]: tossed = false; vy = 0.0
-func step(d: float) -> void: dt = d; t += d; clock += d; flash = maxf(0.0, flash - d * 6.0); _uni("flash", flash * 0.8); _bounce(d); pose()
+func step(d: float) -> void: dt = d; t += d; clock += d; flash = maxf(0.0, flash - d * 6.0); _uni("flash", flash * (0.8 if not big else 0.42)); _bounce(d); pose()
 # ---- цохиулах хариу. f: 0 хөнгөн, 1 дунд, 2 хүчтэй; s: Жангарын зүүн тийш -1, баруун тийш +1
 func struck(f: int, s: float) -> void:
 	force = f; side = s; var k := 0.28 if big else 1.0; bv += Vector3(-[300.0, 430.0, 560.0][f], [2.6, 3.8, 6.5][f], -s * [260.0, 330.0, 0.0][f]) * Vector3(k, k * 0.5, k)
