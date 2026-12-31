@@ -37,7 +37,7 @@ const PRICE3 := 3                      # баатрын дээлийн өмнө�
 const POT := Transform3D(Basis(), Vector3(0, .118, -.012))   # толгойн ясанд
 var body: Node3D; var camel: Node3D; var stall: Node3D; var lid: Node3D; var pot: Node3D; var ladle: Node3D; var lump: MeshInstance3D
 var met := false; var paid := {}; var gone := false     # gone: баяртай гэж борцоо өгсөн
-var note := ["", 0.0]; var hatless := 0.0; var toss := -1.0; var opened := 0.0; var clock := 0.0
+var note := ["", 0.0]; var notes := 0; var hatless := 0.0; var toss := -1.0; var opened := 0.0; var clock := 0.0
 
 func s_(x: float, z: float) -> Vector2: return F.SHOP + Vector2(x, z)
 func _ready() -> void:
@@ -79,7 +79,8 @@ func _alive(d: float, h: Vector3) -> void:
 	nod(body, Vector3(0, y, 0), d); body.step(d); camel.gaze_ = camel.gaze_.lerp(Vector2(clampf(wrapf(rad_to_deg(atan2(h.x - camel.position.x, h.z - camel.position.z)) - camel.rotation_degrees.y, -180, 180), -60, 60), 0) if to.length() < 5.0 else Vector2.ZERO, 1.0 - exp(-d * 1.6)); camel.step(d); _wear()
 func use() -> String: return "Наймаа" if met and idle_() and pair() and far_(s_(-.75, .85)) < 1.45 else ""
 func pressed() -> void: _open_shop()
-func _open_shop() -> void: begin("shop", []); note = ["Юу авах вэ? Дээр нь дар." if coins() > 0 else _hint(), 0.0]; cur = 0; D.duu.play("panel", .7)
+func _open_shop() -> void: begin("shop", []); _note("Юу авах вэ? Дээр нь дар." if coins() > 0 else _hint()); cur = 0; D.duu.play("panel", .7)
+func _note(w: String) -> void: note = [Yaria.text(w), 0.0]; notes += 1   # дэлгүүрт хэлэх үг; notes: ижил үгийг дахин хэлэхэд дуу нь ч дахина (duu.gd)
 func _hint() -> String:
 	var G: Array = D.bag.lying.filter(func(w): return w[0] == "zoos" and w[3].z < -95.0)   # авдрынх биш
 	if G.is_empty(): return "Зоосгүй юу? Зам нээгдэхээр дахиад ирээрэй."
@@ -91,12 +92,12 @@ func row(i: int) -> Rect2: var k: float = D.u(); var r := area(); return Rect2(r
 func shut_box() -> Rect2: var k: float = D.u(); var r := area(); return Rect2(r.end.x - 42 * k, r.position.y - 4 * k, 46 * k, 46 * k)
 func buy(i: int) -> void:
 	var g: Array = GOODS[i]
-	if g[0] != "borts" and paid.has(g[0]): note = ["Энийг чи авчихсан шүү дээ.", 0.0]; D.duu.play("wrong", .5); return
-	if coins() < g[1]: note = [_hint(), 0.0]; D.duu.play("wrong", .5); body.face.mood = "doubt"; return
+	if g[0] != "borts" and paid.has(g[0]): _note("Энийг чи авчихсан шүү дээ."); D.duu.play("wrong", .5); return
+	if coins() < g[1]: _note(_hint()); D.duu.play("wrong", .5); body.face.mood = "doubt"; return
 	D.bag._give("zoos", -int(g[1])); paid[g[0]] = paid.get(g[0], 0) + 1; D.duu.play("coin", 1.0); D.duu.play("pickup", .6, 1.0, .35); body.face.mood = "happy"
-	if g[0] == "baatar": D.bag._give("baatar", 1); D.bag.put_on("baatar"); D.duu.play("cloth", .9); note = ["Өө, яг чамд таарч байна!", 0.0]
-	elif g[0] == "chuluu": D.bag._give("chuluu", 1); note = ["Хүнд шүү, хөл дээрээ бүү унагаарай!", 0.0]
-	else: D.bag._give("borts", 1); note = ["Хатуу ч гэсэн хүч орно шүү.", 0.0]
+	if g[0] == "baatar": D.bag._give("baatar", 1); D.bag.put_on("baatar"); D.duu.play("cloth", .9); _note("Өө, яг чамд таарч байна!")
+	elif g[0] == "chuluu": D.bag._give("chuluu", 1); _note("Хүнд шүү, хөл дээрээ бүү унагаарай!")
+	else: D.bag._give("borts", 1); _note("Хатуу ч гэсэн хүч орно шүү.")
 func tap(p: Vector2) -> void:
 	if scene != "shop": super(p); return
 	for i in GOODS.size(): if row(i).has_point(p): cur = i; buy(i); D.ui.queue_redraw(); return

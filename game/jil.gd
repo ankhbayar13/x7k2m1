@@ -72,7 +72,7 @@ func _judge() -> void:
 	if B.is_empty(): doc = ""; glow_ = 1.0; D.duu.play("done", 1.0); begin("camel", []); return
 	fails += 1; D.duu.play("wrong", .8); D.munkh.body.face.mood = "doubt"; bad_ = {}; for i in B: bad_[i] = st
 	for i in 13: if on_at[i] == i: lock_[i] = true
-	say(["Зөв нь гэрэлтэж байна. %d нь буруу." % B.size(), "Хулгана, үхэр, бар, туулай, луу, могой… Цааш нь?", "Хулгана, үхэр, бар, туулай, луу, могой, морь, хонь, бич, тахиа, нохой, гахай."][mini(fails - 1, 2)])
+	say([Yaria.text("Зөв нь гэрэлтэж байна. %d нь буруу.") % B.size(), "Хулгана, үхэр, бар, туулай, луу, могой… Цааш нь?", "Хулгана, үхэр, бар, туулай, луу, могой, морь, хонь, бич, тахиа, нохой, гахай."][mini(fails - 1, 2)])
 func input(ev: InputEvent) -> void:
 	if scene != "puzzle": super(ev); return
 	if ev is InputEventScreenTouch and ev.pressed:

@@ -127,12 +127,16 @@ func _things() -> void:
 # ---- дүрүүдийн яриа (yaria.gd): одоо хэлж байгаа мөр солигдоход өмнөх дуу зогсоод шинэ нь эхэлнэ
 func spoken() -> Array:   # [бичвэр, аль мөр, дараагийн бичвэр]
 	var M: Node3D = D.munkh; if M.talking(): return [M.LINES[M.line][1], "m%d" % M.line, _after(M.LINES, M.line)] if M.line >= 0 and M.line < M.LINES.size() else ["", "", ""]
+	for s in [D.saga, D.hongor, D.coda]: if s.on and s.line >= 0 and s.line < s.play.size(): return [str(s.L()[1]), str(s.name, s.play.size(), s.play[0], s.line), _after(s.play, s.line)]   # хэдэн үзэгдэл нэг файлд: эхний мөр нь ялгана
+	if D.tseej.on and D.tseej.talking() and D.tseej.line >= 0 and D.tseej.line < D.tseej.PLAY[D.tseej.state].size(): return [str(D.tseej.L()[1]), str("s", D.tseej.state, D.tseej.line), _after(D.tseej.PLAY[D.tseej.state], D.tseej.line)]
+	if D.flee.on and D.flee.line >= 0 and D.flee.line < D.flee.seq.size(): return [str(D.flee.L_()[1]), "f" + str(D.flee.at_()), _after(D.flee.seq.map(func(q): return D.flee.SAY[q]), D.flee.line)]
+	if D.naimaa.on and D.naimaa.scene == "shop": return [D.naimaa.note[0], "n%d" % D.naimaa.notes, ""]
 	for s in D.plays: if s.on:
 		if s.has_method("talking") and s.talking() and s.has_method("L_"): return [str(s.L_()[1]), str(s.name, s.scene, s.line), _after(s.play, s.line)]
 		var w := str(s.get("doc")) if s.get("doc") else ""; return [w, "d" + w, ""]
 	return [M.word, "w" + M.word, ""]
 func _after(L: Array, i: int) -> String:   # дараагийн дуутай мөр: урьдчилж татна
-	for l in L.slice(i + 1): if Yaria.clip(str(l[1])) != "": return Yaria.clip(str(l[1]))
+	for l in L.slice(i + 1): var n: String = Yaria.clip(Yaria.text(str(l[1]))); if n != "": return n
 	return ""
 var saying := ""; var loose := false
 func _yaria() -> void:

@@ -6,6 +6,7 @@ const T3 := preload("res://d3/tseej3d.gd")
 const F := preload("res://field.gd")
 const YELLOW := Color(1.0, 0.85, 0.47)
 # мөр: [хэн: s Алтанцээж, j Жангар, m Мөнх, hush чимээгүй, ask оньсого; бичвэр; Жангарын, Мөнхийн, Алтанцээжийн сэтгэл; дохио]
+const Yaria := preload("res://yaria.gd")
 const PLAY := {
 	"meet": [
 		["s", "Удлаа шүү. Цай хөрөх нь.", "wow", "wow", "calm", ""],
@@ -133,7 +134,7 @@ func restore(d: Dictionary) -> void:
 	_light(0.0)
 func busy() -> bool: return on
 func who() -> RefCounted: return {"s": body.face, "ask": body.face, "j": D.hero.face, "m": D.munkh.body.face}.get(L()[0])
-func L() -> Array: return PLAY[state][line]
+func L() -> Array: return Yaria.one(PLAY[state][line])
 static func dir(a: float) -> Vector3: return Vector3(sin(deg_to_rad(a)), 0, -cos(deg_to_rad(a)))
 static func goal(i: int) -> float: return rad_to_deg(atan(SLOPE)) if i == 2 else rad_to_deg(atan2(F.MIRROR[i + 1].x - F.MIRROR[i].x, F.MIRROR[i].y - F.MIRROR[i + 1].y))
 

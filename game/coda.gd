@@ -3,6 +3,7 @@
 # Мөр: [хэн: b мангас, k хар хүчний эзэн, c хүүхэд, u туульч, "" чимээгүй; бичвэр; зураглал: dark, void, ember, ger, toono, card; чимээгүй мөрийн хугацаа]
 extends Node3D
 const Boss := preload("res://foe_boss.gd")
+const Yaria := preload("res://yaria.gd")
 const WY := 1.6                       # эзний зургийн төв: толгой нь мангасын дээгүүр харагдана
 const SOUND := {"wake": ["growl", 1.0, .5, .7], "fear": ["growl", .6, .8, .1], "void": ["fog", .9, .6, 0.0], "toono": ["door", .7, .7, .9]}   # чимээгүй мөрийн дуу
 const YELLOW := Color(1.0, 0.85, 0.47)
@@ -69,7 +70,7 @@ func _build() -> void:   # зөвхөн төгсгөлд хүрэхэд: эхл�
 	if have: pict.set_shader_parameter("a", tex[0]); pict.set_shader_parameter("b", tex[0])
 	pict.set_shader_parameter("have", 1.0 if have else 0.0)
 func start() -> void:
-	_build(); play = LINES.filter(func(q): return q.size() < 5 or q[4] == D.flee.spared); boss.notch(D.flee.spared == 0); on = true; D.duu.song = "none"; visible = true; line = -1; open = 0.0; near = 0.0; card = 0.0; D.field.visible = false; D.foes.visible = false; D.hero.visible = false; D.munkh.visible = false; D.tseej.visible = false; D.hongor.visible = false; D.road.visible = false; D.trail.visible = false; D.power.visible = false; for w in D.bag.lying: w[1].visible = false
+	_build(); play = Yaria.fix(LINES.filter(func(q): return q.size() < 5 or q[4] == D.flee.spared)); boss.notch(D.flee.spared == 0); on = true; D.duu.song = "none"; visible = true; line = -1; open = 0.0; near = 0.0; card = 0.0; D.field.visible = false; D.foes.visible = false; D.hero.visible = false; D.munkh.visible = false; D.tseej.visible = false; D.hongor.visible = false; D.road.visible = false; D.trail.visible = false; D.power.visible = false; for w in D.bag.lying: w[1].visible = false
 	D.env.background_color = Color(0.004, 0.002, 0.010); boss.play("kneel"); boss.t = 2.0; next()
 func finish() -> void:
 	on = false; D.duu.song = ""; visible = false; line = -1; pic.visible = false; D.field.visible = true; D.foes.visible = true; D.hero.visible = true; D.munkh.visible = true; D.tseej.visible = true; D.hongor.visible = true; D.road.visible = true; D.trail.visible = true; D.power.visible = true; for w in D.bag.lying: w[1].visible = true

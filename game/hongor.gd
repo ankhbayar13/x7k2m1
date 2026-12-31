@@ -9,6 +9,7 @@ const Horse := preload("res://horse.gd")
 const F := preload("res://field.gd")
 const YELLOW := Color(1.0, 0.85, 0.47)
 # мөр: [хэн: j Жангар, m Мөнх, w эмэгтэй, hush чимээгүй; бичвэр; Жангарын, Мөнхийн, эмэгтэйн сэтгэл; дохио; хэрэгтэй хүн: m Мөнх дагаж яваа]
+const Yaria := preload("res://yaria.gd")
 const PLAY := {
 	"free": [
 		["w", "Жангар! Бусдыг маань ойн гүн рүү авч явсан…", "wow", "wow", "sad", "", ""],
@@ -108,7 +109,7 @@ func _calm() -> void:
 func begin(n: String) -> void:
 	if not on: _calm()
 	scene = n; on = true; t = 0.0; line = -1; var B: Node3D = D.munkh.body; if pair(): B.armed = false; B.duck = 0.0
-	play = PLAY[n].filter(func(l): return l[6] == "" or pair()); for f in folk: f.duck = 0.0
+	play = Yaria.fix(PLAY[n].filter(func(l): return l[6] == "" or pair())); for f in folk: f.duck = 0.0
 	next(); D.ui.queue_redraw()
 func L() -> Array: return play[line]
 func who() -> RefCounted: return {"j": D.hero.face, "m": D.munkh.body.face, "w": folk[0].face}.get(L()[0])

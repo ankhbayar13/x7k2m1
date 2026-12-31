@@ -86,7 +86,7 @@ func _try(i: int) -> void:   # held-ийг i байранд
 		else: say(["Яг тэнд!", "Тийм ээ, тэнд байсан.", "Одоо гэр шиг болж байна."][rest.size() % 3])
 	else:
 		fails += 1; miss[n] = miss.get(n, 0) + 1; D.duu.play("wrong", .7); D.munkh.body.face.mood = "doubt"; _put(n, MESS[ITEMS.find(n)], true)
-		say("Энд нэг хоосон зай байдаг байсан. Миний ор." if i == 6 else "Үгүй ээ, энд биш байсан. " + MEMO[n])
+		say("Энд нэг хоосон зай байдаг байсан. Миний ор." if i == 6 else Yaria.text("Үгүй ээ, энд биш байсан.") + " " + Yaria.text(MEMO[n]))
 func _slot_at(p: Vector2) -> int: return close_to(p, range(7).map(func(i): return null if rest.values().has(i) else g(SLOT[i], .12)), 46.0)
 func _item_at(p: Vector2) -> int: return close_to(p, ITEMS.map(func(n): return null if rest.has(n) else item[n].global_position + Vector3(0, .12, 0)), 44.0)
 func input(ev: InputEvent) -> void:

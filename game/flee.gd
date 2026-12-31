@@ -2,6 +2,7 @@
 # Тулаан болсон газраа (хавцалд) болно: O мангасын газар, U мангасаас Жангар руух зүг, x нь энэ шулуунаар, z нь камер тал. Мөнхтэй уулзаагүй бол түүний мөр байхгүй. Сонголт нь spared-д хадгалагдана: шийдмийн ховил (foe_boss.gd notch), сүүлийн үзэгдэл үүнийг харна. Мөр: [хэн, бичвэр, Жангарын сэтгэл, Мөнхийн сэтгэл, боссын поз, Мөнх/Жангарын дохио, сонголт]
 extends Node3D
 const YELLOW := Color(1.0, 0.85, 0.47)
+const Yaria := preload("res://yaria.gd")
 const SAY := {
 	"weak": ["b", "Миний хүч сэргээгүй л байна…", "calm", "scared", "kneel", ""],
 	"glint": ["hush", "", "wow", "wow", "kneel", ""],            # сэлмийн ир нэг агшин алтан гэрлээр гялсхийнэ, мангас хөшиж ухарна
@@ -41,7 +42,7 @@ func _ready() -> void:
 	ball.size = Vector2(1, 1)
 func keep() -> Dictionary: return {"spared": spared}
 func restore(d: Dictionary) -> void: spared = int(d.get("spared", -1)); D.foes.all[-2].notch(spared == 0)
-func L_() -> Array: return SAY[seq[line]]
+func L_() -> Array: return Yaria.one(SAY[seq[line]])
 func at_() -> String: return seq[line]
 func asks() -> bool: return line >= 0 and L_().size() > 6 and full
 func pick(i: int) -> void: spared = 1 - i; D.duu.play("tick", .8); seq = START + (SPARE if spared else CUT) + END.filter(func(q): return pair or SAY[q][0] != "m"); next()
