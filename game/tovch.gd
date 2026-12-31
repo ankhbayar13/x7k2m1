@@ -72,7 +72,7 @@ func _moved(b: String) -> Vector2:
 func _in(p: Vector2, r: float) -> Vector2: var m: float = 6.0 * D.u(); return Vector2(clampf(p.x, r + m, D.size.x - r - m), clampf(p.y, r + m, D.size.y - r - m))
 func place(B: Dictionary) -> Dictionary:   # анхны байрлал -> тоглогчийн тохиргоогоор
 	var z: float = big(); var S: Vector2 = D.size
-	if keys and B.has("bag"): B["bag"] = [S - Vector2(48, 36) * D.u(), 22.0 * D.u()]   # компьютер: баруун доод буланд, жагсаалтын доор
+	if keys and B.has("bag"): B["bag"] = [S - Vector2(64, 37) * D.u(), 22.0 * D.u()]   # компьютер: баруун доод буланд, жагсаалтын доор
 	for b in B:
 		if b in FIXED or keys and b == "bag": continue
 		var r: float = B[b][1] * z; var p: Vector2 = S + (B[b][0] - S) * z; if o("left"): p.x = S.x - p.x
@@ -122,7 +122,7 @@ func draw_all(ui: Control, B: Dictionary) -> void:
 func _button(ui: Control, b: String, p: Vector2, r0: float) -> void:
 	var k: float = D.u(); var r: float = r0 * D.zaa.pop(b); var on: bool = D.press.values().has(b) or b == "duck" and D.low and not D.f3.on; var a: float = 1.0 if b in FIXED else maxf(o("bt_alpha"), 0.45); glow = 1.0 if b in FIXED else float(o("bt_alpha")); var own := icons != null; if not own: disc(p, r, FILL[b].lerp(Color.WHITE, 0.25) if on else FILL[b], 0 if not b in FIXED else 5)
 	if off_(b): a *= 0.5 if not own else 0.7
-	var lab: String = D.NAME[b] if b != "use" else D.using().use(); var na: float = D.zaa.name_a(b, lab if b == "use" else "") if own else 1.0
+	var lab: String = (D.NAME[b] if b != "bag" or not keys else "Цүнх  " + cap("bag")) if b != "use" else D.using().use(); var na: float = D.zaa.name_a(b, lab if b == "use" else "") if own else 1.0
 	if own: own_(ui, b, p, r, 1.0 if b in FIXED else maxf(o("bt_alpha"), .45), on, na)   # эзний дүрс. Нэр нь доор нь, анх дартал л
 	var z: float = r0 / (46.0 * k) if b == "hit" else r0 / (35.0 * k); if na > .01: D._text(lab, p - Vector2(0, 5 * k if b == "sling" else 0.0) if not own else p + Vector2(0, r + 1 * k), clampf((18 if b == "hit" else 14) * z, 10.0, 24.0) if not own else 12.0, Color(1, 0.97, 0.9, a * na))
 	match b:
