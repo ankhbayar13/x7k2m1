@@ -88,7 +88,7 @@ func t_signs() -> void:
 	ok(D.bag.have.has("bugui2"), "picked"); D.bag.toast = []; D.tseej.state = "done"; D.tseej.done = true; D.hongor.state = "saved"; D.hongor.gone = true; D.chad.known = D.CHAIN; await wait(260); ok(S.on and S.scene == "page", "secret page"); await wait(80); await shoot("page"); await touch(D.size / 2); ok(not S.on and S.seen.has("page"), "closed"); await by(-1.6, -19.8); D.road.restore({"awake": true}); await wait(20); ok(S.fruit.visible, "fruit again"); await shoot("fruit")
 func t_fight() -> void:
 	ready_(true, false); await by(1.4, -4.0); var f: Node3D = D.foes.all[0]; f.on = true; f.position = D.hero.position + Vector3(0, 0, -2.2); D.mob = f; D.shift(D._enter.bind(false)); await wait(90); ok(D.fight and not D.buttons().has("power") and D.buttons().has("sling"), "no power in a fight"); await shoot("fight"); var m: float = D.mhp; D.do("power"); await wait(60); ok(D.mhp == m and D.hero.act_name != "power", "nothing happens")
-	ok(not "power" in D.pad.KEYS and not D.pad.KEYS.values().has(KEY_R) and not D.menu.KEYROWS.any(func(q): return "power" in q), "no key, no settings row")
+	ok(not "power" in D.pad.KEYS and not D.menu.KEYROWS.any(func(q): return "power" in q), "no key, no settings row")
 func t_behind() -> void:   # араас харсан тулаанд (tul3.gd) ч «Хүч» байхгүй
 	ready_(true, false); var f: Node3D = D.foes.all[0]; await by(f.home.x + 2.6, f.home.z, -90); f.on = true; f.visible = true; f.position = f.home; f.lift = 0.0; D.mob = f; D.f3.touch(f, false); var n := 0
 	while D.f3.state != "fight" and n < 300: await wait(1); n += 1

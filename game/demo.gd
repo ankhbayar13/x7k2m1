@@ -140,7 +140,7 @@ func _ready() -> void:
 	var e := WorldEnvironment.new(); e.environment = env; env.background_mode = Environment.BG_COLOR; env.background_color = Field.FOG; add_child(e)
 	field = Field.new(); field.env = env; add_child(field); arena = Arena.new(); add_child(arena); hero = J.new(); add_child(hero); hero.set_process(false); hero.land = Field.height; hero.position = field.solve(Vector3(0.9, 0, -0.7))
 	foes = Foes.new(); foes.D = self; add_child(foes); mob = foes.all[0]
-	bag = Bag.new(); bag.D = self; add_child(bag); uge = load("res://uge.gd").new(); uge.D = self; add_child(uge); munkh = Munkh.new(); munkh.D = self; add_child(munkh); sling = Sling.new(); sling.D = self; add_child(sling)
+	bi = load("res://bichees.gd").new(); bi.D = self; add_child(bi); bag = Bag.new(); bag.D = self; add_child(bag); uge = load("res://uge.gd").new(); uge.D = self; add_child(uge); munkh = Munkh.new(); munkh.D = self; add_child(munkh); sling = Sling.new(); sling.D = self; add_child(sling)
 	chad = load("res://chadvar.gd").new(); chad.D = self; add_child(chad); nuuts = load("res://nuuts.gd").new(); nuuts.D = self; flee = Flee.new(); flee.D = self; add_child(flee); saga = Saga.new(); saga.D = self; add_child(saga); tseej = Tseej.new(); tseej.D = self; add_child(tseej); hongor = Hongor.new(); hongor.D = self; add_child(hongor); power = Power.new(); power.D = self; add_child(power); road = Road.new(); road.D = self; add_child(road); signs = Signs.new(); signs.D = self; add_child(signs); coda = Coda.new(); coda.D = self; mur = _part("mur"); ger = _part("ger"); naimaa = _part("naimaa"); gol = _part("gol"); gurav = _part("gurav"); ovoo = _part("ovoo5"); shagai = _part("shagai"); jil = _part("jil"); aya = _part("ayalguu"); haalga = _part("haalga"); ach = _part("ach"); garalt = _part("garalt"); ard = _part("ard"); coil = foes._thing("coil", Vector3.ZERO); coil.visible = false
 	trail = MeshInstance3D.new(); trail.mesh = ImmediateMesh.new(); trail.material_override = _mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; varying vec4 vc; void vertex(){ vc = COLOR; } void fragment(){ float e = smoothstep(.62, .90, UV.y); float a = smoothstep(0., .45, UV.y) * (1. - smoothstep(.97, 1., UV.y)); ALBEDO = mix(vc.rgb, vec3(1.), e); ALPHA = vc.a * a * smoothstep(0., .45, UV.x) * mix(.72, 1., e); }"); trail.custom_aabb = AABB(Vector3(-90, -5, -330), Vector3(180, 30, 370)); add_child(trail)
 	cam.fov = FOV; cam.near = 0.3; cam.far = 60.0; add_child(cam); cam.current = true
@@ -169,7 +169,7 @@ void fragment(){
 	mask = preload("res://haar.gd").new(); mask.D = self; add_child(mask)
 	davaa = Davaa.new(); davaa.D = self; add_child(davaa); plays = [mur, ger, naimaa, gol, gurav, ard, ovoo, shagai, jil, aya, haalga, signs, road, coda, davaa, nuuts, chad, garalt]; add_child(nuuts)
 	if Zaavar.off: solve_puzzles()
-	menu = Menu.new(); menu.D = self; add_child(menu); save = Save.new(); save.D = self; duu = Duu.new(); duu.D = self; add_child(save); add_child(duu)   # сүүлд: бусад хэсэг бүгд бэлэн
+	salhi = load("res://salhi.gd").new(); salhi.D = self; add_child(salhi); menu = Menu.new(); menu.D = self; add_child(menu); save = Save.new(); save.D = self; duu = Duu.new(); duu.D = self; add_child(save); add_child(duu)   # сүүлд: бусад хэсэг бүгд бэлэн
 	get_viewport().size_changed.connect(_fit); _fit(); _camera(1.0); _warm(); var bel := preload("res://beldel.gd").new(); bel.D = self; add_child(bel)
 func options(o: Dictionary) -> void: menu.o = o; knob.tilt = o.tilt; knob.dist = o.dist; duu.js = save.js; duu.levels(o); gfx.set_level(); quest.refresh()   # хадгалсан тохиргоо
 func _notification(w: int) -> void:   # өөр програмаас эргэж ороход зургийг дахин ачаална
@@ -189,7 +189,7 @@ func _fit() -> void:
 	fog.material.set_shader_parameter("ar", size.x / size.y); cam.keep_aspect = Camera3D.KEEP_WIDTH if side else Camera3D.KEEP_HEIGHT; ui.queue_redraw(); gfx._scale()
 func to_l(p: Vector2) -> Vector2: return Vector2(p.y, size.y - p.x) if side else p
 func u() -> float: return size.y / 390.0        # 1 нэгж = iPhone-ы 1 pt орчим
-const NAME := {"bag": "", "hit": "Цохих", "dodge": "Бултах", "duck": "Суух", "jump": "Үсрэх", "sling": "Чавх", "whistle": "Исгэр", "mirror": "Эргүүл", "power": "Хүч", "borts": "Борц", "pause": "", "use": ""}
+const NAME := {"bag": "", "hit": "Цохих", "dodge": "Бултах", "duck": "Суух", "jump": "Үсрэх", "sling": "Чавх", "whistle": "Исгэр", "mirror": "Эргүүл", "power": "Хүч", "borts": "Борц", "wind": "Исгэр", "pause": "", "use": ""}
 func using() -> Node3D:   # яг энд хийх зүйлтэй үзэгдэл
 	if fight or f3.on or trans >= 0.0: return null
 	for s in plays: if s != coda and s.use() != "": return s
@@ -208,7 +208,8 @@ func buttons() -> Dictionary:
 	if not all.has("mirror") and not all.has("whistle") and using(): all["use"] = [c.call(194, 224), 36.0 * u()]
 	if power.shown(): all["power"] = [c.call(284, 96), 36.0 * u()]
 	if can_eat(): all["borts"] = [c.call(300, 180), 31.0 * u()]
-	if not fight: pass
+	if not fight:
+		if not all.has("whistle") and salhi and salhi.can(): all["wind"] = [c.call(290, 178), 31.0 * u()]
 	elif sling.tune(): all["whistle"] = [c.call(194, 224), 36.0 * u()]
 	elif sling.on: all["sling"] = [c.call(194, 224), 33.0 * u()]
 	return pad.place(zaa.filter(all))
@@ -312,6 +313,7 @@ func do(b: String) -> void:
 		if fight: sling.shoot()
 		return
 	if b == "borts": eat(); return
+	if b == "wind": salhi.call_(); return
 	if b == "whistle":
 		if fight: sling.whistle()
 		else: signs.whistle()
@@ -535,7 +537,7 @@ func _gauge(r: Rect2, f: float, c: Color) -> void:
 func _draw_all() -> void: pad.open(); _draw_ui(); pad.shut()
 func _draw_ui() -> void:
 	if menu.on and pad.edit: pad.draw_edit(ui); return
-	if bag.open: bag.draw(ui); return
+	if bag.open: own = true; bag.draw(ui); own = false; return
 	if flee.on: flee.draw(ui); return
 	if saga.on: saga.draw(ui); return
 	if tseej.on: tseej.draw(ui); return
@@ -547,7 +549,7 @@ func _draw_ui() -> void:
 	for s in sparks: fx.spark(ui, s, k)
 	if not hide:
 		foes.draw(ui); if not fight: munkh.murmur(ui); munkh.mark(); tseej.mark(); hongor.mark(); signs.mark(); road.mark()
-		power.draw(ui)
+		power.draw(ui); salhi.draw(ui)
 		for n in nums: _text(n[1], at(n[0]) - Vector2(0, 46 * k * n[2]), (26 if n[1] != "!" else 34) if n.size() < 5 else n[4], Color(n[3], 1.0 - smoothstep(0.55, 0.9, n[2])))
 		if over > 0.5 and trans < 0.45: _text(("Яллаа!" if mob.kind != "avarga" else "Зангилаа хагарлаа!") if mhp <= 0.0 else "Ялагдлаа", Vector2(size.x / 2, 92 * k), 40, YELLOW if mhp <= 0.0 else Color(0.85, 0.80, 0.95))
 	if trans < 0.0 and not fight and spot.is_empty() and hero.act_name != "vault" and not Field.spot(hero.position).is_empty(): _text("Дээш түлхэж авирна", at(hero.position + Vector3(0, 1.3, 0)), 15)
@@ -563,6 +565,8 @@ func _draw_ui() -> void:
 	if not fight: bag.draw_toast(ui)
 	if menu.o.fps: _text("%d FPS" % roundi(fps), Vector2(size.x * 0.5, 14 * k) if fight and not mob.big else Vector2(size.x * 0.5 if not fight else 40 * k, size.y - 16 * k), 13)
 	if trans < 0.0: zaa.over(ui, B)
-	if menu.on: menu.draw(ui)
+	if menu.on: own = true; menu.draw(ui); own = false
+var salhi: Node3D; var bi: Node; var own := false       # own: цүнх, «Тохиргоо» өөрийн үсгээр (эзний төрх), бусад нь bichees.gd-ийн хүрээгүй алтан үсэг
 func _text(s: String, p: Vector2, z: float, c := Color(1, 0.97, 0.9)) -> void:
+	if not own: bi.text(ui, s, p, z, c); return
 	var f := int(z * u()); var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, f).x; var q := p + Vector2(-w / 2, f * 0.35); ui.draw_string_outline(font, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, f, int(z * 0.24 * u()), Color(0.12, 0.07, 0.06, c.a)); ui.draw_string(font, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, f, c)

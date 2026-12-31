@@ -14,7 +14,7 @@ const TABS := [
 	["Мэдрэг байдал", [["s", "move", "Явах дугуй", 0.5, 1.6, 0.1, "%d%%", 100.0], ["s", "turn", "Камерын хурд", 0.5, 2.0, 0.1, "%d%%", 100.0], ["s", "tilt", "Камерын өнцөг", 15.0, 80.0, 1.0, "%d°", 1.0], ["s", "dist", "Камерын зай", 3.0, 10.0, 0.1, "%.1f", 1.0], ["f", "tools", "Камерыг тоглож байхдаа тохируулах"]]],
 	["Гар, хулгана", [["k"]]],
 	["Бусад", [["f", "shake", "Цохилтод дэлгэц чичрэх"], ["p", "txt", "Бичвэрийн хэмжээ", ["Энгийн", "Том", "Маш том"], [1.0, 1.15, 1.3]], ["b", "reset", "Бүх тохиргоо", "Анхных нь болгох"]]]]
-const KEYROWS := [["up", "down", "left", "right", "hit", "jump"], ["dodge", "duck", "use", "sling", "bag"]]
+const KEYROWS := [["up", "down", "left", "right", "hit", "jump"], ["dodge", "duck", "use", "sling", "bag", "wind"]]
 var D: Node
 var on := false
 var page := "main"; var tab := 1
@@ -150,4 +150,4 @@ func _keys(ui: Control, B: Dictionary) -> void:
 			if v: _t("Дар...", Vector2(r.end.x - 34, r.get_center().y), 13, YELLOW)
 			else: var s: String = D.pad.name_of(D.pad.code(a)) if a != "hit" or o.keys.has("hit") else "Хулгана, J"; var w: float = maxf(26, D.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(12 * un())).x / un() + 14); _box(ui, Rect2(r.end.x - w - 8, r.position.y + 7, w, r.size.y - 14), Color(0.95, 0.92, 0.84), Color(0.28, 0.20, 0.14), 1.2, 5); var f := int(12 * un()); var q := area(Rect2(r.end.x - w - 1, r.get_center().y, 0, 0)).position; ui.draw_string(D.font, q + Vector2(0, f * 0.35), s, HORIZONTAL_ALIGNMENT_LEFT, -1, f, Color(0.16, 0.10, 0.07))
 	_left("Үйлдэл дээр дараад шинэ товчлуураа дар. Esc цэсийг нээнэ.", Vector2(X + 8, HS - 28), 12, Color(0.80, 0.78, 0.74))
-func draw_button(ui: Control, p: Vector2) -> void: var k: float = D.u(); for s in [-1, 1]: ui.draw_line(p + Vector2(5.5 * s, -8) * k, p + Vector2(5.5 * s, 8) * k, INK, 5 * k)
+func draw_button(ui: Control, p: Vector2) -> void: var k: float = D.u(); for s in [-1, 1]: var r := Rect2(p + Vector2(4.6 * s - 2.3, -8.6) * k, Vector2(4.6, 17.2) * k); ui.draw_rect(r.grow(1.6 * k), Color(D.bi.DARK, .45)); ui.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), PackedColorArray([Color(1, .95, .78), Color(1, .95, .78), Color(.98, .80, .44), Color(.98, .80, .44)]))   # хоёр алтан зураас

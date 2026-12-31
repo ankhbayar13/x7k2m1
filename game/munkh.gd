@@ -145,7 +145,8 @@ func _asks() -> bool:   # сонголттой мөр: хайрцаг өргөг
 	return false
 func skip_box() -> Rect2:   # оньсогын «Гарах»
 	var k: float = D.u(); return Rect2(D.size.x - 148 * k, 16 * k, 92 * k, 36 * k)
-func _box(ui: Control, r: Rect2, c: Color, e: Color, w := 2.0, rad := 12.0) -> void: var k: float = D.u(); box.bg_color = c; box.border_color = e; box.set_border_width_all(maxi(1, roundi(w * k))); box.set_corner_radius_all(roundi(rad * k)); box.anti_aliasing = true; ui.draw_style_box(box, r)
+func _box(ui: Control, r: Rect2, c: Color, e: Color, _w := 2.0, _rad := 12.0) -> void: D.bi.soft(ui, r, c, 1.0, e.a > 0.0)   # тоглолтын самбар: хүрээгүй (bichees.gd)
+func _frame(ui: Control, r: Rect2, c: Color, e: Color, w := 2.0, rad := 12.0) -> void: var k: float = D.u(); box.bg_color = c; box.border_color = e; box.set_border_width_all(maxi(1, roundi(w * k))); box.set_corner_radius_all(roundi(rad * k)); box.anti_aliasing = true; ui.draw_style_box(box, r)
 func draw(ui: Control) -> void:
 	if line < 0 or line >= LINES.size() or not LINES[line][0] in ["j", "m"]: return
 	var L: Array = LINES[line]; var j: bool = L[0] == "j"
@@ -156,7 +157,7 @@ func murmur(ui: Control) -> void:
 	if word == "": return
 	var k: float = D.u(); var z := 16.0; var w: float = D.font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, int(z * k)).x + 34 * k; var p: Vector2 = D.at(body.position + Vector3(0, 1.12, 0)) if not D.cam.is_position_behind(body.position) else Vector2(D.size.x / 2, D.size.y * .6)
 	var c := Vector2(clampf(p.x, w / 2 + 12 * k + (110 * k if D.uge.script_(word) != "" else 0.0), D.size.x - w / 2 - 12 * k), clampf(p.y - 14 * k, 120 * k, D.size.y - 128 * k)); var a := minf(1.0, minf(word_t * 6.0, (2.0 + word.length() * .055 - word_t) * 4.0))
-	D.uge.flat(ui, Rect2(c - Vector2(w / 2, 17 * k), Vector2(w, 34 * k)), Color(D.uge.NAVY, .88 * a), Color(D.uge.GOLD, a), 1.6, 11); D._text(word, c, z, Color(D.uge.CREAM, a)); D.uge.flag(ui, word, c.x - w / 2 - 6 * k, c.y + 17 * k, 84 * k, 120 * k, a)
+	D.uge.flat(ui, Rect2(c - Vector2(w / 2, 17 * k), Vector2(w, 34 * k)), Color(D.uge.NAVY, .88 * a), Color(D.uge.GOLD, a), 1.6, 11); D.own = true; D._text(word, c, z, Color(D.uge.CREAM, a)); D.own = false; D.uge.flag(ui, word, c.x - w / 2 - 6 * k, c.y + 17 * k, 84 * k, 120 * k, a)
 func mark() -> void:   # нуугдаж байхад толгой дээр нь
 	if state != "hide" or D.trans >= 0.0 or not D.ehlel.fought: return
 	var to: Vector3 = body.position - D.hero.position; if to.length() < 7.0 and not D.cam.is_position_behind(body.position): D._text("!", D.at(body.position + Vector3(0, 0.92 + 0.04 * sin(Time.get_ticks_msec() * 0.005), 0)), 26, YELLOW)

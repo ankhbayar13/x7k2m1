@@ -4,10 +4,11 @@
 # Шинэ товч: demo.gd buttons()-д байрлал, доорх FILL-д өнгө, demo.gd NAME-д нэр. Гарын товчлуур нэмэх бол KEYS, WHAT.
 extends Control
 const YELLOW := Color(1.0, 0.85, 0.47)
-const FILL := {"hit": Color(0.76, 0.20, 0.13, 0.95), "dodge": Color(0.15, 0.30, 0.66, 0.95), "duck": Color(0.42, 0.28, 0.17, 0.95), "jump": Color(0.16, 0.45, 0.24, 0.95), "bag": Color(0.13, 0.16, 0.22, 0.88), "sling": Color(0.68, 0.36, 0.10, 0.95), "whistle": Color(0.12, 0.42, 0.56, 0.95), "mirror": Color(0.66, 0.46, 0.10, 0.95), "power": Color(0.80, 0.50, 0.06, 0.95), "borts": Color(0.50, 0.20, 0.14, 0.95), "pause": Color(0.13, 0.16, 0.22, 0.88), "use": Color(0.66, 0.46, 0.10, 0.95)}
+const FILL := {"hit": Color(0.76, 0.20, 0.13, 0.95), "dodge": Color(0.15, 0.30, 0.66, 0.95), "duck": Color(0.42, 0.28, 0.17, 0.95), "jump": Color(0.16, 0.45, 0.24, 0.95), "bag": Color(0.13, 0.16, 0.22, 0.88), "sling": Color(0.68, 0.36, 0.10, 0.95), "whistle": Color(0.12, 0.42, 0.56, 0.95), "mirror": Color(0.66, 0.46, 0.10, 0.95), "power": Color(0.80, 0.50, 0.06, 0.95), "borts": Color(0.50, 0.20, 0.14, 0.95), "pause": Color(0.13, 0.16, 0.22, 0.88), "use": Color(0.66, 0.46, 0.10, 0.95), "wind": Color(0.12, 0.42, 0.56, 0.95)}
+const ICON := ["hit", "dodge", "jump", "duck", "sling", "whistle", "power", "borts", "use", "mirror", "bag", "pause"]   # эзний зурсан дүрсний хуудас (env/tovch.bin, tools/build_tovch.py) дахь дараалал, 4x3 нүд. Файл байхгүй бол өнгөт зөөлөн дугуй хэвээр
 const FIXED := ["bag", "pause"]      # баруун дээд булангийнх: томордоггүй, зөөгддөггүй, компьютер дээр ч үлдэнэ
-const KEYS := {"up": KEY_W, "down": KEY_S, "left": KEY_A, "right": KEY_D, "hit": KEY_J, "jump": KEY_SPACE, "dodge": KEY_SHIFT, "duck": KEY_C, "use": KEY_E, "sling": KEY_Q, "borts": KEY_F, "bag": KEY_B, "pause": KEY_ESCAPE}
-const WHAT := {"up": "Урагш", "down": "Хойш", "left": "Зүүн тийш", "right": "Баруун тийш", "hit": "Цохих", "jump": "Үсрэх", "dodge": "Бултах", "duck": "Суух", "use": "Ярих, хэрэглэх", "sling": "Чавх", "borts": "Борц идэх", "bag": "Цүнх", "pause": "Цэс"}
+const KEYS := {"up": KEY_W, "down": KEY_S, "left": KEY_A, "right": KEY_D, "hit": KEY_J, "jump": KEY_SPACE, "dodge": KEY_SHIFT, "duck": KEY_C, "use": KEY_E, "sling": KEY_Q, "borts": KEY_F, "wind": KEY_R, "bag": KEY_B, "pause": KEY_ESCAPE}
+const WHAT := {"up": "Урагш", "down": "Хойш", "left": "Зүүн тийш", "right": "Баруун тийш", "hit": "Цохих", "jump": "Үсрэх", "dodge": "Бултах", "duck": "Суух", "use": "Ярих, хэрэглэх", "sling": "Чавх", "borts": "Борц идэх", "wind": "Салхи дуудах", "bag": "Цүнх", "pause": "Цэс"}
 const MORE := {KEY_K: "dodge", KEY_L: "duck", KEY_P: "pause", KEY_U: "use"}   # өмнөх товчлуурууд: сул бол хэвээр ажиллана
 const SHORT := {KEY_SPACE: "Зай", KEY_SHIFT: "Shift", KEY_ESCAPE: "Esc", KEY_CTRL: "Ctrl", KEY_ALT: "Alt", KEY_TAB: "Tab", KEY_ENTER: "Enter", KEY_UP: "↑", KEY_DOWN: "↓", KEY_LEFT: "←", KEY_RIGHT: "→", KEY_BACKSPACE: "⌫"}
 const TOUCH := 9                     # хулганы товшилтыг ийм дугаартай хуруу болгоно
@@ -15,19 +16,28 @@ var D: Node
 var L: Array = []; var was: Array = []; var glow := 1.0   # энэ кадрын дугуйнууд: [Rect2, src, өнгө]
 var keys := false; var mouse := false; var touched := -9.0   # mouse: одоо боловсруулж буй хуруу нь хулгана
 var edit := false; var held := ""; var grip := Vector2.ZERO  # байрлал засах горим
-var white: ImageTexture
+var white: ImageTexture; var icons: ImageTexture; var cell := 0.0
 
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE; var im := Image.create(2, 2, false, Image.FORMAT_RGBA8); im.fill(Color.WHITE); white = ImageTexture.create_from_image(im); keys = not DisplayServer.is_touchscreen_available() and not OS.has_feature("mobile") and OS.has_feature("web")
+	mouse_filter = Control.MOUSE_FILTER_IGNORE; icons = _icons(); var im := Image.create(2, 2, false, Image.FORMAT_RGBA8); im.fill(Color.WHITE); white = ImageTexture.create_from_image(im); keys = not DisplayServer.is_touchscreen_available() and not OS.has_feature("mobile") and OS.has_feature("web")
 	# UV-ийн бүхэл хэсэг: x хүрээний төрөл, y тод байдал 0..20
-	var sh := Shader.new(); sh.code = "shader_type canvas_item; render_mode unshaded; void fragment(){ vec2 id = floor(UV); vec2 q = fract(UV) * 2. - 1.; float d = length(q); float px = max(fwidth(d), .002); float al = id.y * .05; vec4 c = COLOR; if (id.x < 4.){ float w = id.x < 1. ? .068 : (id.x < 2. ? .10 : (id.x < 3. ? .045 : 0.)); vec4 rim = id.x < 1. ? vec4(1., .85, .47, 1.) : (id.x < 2. ? vec4(.35, .20, .08, 1.) : vec4(1., .85, .47, .75)); c = mix(c, rim, id.x < 3. ? smoothstep(1. - w - px, 1. - w, d) : 0.); c.a *= 1. - smoothstep(1. - px * 1.5, 1., d); } COLOR = vec4(c.rgb, c.a * al); }"
+	var sh := Shader.new(); sh.code = "shader_type canvas_item; render_mode unshaded; void fragment(){ vec2 id = floor(UV); vec2 q = fract(UV) * 2. - 1.; float d = length(q); float px = max(fwidth(d), .002); float al = id.y * .05; vec4 c = COLOR; vec3 dk = vec3(.055, .031, .047); if (id.x < 1.){ d *= 1.35; float h = .62 * (1. - smoothstep(.72, 1.35, d)); float co = 1. - smoothstep(.70, 1.06, d); float a = c.a * co; float s = a + h * (1. - a); c = vec4(mix(dk, c.rgb * (1.16 - .42 * d * d), a / max(s, .001)), s); } else if (id.x < 2.){ d *= 1.12; float co = 1. - smoothstep(.84, 1.0, d); float h = .5 * (1. - smoothstep(.8, 1.12, d)); float a = c.a * co; float s = a + h * (1. - a); c = vec4(mix(dk, mix(vec3(1., .96, .80), vec3(.95, .70, .30), clamp(d * .55 + (q.y + .4) * .5, 0., 1.)), a / max(s, .001)), s); } else if (id.x < 3.){ d *= 1.18; float g = .10 * smoothstep(.30, .98, d) * (1. - smoothstep(.94, 1.12, d)); float a = c.a * (1. - smoothstep(.70, 1.14, d)) * (.85 + .5 * d); c = vec4(mix(c.rgb, vec3(1., .85, .47), g / max(a + g, .001)), a + g); } else if (id.x < 4.) c.a *= 1. - smoothstep(1. - px * 1.5, 1., d); else if (id.x > 6.5) c.a *= 1. - smoothstep(.70, 1., d); else if (id.x > 5.5){ d *= 1.6; c.a *= smoothstep(.62, 1.0, d) * (1. - smoothstep(1.0, 1.6, d)); c.a *= c.a * .4 + .6; } else if (id.x > 4.5) c = vec4(mix(dk, c.rgb, .25), .60 * (1. - smoothstep(.15, 1., d))); COLOR = vec4(c.rgb, c.a * al); }"
 	var m := ShaderMaterial.new(); m.shader = sh; material = m   # эхлээд код: дэлгэцийн шэйдэр гэдгээ мэдсэн байх ёстой
+func _icons() -> ImageTexture:
+	var b := FileAccess.get_file_as_bytes("res://env/tovch.bin"); var im := Image.new(); if b.is_empty() or im.load_webp_from_buffer(b) != OK: return null
+	im.convert(Image.FORMAT_RGBA8); cell = im.get_width() / 4.0; return ImageTexture.create_from_image(im)
+func _notification(w: int) -> void: if w == NOTIFICATION_APPLICATION_FOCUS_IN and is_inside_tree() and icons: icons = _icons(); D.ui.queue_redraw()   # iPhone: дахин илгээнэ
+func icon(ui: Control, b: String, p: Vector2, r: float, c := Color.WHITE) -> bool:   # эзний дүрс: зурсан бол true
+	var i := ICON.find("whistle" if b == "wind" else b); if icons == null or i < 0: return false
+	ui.draw_texture_rect_region(icons, Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), Rect2(Vector2(i % 4, i / 4) * cell, Vector2(cell, cell)), c); return true
 func open() -> void: L = []; glow = 1.0
 func shut() -> void:   # зурах зүйл өөрчлөгдсөн үед л
 	if L != was: was = L.duplicate(); queue_redraw()
 func _draw() -> void: for q in was: draw_texture_rect_region(white, q[0], q[1], q[2], false, false)
-# rim: 0 шар хүрээ, 1 бор хүрээ, 2 нимгэн шар, 3 хүрээгүй
-func disc(p: Vector2, r: float, c: Color, rim := 3) -> void: L.append([Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), Rect2(rim * 2, roundi(20 * glow) * 2, 2, 2), c])
+# rim: 0 товч (өөрийн өнгө, зөөлөн зах, бараан сүүдэр; хүрээгүй), 1 joystick-ийн бөмбөг, 2 суурь, 3 тод захтай дугуй, 5 зөвхөн бараан сүүдэр, 6 эргэн тойрны гэрэл, 7 зөөлөн захтай бүрхүүл
+func disc(p: Vector2, r: float, c: Color, rim := 3) -> void: r *= [1.35, 1.12, 1.18, 1.0, 1.0, 1.35, 1.6, 1.1][rim]; L.append([Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), Rect2(rim * 2, roundi(20 * glow) * 2, 2, 2), c])
+func aura(p: Vector2, r: float, c: Color) -> void: disc(p, r, c, 6)     # «одоо дар»: товчны эргэн тойронд лугшина
+func shade(p: Vector2, r: float) -> void: disc(p, r, Color(.03, .03, .05, .66), 7)   # бэлэн биш
 func dim(c: Color) -> void: L.append([Rect2(Vector2.ZERO, D.size), Rect2(8, 40, 2, 2), c])   # товчны доогуур бүрхүүл
 
 # ---- тохиргоо
@@ -92,43 +102,47 @@ func draw_all(ui: Control, B: Dictionary) -> void:
 	for b in B: _button(ui, b, B[b][0], B[b][1])
 	glow = 1.0
 func _button(ui: Control, b: String, p: Vector2, r0: float) -> void:
-	var k: float = D.u(); var r: float = r0 * D.zaa.pop(b); var on: bool = D.press.values().has(b) or b == "duck" and D.low and not D.f3.on; var a: float = 1.0 if b in FIXED else maxf(o("bt_alpha"), 0.45); glow = 1.0 if b in FIXED else float(o("bt_alpha")); disc(p, r + 1.5 * k, FILL[b].lerp(Color.WHITE, 0.25) if on else FILL[b], 0)
-	var z: float = r0 / (46.0 * k) if b == "hit" else r0 / (35.0 * k); D._text(D.NAME[b] if b != "use" else D.using().use(), p - Vector2(0, 5 * k if b == "sling" else 0.0), clampf((18 if b == "hit" else 14) * z, 10.0, 24.0), Color(1, 0.97, 0.9, a))
+	var k: float = D.u(); var r: float = r0 * D.zaa.pop(b); var on: bool = D.press.values().has(b) or b == "duck" and D.low and not D.f3.on; var a: float = 1.0 if b in FIXED else maxf(o("bt_alpha"), 0.45); glow = 1.0 if b in FIXED else float(o("bt_alpha")); var own := icons != null; disc(p, r, FILL[b].lerp(Color.WHITE, 0.25) if on else FILL[b], 0 if not own and not b in FIXED else 5)
+	if off_(b): a *= 0.5
+	if own: icon(ui, b, p - Vector2(0, 3 * k), r * (1.12 if on else 1.0), Color(1.15, 1.1, 1.0, a) if on else Color(1, 1, 1, a))   # эзний дүрс, нэр нь доор нь жижгээр
+	var z: float = r0 / (46.0 * k) if b == "hit" else r0 / (35.0 * k); D._text(D.NAME[b] if b != "use" else D.using().use(), p - Vector2(0, 5 * k if b == "sling" else 0.0) if not own else p + Vector2(0, r + 2 * k), clampf((18 if b == "hit" else 14) * z, 10.0, 24.0) if not own else 12.0, Color(1, 0.97, 0.9, a))
 	match b:
-		"bag": D.bag.draw_button(ui, p, r)
-		"pause": D.menu.draw_button(ui, p)
+		"bag": D.bag.draw_button(ui, p, r, own)
+		"pause": if not own: D.menu.draw_button(ui, p)
 		"sling": (D.f3.sling if D.f3.on else D.sling).draw_button(ui, p, r)
 		"whistle":
 			if D.f3.on: D.f3.sling.draw_whistle(ui, p, r)
 			else: D.signs.draw_whistle(ui, p, r)
 		"power": D.power.draw_button(ui, p, r)
-		"borts": ui.draw_arc(p, r + (5.0 + 3.0 * sin(Time.get_ticks_msec() * 0.006)) * k, 0, TAU, 40, Color(1, 0.92, 0.6, 0.9), 3 * k, true)
+		"wind": if D.salhi.song >= 0.0: aura(p, r + 3.0 * sin(D.salhi.song * 16.0) * k, Color(.75, .95, 1.0, .95))
+		"borts": aura(p, r + 3.0 * sin(Time.get_ticks_msec() * 0.006) * k, Color(1, 0.90, 0.55, 0.95))
+func off_(b: String) -> bool:   # одоо дарж болохгүй: бичиг нь бүдэг
+	var S: Node3D = D.f3.sling if D.f3.on else D.sling; return b == "sling" and not S.call("ready") or b == "power" and D.power.cool > 0.0 or b == "whistle" and (D.fight or D.f3.on) and (S.song >= 0.0 or S.rest > 0.0)
 # компьютер: баруун доод буланд товчлуурын жижиг жагсаалт, хийх зүйлийнх нь дунд доор
 func rows_(B: Dictionary) -> Array:
-	var out := []; for b in ["borts", "power", "sling", "duck", "dodge", "jump", "hit"]: if B.has(b): out.append(b)
+	var out := []; for b in ["borts", "wind", "power", "sling", "duck", "dodge", "jump", "hit"]: if B.has(b): out.append(b)
 	return out
 func spot_of(b: String, B: Dictionary) -> Vector2:   # заавар аль мөрийг заахыг асууна
 	var k: float = D.u(); var M := rows_(B); var i := M.find(b); return Vector2(D.size.x - 74 * k, D.size.y - (22 + 27 * (M.size() - 1 - i)) * k) if i >= 0 else (B[b][0] if B.has(b) else Vector2.INF)
 func list_box(B: Dictionary) -> Rect2: var k: float = D.u(); var n := rows_(B).size(); return Rect2(D.size.x - 196 * k, D.size.y - (12 + 27 * n) * k, 190 * k, (12 + 27 * n) * k)
-func plate(ui: Control, s: String, p: Vector2, c := Color(0.95, 0.92, 0.84), z := 13.0) -> float:   # товчлуур: төв нь p, буцаах нь өргөн
-	var k: float = D.u(); var w: float = maxf(24 * k, D.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(z * k)).x + 14 * k); D.munkh._box(ui, Rect2(p.x - w / 2, p.y - 11.5 * k, w, 23 * k), c, Color(0.28, 0.20, 0.14), 1.5, 5); var f := int(z * k)
-	ui.draw_string(D.font, Vector2(p.x - w / 2 + 7 * k if w > 24.5 * k else p.x - D.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, f).x / 2, p.y + f * 0.35), s, HORIZONTAL_ALIGNMENT_LEFT, -1, f, Color(0.16, 0.10, 0.07)); return w
+func plate(ui: Control, s: String, p: Vector2, c := Color(1, 1, 1), z := 14.0) -> float:   # товчлуурын нэр: улаан торгон туяан дээр алтан үсэг. Төв нь p, буцаах нь өргөн
+	var k: float = D.u(); var w: float = maxf(26 * k, D.bi.wide(s, z) + 18 * k); var h := 12.5 * k; var q := Rect2(p.x - w / 2, p.y - h, w, h * 2); D.bi.band(ui, q.grow_individual(4 * k, 0, 4 * k, 0), Color(D.bi.RED.lightened(.22) if c == YELLOW else D.bi.RED, c.a)); D.bi.line(ui, Vector2(q.position.x, q.end.y - 1.5 * k), w, .8 * c.a); D.bi.text(ui, s, p, z, Color(1, 1, 1, c.a)); return w
 func _hints(ui: Control, B: Dictionary) -> void:
 	var k: float = D.u(); for b in B: if b in FIXED: _button(ui, b, B[b][0], B[b][1])
 	for b in rows_(B):
-		var p := spot_of(b, B); var on: bool = D.press.values().has(b) or b == "duck" and D.low; var off: bool = b == "sling" and not (D.f3.sling if D.f3.on else D.sling).ready() or b == "power" and D.power.cool > 0.0
-		var w := plate(ui, cap(b), p, Color(0.62, 0.60, 0.56) if off else (YELLOW if on else Color(0.95, 0.92, 0.84))); var f := int(13 * k); var tw: float = D.font.get_string_size(D.NAME[b], HORIZONTAL_ALIGNMENT_LEFT, -1, f).x; D._text(D.NAME[b], p - Vector2(w / 2 + tw / 2 + 8 * k, 0), 13, Color(1, 0.97, 0.9, 0.45 if off else 0.95))
+		var p := spot_of(b, B); var on: bool = D.press.values().has(b) or b == "duck" and D.low; var off := off_(b)
+		var w := plate(ui, cap(b), p, Color(1, 1, 1, .45) if off else (YELLOW if on else Color.WHITE)); D.bi.text(ui, D.NAME[b], p - Vector2(w / 2 + 7 * k, 0), 14, Color(1, 0.97, 0.9, 0.45 if off else 1.0), 1)
 	for b in ["mirror", "whistle", "use"]:
-		if B.has(b): var s: String = D.NAME[b] if b != "use" else D.using().use(); var q := Vector2(D.size.x / 2, D.size.y - (62 if not D.fight else 74) * k); var tw: float = D.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(17 * k)).x; D.munkh._box(ui, Rect2(q.x - tw / 2 - 40 * k, q.y - 19 * k, tw + 62 * k, 38 * k), Color(0.09, 0.09, 0.12, 0.82), YELLOW, 2.0, 18); plate(ui, cap("use"), q - Vector2(tw / 2 + 18 * k, 0)); D._text(s, q + Vector2(14 * k, 0), 17); break
+		if B.has(b): var s: String = D.NAME[b] if b != "use" else D.using().use(); var q := Vector2(D.size.x / 2, D.size.y - (62 if not D.fight else 74) * k); var tw: float = D.bi.wide(s, 17); D.bi.soft(ui, Rect2(q.x - tw / 2 - 40 * k, q.y - 19 * k, tw + 62 * k, 38 * k), Color(D.bi.DARK, .78)); plate(ui, cap("use"), q - Vector2(tw / 2 + 18 * k, 0)); D._text(s, q + Vector2(14 * k, 0), 17); break
 func say(s: String) -> String:   # зааврын өгүүлбэр компьютер дээр (zaavar.gd)
 	var M := {"move": "%s %s %s %s дарж яв" % [cap("up"), cap("left"), cap("down"), cap("right")], "jump": "%s дарж модыг үсэрч дав" % cap("jump"), "bag": "%s дарж олсон зүйлээ өмс" % cap("bag"), "hit": "Хулганаар дараалан дарж цохь" if cap("hit") == "Хулгана" else "%s дараалан дарж цохь" % cap("hit"),
-		"dodge": "Улаан зураас гарвал %s дарж булт" % cap("dodge"), "leap": "Цагираг гарвал %s дарж үсэр" % cap("jump"), "sling": "Хуяг нь хатуу. %s дарж чавхаар мануул" % cap("sling"), "duck": "Дээгүүр савахад %s дарж суу" % cap("duck")}
+		"dodge": "Улаан зураас гарвал %s дарж булт" % cap("dodge"), "leap": "Цагираг гарвал %s дарж үсэр" % cap("jump"), "sling": "Хуяг нь хатуу. %s дарж чавхаар мануул" % cap("sling"), "duck": "Дээгүүр савахад %s дарж суу" % cap("duck"), "wind": "%s дарвал Мөнх исгэрч, салхи зам заана" % cap("wind")}
 	return M.get(s, "")
 
 # ---- байрлал засах: товчийг чирнэ (menu.gd «Товчийг зөөх»)
 func sample() -> Dictionary:   # бүх товч нэг дор
 	var k: float = D.u(); var c := func(x: float, y: float) -> Vector2: return Vector2(D.size.x - x * k, D.size.y - y * k)
-	return place({"hit": [c.call(96, 86), 46.0 * k], "dodge": [c.call(200, 54), 34.0 * k], "duck": [c.call(184, 138), 34.0 * k], "jump": [c.call(98, 188), 36.0 * k], "sling": [c.call(194, 224), 33.0 * k], "power": [c.call(284, 96), 36.0 * k]})
+	return place({"hit": [c.call(96, 86), 46.0 * k], "dodge": [c.call(200, 54), 34.0 * k], "duck": [c.call(184, 138), 34.0 * k], "jump": [c.call(98, 188), 36.0 * k], "sling": [c.call(194, 224), 33.0 * k], "power": [c.call(284, 96), 36.0 * k], "wind": [c.call(290, 178), 31.0 * k]})
 func done_box() -> Rect2: var k: float = D.u(); return Rect2(D.size.x / 2 - 100 * k, 16 * k, 200 * k, 42 * k)
 func touch_edit(p: Vector2, down: bool, moving: bool) -> bool:   # true бол дуусгав
 	var B := sample(); var k: float = D.u()
@@ -159,5 +173,5 @@ func _settle(b: String) -> void:   # давхцвал хамгийн ойрын 
 	o("bt_at").erase(b)
 func draw_edit(ui: Control) -> void:
 	var k: float = D.u(); dim(Color(0.03, 0.02, 0.05, 0.60)); glow = o("bt_alpha"); disc(home(), base_r(), Color(0.07, 0.10, 0.12, 0.34), 2); disc(home(), base_r() * 0.44, Color(YELLOW, 0.95), 1); var B := sample()
-	for b in B: disc(B[b][0], B[b][1] + 1.5 * k, FILL[b].lerp(Color.WHITE, 0.25) if held == b else FILL[b], 0); D._text(D.NAME[b], B[b][0], 14)
-	glow = 1.0; var r := done_box(); D.munkh._box(ui, r, Color(0.62, 0.14, 0.12), YELLOW, 2.0, 14); D._text("Болсон", r.get_center(), 18); D._text("Товчоо чирж тохирох газартаа тавь", Vector2(D.size.x / 2, 80 * k), 16)
+	for b in B: disc(B[b][0], B[b][1], FILL[b].lerp(Color.WHITE, 0.25) if held == b else FILL[b], 0); D._text(D.NAME[b], B[b][0], 14)
+	glow = 1.0; var r := done_box(); D.bi.item(ui, r, "Болсон", true, 18); D._text("Товчоо чирж тохирох газартаа тавь", Vector2(D.size.x / 2, 80 * k), 16)

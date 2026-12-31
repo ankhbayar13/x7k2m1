@@ -179,12 +179,12 @@ func _music(d: float) -> void:
 	var land: bool = q.y < F.LAND.end.y + 1.0 and q.y > F.LAND.position.y; var healed: bool = D.road.awake; var wl: float = 0.0 if healed else F.wilt(q.y); var ger: bool = D.ger.on and D.ger.inside.visible
 	var k := (0.0 if not out else .45 if D.f3.on else .25 if ger else .45 if m == "none" else 1.0); var gol := pow(clampf(1.0 - w[1] / 15.0, 0.0, 1.0), 1.4); var bog := pow(clampf(1.0 - (q.distance_to(F.SWAMP) - 3.5) / 8.0, 0.0, 1.0), 1.3) if land else 0.0; var calm_ := k * (1.0 - .65 * maxf(gol, bog))   # усны дэргэд бусад нь намдана
 	var hill: float = smoothstep(1.0, 3.4, p.y); var raft: bool = out and (D.davaa.on and D.davaa.scene == "sal" or D.gol.on and D.gol.phase == "go")
-	var L := {"shuvuu": calm_ * (.35 if land else .9 * (1.0 - smoothstep(.08, .30, wl)) * (1.0 - .5 * hill)), "salhi": calm_ * ((.30 if land else .40) + .45 * hill), "har": calm_ * (0.0 if land else .75 * smoothstep(.30, .60, wl) * (.4 if tea else 1.0)),
+	var L := {"shuvuu": calm_ * (.35 if land else .9 * (1.0 - smoothstep(.08, .30, wl)) * (1.0 - .5 * hill)), "salhi": calm_ * ((.30 if land else .40) + .45 * hill) + (.55 * k if D.salhi.g >= 0.0 else 0.0), "har": calm_ * (0.0 if land else .75 * smoothstep(.30, .60, wl) * (.4 if tea else 1.0)),
 		"gol": k * .95 * gol * (.6 if raft else 1.0), "gorhi": k * .8 * pow(clampf(1.0 - w[0] / 9.0, 0.0, 1.0), 1.5), "sal": .9 if raft else 0.0, "namag": k * .9 * bog,
 		"gal": .7 if ger and D.ger.fire.visible else (.7 * clampf(1.0 - q.distance_to(F.FIRE) / 6.0, 0.0, 1.0) if out else (.6 if D.coda.on and D.coda.pic.visible and D.coda.L()[2] != "card" else 0.0)),
 		"zurh": 0.0 if paused or D.over > 0.0 or not (D.fight or D.f3.on) or D.hp <= 0.0 or D.flee.on or D.saga.on else 1.0 * (1.0 - smoothstep(.22, .34, D.hp / D.bag.stat("hp"))),
 		"mori": 0.0 if paused or not D.hongor.horse.visible or D.hongor.horse.gait != "gallop" else (.9 if D.fight else near(D.hongor.horse.position, 14.0))}
-	for n in L: _want(n, snappedf(L[n], .01), .25 if n == "mori" else .6 if n in ["zurh", "sal"] else 1.6)
+	for n in L: _want(n, snappedf(L[n], .01), .25 if n == "mori" else .6 if n in ["zurh", "sal"] or n == "salhi" and D.salhi.g >= 0.0 else 1.6)
 	if not out or paused or D.f3.on: return
 	if foggy and not tea and m == "manan":   # харанхуй ойд хааяа шар шувуу, холын чоно
 		wild -= .2; if wild <= 0.0: wild = rng.randf_range(26.0, 50.0); var o := rng.randf() < .75; play("owl" if o else "howl", rng.randf_range(.35, .6) if o else .25)

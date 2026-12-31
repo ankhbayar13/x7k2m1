@@ -88,7 +88,7 @@ func _quit() -> void: phase = "wait"; doc = ""; queue = []; num = {}; finish()
 func draw(ui: Control) -> void:
 	super(ui); if scene != "puzzle": return
 	if phase == "in": pill(ui, hear_box(), "Сонсох")
-	var k: float = D.u(); var n := many(); for i in n: var p := Vector2(D.size.x / 2 + (i - (n - 1) / 2.0) * 24 * k, 30 * k); ui.draw_circle(p, 9 * k, Color(.09, .08, .09, .8)); ui.draw_circle(p, 6.5 * k, GLOW[TUNE[i]] if i < got and phase != "show" else Color(.5, .5, .55, .7))
+	var k: float = D.u(); var n := many(); for i in n: var p := Vector2(D.size.x / 2 + (i - (n - 1) / 2.0) * 24 * k, 30 * k); D.bi.glow(ui, p, 17 * k, Color(D.bi.DARK, .9)); ui.draw_circle(p, 6.5 * k, GLOW[TUNE[i]] if i < got and phase != "show" else Color(.5, .5, .55, .7))
 	for i in num: var w: Array = num[i]; if st - w[1] < 1.1: D._text(str(w[0]), D.at(head(i) + Vector3(0, .52, 0)), 26, YELLOW)
 	if D.pad.keys and phase == "in": for i in 4: D._text(["↑", "←", "→", "↓"][i], D.at(foot(i) + Vector3(0, -.10, .35)), 18, YELLOW)
 

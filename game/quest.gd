@@ -45,13 +45,13 @@ var t := 99.0                        # солигдсоноос хойш
 var path: PackedVector2Array = []; var left := 0.0   # жим, үлдсэн зай (м)
 var wait := 0.0; var from := Vector3.INF
 var dir := Vector2.ZERO; var pin := Vector2.INF       # сумны зүг, байр (дэлгэцийн)
+var lost := 0.0                      # > 0: төөрсөн тул сум ийм сек харагдана (salhi.gd). Бусад үед сум алга, салхи заана
 var mark := Vector2.INF              # тэмдгийн байр, эсвэл INF
 var grid := AStarGrid2D.new()
-var box := StyleBoxFlat.new()
 
 func _ready() -> void:
 	for g in D.Ehlel.GUARDS: LIST.insert(LIST.find_custom(func(q): return q.id == g.before), {"id": "g_" + g.id, "say": g.say, "tall": 1.3, "at": func(): return D.ehlel.at(g.id) if not g.has("mark") else D.haalga.at(g.mark), "done": func(): return D.ehlel.beaten(g.id)})   # замын тулаанууд (ehlel.gd)
-	mouse_filter = MOUSE_FILTER_IGNORE; set_anchors_preset(PRESET_FULL_RECT); box.anti_aliasing = true; _grid(); now = _first()
+	mouse_filter = MOUSE_FILTER_IGNORE; set_anchors_preset(PRESET_FULL_RECT); _grid(); now = _first()
 func keep() -> Dictionary: return {"won": won}   # бусад нь тухайн хэсгийнхээ төлвөөс мэдэгдэнэ
 func restore(d: Dictionary) -> void: won = d.get("won", {})
 func sync() -> void: now = _first(); said = ""; t = TICK; path = []; from = Vector3.INF; dir = Vector2.ZERO; pin = Vector2.INF   # ачаалсны дараа: ✓ гаргахгүй
@@ -102,7 +102,7 @@ func _cell(p: Vector3) -> Vector2i:   # хамгийн ойрын чөлөөтэ
 			var e := c + Vector2i(x, y); if grid.is_in_boundsv(e) and not grid.is_point_solid(e): var l := (Vector2(e) * CELL).distance_to(q); if l < far: far = l; best = e
 		if far < INF: break
 	return best
-func route(a: Vector3, b: Vector3) -> PackedVector2Array: var L := grid.get_point_path(_cell(a), _cell(b)); L.append(Vector2(b.x, b.z)); return L
+func route(a: Vector3, b: Vector3) -> PackedVector2Array: var L := grid.get_point_path(_cell(a), _cell(b), true); L.append(Vector2(b.x, b.z)); return L   # очих цэг нь битүү бол (тор) хамгийн ойрын хүрэх газар хүртэл
 func crosses() -> bool:   # жим голыг гатална: сал хэрэгтэй
 	if path.is_empty(): return false
 	var m: float = (D.Field.DOCK[0].y + D.Field.DOCK[1].y) / 2; return (D.hero.position.z > m) != (path[-1].y > m)
@@ -160,7 +160,7 @@ func _edge(c: Vector2, to: Vector2) -> Vector2:   # баатраас to зүгт
 
 # ---- зурах
 func _font() -> int: return int(15 * D.u() * float(D.ts()))
-func _wide(s: String, f: int) -> float: return D.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, f).x
+func _wide(s: String, f: int) -> float: return D.bi.wide(s, f / D.u())
 func _rows(s: String, w: float) -> PackedStringArray:
 	var out: PackedStringArray = []; var cur := ""
 	for x in s.split(" "):
@@ -175,26 +175,20 @@ func line_box() -> Rect2:   # зүүн дээд булан; багтахгүй �
 	var k: float = D.u(); var top := room() > 128 * k; var L := _rows(line(), ((room() if top else 210 * k) - 40 * k)); var w := 0.0
 	for s in L: w = maxf(w, _wide(s, _font()))
 	return Rect2(40 * k, (11 if top else (62 if D.bag.quiet() else D.bag.low() + 6)) * k, w + 40.5 * k, (15 + 19 * float(D.ts()) * L.size()) * k)
-func _t(s: String, p: Vector2, z: float, c: Color) -> void:   # голлуулсан бичвэр
-	var f := int(z * D.u()); var q := p + Vector2(-_wide(s, f) / 2, f * 0.35); draw_string_outline(D.font, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, f, int(z * 0.24 * D.u()), Color(DARK, c.a)); draw_string(D.font, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, f, c)
-func _gem(p: Vector2, r: float, c: Color) -> void: draw_colored_polygon(PackedVector2Array([p + Vector2(0, -r), p + Vector2(r * 0.72, 0), p + Vector2(0, r), p + Vector2(-r * 0.72, 0)]), c)
-func _draw() -> void:
+func _draw() -> void:   # хүрээгүй: хээ, алтан бичиг, доогуур нь баруун тийш замхрах зураас (jangar/ner_zurag_2027-01-01/zaavar_1.jpg)
 	var s := line(); if s == "": return
-	var k: float = D.u(); var tick := t < TICK; var over := now >= LIST.size() and not tick; var a := clampf((TICK + LAST - t) / 0.6, 0.0, 1.0) if over else 1.0; var pop := 1.0 - smoothstep(0.0, 1.2, t - TICK) if not tick and not over else 0.0   # шинэ даалгавар гэрэлтэж орж ирнэ
-	var r := line_box(); r.position.x -= 26 * k * pow(pop, 3.0); box.bg_color = Color(0.10, 0.11, 0.14, 0.74 * a).lerp(Color(0.50, 0.36, 0.10, 0.90 * a), pop); box.border_color = Color(GREEN if tick or over else YELLOW, (0.75 + 0.25 * pop) * a); box.set_border_width_all(maxi(1, roundi((1.5 + 2.0 * pop) * k))); box.set_corner_radius_all(roundi(13 * k)); draw_style_box(box, r)
-	var i := Vector2(r.position.x + 16 * k, r.get_center().y)
-	if tick or over: var e := smoothstep(0.0, 0.25, t) if tick else 1.0; draw_polyline(PackedVector2Array([i + Vector2(-7, 0) * k * e, i + Vector2(-2, 6) * k * e, i + Vector2(8, -7) * k * e]), Color(GREEN, a), 3.5 * k, true)
-	else: _gem(i, (9 + 4 * pop) * k, DARK); _gem(i, (7 + 4 * pop) * k, YELLOW)
-	var L := _rows(s, r.size.x - 40 * k); var y := r.get_center().y - (L.size() - 1) * 9.5 * float(D.ts()) * k + _font() * 0.35
-	for q in L: draw_string(D.font, Vector2(r.position.x + 30 * k, y), q, HORIZONTAL_ALIGNMENT_LEFT, -1, _font(), Color(1, 0.97, 0.90, a)); y += 19 * float(D.ts()) * k
+	var k: float = D.u(); var N: Node = D.bi; var z := 15.0 * float(D.ts()); var tick := t < TICK; var over := now >= LIST.size() and not tick; var a := clampf((TICK + LAST - t) / 0.6, 0.0, 1.0) if over else 1.0; var pop := 1.0 - smoothstep(0.0, 1.2, t - TICK) if not tick and not over else 0.0   # шинэ даалгавар гэрэлтэж орж ирнэ
+	var r := line_box(); r.position.x -= 26 * k * pow(pop, 3.0); var shade := Rect2(-.45 * r.end.x, r.position.y - 8 * k, 1.75 * r.end.x, r.size.y + 20 * k); N.band(self, shade, Color(N.DARK, .66 * a)); if pop > 0.0: N.band(self, shade, Color(N.RED, .9 * pop))
+	var i := Vector2(r.position.x + 13 * k, r.get_center().y)
+	if tick or over: var e := smoothstep(0.0, 0.25, t) if tick else 1.0; draw_polyline(PackedVector2Array([i + Vector2(-7, 0) * k * e, i + Vector2(-2, 6) * k * e, i + Vector2(8, -7) * k * e]), Color(N.DARK, a * .8), 6.5 * k, true); draw_polyline(PackedVector2Array([i + Vector2(-7, 0) * k * e, i + Vector2(-2, 6) * k * e, i + Vector2(8, -7) * k * e]), Color(GREEN, a), 3.5 * k, true)
+	else: N.glow(self, i, (16 + 16 * pop) * k, Color(1, .80, .36, .85 * pop)); N.dia(self, i, (8 + 4 * pop) * k)
+	var L := _rows(s, r.size.x - 40 * k); var y := r.get_center().y - (L.size() - 1) * 9.5 * float(D.ts()) * k
+	for q in L: N.text(self, q, Vector2(r.position.x + 28 * k, y), z, Color(1, 0.97, 0.90, a), -1); y += 19 * float(D.ts()) * k
+	N.line(self, Vector2(r.position.x + 4 * k, r.end.y - 1 * k), maxf(r.size.x * 1.25, 190 * k), a, true)
 	var steps := "%d алхам" % maxi(1, roundi(left / STEP)); var b := sin(Time.get_ticks_msec() * 0.0045)
 	if mark != Vector2.INF:
 		var p := mark + Vector2(0, (-16 + 4 * b) * k); var big: bool = goal().tall > 2.5
 		if big: p.y = minf(p.y, mark.y - 14 * k)
-		for g in 4: draw_circle(p, (30 - g * 6) * k, Color(1.0, 0.80, 0.30, 0.10 + 0.03 * b))
-		_gem(p, 17 * k, DARK); _gem(p, 14 * k, YELLOW); _gem(p + Vector2(-2, -3) * k, 6 * k, Color(1, 0.98, 0.86))
-		if not big: _t(steps, p + Vector2(0, (-27 if mark.y > 118 * k else 26) * k), 12, Color(1, 0.94, 0.80))
-	elif pin != Vector2.INF:
-		var p := pin + dir * 3.0 * b * k; var n := Vector2(-dir.y, dir.x); draw_circle(p, 19 * k, Color(DARK, 0.55)); draw_arc(p, 19 * k, 0, TAU, 40, Color(YELLOW, 0.8), 2 * k, true)
-		for w in [[1.28, DARK], [1.0, YELLOW]]: var z: float = w[0] * k; draw_colored_polygon(PackedVector2Array([p + dir * 14 * z, p + (n * 10 - dir * 8) * z, p - dir * 3 * z, p - (n * 10 + dir * 8) * z]), w[1])
-		_t(steps, pin + (Vector2(0, 30 * k) if dir.y > -0.6 else Vector2((56 if dir.x >= 0.0 else -56) * k, 0)), 13, Color(1, 0.94, 0.80))   # дээшээ бол бичиг нь хажууд: толгойг халхлахгүй
+		N.glow(self, p, 34 * k, Color(N.DARK, .55)); N.glow(self, p, (28 + 3 * b) * k, Color(1.0, 0.78, 0.30, 0.62)); N.dia(self, p, 14 * k)
+		if not big: N.text(self, steps, p + Vector2(0, (-25 if mark.y > 118 * k else 25) * k), 12)
+	elif pin != Vector2.INF and lost > 0.0: N.arrow(self, pin + dir * 3.0 * b * k, dir, 16 * k, minf(1.0, lost * 2.0)); N.text(self, steps, pin + (Vector2(0, 27 * k) if dir.y > -0.6 else Vector2((52 if dir.x >= 0.0 else -52) * k, 0)), 12.5, Color(1, 1, 1, minf(1.0, lost * 2.0)))   # дээшээ бол бичиг нь хажууд: толгойг халхлахгүй

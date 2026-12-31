@@ -305,7 +305,7 @@ func draw(ui: Control) -> void:
 func _wonder(ui: Control, f: Node3D, k: float) -> void:   # толгой дээр нь «?»: хэр сэжиглэснээ цагирагаар харуулна
 	var p3: Vector3 = f.position + Vector3(0, DATA[f.kind].tall + .30, 0); if D.cam.is_position_behind(p3) or f.position.distance_to(D.hero.position) > 9.0: return
 	var p: Vector2 = D.at(p3); var q := Vector2(clampf(p.x, 150 * k, D.size.x - 150 * k), clampf(p.y, 96 * k, D.size.y - 60 * k)); if q.distance_to(p) > 2.0: var e := (p - q).normalized(); ui.draw_colored_polygon(PackedVector2Array([q + e * 25 * k, q + e.orthogonal() * 8 * k + e * 14 * k, q - e.orthogonal() * 8 * k + e * 14 * k]), Color(1.0, .86, .40))
-	p = q; var a: float = 1.0 if f.mind == "?" else smoothstep(.12, .45, f.sus); ui.draw_circle(p, 13 * k, Color(.08, .07, .10, .72 * a)); ui.draw_arc(p, 13 * k, -PI / 2, -PI / 2 + TAU * clampf(f.sus, 0.0, 1.0), 28, Color(1.0, lerpf(.86, .32, f.sus), .30, a), 3 * k, true); D._text("?", p, 17, Color(1.0, .90, .55, a))
+	p = q; var a: float = 1.0 if f.mind == "?" else smoothstep(.12, .45, f.sus); D.bi.glow(ui, p, 26 * k, Color(D.bi.DARK, .85 * a)); ui.draw_arc(p, 13 * k, -PI / 2, -PI / 2 + TAU * clampf(f.sus, 0.0, 1.0), 28, Color(1.0, lerpf(.86, .32, f.sus), .30, a), 3 * k, true); D._text("?", p, 18, Color(1.0, .90, .55, a))
 func _clear(p: Vector2, w: float, k: float) -> Vector2:   # боссын нэр: дэлгэцээс гарахгүй, даалгаврын самбар, товчтой давхцахгүй
 	p = Vector2(clampf(p.x, w, D.size.x - w), maxf(p.y, 96 * k)); if not D.quest.visible: return p
 	var q: Rect2 = D.quest.line_box().grow(6 * k); if Rect2(p.x - w, p.y - 32 * k, w * 2, 46 * k).intersects(q): p.y = q.end.y + 32 * k

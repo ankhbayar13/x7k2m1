@@ -155,11 +155,5 @@ func strip(ui: Control, r: Rect2, name_: String, c: Color, s: String) -> void:  
 	var k: float = D.u(); var m := script_(s); var e := SIDE2 * k if m != "" else 0.0; var q := fit(s, r.size.x - 48 * k - e, r.size.y - 14 * k, 18.0 * minf(float(D.ts()), 1.25)); panel(ui, r, .24); var w := widest(q[0], q[1]); say(ui, q[0], r.get_center().x + e / 2 - w / 2, r.get_center().y + 2.5 * k, q[1], s.length())
 	if m != "": bichig(ui, columns(m, SIDE2 * k - 10 * k, r.size.y - 11 * k, 12.5), r.position.x + 11 * k, r.position.y + 5.5 * k, 999); rule(ui, r.position.x + e + 8 * k, r.position.y + 9 * k, r.end.y - 9 * k)
 	plate(ui, name_, c, r.end.x - 4 * k, r.position.y - 4 * k, false, .31, 13.5)   # нэр баруун талд: зүүн, дунд талын оньсогын нэрийг халхлахгүй
-func pill(ui: Control, r: Rect2, s: String, sel := false, z := 17.0, off := false) -> void:   # сонголтын товч: тод хөх эсгий
-	var k: float = D.u(); var a := .55 if off else 1.0; var rad := minf(11.0, r.size.y / k * .3); if sel: flat(ui, r.grow(2 * k), Color(1, .74, .22, .30), Color.TRANSPARENT, 0, rad + 2); flat(ui, r.grow(5 * k), Color(1, .74, .22, .16), Color.TRANSPARENT, 0, rad + 5)
-	flat(ui, r, Color(.06, .13, .33, a), Color.TRANSPARENT, 0, rad, .4)
-	if art: var q := r.grow(-3 * k); var h := minf(q.size.y / k * 1.25, BLUE.size.y); var w := minf(BLUE.size.x, h * q.size.x / q.size.y); ui.draw_texture_rect_region(art, q, Rect2(BLUE.get_center() - Vector2(w, h) / 2, Vector2(w, h)), Color(.62, .66, .74, a) if not sel else Color(1, 1, 1, a))
-	flat(ui, r, Color.TRANSPARENT, Color(.52, .33, .10, a), 3.2, rad); flat(ui, r.grow(-.6 * k), Color.TRANSPARENT, Color(1, .95, .74) if sel else Color(.98, .76, .32, a), 1.8, rad)
-	var big := r.size.y > 40 * k; if big and art: for q in [-1.0, 1.0]: knot(ui, Vector2(r.get_center().x + q * (r.size.x / 2 - 17 * k), r.get_center().y), 15 * k, a)
-	var room_ := r.size.x - (58 if big else 14) * k; var v := wide(s, z); D._text(s, r.get_center(), z * minf(1.0, room_ / v), Color(CREAM, a))
-func skip(ui: Control, r: Rect2, s: String) -> void: flat(ui, r, Color(NAVY, .74), Color(.98, .76, .32, .75), 1.3, 11); D._text(s, r.get_center(), 14)
+func pill(ui: Control, r: Rect2, s: String, sel := false, z := 17.0, off := false) -> void: D.bi.item(ui, r, s, sel, z, .5 if off else 1.0)   # сонголтын товч: хүрээгүй, эхлэх дэлгэцийнхтэй адил (bichees.gd)
+func skip(ui: Control, r: Rect2, s: String) -> void: D.bi.soft(ui, r, Color(D.bi.NIGHT, .62)); D._text(s, r.get_center(), 14.5)

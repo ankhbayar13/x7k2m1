@@ -306,17 +306,17 @@ func draw(ui: Control) -> void:
 	var j: bool = l[0] == "j"; var m: bool = l[0] == "m"; D.uge.talk(ui, N.text_box(), "Жангар" if j else "Мөнх" if m else "Алтанцээж", Color(0.16, 0.30, 0.62) if j else Color(0.68, 0.36, 0.10) if m else Color(0.13, 0.36, 0.24), j, rows, l[1].length() if full else int(who().at), full and l[0] != "ask", t)
 	if full and l[0] == "ask": for i in 3: D.uge.pill(ui, answer_box(i), ANSWERS[i], false, 20, wrong.has(i) or asked < Scene_.SHOWN)
 func _guide(ui: Control) -> void:   # заавар нэг мөр, идэвхтэй толины хоёр сум, хүрэх ёстой толь дээр цагираг, хуруу
-	var k: float = D.u(); var N: Node3D = D.munkh; var f := int(18 * k); var w: float = D.font.get_string_size(HINT[step_], HORIZONTAL_ALIGNMENT_LEFT, -1, f).x + 44 * k; var b := Rect2((D.size.x - w) / 2, 14 * k, w, 40 * k); D.uge.flat(ui, b, Color(D.uge.NAVY, .86), D.uge.GOLD, 1.8, 12); D._text(HINT[step_], b.get_center(), 18)
-	for i in 3: ui.draw_circle(Vector2(D.size.x / 2 + (i - 1) * 20 * k, 66 * k), 5 * k, YELLOW if i < step_ else Color(1, 1, 1, 0.35 + (0.4 * absf(sin(t * 3.0)) if i == step_ else 0.0)))
+	var k: float = D.u(); var N: Node3D = D.munkh; var w: float = D.bi.wide(HINT[step_], 18) + 44 * k; var b := Rect2((D.size.x - w) / 2, 14 * k, w, 40 * k); D.bi.soft(ui, b, Color(D.bi.DARK, .74)); D._text(HINT[step_], b.get_center(), 18)
+	for i in 3: D.bi.dia(ui, Vector2(D.size.x / 2 + (i - 1) * 20 * k, 67 * k), 7 * k, 1.0 if i < step_ else 0.35 + (0.4 * absf(sin(t * 3.0)) if i == step_ else 0.0))
 	var m := at(F.MIRROR[step_]) + Vector3(0, .58, 0); var o: Vector2 = D.at(m); var r := 46.0 * k; var a := dir(ang[step_]); var e: Vector2 = (D.at(m + a * 1.2) - o).normalized(); var h := e.angle(); var pul := 1.0 + 0.05 * sin(t * 5.0)
 	for s in [-1.0, 1.0]:
 		var h0: float = h + s * 0.32; var h1: float = h + s * 1.02; ui.draw_arc(o, r * pul, h0, h1, 16, Color(0.15, 0.08, 0.02, 0.8), 9 * k, true); ui.draw_arc(o, r * pul, h0, h1, 16, YELLOW, 5 * k, true); var p := o + Vector2.from_angle(h1) * r * pul; var tn := Vector2.from_angle(h1 + s * PI / 2); var nn := Vector2.from_angle(h1); ui.draw_colored_polygon(PackedVector2Array([p + tn * 15 * k, p + nn * 10 * k, p - nn * 10 * k]), YELLOW)
-	if step_ < 2: var g: Vector2 = D.at(at(F.MIRROR[step_ + 1]) + Vector3(0, .58, 0)); var z := fposmod(t * 0.8, 1.0); ui.draw_arc(g, (26 + 20 * z) * k, 0, TAU, 40, Color(YELLOW, 1.0 - z), 4 * k, true); ui.draw_arc(g, 26 * k, 0, TAU, 40, Color(YELLOW, 0.9), 3 * k, true)
+	if step_ < 2: var g: Vector2 = D.at(at(F.MIRROR[step_ + 1]) + Vector3(0, .58, 0)); var z := fposmod(t * 0.8, 1.0); D.pad.aura(g, (24 + 20 * z) * k, Color(YELLOW, 1.0 - z)); D.pad.aura(g, 24 * k, Color(YELLOW, 0.9))
 	if moved < 8.0 or idle > 7.0:   # хуруугаар чирэхийг үзүүлнэ
 		var c: Vector2 = D.at(m + dir(ang[step_]) * 2.0); var v := e.orthogonal() * (34.0 * k * sin(t * 2.4)); var q := c + v; ui.draw_circle(q, 17 * k, Color(1, 1, 1, 0.35)); ui.draw_circle(q, 11 * k, Color(1, 1, 1, 0.85)); ui.draw_arc(q, 17 * k, 0, TAU, 32, Color(0.2, 0.1, 0.05, 0.8), 2 * k, true)
 func page(ui: Control, PAGE: Array, t: float, head := "Туулийн хуудас") -> void:   # «Туулийн хуудас»: hongor.gd ч хэрэглэнэ
 	var k: float = D.u(); var N: Node3D = D.munkh; var a := smoothstep(0.3, 0.9, t); if a <= 0.0: return
-	var w := minf(400 * k, D.size.x * 0.56); var r := Rect2(D.size.x - w - 40 * k, 34 * k + (1.0 - a) * 30 * k, w, D.size.y - 68 * k); N._box(ui, r, Color(0.95, 0.88, 0.72, 0.97 * a), Color(0.62, 0.40, 0.14, a), 4.0, 14); ui.draw_rect(r.grow(-11 * k), Color(0.72, 0.50, 0.20, 0.8 * a), false, 1.5 * k)
+	var w := minf(400 * k, D.size.x * 0.56); var r := Rect2(D.size.x - w - 40 * k, 34 * k + (1.0 - a) * 30 * k, w, D.size.y - 68 * k); N._frame(ui, r, Color(0.95, 0.88, 0.72, 0.97 * a), Color(0.62, 0.40, 0.14, a), 4.0, 14); ui.draw_rect(r.grow(-11 * k), Color(0.72, 0.50, 0.20, 0.8 * a), false, 1.5 * k)
 	var ink := Color(0.24, 0.13, 0.06, a); var red := Color(0.62, 0.18, 0.10, a); var x := r.position.x + 32 * k; var y := 0.0; var put := func(h: float, s: String, z: float, c: Color) -> void: ui.draw_string(D.font, Vector2(x, r.position.y + 46 * k + h), s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(z * k), c)
 	var z := 19.0; var fits := func() -> bool: 
 		var h: float = 88 * k
@@ -328,7 +328,7 @@ func page(ui: Control, PAGE: Array, t: float, head := "Туулийн хууда
 		put.call(y, p[0], 16, red); y += 27 * k
 		for q in _wrap(p[1], w - 64 * k, z): put.call(y, q, z, ink); y += z * 1.37 * float(D.ts()) * k
 		y += 12 * k
-	if t > 0.9: var b := Rect2(r.get_center().x - 62 * k, r.end.y - (58 if r.position.y + 46 * k + y < r.end.y - 36 * k else 20) * k, 124 * k, 38 * k); N._box(ui, b, Color(0.42, 0.22, 0.10), YELLOW, 2.0, 18); D._text("Хаах", b.get_center(), 17)
+	if t > 0.9: var b := Rect2(r.get_center().x - 62 * k, r.end.y - (58 if r.position.y + 46 * k + y < r.end.y - 36 * k else 20) * k, 124 * k, 38 * k); N._frame(ui, b, Color(0.42, 0.22, 0.10), YELLOW, 2.0, 18); D.own = true; D._text("Хаах", b.get_center(), 17); D.own = false
 func mark() -> void:   # газрын зураг дээрх тэмдэг: уулзаагүй бол толгой дээр нь, оньсого дутуу бол толин дээр
 	if not stage.visible or D.trans >= 0.0: return
 	var p := body.position + Vector3(0, 1.0, 0) if state == "wait" else at(F.MIRROR[step_]) + Vector3(0, 1.25, 0); if state in ["wait", "puzzle"] and p.distance_to(D.hero.position) < 8.0 and not D.cam.is_position_behind(p): D._text("!", D.at(p + Vector3(0, 0.04 * sin(Time.get_ticks_msec() * 0.005), 0)), 26, YELLOW)

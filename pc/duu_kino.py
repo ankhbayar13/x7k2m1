@@ -25,6 +25,7 @@ for q in sorted(set(re.findall(r'"(b\d+_\d+)"', open(f'{G}/yaria.gd').read()))):
 for i in 1, 2, 3: shutil.copy(f'{K}/togsgol_{i}.webp', f'{O}/env/ger{i}.bin')
 for i in 0, 1, 2: shutil.copy(f'{K}/tsonh_{i}.webp', f'{O}/env/tsonh{i}.bin')
 shutil.copy(f'{K}/yaria.webp', f'{O}/env/yaria.bin')
+if os.path.exists(f'{K}/tovch.webp'): shutil.copy(f'{K}/tovch.webp', f'{O}/env/tovch.bin')   # товчны дүрс (game/tools/build_tovch.py)
 for f in ['kino.jpg', 'nuur.jpg', 'logo.webp'] + sorted(x for x in os.listdir(K) if x.startswith('t_')):   # нэрийн дэлгэц: game/tools/ner_zurag.py
     if old(f'{O}/pc/kino/{f}', f'{K}/{f}'): shutil.copy(f'{K}/{f}', f'{O}/pc/kino/{f}'); n += 1
     q = f'{O}/pc/kino/{f}.import'

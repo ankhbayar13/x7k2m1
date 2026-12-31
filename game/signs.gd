@@ -107,4 +107,4 @@ func draw(ui: Control) -> void:
 func mark() -> void:   # исгэрэх газрын тэмдэг
 	if D.trans >= 0.0 or not pair() or seen.has("seal") or far_(F.SEAL) > 7.5: return
 	var p := at(F.SEAL) + Vector3(0, 1.75, 0); if not D.cam.is_position_behind(p): D._text("!", D.at(p + Vector3(0, .04 * sin(D.road.clock * 5.0), 0)), 26, YELLOW)
-func draw_whistle(ui: Control, p: Vector2, r: float) -> void: ui.draw_arc(p, r + (6.0 + 3.0 * sin(D.road.clock * 9.0)) * D.u(), 0, TAU, 48, Color(.75, .95, 1.0, .9), 4 * D.u(), true)
+func draw_whistle(ui: Control, p: Vector2, r: float) -> void: D.pad.aura(p, r + 3.0 * sin(D.road.clock * 9.0) * D.u(), Color(.75, .95, 1.0, .95))

@@ -215,19 +215,20 @@ func _stats() -> void:
 		var x: float = Win.STAT[j]; j += 1; win.icon(s, Vector2(x, 181), 58); win.t(I.STAT[s], Vector2(x, 222), 11.5, Win.CREAM, 164); var g: bool = diff.has(s); var v := "%d" % stat(s)
 		if not g: win.t(v, Vector2(x, 262), 18); continue
 		var w: float = win.t(v, Vector2(x - 24, 262), 18); win.t("%+d" % diff[s], Vector2(x - 24 + w / 2 + 8, 262), 15, Win.GREEN if diff[s] > 0 else Color(1, .48, .38), 80, -1.0)
-func draw_button(ui: Control, p: Vector2, r: float) -> void:
-	var k: float = D.u(); _icon(ui, "tsunh", Rect2(p - Vector2(24, 25) * k, Vector2(48, 48) * k)); D._text("Цүнх", p + Vector2(0, r + 10 * k), 13)
+func draw_button(ui: Control, p: Vector2, r: float, own := false) -> void:
+	var k: float = D.u(); if not own: _icon(ui, "tsunh", Rect2(p - Vector2(24, 25) * k, Vector2(48, 48) * k))
+	D._text("Цүнх", p + Vector2(0, r + 10 * k), 13)
 	if fresh > 0: var q := p + Vector2(23, -21) * k; ui.draw_circle(q, 11 * k, Color(0.82, 0.20, 0.14)); D._text(str(fresh), q, 13)
 func draw_card(ui: Control) -> void:   # уутнаас гарсан хувцас: зураг нь уутнаас хөөрч ирээд, нэр, тоо нь дэлгэгдэнэ
 	if card.is_empty() or card[3] < .22: return
 	var k: float = D.u(); var c := Vector2(D.size.x / 2, 60 * k); var a := 1.0 - smoothstep(SHOW - .35, SHOW, card[3]); var u := clampf((card[3] - .22) / .42, 0.0, 1.0); u = 1.0 - pow(1.0 - u, 3.0); var v := smoothstep(.50, .75, card[3]); var n: String = card[0]; var name_ := full(n)
 	var fx: String = effect(n); var w: float = maxf(D.font.get_string_size(name_, HORIZONTAL_ALIGNMENT_LEFT, -1, int(21 * k)).x, D.font.get_string_size(fx, HORIZONTAL_ALIGNMENT_LEFT, -1, int(17 * k)).x + 2 * k); w = maxf(w, D.font.get_string_size(card[2], HORIZONTAL_ALIGNMENT_LEFT, -1, int(14 * k)).x) + 14 * k; var full_: float = w + 104 * k
-	if v > 0.0: var r := Rect2(c.x - full_ / 2 * v, c.y - 48 * k, full_ * v, 96 * k); box.bg_color = Color(0.10, 0.11, 0.14, 0.90 * a * v); box.border_color = Color(YELLOW, 0.9 * a * v); box.set_border_width_all(maxi(1, int(2 * k))); box.set_corner_radius_all(int(16 * k)); box.anti_aliasing = true; ui.draw_style_box(box, r)
+	if v > 0.0: var r := Rect2(c.x - full_ / 2 * v, c.y - 48 * k, full_ * v, 96 * k); D.bi.soft(ui, r, Color(D.bi.DARK, .84), a * v); D.bi.line(ui, r.position, r.size.x, .85 * a * v)
 	var from: Vector2 = D.at(card[4] + Vector3(0, .3, 0)) if not D.cam.is_position_behind(card[4]) else c; var seat := c + Vector2(-full_ / 2 + 52 * k, 0) * v; var p := from.lerp(seat, u) - Vector2(0, sin(u * PI) * 40 * k); var z := lerpf(26, lerpf(112, 82, v), u) * k; _icon(ui, n, Rect2(p - Vector2(z, z) / 2, Vector2(z, z)), Color(1, 1, 1, a), maxi(1, card[1]))
 	if v > .6: var b := a * (v - .6) / .4; var x: float = c.x - full_ / 2 + 98 * k + (w - 14 * k) / 2; D._text(card[2], Vector2(x, c.y - 26 * k), 14, Color(YELLOW, b)); D._text(name_, Vector2(x, c.y - 1 * k), 21, Color(1, .97, .9, b)); D._text(fx, Vector2(x, c.y + 26 * k), 17, Color(.55, .92, .50, b))
 func draw_toast(ui: Control) -> void:
 	draw_card(ui)
 	if toast.is_empty(): return
-	var k: float = D.u(); var a := clampf(toast[2] / 0.4, 0.0, 1.0); var w: float = D.font.get_string_size(toast[1], HORIZONTAL_ALIGNMENT_LEFT, -1, int(16 * k)).x; var c := Vector2(D.size.x / 2, 78 * k); box.bg_color = Color(0.10, 0.11, 0.14, 0.82 * a); box.border_color = Color(YELLOW, 0.8 * a); box.set_border_width_all(maxi(1, int(1.5 * k))); box.set_corner_radius_all(int(20 * k)); ui.draw_style_box(box, Rect2(c.x - w / 2 - 34 * k, c.y - 21 * k, w + 60 * k, 42 * k))
+	var k: float = D.u(); var a := clampf(toast[2] / 0.4, 0.0, 1.0); var w: float = D.bi.wide(toast[1], 16); var c := Vector2(D.size.x / 2, 78 * k); D.bi.soft(ui, Rect2(c.x - w / 2 - 34 * k, c.y - 21 * k, w + 60 * k, 42 * k), Color(D.bi.DARK, .76), a)
 	if toast[0] == "": D._text(toast[1], c, 16, Color(1, 0.97, 0.9, a)); return
 	_icon(ui, toast[0], Rect2(c.x - w / 2 - 26 * k, c.y - 18 * k, 36 * k, 36 * k), Color(1, 1, 1, a), ahead(toast[0]) if lying.any(func(q): return q[0] == toast[0]) else maxi(1, level(toast[0]))); D._text(toast[1], c + Vector2(14 * k, 0), 16, Color(1, 0.97, 0.9, a))
