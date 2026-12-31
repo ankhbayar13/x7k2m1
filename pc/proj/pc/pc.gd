@@ -71,6 +71,7 @@ func _node(n: GeometryInstance3D) -> void:
 	if n is MeshInstance3D and nut and n.mesh and n.mesh.resource_name.begins_with("forest_") and nut.swap(n): return
 	if n is MeshInstance3D and n.mesh is ArrayMesh and n.mesh.resource_name in SOFT and not n.mesh.has_meta("soft"): n.mesh.set_meta("soft", true); _soft(n.mesh)
 	elif n is MultiMeshInstance3D and n.multimesh and n.multimesh.mesh is ArrayMesh and n.multimesh.mesh.resource_name in SOFT and not n.multimesh.mesh.has_meta("soft"): n.multimesh.mesh.set_meta("soft", true); _soft(n.multimesh.mesh)
+	if n is MultiMeshInstance3D and n.multimesh and n.multimesh.mesh and n.multimesh.mesh.resource_name.ends_with("avmod"): n.custom_aabb = AABB(Vector3(-250, -30, -450), Vector3(500, 90, 700))
 	var m := n.material_override
 	if m is ShaderMaterial and m.shader and not n.has_meta("k") and _body(n, m): return
 	if m is ShaderMaterial and m.shader and not m.shader.code.begins_with(Tur.MARK): _mat(n, m)
