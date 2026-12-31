@@ -27,7 +27,10 @@ func _added(n: Node) -> void:
 func _begin() -> void:
 	_bind()
 	if land and is_instance_valid(land): land.queue_free()
-	kam = Kamer.new(); kam.P = self; kam.D = D; land = Orchin.new(); land.P = self; land.D = D; D.add_child(land); nut = Nutag.new(); nut.P = self; nut.D = D; D.field.add_child(nut); var g := Grafik.new(); g.P = self; g.D = D; D.gfx.queue_free(); D.gfx = g; D.add_child(g); g.set_level(); preload("res://pc/mur.gd").fix(self, D)
+	kam = Kamer.new(); kam.P = self; kam.D = D; land = Orchin.new(); land.P = self; land.D = D; D.add_child(land); nut = Nutag.new(); nut.P = self; nut.D = D; D.field.add_child(nut); var g := Grafik.new(); g.P = self; g.D = D; D.gfx.queue_free(); D.gfx = g; D.add_child(g); g.set_level(); preload("res://pc/mur.gd").fix(self, D); _early()
+func _early() -> void:   # тоглолтын дундуур анх үүсдэг хоёр материалыг (Урт цагаан мангасын улаан нүд, хар утаа) эхэнд нь модонд гаргана: beldel.gd бусадтай хамт бэлдэнэ
+	for f in D.foes.all: if f.has_method("eyes") and f.has_method("notch"): f.eyes(.02); f.eyes(0.0)
+	var n := MeshInstance3D.new(); n.mesh = D.flee.ball; n.material_override = D.flee.smoke; n.visible = false; D.flee.add_child(n)
 func _dress() -> void:
 	for n in fresh: if is_instance_valid(n): _node(n); all.append(n)
 	fresh.clear()
@@ -128,5 +131,12 @@ func _body(n: Node, m: ShaderMaterial) -> bool:
 	return true
 func _mat(_n: GeometryInstance3D, m: ShaderMaterial) -> void:
 	if m.shader.code.contains("float claw") and _n is MeshInstance3D: var U: PackedVector2Array = _n.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]; m.set_shader_parameter("len", U[-1].y)
-	var s := m.shader; var k := Tur.kind(s.code); s.code = Tur.turn(s.code); s.set_meta("k", k)
+	if not conv.has(m.shader.code): conv[m.shader.code] = _turned(m.shader.code)
+	raws.append(m.shader); m.shader = conv[m.shader.code]
+# Хувиргасан шэйдэр нь үргэлж ШИНЭ Shader: хэрэглэгдэж байгаа шэйдэрийн code-ийг хэзээ ч бүү соль. Godot 4.5 (Mobile) тэр шэйдэрийн pipeline-ууд ард бэлдэгдэж
+# байхад кодыг нь солиход гол урсгал, бэлдэгч хоёр бие биеэ хүлээж, тоглоом алдаа бичихгүйгээр бүрмөсөн гацдаг (godot#123060-тай нэг цоож)
+var conv := {}; var raws: Array[Shader] = []   # эх код -> хувиргасан шэйдэр; raws: эх шэйдэрүүдийг устгахгүй барина (устгах нь мөн бэлдэгчийг хүлээдэг)
+func _turned(c: String) -> Shader:
+	var s := Shader.new(); s.code = Tur.turn(c); s.set_meta("k", Tur.kind(c))
 	for n in ["had_a", "had_n", "uvs_a", "uvs_n", "shoroo_a", "shoroo_n"]: if s.code.contains("uniform sampler2D " + n): RenderingServer.shader_set_default_texture_parameter(s.get_rid(), n, t(n + ".png").get_rid())
+	return s
