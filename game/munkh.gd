@@ -4,7 +4,9 @@ extends Node3D
 const M := preload("res://d3/munkh3d.gd")
 const F := preload("res://field.gd")
 const YELLOW := Color(1.0, 0.85, 0.47)
-const LINES := [
+const Yaria := preload("res://yaria.gd")
+var LINES := Yaria.fix(SAID)
+const SAID := [
 	["m", "Ойртож болохгүй! Би… би хаздаг шүү!", "wow", "scared", "guard", ""],
 	["j", "Би чамд муу юм хийхгүй.", "kind", "scared", "open", ""],
 	["m", "Мангас ч бас тэгж хэлсэн.", "kind", "doubt", "guard", ""],
@@ -147,7 +149,7 @@ func draw(ui: Control) -> void:
 	var L: Array = LINES[line]; var j: bool = L[0] == "j"
 	D.uge.talk(ui, text_box(), "Жангар" if j else ("Мөнх" if line > 6 else "Хүү"), Color(0.16, 0.30, 0.62) if j else Color(0.68, 0.36, 0.10), j, rows, L[1].length() if full else int(who().face.at), full, t)
 var word := ""; var word_t := 0.0     # явж байхад хэлэх ганц өгүүлбэр: тоглолт зогсохгүй
-func bark(s: String) -> void: word = s; word_t = 0.0; body.face.mood = "wow"; body.face.speak(s)
+func bark(s: String) -> void: s = Yaria.text(s); word = s; word_t = 0.0; body.face.mood = "wow"; body.face.speak(s)
 func murmur(ui: Control) -> void:
 	if word == "": return
 	var k: float = D.u(); var z := 16.0; var w: float = D.font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, int(z * k)).x + 34 * k; var p: Vector2 = D.at(body.position + Vector3(0, 1.12, 0)) if not D.cam.is_position_behind(body.position) else Vector2(D.size.x / 2, D.size.y * .6)

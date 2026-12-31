@@ -3,6 +3,7 @@
 # Хөгжим: music() шийднэ. Тусгай үзэгдэлд D.duu.song = "нэр" (эсвэл "none" чимээгүй) гэвэл түүнийг тоглоно, "" бол буцаад өөрөө.
 extends Node
 const MAP := preload("res://duu_map.gd")
+const Yaria := preload("res://yaria.gd")
 # үйлдэл -> [[дуу, чанга, өндөр, хойшлуулах], ...]
 const ACT := {"power": [["charge", .9, .75, 0.0], ["swing_big", 1.0, .85, .56], ["slam", .8, 1.2, .64]], "hit1": [["swing", .75, 1.0, .07]], "hit2": [["swing", .75, 1.12, .06]], "stab": [["swing", .85, 1.3, .10]], "spin": [["swing_big", .7, 1.15, .09], ["swing", .6, .9, .22]], "smash": [["hop", .5, 1.0, .10], ["swing_big", 1.0, .92, .34], ["slam", .5, 1.45, .45]], "hit3": [["swing_big", .9, 1.0, .16]], "roll": [["roll", .7, 1.0, 0.0]], "hop": [["hop", .6, 1.0, 0.0]], "flip": [["hop", .7, 1.0, 0.0], ["swing", .25, .7, .25]], "draw": [["draw", .8, 1.0, .06]], "sheath": [["sheath", .6, 1.0, .50]], "hurt": [["hurt", .85, 1.0, 0.0], ["hit", .35, .8, 0.0]], "down": [["hurt", 1.0, .85, 0.0], ["fall", .9, 1.0, .45]], "vault": [["climb", .8, 1.0, .1]]}
 # мангас бүр өөрийн дуутай: navch, yast, ervee, mogoi, hojuul, aalz, caw (хэрээ), croak (мэлхий), avarga; төгсгөлдөө _s, yelp нь богино хэсэг. roar, rage, growl Урт цагаан мангас
@@ -47,7 +48,7 @@ func _all(L: Array, f := 1.0) -> void: for s in L: play(s[0], s[1] * f, s[2], s[
 func near(p: Vector3, r: float) -> float: return clampf(1.0 - D.hero.position.distance_to(p) / r, 0.0, 1.0)
 
 func _process(d: float) -> void:
-	clock += d; _hero(); _foes(); _things(); _music(d); if hush > 0: hush -= 1
+	clock += d; _hero(); _foes(); _things(); _yaria(); _music(d); if hush > 0: hush -= 1
 func _again(k: String, a: String, t: float) -> bool:   # үйлдэл шинээр эхэлсэн үү (нэртэй нь дахин эхэлсэн ч)
 	var o: Array = was.get(k, [a, t]); was[k] = [a, t]; return a != "" and (o[0] != a or t < o[1])
 func ground() -> String:
@@ -122,6 +123,27 @@ func _things() -> void:
 		var v := 1.0 if D.fight else near(H.position, 9.0)
 		if ch("gait", H.gait) and H.gait == "rear" or up("kick", 1.0 if G.aid == "scene" and G.ride > .5 and H.visible else 0.0, 0.5): play("neigh", 0.8 * maxf(v, 0.4))
 		if H.gait in ["walk", "trot"] and ch("hoof", int(H.ph * (4.0 if H.gait == "walk" else 2.0))) and v > 0.05: play("hoof", 0.45 * v)
+
+# ---- дүрүүдийн яриа (yaria.gd): одоо хэлж байгаа мөр солигдоход өмнөх дуу зогсоод шинэ нь эхэлнэ
+func spoken() -> Array:   # [бичвэр, аль мөр, дараагийн бичвэр]
+	var M: Node3D = D.munkh; if M.talking(): return [M.LINES[M.line][1], "m%d" % M.line, _after(M.LINES, M.line)] if M.line >= 0 and M.line < M.LINES.size() else ["", "", ""]
+	for s in D.plays: if s.on:
+		if s.has_method("talking") and s.talking() and s.has_method("L_"): return [str(s.L_()[1]), str(s.name, s.scene, s.line), _after(s.play, s.line)]
+		var w := str(s.get("doc")) if s.get("doc") else ""; return [w, "d" + w, ""]
+	return [M.word, "w" + M.word, ""]
+func _after(L: Array, i: int) -> String:   # дараагийн дуутай мөр: урьдчилж татна
+	for l in L.slice(i + 1): if Yaria.clip(str(l[1])) != "": return Yaria.clip(str(l[1]))
+	return ""
+var saying := ""; var loose := false
+func _yaria() -> void:
+	var S := spoken(); if not ch("said", S[1]): return
+	var n: String = Yaria.clip(S[0]) if hush <= 0 else ""
+	if S[0] == "" and S[1] in ["d", "w"] and saying != "" and loose: return   # тоглолт зогсоодоггүй үг: бичвэр нь алга болсон ч дуугаа дуусгана
+	loose = S[1].left(1) in ["d", "w"]
+	if n == "" and saying == "": return
+	saying = n
+	if js: js.talk(n, S[2])
+	else: log.append([Engine.get_process_frames(), "@" + n, 1.0, 1.0, 0.0])
 
 # ---- хөгжим, орчны чимээ. Зэрэг ганц хөгжим; орчны чимээ нэг дор 2-3-аас илүүгүй
 func place() -> String:   # чөлөөтэй хэсэх үеийн хөгжим

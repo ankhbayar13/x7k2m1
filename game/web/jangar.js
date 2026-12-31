@@ -50,6 +50,18 @@
       if (v <= 0) L.off = setTimeout(() => { if (loud() > 0 || !L.src) return; L.at = n === 'fight' || n === 'boss' ? 0 : pos(ctx.currentTime - L.t0, m); L.src.stop(); L.src.disconnect(); L.g.disconnect(); L.src = null; if (m[4]) L.buf = null; }, L.fade * 1000 + 200);
     };
     const loop = (n, v, fade) => { const L = loops[n] = loops[n] || {}; L.v = v; L.fade = fade; spin(n); };
+    // дүрийн яриа: нэг дор нэг л хүн. n '' бол зогсооно; next дараагийн мөрийн дууг урьдчилж татна. Файл нь yaria/нэр.mp3, байхгүй бол бичвэр л гарна
+    const YARIA = @YARIA@; let voice = null, turn = 0;
+    const talk = (n, next) => {
+      const my = ++turn; if (voice) { const o = voice; voice = null; const t = ctx.currentTime; o.g.gain.setValueAtTime(1, t); o.g.gain.linearRampToValueAtTime(0, t + .06); o.s.stop(t + .08); }
+      if (!ctx) return; const f = (q) => 'yaria/' + q + '.mp3';
+      if (YARIA.includes(n)) load(f(n), 32000).then((b) => {
+        if (my !== turn || ctx.state !== 'running') return;
+        const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = 1; s.connect(g); g.connect(bus.duu); const v = voice = { s, g };
+        s.onended = () => { g.disconnect(); if (voice === v) voice = null; }; s.start(0);
+      }).catch((e) => console.error(e));
+      if (YARIA.includes(next)) get_(f(next)).catch(() => {});
+    };
     const levels = (h, d) => { amount = { hogjim: h * h, duu: d * d }; for (const k in bus) bus[k].gain.setTargetAtTime(amount[k], ctx.currentTime, .03); };
 
     // ---- хадгалалт: энэ хөтөчид (localStorage) ба claude.ai бүртгэлд (db). iPhone Safari энд хөтөчийнхийг хаагдмагц арчдаг тул бүртгэлийнх нь үндсэн
@@ -84,7 +96,7 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) { flush(); if (ctx) ctx.suspend().catch(() => {}); } else if ((live || title || seen) && ctx) ctx.resume().catch(() => {}); });
     window.addEventListener('pagehide', flush);
     return {
-      play, loop, soon, ner, see, quiet, levels, save, title: () => {}, shown: () => {},
+      play, loop, soon, talk, ner, see, quiet, levels, save, title: () => {}, shown: () => {},
       bind: (f) => { godot = f; }, settings: () => (set ? JSON.stringify(set) : ''), saveSettings: (t) => { set = JSON.parse(t); put(SET, set); push(); },
       where: () => (ok ? 'cloud' : ls ? 'local' : 'none'),
       // хуудасны тал

@@ -16,12 +16,16 @@ font = f"@font-face{{font-family:Ner;font-display:block;src:url(data:font/woff2;
 W = f'{here}/../web'
 DUU = os.environ.get('JANGAR_DUU', '/mnt/project-files/jangar/duu_web')
 for f in ['duu.mp3'] + [q[0] for q in json.load(open(f'{W}/duu/duu.json'))['loops'].values()]: shutil.copy(f'{DUU}/{f}', f'{O}/{f}')
+V = sorted(f[:-4] for f in os.listdir(f'{DUU}/yaria') if f.endswith('.mp3')) if os.path.isdir(f'{DUU}/yaria') else []   # дүрүүдийн яриа (yaria.gd, tools/build_yaria_duu.py)
+if V: os.makedirs(f'{O}/yaria', exist_ok=True)
+else: print('duu_web/yaria алга: яриа дуугүй гарна')
+for f in V: shutil.copy(f'{DUU}/yaria/{f}.mp3', f'{O}/yaria/{f}.mp3')
 if os.path.exists(f'{O}/index.js'):
     j = open(f'{O}/index.js').read(); old, new = 'if(typeof requestAnimationFrame=="function"){requestAnimationFrame(func);return}', 'jangarRaf(func);return;'
     if 'jangarRaf' not in j:
         assert j.count(old) == 1 and j.count('_emscripten_get_now=()=>performance.now()') == 1, 'index.js changed'
         open(f'{O}/index.js', 'w').write(j.replace(old, new).replace('_emscripten_get_now=()=>performance.now()', '_emscripten_get_now=()=>jangarNow()'))
-t = open(f'{W}/index.html').read().replace('@JANGAR@', open(f'{W}/jangar.js').read().rstrip().replace('@DUU@', open(f'{W}/duu/duu.json').read().strip()))
+t = open(f'{W}/index.html').read().replace('@JANGAR@', open(f'{W}/jangar.js').read().rstrip().replace('@DUU@', open(f'{W}/duu/duu.json').read().strip()).replace('@YARIA@', json.dumps(V)))
 w, g = 'engine.wasm.gz.b64.txt', 'game.pck.gz.b64.txt'
 for a, b in {'@FONT@': font, '@RED@': uri(plate('#b3202a', '#6d0d14')), '@BLUE@': uri(plate('#1f4c86', '#10264c')), '@PLAY@': uri(play), '@KINO@': str(os.path.getsize(f'{O}/kino.mp4')),
              '@FILES@': f"{{ 'index.wasm': ['{w}', {size(6, w)}], 'index.pck': ['{g}', {size(5, g)}] }}", '@SIZES@': f"{{ 'index.pck': {pck}, 'index.wasm': {wasm} }}"}.items(): t = t.replace(a, b)

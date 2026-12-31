@@ -6,6 +6,7 @@ extends Node3D
 const F := preload("res://field.gd")
 const H3 := preload("res://d3/hongor3d.gd")
 const T3 := preload("res://d3/tseej3d.gd")
+const Yaria := preload("res://yaria.gd")
 const YELLOW := Color(1.0, 0.85, 0.47)
 const TAG := {"j": ["Жангар", Color(0.16, 0.30, 0.62), 108.0], "m": ["Мөнх", Color(0.68, 0.36, 0.10), 108.0], "h": ["Хонгор", Color(0.62, 0.13, 0.11), 112.0], "s": ["Алтанцээж", Color(0.13, 0.36, 0.24), 142.0], "w": ["Аврагдсан эмэгтэй", Color(0.20, 0.38, 0.30), 196.0], "n": ["Наймаачин", Color(0.12, 0.38, 0.40), 136.0]}
 var D: Node
@@ -33,7 +34,7 @@ func begin(n: String, L: Array) -> void:   # L хоосон бол яриагү�
 		if pair(): D.munkh.body.armed = false; D.munkh.body.duck = 0.0; D.munkh.body.lift = 0.0
 		for q in D.foes.all: if q.guard == "" and not q.big: q.visible = false   # ярианд тэнүүлч мангас харагдахгүй; дараа нь foes.gd өөрөө гаргана
 		aim = D.cam.position - D.cam.global_basis.z * D.dist; far = D.dist; turn = 0.0; lift = D.tilt
-	scene = n; on = true; play = L; line = -1; t = 0.0; st = 0.0
+	scene = n; on = true; play = Yaria.fix(L); line = -1; t = 0.0; st = 0.0
 	if not L.is_empty(): next()
 	D.ui.queue_redraw()
 func talking() -> bool: return line >= 0 and line < play.size()
@@ -120,7 +121,7 @@ var doc_who := "m"; var doc_t := 0.0
 func choice_box(i: int) -> Rect2: var k: float = D.u(); var n: int = L_()[4].size(); var w := minf(232 * k, (D.size.x - 60 * k) / n - 14 * k); var r: Rect2 = D.munkh.text_box(); return Rect2(D.size.x / 2 + (i - (n - 1) / 2.0) * (w + 18 * k) - w / 2, r.end.y + 12 * k, w, 48 * k)
 func pill(ui: Control, r: Rect2, s: String, sel := false, z := 17) -> void: D.uge.pill(ui, r, s, sel, z)
 func say(s: String, w := "m") -> void:   # оньсогын дундах үг: тоглолт зогсохгүй
-	doc = s; doc_who = w; doc_t = 0.0; for c in cast(): c.face.hush()
+	s = Yaria.text(s); doc = s; doc_who = w; doc_t = 0.0; for c in cast(): c.face.hush()
 	who_is(w).face.speak(s)
 func strip_box() -> Rect2: var k: float = D.u(); var w := minf(D.size.x - 60 * k, 620 * k); return Rect2((D.size.x - w) / 2, D.size.y - 72 * k, w, 58 * k)
 func strip(ui: Control) -> void:
