@@ -1,0 +1,48 @@
+config_version=5
+
+[application]
+
+config/name="Жангар"
+run/main_scene="res://demo.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="jangar_pc"
+config/icon="res://pc/tex/icon.png"
+config/features=PackedStringArray("4.5", "Mobile")
+
+[autoload]
+
+Pc="*res://pc/pc.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[rendering]
+
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=false
+anti_aliasing/quality/msaa_3d=2
+
+[shader_globals]
+
+cloud_tex={
+"type": "sampler2D",
+"value": "res://pc/tex/uul_suuder.png"
+}
+cloud={
+"type": "vec4",
+"value": Vector4(0, 0, 0.062, 0.52)
+}
+detail={
+"type": "float",
+"value": 1.0
+}
+day={
+"type": "float",
+"value": 1.0
+}
