@@ -107,6 +107,6 @@ static func face(c: String) -> String:   # царай: хөдөлдөг нүд, 
 	return MARK + c.substr(0, i) + "vec3 o = texture(orm, UV2).rgb; ALBEDO = pow(max(c, vec3(0.)) * vec3(.81, .77, .78), vec3(2.2)) * (.62 + .38 * smoothstep(.15, .85, o.r)); AO = o.r; AO_LIGHT_AFFECT = .2; ROUGHNESS = .54; SPECULAR = .4;\n	if (detail > .5) { NORMAL_MAP = texture(pore, UV * 7.).rgb; NORMAL_MAP_DEPTH = .28; }\n	EMISSION = vec3(1., .5, .12) * glow_ * (.10 + .95 * pow(1. - max(dot(normalize(NORMAL), VIEW), 0.), 1.6));\n}"
 static func _fx(c: String) -> String:   # эффект: гэрэлгүй хэвээр, өнгийг шугаман болгоно
 	if c.contains("uniform float rows"):   # хар манангийн цагираг (haar.gd): ил газар намхан, дээгүүр нь тэнгэр, уул харагдана
-		c = c.replace("uniform float rows", "global uniform float day; uniform float rows").replace("up * 1.02, up * .55 - .1, h)", "up * mix(1.02, .40, day), up * mix(.45, .06, day) - .1, h)").replace("ALPHA = k * .985", "ALPHA = k * mix(.96, .86, day)")
+		c = c.replace("uniform float rows", "global uniform float day; uniform float rows").replace("up * 1.02, up * .55 - .1, h)", "up * mix(1.02, .86, day), up * mix(.45, .34, day) - .1, h)").replace("ALPHA = k * .985", "ALPHA = k * mix(.98, .96, day)")
 	if c.contains("o.x += sin(TIME * .13 + id) * .5"): var q := c.rfind("}"); c = c.substr(0, q) + " ALPHA *= .40; }" + c.substr(q + 1)   # Алтанцээжийн чөлөөний манан
 	var i := c.rfind("}"); return c.substr(0, i) + " ALBEDO = pow(max(ALBEDO, vec3(0.)), vec3(2.2)); }" + c.substr(i + 1)

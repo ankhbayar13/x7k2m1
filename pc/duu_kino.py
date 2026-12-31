@@ -14,7 +14,7 @@ for k, m in J['loops'].items():
     o = f'{O}/pc/duu/~{k}.ogg'
     if old(o, f'{D}/{m[0]}'): ff('-i', f'{D}/{m[0]}', '-t', m[2], '-ar', 44100, '-c:a', 'libvorbis', '-q:a', 5, o); n += 1
 shutil.copy(f'{G}/web/duu/duu.json', f'{O}/pc/duu/duu.json')
-# яриа: yaria.gd LINE. Файл нь duu_web/yaria/b1_01.mp3, эсвэл төслийн yaria_duu_12-31/heseg1/zaigui/yaria_027_*.mp3 (b1_NN = 26 + NN-р мөр)
+# яриа: yaria.gd LINE. Файл нь duu_web/yaria/нэр.mp3; алга бол төслийн yaria_duu_12-31/heseg1/zaigui/-аас (b1_NN = 26 + NN-р мөр)
 for q in sorted(set(re.findall(r'"(b\d+_\d+)"', open(f'{G}/yaria.gd').read()))):
     src = f'{D}/yaria/{q}.mp3'
     if not os.path.exists(src):
