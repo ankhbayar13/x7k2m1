@@ -27,7 +27,7 @@ func _added(n: Node) -> void:
 func _begin() -> void:
 	_bind()
 	if land and is_instance_valid(land): land.queue_free()
-	kam = Kamer.new(); kam.P = self; kam.D = D; land = Orchin.new(); land.P = self; land.D = D; D.add_child(land); nut = Nutag.new(); nut.P = self; nut.D = D; D.field.add_child(nut); var g := Grafik.new(); g.P = self; g.D = D; D.gfx.queue_free(); D.gfx = g; D.add_child(g); g.set_level()
+	kam = Kamer.new(); kam.P = self; kam.D = D; land = Orchin.new(); land.P = self; land.D = D; D.add_child(land); nut = Nutag.new(); nut.P = self; nut.D = D; D.field.add_child(nut); var g := Grafik.new(); g.P = self; g.D = D; D.gfx.queue_free(); D.gfx = g; D.add_child(g); g.set_level(); preload("res://pc/mur.gd").fix(self, D)
 func _dress() -> void:
 	for n in fresh: if is_instance_valid(n): _node(n); all.append(n)
 	fresh.clear()
@@ -114,5 +114,6 @@ func _body(n: Node, m: ShaderMaterial) -> bool:
 	m.shader = BIET; m.set_shader_parameter("gild", 1.0 if who in ["jangar", "hongor"] else 0.0); for k in [["alb", "a"], ["nrm", "n"], ["orm", "o"]]: m.set_shader_parameter(k[0], t("%s_%s.webp" % [who, k[1]]))
 	return true
 func _mat(_n: GeometryInstance3D, m: ShaderMaterial) -> void:
+	if m.shader.code.contains("float claw") and _n is MeshInstance3D: var U: PackedVector2Array = _n.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]; m.set_shader_parameter("len", U[-1].y)
 	var s := m.shader; var k := Tur.kind(s.code); s.code = Tur.turn(s.code); s.set_meta("k", k)
 	for n in ["had_a", "had_n", "uvs_a", "uvs_n", "shoroo_a", "shoroo_n"]: if s.code.contains("uniform sampler2D " + n): RenderingServer.shader_set_default_texture_parameter(s.get_rid(), n, t(n + ".png").get_rid())

@@ -2,7 +2,7 @@
 # Мод: mod.glb (tools/mod.py) ижил нэртэй загвараар солино. Өвс: 4 м-ийн нүд, өндөр, нягтыг зургаас нь шэйдэр өөрөө уншина (CPU зардалгүй).
 extends Node3D
 const Tur := preload("res://pc/tur.gd")
-const TINT := {"pine": Color(1.0, 1.0, .92), "scots": Color(1.0, 1.0, .95), "larchy": Color(1.25, .92, .42), "larchg": Color(.80, .92, .52), "birch": Color(.98, .86, .50), "bush": Color(.95, .86, .62), "fern": Color(.95, .86, .60), "leaf": Color(.95, 1.02, .70), "husk": Color(1.0, .74, .40), "dead": Color(1, 1, 1)}
+const TINT := {"pine": Color(1.0, 1.0, .92), "scots": Color(1.0, 1.0, .95), "larchy": Color(1.16, .84, .42), "larchg": Color(.70, .74, .44), "birch": Color(.88, .74, .43), "bush": Color(.95, .86, .62), "fern": Color(.95, .86, .60), "leaf": Color(.84, .84, .56), "husk": Color(1.0, .74, .40), "dead": Color(1, 1, 1)}
 const STONE := ["rock", "step", "crag"]      # зөвхөн хэлбэр нь солигдоно, шэйдэр нь тоглоомынх
 const CELL := 4.0
 var P: Node; var D: Node; var F: Node3D
@@ -40,7 +40,8 @@ func swap(n: MeshInstance3D) -> bool:   # ганцаараа байгаа мод
 func _leaf(o: ShaderMaterial, k: String) -> ShaderMaterial:
 	var c := Tur.leaf(o.shader.code); if not leafs.has(c): leafs[c] = Shader.new(); leafs[c].code = c
 	var m := ShaderMaterial.new(); m.shader = leafs[c]; for u in ["grow", "sway", "tall", "wide", "glow", "lamp", "wave", "reach", "air", "dawn", "bow"]: m.set_shader_parameter(u, o.get_shader_parameter(u))
-	m.set_shader_parameter("alb", P.t("mod.png")); m.set_shader_parameter("hue", TINT[k]); F.mats.append(m); return m
+	m.set_shader_parameter("alb", P.t("mod.png")); m.set_shader_parameter("hue", TINT[k]); m.set_shader_parameter("lift", 0.0 if k in ["bush", "fern", "dead"] else 1.0);   # тулаанд цагираг доторх модны доод мөчир арилж, тойрог, мангас халхлагдахгүй
+	F.mats.append(m); return m
 
 # ---- өндөр, нягтын зураг
 var hmap: ImageTexture; var mmap: ImageTexture; var box: Vector4
@@ -56,6 +57,7 @@ func _maps() -> void:
 		for j in range(maxi(0, int((c.y - r - M.z) / s)), mini(nz - 1, int((c.y + r - M.z) / s) + 2)): for i in range(maxi(0, int((c.x - r - M.x) / s)), mini(nx - 1, int((c.x + r - M.x) / s) + 2)):
 			var l := c.distance_to(Vector2(M.x + i * s, M.z + j * s)); if l < r: a[(j * nx + i) * 4] = int(a[(j * nx + i) * 4] * smoothstep(r - .35, r, l))
 	for q in F.solid: if q[1] > .34 and q[1] < 4.0: bare.call(q[0], q[1] + .2)
+	for r in D.mur.lane: for j in 3: var c: Curve2D = r[j][1]; for i in 22: var e := .5 + i * .25; var p := c.sample_baked(e); var t := (c.sample_baked(e + .08) - c.sample_baked(e - .08)).normalized(); bare.call(p + Vector2(-t.y, t.x) * (.52 if j != 0 else -.52), .62)   # мөрний тааврын чирсэн зураас өвсөнд дарагдахгүй
 	hmap = ImageTexture.create_from_image(Image.create_from_data(nx, nz, false, Image.FORMAT_RF, h.to_byte_array())); mmap = ImageTexture.create_from_image(Image.create_from_data(nx, nz, false, Image.FORMAT_RGBA8, a)); box = Vector4(M.x - s / 2, M.z - s / 2, nx * s, nz * s)
 
 # ---- өвс

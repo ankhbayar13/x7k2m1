@@ -50,4 +50,6 @@ func set_ring(c: Vector3, rr: float, tall_: float) -> void:
 			if i < SEG: for j in W.size() - 1: var k := o + i * W.size() + j; I.append_array([k, k + 1, k + W.size(), k + 1, k + W.size() + 1, k + W.size()])
 	_mesh(skirt.mesh, V, U, C, I); custom_aabb = AABB(c - Vector3(rr + 12.0, 4.0, rr + 12.0), Vector3(rr * 2.0 + 24.0, tall_ + 8.0, rr * 2.0 + 24.0)); skirt.custom_aabb = custom_aabb; _u("mid", c); _u("rad", rr); _u("tall", tall_); _u("soft", 0.0 if int(D.menu.o.gfx) == 0 else 1.0)
 func _u(n: String, v: Variant) -> void: for m in mats: m.set_shader_parameter(n, v)
-func show_(k: float, eye: Vector3) -> void: up = k; visible = k > 0.001; if visible: _u("up", k); _u("eye", eye); _u("mad", mad)
+func show_(k: float, eye: Vector3) -> void:
+	up = k; visible = k > 0.001; RenderingServer.global_shader_parameter_set("ring", Vector4(mid.x, mid.z, r, k))
+	if visible: _u("up", k); _u("eye", eye); _u("mad", mad)

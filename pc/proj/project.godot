@@ -47,3 +47,7 @@ day={
 "type": "float",
 "value": 1.0
 }
+ring={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
