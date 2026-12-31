@@ -33,7 +33,7 @@ func _low(c: Camera3D, T: Node) -> void:   # жижиг тулаан: камер
 var say := 0.0
 func _talking() -> bool: return D.munkh.talking() or D.tseej.on and D.tseej.talking() or D.hongor.on and D.hongor.talking() or D.plays.any(func(s): return s.on and s.has_method("talking") and s.talking())
 func _talk(c: Camera3D, d: float) -> void:   # яриа: хүрээ хэвээр, харин доороос харна. Ард нь тэнгэр, уул, мод гарна
-	say = move_toward(say, 1.0 if _talking() else 0.0, d / .8); if say <= 0.0 or roam() or D.side or D.tilt > 20.0 or D.tilt < -2.0: return
+	say = move_toward(say, 1.0 if _talking() and not (D.road.on and D.road.scene in ["edge", "go"]) else 0.0, d / .8); if say <= 0.0 or roam() or D.side or D.tilt > 20.0 or D.tilt < -2.0: return
 	var g := c.global_transform; var piv: Vector3 = g.origin - g.basis.z * D.dist; var a := deg_to_rad(12.0) * smoothstep(0.0, 1.0, say); var b: Basis = g.basis.rotated(g.basis.x, a); var e: Vector3 = piv + b.z * D.dist
 	var y: float = D.Field.height(e.x, e.z) + .30; if e.y < y: e.y = y; b = Basis.looking_at(piv - e, Vector3.UP)
 	c.global_transform = Transform3D(b, e)

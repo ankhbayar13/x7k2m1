@@ -67,6 +67,10 @@ func _process(d: float) -> void:
 	if warm > 0: warm -= 1; if warm == 0: _ice(true)   # энэ хооронд beldel.gd бүх шэйдэрийг бэлдэнэ
 	if land and D and is_instance_valid(D) and D.is_inside_tree() and is_instance_valid(land) and not D.menu.on and not ice: kam.step(d); land.step(d); var c: Transform3D = D.cam.global_transform; nut.step(c.origin, D.hero.position if c.basis.z.y > .5 else c.origin - c.basis.z * 7.0)
 
+func _pass(n: MeshInstance3D) -> void:   # ойн захын уулын ам: цаасан уулын оронд tools/uul_am.py-ийн зураг. Саварын сүүдэр хэвээр
+	var q := QuadMesh.new(); q.size = Vector2(140, 51); q.center_offset = Vector3(0, 17, -4.5); n.mesh = q; n.set_meta("pc", true); n.set_meta("k", "fx")
+	var m := ShaderMaterial.new(); m.shader = Shader.new(); m.shader.code = "shader_type spatial; render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled; uniform sampler2D pic : source_color, filter_linear_mipmap, repeat_disable; void fragment(){ vec4 c = texture(pic, UV); ALBEDO = mix(c.rgb, vec3(.62, .56, .50), .04 + .20 * smoothstep(.35, .85, UV.y)); ALPHA = c.a; }"
+	m.set_shader_parameter("pic", t("uul_am.webp")); n.material_override = m; n.sorting_offset = -100.0
 func _nums(d: float) -> void:   # хохирлын тоо сануулгыг ("Үсэр!") халхлахгүй: доошоо гулсана
 	var T: Node3D = D.f3; if not T.on or T.m == null or T.m.big or T.HINT.get(T.m.act, "") == "": return
 	for n in D.nums:
@@ -75,6 +79,7 @@ func _nums(d: float) -> void:   # хохирлын тоо сануулгыг ("�
 		var q := minf(d * 5.0, .62 - float(n[5])); n[0].y -= q; n[5] += q
 func _node(n: GeometryInstance3D) -> void:
 	if n.has_meta("pc") or n.material_override is ShaderMaterial and n.material_override.shader and n.material_override.shader.resource_path.begins_with("res://pc/"): return
+	if n is MeshInstance3D and n.mesh and n.mesh.resource_name == "zam_uul": _pass(n); return
 	if n is MeshInstance3D and nut and n.mesh and n.mesh.resource_name.begins_with("forest_") and nut.swap(n): return
 	if n is MeshInstance3D and n.mesh is ArrayMesh and n.mesh.resource_name in SOFT and not n.mesh.has_meta("soft"): n.mesh.set_meta("soft", true); _soft(n.mesh)
 	elif n is MultiMeshInstance3D and n.multimesh and n.multimesh.mesh is ArrayMesh and n.multimesh.mesh.resource_name in SOFT and not n.multimesh.mesh.has_meta("soft"): n.multimesh.mesh.set_meta("soft", true); _soft(n.multimesh.mesh)
