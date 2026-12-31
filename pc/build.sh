@@ -8,7 +8,7 @@ for f in "$G"/*.gd "$G"/*.uid "$G"/*.tscn "$G"/env "$G"/d3; do cp -ru "$f" "$O/"
 cp -u "$T"/env/{uvs_a,uvs_n,shoroo_a,shoroo_n,had_a,had_n,uul0,uul1,uul_suuder,arisnuh,boss_a,boss_n,boss_o}.png* "$T"/env/tenger.* "$T"/icon.png* "$O/pc/tex/"
 sed -i 's#res://env/#res://pc/tex/#g' "$O"/pc/tex/*.import
 [ -z "$NEW" ] || find "$O/pc/tex" -name "*.webp.import" -delete   # тохиргоо нь өөрчлөгдсөн бол дахин импортлоно
-(cd "$H/proj" && find . -type f ! -name "*.import" -exec cp --parents -u {} "$O/" \; ; find . -name "*.import" -exec cp --parents -n {} "$O/" \;)   # Godot .import дотор зам нэмж бичдэг тул дарахгүй
+(cd "$H/proj" && find . -type f ! -name "*.import" | while read -r f; do cmp -s "$f" "$O/$f" || cp --parents "$f" "$O/"; done; find . -name "*.import" -exec cp --parents -n {} "$O/" \;)   # Godot .import дотор зам нэмж бичдэг тул дарахгүй. Бусад файлыг агуулгаар нь тулгаж тавина: цэвэр хавтсанд game/-ийн хувь нь «шинэ» огноотой болж proj/-ийн дүр, манан орохгүй үлддэг байсан
 N=; if [ -f "$K/kino.mp4" ] && [ -f "$D/duu.mp3" ]; then M=$(python3 "$H/duu_kino.py" "$O" "$K" "$D" "$Y"); echo "$M" | grep -q " 0 шинэ" || N=1; else echo "кино, дуу алга: дуугүй, шууд тоглоомоос эхэлнэ"; fi
 [ -d "$O/.godot" ] && [ -z "$NEW$N" ] || godot --headless --path "$O" --import 2>&1 | grep -iE "error" || true
 [ -z "$2" ] && exit 0
