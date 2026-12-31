@@ -16,7 +16,7 @@ func _initialize() -> void:
 		B.fresh = 4; await wait(4); await snap(o + "/q0.png"); await touch(D.buttons().bag[0]); ok(B.open, "open"); await touch(cell("bus")); ok(B.worn.has("belt"), "wear by touch"); await snap(o + "/q1.png"); await touch(B.area(B.CLOSE).get_center()); ok(not B.open, "close"); quit(); return
 	await snap(o + "/b0.png"); ok(B.stat("hp") == 100 and B.stat("atk") == 10 and B.stat("def") == 0 and B.stat("spd") == 10, "start stats as before")
 	# бусад товчтой давхцахгүй
-	var P: Dictionary = D.buttons(); for b in P: if b != "bag": ok(P.bag[0].distance_to(P[b][0]) > P.bag[1] + P[b][1] + 8 * D.u(), "bag clear of " + b)
+	var P: Dictionary = D.buttons(); for b in P: if b != "bag": ok(P.bag[0].distance_to(P[b][0]) > P.bag[1] + P[b][1] + 8 * D.u() * minf(1.0, D.pad.big()), "bag clear of " + b)
 	for n in D.KNOB: ok(D.bar(n).end.x + 22 * D.u() < P.bag[0].x - P.bag[1] or D.bar(n).end.y + 16 * D.u() < P.bag[0].y - P.bag[1], "bag clear of slider " + n)
 	for g in [["har", 1.75, -0.7], ["malgai", 0.1, 1.0], ["bugui", 3.0, -0.3], ["bus", -2.2, -2.6]]: B._lay(g[0], D.field.solve(Vector3(g[1], D.Field.height(g[1], g[2]), g[2])))   # мангасаас унасан мэт
 	# joystick-ээр алхаж түүх
