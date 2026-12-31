@@ -718,24 +718,27 @@ func input(ev: InputEvent) -> void:
 func draw(ui: Control) -> void:
 	_paint(ui); if D.menu.on: D.own = true; D.menu.draw(ui); D.own = false
 func _paint_boss(ui: Control, k: float, hint: String) -> void:
-	var c := Vector2(D.size.x / 2, 0); var F_: Dictionary = B.fell
-	if haste_ > 0.0 or counter > 0.0 and dodged < 1.0: var a := clampf(haste_ * 3.0, 0.0, 1.0); ui.draw_rect(Rect2(Vector2.ZERO, D.size), Color(0.20, 0.24, 0.34, 0.34 * a)); if a > 0.0: D._text("Төгс бултлаа!", c + Vector2(0, 150 * k), 26, Color(1.0, 0.86, 0.45, a))
+	var A: Vector2 = D.hud.mid(300 * k); var c := Vector2(A.x, 0); var F_: Dictionary = B.fell
+	if haste_ > 0.0 or counter > 0.0 and dodged < 1.0: var a := clampf(haste_ * 3.0, 0.0, 1.0); ui.draw_rect(Rect2(Vector2.ZERO, D.size), Color(0.20, 0.24, 0.34, 0.34 * a)); if a > 0.0 and D.zaa.brief("w:tugs", 1.6): D._text("Төгс бултлаа!", c + Vector2(0, 150 * k), 26, Color(1.0, 0.86, 0.45, a))
 	if D.mhp > 0.0 and state == "fight":
-		var w := 300 * k; D._text(D.foes.DATA[m.kind].name, c + Vector2(0, 16 * k), 15, Color(1, 0.90, 0.80)); D._gauge(Rect2(c + Vector2(-w / 2, 27 * k), Vector2(w, 10 * k)), D.mhp / full, Color(0.86, 0.22, 0.18))
+		var w := A.y; D._text(D.foes.DATA[m.kind].name, c + Vector2(0, 16 * k), 15, Color(1, 0.90, 0.80)); D._gauge(Rect2(c + Vector2(-w / 2, 27 * k), Vector2(w, 10 * k)), D.mhp / full, Color(0.86, 0.22, 0.18))
 		if D.over <= 0.0 and hint != "" and F_.is_empty(): D._text(hint, c + Vector2(0, 74 * k), 27, Color(0.70, 0.95, 0.50) if hint.ends_with("цохь!") else Color(1, 0.55, 0.3))
 		if B.hidden and m.vanish > 0.5:
 			var p: Vector3 = m.crown(); if B.hide_ > 1.0 and (D.cam.is_position_behind(p) or not Rect2(Vector2.ZERO, D.size).has_point(D.at(p))): var x: float = right().dot(to); var q := Vector2(D.size.x - 40 * k if x > 0.0 else 40 * k, D.size.y * 0.42); var s := signf(x) if x != 0.0 else 1.0; ui.draw_colored_polygon(PackedVector2Array([q + Vector2(16 * s, 0) * k, q + Vector2(-10 * s, -16) * k, q + Vector2(-10 * s, 16) * k]), Color(1, 0.30, 0.2))
 	B.draw(ui, k)
 	if B.flying() and not F_.won:   # модноос бултах тэмдэг: хугацаа нь цагираг болж багасна
-		var q: float = clampf(F_.t / B.FLY, 0.0, 1.0); var p := Vector2(D.size.x * 0.70, D.size.y * 0.28); var g_: Array = D.pad.live(buttons()).dodge; D.pad.aura(g_[0], g_[1] * (1.02 + 0.08 * sin(F_.real * 16.0)), Color(1, 0.80, 0.35)); var z := 1.0 + 0.08 * sin(F_.real * 18.0); D.bi.glow(ui, p, 96 * k * z, Color(0.10, 0.05, 0.05, 0.9)); ui.draw_arc(p, 58 * k * z, -PI / 2, -PI / 2 + TAU * (1.0 - q), 48, Color(1, 0.42, 0.20), 7 * k, true); D._text("Бултах!", p, 27, Color(1, 0.90, 0.62))
+		var q: float = clampf(F_.t / B.FLY, 0.0, 1.0); var p := Vector2(D.size.x * 0.70, D.size.y * 0.28); var g_: Array = D.pad.live(buttons()).dodge; D.pad.aura(g_[0], g_[1] * (1.02 + 0.08 * sin(F_.real * 16.0)), Color(1, 0.80, 0.35)); var z := 1.0 + 0.08 * sin(F_.real * 18.0); D.bi.glow(ui, p, 96 * k * z, Color(0.10, 0.05, 0.05, 0.9)); ui.draw_arc(p, 58 * k * z, -PI / 2, -PI / 2 + TAU * (1.0 - q), 48, Color(1, 0.42, 0.20), 7 * k, true); D.pad.icon(ui, "dodge", p, 40 * k)
+		if D.zaa.brief("w:mod", 12.0): D._text("Бултах!", p + Vector2(0, 78 * k), 24, Color(1, 0.90, 0.62))
 func _paint(ui: Control) -> void:
 	var k: float = D.u()
 	if state in ["in", "out"] or D.trans >= 0.25 and D.trans < 0.75: return
 	for s in D.sparks: D.fx.spark(ui, s, k, 1.1)
 	var cry: bool = plan.get("id", "") == "first" and plan.i == 0 and t < 2.6 and D.over <= 0.0   # анхны тулааны эхэнд зорилгыг нь хэлнэ
 	var W: Dictionary = D.foes.DATA[m.kind]; var hint: String = HINT.get(m.act, "") if m.act != "rest" or m.t < 1.1 else ""; if prey_ and m.act.begins_with("wind"): hint = "Түүнийг цохь!"
-	if not B.on and haste_ > 0.0: var a := clampf(haste_ * 3.0, 0.0, 1.0); ui.draw_rect(Rect2(Vector2.ZERO, D.size), Color(0.20, 0.24, 0.34, 0.30 * a)); D._text("Төгс бултлаа!", Vector2(D.size.x / 2, 150 * k), 26, Color(1.0, 0.86, 0.45, a))
-	if B.on: _paint_boss(ui, k, hint if B == B3 or m.act == "stun" else m.hint() if m.act in m.TELL or m.act in ["stuck", "stagger"] else "")
+	if B.on: hint = hint if B == B3 or m.act == "stun" else m.hint() if m.act in m.TELL or m.act in ["stuck", "stagger"] else ""
+	hint = D.zaa.tell(hint, m.kind) if D.over <= 0.0 and D.mhp > 0.0 and state == "fight" and not (B.on and not B.fell.is_empty()) else ""   # сурсан бол гарахгүй (zaavar.gd)
+	if not B.on and haste_ > 0.0: var a := clampf(haste_ * 3.0, 0.0, 1.0); ui.draw_rect(Rect2(Vector2.ZERO, D.size), Color(0.20, 0.24, 0.34, 0.30 * a)); if D.zaa.brief("w:tugs", 1.6): D._text("Төгс бултлаа!", Vector2(D.size.x / 2, 150 * k), 26, Color(1.0, 0.86, 0.45, a))
+	if B.on: _paint_boss(ui, k, hint)
 	elif D.mhp > 0.0:
 		var w: Vector3 = m.position + Vector3(0, W.tall + 0.08 + m.lift * 0.6, 0); var seen: bool = not D.cam.is_position_behind(w); var p: Vector2 = D.at(w) if seen else Vector2.INF
 		if seen and Rect2(Vector2.ZERO, D.size).grow(-20 * k).has_point(p):
@@ -748,11 +751,10 @@ func _paint(ui: Control) -> void:
 	sling.draw_stars(ui); D.power.draw(ui)
 	for n in D.nums: if not D.cam.is_position_behind(n[0]): D._text(n[1], D.at(n[0]) - Vector2(0, 46 * k * n[2]), n[4] if n.size() > 4 else 28, Color(n[3], 1.0 - smoothstep(0.55, 0.9, n[2])))
 	if D.over > 0.5 and D.trans < 0.45 and not (D.mhp <= 0.0 and more()) and not (B.on and D.over < 0.9): D._text(("Яллаа!" if m.kind != "avarga" else "Зангилаа хагарлаа!") if D.mhp <= 0.0 else "Ялагдлаа", Vector2(D.size.x / 2, 92 * k), 40, D.YELLOW if D.mhp <= 0.0 else Color(0.85, 0.80, 0.95))
-	if mire > 0.0 and D.over <= 0.0: D._text("Торонд орлоо! Бултаж тасал", Vector2(D.size.x / 2, D.size.y - 78 * k), 19, Color(0.92, 0.94, 1.0, minf(1.0, mire * 4.0)))   # мангасын дээрх сануулгатай давхцахгүй, доор
+	if mire > 0.0 and D.over <= 0.0 and D.zaa.brief("w:tor", 10.0): D._text("Торонд орлоо! Бултаж тасал", Vector2(D.size.x / 2, D.size.y - 78 * k), 19, Color(0.92, 0.94, 1.0, minf(1.0, mire * 4.0)))   # мангасын дээрх сануулгатай давхцахгүй, доор
 	if cry: D._text("Хүүг авар!", Vector2(D.size.x / 2, 92 * k), 34, Color(YELLOW_, 1.0 - smoothstep(2.0, 2.6, t)))
 	if B.on and D.over > 0.0 and D.mhp <= 0.0: return   # сүүлийн цохилт: товчгүй, кино шиг
 	D.ard.fight_draw(ui, plan); D.zaa.under(ui); var B_ := buttons(); D.pad.draw_all(ui, B_)
-	var w2 := 190 * k; var q2 := Vector2(D.size.x / 2 - w2 / 2 + 12 * k, D.size.y - 34 * k); D._gauge(Rect2(q2, Vector2(w2, 12 * k)), D.hp / D.bag.stat("hp"), Color(0.36, 0.72, 0.30) if D.hp > 30 else Color(0.90, 0.55, 0.18)); D._text("Жангар  %d" % roundi(D.hp), q2 + Vector2(w2 / 2 + 6 * k, -11 * k), 13)
-	var f2 := q2 + Vector2(-20 * k, -2 * k); D.pad.disc(f2, 28.5 * k, Color(0.16, 0.30, 0.52), 0); ui.draw_texture_rect_region(F.Tex.get_tex(), Rect2(f2 - Vector2(25, 26) * k, Vector2(50, 50) * k), F.Tex.FACE)
+	D.hud.draw(ui)
 	D.zaa.over(ui, B_)
 	if D.menu.o.fps: D._text("%d FPS" % roundi(D.fps), Vector2(D.size.x * 0.5, 14 * k), 13)

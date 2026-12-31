@@ -145,7 +145,9 @@ func take() -> bool:   # 3-р үед бие нь хатуу: зогссон үе
 	if m.act != "still" or h.lift < .05 and m.t < .5:
 		if not m.act in ["flinch", "roar", "die"]: D.nums.append([m.position + Vector3(0, 1.7, 0) - f.to * .8, "хатуу", 0.0, Color(.75, .75, .78)]); D.duu.play("clank", .5)
 		return true
-	if h.lift < .05: m.knot_to = 0.0; m.play("roar"); say("Бие биш, зангилааг нь! Дахин хаагдлаа"); return true
+	if h.lift < .05:
+		m.knot_to = 0.0; m.play("roar"); if D.zaa.first("w:zangilaa"): say("Бие биш, зангилааг нь! Дахин хаагдлаа")
+		return true
 	m.knots -= 1; D.mhp = f.full * float(W().stage[1]) * m.knots / m.KNOTS; m.flash = .6; m.knot_to = 0.0; D.sparks.append([p, 0.0, 2, Vector2(.4, 1.0)]); D.stop = .12; D.punch = 1.4; D.foes.shake(1.1); D.fx.burst(p, f.to, "boss", 16, 2.6)
 	for i in 9: D.foes.bits.append({"n": D.foes._thing("stone", p, randf_range(.5, 1.1)), "v": Vector3(randf_range(-2.0, 2.0), randf_range(.6, 3.0), randf_range(-1.6, 1.6)), "t": 0.0})
 	if m.knots > 0: D.duu.play("knot", 1.0); D.nums.append([p, "%d / %d" % [m.KNOTS - m.knots, m.KNOTS], 0.0, D.YELLOW, 36]); m.play("flinch"); f.sling.rest = minf(f.sling.rest, 4.0); return true

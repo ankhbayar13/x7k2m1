@@ -94,7 +94,8 @@ func drop(p: Vector3, big := false) -> void:   # мангас ялсны дар�
 	var h: Vector3 = D.hero.position; var to := p - h; to.y = 0.0; if to.length() < 0.05: to = Vector3.LEFT
 	var best := h; for i in 8:   # Жангараас 0.9 зайд, саадгүй газар
 		var q: Vector3 = D.field.solve(h + to.normalized().rotated(Vector3.UP, i * PI / 4) * 0.9); best = q; if q.distance_to(h) > 0.7 and absf(q.y - h.y) < 0.5: break
-	_lay(n, best, big); lying[-1].append(true); var a := Vector3(p.x, best.y, p.z); lying[-1][1].from = best + (a - best).limit_length(2.2); say("", "Мангасаас алтан уяатай уут уналаа" if big else "Мангасаас уут уналаа"); D.duu.play("cloth", .7, .8)
+	_lay(n, best, big); lying[-1].append(true); var a := Vector3(p.x, best.y, p.z); lying[-1][1].from = best + (a - best).limit_length(2.2); if D.zaa.first("w:uut" + ("_" if big else "")): say("", "Мангасаас алтан уяатай уут уналаа" if big else "Мангасаас уут уналаа")
+	D.duu.play("cloth", .7, .8)
 func say(n: String, s: String) -> void: toast = [n, s, 2.6]
 func quiet() -> bool: return toast.is_empty() and card.is_empty()
 func low() -> float: return 114.0 if not card.is_empty() else 106.0 if not toast.is_empty() else 0.0   # дэлгэцийн дээд голын мэдэгдэл хаа хүрч байгаа (D.u() нэгж)
@@ -217,8 +218,8 @@ func _stats() -> void:
 		var w: float = win.t(v, Vector2(x - 24, 262), 18); win.t("%+d" % diff[s], Vector2(x - 24 + w / 2 + 8, 262), 15, Win.GREEN if diff[s] > 0 else Color(1, .48, .38), 80, -1.0)
 func draw_button(ui: Control, p: Vector2, r: float, own := false) -> void:
 	var k: float = D.u(); if not own: _icon(ui, "tsunh", Rect2(p - Vector2(24, 25) * k, Vector2(48, 48) * k))
-	D._text("Цүнх", p + Vector2(0, r + 10 * k), 13)
-	if fresh > 0: var q := p + Vector2(23, -21) * k; ui.draw_circle(q, 11 * k, Color(0.82, 0.20, 0.14)); D._text(str(fresh), q, 13)
+	if not own: D._text("Цүнх", p + Vector2(0, r + 8 * k), 12)   # дүрстэй үед нэрийг tovch.gd бичнэ
+	if fresh > 0: var q := p + Vector2(.72, -.68) * r; ui.draw_circle(q, 9 * k, Color(0.82, 0.20, 0.14)); D._text(str(fresh), q, 12)
 func draw_card(ui: Control) -> void:   # уутнаас гарсан хувцас: зураг нь уутнаас хөөрч ирээд, нэр, тоо нь дэлгэгдэнэ
 	if card.is_empty() or card[3] < .22: return
 	var k: float = D.u(); var c := Vector2(D.size.x / 2, 60 * k); var a := 1.0 - smoothstep(SHOW - .35, SHOW, card[3]); var u := clampf((card[3] - .22) / .42, 0.0, 1.0); u = 1.0 - pow(1.0 - u, 3.0); var v := smoothstep(.50, .75, card[3]); var n: String = card[0]; var name_ := full(n)

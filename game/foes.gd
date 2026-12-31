@@ -287,11 +287,11 @@ func draw(ui: Control) -> void:
 	if D.fight:
 		var m: Node3D = D.mob; var W: Dictionary = DATA[m.kind]; var f := left()
 		if m.big:
-			var w := minf(420 * k, D.size.x * 0.56); var r := Rect2(D.size.x / 2 - w / 2, 34 * k, w, 13 * k); D._gauge(r, f, Color(0.80, 0.16, 0.13)); D._text(W.name, Vector2(D.size.x / 2, 19 * k), 17, Color(1, 0.90, 0.80))
+			var A: Vector2 = D.hud.mid(minf(420 * k, D.size.x * 0.56)); var w := A.y; var r := Rect2(A.x - w / 2, 34 * k, w, 13 * k); D._gauge(r, f, Color(0.80, 0.16, 0.13)); D._text(W.name, Vector2(A.x, 19 * k), 17, Color(1, 0.90, 0.80))
 			for q in W.stage: ui.draw_line(Vector2(r.position.x + w * q, r.position.y), Vector2(r.position.x + w * q, r.end.y), Color(0.12, 0.07, 0.06), 3 * k)
 		elif D.mhp > 0.0:
 			var p: Vector2 = D.at(m.position + Vector3(0, W.tall + m.lift * 0.6, 0)); D._gauge(Rect2(p - Vector2(34 * k, 6 * k), Vector2(68 * k, 7 * k)), f, Color(0.86, 0.30, 0.22)); if D.nums.is_empty() and m.hint() == "" and m.act != "stun": D._text(W.name, p - Vector2(0, 17 * k), 12)
-		var tell: String = ("Одоо цохь!" if m.t > 0.15 and m.t < 1.1 else "") if m.act == "stun" else m.hint()
+		var tell: String = ("Одоо цохь!" if m.t > 0.15 and m.t < 1.1 else "") if m.act == "stun" else m.hint(); if D.over <= 0.0 and D.mhp > 0.0 and D.trans < 0.0: tell = D.zaa.tell(tell, m.kind)
 		if D.over <= 0.0 and D.mhp > 0.0 and tell != "" and D.trans < 0.0:
 			var good: bool = tell.ends_with("цохь!"); D._text(tell, D.at(D.hero.position + Vector3(0, 1.32 + D.hero.lift, 0)) if m.big else D.at(m.position + Vector3(0, W.tall + m.lift * 0.6, 0)) - Vector2(0, (34 if m.act == "stun" else 20) * k), 24 if m.big else 19, Color(0.70, 0.95, 0.50) if good else Color(1, 0.55, 0.3))
 		D.sling.draw_stars(ui)

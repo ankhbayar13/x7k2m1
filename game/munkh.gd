@@ -153,11 +153,25 @@ func draw(ui: Control) -> void:
 	D.uge.talk(ui, text_box(), "Жангар" if j else ("Мөнх" if line > 6 else "Хүү"), Color(0.16, 0.30, 0.62) if j else Color(0.68, 0.36, 0.10), j, rows, L[1].length() if full else int(who().face.at), full, t)
 var word := ""; var word_t := 0.0     # явж байхад хэлэх ганц өгүүлбэр: тоглолт зогсохгүй
 func bark(s: String) -> void: s = Yaria.text(s); word = s; word_t = 0.0; body.face.mood = "wow"; body.face.speak(s)
-func murmur(ui: Control) -> void:
-	if word == "": return
-	var k: float = D.u(); var z := 16.0; var w: float = D.font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, int(z * k)).x + 34 * k; var p: Vector2 = D.at(body.position + Vector3(0, 1.12, 0)) if not D.cam.is_position_behind(body.position) else Vector2(D.size.x / 2, D.size.y * .6)
-	var c := Vector2(clampf(p.x, w / 2 + 12 * k + (110 * k if D.uge.script_(word) != "" else 0.0), D.size.x - w / 2 - 12 * k), clampf(p.y - 14 * k, 120 * k, D.size.y - 128 * k)); var a := minf(1.0, minf(word_t * 6.0, (2.0 + word.length() * .055 - word_t) * 4.0))
-	D.uge.flat(ui, Rect2(c - Vector2(w / 2, 17 * k), Vector2(w, 34 * k)), Color(D.uge.NAVY, .88 * a), Color(D.uge.GOLD, a), 1.6, 11); D.own = true; D._text(word, c, z, Color(D.uge.CREAM, a)); D.own = false; D.uge.flag(ui, word, c.x - w / 2 - 6 * k, c.y + 17 * k, 84 * k, 120 * k, a)
+func murmur(ui: Control) -> void: if word != "": low(ui, word, minf(1.0, minf(word_t * 6.0, (2.0 + word.length() * .055 - word_t) * 4.0)), true)
+func low(ui: Control, s: String, a: float, play := false) -> void:   # дэлгэцийн хамгийн доод зүүн буланд, хүрээгүй алтан мөр, зүүн талд нь монгол бичиг. play: joystick, товчнуудыг тойрно, эрхий хуруунд дарагдахгүй
+	if a <= .01: return
+	var k: float = D.u(); var x := 40 * k; var y: float = D.size.y - 23 * k; var m: String = D.uge.script_(s); var Q := []; var e := 0.0; var stop: float = D.size.x - 40 * k
+	if play and not D.pad.keys:
+		var C: Array = [[D.pad.home(), D.pad.base_r()]]; var L: Dictionary = D.buttons(); for b in L: C.append(L[b])
+		C.sort_custom(func(p, q): return p[0].x - p[1] < q[0].x - q[1]); for c in C: if c[0].y + c[1] > y - 16 * k and c[0].x - c[1] < x + 150 * k: x = maxf(x, c[0].x + c[1] + 12 * k)
+		for c in C: if c[0].y + c[1] > y - 34 * k and c[0].x - c[1] > x: stop = minf(stop, c[0].x - c[1] - 8 * k)
+	if m != "": Q = D.uge.columns(m, 80 * k, 118 * k, 13.0); e = Q[0].size() * int(float(Q[1]) * k) * D.uge.PITCH + 12 * k
+	var z := 18.0; var n: float = D.bi.wide("Мөнх", 13) + 9 * k; var room: float = stop - x - e - n; var w: float = D.bi.wide(s, z); var R := [s]
+	if w > room:   # хоёр мөр: тэнцүү хуваана
+		var P := s.split(" "); var best := INF; for i in range(1, P.size()): var a_ := " ".join(P.slice(0, i)); var b_ := " ".join(P.slice(i)); var m_: float = maxf(D.bi.wide(a_, 17.0), D.bi.wide(b_, 17.0)); if m_ < best: best = m_; R = [a_, b_]
+		z = 17.0 * minf(1.0, room / best) if R.size() > 1 else maxf(12.0, z * room / w); w = 0.0; for q in R: w = maxf(w, D.bi.wide(q, z))
+	var up: float = (R.size() - 1) * 21 * k
+	D.bi.band(ui, Rect2(x - 10 * k, y - 15 * k - up, (e + n + w) * 1.12 + 20 * k, 30 * k + up), Color(D.bi.DARK, .74 * a))
+	if m != "":
+		var h := 0.0; for c in Q[0]: h = maxf(h, c[-1][0] + D.uge.tall(c[-1][1], int(float(Q[1]) * k)))
+		D.bi.glow(ui, Vector2(x + e / 2 - 6 * k, y + 8 * k - h / 2), maxf(e, h * .72), Color(D.bi.DARK, .62 * a)); D.uge.bichig(ui, Q, x, y + 10 * k - h, 999, a)
+	D.bi.text(ui, "Мөнх", Vector2(x + e, y + 1 * k - up), 13, Color(1.0, .66, .36, a), -1); for i in R.size(): D.bi.text(ui, R[i], Vector2(x + e + n, y - up + i * 21 * k), z, Color(1, .97, .9, a), -1)
 func mark() -> void:   # нуугдаж байхад толгой дээр нь
 	if state != "hide" or D.trans >= 0.0 or not D.ehlel.fought: return
 	var to: Vector3 = body.position - D.hero.position; if to.length() < 7.0 and not D.cam.is_position_behind(body.position): D._text("!", D.at(body.position + Vector3(0, 0.92 + 0.04 * sin(Time.get_ticks_msec() * 0.005), 0)), 26, YELLOW)

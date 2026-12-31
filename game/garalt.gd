@@ -152,7 +152,8 @@ func _melhii(d: float) -> void:   # шавраас хоёр нүд, дараа �
 	f.step(d); if beat == 0: f.faded = 1.0   # сүүдэргүй: газар доор байна
 # ---- зурах
 func draw(ui: Control) -> void:
-	super(ui); var k: float = D.u(); var T := over()
+	var s_ := doc; doc = ""; super(ui); doc = s_; if doc != "": D.munkh.low(ui, doc, smoothstep(.1, .35, t))   # Мөнхийн үг доод зүүн буланд
+	var k: float = D.u(); var T := over()
 	if f.kind == "ervee" and beat == 0 and t > .35:   # харанхуй дундах нүд
 		var g := smoothstep(.35, .8, t) * (1.0 if fmod(t, 1.05) < .95 else .1); for i in [-1, 1]: var p: Vector2 = D.at(P + s * .085 * i + Vector3(0, .98, 0) - a * .1); ui.draw_circle(p, 17 * k * g, Color(1.0, .82, .40, .20)); ui.draw_circle(p, 6.5 * k * g, Color(1.0, .90, .55, .95))
 	if f.kind == "aalz" and beat == 0 and t > .7: ui.draw_line(D.at(f.position + Vector3(0, f.lift + .45, 0)), D.at(f.position + Vector3(0, 5.5, 0)), Color(.90, .90, 1.0, .55), 1.6 * k, true)

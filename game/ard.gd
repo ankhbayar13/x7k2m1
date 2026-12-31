@@ -321,7 +321,7 @@ func fight_out(P: Dictionary, won: bool) -> void:
 func _after() -> void: _munkh_back(at(F.HOLD) + Vector3(-1.2, 0, 6.0)); begin("after", lines("after"))
 func fight_draw(ui: Control, P: Dictionary) -> void:
 	if not P.get("folk", false) or D.f3.state != "fight": return
-	var k: float = D.u(); var n := HEARTS + mini(2, int(D.ehlel.lost.get(P.get("id", ""), 0))); var w := (86 + n * 22) * k; var r := Rect2((D.size.x - w) / 2, 10 * k, w, 30 * k); D.munkh._box(ui, r, Color(.10, .11, .14, .74), Color(YELLOW, .7), 1.5, 14); D._text("Хүмүүс", r.position + Vector2(44 * k, 15 * k), 14)
+	var k: float = D.u(); var n := HEARTS + mini(2, int(D.ehlel.lost.get(P.get("id", ""), 0))); var w := (86 + n * 22) * k; var A: Vector2 = D.hud.mid(w); var r := Rect2(A.x - w / 2, (10 if A.y >= w else 62) * k, w, 30 * k); D.munkh._box(ui, r, Color(.10, .11, .14, .74), Color(YELLOW, .7), 1.5, 14); D._text("Хүмүүс", r.position + Vector2(44 * k, 15 * k), 14)
 	for i in n: var p := r.position + Vector2((92 + i * 22) * k, 14 * k); var a := i < hearts; var z := (8.0 + (5.0 * maxf(0.0, .4 - cry) / .4 if i == hearts else 0.0)) * k; var c := Color(.93, .30, .24) if a else Color(.35, .33, .36); for s in [-1, 1]: ui.draw_circle(p + Vector2(s * z * .46, -z * .22), z * .54, c); ui.draw_colored_polygon(PackedVector2Array([p + Vector2(-z * .96, 0), p + Vector2(z * .96, 0), p + Vector2(0, z * 1.05)]), c)
 	var q: Node3D = D.f3.prey_
-	if q and D.f3.m.act.begins_with("wind") and not D.cam.is_position_behind(q.position): var p: Vector2 = D.at(q.position + Vector3(0, 1.05, 0)); D._text("Хамгаал!", p + Vector2(0, -6 * k * absf(sin(D.f3.clock * 7.0))), 22, Color(1, .62, .25))
+	if q and D.f3.m.act.begins_with("wind") and D.zaa.brief("w:hamgaal", 12.0) and not D.cam.is_position_behind(q.position): var p: Vector2 = D.at(q.position + Vector3(0, 1.05, 0)); D._text("Хамгаал!", p + Vector2(0, -6 * k * absf(sin(D.f3.clock * 7.0))), 22, Color(1, .62, .25))

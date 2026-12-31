@@ -75,5 +75,5 @@ func draw(ui: Control) -> void:   # оч: тулаан, ойд, үзэгдэлд
 	for m in motes: if not D.cam.is_position_behind(m[0]): var f: float = m[2] / m[3]; var p: Vector2 = D.at(m[0]); var r: float = 5.0 * k * (1.0 - f) + 1.0; ui.draw_circle(p, r * 2.0, Color(GOLD, 0.25 * (1.0 - f))); ui.draw_circle(p, r * 0.8, Color(1, 0.95, 0.72, 1.0 - f))
 func draw_button(ui: Control, p: Vector2, r: float) -> void:
 	var k: float = D.u()
-	if cool > 0.0: D.pad.shade(p, r); ui.draw_arc(p, r - 5 * k, -PI / 2, -PI / 2 + TAU * (1.0 - cool / DATA.cool), 40, Color(1, 0.97, 0.9, 0.85), 4 * k, true)
+	if cool > 0.0: D.pad.shade(p, r); if D.pad.icons == null: ui.draw_arc(p, r - 5 * k, -PI / 2, -PI / 2 + TAU * (1.0 - cool / DATA.cool), 40, Color(1, 0.97, 0.9, 0.85), 4 * k, true)
 	elif D.road.aimed(): D.pad.aura(p, r + 3.0 * sin(clock * 9.0) * k, Color(1, 0.90, 0.55, 1.0))   # чулууны дэргэд: дар

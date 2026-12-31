@@ -120,7 +120,7 @@ func _draw_lines(_m: Node3D) -> void:
 func draw_whistle(ui: Control, p: Vector2, r: float) -> void:
 	var k: float = D.u(); var m: Node3D = D.mob; var can_: bool = song < 0.0 and rest <= 0.0 and not m.act in ["still", "flinch", "die"]
 	if can_: D.pad.aura(p, r + 3.0 * sin(clock * 9.0) * k, Color(0.75, 0.95, 1.0, 0.95))
-	else: D.pad.shade(p, r); if rest > 0.0: ui.draw_arc(p, r - 5 * k, -PI / 2, -PI / 2 + TAU * (1.0 - rest / AGAIN), 40, Color(1, 0.97, 0.9, 0.85), 4 * k, true)
+	else: D.pad.shade(p, r); if rest > 0.0 and D.pad.icons == null: ui.draw_arc(p, r - 5 * k, -PI / 2, -PI / 2 + TAU * (1.0 - rest / AGAIN), 40, Color(1, 0.97, 0.9, 0.85), 4 * k, true)
 func draw_song(ui: Control) -> void:   # исгэрээний долгион: Мөнхийн амнаас
 	if song < 0.0: return
 	var k: float = D.u(); var p: Vector2 = D.at(body.position + Vector3(0, 0.66, 0)); var q: Vector2 = D.at(D.mob.position + Vector3(0, 1.8, 0)); var a: float = (q - p).angle()
@@ -129,8 +129,8 @@ func draw_button(ui: Control, p: Vector2, r: float) -> void:
 	var k: float = D.u(); var n: int = rule().n
 	if ready() and can() and D.mob.act.begins_with("wind"): D.pad.aura(p, r + 3.0 * sin(clock * 14.0) * k, Color(1, 0.95, 0.72, 1.0))   # одоо харвал цохилтыг нь тасална
 	if not ready(): D.pad.shade(p, r)
-	if cool > 0.0 and left > 0 and not busy(): ui.draw_arc(p, r - 5 * k, -PI / 2, -PI / 2 + TAU * (1.0 - cool / maxf(rule().cool, 1.0)), 40, Color(1, 0.97, 0.9, 0.85), 4 * k, true)
-	for i in n: var q := p + Vector2((i - (n - 1) / 2.0) * 15.0, 17.0) * k; ui.draw_circle(q, 5.5 * k, Color(0.12, 0.07, 0.06)); ui.draw_circle(q, 4.0 * k, Color(0.80, 0.77, 0.72) if i < left else Color(0.34, 0.28, 0.25))
+	if cool > 0.0 and left > 0 and not busy() and D.pad.icons == null: ui.draw_arc(p, r - 5 * k, -PI / 2, -PI / 2 + TAU * (1.0 - cool / maxf(rule().cool, 1.0)), 40, Color(1, 0.97, 0.9, 0.85), 4 * k, true)
+	for i in n: var q := p + Vector2((i - (n - 1) / 2.0) * 15.0, 17.0) * k if D.pad.icons == null else p + Vector2(r * .80, -r * .55 + i * 13 * k); ui.draw_circle(q, 5.5 * k, Color(0.12, 0.07, 0.06)); ui.draw_circle(q, 4.0 * k, Color(0.80, 0.77, 0.72) if i < left else Color(0.34, 0.28, 0.25))
 	if note[1] < 1.0: D._text(note[0], p - Vector2(0, r + 15 * k), 15, Color(1, 0.97, 0.9, 1.0 - smoothstep(0.7, 1.0, note[1])))
 func draw_stars(ui: Control) -> void:
 	draw_song(ui); var m: Node3D = D.mob; if m.act != "stun" or m.t < 0.12 or D.mhp <= 0.0: return

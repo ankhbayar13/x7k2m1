@@ -22,12 +22,13 @@ var order: Array = []                # анхны тулааны хоёр дах
 func _ready() -> void:
 	process_priority = 15; if off: all_()
 	else: step_ = "move"
-func all_() -> void: skip = true; step_ = ""; order = []; held = false; for b in HAVE: if not got.has(b): got[b] = 9.0
-func keep() -> Dictionary: return {"got": HAVE.filter(func(b): return got.has(b)), "past": SAY.keys().filter(func(s): return past.has(s)), "skip": skip}
+func all_() -> void: skip = true; cue = {}; step_ = ""; order = []; held = false; for b in HAVE: if not got.has(b): got[b] = 9.0
+func keep() -> Dictionary: return {"got": HAVE.filter(func(b): return got.has(b)), "past": SAY.keys().filter(func(s): return past.has(s)), "skip": skip, "sure": sure.keys()}
 func restore(d: Dictionary) -> void:
 	got = {}; past = {}; step_ = ""; order = []; held = false; skip = d.get("skip", false)
 	for b in d.get("got", []): if b in HAVE: got[b] = 9.0
 	for s in d.get("past", []): past[s] = true
+	sure = {}; cue = {}; spent = {}; for s in d.get("sure", []): sure[s] = -9.0
 	if skip: all_()
 	elif not past.has("move"): step_ = "move"; from = Vector3.INF; ran = 0.0
 func old(_j: Dictionary) -> void: all_()   # зааваргүй үеийн хадгалалт: товч бүгд хэвээр
@@ -42,7 +43,8 @@ func teach(s: String) -> void:   # заавар эхлэх. Нэг л удаа
 func key(s: String) -> String: return NEED.get(s, s)
 func finish(s: String) -> void:   # тоглогч хийчихлээ
 	if past.has(s): return
-	past[s] = true; if step_ == s: last = s; gone = 0.0; step_ = ""; held = false; D.duu.play("done", 0.5, 1.15)
+	past[s] = true; if WORD.has(s): know(_id(WORD[s], D.mob.kind))
+	if step_ == s: last = s; gone = 0.0; step_ = ""; held = false; D.duu.play("done", 0.5, 1.15)
 func allow(b: String) -> bool: return b == "pause" or has(b) and (not held or b == key(step_))   # дайсан хүлээж байхад зөвхөн заасан товч
 func pop(b: String) -> float: var g: float = got.get(b, 9.0); return 1.0 if g > 0.6 else (1.25 * smoothstep(0.0, 0.28, g) if g < 0.28 else lerpf(1.25, 1.0, smoothstep(0.28, 0.6, g)))
 func busy() -> bool: return step_ != ""
@@ -63,10 +65,49 @@ func step(d: float) -> void:
 	if not past.has("wind") and step_ == "" and past.has("bag") and D.salhi.can() and D.salhi.g < 0.0 and D.bag.quiet(): teach("wind")   # Мөнх хамт явж эхэлмэгц
 	if step_ == "wind" and (t > 9.0 or not D.salhi.can()): finish("wind")
 func _tick(d: float) -> void:
+	if not cue.is_empty(): _judge()
 	clock += d; t += d; gone += d; safe = maxf(0.0, safe - d); for b in got: got[b] += d
 	if step_ != "" or gone < 1.0 or got.values().any(func(g): return g < 0.7): D.ui.queue_redraw()
 func pressed(b: String) -> void:   # demo.gd, tul3.gd do()
+	know("n:" + b + (D.using().use() if b == "use" and D.using() else ""))
 	if b in ["bag", "wind"] and step_ == b: finish(b)
+
+# ---- нэг л удаа (эзний хүсэлт 2027-01-01): товчны нэр, мангасын дээрх сануулга тоглогч өөрөө хийтэл л гарна, сурсны дараа дахиж гарахгүй. Хадгалалтад үлдэнэ
+const WORD := {"dodge": "Бултах!", "leap": "Үсэр!", "duck": "Суу!"}   # заавар -> ижил утгатай сануулга
+const WIDE := ["Бултах!", "Одоо цохь!", "Түүнийг цохь!"]            # бүх мангаст ижил: ганц удаа. Бусад нь (Үсэр, Суу, Холдо) шинэ мангас бүрд нэг удаа
+var sure := {}                       # сурсан зүйл -> хэзээ: "n:hit" товчны нэр, "w:Бултах!" сануулга
+var cue := {}                        # яг одоо гарч байгаа сануулга
+var spent := {}
+func know(n: String) -> void: if not sure.has(n): sure[n] = clock
+func first(n: String) -> bool: var a := not sure.has(n); know(n); return a
+func brief(n: String, long := 4.0) -> bool:   # анхны нэг удаад нь л, long секунд
+	if sure.has(n): return false
+	if not spent.has(n): spent[n] = clock
+	if clock - spent[n] > long: know(n); return false
+	return true
+func name_a(b: String, label := "") -> float:   # товчны нэр хэр тод: анх дартал 1, дараа нь аажим алга болно
+	if step_ != "" and key(step_) == b: return 1.0
+	var n := "n:" + b + label; return 1.0 if not sure.has(n) else 1.0 - smoothstep(.1, .6, clock - float(sure[n]))
+func _id(w: String, who: String) -> String: return "w:" + w + ("" if w in WIDE else who)
+func tell(w: String, who := "") -> String:   # мангасын дээрх сануулга: зөв хийтэл нь л буцаана
+	if w == "" or step_ != "" and WORD.get(step_, "") == w: return ""   # заавар нь дээр хэлж байна
+	var n := _id(w, who)
+	if cue.get("n", "") != n:
+		if not cue.is_empty(): cue.last = -9.0; _judge()
+		if sure.has(n): return ""
+		cue = {"n": n, "w": w, "hp": D.hp, "mob": D.mhp, "at": D.hero.position, "did": false}
+	cue.last = clock; return w
+func _judge() -> void:   # сануулгыг дагасан, цохиулаагүй бол сурсан
+	var h: Node3D = D.hero; var far: bool = Vector2(h.position.x - cue.at.x, h.position.z - cue.at.z).length() > .55
+	match cue.w:
+		"Бултах!", "Холдо!": cue.did = cue.did or far or h.act_name in ["roll", "hop"]
+		"Үсэр!", "Үсэрч цохь!": cue.did = cue.did or h.lift > .02
+		"Суу!": cue.did = cue.did or h.duck > .5
+		"Одоо цохь!", "Түүнийг цохь!": cue.did = cue.did or D.mhp < cue.mob
+		_: cue.did = true
+	if clock - float(cue.last) < .7: return
+	if cue.did and D.hp >= cue.hp and D.over <= 0.0: know(cue.n)
+	cue = {}
 
 # ---- анхны тулаан, замын тулаан (tul3.gd)
 func begin(p: Dictionary) -> void:   # тулаан эхлэв
@@ -103,8 +144,8 @@ func want(p: Dictionary, sling: Node) -> bool:   # чавх заах: харва
 
 # ---- зурах
 func say_(s: String) -> String: return D.pad.say(s) if D.pad.keys else SAY.get(s, "")   # компьютерт товчлуурын нэртэй
-func card() -> Rect2: var k: float = D.u(); var w: float = D.bi.wide(say_(step_ if step_ != "" else last), 18 * float(D.ts())) + 56 * k; return Rect2(D.size.x / 2 - w / 2, (14 if not (D.fight and D.mob.big) else 58) * k, w, 40 * k)
-func skip_box() -> Rect2: var k: float = D.u(); return Rect2(40 * k, D.quest.line_box().end.y + 7 * k if D.quest.visible else 60 * k, 128 * k, 30 * k)
+func card() -> Rect2: var k: float = D.u(); var w: float = D.bi.wide(say_(step_ if step_ != "" else last), 18 * float(D.ts())) + 56 * k; return Rect2(D.size.x / 2 - w / 2, (14 if not (D.fight and D.mob.big) and (not D.hud.fight() or D.size.x / 2 - w / 2 > D.hud.box().end.x) else 58) * k, w, 40 * k)
+func skip_box() -> Rect2: var k: float = D.u(); return Rect2(40 * k, D.quest.line_box().end.y + 7 * k if D.quest.visible else (D.hud.box().end.y + 4 * k if D.hud.fight() else 60 * k), 128 * k, 30 * k)
 func early() -> bool: return not skip and (step_ != "" or not D.ehlel.fought)
 func tap(p: Vector2) -> bool:   # «Заавар алгасах»
 	if not early() or not skip_box().grow(5 * D.u()).has_point(p): return false

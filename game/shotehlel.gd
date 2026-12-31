@@ -49,7 +49,7 @@ func fight() -> void:   # нэг кадр: анхааруулгыг харж т�
 	elif hint == "Үсэр!" and m.t > 0.58:
 		if h.lift < 0.02 and T.buttons().has("jump"): pad(Vector2.ZERO); await push("jump")
 	elif m.act in ["roll", "leap", "dive", "sweep", "pop", "bite", "under", "wind_roll", "wind_spit", "wind_dive", "wind_pop"]: pad(Vector2(1, 0) if m.act in ["under", "roll", "wind_spit"] else Vector2.ZERO)
-	elif m.kind == "yast" and m.soft() < 1.0 and m.act != "stun": pad(back if T.gap < 1.8 else Vector2.ZERO)
+	elif m.kind == "yast" and m.soft() < 1.0 and m.act != "stun" and not (m.act == "run" and m.t > 6.0): pad(back if T.gap < 1.8 else Vector2.ZERO)
 	elif T.gap > 1.5 and m.lift < 0.4: pad(Vector2(0, -1))
 	elif m.lift < 0.5: pad(Vector2.ZERO); if T.gap < 2.0 and clock % 9 == 0: await push("hit")
 func run(until: Callable, most := 15000) -> void:
