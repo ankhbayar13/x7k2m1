@@ -51,3 +51,7 @@ ring={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+fill={
+"type": "float",
+"value": 0.0
+}

@@ -7,6 +7,7 @@ const AHEAD := .55
 const BACK := .7
 var D: Node; var P: Node
 var wide := 1.0; var base := 24.0; var last := -1.0; var fight := false
+var fill := 0.0   # яриа, тайз: царайг бага зэрэг гэрэлтүүлнэ (харанхуй газарт илүү)
 func roam() -> bool: return not (D.f3.on or D.fight or D.flee.on or D.saga.on or D.tseej.on or D.hongor.on or D.munkh.talking() or D.bag.open or D.plays.any(func(s): return s.on))
 func step(d: float) -> void:
 	var o: Dictionary = D.menu.o
@@ -18,6 +19,7 @@ func step(d: float) -> void:
 		if not T.m.big: _low(c, T)
 		return
 	if fight: fight = false; wide = 1.0 if roam() else 0.0; base = D.FOV; last = -1.0
+	fill = move_toward(fill, 1.0 if _talking() or D.saga.on or D.hongor.on or D.tseej.on else 0.0, d / .6); RenderingServer.global_shader_parameter_set("fill", fill * lerpf(.20, .05, P.land.day))
 	_talk(c, d); var r := roam(); wide = move_toward(wide, 1.0 if r else 0.0, d / .9)
 	if r: base = D.FOV
 	elif last >= 0.0 and absf(c.fov - last) > .001: base = c.fov

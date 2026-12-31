@@ -63,9 +63,16 @@ func _unhandled_key_input(e: InputEvent) -> void:
 var quiet := OS.has_environment("PC_TEST")
 func _process(d: float) -> void:
 	if quiet and D and is_instance_valid(D) and D.ui: D.ui.visible = RenderingServer.render_loop_enabled   # шалгалтын горим: зураггүй кадрт бичвэр зурахгүй
+	if D and is_instance_valid(D) and D.is_inside_tree() and not D.nums.is_empty(): _nums(d)
 	if warm > 0: warm -= 1; if warm == 0: _ice(true)   # энэ хооронд beldel.gd бүх шэйдэрийг бэлдэнэ
 	if land and D and is_instance_valid(D) and D.is_inside_tree() and is_instance_valid(land) and not D.menu.on and not ice: kam.step(d); land.step(d); var c: Transform3D = D.cam.global_transform; nut.step(c.origin, D.hero.position if c.basis.z.y > .5 else c.origin - c.basis.z * 7.0)
 
+func _nums(d: float) -> void:   # хохирлын тоо сануулгыг ("Үсэр!") халхлахгүй: доошоо гулсана
+	var T: Node3D = D.f3; if not T.on or T.m == null or T.m.big or T.HINT.get(T.m.act, "") == "": return
+	for n in D.nums:
+		if n.size() < 5 or not String(n[1]).left(1).is_valid_int(): continue
+		if n.size() == 5: n.append(0.0)
+		var q := minf(d * 5.0, .62 - float(n[5])); n[0].y -= q; n[5] += q
 func _node(n: GeometryInstance3D) -> void:
 	if n.has_meta("pc") or n.material_override is ShaderMaterial and n.material_override.shader and n.material_override.shader.resource_path.begins_with("res://pc/"): return
 	if n is MeshInstance3D and nut and n.mesh and n.mesh.resource_name.begins_with("forest_") and nut.swap(n): return
