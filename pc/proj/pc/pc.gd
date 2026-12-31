@@ -25,6 +25,7 @@ func _added(n: Node) -> void:
 	if n is GeometryInstance3D: fresh.append(n)
 	elif n.scene_file_path == "res://demo.tscn": D = n; _begin.call_deferred()
 func _begin() -> void:
+	_bind()
 	if land and is_instance_valid(land): land.queue_free()
 	kam = Kamer.new(); kam.P = self; kam.D = D; land = Orchin.new(); land.P = self; land.D = D; D.add_child(land); nut = Nutag.new(); nut.P = self; nut.D = D; D.field.add_child(nut); var g := Grafik.new(); g.P = self; g.D = D; D.gfx.queue_free(); D.gfx = g; D.add_child(g); g.set_level()
 func _dress() -> void:
@@ -36,14 +37,40 @@ func _dress() -> void:
 		else:
 			all[at] = all[-1]; all.pop_back()
 			if all.is_empty(): break
+# ---- дуу, хадгалалт (duu.gd), кино ба нэрийн дэлгэц (ner.gd). Шалгалтын скриптэд (-s) асахгүй
+const Duu := preload("res://pc/duu.gd")
+const Ner := preload("res://pc/ner.gd")
+var js: Node; var ner: CanvasLayer; var ice := false; var warm := 0
+func _bind() -> void:
+	if quiet or get_tree().current_scene != D: return
+	if js == null: js = Duu.new(); js.P = self; add_child(js); if Ner.ok(): js.held = true; ner = Ner.new(); ner.P = self; ner.js = js; add_child(ner); ner.open(); warm = 64
+	D.save.js = js; D.duu.js = js; D.options(D.save.settings())
+	if ner == null and not js.has_meta("on"): js.set_meta("on", true); D.save._from_page(["load", js.rec.text] if js.has() else ["go"])
+func _ice(on: bool) -> void: ice = on; D.process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT; get_viewport().disable_3d = on
+func enter(how: String, again: bool) -> void:   # ner.gd: new, load, go (зогссон газраасаа)
+	warm = 0; _ice(false); js.held = false
+	if how == "new" and again: js.rec = {}; D.save._from_page(["new"])
+	elif how == "load": D.save._from_page(["load", js.rec.text])
+	else:
+		if how == "new": js.rec = {}; D.save._from_page(["go"])
+		ner.done()
+func shown() -> void: if ner: ner.done()
+func title() -> void: D.save.now(); js.talk("", ""); js.held = true; _ice(true); ner.open()
+func _notification(w: int) -> void: if w in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT] and js and not js.held and is_instance_valid(D): D.save.now()
+func _unhandled_key_input(e: InputEvent) -> void:
+	if e.pressed and not e.echo and e.keycode == KEY_F11: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
+
 var quiet := OS.has_environment("PC_TEST")
 func _process(d: float) -> void:
 	if quiet and D and is_instance_valid(D) and D.ui: D.ui.visible = RenderingServer.render_loop_enabled   # шалгалтын горим: зураггүй кадрт бичвэр зурахгүй
-	if land and D and is_instance_valid(D) and not D.menu.on: kam.step(d); land.step(d); var c: Transform3D = D.cam.global_transform; nut.step(c.origin, D.hero.position if c.basis.z.y > .5 else c.origin - c.basis.z * 7.0)
+	if warm > 0: warm -= 1; if warm == 0: _ice(true)   # энэ хооронд beldel.gd бүх шэйдэрийг бэлдэнэ
+	if land and D and is_instance_valid(D) and D.is_inside_tree() and is_instance_valid(land) and not D.menu.on and not ice: kam.step(d); land.step(d); var c: Transform3D = D.cam.global_transform; nut.step(c.origin, D.hero.position if c.basis.z.y > .5 else c.origin - c.basis.z * 7.0)
 
 func _node(n: GeometryInstance3D) -> void:
 	if n.has_meta("pc") or n.material_override is ShaderMaterial and n.material_override.shader and n.material_override.shader.resource_path.begins_with("res://pc/"): return
 	if n is MeshInstance3D and nut and n.mesh and n.mesh.resource_name.begins_with("forest_") and nut.swap(n): return
+	if n is MeshInstance3D and n.mesh is ArrayMesh and n.mesh.resource_name in SOFT and not n.mesh.has_meta("soft"): n.mesh.set_meta("soft", true); _soft(n.mesh)
+	elif n is MultiMeshInstance3D and n.multimesh and n.multimesh.mesh is ArrayMesh and n.multimesh.mesh.resource_name in SOFT and not n.multimesh.mesh.has_meta("soft"): n.multimesh.mesh.set_meta("soft", true); _soft(n.multimesh.mesh)
 	var m := n.material_override
 	if m is ShaderMaterial and m.shader and not n.has_meta("k") and _body(n, m): return
 	if m is ShaderMaterial and m.shader and not m.shader.code.begins_with(Tur.MARK): _mat(n, m)
@@ -52,6 +79,25 @@ func _node(n: GeometryInstance3D) -> void:
 		var k: String = m.shader.get_meta("k", "fx"); n.set_meta("k", k)
 		if k in ["line", "blob"]: n.layers = 0
 		elif k in ["world", "foe", "toon"]: n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+# том хад, хожуул, хана: ирмэгийг нь зөөлрүүлнэ (60 градусаас их ирмэг хурц хэвээр)
+const SOFT := ["davaa_davaa0", "davaa_davaa1", "forest_ancient", "shine_broot", "shine_stump", "seer_hana", "zam_hana0", "zam_hana1", "nutag_gate", "zam_bul", "forest_menhir", "forest_deerstone", "forest_log", "forest_ovoo", "yum_ruin", "havtsal_yas"]
+func _soft(m: ArrayMesh) -> void:
+	var all_ := []
+	for s in m.get_surface_count():
+		var A := m.surface_get_arrays(s); all_.append([A, m.surface_get_material(s)]); var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]; var N: PackedVector3Array = A[Mesh.ARRAY_NORMAL]; if N.is_empty(): continue
+		var by := {}; var keys: Array[Vector3i] = []; keys.resize(V.size())
+		for i in V.size():
+			var q := Vector3i((V[i] * 500.0).round()); keys[i] = q
+			if by.has(q): by[q].append(i)
+			else: by[q] = [i]
+		var O := PackedVector3Array(); O.resize(N.size())
+		for i in N.size():
+			var a := Vector3.ZERO; var n := N[i]
+			for j in by[keys[i]]: if n.dot(N[j]) > .42: a += N[j]
+			O[i] = a.normalized()
+		A[Mesh.ARRAY_NORMAL] = O
+	m.clear_surfaces()
+	for w in all_: m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, w[0]); m.surface_set_material(m.get_surface_count() - 1, w[1])
 # хүн дүр (jangar3d.gd ба удамшсан): dur.py-ийн бэлдсэн гадаргуу. Нуугдмал дүрийн хар төрх (foe_suuder.gd) өөрийн шэйдэртэй тул хэвээр
 const BIET := preload("res://pc/sh/biet.gdshader")
 var fsh: Shader
@@ -65,7 +111,7 @@ func _body(n: Node, m: ShaderMaterial) -> bool:
 	if n.name == "face":
 		if fsh == null: fsh = Shader.new(); fsh.code = Tur.face(m.shader.code)
 		m.shader = fsh; m.set_shader_parameter("orm", t(who + "_o.webp")); m.set_shader_parameter("pore", t("arisnuh.png")); return true
-	m.shader = BIET; for k in [["alb", "a"], ["nrm", "n"], ["orm", "o"]]: m.set_shader_parameter(k[0], t("%s_%s.webp" % [who, k[1]]))
+	m.shader = BIET; m.set_shader_parameter("gild", 1.0 if who in ["jangar", "hongor"] else 0.0); for k in [["alb", "a"], ["nrm", "n"], ["orm", "o"]]: m.set_shader_parameter(k[0], t("%s_%s.webp" % [who, k[1]]))
 	return true
 func _mat(_n: GeometryInstance3D, m: ShaderMaterial) -> void:
 	var s := m.shader; var k := Tur.kind(s.code); s.code = Tur.turn(s.code); s.set_meta("k", k)

@@ -3,6 +3,8 @@
 extends RefCounted
 const WIDE := 40.0
 const TILT := 52.0
+const AHEAD := .55
+const BACK := .7
 var D: Node; var P: Node
 var wide := 1.0; var base := 24.0; var last := -1.0; var fight := false
 func roam() -> bool: return not (D.f3.on or D.fight or D.flee.on or D.saga.on or D.tseej.on or D.hongor.on or D.munkh.talking() or D.bag.open or D.plays.any(func(s): return s.on))
@@ -20,6 +22,7 @@ func step(d: float) -> void:
 	if r: base = D.FOV
 	elif last >= 0.0 and absf(c.fov - last) > .001: base = c.fov
 	var bn: float = D.foes.boss_near() if r else 0.0; c.fov = lerpf(base, lerpf(WIDE, 27.0, bn), smoothstep(0.0, 1.0, wide)); last = c.fov
+	if D.tilt > 40.0 and bn < 1.0 and wide > 0.0: var f: Vector3 = -c.global_basis.z; f.y = 0.0; c.global_position += (f.normalized() * AHEAD + c.global_basis.z * BACK) * smoothstep(0.0, 1.0, wide) * (1.0 - bn)   # урдаа илүү харна: Жангар дэлгэцийн доод талд
 func _low(c: Camera3D, T: Node) -> void:   # жижиг тулаан: камер буун, дээш харна
 	var k := smoothstep(0.0, 1.0, T.t / .85) if T.state == "in" else (1.0 - smoothstep(0.0, 1.0, T.t / .9) if T.state == "out" else 1.0); if D.side or T.B.on and T.m.big: return
 	var e: Vector3 = c.position + Vector3(0, -.58, 0) * k; e.y = maxf(e.y, D.Field.height(e.x, e.z) + .38); var s: Vector3 = T.spot0.lerp(T.spot, k) if T.state != "fight" else T.spot

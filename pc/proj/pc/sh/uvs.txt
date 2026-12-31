@@ -16,7 +16,7 @@ void vertex(){
 	for (int i = 0; i < 2; i++) { vec2 q = w.xz - feet[i].xz; float l = length(q); float p = (1. - smoothstep(.0, feet[i].w, l)) * h * step(abs(feet[i].y - at.y), .4); w.xz += q / max(l, .02) * p * feet[i].w * .5; w.y -= p * ht * .10; }
 	float fade = live * (1. - smoothstep(far * .72, far, distance(at.xz, CAMERA_POSITION_WORLD.xz))) * step(cu.y, 1. - .45 * smoothstep(.55, 1., w0)); w = mix(at - vec3(0., .02, 0.), w, fade); cl = cloud_at(at.xz);
 	float dry = smoothstep(.38, .72, big + (cu.z - .5) * .22); vec3 green = vec3(.112, .099, .043); vec3 gold = vec3(.36, .24, .110); vec3 c = mix(green, gold, dry * .80); c = mix(c, vec3(.62, .52, .28), step(.92, cu.w) * .6);
-	c = mix(c, mix(vec3(.44, .33, .11), vec3(.30, .22, .10), big), smoothstep(.06, .46, w0)); c = mix(c, vec3(.115, .090, .085) * (.7 + .8 * big), smoothstep(.50, 1., w0) * .85); c *= mix(vec3(1.), vec3(.62, .78, 1.05), dusk(at.xz)) * (1. + .3 * bloom(at.xz)); c = tint(c, at.xz) * (.80 + .38 * cu.w) * (1. - .45 * m.g);
+	c = mix(c, mix(vec3(.44, .33, .11), vec3(.30, .22, .10), big), smoothstep(.06, .46, w0)); c = mix(c, vec3(.115, .090, .085) * (.7 + .8 * big), smoothstep(.50, 1., w0) * .85); c *= mix(vec3(1.), vec3(.62, .78, 1.05), dusk(at.xz)) * (1. + .3 * bloom(at.xz)); c = mix(vec3(dot(c, vec3(.33))), c, .86); c = mix(c, dot(c, vec3(.33)) * vec3(.80, 1.32, .50), .72 * bloom(at.xz)); c = tint(c, at.xz) * (.80 + .38 * cu.w) * (1. - .45 * m.g);
 	col = mix(c * .40, c, smoothstep(.0, .75, h)); ao = mix(.35, 1., h); mk = murk(at.xz, .12);
 	VERTEX = (VIEW_MATRIX * vec4(w, 1.)).xyz; NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(v.x * .9, .5, v.z * .9) + vec3(0., .4, 0.)), 0.)).xyz);
 }

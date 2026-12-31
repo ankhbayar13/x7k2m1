@@ -45,7 +45,7 @@ func step(d: float) -> void:
 	for l in F.lamps: b = maxf(b, .45 * smoothstep(-1.0, 3.0, l.z - F.here.distance_to(Vector2(l.x, l.y))))
 	day = lerpf(M[0], 1.0, b); open = lerpf(M[1], 1.0, b); lit = lerpf(M[2], 1.0, b); var a: Color = F.sky(); air = a.lerp(HAZE, clampf(day * day * .92 * (1.0 - F.dawn), 0.0, 1.0)); air = air.lerp(Color(.66, .47, .60), F.dawn * .75); var dawn: float = F.dawn
 	RenderingServer.global_shader_parameter_set("day", day); sun.light_energy = 1.95 * lit * (1.0 - .35 * dawn); sun.light_color = Color(1.0, .87, .70).lerp(Color(.80, .78, 1.0), (1.0 - day) * .75).lerp(Color(1.0, .70, .62), dawn * .8)
-	env.ambient_light_energy = lerpf(1.1, 1.42, day); var low: float = D.cam.global_basis.z.y; var up: bool = low < .62; hills.visible = up and open > .1 and F.visible
+	var low: float = D.cam.global_basis.z.y; env.ambient_light_energy = lerpf(1.1, 1.42, day) + .45 * smoothstep(.55, .75, low); var up: bool = low < .62; hills.visible = up and open > .1 and F.visible
 	dome.visible = up and F.visible; var c := air.srgb_to_linear(); var m := Vector4(c.r, c.g, c.b, 1.0 - open)
 	if m.w < .02 and dawn > 0.0: m.w = dawn * .45
 	var now := [m, snappedf(day, .02), snappedf(dawn, .05)]

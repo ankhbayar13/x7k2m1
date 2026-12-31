@@ -70,7 +70,7 @@ static func _soil(c: String) -> String:   # газар: өвс, шороо, ха
 	c = _cut(c, "float e = smoothstep(.35, .65", "vec3 c = mix(g, d, e);", "float w = wilt(wp.xz); vec4 tg = texture(uvs_a, wp.xz / 2.6); vec4 td = texture(shoroo_a, wp.xz / 3.4); vec4 tr = texture(had_a, wp.xz / 2.1); float big = texture(cloud_tex, wp.xz * .035 + .31).r;
 	float e = smoothstep(.42, .60, dirt + (a - .5) * .5 + (td.a - tg.a) * .22); float rk = smoothstep(.90, .80, n.y) * smoothstep(-84., -90., wp.z) * step(-262., wp.z);
 	vec3 g = dis(tg.rgb) * mix(vec3(.92, .93, .68), vec3(1.12, .92, .72), smoothstep(.30, .72, big)); float lg = dot(g, vec3(.33)); g = mix(g, lg * vec3(1.30, 1.10, .66), smoothstep(.06, .46, w + (b - .5) * .25)); g = mix(g, lg * vec3(.86, .76, .72), smoothstep(.50, 1., w));
-	vec3 d = dis(td.rgb) * vec3(1.0, .96, .92); d = mix(d, d * vec3(.82, .74, .78), smoothstep(.35, 1., w)); d = mix(d, dis(tr.rgb) * vec3(.92, .92, .95), rk); vec3 c = mix(g, d, e); float dist = length(VERTEX);
+	vec3 d = dis(td.rgb) * vec3(1.0, .96, .92); d = mix(d, dot(d, vec3(.33)) * vec3(.98, .84, .80), smoothstep(.20, .8, w) * .80); g = mix(vec3(dot(g, vec3(.33))), g, .84); g = mix(g, dot(g, vec3(.33)) * vec3(.88, 1.18, .62), .72 * bloom(wp.xz)); d = mix(d, dis(tr.rgb) * vec3(.92, .92, .95), rk); vec3 c = mix(g, d, e); float dist = length(VERTEX);
 	if (detail > .5) { vec3 nm = mix(texture(uvs_n, wp.xz / 2.6).rgb, mix(texture(shoroo_n, wp.xz / 3.4).rgb, texture(had_n, wp.xz / 2.1).rgb, rk), e); NORMAL_MAP = nm; NORMAL_MAP_DEPTH = 1. - smoothstep(6., 26., dist); }")
 	c = _cut(c, "c *= mix(vec3(.42, .50, .68), vec3(1.15, 1.10, 1.)", ";", "")
 	c = c.replace("c *= mix(vec3(1.), vec3(.34, .42, .58), s);", "AO = 1. - .5 * s; ROUGHNESS = .92; SPECULAR = .2;")
@@ -83,17 +83,19 @@ static func leaf(c: String) -> String:   # мөчир нь тунгалаг ха
 	c = c.replace("uniform float grain = 1.;", "uniform sampler2D alb : source_color, filter_linear_mipmap; uniform vec3 hue = vec3(1.); varying flat float hv; uniform float grain = 1.;").replace("void vertex(){", "void vertex(){ hv = fract(sin(dot(MODEL_MATRIX[3].xz, vec2(12.7, 31.1))) * 437.5); ").replace("glow * vc.a", "0.")
 	if not c.contains("cull_disabled"): c = c.replace("shader_type spatial;", "shader_type spatial; render_mode cull_disabled;")
 	return c.replace("#define WRAP .30", "#define WRAP .50\n#define MATTE").replace("#define WRAP 0.30", "#define WRAP .50\n#define MATTE")
-static func _water(c: String) -> String:
-	c = _head(c, .05)
+static func _water(c: String) -> String:   # урсгал: хоёр давхар долгио, эрэг орчим гүехэн, голдоо гүн; тэнгэрийг тусгана
+	c = _head(c, .05, "uniform sampler2D had_n : hint_normal, filter_linear_mipmap, repeat_enable;\n")
+	c = _cut(c, "vec3 c = mix(vec3(.030", "e + w * .45));", "vec2 fl = vec2(q.x * .9, q.y * .45); vec3 n1 = texture(had_n, fl * .55 + vec2(.0, -TIME * .055)).rgb * 2. - 1.; vec3 n2 = texture(had_n, fl * 1.3 + vec2(.37, -TIME * .10)).rgb * 2. - 1.; vec2 nx = n1.xy * .55 + n2.xy * .45; float w2 = nx.x + nx.y;
+	vec3 c = mix(vec3(.07, .24, .29), vec3(.24, .50, .52), clamp(.38 + w2 * 1.5, 0., 1.)); c = mix(c, vec3(.30, .29, .20), smoothstep(.45, .98, e) * .75); c = mix(c, vec3(.66, .80, .80), smoothstep(.12, .24, w + w2 * .16) * .55); c = mix(c, vec3(.80, .86, .82), smoothstep(.90, .97, e + w * .20 + w2 * .05) * .70); NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(nx.x, 0., nx.y, 0.)).xyz * .8);")
 	c = _end(c)
-	return c.replace("wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;", "wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; cl = cloud_at(wp.xz);").replace("float fg =", "ROUGHNESS = .12; SPECULAR = .5; float fg =")
+	return c.replace("wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;", "wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; cl = cloud_at(wp.xz); NORMAL = vec3(0., 1., 0.);").replace("float fg =", "ROUGHNESS = .16; SPECULAR = .55; if (!FRONT_FACING) NORMAL = -NORMAL; float fg =")
 static func _foe(c: String) -> String:   # мангас, амьтан, бусад цэгийн өнгөтэй бие. vc.a: өөрөө гэрэлтэх хэсэг (нүд, суварга)
 	c = _head(c, .22, TRI)
 	c = c.replace("varying vec4 vc;", "varying vec4 vc; varying vec3 op; varying vec3 on_;").replace("vc = COLOR; }", "vc = COLOR; op = VERTEX; on_ = NORMAL; cl = cloud_at((MODEL_MATRIX * vec4(VERTEX, 1.)).xz); }").replace("lp = VERTEX; }", "lp = VERTEX; op = VERTEX; on_ = NORMAL; cl = cloud_at(w.xz); }")
 	var i := c.rfind("c *= mix(mix("); var j := c.find("ALBEDO = ", i); var k := c.find(";", j); var ex := c.contains("smoothstep(.08, 1., vc.a)")
 	return c.substr(0, i) + "vec3 on = normalize(on_); vec3 tw = triw(on); float t = trig(op * 2.2, tw) - .5; float sat = (max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b))) / max(max(c.r, max(c.g, c.b)), .02); float gold = smoothstep(.05, .2, min(c.r, c.g) - c.b * 1.6) * step(.25, c.r); float gl = %s;
 	if (detail > .5) { vec3 dn = trin(op * 2.2, on, tw, .55) - on; NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(mat3(MODEL_MATRIX) * dn, 0.)).xyz / max(length(MODEL_MATRIX[0].xyz), .001)); }
-	c *= 1. + t * .55; ROUGHNESS = mix(.74 - .25 * t, .42, gold); METALLIC = gold * .6; SPECULAR = .35; ALBEDO = lin(c * tint) * (1. - gl); EMISSION = lin(c * tint) * gl * 2.2 + vec3(1., .72, .42) * flash * .8" % ("smoothstep(.08, 1., vc.a)" if ex else "vc.a") + c.substr(k)
+	c *= 1. + t * .55; ROUGHNESS = mix(.74 - .25 * t, .55, gold); METALLIC = gold * .25; SPECULAR = .35; ALBEDO = lin(c * tint) * (1. - gl); EMISSION = lin(c * tint) * gl * 2.2 + vec3(1., .72, .42) * flash * .8" % ("smoothstep(.08, 1., vc.a)" if ex else "vc.a") + c.substr(k)
 static func _toon(c: String) -> String:   # хүн дүрүүд: будгийг atlas-аас, гэрэл сүүдрийг жинхэнээр. vc.a нь цэгт шингээсэн сүүдэр, sk арьс
 	c = _head(c, .18)
 	c = c.replace("vc = COLOR;", "vc = COLOR; cl = cloud_at((MODEL_MATRIX * vec4(VERTEX, 1.)).xz);")
