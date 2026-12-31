@@ -86,7 +86,7 @@ var fig: Node3D                      # ярьж буй том дүр: Ойн а�
 var on := false; var name_ := ""; var line := -1; var t := 0.0; var full := false; var rows: PackedStringArray = []; var met := false; var greeted := false
 var aim := Vector3.ZERO; var far := 8.0; var turn := 0.0; var lift := 13.0
 var cloth: MeshInstance3D
-var play: Array = []
+var play: Array = []; var hurry := false
 const WAIT := {"gold": 3.4, "net": 1.6, "quake": 1.9, "eyes": 1.8, "crush": 1.9, "pan": 2.5, "blow": 2.3, "vain": 2.0, "ride": 2.5, "cut": 2.6, "cross": 2.3, "throw": 2.1, "loose": 1.5, "charm": 1.7, "tree": 1.9, "wake": 1.7, "uproot": 2.7, "tower": 2.6, "ring": 1.9, "stand": 2.2, "path": 4.6, "leave": 6.2}   # чимээгүй мөрийн хугацаа
 func _ready() -> void:
 	fig = D.foes.avarga(); cloth = D.foes._thing("cloth", Vector3.ZERO); cloth.reparent(D.field); var c: Vector3 = av().home + CLOTH; cloth.position = Vector3(c.x, F.base(c.x, c.z) + 0.02, c.z); cloth.rotation.y = 0.5
@@ -122,7 +122,7 @@ func begin(n: String) -> void:
 func _g(p: Vector3) -> Vector3: return Vector3(p.x, F.height(p.x, p.z), p.z)
 func who() -> RefCounted: return {"j": D.hero.face, "t": D.hero.face, "m": D.munkh.body.face, "h": D.hongor.body.face}.get(L()[0])
 func next() -> void:
-	line += 1; t = 0.0; full = false; if line >= play.size(): finish(); return
+	line += 1; t = 0.0; full = false; hurry = false; if line >= play.size(): finish(); return
 	var l := L(); var H: Node3D = D.hero; var B: Node3D = D.munkh.body; var a := av(); H.face.hush(); B.face.hush(); D.hongor.body.face.hush(); a.hush(); H.face.mood = l[2]; B.face.mood = l[3]; a.face(l[4]); if a.act != l[5] and (l[5] != "walk" or name_ == "giant" or l[6] == "leave"): a.play(l[5])
 	rows = D.munkh._wrap(l[1]); H.gesture(D.munkh.GEST[l[6]] if l[0] == "j" and l[6] != "" else {}); B.gesture(D.munkh.GEST.get(l[6], {}) if l[0] == "m" else {}); H.face.look = Vector2(-1.0, 2.0); B.face.look = Vector2(-1.0, 2.4)
 	if l[0] == "a": a.speak(l[1])
@@ -134,7 +134,7 @@ func next() -> void:
 func finish() -> void:
 	on = false; var H: Node3D = D.hero; var B: Node3D = D.munkh.body; H.face.hush(); B.face.hush(); av().hush(); H.gesture({}); B.gesture({}); H.tip = Vector3.ZERO; B.tip = Vector3.ZERO; H.face.look = Vector2.ZERO; B.face.look = Vector2.ZERO; H.face.mood = "calm"; av().spin = Vector3.ZERO; cloth.visible = not met; D.look = H.position
 	match name_:
-		"giant":   # тасралтгүй тулаан руу. Алгассан ч мод шидэх хэсэг үлдэнэ
+		"giant":   # тасралтгүй тулаан руу. Мод шидэх хэсэг тэнд
 			var a := av(); a.vanish = 0.0; a.eyes(0.0); a.position = _g(a.home + STAND); D.flee.wipe(); rock.visible = false; B.face.mood = "scared"; D.mob = a; if a.act != "roar": a.plant()
 			if H.position.distance_to(_g(D.f3.B3.HERO)) > 0.8: H.position = _g(D.f3.B3.HERO); B.position = _g(D.f3.B3.HERO + Vector3(-1.1, 0, .3)); H.spr.clear(); B.spr.clear(); a.rotation.y = 0.0; D.cam.position = _g(D.f3.B3.HERO) + Vector3(.6, 1.6, 4.0)
 			H.armed = true; if H.act_name != "draw": H.act_name = ""
@@ -151,9 +151,9 @@ func finish() -> void:
 			B.face.mood = "happy"; D.peace = 3.0; D.power.burst = 0.0; if H.armed: H.act("sheath")
 			D.munkh.trail = [B.position]; D.munkh.run = Vector3.ZERO; D.yaw = H.rotation_degrees.y; D.road.farewell()
 	D.ui.queue_redraw()
-func tap(p: Vector2) -> void:
-	if D.munkh.skip_box().grow(8 * D.u()).has_point(p): finish(); return
-	if t < 0.25 or L()[0] == "hush": return
+func tap(_p: Vector2) -> void:
+	if L()[0] == "hush": hurry = true; return
+	if t < .1: return
 	if not full: full = true; D.hero.face.hush(); D.munkh.body.face.hush(); D.hongor.body.face.hush(); av().hush()
 	else: next()
 func said() -> int: var l := L(); return l[1].length() if full else int(av().at if l[0] == "a" else who().at)
@@ -318,12 +318,12 @@ func _camera(d: float) -> void:
 func draw(ui: Control) -> void:
 	if name_ == "giant" and on and L()[6] == "blow": D.f3.B3.draw_title(ui)
 	if name_ == "meet" and on and L()[6] == "ring": D.f3.B4.draw_title(ui)
-	var k: float = D.u(); var N: Node3D = D.munkh; var s: Rect2 = N.skip_box()
+	var k: float = D.u(); var N: Node3D = D.munkh
 	if aid():
 		for q in D.sparks: D.fx.spark(ui, q, k)
 		for n in D.nums: D._text(n[1], D.at(n[0]) - Vector2(0, 46 * k * n[2]), 26, Color(n[3], 1.0 - smoothstep(.55, .9, n[2])))
 		D.hongor.fight_draw(ui)
 	D.power.draw(ui)
-	D.uge.skip(ui, s, "Алгасах"); var l := L(); if l[1] == "": return
+	var l := L(); if l[1] == "": return
 	var n: String = {"a": "Ойн аварга" if name_ != "giant" else "Урт цагаан мангас", "m": "Мөнх", "j": "Жангар", "t": "Жангар (дотроо)", "h": "Хонгор"}[l[0]]; var c: Color = {"a": Color(0.20, 0.42, 0.14) if name_ != "giant" else Color(0.46, 0.10, 0.12), "m": Color(0.68, 0.36, 0.10), "j": Color(0.16, 0.30, 0.62), "t": Color(0.24, 0.26, 0.40), "h": Color(0.62, 0.13, 0.11)}[l[0]]
 	D.uge.talk(ui, N.text_box(), n, c, l[0] == "a" if name_ == "heal" else l[0] in ["j", "t"], rows, said(), full, t)

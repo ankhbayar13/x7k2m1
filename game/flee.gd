@@ -30,7 +30,7 @@ const GAP := 2.85                    # ярих үеийн зай
 var D: Node
 var on := false; var line := -1; var t := 0.0; var full := false; var rows: PackedStringArray = []; var pair := false
 var spared := -1                     # Сонголт 2: 1 буулгасан, 0 дахин цохисон, -1 хараахан сонгоогүй
-var seq: Array = []; var cur := 0; var jolt := 0.0; var hold := 0.0; var hit_ := false; var near := 0.0   # near: цохихоор ойртсон зай
+var seq: Array = []; var cur := 0; var jolt := 0.0; var hold := 0.0; var hurry := false; var asked := 0.0; var hit_ := false; var near := 0.0   # near: цохихоор ойртсон зай
 var way := 1.0                       # камерт Жангар баруун талд бол +1
 var O := Vector3.ZERO; var U := Vector3.RIGHT; var yaw0 := 0.0; var mx := 0.0; var jx := 0.0; var bx := 0.0; var bz := 0.0   # мангас, Жангар, Мөнхийн байр шулуун дээр
 var hx := 0.0; var aim := Vector3.ZERO; var far := 8.0; var turn := 0.0; var lift := 13.0
@@ -59,7 +59,7 @@ func _side() -> Vector3: return U.cross(Vector3.UP) * way   # камер тал
 func _at(x: float, z := 0.0) -> Vector3: var p := O + U * x + _side() * z; return Vector3(p.x, F.height(p.x, p.z), p.z)
 func _yaw(a: float) -> float: return atan2(U.x, U.z) - deg_to_rad(a) * way   # a: 0 мангасаас гадагш, 180 мангас руу, 90 камер руу
 func next() -> void:
-	line += 1; t = 0.0; full = false; hit_ = false
+	line += 1; t = 0.0; full = false; hit_ = false; hurry = false; asked = 0.0
 	if line >= seq.size(): finish(); return
 	var L: Array = L_(); var H: Node3D = D.hero; var B: Node3D = D.munkh.body; H.face.hush(); B.face.hush(); H.face.mood = L[2]; H.face.look = Vector2(1.2, 2.0 if L[0] == "b" else -1.2); B.face.look = Vector2(-1.2, 1.6); rows = D.munkh._wrap(L[1]); if pair: B.face.mood = L[3]
 	H.gesture(D.munkh.GEST[L[5]] if L[5] != "" else {}); if D.mob.act != L[4]: D.mob.play(L[4])
@@ -75,31 +75,31 @@ func finish() -> void:
 	if pair: D.munkh.body.face.hush()
 	D.f3.B3.done = true; D.shift(D.f3._end)
 func tap(p: Vector2) -> void:
-	if D.munkh.skip_box().grow(8 * D.u()).has_point(p):   # алгасах: сонгоогүй бол сонголт руу нь
-		if spared_() or asks(): if spared_(): finish(); return
-		line = seq.find("sword") - 1; next(); full = true; return
 	if asks():
-		for i in 2: if choice_box(i).grow(6 * D.u()).has_point(p): pick(i); return
+		if Scene_.may(asked, D.gap): for i in 2: if choice_box(i).grow(6 * D.u()).has_point(p): pick(i); return
 		return
-	if t < 0.25 or L_()[0] in ["fog", "hush"]: return
+	if L_()[0] in ["fog", "hush"]: hurry = true; return
+	if t < .1: return
 	if not full: full = true; D.hero.face.hush(); D.munkh.body.face.hush()
 	else: next()
-func spared_() -> bool: return seq.size() > START.size()
+const Scene_ := preload("res://scene.gd")
 func input(ev: InputEvent) -> void:
 	if ev is InputEventScreenTouch and ev.pressed: tap(D.to_l(ev.position))
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
-		var k: String = D.gol.key_of(ev); if asks() and ev.keycode != KEY_ESCAPE:
+		var k: String = D.gol.key_of(ev); if asks():
 			if k in ["left", "right"]: cur = 1 - cur; D.ui.queue_redraw()
+			elif not Scene_.may(asked, D.gap): pass
 			elif k == "ok": pick(cur)
 			elif ev.keycode in [KEY_1, KEY_2]: pick(ev.keycode - KEY_1)
 			return
-		tap(D.munkh.skip_box().get_center() if ev.keycode == KEY_ESCAPE else Vector2.ZERO)
+		tap(Vector2.ZERO)
 func choice_box(i: int) -> Rect2: var k: float = D.u(); var w := minf(232 * k, (D.size.x - 60 * k) / 2 - 14 * k); var r: Rect2 = D.munkh.text_box(); return Rect2(D.size.x / 2 + (i - 0.5) * (w + 18 * k) - w / 2, r.end.y + 12 * k, w, 48 * k)
 func said() -> int: return L_()[1].length() if full else int(maxf(0.0, t - 0.25) * 16.0)
 func act(d: float) -> void:
 	hold -= d; if hold > 0.0: d *= 0.04
 	t += d; jolt = maxf(0.0, jolt - d * 2.2); var L: Array = L_(); var w: String = at_(); var H: Node3D = D.hero; var m: Node3D = D.mob; var B: Node3D = D.munkh.body
 	if not full and L[1] != "" and said() >= L[1].length(): full = true
+	if asks(): asked += d
 	# боссын эрүү: эгшиг дээр ангайна
 	m.jaw = lerpf(m.jaw, (18.0 if "аэиоуөүяеёюыАЭИОУӨҮЯЕЁЮ".contains(L[1][clampi(said(), 0, L[1].length() - 1)]) else 3.0) if L[0] == "b" and not full else 0.0, 1.0 - exp(-d * 22.0))
 	m.rotation.y = lerp_angle(m.rotation.y, _yaw(16.0) if L[0] != "fog" else _yaw(202.0), 1.0 - exp(-d * (6.0 if L[0] != "fog" else 1.6))); m.vel = 0.0
@@ -150,8 +150,8 @@ func _camera(d: float) -> void:
 	var g := O + U * a.x; aim = aim.lerp(Vector3(g.x, F.height(g.x, g.z) + a.y, g.z), k); far = lerpf(far, f, k); turn = lerpf(turn, r * way, k); lift = lerpf(lift, up, k)
 	var z := Basis.from_euler(Vector3(deg_to_rad(-lift), yaw0 + deg_to_rad(turn), 0)); var c: Camera3D = D.cam; c.fov = D.FOV; var j := Vector3(sin(t * 71.0), sin(t * 93.0 + 1.0), 0) * jolt * 0.05 * float(D.quiver()); c.position = aim + j - z.y * far * 0.045 + z.z * far; c.position.y = maxf(c.position.y, F.base(c.position.x, c.position.z) + 0.25); c.basis = z * Basis(Vector3.BACK, PI / 2) if D.side else z; D.tilt = lift; D.dist = far; D.f3._fwd(Vector2(z.z.x, z.z.z).normalized()); D.field.follow(D.hero.position + Vector3(0, 0.5, 0), c.position)
 func draw(ui: Control) -> void:
-	var k: float = D.u(); var N: Node3D = D.munkh; var s: Rect2 = N.skip_box(); D.uge.skip(ui, s, "Алгасах"); var L: Array = L_()
+	var k: float = D.u(); var N: Node3D = D.munkh; var L: Array = L_()
 	for q in D.sparks: D.fx.spark(ui, q, k, 1.3)
 	if L[1] == "": return
 	D.uge.talk(ui, N.text_box(), {"b": "Урт цагаан мангас", "m": "Мөнх", "j": "Жангар", "t": "Жангар (дотроо)"}[L[0]], {"b": Color(0.46, 0.10, 0.12), "m": Color(0.68, 0.36, 0.10), "j": Color(0.16, 0.30, 0.62), "t": Color(0.24, 0.26, 0.40)}[L[0]], (L[0] != "m") == (way > 0.0), rows, said(), full and not asks(), t)
-	if asks(): for i in 2: D.gol.pill(ui, choice_box(i), L[6][i], D.pad.keys and i == cur, 20)
+	if asks(): for i in 2: D.uge.pill(ui, choice_box(i), L[6][i], D.pad.keys and i == cur, 20, asked < Scene_.SHOWN)

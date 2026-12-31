@@ -12,7 +12,7 @@ func press(b: String) -> void:
 	var p: Vector2 = B[b][0]; tap(1, p, true); await wait(1); tap(1, p, false)
 func go(w: Vector3) -> void: D.joy = Vector2(w.dot(D.f3.right()), -w.dot(D.f3.ahead())).normalized() if w.length() > 0.05 else Vector2.ZERO
 func watch(name_: String, skip := false) -> void:   # үзэгдлийг мөр мөрөөр нь
-	var S: Node3D = D.saga; ok(S.on and S.name_ == name_, "scene " + name_); var n := 0; if skip: await wait(40); S.tap(D.munkh.skip_box().get_center()); await wait(1)
+	var S: Node3D = D.saga; ok(S.on and S.name_ == name_, "scene " + name_); var n := 0; if skip: await wait(40); await rush(S)
 	while S.on and S.name_ == name_ and n < 9000:
 		await wait(1); n += 1; if not S.on or S.name_ != name_: break
 		if pic: var ky := "%s%d_%s_%d" % [name_, S.line, S.L()[6], int(S.t / 0.4)]; if not seen.has(ky) and (S.L()[0] == "hush" or int(S.t / 0.4) in [1, 4]): seen[ky] = 1; await shoot(ky)

@@ -32,7 +32,6 @@ func closed(n: String) -> void:
 	if n == "mem": glow = 1.0; _art(); _lamp(WIDE); leave(); D.haalga.light(N)
 	else: leave()
 func read_(s: float) -> void: if scene == "puzzle" and doc_t > s: doc = ""   # уншсаны дараа доод зурвас нуугдана: юуг ч халхлахгүй
-func quit_word() -> String: return "Гарах" if scene == "puzzle" else "Алгасах"
 func mem_spots() -> Array: return [MEM + Vector2(-.85, 2.15), MEM + Vector2(.80, 2.05)]
 func stage(d: float) -> void:
 	doc_t += d; if scene != "mem": return

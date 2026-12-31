@@ -134,7 +134,6 @@ func view() -> Array:
 	if scene == "talk": return [at(Vector2(0, -150.2)) + Vector3(0, .85, 0), 5.4 - .25 * minf(st, 4.0), 0.0, 5.0, 2.0] if line == 0 else ([D.hero.position + Vector3(.2, .74, 0), 2.7, 150.0, 4.0] if L_()[0] == "j" else [D.munkh.body.position + Vector3(-.1, .60, 0), 2.6, -20.0, 5.0])
 	if scene == "puzzle": return [at(Vector2(0, -149.55)) + Vector3(0, .54, 0), 5.9 if wide else 7.2, 0.0, 31.0, 2.6]
 	return [at(Vector2(0, -150.4)) + Vector3(0, .80, 0), 5.8 - .5 * smoothstep(2.0, 4.4, st), 0.0, 14.0, 2.0]
-func quit_word() -> String: return "Гарах" if scene == "puzzle" else "Алгасах"
 func started(_l: Array) -> void: quiet = 2.4
 func closed(n: String) -> void:
 	doc = ""

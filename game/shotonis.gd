@@ -8,6 +8,7 @@ func until(f: Callable, n := 900) -> bool:
 	while n > 0 and not f.call(): await wait(1); n -= 1
 	return n > 0
 func lines(P: Node, name: String, shots := {}) -> void:   # name үзэгдлийн яриаг дуустал; shots: мөр -> зургийн нэр
+	if quick_ and P.on and P.scene == name: await rush(P, func(): return P.scene != name); ok(P.scene != name or not P.on, "quick taps run through " + name); await wait(30); return
 	var n := 0; var shot_ := -1
 	while P.on and P.scene == name and n < 3000:
 		if P.talking() and shots.has(P.line) and P.line != shot_ and P.t > (1.1 if P.L_()[0] != "hush" else 1.5): shot_ = P.line; await shoot(shots[P.line])
@@ -20,7 +21,7 @@ func reload() -> void: var s: String = D.save.text(D.save.data()); ok(D.save.loa
 func start(x: float, z: float, y := 180.0) -> void: mates(x, z, y); D.zaa.skip_all() if D.zaa.has_method("skip_all") else null; await wait(6)
 func _initialize() -> void:
 	var A := OS.get_cmdline_user_args(); o = A[0]; pic = "pic" in A; keys = "keys" in A; D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(12); D.peace = 9999.0; D.hongor.state = "off"; D.tseej.state = "off"; D.solve_puzzles(false)
-	await call(A[1]); print("bad ", bad); quit()
+	await call(A[1]); print("bad ", bad + poor); quit()
 func mur() -> void:
 	var P: Node3D = D.mur; var F: Script = D.Field; await start(1.0, -28.2); push(0, -1); await until(func(): return P.on, 200); off(); ok(P.scene == "talk", "talk at the first fork"); await lines(P, "talk", {0: "m_fork", 2: "m_talk"}); await wait(30); await shoot("m_lanes")
 	for i in 3:
@@ -72,7 +73,7 @@ func naim() -> void:
 	if keys: await key(KEY_ESCAPE)
 	else: await tch(P.shut_box().get_center())
 	await wait(10); ok(not P.on, "shop closed"); mates(D.hero.position.x, D.hero.position.z, 0); await wait(5); await shoot("n_deel"); D.bag.show_panel(true); await wait(20); await shoot("n_bag"); D.bag.show_panel(false); await wait(5)
-	D.bag._give("zoos", 1); mates(F.SHOP.x - .75, F.SHOP.y + .9, 180); await wait(8); ok(P.use() == "Наймаа", "trade button"); await use_(); await wait(10); await tch(P.row(1).get_center()); await wait(5); ok(D.bag.have.has("chuluu"), "heavy stone bought"); P.finish(); await wait(5)
+	D.bag._give("zoos", 1); mates(F.SHOP.x - .75, F.SHOP.y + .9, 180); await wait(8); ok(P.use() == "Наймаа", "trade button"); await use_(); await wait(40); await tch(P.row(1).get_center()); await wait(5); ok(D.bag.have.has("chuluu"), "heavy stone bought"); P.finish(); await wait(5)
 	D.hero.position = at_(Vector2(1.9, -118.6)); D.munkh.body.position = at_(Vector2(2.5, -118.2)); await until(func(): return P.on, 200); ok(P.scene == "bye", "calls after them"); await wait(60); await shoot("n_bye0"); while P.line < 1: P.tap(Vector2(400, 200)); await wait(3)
 	await wait(24); await shoot("n_bye1"); await until(func(): return P.line == 2); await wait(120); await shoot("n_bye2"); await until(func(): return not P.on); ok(P.gone and D.bag.have.get("borts", 0) == 1, "got the borts"); await reload(); ok(P.gone and D.bag.have.get("borts", 0) == 1 and D.bag.worn.body == "baatar" and D.hero.look == "baatar", "kept")
 func gol() -> void:
@@ -85,8 +86,8 @@ func gol() -> void:
 		await cross(P); if k == "beltreg": await wait(70); await shoot("r_mid")
 		await until(func(): return P.phase != "go"); await wait(36)
 	await until(func(): return P.scene == "after"); ok(P.across, "all across"); var n := 0; while P.on and not (P.talking() and P.L_().size() > 4 and P.full) and n < 2000: await wait(1); n += 1; if P.line == 0 and P.t > 3.0 and P.t < 3.02: await shoot("r_nest")
-	await wait(10); await shoot("r_ask"); var give := not keys
-	if keys: await key(KEY_RIGHT); await key(KEY_ENTER)
+	await wait(50); await shoot("r_ask"); var give := not keys
+	if keys: await key(KEY_RIGHT); await wait(30); await key(KEY_ENTER)
 	else: await tch(P.choice_box(0).get_center())
 	await wait(70); ok(P.scene == ("give" if give else "keep"), "chosen"); await shoot("r_give" if give else "r_keep"); if give: await until(func(): return P.line == 1); await wait(150); await shoot("r_mum")
 	await until(func(): return P.scene == "home"); await lines(P, "home", {0: "r_home", 1: "r_home1", 2: "r_home2"})
@@ -140,7 +141,7 @@ func all() -> void:   # салаанаас боссын хавцал хүртэ�
 		if P:
 			tap(0, j, false); var sc: String = P.scene; await wait(20); n += 20; if not P.on: continue
 			if P.talking():
-				if P.L_().size() > 4 and P.full: P.tap(P.choice_box(0).get_center())
+				if P.L_().size() > 4 and P.full: D.gap = 9.0; P.tap(P.choice_box(0).get_center())
 				else: P.tap(Vector2(400, 200))
 			elif sc == "shop": P.buy(0); P.finish()
 			elif sc == "puzzle" and P == D.ger: for q in P.left(): P._hold(q); P._try(P.ITEMS.find(q)); await wait(4)

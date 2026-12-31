@@ -21,14 +21,14 @@ func _initialize() -> void:
 	if "alone" in a: ok(not S.on and D.bag.toast.size() > 0, "without Munkh: no talk, a hint"); if pic: await shoot(o + "/s_alone.png")
 	if "alone" in a: n = await walk(F.DOOR, 500); ok(D.hero.position.z > -197.2, "door shut %s" % D.hero.position); print("bad ", bad); quit(); return
 	ok(S.on and S.state == "meet", "meets after %d" % n); var mid: Vector2 = D.size * Vector2(.5, .3); var t0 := 0; var seen := {}
-	if "skip" in a: await wait(30); await touch(D.munkh.skip_box().get_center()); ok(S.line == S.ASK, "skip goes to the riddle"); await touch(D.munkh.skip_box().get_center()); ok(S.full, "riddle shown whole")
+	if "skip" in a: await wait(30); await rush(S, func(): return S.line == S.ASK and S.full); await rush(S, Callable(), 160); ok(S.line == S.ASK and S.wrong.is_empty(), "quick taps stop at the riddle, answer nothing")
 	while S.state == "meet" and t0 < 5000:
 		var l: int = S.line; await wait(1); t0 += 1; if S.line != l or S.state != "meet": continue
 		if not seen.has(l) and (S.t > 1.2 or S.full): seen[l] = 1; if pic: await shoot(o + "/s_t%d.png" % l)
 		if S.full and S.t > 1.4 and S.L()[0] != "hush":
 			if S.L()[0] == "ask":
-				await touch(mid); ok(S.line == l, "tap elsewhere does not answer"); await touch(S.answer_box(0).get_center()); ok(S.line == l and S.wrong.has(0), "wrong answer stays"); await wait(8); if pic: await shoot(o + "/s_ask.png")
-				await touch(S.answer_box(1).get_center()); ok(S.line == l + 1, "right answer")
+				await touch(mid); ok(S.line == l, "tap elsewhere does not answer"); await wait(40); await touch(S.answer_box(0).get_center()); ok(S.line == l and S.wrong.has(0), "wrong answer stays"); await wait(8); if pic: await shoot(o + "/s_ask.png")
+				await wait(40); await touch(S.answer_box(1).get_center()); ok(S.line == l + 1, "right answer")
 			else: await touch(mid)
 	ok(S.state == "puzzle" and S.on, "puzzle after %.1f s" % (t0 / 60.0)); await wait(110); if pic: await shoot(o + "/s_p0.png")
 	if "skip" in a:

@@ -9,7 +9,7 @@ func _initialize() -> void:
 		for l in [3, 11]:
 			while N.line < l: N.t = 1.0; N.full = true; N.next(); await wait(20)
 			await wait(55); if pic: await shoot(o + "/%s%d.png" % [a[1], l])
-		var c: Vector2 = N.skip_box().get_center(); tap(1, c, true); await wait(2); ok(N.state == "follow", "skip by touch, side " + str(D.side)); print("bad ", bad); quit(); return
+		await rush(N); ok(N.state == "follow", "quick taps, side " + str(D.side)); print("bad ", bad); quit(); return
 	put(-1.0, 1.2, -90); N.state = "follow"; N.body.position = D.field.solve(Vector3(0.2, 0, 1.2)); N.body.duck = 0.0; await wait(20); D.hero.armed = true; D.shift(D._enter.bind(false)); await wait(75)
 	ok(D.fight and N.visible and D.sling.on, "stands beside Jangar in the fight"); if pic: await shoot(o + "/fight.png")
 	D._hurt_mob(999, 1.0); var n := 0

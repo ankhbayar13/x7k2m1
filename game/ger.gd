@@ -165,7 +165,6 @@ func draw(ui: Control) -> void:
 	for q in [["Баруун тал", Vector3(-2.35, .3, 0)], ["Зүүн тал", Vector3(2.35, .3, 0)], ["Хоймор", Vector3(0, .98, -1.72)], ["Үүд", Vector3(0, 0, 1.36)]]:
 		var p: Vector2 = D.at(at(F.GER) + q[1]); if doc != "": p.y = minf(p.y, strip_box().position.y - 14 * D.u())   # доод зурвасны ард орохгүй
 		D._text(q[0], p, 14, Color(1, .90, .62))
-func quit_word() -> String: return "Гарах" if scene == "puzzle" else "Алгасах"
 func started(_l: Array) -> void: quiet = 2.2 if scene != "bye" or line < 2 else 2.8; if scene == "map": D.duu.play("page", .6)
 func closed(n: String) -> void:
 	doc = ""; veil = 0.0

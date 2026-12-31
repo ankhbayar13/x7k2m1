@@ -120,7 +120,7 @@ func next() -> void:
 	rows = D.munkh._wrap(l[1]); H.gesture({}); H.face.look = Vector2(0, -3) if l[0] == "hush" else Vector2(0.8, -0.6); B.face.look = Vector2(0, -3.0) if l[0] == "hush" else Vector2(0.8, 0.8)
 	if l[0] != "hush": who().speak(l[1])
 	D.ui.queue_redraw()
-func _over() -> void:   # дууссан (эсвэл алгассан): шууд хавцлын ам руу
+func _over() -> void:   # дууссан: шууд хавцлын ам руу
 	var H: Node3D = D.hero; var B: Node3D = D.munkh.body; for n in [H, B] + folk: n.face.hush(); n.tip = Vector3.ZERO; n.face.look = Vector2.ZERO
 	H.gesture({}); if pair(): B.gesture({}); B.armed = false; B.face.mood = "happy"
 	H.face.mood = "calm"; for i in 3: folk[i].duck = 0.0; folk[i].face.mood = "smile"
@@ -129,14 +129,15 @@ func _leave() -> void:   # тоглогчид удирдлагыг буцаан�
 	var H: Node3D = D.hero; var M: Node3D = D.munkh; on = false; scene = ""; H.vel = 0.0; H.position = D.field.solve(H.position); D.yaw = H.rotation_degrees.y; H.spr.clear()
 	if pair(): M.body.position = D.field.solve(M.body.position); M.yaw = M.body.rotation_degrees.y; M.trail = [H.position]; M.run = Vector3.ZERO; M.body.spr.clear()
 	D.look = H.position; D.peace = maxf(D.peace, 2.5); D.ui.queue_redraw()
-func tap(p: Vector2) -> void:
-	if D.munkh.skip_box().grow(8 * D.u()).has_point(p): _over()
-	elif t > 0.2 and L()[0] != "hush":
+var hurry := false
+func tap(_p: Vector2) -> void:
+	if L()[0] == "hush": hurry = true
+	elif t > .1:
 		if not full: full = true; who().hush()
 		else: next()
 func input(ev: InputEvent) -> void:
 	if ev is InputEventScreenTouch and ev.pressed: tap(D.to_l(ev.position))
-	elif ev is InputEventKey and ev.pressed and not ev.echo: tap(D.munkh.skip_box().get_center() if ev.keycode == KEY_ESCAPE else Vector2.ZERO)
+	elif ev is InputEventKey and ev.pressed and not ev.echo: tap(Vector2.ZERO)
 func _yaw(a: Vector3, b: Vector3) -> float: return rad_to_deg(atan2(b.x - a.x, b.z - a.z))
 func act(d: float) -> void:   # demo.gd _process-оос зөвхөн энэ ажиллана
 	t += d; var H: Node3D = D.hero; var B: Node3D = D.munkh.body; var k := 1.0 - exp(-d * 5.0); D.v = Vector3.ZERO; D.punch = 0.0
@@ -159,8 +160,7 @@ func _camera(d: float) -> void:
 
 # ---- зурах
 func draw(ui: Control) -> void:
-	var k: float = D.u(); var N: Node3D = D.munkh; for s in D.sparks: D.fx.spark(ui, s, k, 1.2)
-	var s: Rect2 = N.skip_box(); D.uge.skip(ui, s, "Алгасах")
+	var k: float = D.u(); for s in D.sparks: D.fx.spark(ui, s, k, 1.2)
 	var l := L(); if l[1] != "": D.ard.box(ui, D.ard.TAG[l[0]], l[0] == "j", rows, l[1].length() if full else int(who().at), full, t)
 func mark() -> void:   # газрын зураг дээр: тайраагүй тор
 	if D.trans >= 0.0 or freed or not D.quest.won.has("boss"): return
@@ -285,7 +285,7 @@ func aid_step(k: String, t: float, d: float) -> void:
 func _tremble() -> void: body.position.x = post + .011 * sin(at_ * 47.0) + .006 * sin(at_ * 71.0); body.tip = Vector3(3.0 * sin(at_ * 39.0), 0, 0)
 func _brace(d: float) -> void: _tremble(); _roots(d); body.face.mood = "angry"; body.step(d)
 func _caught() -> void: sword.visible = false; D.hero.armed = true; D.hero.gesture({}); D.hero.face.mood = "bold"; D.punch = .5; D.sparks.append([D.hero.position + Vector3(0, 1.2, .2), 0.0]); D.duu.play("clank", .7, 1.5)
-func aid_done(n: String) -> void:   # дууссан, эсвэл алгассан: үлдэх төлөв
+func aid_done(n: String) -> void:   # дууссан: үлдэх төлөв
 	var h: Node3D = D.hero; var M: Node3D = D.munkh.body; if stone: stone.queue_free(); stone = null
 	if parcel: parcel.queue_free(); parcel = null
 	h.gesture({}); h.armed = true; body.gesture({}); body._left(); body.face.hush(); body.shine = 0.0; sword.visible = false; M.gesture({}); M.duck = 0.0; M.armed = true

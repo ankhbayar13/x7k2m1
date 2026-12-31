@@ -19,7 +19,7 @@ func watch(S: Node3D, name_: String, most := 3000) -> void:   # scene.gd үзэ�
 	var n := 0
 	while S.on and S.scene == name_ and n < most:
 		await wait(1); n += 1; if not S.on or S.scene != name_: break
-		if "skip" in a and S.st > .3: await touch(D.munkh.skip_box().get_center()); continue
+		if "skip" in a and S.st > .3: await touch(D.size * .5); continue
 		if S.talking():
 			if S.t > 1.1: await once(name_ + str(S.line))
 			if S.full and S.t > 1.3 and S.L_()[0] != "hush": await touch(D.size * .5)
@@ -39,7 +39,7 @@ func t_heal() -> void:
 	var S: Node3D = D.saga; S.begin("heal"); ok(D.road.awake, "forest wakes"); var n := 0; if "late" in a: S.line = 18; S.next()
 	while S.on and n < 9000:
 		await wait(1); n += 1; if not S.on: break
-		if "skip" in a and S.t > .3: S.tap(D.munkh.skip_box().get_center()); continue
+		if "skip" in a and S.t > .3: S.tap(D.size * .5); continue
 		if S.line == 0: for q in [.5, 1.4, 2.6]: if S.t > q: await once("wave%.1f" % q)
 		var g: String = S.L()[6]
 		if g in ["gold", "stand", "path", "leave"]:
@@ -50,7 +50,7 @@ func t_heal() -> void:
 func t_stone() -> void:
 	ready_(); var c: Vector2 = D.Field.BOULDER; await by(c.x + .6, c.y + 9.5); await shoot("road"); ok(D.quest.goal().id == "stone", D.quest.line()); await run(c + Vector2(0, 1.6), .3, 400); ok(D.road.on and D.road.scene == "lift", "roots rise"); var n := 0
 	while D.road.on and n < 900:
-		await wait(1); n += 1; if "skip" in a and D.road.st > .4: await touch(D.munkh.skip_box().get_center()); continue
+		await wait(1); n += 1; if "skip" in a and D.road.st > .4: await touch(D.size * .5); continue
 		for q in [.3, .9, 1.4, 2.0, 2.6, 3.2, 3.9, 4.4, 5.0, 5.6, 6.3]: if D.road.on and D.road.st > q: await once("lift%.1f" % q)
 	ok(D.road.broken and D.road.roots.is_empty(), "stone is aside"); await wait(30); await shoot("open"); await wait(60); ok(D.quest.goal().id == "rim", D.quest.line())
 	await run(Vector2(-.6, -280.2), .4, 500); await shoot("lane1"); await run(Vector2(-3.2, -284.6), .4, 400); await shoot("lane2"); await run(Vector2(-1.5, -289.2), .4, 500); await shoot("lane3"); await run(D.Field.RIM, .4, 500); ok(D.road.on and D.road.scene == "edge", "meets them at the edge %s" % D.hero.position)
@@ -63,10 +63,10 @@ func t_edge() -> void:
 	await wait(20); await watch(D.road, "edge"); ok(D.road.scene == "go", "then go"); var n := 0
 	while D.road.on and n < 900:
 		await wait(1); n += 1; for q in [.6, 2.2, 4.2, 4.8, 6.4, 8.2, 9.2]: if D.road.on and D.road.st > q: await once("go%.1f" % q)
-		if "skip" in a and D.road.on: await touch(D.munkh.skip_box().get_center())
+		if "skip" in a and D.road.on: await touch(D.size * .5)
 	ok(D.coda.on, "coda starts")
 func t_coda() -> void:
-	ready_(true, true); D.flee.spared = 0 if "cut" in a else (1 if "spare" in a else -1); await by(-.6, -280.0); D.coda.start(); var C: Node3D = D.coda; var n := 0; ok(C.have or not pic, "pictures of the teller"); if "skip" in a: await wait(20); await touch(D.munkh.skip_box().get_center()); ok(C.L()[2] == "card", "skip goes to the card")
+	ready_(true, true); D.flee.spared = 0 if "cut" in a else (1 if "spare" in a else -1); await by(-.6, -280.0); D.coda.start(); var C: Node3D = D.coda; var n := 0; ok(C.have or not pic, "pictures of the teller"); if "skip" in a: await wait(20); var q: int = await rush(C, func(): return C.L()[2] == "card"); ok(C.L()[2] == "card" and q < 1500, "quick taps reach the card, %.1f s" % (q / 60.0))
 	while C.on and n < 5000:
 		await wait(1); n += 1; if not C.on: break
 		var l: Array = C.L(); var q: Array = {"ember": [.6, 1.4, 2.2, 3.1], "toono": [.5, 2.2, 3.4, 5.0, 6.2, 7.2], "wake": [.9, 2.0], "void": [.1, .5, .9, 1.5], "dark": [.7, 2.2], "club": [.4, 1.2]}.get(l[2], [1.0])

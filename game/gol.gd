@@ -202,7 +202,6 @@ func view() -> Array:
 		"give": return [D.hero.position + Vector3(.32, .28, 0), 2.3, 18.0, 13.0] if line == 0 else [at(Vector2(5.0, -132.8)) + Vector3(0, .45, 0), 4.0, -12.0, 9.0]
 		"home": return [at(Vector2(1.5, -131.95)) + Vector3(0, .46, 0), 3.5, 24.0, 11.0] if line < 2 else [at(Vector2(1.5, -131.2)) + Vector3(0, .42, 0), 4.6, 6.0, 15.0]
 	return [at(Vector2(3.4, -132.4)) + Vector3(0, .4, 0), 4.0, -4.0, 12.0]
-func quit_word() -> String: return "Гарах" if scene == "puzzle" else "Алгасах"
 func started(_l: Array) -> void:
 	quiet = 3.4 if scene == "after" and line == 0 else (2.0 if scene == "after" else (2.4 if scene == "meet" else (3.2 if scene == "give" and line == 0 or scene == "home" else 4.8)))
 func picked(i: int) -> void:
@@ -210,11 +209,6 @@ func picked(i: int) -> void:
 	gave = 1 if i == 0 else 0; who_is("m").face.hush()
 	if i == 0: D.bag._give("borts", -1)
 	begin("give" if i == 0 else "keep", [["hush", "", {"j": "kind", "m": "happy"}, ""], ["hush", "", {"j": "smile", "m": "wow"}, ""]] if i == 0 else [["hush", "", {"j": "sad", "m": "sad"}, ""]])
-func skip() -> void:   # сонголтыг алгасахгүй: асуулт дээр нь очно
-	if scene == "after":
-		if line < 2: line = 1; next()
-		else: full = true; who_is("m").face.hush()
-	else: finish()
 func closed(n: String) -> void:
 	dark = 0.0; doc = ""; var H: Node3D = D.hero; var B: Node3D = D.munkh.body; H.land = F.height; B.land = F.height; H.duck = 0.0; for q in [H, B]: if q.has_meta("from"): q.remove_meta("from")
 	match n:

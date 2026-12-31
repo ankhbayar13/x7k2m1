@@ -158,7 +158,7 @@ func _calm() -> void:   # тоглогчийн удирдлагыг зогсоо
 	aim = D.cam.position - D.cam.global_basis.z * D.dist; far = D.dist; turn = 0.0; lift = D.tilt
 func begin(n: String) -> void: state = n; on = true; line = -1; _calm(); next()
 func next() -> void:
-	line += 1; t = 0.0; full = false; if line >= PLAY[state].size(): _over(); return
+	line += 1; t = 0.0; full = false; hurry = false; asked = 0.0; if line >= PLAY[state].size(): _over(); return
 	var l := L(); var H: Node3D = D.hero; var B: Node3D = D.munkh.body; H.face.hush(); B.face.hush(); body.face.hush(); H.face.mood = l[2]; B.face.mood = l[3]; body.face.mood = l[4]; rows = D.munkh._wrap(l[1])
 	H.gesture(D.munkh.GEST[l[5]] if l[0] == "j" and l[5] != "" else {}); H.hand = [2, 2] if l[0] == "j" and l[5] != "" else [0, 0]; H.hands(); B.gesture(D.munkh.GEST[l[5]] if l[0] == "m" and l[5] != "" else {}); body.gesture(T3.POSE[l[5]] if l[0] == "s" and l[5] != "" else {})
 	H.face.look = Vector2(0, -3) if l[0] == "hush" else Vector2(0.8, -0.6); B.face.look = Vector2(0.8, 0.0); body.face.look = Vector2(-0.6, 1.0)
@@ -171,7 +171,9 @@ func _over() -> void:
 	if state == "meet": state = "puzzle"; play()
 	else: state = "page"; t = 0.0; body.gesture(T3.POSE.raise); body.face.mood = "sleep"; glow.visible = true
 	D.ui.queue_redraw()
-func play() -> void: on = true; _calm(); t = 0.0; idle = 0.0; moved = 0.0; D.ui.queue_redraw()
+var hurry := false; var asked := 0.0
+const Scene_ := preload("res://scene.gd")
+func play() -> void: on = true; hurry = false; _calm(); t = 0.0; idle = 0.0; moved = 0.0; D.ui.queue_redraw()
 func leave() -> void:   # оньсогоос түр гарах, хуудсыг хаах
 	var H: Node3D = D.hero; var B: Node3D = D.munkh.body; on = false; finger = -1; H.gesture({}); H.hand = [0, 0]; H.hands(); H.vel = 0.0; H.position = D.field.solve(H.position); B.position = D.field.solve(B.position); D.yaw = H.rotation_degrees.y; D.munkh.yaw = B.rotation_degrees.y; D.munkh.trail = [H.position]; D.munkh.run = Vector3.ZERO; H.spr.clear(); B.spr.clear(); D.look = H.position; D.peace = maxf(D.peace, 2.5); D.ui.queue_redraw()
 	if state == "page": state = "done"; done = true; body.gesture({}); body.face.mood = "happy"; D.bag.say("", "Далд зам нээгдлээ")
@@ -181,7 +183,7 @@ func input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed:
 		if state == "puzzle" and ev.keycode in [KEY_LEFT, KEY_RIGHT]: rotate_by(2.0 if ev.keycode == KEY_RIGHT else -2.0)
 		elif ev.echo: return
-		elif ev.keycode == KEY_ESCAPE: tap(D.munkh.skip_box().get_center())
+		elif ev.keycode == KEY_ESCAPE and state == "puzzle": leave()
 		elif state != "puzzle": tap(answer_box(RIGHT).get_center() if talking() and L()[0] == "ask" and full else Vector2.ZERO)
 	elif ev is InputEventScreenTouch:
 		var p: Vector2 = D.to_l(ev.position)
@@ -196,21 +198,19 @@ func _check() -> void:
 	if absf(ang[step_] - goal(step_)) > SNAP[step_]: return
 	ang[step_] = goal(step_); flash = 1.0; finger = -1; moved = 0.0; idle = 0.0
 	if step_ < 2: step_ += 1
-	else: state = "open"; t = 0.0
+	else: state = "open"; t = 0.0; hurry = false
 func tap(p: Vector2) -> void:
 	if state == "page":
 		if t > 0.8: leave()
-	elif state == "open": return
-	elif D.munkh.skip_box().grow(8 * D.u()).has_point(p):
-		if state == "puzzle": leave()
-		elif state == "meet" and line < ASK: line = ASK - 1; next()   # оньсого хүртэл алгасна
-		elif state == "meet" and L()[0] == "ask": who().hush(); full = true
-		else: _over()
+	elif state == "open": hurry = t > .4
+	elif state == "puzzle":
+		if D.munkh.skip_box().grow(8 * D.u()).has_point(p): leave()
 	elif talking():
-		var l := L(); if t < 0.2 or l[0] == "hush": return
+		var l := L(); if l[0] == "hush" or l[5] == "spin": hurry = true; return
+		if t < .1: return
 		if not full: full = true; who().hush()
 		elif l[0] == "ask":
-			for i in 3:
+			if Scene_.may(asked, D.gap): for i in 3:
 				if answer_box(i).grow(5 * D.u()).has_point(p): _answer(i)
 		else: next()
 func _answer(i: int) -> void:
@@ -230,6 +230,7 @@ func act(d: float) -> void:
 			if t > 2.7: next(); return
 		elif l[0] == "hush" and t > 1.9: next(); return
 		if l[0] != "hush" and not full and not who().talking: full = true
+		if full and l[0] == "ask": asked += d
 		if nod <= 0.0 and body.face.mood == "laugh": body.face.mood = l[4]
 		H.tip = H.tip.lerp(Vector3(14 if l[0] == "hush" and state != "last" else 4, 0, 0) if state != "meet" or line != HILT else Vector3(26, 38, 0), k); B.tip = B.tip.lerp(Vector3(-4, 0, 0), k); body.tip = body.tip.lerp(Vector3(-6 if body.seat else 2, (-10.0 if line % 2 else 6.0) + 16.0 * sin(nod * 18.0) * nod, 0), k)
 	elif state == "puzzle":
@@ -300,11 +301,10 @@ func draw(ui: Control) -> void:
 	var k: float = D.u(); var N: Node3D = D.munkh
 	if state == "page": page(ui, PAGE, t); return
 	if state == "open": return
-	var s: Rect2 = N.skip_box(); D.uge.skip(ui, s, "Гарах" if state == "puzzle" else "Алгасах")
-	if state == "puzzle": _guide(ui); return
+	if state == "puzzle": D.uge.skip(ui, N.skip_box(), "Гарах"); _guide(ui); return
 	var l := L(); if l[1] == "": return
 	var j: bool = l[0] == "j"; var m: bool = l[0] == "m"; D.uge.talk(ui, N.text_box(), "Жангар" if j else "Мөнх" if m else "Алтанцээж", Color(0.16, 0.30, 0.62) if j else Color(0.68, 0.36, 0.10) if m else Color(0.13, 0.36, 0.24), j, rows, l[1].length() if full else int(who().at), full and l[0] != "ask", t)
-	if full and l[0] == "ask": for i in 3: D.uge.pill(ui, answer_box(i), ANSWERS[i], false, 20, wrong.has(i))
+	if full and l[0] == "ask": for i in 3: D.uge.pill(ui, answer_box(i), ANSWERS[i], false, 20, wrong.has(i) or asked < Scene_.SHOWN)
 func _guide(ui: Control) -> void:   # заавар нэг мөр, идэвхтэй толины хоёр сум, хүрэх ёстой толь дээр цагираг, хуруу
 	var k: float = D.u(); var N: Node3D = D.munkh; var f := int(18 * k); var w: float = D.font.get_string_size(HINT[step_], HORIZONTAL_ALIGNMENT_LEFT, -1, f).x + 44 * k; var b := Rect2((D.size.x - w) / 2, 14 * k, w, 40 * k); D.uge.flat(ui, b, Color(D.uge.NAVY, .86), D.uge.GOLD, 1.8, 12); D._text(HINT[step_], b.get_center(), 18)
 	for i in 3: ui.draw_circle(Vector2(D.size.x / 2 + (i - 1) * 20 * k, 66 * k), 5 * k, YELLOW if i < step_ else Color(1, 1, 1, 0.35 + (0.4 * absf(sin(t * 3.0)) if i == step_ else 0.0)))

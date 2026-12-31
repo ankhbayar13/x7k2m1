@@ -222,9 +222,14 @@ func eat() -> void:
 	if not can_eat(): return
 	ate = true; var n := roundi(bag.stat("hp") * Bag.I.HEAL); hp = minf(bag.stat("hp"), hp + n); bag._give("borts", -1); nums.append([hero.position + Vector3(0, 1.2 + hero.lift, 0), "+%d" % n, 0.0, Color(0.55, 0.95, 0.45)]); duu.play("heal", 0.9); ui.queue_redraw()
 func quiver() -> float: return 1.0 if menu.o.shake else 0.0   # дэлгэц чичрэх эсэх
+var idle := 9.0; var gap := 9.0       # idle: сүүлийн даралтаас хойш; gap: яг энэ даралтын өмнө хэдий хугацаанд дараагүй байсан. Хурдан дарж гүйлгэж байхад сонголт санамсаргүй сонгогдохгүй
+func _run(s: Node, d: float) -> void:   # үзэгдлийн нэг кадр. hurry: дуугүй агшинг дарахад 5 дахин хурдан өнгөрнө (алхам бүр нь хэвээр тул юу ч алгасагдахгүй)
+	s.act(d); var n := 0
+	while n < 4 and s.on and s.hurry: s.act(d); n += 1
 func ts() -> float: return menu.o.txt                       # яриа, даалгаврын бичвэрийн хэмжээ
 func _input(ev: InputEvent) -> void:
 	if pad.route(ev): return
+	if ev is InputEventScreenTouch and ev.pressed or ev is InputEventKey and ev.pressed and not ev.echo: gap = idle; idle = 0.0
 	if ev is InputEventKey and not menu.on and not bag.open and not f3.on and not fight and not quest.free_() and pad.act_of(ev) in ["up", "down", "left", "right"]:   # яриаг явах товчлуур гүйлгэхгүй
 		if tseej.on and tseej.state == "puzzle" and ev.pressed: var a: String = pad.act_of(ev); if a in ["left", "right"]: tseej.rotate_by(2.0 if a == "right" else -2.0)
 		return
@@ -238,11 +243,14 @@ func _input(ev: InputEvent) -> void:
 		return
 	if tseej.on: tseej.input(ev); return
 	if hongor.on: hongor.input(ev); return
-	for s in plays: if s.on: s.input(ev); return
+	for s in plays:
+		if s.on:
+			if not s.has_method("early") or not s.early(ev): s.input(ev)
+			return
 	if f3.on: f3.input(ev); return
 	if munkh.talking():
 		if ev is InputEventScreenTouch and ev.pressed: munkh.tap(to_l(ev.position))
-		elif ev is InputEventKey and ev.pressed and not ev.echo: munkh.tap(Vector2.ZERO if ev.keycode != KEY_ESCAPE else munkh.skip_box().get_center())
+		elif ev is InputEventKey and ev.pressed and not ev.echo: munkh.tap(Vector2.ZERO)
 		return
 	if bag.open:
 		if ev is InputEventScreenTouch and ev.pressed: bag.tap(to_l(ev.position))
@@ -341,7 +349,7 @@ func do(b: String) -> void:
 			else: hero.act("hop"); dash = ahead() * -2.7
 
 func _process(d: float) -> void:
-	fps = lerpf(fps, 1.0 / maxf(d, 0.001), 0.06); gfx.step(d)
+	fps = lerpf(fps, 1.0 / maxf(d, 0.001), 0.06); gfx.step(d); idle += d
 	d = minf(d, 0.05)
 	if menu.on: menu.act(d); return
 	if bag.open: bag.idle(d); return   # самбар нээлттэй үед тоглоом зогсоно
@@ -349,15 +357,15 @@ func _process(d: float) -> void:
 	if crawl > 0.0 and stop <= 0.0: crawl -= d; pace = 0.28 if fight or f3.on else 1.0; d *= pace   # сүүлийн цохилт
 	if stop > 0.0: pace = 0.0
 	power.step(d); road.tick(d); _veil(d)
-	if flee.on: flee.act(d); return
+	if flee.on: _run(flee, d); return
 	if saga.on:
-		_shift(d); if saga.on: saga.act(d)
+		_shift(d); if saga.on: _run(saga, d)
 		return
-	if tseej.on: tseej.act(d); return
-	if hongor.on: hongor.act(d); return
-	for s in plays: if s.on: s.act(d); return
+	if tseej.on: _run(tseej, d); return
+	if hongor.on: _run(hongor, d); return
+	for s in plays: if s.on: _run(s, d); return
 	if f3.on: f3.act(d); return
-	if munkh.talking(): munkh.act(d); return   # ярианы үед ч
+	if munkh.talking(): _run(munkh, d); return   # ярианы үед ч
 	_shift(d); punch = maxf(0.0, punch - d * 4.0); stop -= d
 	for n in nums: n[2] += d
 	nums = nums.filter(func(n): return n[2] < 0.9)

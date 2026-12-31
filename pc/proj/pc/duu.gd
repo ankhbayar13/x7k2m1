@@ -6,6 +6,7 @@ const SET := "user://tohiruulga.json"
 var P: Node                                  # pc.gd: title(), shown()
 var J := {"sfx": {}, "loops": {}}; var clips := {}; var pool: Array[AudioStreamPlayer] = []; var loops := {}; var voice := AudioStreamPlayer.new(); var old_voice := AudioStreamPlayer.new()
 var held := false        # held: нэрийн дэлгэц, кино гарсан тул тоглоомын давтагдах дуу хүлээнэ
+var still := false       # still: киноны дууны төгсгөл дуустал тоглоомын хөгжим хүлээнэ (ner.gd)
 var rec := {}; var set_ := {}; var game := ""
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -37,7 +38,7 @@ func levels(h: float, d: float) -> void: AudioServer.set_bus_volume_db(1, linear
 func ner(on: bool, fade := 1.2) -> void: loop("tuulch", 1.0 if on else 0.0, fade); if loops.has("tuulch"): loops.tuulch.own = on
 func _process(d: float) -> void:
 	for n in loops:
-		var L: Dictionary = loops[n]; var m: Array = J.loops[n]; var music: bool = m.size() > 4 and m[4]; var want: float = L.v if L.get("own", false) or not held else 0.0
+		var L: Dictionary = loops[n]; var m: Array = J.loops[n]; var music: bool = m.size() > 4 and m[4]; var want: float = L.v if L.get("own", false) or not held and not (still and music) else 0.0
 		if want > 0.0 and L.p == null:
 			var s := _clip("duu/~%s.ogg" % n); if s == null: continue
 			s.loop = true; s.loop_offset = m[1]; L.p = AudioStreamPlayer.new(); L.p.bus = "hogjim" if music else "duu"; L.p.stream = s; L.p.volume_db = -80.0; add_child(L.p); L.p.play(L.at if music else m[1]); L.now = 0.0

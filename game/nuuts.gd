@@ -165,7 +165,6 @@ func after(won: bool) -> void:   # tul3.gd _end-ээс
 	if not won: foe.visible = false; _blob(true); D.peace = 5.0; return
 	state = "done"; _stage_spot(D.hero.position, D.hero.rotation.y); var by: Vector3 = stand - D.hero.position; D.hero.position = stand; D.hero.rotation.y = atan2(spot.x - stand.x, spot.z - stand.z); if pair(): D.munkh.body.position = D.field.solve(D.munkh.body.position + by)
 	foe.position = spot; foe.visible = true; foe.fade(0.0); foe.play("die"); foe.t = .6; foe.melt(0.0); D.hero.armed = false; begin("back", BACK if pair() else [BACK[0], BACK[1], BACK[2], BACK[4]])
-func skip() -> void: finish()
 func _stage_spot(h: Vector3, y: float) -> void:   # тулаан дууссан газрын ойролцоох задгай талбай: бут, чулуу, мод тэр хоёрын дээр ч, камерын өмнө ч байхгүй. stand, spot, flank-ийг олно
 	var near: Array = []; var c0 := Vector2(h.x, h.z)
 	for v in D.field.veg:

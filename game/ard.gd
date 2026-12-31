@@ -156,12 +156,6 @@ func _ambush(id: String) -> void: var h: Vector3 = D.hero.position; var p: Vecto
 
 # ---- Сонголт 3
 func picked(i: int) -> void: brought = 1 - i; next()
-func finish() -> void:
-	if scene == "half" and brought < 0:   # алгасвал ч сонголтыг нь асууна
-		if line < 1: line = 0; next()
-		full = true; D.ui.queue_redraw(); return
-	if scene == "join" and line < 2: line = 2
-	super()
 func closed(n: String) -> void:
 	var B: Node3D = D.munkh.body
 	match n:
@@ -266,7 +260,6 @@ func _show(d: float, n: Node3D, first: bool) -> void:   # үсэрч буулг�
 	if first: n.armed = true; n.act_name = ""; n.act("smash"); D.duu.play("swing_big", .9)
 	if n.act_name == "smash" and n.act_t >= n.LEN.smash * .62 and n.act_t - d < n.LEN.smash * .62: jolt = 1.0; D.duu.play("slam", .9); var p: Vector3 = n.position + Basis(Vector3.UP, n.rotation.y) * Vector3(0, 0, .75); D.fx.dust(p, 12, 1.5, 0); D.fx.burst(p, Vector3.UP, "yast", 8, 2.2)
 	if n.armed and n.act_name == "" and t > 1.5: n.act("sheath")
-func skip() -> void: finish()
 func tap(p: Vector2) -> void:
 	if scene == "page":
 		if st > .8: finish()

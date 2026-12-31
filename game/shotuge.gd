@@ -33,7 +33,7 @@ func _initialize() -> void:
 		var i := 0; var big: String = L[-1][2]; var T := [["Хүү", Color(.68, .36, .10), false, "За!", 0], ["Жангар (дотроо)", Color(.24, .26, .40), true, big, 0], ["Аврагдсан эмэгтэй", Color(.5, .2, .3), false, L[-9][2], 0], ["Урт цагаан мангас", Color(.46, .10, .12), true, L[L.size() / 2][2], 2]]
 		for c in T:
 			var f := func() -> void:
-				var r: Rect2 = U.box(c[4] > 0); U.skip(D.ui, D.munkh.skip_box(), "Алгасах"); U.talk(D.ui, r, c[0], c[1], c[2], U.wrap(c[3]), 999, c[4] == 0, .3); for j in c[4]: U.pill(D.ui, Rect2(D.size.x / 2 + (j - .5) * 250 * D.u() - 116 * D.u(), r.end.y + 12 * D.u(), 232 * D.u(), 48 * D.u()), ["Өршөөх", "Цохих"][j], j == 1, 20)
+				var r: Rect2 = U.box(c[4] > 0); U.talk(D.ui, r, c[0], c[1], c[2], U.wrap(c[3]), 999, c[4] == 0, .3); for j in c[4]: U.pill(D.ui, Rect2(D.size.x / 2 + (j - .5) * 250 * D.u() - 116 * D.u(), r.end.y + 12 * D.u(), 232 * D.u(), 48 * D.u()), ["Өршөөх", "Цохих"][j], j == 1, 20)
 			D.ui.draw.connect(f); await snap("%s/u%d.png" % [o, i]); D.ui.draw.disconnect(f); i += 1
 		var Y: Script = load("res://yaria.gd"); var V: Array = Y.LINE.values().map(func(q): return q[1]); V.sort_custom(func(x, y): return String(U.script_(x)).length() < String(U.script_(y)).length())
 		for c in [["Мөнх", Color(.68, .36, .10), false, V[4], 0], ["Ойн аварга", Color(.16, .40, .22), true, V[-1], 0], ["Урт цагаан мангас", Color(.46, .10, .12), true, "Хүч минь… сэргээгүй л байна аа…", 2], ["Мөнх", Color(.68, .36, .10), false, V[-3], -1], ["Жангар", Color(.16, .30, .62), true, V[150], 0]]:

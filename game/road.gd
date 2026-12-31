@@ -216,7 +216,6 @@ const WAVE := {"uarmL": Vector3(-158, 0, 26), "farmL": Vector3(-24, 0, 0), "hand
 func draw(ui: Control) -> void:
 	if scene == "go":
 		if black > 0.0: ui.draw_rect(Rect2(Vector2.ZERO, D.size), Color(0, 0, 0, black))
-		if st < 8.0: _skip(ui)
 		return
 	super(ui)
 func mark() -> void: pass

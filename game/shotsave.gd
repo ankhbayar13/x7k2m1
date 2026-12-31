@@ -5,7 +5,7 @@ var FILE := "/tmp/jangar_save_%d.json" % OS.get_process_id()
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args(); o = a[0]; pic = not "none" in a; if not pic: root.size = Vector2i(1688, 780)
 	OS.set_environment("JANGAR_SAVE", FILE); if FileAccess.file_exists(FILE): DirAccess.remove_absolute(FILE)
-	await fresh(); await call(a[1]); print("bad ", bad); quit()
+	await fresh(); await call(a[1]); print("bad ", bad + poor); quit()
 func fresh() -> void:   # хуудсыг дахин ачаалсантай ижил
 	if D: D.queue_free(); await wait(2)
 	seed(4); D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(12); if not pic: root.size = Vector2i(1690, 780); await wait(2); root.size = Vector2i(1688, 780); await wait(4)
@@ -41,7 +41,7 @@ func riddle_half() -> void:
 	while S.on and n < 6000 and S.step_ < 1:
 		n += 1; await wait(1); if n % 20: continue
 		if S.state == "puzzle": S.rotate_by(S.goal(S.step_) - S.ang[S.step_])
-		elif S.talking() and S.L()[0] == "ask" and S.full: S.tap(S.answer_box(S.RIGHT).get_center())
+		elif S.talking() and S.L()[0] == "ask" and S.full: D.gap = 9.0; S.tap(S.answer_box(S.RIGHT).get_center())
 		else: S.tap(Vector2.ZERO)
 	S.tap(D.munkh.skip_box().get_center()); await wait(5); ok(not S.on and S.step_ == 1, "left the puzzle half way")
 func touch(p: Vector2) -> void: tap(3, p, true); await wait(2); tap(3, p, false); await wait(2)

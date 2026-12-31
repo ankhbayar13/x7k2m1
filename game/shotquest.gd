@@ -6,8 +6,15 @@ func ok(c: bool, s: String) -> void: print("ok   " if c else "FAIL ", s); if not
 func shoot(n: String) -> void: if pic: RenderingServer.render_loop_enabled = true; await process_frame; await snap("%s/q%02d_%s.png" % [o, i, n]); RenderingServer.render_loop_enabled = false; i += 1
 func now() -> String: return D.quest.goal().get("id", "end")
 func talk(n := 6000) -> void:   # яриа, үзэгдлийг дуустал дарна
+	while quick_ and n > 0 and (D.munkh.talking() or D.saga.on or D.flee.on or D.hongor.on or busy()):
+		var S: Node = D.munkh if D.munkh.talking() else D.saga if D.saga.on else D.hongor if D.hongor.on else D.flee if D.flee.on else busy(); n -= 100
+		if S == D.coda: await rush(S, func(): return S.L()[2] == "card"); await wait(330); await tap(1, S.button().get_center(), true); await wait(2); tap(1, S.button().get_center(), false); await wait(4); continue
+		await rush_to(S, func(): return S.get("scene") == "page"); if not S.on: continue
+		if _asks(S): D.gap = 9.0; S.tap(S.choice_box(0).get_center()); await wait(2)
+		elif S.get("scene") == "page": S.tap(D.size / 2); await wait(2)
 	while n > 0 and (D.munkh.talking() or D.saga.on or D.flee.on or D.hongor.on or busy()):
 		n -= 1; await wait(1); if n % 20: continue
+		D.gap = 9.0
 		if D.munkh.talking(): D.munkh.tap(Vector2.ZERO)
 		elif D.saga.on: D.saga.tap(Vector2.ZERO)
 		elif D.hongor.on: D.hongor.tap(Vector2.ZERO)
@@ -53,13 +60,13 @@ func _initialize() -> void:
 	call(a[1]) if a[1] != "order" else null
 	if a[1] == "order": await order()
 	else: await done
-	print("bad ", bad); quit()
+	print("bad ", bad + poor); quit()
 func riddle() -> void:   # Алтанцээжийн яриа, оньсогыг хурдан дуусгана (жинхэнэ шалгалт нь shottseejplay.gd)
 	var S: Node3D = D.tseej; var n := 0
 	while S.on and n < 6000:
 		n += 1; await wait(1); if n % 20: continue
 		if S.state == "puzzle": S.rotate_by(S.goal(S.step_) - S.ang[S.step_])
-		elif S.talking() and S.L()[0] == "ask" and S.full: S.tap(S.answer_box(S.RIGHT).get_center())
+		elif S.talking() and S.L()[0] == "ask" and S.full: D.gap = 9.0; S.tap(S.answer_box(S.RIGHT).get_center())
 		else: S.tap(Vector2.ZERO)
 signal done
 func order() -> void:

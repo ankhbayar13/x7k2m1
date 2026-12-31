@@ -15,7 +15,7 @@ func _initialize() -> void:
 		if D.flee.on:
 			var g: String = "say_" + D.flee.at_() + str(int(D.flee.t / .55)) if D.flee.L_()[0] in ["hush", "fog"] else "say_" + D.flee.at_()
 			if pic and i < 60 and not seen.has(g) and D.flee.t > (1.0 if D.flee.L_()[0] in ["b", "m", "j", "t"] else 0.0): seen[g] = 1; await shoot(a, g)
-			elif D.flee.asks(): await shoot(a, "ask") if pic else null; D.flee.tap(D.flee.choice_box(1 if OS.has_environment("CUT") else 0).get_center())
+			elif D.flee.asks(): await shoot(a, "ask") if pic else null; D.gap = 9.0; D.flee.tap(D.flee.choice_box(1 if OS.has_environment("CUT") else 0).get_center())
 			elif D.flee.full and D.flee.t > 2.2: D.flee.tap(D.flee.choice_box(0).get_center() if D.flee.asks() else Vector2.ZERO)
 			continue
 		var m: Node3D = D.mob; var ad: float = D.foes.ad; var w: float = 1.0; D.joy = Vector2.ZERO

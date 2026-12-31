@@ -23,7 +23,7 @@ func _initialize() -> void:
 	D.joy = Vector2.ZERO; print("met after ", n)
 	if not OS.has_environment("ALONE"):
 		ok(S.on and S.name_ == "giant", "scene starts"); n = 0
-		if how == "skip": await wait(30); S.tap(D.munkh.skip_box().get_center()); await wait(1)
+		if how == "skip": await wait(30); await rush(S)
 		var tt := 0
 		while S.on and n < 4000:
 			await wait(1); n += 1; if not S.on: break
@@ -86,7 +86,7 @@ func _initialize() -> void:
 			if n == 300 and OS.has_environment("DBG"): print("flee ", D.flee.line, " ", D.flee.t, " ", D.flee.full, " ", D.flee.said(), " ", D.menu.on, D.bag.open, " ", D.hero.position, D.mob.position)
 			var ky := "z%s_%d" % [D.flee.at_(), int(D.flee.t / 0.6)]; if pic and not seen.has(ky) and D.flee.t < 3.0: seen[ky] = 1; await shoot(ky)
 			if D.flee.asks():
-				if D.flee.t > 0.4: D.flee.tap(D.flee.choice_box(1 if OS.has_environment("CUT") else 0).get_center())
+				if D.flee.asked > .75: D.gap = 9.0; D.flee.tap(D.flee.choice_box(1 if OS.has_environment("CUT") else 0).get_center())
 			elif D.flee.full and D.flee.t > 1.0: D.flee.tap(D.size / 2)
 			last = D.flee.at_() if D.flee.on else last
 		ok(last == "doubt", "talk ends with " + last); await wait(90); ok(not T.on and not M.on and D.quest.won.get("boss", false) and D.hero.visible and D.field.visible, "back in the gorge, boss gone"); await shoot("after"); var p0: Vector3 = D.hero.position; D.joy = Vector2(0, 1); await wait(80); ok(D.hero.position.distance_to(p0) > 0.5, "walks on"); await shoot("after2")

@@ -1,4 +1,4 @@
-# Жижиг мангасын шинэ төрөл анх гарч ирэх 4–5 секундийн үзэгдэл: төрөл бүрд нэг удаа, «Алгасах», төгсгөлд нэр нь, тэр чигтээ тулаан (tul3.gd touch() эхлээд due()-г асууна). D = demo.gd
+# Жижиг мангасын шинэ төрөл анх гарч ирэх 4–5 секундийн үзэгдэл: төрөл бүрд нэг удаа, дарвал хурдан өнгөрнө, төгсгөлд нэр нь, тэр чигтээ тулаан (tul3.gd touch() эхлээд due()-г асууна). D = demo.gd
 # KEY: камер, мангасын үүрээс: x баруун, y дээш, z Жангараас цааш. [сек, нүд, харах цэг, өнцөг]. MOVE: _navch, _yast, … мангасын хөдөлгөөн
 extends "res://scene.gd"
 const Zaavar := preload("res://zaavar.gd")
@@ -44,7 +44,7 @@ func cam_() -> void:
 	while i < K.size() - 2 and t > K[i + 1][0]: i += 1
 	var q := smoothstep(0.0, 1.0, clampf((t - K[i][0]) / (K[i + 1][0] - K[i][0]), 0.0, 1.0)); var e := p_((K[i][1] as Vector3).lerp(K[i + 1][1], q)); var l := p_((K[i][2] as Vector3).lerp(K[i + 1][2], q)); e.y = maxf(e.y, F.height(e.x, e.z) + .22); var x := Transform3D(Basis.looking_at(l - e, Vector3.UP), e); var j: float = D.foes.quake * .05 * float(D.quiver()); x.origin += x.basis.x * sin(t * 71.0) * j + x.basis.y * sin(t * 93.0 + 1.0) * j
 	D.cam.fov = lerpf(K[i][3], K[i + 1][3], q); D.cam.transform = Transform3D(x.basis * Basis(Vector3.BACK, PI / 2), x.origin) if D.side else x; D.f3._fwd(Vector2(e.x - P.x, e.z - P.z).normalized()); D.field.follow(D.hero.position + Vector3(0, .5, 0), e)
-func finish() -> void:   # дууссан, алгассан: шууд тулаан
+func finish() -> void:   # шууд тулаан
 	for k in piles: piles[k].queue_free()
 	piles.clear(); doc = ""; dark = 0.0; var H: Node3D = D.hero; H.face.mood = "calm"; on = false; scene = ""; f.visible = true; f.fade(0.0); f.lift = 0.0; f.position = D.field.solve(f.position); f.position.y = F.height(f.position.x, f.position.z); H.armed = true; if H.act_name != "draw": H.act_name = ""
 	if pair(): D.munkh.body.position = D.field.solve(D.munkh.body.position); D.munkh.body.duck = 0.0; D.munkh.body.face.hush()

@@ -75,10 +75,10 @@ func start() -> void:
 func finish() -> void:
 	on = false; D.duu.song = ""; visible = false; line = -1; pic.visible = false; D.field.visible = true; D.foes.visible = true; D.hero.visible = true; D.munkh.visible = true; D.tseej.visible = true; D.hongor.visible = true; D.road.visible = true; D.trail.visible = true; D.power.visible = true; for w in D.bag.lying: w[1].visible = true
 	D.env.background_color = D.field.sky(); D.road.home(); D.bag.say("", "Нэгдүгээр бүлэг төгслөө"); D.ui.queue_redraw(); D.save.now()
-var play: Array = []
+var play: Array = []; var hurry := false
 func L() -> Array: return play[line]
 func next() -> void:
-	line += 1; t = 0.0; said = 0.0; var l := L(); if l[2] in SOUND: var q: Array = SOUND[l[2]]; if l[1] == "": D.duu.play(q[0], q[1], q[2], q[3])
+	line += 1; t = 0.0; said = 0.0; hurry = false; var l := L(); if l[2] in SOUND: var q: Array = SOUND[l[2]]; if l[1] == "": D.duu.play(q[0], q[1], q[2], q[3])
 	if l[2] == "club": boss.play("guard"); D.duu.play("growl", .5, .6, .3)
 	elif boss.act == "guard" and l[2] == "wake": boss.play("kneel"); boss.t = 2.0
 	if l[2] == "ember": D.duu.song = "tuulch"
@@ -90,13 +90,13 @@ func next() -> void:
 	D.ui.queue_redraw()
 func input(ev: InputEvent) -> void:
 	if ev is InputEventScreenTouch and ev.pressed: tap(D.to_l(ev.position))
-	elif ev is InputEventKey and ev.pressed and not ev.echo: tap(D.munkh.skip_box().get_center() if ev.keycode == KEY_ESCAPE else button().get_center())
+	elif ev is InputEventKey and ev.pressed and not ev.echo: tap(button().get_center())
 func tap(p: Vector2) -> void:
 	if L()[2] == "card":
 		if card > 5.2 and button().grow(14 * D.u()).has_point(p): finish()
 		return
-	if D.munkh.skip_box().grow(8 * D.u()).has_point(p): line = play.size() - 2; next(); return
-	if L()[1] == "" or t < 0.25: return
+	if L()[1] == "": hurry = true; return
+	if t < .1: return
 	if not full: full = true; boss.hush()
 	else: next()
 func button() -> Rect2: var k: float = D.u(); return Rect2(D.size.x / 2 - 98 * k, D.size.y - 78 * k, 196 * k, 46 * k)
@@ -141,7 +141,7 @@ func draw(ui: Control) -> void:
 		var a := smoothstep(0.0, 1.5, t) if l[1] == "" else 1.0; ui.draw_rect(Rect2(Vector2.ZERO, S), Color(0, 0, 0, a)); var m := smoothstep(0.0, 1.5, t) if l[1] == "" else 1.0; var W: Array = _seen_eyes(); _eyes(ui, (W[0] as Vector2).lerp(Vector2(S.x / 2, S.y * .40), m), lerpf(W[1], 1.0, m), 1.0)
 	if how == "ember": var f := smoothstep(0.0, 1.5, t); _eyes(ui, Vector2(S.x / 2, S.y * .40).lerp(Vector2(S.x * .533, S.y * .80), f * f * (3.0 - 2.0 * f)), 1.0 - .8 * f, 1.0 - smoothstep(1.3, 2.4, t))
 	if how == "card": _card(ui, k, S); return
-	var N: Node3D = D.munkh; var s: Rect2 = N.skip_box(); D.uge.skip(ui, s, "Алгасах"); if l[1] == "": return
+	if l[1] == "": return
 	D.road.box(ui, TAG[l[0]], l[0] in ["b", "u"], rows, l[1].length() if full else int(said), full, t)
 func _seen_eyes() -> Array:   # зурган дээрх нүдний дэлгэцийн байр, хэмжээ
 	var g := 1.0 + near * .22; var y := (1.62 * g + .35 + near * .35) * 14.6 / 9.0; var x := .245 * g * 26.0 / 16.0; var a: Vector2 = D.at(wall.position + Vector3(-x, y, 0)); var b: Vector2 = D.at(wall.position + Vector3(x, y, 0)); return [(a + b) / 2, a.distance_to(b) / (92.0 * D.u())]

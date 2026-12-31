@@ -26,6 +26,13 @@ func step(_d: float) -> void: pass                      # хэсэх үед ка
 func use() -> String: return ""                         # энд хийх зүйлийн товч: үг нь, "" бол товч алга
 func pressed() -> void: pass                            # тэр товчийг дарахад
 func started(_l: Array) -> void: pass
+var hurry := false                                      # дуугүй агшинг дарсан: demo.gd _run хурдан өнгөрүүлнэ
+var fresh := true                                       # оньсого, дэлгүүр, шагнал дөнгөж нээгдсэн
+const PLAYED := ["puzzle", "shop", "pick"]              # тоглогч өөрөө юм хийдэг хэсэг: дарж өнгөрөөхгүй
+func early(ev: InputEvent) -> bool:   # ярианд хурдан дарж байсан нь дараа нь нээгдсэн оньсого, дэлгүүрт юм дарж, худалдаж авахгүй
+	if not fresh or not scene in PLAYED: return false
+	if (ev is InputEventScreenTouch or ev is InputEventKey and not ev.echo) and ev.pressed and st > .45 and D.gap > .4: fresh = false
+	return fresh
 func begin(n: String, L: Array) -> void:   # L хоосон бол яриагүй үзэгдэл: удамшигч өөрөө finish() дуудна
 	if not on:
 		D.joy_id = -1; D.joy = Vector2.ZERO; D.press.clear(); D.grab.clear(); D.want = ""; D.low = false; D.v = Vector3.ZERO; D.jv = 0.0; D.hero.duck = 0.0; D.hero.lift = 0.0; D.bag.hush(); D.hist.clear(); (D.trail.mesh as ImmediateMesh).clear_surfaces(); D.stop = 0.0
@@ -34,13 +41,13 @@ func begin(n: String, L: Array) -> void:   # L хоосон бол яриагү�
 		if pair(): D.munkh.body.armed = false; D.munkh.body.duck = 0.0; D.munkh.body.lift = 0.0
 		for q in D.foes.all: if q.guard == "" and not q.big: q.visible = false   # ярианд тэнүүлч мангас харагдахгүй; дараа нь foes.gd өөрөө гаргана
 		aim = D.cam.position - D.cam.global_basis.z * D.dist; far = D.dist; turn = 0.0; lift = D.tilt
-	scene = n; on = true; play = Yaria.fix(L); line = -1; t = 0.0; st = 0.0
+	scene = n; on = true; hurry = false; fresh = true; play = Yaria.fix(L); line = -1; t = 0.0; st = 0.0
 	if not L.is_empty(): next()
 	D.ui.queue_redraw()
 func talking() -> bool: return line >= 0 and line < play.size()
 func L_() -> Array: return play[line]
 func next() -> void:
-	line += 1; t = 0.0; full = false; if line >= play.size(): finish(); return
+	line += 1; t = 0.0; full = false; hurry = false; asked = 0.0; if line >= play.size(): finish(); return
 	var l := L_(); for n in cast(): n.face.hush()
 	for k in l[2]: who_is(k).face.mood = l[2][k]
 	for k in ["j", "m", "h", "s", "n"]:
@@ -48,7 +55,7 @@ func next() -> void:
 		var G: Dictionary = {"h": H3.POSE, "s": T3.POSE}.get(k, D.munkh.GEST); n.gesture(G[l[3]] if l[0] == k and G.has(l[3]) else {})
 	D.hero.hand = [2, 2] if l[0] == "j" and l[3] != "" else [0, 0]; D.hero.hands(); rows = D.munkh._wrap(l[1]); if l[0] != "hush": who_is(l[0]).face.speak(l[1])
 	cur = 0; started(l); D.ui.queue_redraw()
-func finish() -> void:   # дууссан, эсвэл алгассан
+func finish() -> void:
 	var n := scene; for c in cast(): c.face.hush(); c.tip = Vector3.ZERO; c.face.look = Vector2.ZERO; c.gesture({})
 	line = -1; play = []; D.hero.hand = [0, 1 if D.hero.armed else 0]; D.hero.hands(); D.hero.face.mood = "calm"; if pair(): D.munkh.body.face.mood = "happy"
 	closed(n)
@@ -58,23 +65,28 @@ func leave() -> void:   # тоглогчид удирдлагыг буцаана
 	var H: Node3D = D.hero; var M: Node3D = D.munkh; on = false; scene = ""; H.vel = 0.0; H.position = D.field.solve(H.position); D.yaw = H.rotation_degrees.y; H.spr.clear()
 	if pair(): M.body.position = D.field.solve(M.body.position); M.yaw = M.body.rotation_degrees.y; M.trail = [H.position]; M.run = Vector3.ZERO; M.body.spr.clear()
 	D.look = H.position; D.peace = maxf(D.peace, 2.5); D.ui.queue_redraw()
-func skip() -> void: finish()
-func tap(p: Vector2) -> void:
-	if D.munkh.skip_box().grow(8 * D.u()).has_point(p): skip(); return
-	if not talking() or t < 0.2 or L_()[0] == "hush": return
+var asked := 0.0                                        # сонголт гарснаас хойш
+const SHOWN := .7
+static func may(asked_: float, gap: float) -> bool: return asked_ > SHOWN and gap > .45   # хурдан дарж ирсэн бол эхлээд уншуулна (flee.gd, tseej.gd ч)
+func tap(p: Vector2) -> void:   # эхний даралт мөрийг бүтэн гаргана, дараагийнх нь дараагийн мөр
+	if not talking():
+		if not scene in PLAYED and st > .6: hurry = true
+		return
+	if L_()[0] == "hush": hurry = true; return
+	if t < .1: return
 	if not full: full = true; who_is(L_()[0]).face.hush()
-	elif L_().size() > 4: for i in L_()[4].size(): if choice_box(i).grow(6 * D.u()).has_point(p): D.duu.play("tick", .8); picked(i); return
+	elif L_().size() > 4: if may(asked, D.gap): for i in L_()[4].size(): if choice_box(i).grow(6 * D.u()).has_point(p): D.duu.play("tick", .8); picked(i); return
 	if L_().size() <= 4 and t > 0.0: next()
 func input(ev: InputEvent) -> void:
 	if ev is InputEventScreenTouch and ev.pressed: tap(D.to_l(ev.position))
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
-		if talking() and L_().size() > 4 and full and ev.keycode != KEY_ESCAPE:   # сонголт: сумаар шилжээд Enter, эсвэл 1, 2
+		if talking() and L_().size() > 4 and full:   # сонголт: сумаар шилжээд Enter, эсвэл 1, 2
 			var n: int = L_()[4].size(); var k := key_of(ev)
 			if k in ["left", "right"]: cur = posmod(cur + (1 if k == "right" else -1), n); D.ui.queue_redraw()
 			elif k == "ok": tap(choice_box(cur).get_center())
 			elif ev.keycode - KEY_1 in range(n): tap(choice_box(ev.keycode - KEY_1).get_center())
 			return
-		tap(D.munkh.skip_box().get_center() if ev.keycode == KEY_ESCAPE else Vector2.ZERO)
+		tap(Vector2.ZERO)
 func act(d: float) -> void:   # demo.gd _process-оос зөвхөн энэ ажиллана
 	t += d; st += d; D.v = Vector3.ZERO; D.punch = 0.0
 	if talking():
@@ -83,6 +95,7 @@ func act(d: float) -> void:   # demo.gd _process-оос зөвхөн энэ аж
 			if t > quiet: next()
 			if not on or not talking(): return
 		elif not full and not who_is(l[0]).face.talking: full = true
+		if full and l.size() > 4: asked += d
 	stage(d); if not on: return
 	for n in cast(): if n.visible: n.step(d)
 	_camera(d); D.ui.queue_redraw()
@@ -101,12 +114,10 @@ func snap() -> void: var W := view(); aim = W[0]; far = W[1]; turn = W[2]; lift 
 # ---- зурах
 func draw(ui: Control) -> void:
 	if dark > 0.0: ui.draw_rect(Rect2(Vector2.ZERO, D.size), Color(0.03, 0.02, 0.05, dark))
-	_skip(ui)
+	if scene == "puzzle": D.uge.skip(ui, D.munkh.skip_box(), "Гарах")
 	if talking():
-		speech(ui); if L_().size() > 4 and full: for i in L_()[4].size(): pill(ui, choice_box(i), L_()[4][i], D.pad.keys and i == cur, 20)
+		speech(ui); if L_().size() > 4 and full: for i in L_()[4].size(): D.uge.pill(ui, choice_box(i), L_()[4][i], D.pad.keys and i == cur, 20, asked < SHOWN)
 	elif doc != "": strip(ui)
-func quit_word() -> String: return "Алгасах" if scene != "puzzle" else "Гарах"
-func _skip(ui: Control) -> void: D.uge.skip(ui, D.munkh.skip_box(), quit_word())
 func speech(ui: Control) -> void:
 	var l := L_(); if l[1] == "": return
 	box(ui, TAG[l[0]], l[0] == "j", rows, l[1].length() if full else int(who_is(l[0]).face.at), full and l.size() <= 4, t)

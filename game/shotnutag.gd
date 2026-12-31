@@ -3,7 +3,7 @@ extends "res://shotonis.gd"
 func _initialize() -> void:
 	var A := OS.get_cmdline_user_args(); o = A[0]; pic = "pic" in A; keys = "keys" in A; D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(12); D.peace = 9999.0; D.hongor.restore({"state": "saved", "freed": true, "gone": true, "net": 0}); D.solve_puzzles(true); D.solve_land(false); D.tseej.restore({"state": "done", "step": 3, "ang": D.tseej.ang}); D.signs.seen.page = true; if "low" in A: D.menu.o.gfx = 0.0; D.gfx.set_level()
 	D.quest.won = {"boss": true}; D.quest.sync()
-	await call(A[1]); print("bad ", bad); quit()
+	await call(A[1]); print("bad ", bad + poor); quit()
 func near(P: Node, q: Vector2, p := Vector2(0, -1)) -> void:   # ойртоход яриа эхэлнэ
 	D.haalga.seen.land = true; mates(q.x, q.y, 180); await wait(4); push(p.x, p.y); await until(func(): return P.on, 300); off(); ok(P.scene == "talk", "talk starts at %s" % D.hero.position)
 func memory(P: Node, k: String) -> void:   # дурсамж, дэн

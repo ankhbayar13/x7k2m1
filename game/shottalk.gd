@@ -10,7 +10,7 @@ func _initialize() -> void:
 	tap(0, j, true); var n := 0
 	while not N.talking() and n < 400: var w := Vector2(2.3 - D.hero.position.x, -7.4 - D.hero.position.z); drag(0, j + w.normalized() * 58 * k); await wait(1); n += 1
 	ok(N.talking(), "met after %d frames at %s" % [n, D.hero.position]); tap(0, j, false)
-	if "skip" in a: await wait(40); tap(1, N.skip_box().get_center(), true); await wait(2); tap(1, N.skip_box().get_center(), false); ok(not N.talking() and N.state == "follow", "skip")
+	if "skip" in a: await wait(40); var q: int = await rush(N); ok(not N.talking() and N.state == "follow" and q < 600, "quick taps run through it, %.1f s" % (q / 60.0))
 	var mid: Vector2 = D.size / 2; var seen := {}; var moved := 0; var t0 := 0
 	while N.talking() and t0 < 6000:
 		var l: int = N.line; var L: Array = N.LINES[l]; await wait(1); t0 += 1; if N.line != l or not N.talking(): continue

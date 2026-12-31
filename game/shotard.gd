@@ -3,7 +3,7 @@ extends "res://shotonis.gd"
 var hurry := false; var lose := false
 func _initialize() -> void:
 	var A := OS.get_cmdline_user_args(); o = A[0]; pic = "pic" in A; keys = "keys" in A; hurry = "hurry" in A; lose = "lose" in A; seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 7); D = load("res://demo.tscn").instantiate(); root.add_child(D); await wait(12); D.munkh.state = "follow"; D.munkh.body.duck = 0.0; D.tseej.state = "wait"
-	await call(A[1]); print("bad ", bad); quit()
+	await call(A[1]); print("bad ", bad + poor); quit()
 func to(p: Vector2, near := 0.5, n := 1500, stop := Callable()) -> bool:   # жимээр явна
 	var k: float = D.u(); var j := Vector2(130 * k, D.size.y - 110 * k); var path: PackedVector2Array = D.quest.route(D.hero.position, at_(p)); var i := 0
 	while n > 0:
@@ -13,14 +13,14 @@ func to(p: Vector2, near := 0.5, n := 1500, stop := Callable()) -> bool:   # ж�
 		var w: Vector2 = path[i] - h; tap(0, j, true); drag(0, j + w.normalized() * 58 * k); await wait(5); n -= 5
 	tap(0, j, false); await wait(3); return n > 0
 func says(P: Node, name: String, shots := {}, pick := -1) -> void:   # shots: мөр -> [хугацаа,...]
-	var got := {}; var n := 0
+	var got := {}; var n := 0; if quick_: await rush_to(P, func(): return P.scene != name)
 	while P.on and P.scene == name and n < 4000:
 		var l: int = P.line; if pic and shots.has(l): for q in shots[l]: if P.t >= q and not got.has([l, q]): got[[l, q]] = 1; await shoot("%s_%d_%d" % [name, l, int(q * 10)])
 		if P.talking() and P.L_()[0] != "hush" and P.t > (1.2 if pic else .3):
 			if P.L_().size() > 4 and P.full:
-				await shoot(name + "_ask")
+				await shoot(name + "_ask"); await wait(50)
 				if not keys: await tch(P.choice_box(pick).get_center())
-				elif pick == 1: await key(KEY_RIGHT); await key(KEY_ENTER)
+				elif pick == 1: await key(KEY_RIGHT); await wait(30); await key(KEY_ENTER)
 				else: await key(KEY_1)
 			else: P.tap(Vector2(400, 200))
 		await wait(3); n += 3
@@ -51,10 +51,10 @@ func rise() -> void:
 		if l > 1 and D.saga.t > 1.3: D.saga.tap(Vector2(400, 200))
 		await wait(3)
 	await until(func(): return D.f3.on and D.f3.state == "fight", 600); ok(D.f3.on and D.mob.kind == "boss" and D.mob.vanish == 0.0, "boss fight"); D.f3._hurt(9999, 0.0, "smash"); await until(func(): return D.flee.on, 400); ok(D.flee.on, "kneels")
-	D.flee.tap(D.munkh.skip_box().get_center()); await wait(3); ok(D.flee.asks(), "skip stops at the choice")
+	await rush(D.flee, func(): return D.flee.asks()); await rush(D.flee, Callable(), 160); ok(D.flee.asks() and D.flee.spared == -1, "quick taps stop at the choice, choose nothing"); await wait(50)
 	if keys: await key(KEY_2)
-	else: D.flee.tap(D.flee.choice_box(1 if hurry else 0).get_center())
-	await wait(3); ok(D.flee.spared == (0 if hurry or keys else 1), "choice 2: %d" % D.flee.spared); D.flee.tap(D.munkh.skip_box().get_center()); await until(func(): return not D.fight and D.trans < 0.0, 600); await wait(30); ok(D.quest.goal().id == "net", "then the net: " + D.quest.goal().id); D.peace = 0.0; await wait(60 * 45); ok(not D.foes.all[-2].on, "he does not come back")
+	else: D.gap = 9.0; D.flee.tap(D.flee.choice_box(1 if hurry else 0).get_center())
+	await wait(3); ok(D.flee.spared == (0 if hurry or keys else 1), "choice 2: %d" % D.flee.spared); await rush(D.flee); await until(func(): return not D.fight and D.trans < 0.0, 600); await wait(30); ok(D.quest.goal().id == "net", "then the net: " + D.quest.goal().id); D.peace = 0.0; await wait(60 * 45); ok(not D.foes.all[-2].on, "he does not come back")
 func F_() -> Script: return D.Field
 func after_boss() -> void: D.quest.won["boss"] = true; D.foes.all[-2].on = false; D.foes.all[-2].wait = 1e9; D.foes.all[-2].visible = false; D.saga.greeted = true; D.ehlel.won = D.ehlel.GUARDS.map(func(g): return g.id); D.ehlel._sync()
 func all() -> void:

@@ -67,6 +67,8 @@ func step(d: float) -> void:
 		body.duck = lerpf(0.85, 0.35, smoothstep(2.6, 4.5, r)); body.face.look = Vector2(clampf(-to.x, -2.0, 2.0), 0); body.vel = 0.0; body.rotation.y = lerp_angle(body.rotation.y, atan2(to.x, to.z), 1.0 - exp(-d * 4.0)); body.step(d)
 		if r < 1.7 and D.ehlel.fought and D.trans < 0.0 and D.spot.is_empty() and D.hero.lift < 0.02 and not D.hero.act_name in ["roll", "flip", "hop", "vault"] and absf(to.y) < 0.6: begin()
 	elif state == "follow": _follow(d)
+var on: bool: get = talking         # demo.gd _run
+var hurry := false
 func begin() -> void:
 	state = "talk"; line = -1; mix = 0.0; pos = D.cam.position; D.joy_id = -1; D.joy = Vector2.ZERO; D.press.clear(); D.grab.clear(); D.want = ""; D.low = false; D.v = Vector3.ZERO; D.hero.duck = 0.0; D.bag.hush()
 	if D.hero.armed: D.hero.act("sheath")
@@ -74,7 +76,7 @@ func begin() -> void:
 	aim = D.look + Vector3(0, 0.5, 0); far = D.dist; turn = 0.0; lift = D.tilt; yj = 52.0; ym = -50.0; next()
 func who() -> Node3D: return D.hero if line >= 0 and LINES[line][0] == "j" else body
 func next() -> void:
-	line += 1; t = 0.0; full = false
+	line += 1; t = 0.0; full = false; hurry = false
 	if line >= LINES.size(): finish(); return
 	var L: Array = LINES[line]; var H: Node3D = D.hero; H.face.hush(); body.face.hush(); H.face.mood = L[2]; body.face.mood = L[3]; rows = _wrap(L[1]); count = L[1].length(); H.gesture(GEST[L[4]] if L[0] == "j" and L[4] != "" else {}); H.hand = OPEN.get(L[4] if L[0] == "j" else "", [0, 0]).duplicate(); if H.armed: H.hand[1] = 1
 	H.hands(); body.gesture(GEST[L[4]] if L[0] == "m" and L[4] != "" else {}); body.armed = L[4] == "show" or L[4] == "" and body.armed and LINES[line][0] == "j"
@@ -82,9 +84,9 @@ func next() -> void:
 	else: full = L[0] != "out"
 	var aside := {"away": Vector2(3.2, -1.2), "down": Vector2(0, -3.2)}; body.face.look = aside.get(L[5], Vector2(-1.2, 1.0)); H.face.look = Vector2(0, -3.0) if L[5] == "down" else Vector2(1.2, -1.2)
 	D.ui.queue_redraw()
-func tap(p: Vector2) -> void:
-	if skip_box().grow(8 * D.u()).has_point(p): finish(); return
-	if t < 0.18 or LINES[line][0] in ["out", "hush"]: return
+func tap(_p: Vector2) -> void:
+	if LINES[line][0] in ["out", "hush"]: hurry = true; return
+	if t < .1: return
 	if not full: who().face.hush(); full = true
 	else: next()
 func finish() -> void:
@@ -141,10 +143,10 @@ func _asks() -> bool:   # сонголттой мөр: хайрцаг өргөг
 	if D.flee.on: return D.flee.line >= 0 and D.flee.line < D.flee.seq.size() and D.flee.L_().size() > 6
 	for s in D.plays: if s.on: return s.has_method("talking") and s.talking() and s.L_().size() > 4
 	return false
-func skip_box() -> Rect2: var k: float = D.u(); return Rect2(D.size.x - 148 * k, 16 * k, 92 * k, 36 * k)
+func skip_box() -> Rect2:   # оньсогын «Гарах»
+	var k: float = D.u(); return Rect2(D.size.x - 148 * k, 16 * k, 92 * k, 36 * k)
 func _box(ui: Control, r: Rect2, c: Color, e: Color, w := 2.0, rad := 12.0) -> void: var k: float = D.u(); box.bg_color = c; box.border_color = e; box.set_border_width_all(maxi(1, roundi(w * k))); box.set_corner_radius_all(roundi(rad * k)); box.anti_aliasing = true; ui.draw_style_box(box, r)
 func draw(ui: Control) -> void:
-	var k: float = D.u(); var s := skip_box(); D.uge.skip(ui, s, "Алгасах")
 	if line < 0 or line >= LINES.size() or not LINES[line][0] in ["j", "m"]: return
 	var L: Array = LINES[line]; var j: bool = L[0] == "j"
 	D.uge.talk(ui, text_box(), "Жангар" if j else ("Мөнх" if line > 6 else "Хүү"), Color(0.16, 0.30, 0.62) if j else Color(0.68, 0.36, 0.10), j, rows, L[1].length() if full else int(who().face.at), full, t)
