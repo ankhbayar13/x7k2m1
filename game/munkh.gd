@@ -153,8 +153,8 @@ func bark(s: String) -> void: s = Yaria.text(s); word = s; word_t = 0.0; body.fa
 func murmur(ui: Control) -> void:
 	if word == "": return
 	var k: float = D.u(); var z := 16.0; var w: float = D.font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, int(z * k)).x + 34 * k; var p: Vector2 = D.at(body.position + Vector3(0, 1.12, 0)) if not D.cam.is_position_behind(body.position) else Vector2(D.size.x / 2, D.size.y * .6)
-	var c := Vector2(clampf(p.x, w / 2 + 12 * k, D.size.x - w / 2 - 12 * k), clampf(p.y - 14 * k, 120 * k, D.size.y - 128 * k)); var a := minf(1.0, minf(word_t * 6.0, (2.0 + word.length() * .055 - word_t) * 4.0))
-	D.uge.flat(ui, Rect2(c - Vector2(w / 2, 17 * k), Vector2(w, 34 * k)), Color(D.uge.NAVY, .88 * a), Color(D.uge.GOLD, a), 1.6, 11); D._text(word, c, z, Color(D.uge.CREAM, a))
+	var c := Vector2(clampf(p.x, w / 2 + 12 * k + (110 * k if D.uge.script_(word) != "" else 0.0), D.size.x - w / 2 - 12 * k), clampf(p.y - 14 * k, 120 * k, D.size.y - 128 * k)); var a := minf(1.0, minf(word_t * 6.0, (2.0 + word.length() * .055 - word_t) * 4.0))
+	D.uge.flat(ui, Rect2(c - Vector2(w / 2, 17 * k), Vector2(w, 34 * k)), Color(D.uge.NAVY, .88 * a), Color(D.uge.GOLD, a), 1.6, 11); D._text(word, c, z, Color(D.uge.CREAM, a)); D.uge.flag(ui, word, c.x - w / 2 - 6 * k, c.y + 17 * k, 84 * k, 120 * k, a)
 func mark() -> void:   # нуугдаж байхад толгой дээр нь
 	if state != "hide" or D.trans >= 0.0 or not D.ehlel.fought: return
 	var to: Vector3 = body.position - D.hero.position; if to.length() < 7.0 and not D.cam.is_position_behind(body.position): D._text("!", D.at(body.position + Vector3(0, 0.92 + 0.04 * sin(Time.get_ticks_msec() * 0.005), 0)), 26, YELLOW)

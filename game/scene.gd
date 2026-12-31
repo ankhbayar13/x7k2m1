@@ -123,7 +123,7 @@ func pill(ui: Control, r: Rect2, s: String, sel := false, z := 17) -> void: D.ug
 func say(s: String, w := "m") -> void:   # оньсогын дундах үг: тоглолт зогсохгүй
 	s = Yaria.text(s); doc = s; doc_who = w; doc_t = 0.0; for c in cast(): c.face.hush()
 	who_is(w).face.speak(s)
-func strip_box() -> Rect2: var k: float = D.u(); var w := minf(D.size.x - 60 * k, 620 * k); return Rect2((D.size.x - w) / 2, D.size.y - 72 * k, w, 58 * k)
+func strip_box() -> Rect2: var k: float = D.u(); var w := minf(D.size.x - 48 * k, 700 * k); return Rect2((D.size.x - w) / 2, D.size.y - 76 * k, w, 68 * k)
 func strip(ui: Control) -> void:
 	var g: Array = TAG[doc_who]; D.uge.strip(ui, strip_box(), g[0], g[1], doc)
 func key_of(ev: InputEventKey) -> String:   # сум, WASD, Enter, E, зай

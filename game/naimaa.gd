@@ -122,6 +122,7 @@ func draw(ui: Control) -> void:
 		if own: D._text("Авсан", q, 16, Color(.72, .92, .60)); continue
 		if g[0] == "baatar": D._text("%d" % PRICE3, q + Vector2(-46 * k, 0), 17, Color(.75, .55, .5)); ui.draw_line(q + Vector2(-54, 5) * k, q + Vector2(-38, -6) * k, Color(.95, .35, .28), 2.5 * k, true)
 		ui.draw_texture_rect_region(T.get_tex(), Rect2(q + Vector2(-26, -15) * k, Vector2(30, 30) * k), T.item("zoos")); D._text("%d" % g[1], q + Vector2(18 * k, 0), 20, YELLOW if can else Color(.8, .7, .6))
+	D.uge.flag(ui, note[0], r.position.x - 6 * k, r.end.y, r.size.y - 30 * k, r.position.x - 10 * k)
 	var L := Vector2(r.get_center().x, r.end.y - 24 * k); D._text("«%s»" % note[0], L, 15, Color(1, .93, .78)); if D.pad.keys: D._text("↑ ↓ сонгох   Enter авах   Esc гарах", Vector2(r.get_center().x, r.end.y + 16 * k), 13, Color(.9, .9, .85))
 	var e := shut_box().get_center(); ui.draw_circle(e, 17 * k, Color(0.70, 0.20, 0.15)); ui.draw_arc(e, 17 * k, 0, TAU, 40, YELLOW, 2.5 * k, true); for s in [-1, 1]: ui.draw_line(e + Vector2(-6, -6 * s) * k, e + Vector2(6, 6 * s) * k, Color(1, .97, .9), 3.2 * k, true)
 

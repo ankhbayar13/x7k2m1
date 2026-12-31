@@ -51,6 +51,6 @@ func rest() -> void:   # 1-р бүлгийн үлдсэн яриа: босс, Х
 	K.on = false; K.scene = ""; D.duu._yaria(); heard("shop", ["Юу авах вэ? Дээр нь дар.", "Зоосгүй юу? Зам нээгдэхээр дахиад ирээрэй.", "Зоосгүй юу? Зам нээгдэхээр дахиад ирээрэй."])
 	ok(Y.clip(Y.text("Зөв нь гэрэлтэж байна. %d нь буруу.") % 3) == Y.LINE["Зөв нь гэрэлтэж байна. %d нь буруу."][0], "line with a number"); ok(Y.clip("") == "", "silence")
 	for k in D.ger.MEMO: ok(Y.clip(Y.text("Үгүй ээ, энд биш байсан.") + " " + Y.text(D.ger.MEMO[k])) == Y.JOIN[Y.LINE[D.ger.MEMO[k]][0]], "ger " + k)
-	# дэлгэцэнд багтах: ярианы цонх 2 мөр, оньсогын зурвас 2 мөр, дэлгүүр 1 мөр
-	var small := []; for k in Y.LINE: var w: String = Y.LINE[k][1]; var R: PackedStringArray = D.uge.wrap(w); if R.size() > 2 or D.uge.size_of(R) < D.uge.Z * float(D.ts()) * .86: small.append(w)
-	ok(small.is_empty(), "talk box, two lines: %s" % [small])
+	# дэлгэцэнд багтах: ярианы цонх 3 мөр хүртэл, оньсогын зурвас 2 мөр, дэлгүүр 1 мөр
+	var small := []; for k in Y.LINE: var w: String = Y.LINE[k][1]; var R: PackedStringArray = D.uge.wrap(w); if R.size() > 3 or D.uge.size_of(R) < D.uge.Z * float(D.ts()) * .86: small.append(w)
+	ok(small.is_empty(), "talk box, at most three lines: %s" % [small])

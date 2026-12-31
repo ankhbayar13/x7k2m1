@@ -162,7 +162,9 @@ func view() -> Array:
 	return [g(Vector2(.05, 2.4), .78), 4.6, 26.0, 8.0] if line == 0 else [D.munkh.body.position + Vector3(0, .62, 0), 2.7, 76.0, 5.0]
 func draw(ui: Control) -> void:
 	super(ui); if scene != "puzzle": return
-	for q in [["Баруун тал", Vector3(-2.35, .3, 0)], ["Зүүн тал", Vector3(2.35, .3, 0)], ["Хоймор", Vector3(0, .98, -1.72)], ["Үүд", Vector3(0, 0, 1.36)]]: D._text(q[0], D.at(at(F.GER) + q[1]), 14, Color(1, .90, .62))
+	for q in [["Баруун тал", Vector3(-2.35, .3, 0)], ["Зүүн тал", Vector3(2.35, .3, 0)], ["Хоймор", Vector3(0, .98, -1.72)], ["Үүд", Vector3(0, 0, 1.36)]]:
+		var p: Vector2 = D.at(at(F.GER) + q[1]); if doc != "": p.y = minf(p.y, strip_box().position.y - 14 * D.u())   # доод зурвасны ард орохгүй
+		D._text(q[0], p, 14, Color(1, .90, .62))
 func quit_word() -> String: return "Гарах" if scene == "puzzle" else "Алгасах"
 func started(_l: Array) -> void: quiet = 2.2 if scene != "bye" or line < 2 else 2.8; if scene == "map": D.duu.play("page", .6)
 func closed(n: String) -> void:
