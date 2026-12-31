@@ -1,0 +1,43 @@
+config_version=5
+
+[application]
+
+config/name="Жангар туршилт"
+run/main_scene="res://taiz.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="jangar_turshilt"
+config/icon="res://icon.png"
+config/features=PackedStringArray("4.5", "Mobile")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[rendering]
+
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[shader_globals]
+
+cloud_tex={
+"type": "sampler2D",
+"value": "res://env/uul_suuder.png"
+}
+cloud={
+"type": "vec4",
+"value": Vector4(0, 0, 0.07, 0.5)
+}
+detail={
+"type": "float",
+"value": 1.0
+}
