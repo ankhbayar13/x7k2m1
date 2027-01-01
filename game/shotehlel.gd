@@ -1,11 +1,12 @@
 # Шинэ тоглогчийн эхлэл: godot --headless --fixed-fps 60 -s shotehlel.gd -- хавтас play|lazy|mash|skip|save|old|lose [none]. bad 0 бол зөв
 # mash: заавраас бусад үед зөвхөн цохино, хэдэн удаа ялагдахыг харна
+# keys гэж нэмбэл гар, хулганаар (WASD, зүүн товшилт, E, зай, Shift) тоглоно. Унасан уут бүрд очиж дарж нээнэ
 # play: эхнээс боссын манан арилтал хуруугаар тоглоно (заасан товчийг л дарна); lazy: заавар бүрд 6 секунд хүлээгээд дарна; skip: «Заавар алгасах»; save: дундуур нь хааж нээнэ; old: зааваргүй үеийн хадгалалт; lose: замын тулаанд ялагдах
 extends "res://shotsave.gd"
 var T: Node; var Z: Node; var E: Node; var j: Vector2; var held := false; var clock := 0; var seen := {}; var slow := 0; var low := 100.0; var press_ := -1; var mash := false; var beat := 0; var stuck := 0; var turn_ := 0; var at_ := Vector3.ZERO
 func _init() -> void: load("res://zaavar.gd").off = false
 func _initialize() -> void:
-	var a := OS.get_cmdline_user_args(); o = a[0]; pic = not "none" in a; if not pic: root.size = Vector2i(1688, 780)
+	var a := OS.get_cmdline_user_args(); o = a[0]; pic = not "none" in a; kb = "keys" in a; if not pic: root.size = Vector2i(1688, 780)
 	OS.set_environment("JANGAR_SAVE", FILE); if FileAccess.file_exists(FILE): DirAccess.remove_absolute(FILE)
 	await start_(); await call(a[1] + "_"); print("bad ", bad); if FileAccess.file_exists(FILE): DirAccess.remove_absolute(FILE)
 	quit()
@@ -14,7 +15,21 @@ func refs() -> void: T = D.f3; Z = D.zaa; E = D.ehlel; j = Vector2(122 * D.u(), 
 func once(n: String) -> void: if not seen.has(n): seen[n] = 1; print("  %5.1f  %s" % [clock / 60.0, n]); await shoot(n)
 func frame() -> void:
 	await wait(1); clock += 1; if D.quest.goal().get("id") == "mur": D.solve_puzzles()   # оньсогуудыг shotonis.gd шалгана
+var kb := false; var dirs := {}; var bags := 0
+func tap(i: int, l: Vector2, down: bool) -> void:
+	if not kb: super(i, l, down); return
+	var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.position = _s(l); e.pressed = down; Input.parse_input_event(e)
+func key_(b: String, down: bool) -> void: var e := InputEventKey.new(); e.physical_keycode = D.pad.code(b); e.pressed = down; Input.parse_input_event(e)
+func untie() -> bool:   # ойр хэвтэж байгаа уутанд очоод нээнэ. true бол энэ кадрт хийсэн
+	if D.bag.use() != "":
+		pad(Vector2.ZERO); await once("bag_near"); var n: int = D.bag.lying.size(); await push("use"); await wait(3); ok(D.bag.lying.size() == n - 1 and D.bag.opening.size() >= 1, "opened a bag, keys %s" % D.pad.keys); bags += 1; await once("bag_open"); return true
+	for w in D.bag.lying: if w[0] in D.bag.I.DROP: var g: Vector3 = w[3] - D.hero.position; if Vector2(g.x, g.z).length() < 4.0: pad(Vector2(g.x, g.z) if Vector2(g.x, g.z).length() > .8 else Vector2.ZERO); return true
+	return false
 func pad(w: Vector2) -> void:
+	if kb:
+		w = w.normalized(); var on := {"left": w.x < -.38, "right": w.x > .38, "up": w.y < -.38, "down": w.y > .38}
+		for b in on: if on[b] != dirs.get(b, false): dirs[b] = on[b]; key_(b, on[b])
+		return
 	if w == Vector2.ZERO:
 		if held: tap(0, j, false); held = false
 		return
@@ -22,6 +37,7 @@ func pad(w: Vector2) -> void:
 	drag(0, j + w.normalized() * 62 * D.u())
 func push(b: String) -> void:   # бодит товч дээр дарна: харагдахгүй бол алдаа
 	var B: Dictionary = T.buttons() if T.on else D.buttons(); if not B.has(b): ok(false, "no button " + b); return
+	if kb and b != "hit": var k := "use" if b in ["mirror", "whistle"] else b; key_(k, true); await frame(); key_(k, false); return
 	tap(1, B[b][0], true); await frame(); tap(1, B[b][0], false)
 func names() -> Array: var B: Array = (T.buttons() if T.on else D.buttons()).keys(); B.erase("use"); B.sort(); return B
 func walk() -> void:   # сум, тэмдгийг дагана
@@ -65,6 +81,7 @@ func run(until: Callable, most := 15000) -> void:
 		if D.munkh.talking() or D.saga.on or D.hongor.on or D.plays.any(func(q): return q.on): pad(Vector2.ZERO); await once("talk"); await talk(); continue
 		if D.tseej.on: pad(Vector2.ZERO); await riddle(); continue
 		if D.using() == D.davaa and D.quest.crosses(): pad(Vector2.ZERO); await push("use"); await wait(10); continue
+		if await untie(): continue
 		if Z.step_ == "move" and slow < maxi(press_, 0): slow += 1; await once("move"); continue
 		if Z.step_ == "move": pad(Vector2(0, -1)); continue
 		if Z.step_ == "jump":
