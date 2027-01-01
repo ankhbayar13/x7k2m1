@@ -65,14 +65,14 @@ func _wall() -> void:   # хавцлын амны хар манан: манга�
 	var V := PackedVector3Array(); var U := PackedVector2Array(); var I := PackedInt32Array(); var n := 22
 	for l in 3: for i in n + 1: for j in 4: var x := -4.4 + i * .42; var z := F.HOLD.y - 2.5 - l * .5 - .5 * sin(i * .9 + l); V.append(Vector3(x, F.base(x, z) - .15 + j * (.85 + .12 * l), z)); U.append(Vector2(i / float(n) * .32 + l * .21, j / 3.0)); if i < n and j < 3: var k := (l * (n + 1) + i) * 4 + j; I.append_array([k, k + 1, k + 4, k + 1, k + 5, k + 4])
 	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_TEX_UV] = U; A[Mesh.ARRAY_INDEX] = I; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); wall.mesh = m; add_child(wall); var q: ShaderMaterial = D._mat(FOG_); wall.material_override = q
-const FOG_ := "shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; uniform float up = 1.; uniform vec3 hero; varying vec3 wp; void vertex(){ wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; }
+const FOG_ := "shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; uniform float up = 1.; uniform vec3 hero; uniform vec3 eye = vec3(0., 0., 999.); varying vec3 wp; void vertex(){ wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; }
 float n(vec2 p){ return sin(p.x + sin(p.y * 1.7)) * sin(p.y + sin(p.x * 1.3)) * .5 + .5; }
 void fragment(){ vec2 q = vec2(UV.x * 40., UV.y * 3.2); float a = n(q + vec2(TIME * .4, -TIME * .6)) * .6 + n(q * 2.3 + vec2(-TIME * .6, -TIME)) * .4; float h = UV.y + (a - .5) * .6; float k = smoothstep(up * 1.05, up * .35 - .1, h) * step(.001, up);
-	ALBEDO = mix(vec3(.030, .014, .055), vec3(.20, .10, .30), smoothstep(.45, .95, a) * smoothstep(.1, .8, UV.y)); ALPHA = k * .90 * (1. - smoothstep(14., 20., length(wp.xz - hero.xz))); }"
+	ALBEDO = mix(vec3(.030, .014, .055), vec3(.20, .10, .30), smoothstep(.45, .95, a) * smoothstep(.1, .8, UV.y)); ALPHA = k * .90 * (1. - smoothstep(14., 20., length(wp.xz - hero.xz))) * smoothstep(.2, 2., eye.z - wp.z); }"   # камер манангийн цаана орвол манан нь арилна
 func _process(d: float) -> void:   # манан: ойрхон байхад л
 	var h: Vector3 = D.hero.position; if G.saved(): up = maxf(0.0, up - d / 1.8)
 	wall.visible = up > 0.0 and h.z < F.HOLD.y + 20.0 and h.z > F.HOLD.y - 9.0 and G.state != "off" and D.field.visible
-	if wall.visible: wall.material_override.set_shader_parameter("up", up); wall.material_override.set_shader_parameter("hero", h)
+	if wall.visible: wall.material_override.set_shader_parameter("up", up); wall.material_override.set_shader_parameter("hero", h); wall.material_override.set_shader_parameter("eye", D.cam.global_position)
 func keep() -> Dictionary: return {"brought": brought}
 func restore(d: Dictionary) -> void:
 	brought = int(d.get("brought", -1)); trail = []; walkers = false; leaving = false
