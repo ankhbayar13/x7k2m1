@@ -74,6 +74,8 @@ func _pass(n: MeshInstance3D) -> void:   # ойн захын уулын ам: ц
 	var q := QuadMesh.new(); q.size = Vector2(140, 51); q.center_offset = Vector3(0, 17, -4.5); n.mesh = q; n.set_meta("pc", true); n.set_meta("k", "fx")
 	var m := ShaderMaterial.new(); m.shader = Shader.new(); m.shader.code = "shader_type spatial; render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled; uniform sampler2D pic : source_color, filter_linear_mipmap, repeat_disable; void fragment(){ vec4 c = texture(pic, UV); ALBEDO = mix(c.rgb, vec3(.62, .56, .50), .04 + .20 * smoothstep(.35, .85, UV.y)); ALPHA = c.a; }"
 	m.set_shader_parameter("pic", t("uul_am.webp")); n.material_override = m; n.sorting_offset = -100.0
+	for g in n.get_parent().get_parent().gate.mats: for w in GATE: g.set_shader_parameter(w, GATE[w])   # урд нь зогсох 3D хавцал, хаалга (uulam.gd): энэ зургийн манан, чулуутай нэг өнгө
+const GATE := {"air": Vector3(.86, .79, .67), "tint": Vector3(.98, .91, .82), "soil": Vector3(1.02, .98, .66), "mist": .30}
 func _nums(d: float) -> void:   # хохирлын тоо сануулгыг ("Үсэр!") халхлахгүй: доошоо гулсана
 	var T: Node3D = D.f3; if not T.on or T.m == null or T.m.big or T.HINT.get(T.m.act, "") == "": return
 	for n in D.nums:

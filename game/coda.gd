@@ -1,10 +1,11 @@
-# Бүлгийн төгсгөл (docs/ZOHIOL.txt, 7): хар хүчний эзний өмнө сөгдсөн Урт цагаан мангас (3D), улаан нүд галын цог болж туульчийн гэрт (зураг) буцна, тооно нээгдэж одод, төгсгөлийн бичиг. D = demo.gd
+# Бүлгийн төгсгөл (docs/ZOHIOL.txt, 7): ясан сэнтий дээрээ суугаа хар хүчний эзний (ezen.gd, аварга хав хар сүүдэр) хөлд сөгдсөн Урт цагаан мангас, эзний хүйтэн нүд галын цог болж туульчийн гэрт (зураг) буцна, тооно нээгдэж одод, төгсгөлийн бичиг. D = demo.gd
 # Туульчийн зураг эзний киноноос (jangar/ehlel/web/togsgol_1..3.webp): repo-д байхгүй, tools/web.sh env/ger1..3.bin болгож хуулна. Байхгүй бол галын гэрэлтэй хоосон дэвсгэр гарна.
 # Мөр: [хэн: b мангас, k хар хүчний эзэн, c хүүхэд, u туульч, "" чимээгүй; бичвэр; зураглал: dark, void, ember, ger, toono, card; чимээгүй мөрийн хугацаа]
 extends Node3D
 const Boss := preload("res://foe_boss.gd")
 const Yaria := preload("res://yaria.gd")
-const WY := 1.6                       # эзний зургийн төв: толгой нь мангасын дээгүүр харагдана
+const Ezen := preload("res://ezen.gd")
+const LORD := Vector3(.55, 0, -18.0)    # эзний сэнтийн байр
 const SOUND := {"wake": ["growl", 1.0, .5, .7], "fear": ["growl", .6, .8, .1], "void": ["fog", .9, .6, 0.0], "toono": ["door", .7, .7, .9]}   # чимээгүй мөрийн дуу
 const YELLOW := Color(1.0, 0.85, 0.47)
 const LINES := [
@@ -31,16 +32,6 @@ const TAG := {"b": ["Урт цагаан мангас", Color(0.46, 0.10, 0.12),
 const END := ["«Энэ бол Жангарын жинхэнэ аяллын эхлэл байлаа…»", "НЭГДҮГЭЭР БҮЛЭГ", "ТӨГСӨВ"]
 const CREDIT := "Дуу, хөгжим: ElevenLabs (Eleven Music)"
 const NOISE := "float gh(vec2 q){ q = mod(q, 64.); return fract(sin(dot(q, vec2(12.71, 31.17))) * 437.585); } float gn(vec2 q){ vec2 i = floor(q); vec2 f = q - i; f = f * f * (3. - 2. * f); return mix(mix(gh(i), gh(i + vec2(1., 0.)), f.x), mix(gh(i + vec2(0., 1.)), gh(i + vec2(1.)), f.x), f.y); } "
-# эзний сүүдэр: ягаан гэрлийн өмнө утаан хувцастай, эвэр титэмтэй дүрс; open улаан нүд, near томорч ойртох
-const SHADOW := "shader_type spatial; render_mode unshaded; uniform float open = 0.; uniform float near = 0.; " + NOISE + "
-float ell(vec2 p, vec2 r){ float k = length(p / r); return k * (k - 1.) / length(p / (r * r)); }
-void fragment(){ vec2 p = (UV - vec2(.5, .5)) * vec2(16., -9.); float s = gn(p * .8 + vec2(TIME * .10, -TIME * .22)) * .6 + gn(p * 2.1 - vec2(TIME * .16, TIME * .30)) * .4;
-	vec3 c = mix(vec3(.012, .006, .030), vec3(.20, .07, .34), exp(-dot(p - vec2(0., .9), p - vec2(0., .9)) * .055) * (.75 + .5 * s)); c += vec3(.10, .03, .16) * smoothstep(.55, .8, s) * smoothstep(5.5, 1., abs(p.x));
-	vec2 q = (p - vec2(0., .35 + near * .35)) / (1. + near * .22); q += (s - .5) * .34 * smoothstep(1.6, -2.4, q.y); float x = abs(q.x); float d = ell(q - vec2(0., 1.55), vec2(.62, .80)); d = min(d, max(x - mix(3.4, 1.30, smoothstep(-2.8, .9, q.y)) , q.y - 1.12 + .34 * x)); d = min(d, ell(vec2(x - 1.05 - .1 * q.y, q.y - .48), vec2(.98, .60))); d = min(d, max(abs(x - 1.62 - .22 * (q.y - .8)) - .20 * (1. - smoothstep(.7, 1.75, q.y)), abs(q.y - 1.1) - .65));
-	vec2 h = vec2(x - .42 - .55 * smoothstep(2., 3.6, q.y) + .30 * smoothstep(3., 3.9, q.y), q.y); d = min(d, max(abs(h.x) - .17 * (1. - smoothstep(1.9, 3.9, q.y)), abs(q.y - 2.7) - 1.05)); d = min(d, max(abs(x - .05) - .10 * (1. - smoothstep(2.2, 3.1, q.y)), abs(q.y - 2.5) - .5));
-	float a = smoothstep(.10, -.06, d); c = mix(c, vec3(.006, .003, .014) + vec3(.05, .02, .08) * s * smoothstep(-1., -3., q.y), a); c += vec3(.34, .12, .60) * smoothstep(.16, .0, abs(d)) * .35;
-	vec2 e = vec2(x - .245, q.y - 1.62 - (x - .245) * .34); float o = max(open, .001); float y = length(e / vec2(.150, .058 * o)); c += vec3(1., .10, .03) * smoothstep(1.1, .75, y) * step(.02, open) * 1.3 + vec3(1., .75, .35) * smoothstep(.45, .1, y) * open; c += vec3(.85, .05, .02) * open * exp(-length(e) * 5.5) * .75;
-	c *= smoothstep(8.4, 5., abs(p.x)); ALBEDO = c; }"
 # гэрийн зураг: a -> b холилт, гал амилуулах, тооноор од, томруулах; reveal галаас тэлэх гэрэл; sky бүтэн одот тэнгэр
 const PICT := "shader_type canvas_item; uniform sampler2D a: filter_linear, repeat_disable; uniform sampler2D b: filter_linear, repeat_disable; uniform float mixk = 0.; uniform float reveal = 1.; uniform float zoom = 1.; uniform vec2 cen = vec2(.5); uniform float star = 0.; uniform float sky = 0.; uniform float ar = 2.16; uniform float have = 0.; uniform vec2 fire = vec2(.533, .80); " + NOISE + "
 vec3 stars(vec2 q){ vec3 c = mix(vec3(.020, .030, .085), vec3(.055, .075, .19), gn(q * 1.6 + 3.) * .8 + .2 * (1. - q.y)); float band = exp(-pow((q.y - .45 - .28 * (q.x - .9)) * 3.4, 2.)); c += vec3(.16, .14, .26) * band * (.35 + .9 * gn(q * 5. + 9.) * gn(q * 11.));
@@ -52,15 +43,16 @@ void fragment(){ vec2 s = UV; float pa = 1280. / 720.; vec2 q = vec2(.5) + (s - 
 	float rv = smoothstep(reveal * 2.4 - .5, reveal * 2.4 - 1.1, length((s - vec2(.533, .78)) * vec2(ar, 1.))) ; c *= mix(rv, 1., step(.999, reveal)); c *= mix(1. - .35 * pow(length((s - .5) * 1.25), 3.), 1., sky); COLOR = vec4(c, 1.); }"
 var D: Node
 var on := false; var line := -1; var t := 0.0; var full := false; var rows: PackedStringArray = []; var said := 0.0; var clock := 0.0; var card := 0.0
-var stage := Node3D.new(); var boss: Node3D; var wall := MeshInstance3D.new(); var shade: ShaderMaterial; var pic := ColorRect.new(); var pict := ShaderMaterial.new(); var open := 0.0; var near := 0.0; var have := false
+var stage := Node3D.new(); var boss: Node3D; var lord: Node3D; var pic := ColorRect.new(); var pict := ShaderMaterial.new(); var open := 0.0; var near := 0.0; var have := false
+var floor_: MeshInstance3D; var shot := ""; var eye := Vector3.ZERO; var spot := Vector3.ZERO; var lens := 24.0
 var turn := 0.0; var fogs: Array = []; var tex: Array = []
 
 func _ready() -> void: visible = false; add_child(stage)
 func _build() -> void:   # зөвхөн төгсгөлд хүрэхэд: эхлэхийг удаашруулахгүй
 	if boss: return
 	boss = Boss.new(); stage.add_child(boss); boss.rotation_degrees.y = 158.0; boss._uni("tint", Vector3(.58, .46, .92)); boss.scale = Vector3.ONE * 2.35 / Boss.SIZE; boss.play("kneel"); for i in 120: boss.step(1.0 / 60.0)   # энэ үзэгдлийн камер 2.35 хэмжээнд тааруулсан
-	shade = D._mat(SHADOW); var q := QuadMesh.new(); q.size = Vector2(26, 14.6); wall.mesh = q; wall.material_override = shade; wall.position = Vector3(1.0, WY, -9.0); stage.add_child(wall)
-	var g := MeshInstance3D.new(); var p := PlaneMesh.new(); p.size = Vector2(40, 26); g.mesh = p; g.position = Vector3(0, 0, -2); g.material_override = D._mat("shader_type spatial; render_mode unshaded; " + NOISE + "varying vec3 w; void vertex(){ w = VERTEX; } void fragment(){ float n = gn(w.xz * 1.3) * .6 + gn(w.xz * 3.7) * .4; float r = length((w.xz - vec2(.6, -3.)) * vec2(.8, 1.)); ALBEDO = (vec3(.030, .016, .055) + vec3(.13, .05, .21) * exp(-r * .30)) * (.6 + .8 * n) * smoothstep(11., 5., length(w.xz * vec2(.9, 1.))); }"); stage.add_child(g)
+	lord = Ezen.new(); lord.position = LORD; stage.add_child(lord)
+	var g := MeshInstance3D.new(); var p := PlaneMesh.new(); p.size = Vector2(70, 56); g.mesh = p; g.position = Vector3(0, 0, -8); floor_ = g; g.material_override = D._mat("shader_type spatial; render_mode unshaded; uniform float lit = 0.; " + NOISE + "varying vec3 w; void vertex(){ w = VERTEX; } void fragment(){ vec2 q = w.xz; float n = gn(q * .9) * .55 + gn(q * 2.7) * .30 + gn(q * 7.) * .15; float cr = smoothstep(.055, .0, abs(gn(q * .8 + 9.) - .5)) * .7 + smoothstep(.05, .0, abs(gn(q * 2.1 + 31.) - .5)) * .4; float r = length((q - vec2(.55, -7.)) * vec2(.8, 1.)); vec3 c = (vec3(.022, .012, .045) + vec3(.120, .060, .250) * exp(-r * .17) * lit) * (.45 + 1. * n); c += vec3(.16, .12, .30) * smoothstep(.62, .80, n) * exp(-r * .13) * (.25 + .75 * lit) * .55; ALBEDO = c * (1. - .55 * cr) * smoothstep(34., 16., length((q + vec2(0., 8.)) * vec2(.95, 1.)));}"); stage.add_child(g)
 	var fm: ShaderMaterial = D._mat("shader_type spatial; render_mode unshaded, depth_draw_never; " + NOISE + "varying float id; void vertex(){ vec3 o = MODEL_MATRIX[3].xyz; id = o.x * 3.7 + o.z; o.x += sin(TIME * .17 + id) * .8; vec4 e = VIEW_MATRIX * vec4(o, 1.); POSITION = PROJECTION_MATRIX * (e + vec4(VERTEX.xy, 0., 0.)); } void fragment(){ vec2 p = UV * 2. - 1.; float n = gn(vec2(UV.x * 3. + id + TIME * .12, UV.y * 2.2 - TIME * .04)) * .65 + gn(vec2(UV.x * 7. - TIME * .1, UV.y * 5. + id)) * .35; ALBEDO = vec3(.10, .045, .17); ALPHA = .75 * smoothstep(1., .1, length(p)) * smoothstep(.25, .75, n); }"); var fq := QuadMesh.new(); fq.size = Vector2(7.5, 2.0)
 	for o in [Vector3(-3.4, .45, 1.2), Vector3(3.2, .4, .8), Vector3(0.6, .5, -3.4), Vector3(-2.2, .6, -4.0), Vector3(4.4, .6, -3.6), Vector3(-.4, .25, 2.4)]: var f := MeshInstance3D.new(); f.mesh = fq; f.material_override = fm; f.position = o; stage.add_child(f)
 	for i in 3:
@@ -70,12 +62,12 @@ func _build() -> void:   # зөвхөн төгсгөлд хүрэхэд: эхл�
 	if have: pict.set_shader_parameter("a", tex[0]); pict.set_shader_parameter("b", tex[0])
 	pict.set_shader_parameter("have", 1.0 if have else 0.0)
 func start() -> void:
-	_build(); play = Yaria.fix(LINES.filter(func(q): return q.size() < 5 or q[4] == D.flee.spared)); boss.notch(D.flee.spared == 0); on = true; D.duu.song = "none"; visible = true; line = -1; open = 0.0; near = 0.0; card = 0.0; D.field.visible = false; D.foes.visible = false; D.hero.visible = false; D.munkh.visible = false; D.tseej.visible = false; D.hongor.visible = false; D.road.visible = false; D.trail.visible = false; D.power.visible = false; for w in D.bag.lying: w[1].visible = false
+	_build(); play = Yaria.fix(LINES.filter(func(q): return q.size() < 5 or q[4] == D.flee.spared)); boss.notch(D.flee.spared == 0); ask = play.find(play.filter(func(q): return q[0] == "k")[0]); on = true; D.duu.song = "none"; visible = true; line = -1; open = 0.0; near = 0.0; card = 0.0; lord.fresh(); shot = ""; D.field.visible = false; D.foes.visible = false; D.hero.visible = false; D.munkh.visible = false; D.tseej.visible = false; D.hongor.visible = false; D.signs.visible = false; D.road.visible = false; D.trail.visible = false; D.power.visible = false; for w in D.bag.lying: w[1].visible = false
 	D.env.background_color = Color(0.004, 0.002, 0.010); boss.play("kneel"); boss.t = 2.0; next()
 func finish() -> void:
-	on = false; D.duu.song = ""; visible = false; line = -1; pic.visible = false; D.field.visible = true; D.foes.visible = true; D.hero.visible = true; D.munkh.visible = true; D.tseej.visible = true; D.hongor.visible = true; D.road.visible = true; D.trail.visible = true; D.power.visible = true; for w in D.bag.lying: w[1].visible = true
+	on = false; D.duu.song = ""; visible = false; D.cam.fov = D.FOV; line = -1; pic.visible = false; D.field.visible = true; D.foes.visible = true; D.hero.visible = true; D.munkh.visible = true; D.tseej.visible = true; D.hongor.visible = true; D.signs.visible = true; D.road.visible = true; D.trail.visible = true; D.power.visible = true; for w in D.bag.lying: w[1].visible = true
 	D.env.background_color = D.field.sky(); D.road.home(); D.bag.say("", "Нэгдүгээр бүлэг төгслөө"); D.ui.queue_redraw(); D.save.now()
-var play: Array = []; var hurry := false
+var play: Array = []; var hurry := false; var ask := 99   # ask: эзний эхний мөр («Ямар сэлэм?»), дараагийнх дээр нь урагш тонгойно
 func L() -> Array: return play[line]
 func next() -> void:
 	line += 1; t = 0.0; said = 0.0; hurry = false; var l := L(); if l[2] in SOUND: var q: Array = SOUND[l[2]]; if l[1] == "": D.duu.play(q[0], q[1], q[2], q[3])
@@ -106,22 +98,26 @@ func act(d: float) -> void:
 	var how: String = l[2]
 	if stage.visible:
 		if how == "wake" or how == "void": open = move_toward(open, 1.0, d * (0.9 if t > .7 or open > 0.0 else 0.0))
-		near = lerpf(near, 1.0 if how == "wake" and l[0] == "k" or how == "void" else (0.35 if how == "wake" else 0.0), 1.0 - exp(-d * 1.6)); shade.set_shader_parameter("open", open); shade.set_shader_parameter("near", near)
+		near = 1.0 if how == "wake" and l[0] == "k" or how == "void" else (0.35 if how == "wake" else 0.0); var A: Dictionary = lord.aim; lord.open = open * open * (3.0 - 2.0 * open) if how != "void" else 0.0;   # void: нүдийг draw() зурна
+		A.wake = 1.0 if open > .05 else 0.0; A.lit = 1.0 if open > .05 or how == "fear" else .30; A.grip = 1.0 if near > .9 else 0.0; A.lean = 1.0 if near > .9 and line > ask else 0.0; lord.step(d); floor_.material_override.set_shader_parameter("lit", lord.lit)
 		if how == "fear": boss.position.x = .012 * sin(clock * 46.0); boss.clock += d * 2.0
 		else: boss.position.x = 0.0
 		boss.step(d); _camera(d, how, l[0])
 	else: _picture(how)
 	D.ui.queue_redraw()
 func _camera(d: float, how: String, who: String) -> void:
-	# өргөн: мангасын араас, эзэн нь урд нь; мангас ярихад нүүр талаас; эзэн ярихад нүд рүү
-	var A := Vector3(.55, 2.35, -1.2); var f := 11.0; var r := -13.0; var up := -2.0; var k := 1.0 - exp(-d * 2.2)
-	if how == "club": A = Vector3(-.10, .86, 0); f = 4.7; r = 118.0; up = 6.0
-	elif who == "b" or how == "fear": A = Vector3(-.10, 1.02, 0); f = 5.4; r = 128.0; up = 1.0
-	elif who == "k" or how == "void": A = Vector3(.9, 4.0, -5.0); f = 11.5; r = -4.0; up = -6.0
-	if absf(r - turn) > 60.0 or line == 0 and t < .05: turn = r; aim = A; far = f; lift = up
-	aim = aim.lerp(A, k); far = lerpf(far, f, k); turn = lerpf(turn, r, k); lift = lerpf(lift, up, k); var z := Basis.from_euler(Vector3(deg_to_rad(-lift), deg_to_rad(turn), 0)); var c: Camera3D = D.cam; c.fov = D.FOV; c.position = aim + z.z * far; c.position.y = maxf(c.position.y, .2); c.basis = z * Basis(Vector3.BACK, PI / 2) if D.side else z
-	wall.position = Vector3(1.0, WY, -9.0) if turn < 60.0 else Vector3(2.0, WY, 9.0); wall.rotation.y = 0.0 if turn < 60.0 else PI   # мангасын нүүр талаас харахад ард нь хоосон харанхуй
-	shade.set_shader_parameter("open", open if turn < 60.0 and how != "void" else 0.0)
+	# мангасын царай, шийдэм (орбит); үлдсэн нь газраас өөд харсан хоёр өргөн зураг: lord бүхэлдээ, face эзний толгой, мөр, хоёр гар
+	var c: Camera3D = D.cam; var z: Basis; var n := "lord"; c.far = maxf(c.far, 90.0)
+	if how == "club" or who == "b" or how == "fear":
+		n = "club" if how == "club" else "b"; var W: Array = [Vector3(-.10, .86, 0), 4.7, 118.0, 6.0] if n == "club" else [Vector3(-.10, 1.02, 0), 5.4, 128.0, 1.0]; var k := 1.0 - exp(-d * 2.2) if shot in ["b", "club"] else 1.0
+		aim = aim.lerp(W[0], k); far = lerpf(far, W[1], k); turn = lerpf(turn, W[2], k); lift = lerpf(lift, W[3], k); shot = n; z = Basis.from_euler(Vector3(deg_to_rad(-lift), deg_to_rad(turn), 0)); c.fov = D.FOV; c.position = aim + z.z * far; c.position.y = maxf(c.position.y, .2)
+	else:
+		if who == "k" or how == "void": n = "face" if line <= ask else "lean"
+		var W: Array = {"lord": [Vector3(1.9, .80, 11.0), LORD + Vector3(-.35, 7.7, 0), 39.0], "face": [Vector3(1.6, 1.3, -1.6), LORD + Vector3(0, 8.9, .8), 42.0], "lean": [Vector3(1.2, 1.7, -3.4), LORD + Vector3(0, 9.3, 1.0), 39.0]}[n]; var go: Vector3 = W[0]
+		if n == "lord": go += Vector3(0, 0, -.45 * t); if line == 0: go += Vector3(0, .5 * (1.0 - smoothstep(0.0, 3.0, t)), 0)
+		else: go += (W[1] - W[0]).normalized() * .16 * minf(t, 9.0)
+		var k := 1.0 - exp(-d * 1.5) if shot in ["face", "lean"] and n in ["face", "lean"] else 1.0; eye = eye.lerp(go, k); spot = spot.lerp(W[1], k); lens = lerpf(lens, W[2], k); shot = n; var j := .035 * smoothstep(0.0, .25, open) * (1.0 - smoothstep(.5, 1.0, open)); c.fov = lens; c.position = eye + Vector3(sin(clock * 61.0), sin(clock * 83.0), 0) * j; z = Basis.looking_at(spot - c.position, Vector3.UP)
+	c.basis = z * Basis(Vector3.BACK, PI / 2) if D.side else z
 var aim := Vector3.ZERO; var far := 11.0; var lift := 0.0
 func _picture(how: String) -> void:
 	pic.size = D.size; pict.set_shader_parameter("ar", D.size.x / D.size.y); var z := 1.0; var rv := 1.0; var mx := 0.0; var star := 0.0; var sky := 0.0; var cen := Vector2(.505, .565); var pa := 1280.0 / 720.0; var ar: float = D.size.x / D.size.y; var hf := (Vector2(1, pa / ar) if ar > pa else Vector2(ar / pa, 1)) * .5
@@ -137,21 +133,23 @@ var was := 0.0
 func draw(ui: Control) -> void:
 	var k: float = D.u(); var S: Vector2 = D.size; var l := L(); var how: String = l[2]
 	if line == 0: ui.draw_rect(Rect2(Vector2.ZERO, S), Color(0, 0, 0, 1.0 - smoothstep(0.1, 1.4, t)))
-	if how == "void":   # бүх юм харлаж, зөвхөн улаан нүд үлдэнэ
-		var a := smoothstep(0.0, 1.5, t) if l[1] == "" else 1.0; ui.draw_rect(Rect2(Vector2.ZERO, S), Color(0, 0, 0, a)); var m := smoothstep(0.0, 1.5, t) if l[1] == "" else 1.0; var W: Array = _seen_eyes(); _eyes(ui, (W[0] as Vector2).lerp(Vector2(S.x / 2, S.y * .40), m), lerpf(W[1], 1.0, m), 1.0)
-	if how == "ember": var f := smoothstep(0.0, 1.5, t); _eyes(ui, Vector2(S.x / 2, S.y * .40).lerp(Vector2(S.x * .533, S.y * .80), f * f * (3.0 - 2.0 * f)), 1.0 - .8 * f, 1.0 - smoothstep(1.3, 2.4, t))
+	if how == "void":   # бүх юм харлаж, зөвхөн хүйтэн нүд үлдэнэ
+		var a := smoothstep(0.0, 1.5, t) if l[1] == "" else 1.0; ui.draw_rect(Rect2(Vector2.ZERO, S), Color(0, 0, 0, a)); var m := smoothstep(0.0, 1.5, t) if l[1] == "" else 1.0; var W: Array = _seen_eyes(); _eyes(ui, (W[0] as Vector2).lerp(Vector2(S.x / 2, S.y * .40), m), lerpf(W[1], 1.0, m), 1.0, 0.0)
+	if how == "ember": var f := smoothstep(0.0, 1.5, t); _eyes(ui, Vector2(S.x / 2, S.y * .40).lerp(Vector2(S.x * .533, S.y * .80), f * f * (3.0 - 2.0 * f)), 1.0 - .8 * f, 1.0 - smoothstep(1.3, 2.4, t), smoothstep(.25, 1.2, t))
 	if how == "card": _card(ui, k, S); return
 	if l[1] == "": return
 	D.road.box(ui, TAG[l[0]], l[0] in ["b", "u"], rows, l[1].length() if full else int(said), full, t)
 func _seen_eyes() -> Array:   # зурган дээрх нүдний дэлгэцийн байр, хэмжээ
-	var g := 1.0 + near * .22; var y := (1.62 * g + .35 + near * .35) * 14.6 / 9.0; var x := .245 * g * 26.0 / 16.0; var a: Vector2 = D.at(wall.position + Vector3(-x, y, 0)); var b: Vector2 = D.at(wall.position + Vector3(x, y, 0)); return [(a + b) / 2, a.distance_to(b) / (92.0 * D.u())]
-func _eyes(ui: Control, p: Vector2, z: float, a: float) -> void:
+	var P: Array = lord.seen(); var a: Vector2 = D.at(P[0]); var b: Vector2 = D.at(P[1]); return [(a + b) / 2, a.distance_to(b) / (92.0 * D.u())]
+func _eyes(ui: Control, p: Vector2, z: float, a: float, hot: float) -> void:   # hot 0: эзний хүйтэн цайвар нүд, 1: голомтын улаан цог
 	var k: float = D.u() * z; if a <= 0.0: return
+	var G := Color(.42, .28, 1.0).lerp(Color(1.0, .22, .04), hot); var M := Color(.72, .64, 1.0).lerp(Color(1.0, .30, .06), hot); var C := Color(.97, .95, 1.0).lerp(Color(1.0, .82, .44), hot)
 	for s in [-1.0, 1.0]:
-		var c := p + Vector2(s * 46.0 * k, 0); for i in 5: ui.draw_circle(c, (46.0 - i * 8.0) * k, Color(1.0, .10, .03, .055 * a))
-		var P := PackedVector2Array(); for i in 20: var w := i * TAU / 20.0; var e := Vector2(cos(w) * 27.0, sin(w) * 8.5 * (1.0 - .35 * absf(cos(w)))); P.append(c + e.rotated(-s * .30) * k)
-		ui.draw_colored_polygon(P, Color(1.0, .16, .05, a)); var Q := PackedVector2Array(); for q in P: Q.append(c + (q - c) * .45)
-		ui.draw_colored_polygon(Q, Color(1.0, .78, .40, a))
+		var c := p + Vector2(s * 46.0 * k, 0); for i in 16: ui.draw_set_transform(c, 0.0, Vector2(1.0, .62)); ui.draw_circle(Vector2.ZERO, (64.0 - i * 3.6) * k, Color(G, .020 * a), true, -1.0, true)
+		ui.draw_set_transform(Vector2.ZERO)
+		var P := PackedVector2Array(); for i in 28: var w := i * TAU / 28.0; var e := Vector2(cos(w) * 29.0, sin(w) * (7.6 if sin(w) > 0.0 else 5.2) * (1.0 - .55 * cos(w) * cos(w))); P.append(c + e.rotated(-s * .20) * k)
+		ui.draw_colored_polygon(P, Color(M, a)); var Q := PackedVector2Array(); for q in P: Q.append(c + (q - c) * .72)
+		ui.draw_colored_polygon(Q, Color(C, a))
 func _card(ui: Control, k: float, S: Vector2) -> void:
 	var a := smoothstep(0.3, 1.5, card) * (1.0 - smoothstep(3.4, 4.2, card)); if a > 0.0: _fit_text(ui, END[0], Vector2(S.x / 2, S.y * .46), 25, Color(1, .97, .88, a), S.x - 90 * k)
 	var b := smoothstep(4.2, 5.4, card); if b <= 0.0: return

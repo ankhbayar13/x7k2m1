@@ -26,7 +26,7 @@ func _hills() -> void:   # 360 градусын зураг, -1.5..20.5 град�
 		var n := MeshInstance3D.new(); n.set_meta("pc", true); n.mesh = st.commit(); var m := ShaderMaterial.new(); m.shader = load("res://pc/sh/uul.gdshader"); m.set_shader_parameter("pic", P.t("uul%d.png" % part)); n.material_override = m; hill.append(m)
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.custom_aabb = AABB(Vector3(-500, -500, -500), Vector3(1000, 1000, 1000)); n.sorting_offset = -200.0; hills.add_child(n)
 	add_child(hills); hills.visible = false
-	var b := SphereMesh.new(); b.radius = 60.0; b.height = 120.0; b.radial_segments = 24; b.rings = 12; dome.mesh = b; dome.set_meta("pc", true); dm.shader = load("res://pc/sh/bumbugur.gdshader"); dm.set_shader_parameter("pic", P.t("tenger.webp")); dm.set_shader_parameter("turn", TURN / 360.0)
+	var b := SphereMesh.new(); b.radius = 110.0; b.height = 220.0; b.radial_segments = 24; b.rings = 12; dome.mesh = b; dome.set_meta("pc", true); dm.shader = load("res://pc/sh/bumbugur.gdshader"); dm.set_shader_parameter("pic", P.t("tenger.webp")); dm.set_shader_parameter("turn", TURN / 360.0)
 	dome.material_override = dm; dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; dome.custom_aabb = AABB(Vector3(-500, -500, -500), Vector3(1000, 1000, 1000)); dome.sorting_offset = -400.0; add_child(dome); dome.visible = false
 # ---- газар бүрийн уур амьсгал. day: 1 ил гэрэлтэй газар, 0 хар манантай хавцал, ойн гүн. open: тэнгэр, уул хэр харагдах
 #          z     day   open  гэрэл

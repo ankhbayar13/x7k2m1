@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Бүлгийн төгсгөлийн загварууд, зураг хэрэглэхгүй, өнгө нь цэгт:
-env/zam.glb: хаалт том чулуу (bul), хагархай (hag0-6), модны хар тэмдэг (temdeg), анчны суудал (suudal), аваргын үлдээдэг жимс (jims), аваргын мөрөн дэх суудал (suudal2), нууц замын ороонго (hana0-1), ойн захын уул, хаалга, Саварын сүүдэр (uul, uul_h, savar)
+env/zam.glb: хаалт том чулуу (bul), хагархай (hag0-6), модны хар тэмдэг (temdeg), анчны суудал (suudal), аваргын үлдээдэг жимс (jims), аваргын мөрөн дэх суудал (suudal2), нууц замын ороонго (hana0-1), ойн захын алсын уул, тэнгэр, дов (uul)
 env/buga.glb: буга; env/tuulai.glb: туулай (road.gd хөдөлгөнө)
-python3 game/tools/build_road.py [savar.png], дараа нь godot --headless --import. Саварын хүрээ SAVAR-д бичигдсэн; зураг өгвөл дахин мөрлөж хэвлэнэ"""
+python3 game/tools/build_road.py [savar.png], дараа нь godot --headless --import. зураг өгвөл Саварын хүрээг дахин мөрлөж savar_hure.txt-д бичнэ"""
 import sys, numpy as np, build_env as E, build_foes as B
 from build_env import A, rgb, add, ico, sweep
 from build_foes import ell, cap, body, solid, lock, smooth
@@ -80,20 +80,11 @@ def peak(x, w, h, z, rock, seed, snow=.45, haze=0.):   # гурвалжин ор
 RK = rgb(92, 112, 146)
 for x, w, h, s in [(-44, 15, 15, 1), (-30, 13, 18.5, 2), (-17, 11, 14.5, 3), (18, 12, 16.5, 4), (31, 14, 19.5, 5), (46, 14, 14, 6), (-56, 14, 17, 7), (58, 14, 18, 8)]: peak(x, w, h, -3 + s * .02, mix(RK, AIR, .42), 10 + s, .50, .36)
 for x, w, h, s in [(-36, 13, 12.5, 1), (-24, 12, 15, 2), (24, 12.5, 14, 3), (38, 13, 12, 4), (-50, 14, 13, 5), (52, 14, 13, 6)]: peak(x, w, h, -2 + s * .02, mix(RK, AIR, .16), 30 + s, .42, .16)
-# уулын ам: хоёр эгц хана, хооронд нь гэрэлт завсар
-CL, CD = rgb(74, 88, 118), rgb(44, 52, 78); hz = lambda c: (lambda p: mix(c, AIR, float(np.clip(.60 * (1 - p[1] / 4.2), 0, .62))))
-poly('uul', [(-7.5, -1), (7.5, -1), (7.5, 10), (-7.5, 10)], -1.5, lambda p: mix(rgb(255, 236, 190), AIR, np.clip(p[1] / 11, 0, 1)))
-WL = [(-3.2, -1), (-3.5, 2.6), (-3.0, 4.6), (-3.9, 7.2), (-3.4, 9.4), (-4.7, 12.2), (-5.4, 15.8), (-7.2, 18.6), (-8.3, 16.9), (-10.2, 17.6), (-12.4, 13.2), (-15.2, 11.6), (-18.5, 7.0), (-23, 4.0), (-29, 0), (-29, -1)]; WR = [(-x * 1.03, y * .94 + .25 * np.sin(x)) for x, y in WL]
-for s, W in ((-1, WL), (1, WR)):
-    poly('uul', W, -1. + .02 * s, hz(mix(CL, CD, .35 if s < 0 else .62))); q = np.random.RandomState(3 + s)
-    for i in range(1, 7): a, b = A(W[i]), A(W[i + 1]); c = a + A([s * q.uniform(1.4, 3.2), q.uniform(-2.4, -.6)]); poly('uul', [a, b, c], -.9 + .01 * i, hz(mix(CL, CD, .85) if i % 2 else mix(CL, rgb(150, 160, 184), .38)))   # талууд
-    for i in range(5, 11): a, b = A(W[i]), A(W[i + 1]); m_ = (a + b) / 2 + A([s * .25, -1.5 - .5 * (i % 2)]); poly('uul', [a, b, m_], -.8 + .01 * i, rgb(246, 249, 255) if s < 0 and i < 8 or s > 0 and i >= 8 else rgb(186, 206, 232))   # цас
+# уулын ам, чулуун хаалга, Савар: 3D, tools/build_savar.py -> env/uulam.glb (2027-01-01 хүртэл энд хавтгай зурмал байсан)
 # дов толгод: урд хормой, ойн ногоон руу уусна
 for i, (z, y0, amp, c) in enumerate([(-.6, 2.4, .9, mix(rgb(110, 150, 120), AIR, .55)), (-.3, 1.5, .7, mix(rgb(112, 156, 96), AIR, .45)), (0., .6, .5, mix(rgb(110, 160, 84), AIR, .34))]):
     x = np.linspace(-70, 70, 41); y = y0 + amp * np.sin(x * .13 + i * 2) + amp * .5 * np.sin(x * .31 + i) - (1.1 * np.exp(-(x / 5.) ** 2) if i < 2 else .5 * np.exp(-(x / 6.) ** 2)); V = np.r_[np.c_[x, y, np.full(41, z)], np.c_[x, np.full(41, -6.), np.full(41, z)]]; k = np.arange(40); add('uul', V, np.r_[np.c_[k + 41, k + 42, k], np.c_[k + 42, k + 1, k]], np.r_[np.tile(c, (41, 1)), np.tile(mix(c, AIR, .85), (41, 1))], N=np.tile(A([0, 0, 1.]), (82, 1)), ctr=(0, 0, z - 9))
-# чулуун хаалга, Саварын сүүдэр: тусдаа тор (savar), гол нь хаалганы голын доор
-SH = rgb(20, 22, 38); RIMC = rgb(92, 92, 128)
-SAVAR = None
+# Саварын хүрээ: эзний зургаас мөрлөж savar_hure.txt-д бичнэ (build_savar.py уншина)
 def trace(path):   # эзний зургийн «чулуу өргөсөн» дүрийн хүрээг мөрлөнө, өргөсөн чулууг нь хасна
     from PIL import Image; from skimage import measure, morphology
     i = np.asarray(Image.open(path).convert('RGB')).astype(float); h, w = i.shape[:2]; c = i[int(h * .54):, int(w * .34):int(w * .60)]; bg = c[5, -5]; m = np.abs(c - bg).sum(-1) > 60; l = measure.label(m); m = l == np.argmax(np.bincount(l[l > 0])); from scipy import ndimage as nd; m = nd.binary_fill_holes(morphology.binary_opening(m, morphology.disk(2)))
@@ -101,18 +92,6 @@ def trace(path):   # эзний зургийн «чулуу өргөсөн» д�
     m = nd.binary_fill_holes(m); l = measure.label(m); m = l == np.argmax(np.bincount(l[l > 0])); C = max(measure.find_contours(np.pad(m, 1).astype(float), .5), key=len); C = measure.approximate_polygon(C, 1.6)[:-1]; P = np.c_[C[:, 1] - 195, m.shape[0] - C[:, 0]]; P[:, 1] -= P[:, 1].min(); return P / np.ptp(P[:, 1])
 S_FILE = __file__.replace('build_road.py', 'savar_hure.txt')
 if len(sys.argv) > 1: np.savetxt(S_FILE, trace(sys.argv[1]), fmt='%.4f')
-SAVAR = np.loadtxt(S_FILE); H = 2.5
-poly('savar', SAVAR * H, .3, lambda p: mix(SH, rgb(52, 48, 74), .35 * p[1] / H))
-hy = 2.32   # хаалганы доод ирмэг: гар, мөрөн дээр нь
-def slab(P, z, c): poly('savar', P, z, c)
-D0 = [(-3.6, hy - .42), (-2.2, hy - .25), (0, hy + .02), (1.5, hy + .20), (3.9, hy + .52), (3.75, 8.3), (2.9, 9.1), (.8, 8.75), (-1.2, 9.0), (-3.2, 8.2), (-3.75, 7.0)]; slab(D0, .1, lambda p: mix(rgb(40, 42, 64), rgb(70, 72, 100), np.clip((p[1] - hy) / 7, 0, 1)))
-for q in ([(-3.6, hy - .42), (-2.2, hy - .25), (0, hy + .02), (1.5, hy + .20), (3.9, hy + .52), (3.9, hy + .74), (1.5, hy + .43), (0, hy + .26), (-2.2, hy), (-3.6, hy - .16)],): slab(q, .2, SH * 1.1)   # доод ирмэгийн зузаан
-ME = [[(-2.6, 3.2), (-2.6, 7.4), (2.7, 7.8), (2.8, 3.9)], [(-2.0, 3.9), (-2.0, 6.7), (2.1, 7.0), (2.15, 4.5)]]
-for L_ in ME:
-    L_ = L_ + [L_[0]]
-    for a, b in zip(L_, L_[1:]): a, b = A(a), A(b); d = (b - a) / np.linalg.norm(b - a); n = A([-d[1], d[0]]) * .055; slab([a - n, b - n, b + n, a + n], .22, rgb(112, 108, 140))
-for i in range(5): x = -1.35 + i * .72; y = 5.45 + .06 * i; [slab([(x + (u - .2) * k_, y + (v - .3) * k_), (x + (u - .2 + (.09 if w else .40)) * k_, y + (v - .3) * k_), (x + (u - .2 + (.09 if w else .40)) * k_, y + (v - .3 + (.60 if w else .09)) * k_), (x + (u - .2) * k_, y + (v - .3 + (.60 if w else .09)) * k_)], .23, rgb(120, 116, 150)) for k_ in ((1, -1)[i % 2],) for u, v, w in ((0, 0, 0), (0, 0, 1), (.31, .0, 1), (.15, .28, 0), (.15, .28, 1))]
-for i, (x, y, z) in enumerate([(-2.6, .35, .32), (2.4, .25, .28), (-1.7, .15, .18), (3.0, .5, .20), (1.6, .10, .15), (-3.1, .2, .22)]): a = np.arange(7) / 7 * 6.283 + i; poly('savar', np.c_[x + np.cos(a) * z, y * .5 + np.abs(np.sin(a)) * z * .9], .35, SH * 1.2)
 print({k: sum(len(w[3]) for w in v) for k, v in E.M.items()}); E.write(OUT + 'zam.glb')
 
 # ================ буга

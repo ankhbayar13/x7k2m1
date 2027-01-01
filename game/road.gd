@@ -1,4 +1,4 @@
-# Ой сэргэхээс бүлгийн төгсгөл хүртэл (docs/ZOHIOL.txt 9, 10): сэргэх долгион, гэрэлт зам, сахиулын үндэс том чулууг өргөх, буцаж ирсэн амьтад, ойн захын уулзалт, уул өөд явах, Саварын сүүдэр. Дараа нь coda.gd. D = demo.gd
+# Ой сэргэхээс бүлгийн төгсгөл хүртэл (docs/ZOHIOL.txt 9, 10): сэргэх долгион, гэрэлт зам, сахиулын үндэс том чулууг өргөх, буцаж ирсэн амьтад, ойн захын уулзалт, уул өөд явах; уулын ам, Савар uulam.gd. Дараа нь coda.gd. D = demo.gd
 # Төлөв (хадгалалтад): awake ой сэргэсэн, broken чулууг зайлуулсан, ended бүлэг төгссөн. **1-р бүлэгт хүч сэрэхгүй** (эзэн 2026-12-29): power.gd-г асаахгүй (D.power.have худал), хуучин хадгалалтад авсан байсан ч.
 # Байрлал field.gd ROAD, BOULDER, RIM; загвар env/zam.glb, env/buga.glb, env/tuulai.glb (tools/build_road.py), env/temee2.glb, амьтан amitan.gd
 extends "res://scene.gd"
@@ -17,10 +17,12 @@ const PACE := 5.5                    # долгион секундэд хэдэ�
 # ойн захын байр: Жангар, Мөнх, Алтанцээж, Хонгор, морь, эмэгтэй, өвгөн, охин (морин дээр)
 const SPOT := {"j": Vector2(-1.25, -292.0), "m": Vector2(-0.45, -291.7), "s": Vector2(-2.75, -294.15), "h": Vector2(0.55, -294.45), "horse": Vector2(1.75, -295.0), "f0": Vector2(-3.95, -294.9), "f1": Vector2(-4.7, -294.1)}
 const UUL := Vector3(1.6, -2.2, -344.0)
+const Uulam := preload("res://uulam.gd")
+const HOL := 1.24                     # зурсан алсын уулыг (uul) камераас холдуулж, яг тэр хэмжээгээр нь томруулна: урд нь 3D хавцал багтана
 const HARE := [[Vector2(-2.0, -276.0), Vector2(0.9, -276.2)], [Vector2(-3.7, -281.6), Vector2(-1.0, -281.4)], [Vector2(-1.7, -287.2), Vector2(-4.4, -288.4)], [Vector2(2.3, -293.0), Vector2(1.6, -291.4)], [Vector2(-5.2, -292.2), Vector2(-3.4, -290.9)]]
 var awake := false; var broken := false; var ended := false
 var part := {}; var bul: Node3D; var lock: Array = []; var chunks: Array = []; var jolt := 0.0; var told := 0.0
-var uul: Node3D; var savar: Node3D; var wild: Array = []; var birds: MultiMeshInstance3D; var fly := 9.0
+var uul: Node3D; var gate: Node3D; var wild: Array = []; var birds: MultiMeshInstance3D; var fly := 9.0
 var gathered := false; var loaded := false; var lag := 0.0; var clock := 0.0; var black := 0.0
 var near := false                    # ярианы үед зөвхөн аваргын эргэн тойронд сэргэнэ, тэр явахад цааш тэлнэ
 var path: MeshInstance3D; var glow := 0.0   # гэрэлт зам
@@ -34,12 +36,12 @@ func _ready() -> void:
 	g.free(); bul = D.field._prop(part.bul, stone_at(), "rock", D.field)
 	for i in 8: D.field._block(F.BOULDER + Vector2(-1.75 + i * .5, 0), 1.0, 99.0, false); D.field.solid[-1].append("lock"); lock.append(D.field.solid[-1])   # quest.gd замаа тооцохдоо "lock"-ийг тоохгүй
 	var sky: ShaderMaterial = D._mat("shader_type spatial; render_mode unshaded, cull_disabled, fog_disabled; varying vec4 vc; void vertex(){ vc = COLOR; } void fragment(){ ALBEDO = vc.rgb; }")
-	uul = Node3D.new(); add_child(uul); uul.position = UUL; for n in ["uul", "savar"]: var q := MeshInstance3D.new(); q.mesh = part[n]; q.material_override = sky; uul.add_child(q); savar = q
-	savar.position = Vector3(0, 1.35, 0); uul.visible = false
+	uul = Node3D.new(); add_child(uul); uul.position = UUL; var far_uul := MeshInstance3D.new(); far_uul.mesh = part.uul; far_uul.material_override = sky; far_uul.scale = Vector3.ONE * HOL; far_uul.position = (Vector3(.2, 2.2, -291.0) - UUL) * (1.0 - HOL); uul.add_child(far_uul)
+	gate = Uulam.new(); gate.position = Vector3(0, 1.35, 0); uul.add_child(gate); uul.visible = false
 	for i in HARE.size(): var a := Amitan.make("tuulai", randf_range(1.05, 1.35)); add_child(a); a.at(HARE[i][0].x, HARE[i][0].y); a.goal = at(HARE[i][1]); a.visible = false; wild.append(a)
 	for w in [[Vector2(3.0, -283.4), Vector2(-0.6, -284.4), 1.0], [Vector2(3.2, -289.2), Vector2(1.5, -289.6), .82]]: var b := Amitan.make("buga", w[2]); add_child(b); b.at(w[0].x, w[0].y); b.goal = at(w[1]); b.visible = false; wild.append(b)
 	_birds(); _path()
-	for n in [bul.get_child(0), uul] + uul.get_children(): if n is GeometryInstance3D: n.extra_cull_margin = 9999.0
+	for n in [bul.get_child(0), far_uul]: if n is GeometryInstance3D: n.extra_cull_margin = 9999.0
 	uul.visible = true; for i in 4: await get_tree().process_frame
 	uul.visible = false; birds.visible = false
 func stone_at() -> Vector3: return Vector3(F.BOULDER.x, F.base(F.BOULDER.x, F.BOULDER.y) - .06, F.BOULDER.y)
@@ -75,7 +77,7 @@ func tick(d: float) -> void:   # demo.gd: үргэлж (үзэгдэл, тула
 
 # ---- хэсэх үед кадр бүрд
 func step(d: float) -> void:
-	told = maxf(0.0, told - d); var h: Vector3 = D.hero.position; bul.visible = h.z < -257.0; uul.visible = h.z < -281.0; D.field.vast = 90.0 if uul.visible else 0.0; _wild(d, h)
+	told = maxf(0.0, told - d); var h: Vector3 = D.hero.position; bul.visible = h.z < -257.0; uul.visible = h.z < -281.0; D.field.vast = 125.0 if uul.visible else 0.0; _wild(d, h)
 	if awake and not gathered and all_done(): _gather(loaded)
 	loaded = false; lag = lag + d if D.quest.won.has("avarga") and not awake and idle_() else 0.0
 	if lag > 1.5: revive(); near = false; D.field.wave = F.ALL; D.field.set_bow(1.0); lane(1.0); farewell(); return   # аваргыг ялсны дараа хадгалсан хуучин тоглоом
@@ -168,7 +170,7 @@ func closed(n: String) -> void:
 func home() -> void:   # coda.gd дууссаны дараа: тоглогч ойн захад үлдэж, цааш хэсэж болно
 	ended = true; var H: Node3D = D.hero; black = 0.0; D.cam.fov = D.FOV; H.position = at(SPOT.j); D.munkh.body.position = at(SPOT.m); H.rotation_degrees.y = 180.0; D.munkh.body.rotation_degrees.y = 180.0; H.tip = Vector3.ZERO; H.face.mood = "calm"; D.munkh.body.face.mood = "happy"; on = true; leave(); D._camera(1.0)
 func stage(d: float) -> void:
-	var H: Node3D = D.hero; var B: Node3D = D.munkh.body; H.vel = 0.0; uul.visible = scene != "lift"; D.field.vast = 90.0 if uul.visible else 0.0
+	var H: Node3D = D.hero; var B: Node3D = D.munkh.body; H.vel = 0.0; uul.visible = scene != "lift"; D.field.vast = 125.0 if uul.visible else 0.0
 	match scene:
 		"lift":   # үндэс ургаж чулууг өргөөд хажуу тийш тавина, цэцэг дэлгэрнэ
 			if st <= d * 1.5: beat = 0; _sprout(); _flowers(0.0)
