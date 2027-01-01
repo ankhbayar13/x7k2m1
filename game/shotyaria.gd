@@ -16,7 +16,7 @@ func _initialize() -> void:
 	var src := ""; for f in ["munkh", "signs", "mur", "garalt", "bag", "ger", "davaa", "naimaa", "gol", "gurav", "saga", "flee", "hongor", "ard", "tseej", "haalga", "ovoo5", "shagai", "jil", "ayalguu", "road", "coda", "nuuts"]: src += FileAccess.get_file_as_string("res://%s.gd" % f)
 	var names := {}; for k in Y.LINE: ok(src.contains('"' + k + '"'), "in the game: " + k); names[Y.LINE[k][0]] = 1; if a.size() > 2: ok(FileAccess.file_exists("%s/%s.mp3" % [a[2], Y.LINE[k][0]]), "file " + Y.LINE[k][0])
 	for k in Y.JOIN: ok(names.has(k), "joined " + k); if a.size() > 2: ok(FileAccess.file_exists("%s/%s.mp3" % [a[2], Y.JOIN[k]]), "file " + Y.JOIN[k])
-	ok(names.size() == Y.LINE.size() and names.size() == 295, "%d different sounds" % names.size())
+	ok(names.size() == Y.LINE.size() and names.size() == 294, "%d different sounds" % names.size())
 	await fresh(); D.duu.log.clear(); var N: Node3D = D.munkh; N.begin(); var c := 0
 	while N.talking() and c < 6000: await wait(1); c += 1; if N.talking() and N.t > .5: N.tap(D.size / 2)
 	await wait(3); want("Munkh", 0, 13)

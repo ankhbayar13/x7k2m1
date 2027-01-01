@@ -19,5 +19,5 @@ func one(P: Node, q: Vector2, k: String, L: Array) -> void:
 	P.restore({}); ok(not P.art.visible, "a new game has a blank rock")
 func ovoo() -> void: await one(D.ovoo, F.OVOO5 + Vector2(1.8, 2.2), "o", [])
 func shagai() -> void: var P: Node = D.shagai; P.a = P.WANT.duplicate(); P.open_ = 1.0; P._open(); P._turn(); await one(P, F.SHAGAI + Vector2(0, 2.2), "s", [])
-func jil() -> void: await one(D.jil, F.JIL + Vector2(2.0, 3.0), "j", [["hush", "", {"m": "sad", "j": "calm"}, ""], ["m", "Тэр хүү… малгай нь миний малгай шиг байна.", {"m": "wow", "j": "calm"}, "self"]])
+func jil() -> void: await one(D.jil, F.JIL + Vector2(2.0, 3.0), "j", [])
 func aya() -> void: await one(D.aya, F.SWAMP + Vector2(-2.6, 2.6), "a", [])

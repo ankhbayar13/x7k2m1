@@ -103,8 +103,7 @@ func _names() -> void:   # нэрс: доод зурваст далдлагда�
 	if not loose and shot < 0.0: D._text("Хар хэрээ", D.at(perch() + Vector3(0, .72, 0)), 14, YELLOW if cur == 13 and D.pad.keys else Color(1, .97, .9))
 
 func stage(d: float) -> void:
-	if scene == "mem": super(d); if line > 1: nod(D.munkh.body, Vector3(-10, 0, 0), d)
-	if scene == "mem": return
+	if scene == "mem": super(d); return
 	doc_t += d; glow_ = maxf(0.0, glow_ - d * .7); var H: Node3D = D.hero; var B: Node3D = D.munkh.body; var c := at(F.JIL); var a := at(F.JIL + Vector2(1.6, 3.45)); var b := at(F.JIL + Vector2(-1.35, 3.40)); if scene == "talk": a = at(F.JIL + Vector2(-.45, 3.55)); b = at(F.JIL + Vector2(.65, 3.45))
 	var chat: bool = scene == "talk" and line > 0; go(H, a, yaw_to(a, c) if not chat else yaw_to(a, b) + 30.0, d, 2.0); go(B, b, (yaw_to(b, c) if not chat else yaw_to(b, a) - 30.0) if shot < 0.0 else yaw_to(b, crow.position), d, 2.1); nod(H, Vector3(5, 0, 0), d); nod(B, Vector3(4, 0, 0) if shot < 0.0 else Vector3(-14, 0, 0), d)
 	if not loose: crow.step(d); if shot < .9: _hang()
@@ -120,7 +119,7 @@ func stage(d: float) -> void:
 	if scene == "puzzle" and check >= 0.0 and fly.is_empty(): check += d; if check > .4: _judge()
 	if scene == "camel":   # тэмээ толгойгоо өргөнө
 		var g := smoothstep(.5, 1.6, st); ani[12].transform = nest(12); ani[12].rotation.x = -.20 * g; ani[12].position.y += .10 * g + .02 * sin(st * 9.0) * g * (1.0 - smoothstep(1.6, 2.4, st)); paint(ani[12], .30 * g * absf(sin(st * 3.0))); B.face.mood = "wow"; H.face.mood = "smile"; if D.duu.up("camel", st, .5): D.duu.play("creak", .8, .8)
-		if st > 2.6: remember([["hush", "", {"m": "sad", "j": "calm"}, ""], ["m", "Тэр хүү… малгай нь миний малгай шиг байна.", {"m": "wow", "j": "calm"}, "self"]])
+		if st > 2.6: remember([])
 func _crow(d: float) -> void:   # чулуу онож, хэрээ нисэн зугтаж, тахиа унана
 	if shot < 0.0: return
 	var was := shot; shot += d; var hit := perch() + Vector3(0, .30, 0); if was < .55 and shot >= .55: D.duu.play("sling", .9); from = D.munkh.body.position + Vector3(0, .78, 0)

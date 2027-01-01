@@ -13,7 +13,7 @@ func _initialize() -> void:
 	if A[0] == "wrap":
 		var Y: Script = load("res://yaria.gd"); var none := []; for q in Y.LINE.values(): if U.script_(String(q[1]).replace("%d", "3")) == "": none.append(q[1])
 		for g in D.ger.MEMO: if U.script_(Y.text("Үгүй ээ, энд биш байсан.") + " " + Y.text(D.ger.MEMO[g])) == "": none.append(g)
-		ok(none.is_empty() and Y.LINE.size() == 295, "every spoken line has the vertical script %s" % [none])
+		ok(none.is_empty() and Y.LINE.size() == 294, "every spoken line has the vertical script %s" % [none])
 		for s in [Vector2i(844, 390), Vector2i(667, 375), Vector2i(1024, 768), Vector2i(1600, 900)]:
 			root.size = s; await wait(4)
 			for z in [1.0, 1.15, 1.3]:
