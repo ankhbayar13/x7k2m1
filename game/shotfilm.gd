@@ -7,7 +7,7 @@ func _initialize() -> void:
 	D = load("res://demo.tscn").instantiate(); root.add_child(D); RenderingServer.render_loop_enabled = false; await wait(4)
 	D.munkh.state = "follow"; D.quest.sync(); D.peace = 1e9; for f in D.foes.all: f.on = false; f.wait = 1e9; f.visible = false
 	put(float(a[1]), float(a[2]), 150); D.munkh.body.position = D.hero.position + Vector3(-.5, 0, .5); D.munkh.trail = []; D._camera(1.0); await wait(100); D.salhi.g = -1.0; D.salhi.seen = D.quest.now; RenderingServer.render_loop_enabled = true; await wait(30)
-	var n := 0; var j := Vector2(130 * D.u(), D.size.y - 110 * D.u()); var on := false
+	D.pad.keys = OS.has_environment("KEYS"); var n := 0; var j := Vector2(130 * D.u(), D.size.y - 110 * D.u()); var on := false
 	for i in int(s * 60):
 		if mode == "uut":
 			if i == 30: D.bag.toast = []; D.bag.restore({"worn": {"body": "deel", "foot": "gutal"}, "lvl": {}, "ground": 99}); D.bag.drop(D.hero.position + Vector3(2.0, 0, .9)); D.pad.keys = OS.has_environment("KEYS"); put_bag(Vector3(1.9, 0, .5))

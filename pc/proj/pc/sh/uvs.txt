@@ -23,4 +23,4 @@ void vertex(){
 }
 void fragment(){ if (!FRONT_FACING) { float g = clamp(gw.z * 2.5, 0., 1.); NORMAL = normalize(NORMAL * (g * 2. - 1.) + VIEW * .5 * (1. - abs(g * 2. - 1.))); }   // салхинд тонгойсон сабаа ар талаараа харахад харлахгүй
 	
-	ALBEDO = col * (1. - mk) * (1. + gw.z * gw.z * 1.3); EMISSION = pow(smoke(CAMERA_POSITION_WORLD.xz), vec3(2.2)) * mk + (col * vec3(.94, 1.06, .66) * 1.3 + vec3(.042, .064, .016) * (ao - .35)) * (1. - mk) * gw.z * gw.z * 1.55; ROUGHNESS = .85; SPECULAR = .15; AO = ao; AO_LIGHT_AFFECT = .4; }
+	ALBEDO = col * (1. - mk) * (1. + gw.z * gw.z * .5); EMISSION = pow(smoke(CAMERA_POSITION_WORLD.xz), vec3(2.2)) * mk + (min(col, vec3(.15, .19, .06)) * vec3(.94, 1.06, .70) * 1.9 + vec3(.046, .070, .018) * (ao - .35)) * (1. - mk) * gw.z * gw.z * 1.55; ROUGHNESS = .85; SPECULAR = .15; AO = ao; AO_LIGHT_AFFECT = .4; }
