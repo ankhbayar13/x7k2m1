@@ -7,7 +7,7 @@ mkdir -p "$O/pc/tex"
 for f in "$G"/*.gd "$G"/*.uid "$G"/*.tscn "$G"/env "$G"/d3; do cp -ru "$f" "$O/"; done
 cp -u "$T"/env/{uvs_a,uvs_n,shoroo_a,shoroo_n,had_a,had_n,uul0,uul1,uul_suuder,arisnuh,boss_a,boss_n,boss_o}.png* "$T"/env/tenger.* "$T"/icon.png* "$O/pc/tex/"
 sed -i 's#res://env/#res://pc/tex/#g' "$O"/pc/tex/*.import
-sed -i 's#^compress/mode=.*#compress/mode=0#' "$O/pc/tex/tenger.webp.import"   # тэнгэр: өмнөх zip-үүдтэй адил шахаагүй (шахвал үүлс нь судалтана)
+sed -i 's#^compress/mode=.*#compress/mode=0#;s#^mipmaps/generate=.*#mipmaps/generate=false#' "$O/pc/tex/tenger.webp.import"   # тэнгэр: өмнөх zip-үүдтэй адил шахаагүй (шахвал үүлс нь судалтана)
 [ -z "$NEW" ] || find "$O/pc/tex" -name "*.webp.import" -delete   # тохиргоо нь өөрчлөгдсөн бол дахин импортлоно
 (cd "$H/proj" && find . -type f ! -name "*.import" | while read -r f; do cmp -s "$f" "$O/$f" || cp --parents "$f" "$O/"; done; find . -name "*.import" -exec cp --parents -n {} "$O/" \;)   # Godot .import дотор зам нэмж бичдэг тул дарахгүй. Бусад файлыг агуулгаар нь тулгаж тавина: цэвэр хавтсанд game/-ийн хувь нь «шинэ» огноотой болж proj/-ийн дүр, манан орохгүй үлддэг байсан
 N=; if [ -f "$K/kino.mp4" ] && [ -f "$D/duu.mp3" ]; then M=$(python3 "$H/duu_kino.py" "$O" "$K" "$D" "$Y"); echo "$M" | grep -q " 0 шинэ" || N=1; else echo "кино, дуу алга: дуугүй, шууд тоглоомоос эхэлнэ"; fi
