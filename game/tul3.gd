@@ -70,8 +70,9 @@ func touch(f: Node3D, hit_first: bool) -> void:
 func _begin() -> void:
 	var h: Node3D = D.hero; if not D.spot.is_empty(): D._let_go(0.0)
 	on = true; state = "in"; t = 0.0; home = h.position; home_yaw = D.yaw; D.fell = m.position; D.hp = D.bag.stat("hp"); D.ate = false; plan = D.ehlel.plan(m); dead.clear(); full = _full(); D.mhp = full; D.over = 0.0; D.low = false; D.combo = 0; D.nums.clear(); D.press.clear(); D.grab.clear(); D.struck = true
-	B = B4 if m.kind == "avarga" else B3; R = R0 if not m.big else B.R; tall = 3.2 if not m.big else B.TALL; half = 0.42; drift = Vector3.ZERO; blind = 0.0; counter = 0.0; haste_ = 0.0; dodged = 9.0; mist.mad = 0.0
+	B = B4 if m.kind == "avarga" else B3; R = (R0 if not plan.get("ally", false) else D.ard.ROOM) if not m.big else B.R; tall = 3.2 if not m.big else B.TALL; half = 0.42; drift = Vector3.ZERO; blind = 0.0; counter = 0.0; haste_ = 0.0; dodged = 9.0; mist.mad = 0.0
 	if m.big: mid = B.MID
+	elif plan.get("ally", false): mid = Vector3(D.ard.PIT.x, 0, D.ard.PIT.y)
 	else: _center()
 	_mist(); D.field.crisp = D.gfx.crisp(true); up = 0.0; mist.visible = true; mv = Vector3.ZERO; cool = 1.2; row = 0; twice = false; way = 1.0 if randf() < 0.5 else -1.0; m.lift = 0.0; m.run = Vector3.ZERO; m.play("alert")
 	if m.big: B.begin(first)
@@ -90,12 +91,12 @@ func _begin() -> void:
 	elif m.kind == "suuder": m.play("run")
 	mire = 0.0; kv = Vector3.ZERO if m.big else to * (5.6 if m.high() > 0.0 else 4.6)   # хоёр талдаа ухарч зай авна
 func _full() -> float: return roundf(D.foes.DATA[m.kind].hp * (TOUGH if not m.big else 1.5) * (1.0 if plan.is_empty() else float(plan.hp[plan.i])))
-func more() -> bool: return pal != null or not plan.is_empty() and not plan.rest.is_empty()   # ялсан ч дараагийн мангас хүлээж байна
+func more() -> bool: return pal != null or D.ard.hos.left() > 0 or not plan.is_empty() and not plan.rest.is_empty()   # ялсан ч дараагийн мангас хүлээж байна
 func _pair() -> void:   # хосолсон тулааны эхэнд
 	pal = null; if not plan.get("pair", false) or plan.rest.is_empty(): return
-	pal = plan.rest.pop_front(); pal_full = roundf(D.foes.DATA[pal.kind].hp * TOUGH * float(plan.hp[1])); pal_hp = pal_full; pal_t = 0.0; pal_v = Vector3.ZERO; pal_hit = false; flank = way; pal.on = true; pal.visible = true; pal.fade(0.0); pal.dig = false; pal.lift = 0.0; pal.position = D.field.solve(inside(m.position - to.cross(Vector3.UP) * flank * 1.5, R - 0.8)); pal.rotation.y = atan2(-to.x, -to.z); pal.play("alert")
+	pal = plan.rest.pop_front(); pal_full = roundf(D.foes.DATA[pal.kind].hp * TOUGH * float(plan.hp[1])); pal_hp = pal_full; pal_t = 0.0; pal_v = Vector3.ZERO; pal_hit = false; flank = way if not plan.get("ally", false) else -1.0; pal.on = true; pal.visible = true; pal.fade(0.0); pal.dig = false; pal.lift = 0.0; if not plan.get("ally", false): pal.position = D.field.solve(inside(m.position - to.cross(Vector3.UP) * flank * 1.5, R - 0.8)); pal.rotation.y = atan2(-to.x, -to.z); pal.play("alert")
 func _swap() -> void:   # ээлж солигдоно: нөгөө нь дайрна
-	var o := m; m = pal; pal = o; D.mob = m; var a: float = D.mhp; D.mhp = pal_hp; pal_hp = a; a = full; full = pal_full; pal_full = a; pal_v = mv; mv = Vector3.ZERO; kv = Vector3.ZERO; row = 0; twice = false; done = false; prey_ = null; cool = 0.35; pal_t = 0.0; land_ = m.landed; flank = -flank; _quiet(); pal.play("run"); _measure(); old_ = m.act
+	var o := m; m = pal; pal = o; D.mob = m; var a: float = D.mhp; D.mhp = pal_hp; pal_hp = a; a = full; full = pal_full; pal_full = a; pal_v = mv; mv = Vector3.ZERO; kv = Vector3.ZERO; row = 0; twice = false; done = false; prey_ = null; cool = 0.35; pal_t = 0.0; land_ = m.landed; flank = -flank if not plan.get("ally", false) else flank; _quiet(); pal.play("run"); _measure(); old_ = m.act
 func _pal(d: float) -> void:
 	if pal == null: return
 	pal_t += d; var h: Vector3 = D.hero.position; pal.lift = move_toward(pal.lift, pal.high(), d * 1.5) if pal.act != "knock" else pal.lift; var w := Vector3.ZERO; var g: Vector3 = (h - pal.position) * Vector3(1, 0, 1)
@@ -118,6 +119,7 @@ func hit_pal(n: int, hard: int, side_: float) -> void:
 	pal_v = g * (2.0 + hard)
 func _next() -> void:   # дараагийн мангас: цагиргийн захаас (хонгил ухаж байсан бол тэндээсээ) үсэрч орж ирнэ
 	if pal: dead.append(m); D.over = 0.0; D.struck = true; D.combo = 0; m = pal; pal = null; D.mob = m; D.mhp = pal_hp; full = pal_full; row = 0; twice = false; cool = 0.8; old_ = ""; land_ = m.landed; mv = pal_v; kv = Vector3.ZERO; m.play("run"); _quiet(); _measure(); return
+	if D.ard.hos.pass_on(): D.over = 0.0; D.struck = true; D.combo = 0; row = 0; twice = false; old_ = m.act; mv = Vector3.ZERO; prey_ = null; sling.mood_t = 0.0; _quiet(); _measure(); return
 	dead.append(m); var was_: Node3D = m; m = plan.rest.pop_front(); plan.i += 1; D.mob = m; full = _full(); D.mhp = full; D.over = 0.0; D.struck = true; D.combo = 0; row = 0; twice = false; cool = 1.3; old_ = ""; land_ = 0; mv = Vector3.ZERO; kv = Vector3.ZERO; m.on = true; m.visible = true; sling.mood_t = 0.0; _quiet()
 	if not m.dig: var o: Vector3 = was_.position - D.hero.position; o.y = 0.0; o = o.normalized() if o.length() > 0.05 else ahead(); var p := Vector3(mid.x, 0, mid.z) + o * (R - 0.7); m.position = D.field.solve(p); D.fx.dust(m.position, 9, 1.4, 6)
 	m.dig = false; m.lift = 0.0; m.play("alert"); D.nums.append([m.position + Vector3(0, 1.0, 0), "!", 0.0, Color(1, 0.35, 0.2)]); D.foes.shake(0.4); _measure(); D.zaa.wave(plan)
@@ -175,7 +177,9 @@ func act(d: float) -> void:
 	_camera(d); D._trail(d if D.stop <= 0.0 else 0.0)
 	if state == "out" and t > 0.95: _end()
 func _measure() -> void: var g: Vector3 = m.position - D.hero.position; g.y = 0.0; gap = g.length(); if gap > 0.02: to = g / gap
-func inside(p: Vector3, r: float) -> Vector3: var q := Vector3(p.x - mid.x, 0, p.z - mid.z); return p if q.length() <= r else Vector3(mid.x, p.y, mid.z) + q.normalized() * r
+func inside(p: Vector3, r: float) -> Vector3:
+	if D.ard.hos.on and p.z < D.ard.PIT.y - 2.1: p.z = D.ard.PIT.y - 2.1   # хойд булан хадны цаана орж далдлагдана
+	var q := Vector3(p.x - mid.x, 0, p.z - mid.z); return p if q.length() <= r else Vector3(mid.x, p.y, mid.z) + q.normalized() * r
 
 # ---- Жангар: гарын удирдлага камертай хамт эргэнэ
 func ahead() -> Vector3: return Vector3(sin(cy), 0, cos(cy))
@@ -211,8 +215,9 @@ func do(b: String) -> void:
 			if go: D.yaw = rad_to_deg(atan2(s.x, s.z)); D.jv = D.FLIP; h.act("flip"); D.dash = D.ahead() * clampf(D.v.length() * 1.05, 1.25, 2.4)
 			elif h.act_name != "sheath": h.act_name = ""
 		"hit":   # мангас ойр бол өөрөө түүн рүү эргэж, дутуу зайгаа алхаж нөхнө
-			var body: float = 0.72 if not m.big else B.STEP; var near: bool = gap < (2.4 if not m.big else 3.0) and D.mhp > 0.0 and blind <= 0.0 and not B.hidden
+			var body: float = 0.72 if not m.big else B.STEP; var near: bool = gap < (2.4 if not m.big else 3.0) and D.mhp > 0.0 and blind <= 0.0 and not B.hidden; var o_: Node3D = D.ard.hos.near(h.position)
 			if pal and pal_gap() < 1.7 and pal_gap() < gap - 0.15: near = false; body = 9.0; var q: Vector3 = pal.position - h.position; D.yaw = rad_to_deg(atan2(q.x, q.z))   # ойр байгаа руу нь
+			elif o_ and ((o_.position - h.position) * Vector3(1, 0, 1)).length() < gap - 0.15: near = false; body = 9.0; var q: Vector3 = o_.position - h.position; D.yaw = rad_to_deg(atan2(q.x, q.z))   # Хонгорынх нь илүү ойр
 			elif near: D.yaw = rad_to_deg(atan2(to.x, to.z))
 			elif go: D.yaw = rad_to_deg(atan2(s.x, s.z))
 			D.struck = false; h.act(D.next_hit()); var S: Dictionary = D.STRIKE[h.act_name]; var g: Array = S.go
@@ -259,7 +264,7 @@ func _walk(d: float) -> void:   # demo.gd _walk-ийн тулааны хувил
 	else: h.lift = 0.0; D.jv = 0.0
 	h.duck = move_toward(h.duck, 1.0 if B.on and B.duck > 0.0 and not lock else 0.0, rl * 8.0); var fw: float = v.dot(h.global_basis.z); h.vel = fw if h.act_name == "flip" else fw * 0.6 if lock else clampf(real.length(), minf(v.length(), 0.35), v.length()); h.step(d)
 func _strikes() -> void:   # сэлмийн цохилт онох
-	var h: Node3D = D.hero; _pal_strikes(h); if not h.busy() or not D.DMG.has(h.act_name) or D.struck or D.mhp <= 0.0 or m.act == "up" or m.act == "rise" and m.kind == "ervee": return   # дэгдэж холдож буй эрвээхэйд хүрэхгүй
+	var h: Node3D = D.hero; _pal_strikes(h); D.ard.hos.cut(h); if not h.busy() or not D.DMG.has(h.act_name) or D.struck or D.mhp <= 0.0 or m.act == "up" or m.act == "rise" and m.kind == "ervee": return   # дэгдэж холдож буй эрвээхэйд хүрэхгүй
 	var S: Dictionary = D.STRIKE[h.act_name]; var f: float = h.act_t / h.LEN[h.act_name]; var w: Array = S.at
 	if f > w[0] and f < w[1] and gap < (1.14 if not m.big else B.REACH) + S.far and not (B.on and B.hidden) and h.global_basis.z.dot(to) > (0.1 if S.force > 0 else 0.35) and m.reached(h.lift):
 		D.struck = true; D.stop = S.stop; D.punch = S.punch; var back_: bool = counter > 0.0; hurt_mob(roundi(D.hit(D.DMG[h.act_name]) * (1.8 if back_ else 1.0)), S.push, h.act_name)
@@ -275,7 +280,7 @@ func hurt_mob(n: int, push: float, how := "hit1") -> void:
 	if B.on and B.take(): return
 	D.zaa.hit_(); _hurt(n, push, how)
 func _hurt(n: int, push: float, how: String) -> void:   # how: D.STRIKE-ийн нэр, мангас хүчээс нь хамаарч өөр хариулна
-	var soft: float = 1.0 if m.act == "stun" else m.soft(); n = maxi(1, roundi(n * soft)); D.mhp = maxf(B.floor_() if B.on else 0.0 if D.zaa.order.is_empty() else 12.0, D.mhp - n); m.flash = 1.0; row += 1; var S: Dictionary = D.STRIKE.get(how, D.STRIKE.hit1); var hard: int = S.force if soft >= 1.0 else 0; kv = (to * push + right() * S.side * push * 0.35) * (0.3 if soft < 1.0 else 1.0) if not m.big else Vector3.ZERO; m.struck(hard, S.side); var hy: float = 0.85 if not m.big else 1.55
+	var soft: float = 1.0 if m.act == "stun" else m.soft(); n = maxi(1, roundi(n * soft)); D.mhp = 0.0 if D.ard.hos.fin == 3 else maxf(B.floor_() if B.on else D.ard.hos.floor_() if D.zaa.order.is_empty() else 12.0, D.mhp - n); m.flash = 1.0; row += 1; var S: Dictionary = D.STRIKE.get(how, D.STRIKE.hit1); var hard: int = S.force if soft >= 1.0 else 0; kv = (to * push + right() * S.side * push * 0.35) * (0.3 if soft < 1.0 else 1.0) if not m.big else Vector3.ZERO; m.struck(hard, S.side); var hy: float = 0.85 if not m.big else 1.55
 	D.nums.append([m.position + Vector3(0, hy + m.lift, 0) + right() * (0.34 if row % 2 else -0.30), str(n) if soft >= 1.0 else "%d хатуу" % n, 0.0, D.YELLOW if soft >= 1.0 else Color(0.75, 0.75, 0.78), [28, 31, 42][hard]]); var sp: Vector3 = m.position + Vector3(0, (0.40 if not m.big else 0.62) + m.lift, 0) - to * (0.18 if not m.big else 0.75); D.sparks.append([sp, 0.0, hard, S.cut]); D.fx.burst(sp, (to + right() * S.side * 0.8).normalized(), m.kind, [6, 8, 14][hard], [1.3, 1.7, 2.4][hard])
 	if m.big:
 		if D.mhp <= 0.0: D.over = 0.01; D.want = ""
@@ -370,7 +375,7 @@ func _circle(near: float, speed: float, side_: float) -> void:   # Жангар�
 	if m.act != "run": m.play("run")
 	walk = -to * clampf((gap - near) * 1.6, -0.9, speed) - to.cross(Vector3.UP) * way * side_
 func _line(wind: float, lock: float, l: float) -> bool:   # зураас: lock хүртэл Жангарыг дагана, дараа нь чиглэл нь тогтоно. true: дайрах болсон
-	if prey_: wind *= 2.1; lock = wind * .9   # хүмүүс рүү: удаан бэлдэнэ, тоглогч очиж амжина
+	if prey_ and plan.get("folk", false): wind *= 2.1; lock = wind * .9   # хүмүүс рүү: удаан бэлдэнэ, тоглогч очиж амжина
 	if m.t < lock:
 		aim = -to; reach = l; if prey_: var w := prey_.position - m.position; w.y = 0.0; aim = w.normalized() if w.length() > .05 else aim; reach = w.length() + .45
 		strip.visible = true; _strip(m.position, aim, reach); strip.material_override.set_shader_parameter("col", Vector3(1.0, .42, .04) if prey_ else Vector3(.95, .10, .05))
@@ -380,7 +385,7 @@ func _line(wind: float, lock: float, l: float) -> bool:   # зураас: lock �
 func _ring(wind: float, r: float) -> bool:
 	ring.visible = true; _disc(m.position, r); ring.material_override.set_shader_parameter("f", clampf(m.t / wind, 0.0, 1.0)); if m.t > wind: ring.visible = false; done = false; return true
 	return false
-func _prey() -> Node3D: return D.ard.prey() if plan.get("folk", false) and D.over <= 0.0 else null
+func _prey() -> Node3D: return null if D.over > 0.0 else D.ard.prey() if plan.get("folk", false) else D.hongor.body if D.ard.hos.prey() else null
 func _navch(_d: float, W: Dictionary) -> void:   # үсэрнэ, ойр бол эргэж шүүрнэ
 	match m.act:
 		"hurt":
@@ -657,6 +662,7 @@ func _aim() -> float: return B.cam_yaw() if m.big else atan2(to.x, to.z) + lerpf
 func _want() -> Transform3D:
 	if m.big: return B.want()
 	var h: Vector3 = look; var a := ahead(); var r := right(); var e: Vector3 = h - a * far + r * SIDE + Vector3(0, HIGH, 0); e.y = maxf(e.y, F.height(e.x, e.z) + 0.45); var p := h + a * clampf(gap * 0.45, 0.35, 1.3) + r * SIDE * 0.8 + Vector3(0, 0.50, 0)
+	if plan.get("ally", false): e = D.ard.hos.clear(h, e)
 	spot = p; return Transform3D(Basis.looking_at(p - e, Vector3.UP), e)
 func _between(k: float) -> Transform3D: var e := was.origin.lerp(goal.origin, k); return Transform3D(Basis.looking_at(spot0.lerp(spot, k) - e, Vector3.UP), e)   # хоёр камерын хооронд: Жангар үргэлж дэлгэцэнд
 func _camera(d: float) -> void:
@@ -666,7 +672,7 @@ func _camera(d: float) -> void:
 			if D.over > 0.5: cy += angle_difference(cy, D.hero.rotation.y + PI - 0.45) * (1.0 - exp(-d * 2.6)); far = lerpf(far, BACK - 0.5, 1.0 - exp(-d * 2.0))   # ялсны дараа тойроод царайг нь харуулна
 		else:
 			var g := angle_difference(cy, _aim()); var top: float = (3.4 + 2.2 * smoothstep(1.2, 2.2, absf(g))) * clampf(D.menu.o.turn, 0.6, 2.0); if gap > 0.35 and blind <= 0.0: cy += clampf(g * (1.0 - exp(-d * 5.5 * D.menu.o.turn)), -top * d, top * d)   # мангас ард гарчихвал хурдан эргэнэ
-			far = lerpf(far, BACK + clampf(gap - 2.2, 0.0, 1.4) * 0.35 - D.punch * 0.22, 1.0 - exp(-d * 8.0))
+			far = lerpf(far, BACK + (0.45 if plan.get("ally", false) else 0.0) + clampf(gap - 2.2, 0.0, 1.4) * 0.35 - D.punch * 0.22, 1.0 - exp(-d * 8.0))
 		goal = _want()
 	fv = lerpf(fv, B.fov(), 1.0 - exp(-d * 3.0))
 	var k := smoothstep(0.0, 1.0, t / 0.85) if state == "in" else (smoothstep(0.0, 1.0, t / 0.9) if state == "out" else 1.0); var x := goal; var fov: float = FOV if not m.big else fv
