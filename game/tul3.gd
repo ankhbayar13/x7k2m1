@@ -710,9 +710,11 @@ func input(ev: InputEvent) -> void:
 		var r: float = D.pad.reach(); var o: Vector2 = D.to_l(ev.position) - D.joy_at; D.joy = (o / r).limit_length(1.0)
 		if o.length() > r * 1.35: D.joy_at += o.normalized() * (o.length() - r * 1.35)
 	elif ev is InputEventKey and not ev.echo:
-		var a: String = D.pad.act_of(ev); if a == "use": a = "sling"
-		if not ev.pressed: D.press.erase("k" + a)
-		elif a != "" and not a in ["up", "down", "left", "right", "bag"] and (a != "duck" or B.on): D.press["k" + a] = a; do(a)
+		var k: String = D.pad.act_of(ev); var a := k
+		if a == "use": a = D.pad.pick()   # E: яг одоо байгаа нь (Исгэр эсвэл Чавх)
+		elif a == "wind" and buttons().has("whistle"): a = "whistle"   # R бас исгэрнэ
+		if not ev.pressed: D.press.erase("k" + k)
+		elif a != "" and not a in ["up", "down", "left", "right", "bag"] and (a != "duck" or B.on): D.press["k" + k] = a; do(a)
 
 # ---- дэлгэц
 func draw(ui: Control) -> void:

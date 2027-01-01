@@ -80,7 +80,10 @@ func place(B: Dictionary) -> Dictionary:   # анхны байрлал -> тог
 	return B
 func live(B: Dictionary) -> Dictionary:   # хуруу, хулганаар дарагдах товчнууд
 	if not keys: return B
-	var out := {}; for b in B: if b in FIXED or b == "bag": out[b] = B[b]
+	var k: float = D.u(); var out := {}; for b in B: if b in FIXED or b == "bag": out[b] = B[b]
+	for b in rows_(B): if b in LIVE: out[b] = [icon_at(b, B), 13.0 * k]   # жагсаалтад үлдсэн дүрс дээр нь дарж болно
+	for b in MIDDLE:
+		if B.has(b): var w: float = 0.0 if short_(b) else D.bi.wide(label(b), 17) / 2 + 43 * k; out[b] = [middle() - Vector2(28 * k if w > 0.0 else 0.0, 0), maxf(w / 1.3, 27.0 * k)]; break
 	return out
 
 # ---- гар, хулгана
@@ -139,6 +142,11 @@ func off_(b: String) -> bool:   # одоо дарж болохгүй: бичиг
 	var S: Node3D = D.f3.sling if D.f3.on else D.sling; return b == "sling" and not S.call("ready") or b == "power" and D.power.cool > 0.0 or b == "whistle" and (D.fight or D.f3.on) and (S.song >= 0.0 or S.rest > 0.0)
 # компьютер: баруун доод буланд товчлуурын жижиг жагсаалт, хийх зүйлийнх нь дунд доор
 const LIVE := ["borts", "power", "sling"]   # сурсан ч дүрс нь үлдэнэ: бэлэн эсэхийг нь харуулна
+const MIDDLE := ["mirror", "whistle", "use"]   # E: дунд доор гарах нь
+func label(b: String) -> String: return D.NAME[b] if b != "use" else D.using().use()
+func short_(b: String) -> bool: return icons != null and D.zaa.name_a(b, label(b) if b == "use" else "") <= .01   # нэргүй, дүрс нь л
+func icon_at(b: String, B: Dictionary) -> Vector2: var k: float = D.u(); var p := spot_of(b, B); return Vector2(D.size.x - 40 * k, p.y) if icons and D.zaa.name_a(b) <= .01 else p - Vector2(maxf(26 * k, D.bi.wide(cap(b), 14) + 18 * k) / 2 + 23 * k + D.bi.wide(D.NAME[b], 14), 0)
+func middle() -> Vector2: return Vector2(D.size.x / 2, D.size.y - (62 if not D.fight else 74) * D.u())
 func rows_(B: Dictionary) -> Array:
 	var out := []; for b in ["borts", "wind", "power", "sling", "duck", "dodge", "jump", "hit"]: if B.has(b) and (b in LIVE or not icons or D.zaa.name_a(b) > .01): out.append(b)
 	return out
@@ -153,9 +161,9 @@ func _hints(ui: Control, B: Dictionary) -> void:
 		var p := spot_of(b, B); var on: bool = D.press.values().has(b) or b == "duck" and D.low; var off := off_(b); var na: float = D.zaa.name_a(b) if icons else 1.0
 		if na <= .01: own_(ui, b, Vector2(D.size.x - 40 * k, p.y), 15 * k, 1.0, on); continue
 		var w := plate(ui, cap(b), p, Color(1, 1, 1, .45 * na) if off else Color(YELLOW if on else Color.WHITE, na)); D.bi.text(ui, D.NAME[b], p - Vector2(w / 2 + 7 * k, 0), 14, Color(1, 0.97, 0.9, (0.45 if off else 1.0) * na), 1); if icons: icon(ui, b, p - Vector2(w / 2 + 7 * k + D.bi.wide(D.NAME[b], 14) + 16 * k, 0), 13.5 * k, Color(1, 1, 1, (0.45 if off else 1.0) * na))
-	for b in ["mirror", "whistle", "use"]:
+	for b in MIDDLE:
 		if B.has(b):
-			var s: String = D.NAME[b] if b != "use" else D.using().use(); var q := Vector2(D.size.x / 2, D.size.y - (62 if not D.fight else 74) * k); if icons and D.zaa.name_a(b, s if b == "use" else "") <= .01: icon(ui, b, q, 23 * k); break
+			var s := label(b); var q := middle(); if short_(b): icon(ui, b, q, 23 * k); break
 			var tw: float = D.bi.wide(s, 17); D.bi.soft(ui, Rect2(q.x - tw / 2 - 40 * k, q.y - 19 * k, tw + 62 * k, 38 * k), Color(D.bi.DARK, .78)); plate(ui, cap("use"), q - Vector2(tw / 2 + 18 * k, 0)); D._text(s, q + Vector2(14 * k, 0), 17); icon(ui, b, q - Vector2(tw / 2 + 52 * k, 0), 19 * k); break
 func say(s: String) -> String:   # зааврын өгүүлбэр компьютер дээр (zaavar.gd)
 	var M := {"move": "%s %s %s %s дарж яв" % [cap("up"), cap("left"), cap("down"), cap("right")], "jump": "%s дарж модыг үсэрч дав" % cap("jump"), "bag": "%s дарж олсон зүйлээ өмс" % cap("bag"), "hit": "Хулганаар дараалан дарж цохь" if cap("hit") == "Хулгана" else "%s дараалан дарж цохь" % cap("hit"),
