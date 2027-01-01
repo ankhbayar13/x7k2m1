@@ -300,12 +300,14 @@ func _cull(hero: Vector3, eye: Vector3, cam: Camera3D) -> void:
 		if v[0] in SMALL: _fill(v, v[3], low, thin)
 		elif v[4] == null: _fill(v, v[3], near + far)
 		else: _fill(v, v[3], near); _fill(v, v[4], far)
+var open_: Array[Vector2] = []        # бичээстэй хадны урд: зэгс ургахгүй (nutag.gd _memory)
 func _cell(v: Array, c: int) -> PackedFloat32Array:   # нүдний ургамлыг анх хэрэг болоход нь тайлна
 	var got: Dictionary = v[2]; if got.has(c): return got[c]
 	var off: PackedInt32Array = v[1]; var raw: PackedByteArray = map.kind[v[0]][1]; var out := PackedFloat32Array(); out.resize((off[c + 1] - off[c]) * 12); var o := 0
 	for i in range(off[c] * 12, off[c + 1] * 12, 12):
 		var a := raw.decode_s16(i + 6) * (TAU / 32000.0); var q := raw.decode_s16(i + 8) * 0.001; var co := cos(a) * q; var si := sin(a) * q
 		out[o] = co; out[o + 2] = si; out[o + 3] = raw.decode_s16(i) * 0.0025; out[o + 5] = raw.decode_s16(i + 10) * 0.001; out[o + 7] = raw.decode_s16(i + 2) * 0.001; out[o + 8] = -si; out[o + 10] = co; out[o + 11] = raw.decode_s16(i + 4) * 0.01; o += 12
+	if v[0] == "reed": for w in open_: for i in range(0, o, 12): if Vector2(out[i + 3], out[i + 11]).distance_to(w) < 1.35: for j in [0, 2, 5, 8, 10]: out[i + j] = 0.0
 	got[c] = out; return out
 func _fill(v: Array, mm: MultiMesh, cells: Array, part := 1.0) -> void:
 	var b := PackedFloat32Array(); var off: PackedInt32Array = v[1]

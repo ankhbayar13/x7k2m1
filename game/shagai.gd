@@ -14,7 +14,7 @@ func _ready() -> void:
 	for n in ["web_n", "web2_n"]: var w := kit_(n); w.position = o; web.append(w)
 	for x in [-2.0, -1.2, -.4, .4, 1.2, 2.0]: D.field._block(F.SHAGAI + Vector2(x, -.45), .62, 99.0)
 	for x in [-1.1, -.55, 0.0, .55, 1.1]: D.field._block(F.SHAGAI + Vector2(x, 1.05), .30, o.y + .5)
-	_memory(F.SHAGAI + Vector2(0, -.50), true); art[0].get_parent().scale = Vector3(.80, .80, 1.0); _lay()
+	_memory(F.SHAGAI + Vector2(0, -.50), true); _lay()
 func center() -> Vector2: return F.SHAGAI
 func goal_at() -> Vector3: return at(F.SHAGAI + Vector2(0, 2.0))
 func mem_spots() -> Array: return [F.SHAGAI + Vector2(-1.0, 2.05), F.SHAGAI + Vector2(1.0, 2.0)]
@@ -87,7 +87,8 @@ func stage(d: float) -> void:
 		if open_ > .35 and open_ < 1.0 and randf() < d * 14.0: D.fx.add("dust", c + Vector3(randf_range(-1.2, 1.0), .1, .3), Vector3(-.4, .3, .5), 1.4)
 		if st > 2.7: remember([])
 func mem_view() -> Array:
-	return [at(F.SHAGAI) + Vector3(0, .86, -.3), 5.6 - .30 * minf(st, 4.0), 5.0 - 1.2 * minf(st, 4.0), 16.0, 2.4] if line == 0 else [D.munkh.body.position + Vector3(-.10, .60, 0), 2.7, 152.0, 5.0, 3.0]
+	var e := smoothstep(0.0, 1.0, minf(1.0, st / PEN[2]))   # 20-оос дээш налуу: компьютерын камер (kamer.gd _talk) доошилж шагайгаар бичгийг халхлахгүй
+	return [at(F.SHAGAI) + Vector3(0, .46, -.3), lerpf(5.1, 4.6, e), lerpf(4.0, -2.0, e), 20.6, 2.4] if line == 0 else [D.munkh.body.position + Vector3(-.10, .60, 0), 2.7, 152.0, 5.0, 3.0]
 func view() -> Array:
 	var c := at(F.SHAGAI); var wide_: bool = D.size.x > D.size.y * 1.7
 	match scene:

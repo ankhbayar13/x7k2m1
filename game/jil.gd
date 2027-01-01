@@ -103,7 +103,7 @@ func _names() -> void:   # нэрс: доод зурваст далдлагда�
 	if not loose and shot < 0.0: D._text("Хар хэрээ", D.at(perch() + Vector3(0, .72, 0)), 14, YELLOW if cur == 13 and D.pad.keys else Color(1, .97, .9))
 
 func stage(d: float) -> void:
-	if scene == "mem": super(d); if line > 0: nod(D.munkh.body, Vector3(-10, 0, 0), d)
+	if scene == "mem": super(d); if line > 1: nod(D.munkh.body, Vector3(-10, 0, 0), d)
 	if scene == "mem": return
 	doc_t += d; glow_ = maxf(0.0, glow_ - d * .7); var H: Node3D = D.hero; var B: Node3D = D.munkh.body; var c := at(F.JIL); var a := at(F.JIL + Vector2(1.6, 3.45)); var b := at(F.JIL + Vector2(-1.35, 3.40)); if scene == "talk": a = at(F.JIL + Vector2(-.45, 3.55)); b = at(F.JIL + Vector2(.65, 3.45))
 	var chat: bool = scene == "talk" and line > 0; go(H, a, yaw_to(a, c) if not chat else yaw_to(a, b) + 30.0, d, 2.0); go(B, b, (yaw_to(b, c) if not chat else yaw_to(b, a) - 30.0) if shot < 0.0 else yaw_to(b, crow.position), d, 2.1); nod(H, Vector3(5, 0, 0), d); nod(B, Vector3(4, 0, 0) if shot < 0.0 else Vector3(-14, 0, 0), d)
@@ -128,8 +128,6 @@ func _crow(d: float) -> void:   # чулуу онож, хэрээ нисэн з�
 	if was < .85 and shot >= .85: D.duu.play("bonk", .9); D.duu.play("caw", 1.0); D.fx.burst(hit, Vector3.UP, "heree", 12, 1.6); crow.play("up"); crow.flash = 1.0; D.munkh.body.gesture(Sling.CHEER); fly[9] = [ani[9].transform, nest(13), 0.0]; on_at[13] = 9; doc = ""
 	if shot >= .85: var e := shot - .85; crow.position = perch() + Vector3(-1.0 * e, .5 * e + 1.6 * e * e, -2.2 * e * e); crow.rotation.y = lerp_angle(.35, 3.6, minf(1.0, e * 2.0)); crow.fade(smoothstep(1.0, 1.7, e))
 	if shot > 2.6: loose = true; shot = -1.0; crow.visible = false; D.munkh.body.gesture({}); D.munkh.body.armed = false; say("Унагалаа! Одоо тахиаг байранд нь тавья.")
-func mem_view() -> Array:
-	return [at(MEM) + Vector3(0, .80, .3), 4.4 - .25 * minf(t, 4.0), -4.0, 9.0, 2.0] if line == 1 else super()
 func view() -> Array:
 	var c := at(F.JIL)
 	match scene:
@@ -137,7 +135,6 @@ func view() -> Array:
 		"talk": return [c + Vector3(0, .2, .2), 10.2 - .3 * minf(st, 4.0), 0.0, 36.0, 2.0] if line == 0 else ([D.munkh.body.position + Vector3(-.12, .62, 0), 2.8, -22.0, 6.0] if L_()[0] == "m" else [D.hero.position + Vector3(.08, .78, 0), 2.8, 24.0, 5.0])
 		"puzzle": return [c + Vector3(-.35, .20, .52), maxf(10.2, 3.75 / (.2045 * D.size.x / D.size.y)), 0.0, 52.0, 2.6] if shot < 0.0 else [c + Vector3(-2.1, .85, 1.3), 5.6, 14.0, 14.0, 3.6]
 	return [c + Vector3(0, .38, 0), 3.4, 0.0, 16.0, 2.4]
-func started(l: Array) -> void: super(l); if scene == "mem" and line == 1: quiet = 2.6
 func closed(n: String) -> void:
 	if n == "talk": play_(); return
 	if n == "camel": remember([]); return
