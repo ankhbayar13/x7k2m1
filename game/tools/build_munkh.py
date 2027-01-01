@@ -56,7 +56,7 @@ def main():
     pack(); hands()
     # ---- чавх: бүсэнд хавчуулсан, гарт барьсан хоёр хувилбар; чулууны уут
     o = A([.050, .512, .086]); u = A([.20, .97, .12]); u /= np.linalg.norm(u); sling(o, u, A([.98, -.20, .0]), 'pelvis', 'hilt')
-    c = J['handL'] * A([-1, 1, 1]); e = J['handL'] - J['farmL']; e = e / np.linalg.norm(e) * A([-1, 1, 1]); d = A([-.05, .10, 1.]); d -= e * (d @ e); d /= np.linalg.norm(d); sling(c + e * .055 + A([.012, 0, .006]), d, np.cross(d, e), 'handR', 'sword')
+    import gar; o, d = gar.hold_at(gar.STYLE['munkh']); mi = A([-1, 1, 1]); e = (J['handL'] - J['farmL']) * mi; e /= np.linalg.norm(e); sling(o * mi, d * mi, np.cross(d * mi, e), 'handR', 'sword')   # атгасан гарынх нь дунд
     c = A([-.088, .418, .062]); nr = A([-.62, .10, .78]); nr /= np.linalg.norm(nr); sd = np.cross((0, 1, 0), nr); sd /= np.linalg.norm(sd); v = np.linspace(0, 1, 7); wd = curve([0, .15, .5, .8, 1], [.026, .030, .036, .034, .018])(v); dp = curve([0, .2, .6, .9, 1], [.008, .016, .021, .017, .006])(v)
     P = c + np.outer(v, A([0, -.080, 0])) + np.outer(np.full(7, .004), nr); V, F, t, kk = loft(P, np.tile(sd, (7, 1)), np.tile(nr, (7, 1)), wd, dp, dp * .6, 16, 2.4); x = (V - c) @ sd; add(V, F, 1., 'skR', uv=uvr('mp', .5 + x / .078, kk), shade=.8)
     for s in (1, -1): pipe(A([c + sd * s * .024 + A([0, .036, -.004]), c + sd * s * .030 + A([0, .014, .004]), c + sd * s * .031 - A([0, .012, 0])]), .0042, BAND, 'skR')
@@ -66,18 +66,12 @@ def arm(s):
     J = B.J; S_ = 'L' if s > 0 else 'R'; m = A([s, 1, 1]); a, b, c = [J[x + 'L'] * 1. for x in ('uarm', 'farm', 'hand')]; d = (b - a) / np.linalg.norm(b - a); ref = (0, 0, 1); top = a - d * .026 - A([.008, 0, 0]); L = np.linalg.norm(b - top) + .004; bot = top + d * L
     pr = curve([0, .1, .25, .5, .78, 1], [.010, .030, .039, .044, .054, .063]); V, F, t, k = tube(top, bot, 0, 0, 24, 9, pr, ref, .95); fold = (np.sin(t * 2 + k * 6) > .72) & (k > .3) & (k < .74); add(V * m, F, np.where((k > .76)[:, None], CRM, TAN * (1 - .13 * fold)[:, None]), [('uarm' + S_, .02 + .98 * smooth(k, 0, .28)), ('chest', 1 - smooth(k, 0, .28) + 1e-6)], out=(top + bot) / 2 * m)
     V, F, _, _ = ring(top + d * L * .765, d, float(pr(.765)) - .001, .0032, .004, 24, .95); add(V * m, F, TAN2, 'uarm' + S_, ol=.4); V, F, _, _ = ring(bot - d * .004, d, .0615, .005, .008, 24, .95); add(V * m, F, CRM, 'uarm' + S_); n = 16; q = np.arange(n) / n * 2 * np.pi; x = np.cross(d, A(ref, float)); x /= np.linalg.norm(x); z = np.cross(x, d); V = np.r_[[bot + d * .001], bot + d * .0035 + (np.cos(q)[:, None] * x + np.sin(q)[:, None] * z * .95) * .061]; add(V * m, np.c_[np.zeros(n, int), 1 + np.arange(n), 1 + (np.arange(n) + 1) % n], TAN2 * .45, 'uarm' + S_, ol=0, out=(bot - d * .1) * m)
-    e = (c - b) / np.linalg.norm(c - b); V, F, _, k = tube(b - d * .03, c + e * .012, .032, .025, 16, 8); q = smooth(k, .18, .40); add(V * m, F, SKIN, [('uarm' + S_, 1 - q + 1e-6), ('farm' + S_, q)], skin=1, shade=.75)
+    e = (c - b) / np.linalg.norm(c - b); V, F, _, k = tube(b - d * .03, c - e * .012, .032, .025, 16, 8); q = smooth(k, .18, .40); add(V * m, F, SKIN, [('uarm' + S_, 1 - q + 1e-6), ('farm' + S_, q)], skin=1, shade=.75)
     b0 = b + e * .026; L = np.linalg.norm(c - b0) - .008; pf = lambda q: .0375 - .0065 * q; V, F, t, k = tube(b0, b0 + e * L, 0, 0, 20, 4, pf, ref, .98); add(V * m, F, BRAC, 'farm' + S_)
     for q in (.02, .98): V, F, _, _ = ring(b0 + e * L * q, e, pf(q), .0048, .0085, 20, .98); add(V * m, F, IRON, 'farm' + S_)
     x = np.cross(e, A(ref, float)); x /= np.linalg.norm(x); z = np.cross(x, e)
     for an in (20, 90, 160): an = np.radians(an); n_ = np.cos(an) * (x if x[0] > 0 else -x) + np.sin(an) * (z if z[2] > 0 else -z); p = b0 + e * L * .5 + n_ * pf(.5); V, F = ball(p, (.0065,) * 3, 9, 7); add(V * m, F, IRON * 1.2, 'farm' + S_, out=p * m, ol=.7)
-def hands():
-    J = B.J
-    for form in range(3):
-        V0, F0, G0, C0 = B.hand(form, 7.5)
-        for s in (1, -1):
-            S_ = 'L' if s > 0 else 'R'; c = J['handL']; e = c - J['farmL']; e = e / np.linalg.norm(e); V = V0 * .96e-3; ax = A([.18, 0, 1.]); ax -= e * (ax @ e); ax /= np.linalg.norm(ax); oz = np.cross(ax, -e); oz = oz if oz[0] > 0 else -oz
-            W = c + e * .010 + np.outer(V[:, 0], ax) + np.outer(V[:, 1], -e) + np.outer(V[:, 2], oz); mn = f'hand{S_}{form}'; add(W * A([s, 1, 1]), F0, C0, 'hand' + S_, mesh=mn, shade=.8, skin=1); q = B.M[mn][-1]; B.M[mn][-1] = (q[0], (np.outer(G0[:, 0], ax) + np.outer(G0[:, 1], -e) + np.outer(G0[:, 2], oz)) * A([s, 1, 1])) + q[2:]
+def hands(who='munkh', forms=(0, 1, 2)): import gar; gar.hands(who, forms)   # гар: gar.py STYLE
 def skirt():
     y1, y0 = .497, .262; m, n = 6, 9; pi = np.pi
     for b, x in (('skF', (0, .485, .06)), ('skB', (0, .485, -.06)), ('skL', (.08, .485, 0)), ('skR', (-.08, .485, 0))): B.J[b][:] = x

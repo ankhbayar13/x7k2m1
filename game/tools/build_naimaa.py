@@ -31,7 +31,6 @@ def main():
     for ac, wt, wb, bone, z1 in ((0, 58, 50, 'skL', .98), (np.pi, 58, 50, 'skR', .98), (np.pi / 2, 58, 47, 'skF', 1.0), (-np.pi / 2, 58, 47, 'skB', .90)):
         v = A([0, .3, .62, .91, 1.]); u = np.linspace(0, 1, n); V = np.stack([np.stack([np.cos(ac + np.radians(wt + (wb - wt) * q) * (1 - 2 * u)) * (.128 + .066 * q), np.full(n, y1 + (yb - y1) * q), np.sin(ac + np.radians(wt + (wb - wt) * q) * (1 - 2 * u)) * (.128 + .066 * q) * z1 - .004], -1) for q in v]).reshape(-1, 3); q = np.repeat(smooth(v, 0, .35), n); W = [(bone, q + 1e-6), ('pelvis', 1 - q)]; F = grid(m, n, False); bd = F.max(1) < 4 * n
         add(V, F[bd], DEEL2 * (1 - .1 * (np.sin(np.tile(u, m) * 13) > .7))[:, None], W, out=(0, .3, 0), shade=.9); add(V[3 * n:], grid(2, n, False), TRIM, [(bone, 1.)], out=(0, .3, 0), shade=.9); add(V * A([.97, 1, .97]), F, DEEL * .5, W, out=(0, .3, 0), ol=0); x = B.M['body'].pop(); B.M['body'].append((x[0], -x[1]) + x[2:6] + (x[6][:, ::-1],) + x[7:])
-    K.PANT, K.BOOT, K.BOOT2 = c_(74, 56, 46), c_(120, 66, 46), c_(150, 96, 60); [K.leg(s) for s in (1, -1)]; H.K.hands()
-    for n in ('hilt', 'sword'): B.M[n] = B.M['handL0'][:1]
+    K.PANT, K.BOOT, K.BOOT2 = c_(74, 56, 46), c_(120, 66, 46), c_(150, 96, 60); [K.leg(s) for s in (1, -1)]; H.hands1('hun3')
     B.write(B.OUT + 'hun3.glb', whole=('body',), own=False)
 if __name__ == '__main__': main()

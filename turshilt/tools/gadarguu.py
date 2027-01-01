@@ -2,7 +2,9 @@
 python3 gadarguu.py jangar|tseej|boss   (pip install numpy scipy pillow xatlas embreex trimesh)
 Гаралт: <нэр>.glb (шинэ UV), <нэр>_a.png өнгө, <нэр>_n.png normal, <нэр>_o.png (R: AO, G: roughness, B: metal). AO-г энд цацрагаар тооцож зурагт шингээнэ."""
 import json, struct, sys, os, time
-import numpy as np, xatlas
+import numpy as np
+try: import xatlas
+except ImportError: xatlas = None   # зөвхөн main()-д хэрэгтэй
 from scipy import ndimage as ND
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__)); G = H + '/../../game/'; O = H + '/../'

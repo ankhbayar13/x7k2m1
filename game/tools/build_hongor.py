@@ -74,7 +74,7 @@ def hongor():
     for s in (1, -1): B.arm(s)
     B.belt(); B.BROWN = BOOT; B.DBROWN = c_(70, 44, 36)
     for s in (1, -1): B.leg(s)
-    B.BROWN = c_(66, 46, 44); B.DBROWN = c_(80, 52, 42); swords(); [setattr(B, k, v) for k, v in old.items()]; B.RECT.clear(); B.RECT.update(rc); skirt(); K.hands(); print('Хонгор'); B.write(B.OUT + 'hongor.glb', whole=('body',), own=False)
+    B.BROWN = c_(66, 46, 44); B.DBROWN = c_(80, 52, 42); swords(); [setattr(B, k, v) for k, v in old.items()]; B.RECT.clear(); B.RECT.update(rc); skirt(); K.hands('hongor', (1, 2)); [B.M.__setitem__('hand%s0' % k, B.M['hand%s1' % k]) for k in 'LR']; print('Хонгор'); B.write(B.OUT + 'hongor.glb', whole=('body',), own=False)
 def swords():
     """хоёр сэлэм: хуй нь нуруун дээр зөрсөн (chest яс), иш hilt/hiltL мөрөн дээгүүр; гарт барих sword (баруун), swordL (зүүн, толин тусгал)"""
     J = B.J; blade, STEEL = B.blade_path, B.STEEL
@@ -133,11 +133,9 @@ def person(i):
     for ac, wt, wb, bone, z1 in ((0, 58, 50, 'skL', .90), (pi, 58, 50, 'skR', .90), (pi / 2, 58, 46, 'skF', .88), (-pi / 2, 58, 46, 'skB', .88)):
         v = A([0, .3, .62, .91, 1.]); u = np.linspace(0, 1, n); V = np.stack([np.stack([np.cos(ac + np.radians(wt + (wb - wt) * q) * (1 - 2 * u)) * (.094 + .076 * q), np.full(n, y1 + (yb - y1) * q), np.sin(ac + np.radians(wt + (wb - wt) * q) * (1 - 2 * u)) * (.094 + .076 * q) * z1 - .004], -1) for q in v]).reshape(-1, 3); q = np.repeat(smooth(v, 0, .35), n); W = [(bone, q + 1e-6), ('pelvis', 1 - q)]; F = grid(m, n, False); vv = np.repeat(v, n)[:, None]; bd = F.max(1) < 4 * n
         add(V, F[bd], DEEL * (1 - .1 * (np.sin(np.tile(u, m) * 13) > .7))[:, None], W, out=(0, .3, 0), shade=.9); add(V[3 * n:], grid(2, n, False), TRIM, [(bone, 1.)], out=(0, .3, 0), shade=.9); add(V * A([.97, 1, .97]), F, DEEL * .5, W, out=(0, .3, 0), ol=0); x = B.M['body'].pop(); B.M['body'].append((x[0], -x[1]) + x[2:6] + (x[6][:, ::-1],) + x[7:])
-    K.PANT, K.BOOT, K.BOOT2 = c_(66, 52, 48), c_(104, 70, 54), c_(130, 92, 70); [K.leg(s) for s in (1, -1)]; hands1(); print('хүн', i); B.write(B.OUT + 'hun%d.glb' % i, whole=('body',), own=False)
-def hands1():   # зөвхөн нээлттэй гар; бусад нэр нь хоосон биш байх ёстой тул жижиг гурвалжин
-    K.hands()
-    for s in 'LR':
-        for f in (0, 1): x = B.M['hand%s%d' % (s, f)][-1]; B.M['hand%s%d' % (s, f)] = [x[:6] + (x[6][:1],) + x[7:]]
+    K.PANT, K.BOOT, K.BOOT2 = c_(66, 52, 48), c_(104, 70, 54), c_(130, 92, 70); [K.leg(s) for s in (1, -1)]; hands1('hun%d' % i); print('хүн', i); B.write(B.OUT + 'hun%d.glb' % i, whole=('body',), own=False)
+def hands1(who):   # зөвхөн нээлттэй гар; бусад нэр нь хоосон биш байх ёстой тул жижиг гурвалжин
+    K.hands(who, (2,))
     for n in ('hilt', 'sword'): B.M[n] = B.M['handL0']
 def main(): hongor(); [person(i) for i in range(3)]
 if __name__ == '__main__': main(); B.atlas.save(B.OUT + 'atlas.png', optimize=True); import runpy, os; runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pack_tex.py'))

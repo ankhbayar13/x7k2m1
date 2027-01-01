@@ -59,7 +59,7 @@ def main():
     B.CUR = 'stand'; k = np.linspace(0, 1, 8); C = np.c_[.026 + .012 * k, y0 + .010 - .185 * k, .086 + .046 * k]; V, F, t, kk = loft(C, X_(8), np.tile(A([0, .25, 1.]), (8, 1)), .017 + .006 * k, np.full(8, .0045), np.full(8, .0045), 9, 2.6); add(V, F, SASH * 1.06, 'pelvis')
     c = A([.078, .418, .098]); V, F = ball((0, 0, 0), (1, 1, 1), 16, 11); V[:, 1] -= .25 * np.maximum(V[:, 1], 0); add(c + V * A([.032, .036, .018]), F, c_(108, 72, 52), 'pelvis', out=c); V, F, _, _ = ring(c + A([0, .024, 0]), (0, 1, 0), .021, .005, .006, 14, .62); add(V, F, c_(132, 90, 62), 'pelvis')
     for s in (1, -1): pipe(A([c + A([s * .016, .026, .004]), c + A([s * .014, .070, -.012])]), .0035, GLD, 'pelvis')
-    robe(); [boot(s) for s in (1, -1)]; B.CUR = 'sit'; seated(); B.CUR = 'body'; K.hands(); staff(); bowl()
+    robe(); [boot(s) for s in (1, -1)]; B.CUR = 'sit'; seated(); B.CUR = 'body'; K.hands('tseej'); staff(); bowl()
     print('Алтанцээж'); B.write(B.OUT + 'tseej.glb', whole=('body', 'stand', 'sit'), own=False)
 def arm(s):
     """мөрнөөс бугуй хүртэл тэлсэн өргөн ханцуй, алхан хээтэй захтай; дотор нь бор ханцуй"""
@@ -94,7 +94,7 @@ def seated():
     P = [(-.024, .476, .082), (-.030, .455, .104), (-.040, .425, .138), (-.052, .405, .178)]; ribbon(P, [(0, .5, 1), (0, .8, .8), (0, .9, .6), (0, .9, .5)], .014, 'pelvis', .45, m=9)
 def staff():
     """таяг: гарт барьсан нь тайван байрлалд +z дагуу (шуугаа нугалахад босно)"""
-    J = B.J; c = J['handL'] * A([-1, 1, 1]); e = nrm(J['handL'] - J['farmL']) * A([-1, 1, 1]); d = A([-.02, .02, 1.]); d = nrm(d - e * (d @ e)); rod(c + e * .052 + A([.010, 0, .004]), d, nrm(np.cross(d, e)), 'handR', 'sword', -.60)
+    import gar; mi = A([-1, 1, 1]); e = nrm(B.J['handL'] - B.J['farmL']) * mi; o, d = gar.hold_at(gar.STYLE['tseej']); rod(o * mi, d * mi, nrm(np.cross(d * mi, e)), 'handR', 'sword', -.60)
     rod(A([-.335, SEAT + .60, .02]), nrm(A([-.05, 1, -.03])), A([1., 0, 0]), 'pelvis', 'hilt', -.64)
 def rod(o, u, sd, bone, mesh, lo):
     nr = nrm(np.cross(sd, u)); sd = np.cross(u, nr); q = lambda x, y, z=0.: o + sd * x + u * y + nr * z; fr = lambda n: (np.tile(sd, (n, 1)), np.tile(nr, (n, 1)))
