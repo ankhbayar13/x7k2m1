@@ -2,8 +2,9 @@
 # Хаанаас ч: D.fx.burst(байрлал, зүг, төрөл KIND, тоо, хүч), D.fx.dust(байрлал, тоо, хүч)
 extends MultiMeshInstance3D
 const MAX := 90
-# хэлбэр: 0 зөөлөн тоос, 1 навч, 2 чулууны хэлтэрхий, 3 гэрэлтэх цэг. [хэлбэр, хэмжээ, амь (сек), хүндийн хүч, өнгөнүүд]
+# хэлбэр: 4 газраар сунаж гүйх нимгэн тоос, 0 зөөлөн тоос, 1 навч, 2 чулууны хэлтэрхий, 3 гэрэлтэх цэг. [хэлбэр, хэмжээ, амь (сек), хүндийн хүч, өнгөнүүд]
 const KIND := {
+	"haze": [4, 0.40, 1.2, -0.05, [Color(0.96, 0.88, 0.76, 0.17), Color(0.90, 0.80, 0.68, 0.14)], 0.7],   # салхинд шороон замаар гүйх нимгэн тоос; сүүлийнх нь агаарт саатах хэмжээ
 	"dust": [0, 0.15, 0.55, -0.35, [Color(0.80, 0.72, 0.52, 0.50), Color(0.70, 0.66, 0.46, 0.45)]],
 	"leaf": [1, 0.060, 0.85, 3.2, [Color(0.34, 0.56, 0.16), Color(0.52, 0.68, 0.20), Color(0.86, 0.55, 0.16)]],
 	"navch": [1, 0.070, 0.80, 3.6, [Color(0.10, 0.36, 0.36), Color(0.20, 0.50, 0.42), Color(0.34, 0.26, 0.50)]],
@@ -27,13 +28,13 @@ func _ready() -> void:
 	custom_aabb = AABB(Vector3(-90, -5, -330), Vector3(180, 30, 370)); cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# багана: [хэмжээ, эргэлт, хэлбэр], [өнгө], [тод, эргүүлэг, 0]
 	material_override = D._mat("shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never, cull_disabled; varying flat vec4 col; varying flat float form;
-void vertex(){ vec3 a = MODEL_MATRIX[0].xyz; vec3 b = MODEL_MATRIX[2].xyz; form = a.z; col = vec4(MODEL_MATRIX[1].xyz, b.x); vec2 v = VERTEX.xy; if (form > .5 && form < 1.5) v *= vec2(1., .35 + .65 * abs(cos(b.y))); float s = sin(a.y); float c = cos(a.y); v = vec2(v.x * c - v.y * s, v.x * s + v.y * c) * a.x; POSITION = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz, 1.) + vec4(v, 0., 0.)); }
-void fragment(){ vec2 q = (UV - .5) * 2.; float a; vec3 c = col.rgb; if (form < .5){ a = 1. - smoothstep(.15, 1., length(q)); } else if (form < 1.5){ float e = abs(q.y) - .55 * (1. - q.x * q.x); a = 1. - smoothstep(-.06, .04, e); c *= 1. - .35 * smoothstep(.12, .03, abs(q.y)); } else if (form < 2.5){ float e = max(abs(q.x) + abs(q.y) * .5, abs(q.y)) - .8; a = 1. - smoothstep(-.05, .05, e); c *= .72 + .4 * step(q.x * .6, q.y); } else { float r = length(q); a = max(0., 1. - r) * .8 + smoothstep(.42, .25, r); c = mix(c, vec3(1.), smoothstep(.40, .1, r) * .8); } if (a * col.a < .01) discard; ALBEDO = pow(c, vec3(2.2)); ALPHA = clamp(a, 0., 1.) * col.a; }")
+void vertex(){ vec3 a = MODEL_MATRIX[0].xyz; vec3 b = MODEL_MATRIX[2].xyz; form = a.z; col = vec4(MODEL_MATRIX[1].xyz, b.x); vec2 v = VERTEX.xy; if (form > .5 && form < 1.5) v *= vec2(1., .35 + .65 * abs(cos(b.y))); if (form > 3.5) v.y *= .42; float s = sin(a.y); float c = cos(a.y); v = vec2(v.x * c - v.y * s, v.x * s + v.y * c) * a.x; POSITION = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz, 1.) + vec4(v, 0., 0.)); }
+void fragment(){ vec2 q = (UV - .5) * 2.; float a; vec3 c = col.rgb; if (form < .5 || form > 3.5){ a = 1. - smoothstep(.15, 1., length(q)); } else if (form < 1.5){ float e = abs(q.y) - .55 * (1. - q.x * q.x); a = 1. - smoothstep(-.06, .04, e); c *= 1. - .35 * smoothstep(.12, .03, abs(q.y)); } else if (form < 2.5){ float e = max(abs(q.x) + abs(q.y) * .5, abs(q.y)) - .8; a = 1. - smoothstep(-.05, .05, e); c *= .72 + .4 * step(q.x * .6, q.y); } else { float r = length(q); a = max(0., 1. - r) * .8 + smoothstep(.42, .25, r); c = mix(c, vec3(1.), smoothstep(.40, .1, r) * .8); } if (a * col.a < .01) discard; ALBEDO = pow(c, vec3(2.2)); ALPHA = clamp(a, 0., 1.) * col.a; }")
 	add("dust", D.hero.position + Vector3(0, 0.5, 0), Vector3.ZERO); L[0].c.a = 0.02; L[0].life = 0.3   # шэйдэрийг эхний кадруудад бэлдэнэ: анхны цохилтод гацахгүй
 func _g(p: Vector3) -> float: return 0.0 if D.fight else D.Field.height(p.x, p.z)
 func add(k: String, p: Vector3, v: Vector3, z := 1.0) -> void:
 	if L.size() >= MAX: L.pop_front()
-	var K: Array = KIND[k]; var c: Color = K[4][rng.randi() % K[4].size()]; L.append({"p": p, "v": v, "t": 0.0, "life": K[2] * rng.randf_range(0.75, 1.2), "g": K[3], "z": K[1] * z * rng.randf_range(0.75, 1.3), "form": K[0], "c": c, "r": rng.randf() * TAU, "w": rng.randf_range(-9.0, 9.0)})
+	var K: Array = KIND[k]; var c: Color = K[4][rng.randi() % K[4].size()]; L.append({"p": p, "v": v, "t": 0.0, "life": K[2] * rng.randf_range(0.75, 1.2), "g": K[3], "z": K[1] * z * rng.randf_range(0.75, 1.3), "form": K[0], "c": c, "r": rng.randf() * TAU if K[0] < 4 else 0.0, "w": rng.randf_range(-9.0, 9.0) if K[0] < 4 else 0.0, "drag": K[5] if K.size() > 5 else (3.4 if K[0] == 0 else 1.6)})
 func _r(a: float) -> Vector3: return Vector3(rng.randf_range(-a, a), rng.randf_range(-a, a), rng.randf_range(-a, a))
 func burst(p: Vector3, dir: Vector3, k: String, count: int, power: float) -> void: for i in maxi(1, roundi(count * D.gfx.now().fx)): add(k, p + _r(0.10), dir * power * rng.randf_range(0.5, 1.3) + _r(power * 0.55) + Vector3(0, power * 0.45, 0))
 func dust(p: Vector3, count: int, power: float, leaf := 0) -> void:   # газраар тойрч тэлнэ
@@ -53,11 +54,11 @@ func _do(k: String, h: Node3D) -> void:
 func _process(d: float) -> void:
 	if D.menu.on or D.bag.open: return
 	d = minf(d, 0.05) * D.pace; _hero(); var n := 0
-	for w in L: w.t += d; w.v.y -= w.g * d; w.v *= exp(-d * (3.4 if w.form == 0 else 1.6)); w.p += w.v * d; w.r += w.w * d * (0.15 if w.form == 0 else 1.0)
+	for w in L: w.t += d; w.v.y -= w.g * d; w.v *= exp(-d * w.drag); w.p += w.v * d; w.r += w.w * d * (0.15 if w.form == 0 else 1.0)
 	L = L.filter(func(w): return w.t < w.life)
 	for w in L:
 		var f: float = w.t / w.life; var g := _g(w.p) + 0.02; if w.p.y < g and w.form > 0: w.p.y = g; w.v *= 0.5
-		var z: float = w.z * (0.6 + 1.5 * sqrt(f) if w.form == 0 else (1.0 if w.form < 3 else 1.0 - 0.6 * f)); var c: Color = w.c; var o := n * 12; var q := [z, c.r, c.a * (1.0 - f * f), w.p.x, w.r, c.g, w.r * 1.7, w.p.y, float(w.form), c.b, 0.0, w.p.z]
+		var z: float = w.z * (0.6 + 1.5 * sqrt(f) if w.form in [0, 4] else (1.0 if w.form < 3 else 1.0 - 0.6 * f)); var c: Color = w.c; var o := n * 12; var q := [z, c.r, c.a * (1.0 - f * f), w.p.x, w.r, c.g, w.r * 1.7, w.p.y, float(w.form), c.b, 0.0, w.p.z]
 		for i in 12: buf[o + i] = q[i]
 		n += 1
 	if n > 0: multimesh.buffer = buf

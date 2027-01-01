@@ -100,7 +100,7 @@ func _foes() -> void:
 func _things() -> void:
 	var B: Node3D = D.bag; var T: Node3D = D.tseej; var G: Node3D = D.hongor; var Q: Control = D.quest
 	if ch("bag", B.open): play("panel", 0.8, 1.0 if B.open else 0.85)
-	var lie: int = B.lying.size(); if lie < was.get("lie", lie): var what: String = str(B.toast[0]) if not B.toast.is_empty() else ""; play({"tulhuur": "key", "zoos": "coin"}.get(what, "pickup"), 0.9)
+	var lie: int = B.lying.filter(func(w): return not w[0] in B.I.DROP).size(); if lie < was.get("lie", lie): var what: String = str(B.toast[0]) if not B.toast.is_empty() else ""; play({"tulhuur": "key", "zoos": "coin"}.get(what, "pickup"), 0.9)
 	was.lie = lie
 	if ch("worn", str(B.worn)): play("cloth", 0.9)
 	if up("chest", D.field.opened, -0.5): play("key", .9); play("chest", 0.9, 1.0, .45)
@@ -179,7 +179,7 @@ func _music(d: float) -> void:
 	var land: bool = q.y < F.LAND.end.y + 1.0 and q.y > F.LAND.position.y; var healed: bool = D.road.awake; var wl: float = 0.0 if healed else F.wilt(q.y); var ger: bool = D.ger.on and D.ger.inside.visible
 	var k := (0.0 if not out else .45 if D.f3.on else .25 if ger else .45 if m == "none" else 1.0); var gol := pow(clampf(1.0 - w[1] / 15.0, 0.0, 1.0), 1.4); var bog := pow(clampf(1.0 - (q.distance_to(F.SWAMP) - 3.5) / 8.0, 0.0, 1.0), 1.3) if land else 0.0; var calm_ := k * (1.0 - .65 * maxf(gol, bog))   # усны дэргэд бусад нь намдана
 	var hill: float = smoothstep(1.0, 3.4, p.y); var raft: bool = out and (D.davaa.on and D.davaa.scene == "sal" or D.gol.on and D.gol.phase == "go")
-	var L := {"shuvuu": calm_ * (.35 if land else .9 * (1.0 - smoothstep(.08, .30, wl)) * (1.0 - .5 * hill)), "salhi": calm_ * ((.30 if land else .40) + .45 * hill) + (.55 * k if D.salhi.g >= 0.0 else 0.0), "har": calm_ * (0.0 if land else .75 * smoothstep(.30, .60, wl) * (.4 if tea else 1.0)),
+	var L := {"shuvuu": calm_ * (.35 if land else .9 * (1.0 - smoothstep(.08, .30, wl)) * (1.0 - .5 * hill)), "salhi": calm_ * ((.30 if land else .40) + .45 * hill) + (.20 * k if D.salhi.g >= 0.0 else 0.0), "har": calm_ * (0.0 if land else .75 * smoothstep(.30, .60, wl) * (.4 if tea else 1.0)),
 		"gol": k * .95 * gol * (.6 if raft else 1.0), "gorhi": k * .8 * pow(clampf(1.0 - w[0] / 9.0, 0.0, 1.0), 1.5), "sal": .9 if raft else 0.0, "namag": k * .9 * bog,
 		"gal": .7 if ger and D.ger.fire.visible else (.7 * clampf(1.0 - q.distance_to(F.FIRE) / 6.0, 0.0, 1.0) if out else (.6 if D.coda.on and D.coda.pic.visible and D.coda.L()[2] != "card" else 0.0)),
 		"zurh": 0.0 if paused or D.over > 0.0 or not (D.fight or D.f3.on) or D.hp <= 0.0 or D.flee.on or D.saga.on else 1.0 * (1.0 - smoothstep(.22, .34, D.hp / D.bag.stat("hp"))),

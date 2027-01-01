@@ -28,6 +28,23 @@ SFX = {
     # цэс, даалгавар
     'tick': ['tovch', -27, 1, {}], 'page': ['huudas', -20, 0, {}], 'news': ['shine_daalgavar', -20.5, 0, {}], 'done': ['zuv', -19, 0, {}], 'wrong': ['buruu', -23, 0, {}], 'win': ['yalalt', -17, 0, {}], 'lose': ['yalagdal', -17, 0, {}]}
 PART = {'growl': ['roar', .0, .85, -17], 'yelp': ['navch', .0, .55, -20], 'croak_s': ['croak', .20, .70, -21], 'aalz_s': ['aalz', .15, .65, -21], 'mogoi_s': ['mogoi', .05, .60, -20], 'hojuul_s': ['hojuul', .0, .60, -19.5], 'caw_s': ['caw', .0, .50, -20], 'ervee_s': ['ervee', .55, .70, -22], 'yast_s': ['yast', .20, .70, -20], 'avarga_s': ['avarga', 1.05, 1.3, -16.5], 'dig': ['burrow', .0, .42, -19], 'bloom': ['heal', .75, 2.4, -17]}
+# MIX: байгаа дуунуудаас давхарлаж хийсэн нь (кредит зарцуулаагүй): нэр -> [бэлдэх функц, чанга, өндөр нь өөрчлөгдөх үү]. Хуучин дуунуудын байрлал хөдлөхгүй тул хамгийн сүүлд залгана.
+def lay(parts, sec):   # [[дуу, хэдэн сек дээр, чанга], ...]
+    y = np.zeros(int(sec * SR))
+    for x, at, g in parts: i = int(at * SR); x = x[:len(y) - i]; y[i:i + len(x)] += x * g
+    k = int(.05 * SR); y[-k:] *= np.linspace(1, 0, k); return y / np.abs(y).max()
+def uut_buuh():   # арьсан уут газарт пид хийж буугаад, дотор нь хувцас сэрчигнэнэ
+    land = cut('buuh', {'from': .05, 'rate': .86}); soft = sosfilt(butter(2, 1400, 'low', fs=SR, output='sos'), cut('tsohilt_hungun', {'rate': .62})); return lay([[land, 0, 1.0], [body(soft, 1), 0, .55], [cut('huvtsas_umsuh', {'rate': 1.1}), .05, .55], [cut('buuh', {'rate': 1.25, 'to': .3}), .24, .30]], .85)
+def uut_neeh():   # уяа тайлагдаж, арьс дэлгэгдээд, олз гялсхийнэ (uut.gd: .20 сек дээр ам нь нээгдэнэ)
+    return lay([[cut('olson_shat', {'to': .55, 'rate': 1.5}), 0, .75], [cut('huvtsas_umsuh', {'rate': 1.15}), .16, .9], [cut('olz_avah', {}), .34, .8]], 1.75)
+def gust():   # салхины нэг давалгаа: холоос бүдэг исгэрч ирээд, хажуугаар навч сэрчигнүүлж өнгөрөөд, цааш замхарна (salhi.gd: 1.3 сек орчимд баатар дээр ирнэ)
+    sec = 6.4; n = int(sec * SR); t = np.arange(n) / SR; x = read('salhi_loop')[0]; x = np.concatenate([x[int(1.0 * SR):], x])[:n]; x = x / (np.sqrt(np.convolve(x ** 2, np.ones(13230) / 13230, 'same')) + 1e-4) ** .7
+    near = np.interp(t, [0, .5, 1.0, 1.55, 2.1, 2.6, 3.1, 3.8, 4.8, 6.4], [0, .10, .42, 1.0, .74, .50, .62, .34, .12, 0]); far = sosfilt(butter(2, [140, 620], 'band', fs=SR, output='sos'), x); mid = sosfilt(butter(2, [350, 1900], 'band', fs=SR, output='sos'), x); air = sosfilt(butter(2, [1500, 7000], 'band', fs=SR, output='sos'), x); q = lambda y: y / rms(y)
+    lf = B.S['leaf'][0]; lf = lf / np.abs(lf).max(); r = np.random.RandomState(5); rus = np.zeros(n)
+    for k in range(26):   # навчис: салхи өнгөрөх үед олноор
+        a = float(np.clip(r.normal(2.1, .75), .7, 4.6)); z = resample(lf, int(len(lf) / r.uniform(.8, 1.5))); i = int(a * SR); z = z[:n - i]; rus[i:i + len(z)] += z * r.uniform(.25, 1) * np.interp(a, t[::4410], near[::4410])
+    y = q(far) * near ** .8 * .8 + q(mid) * near ** 1.3 * 1.0 + q(air) * near ** 2.2 * .42; y = y / np.abs(y).max() + rus / np.abs(rus).max() * .28; k = int(.5 * SR); y[-k:] *= np.linspace(1, 0, k); return y / np.abs(y).max()
+MIX = {'gust': [gust, -21.5, 1], 'uut_buuh': [uut_buuh, -17, 1], 'uut_neeh': [uut_neeh, -18, 0]}
 CODE = 'charge creak fall flame hoof knot leaf note orb panel pull shatter stars'.split()
 # нэр -> [эх, дундаж чанга дБ, утасны (350 Гц+) чангын дээд хэр, 1 хөгжим, 0 чимээ, 2 хэмнэлтэй чимээ, 0 биш бол утасны чангыг энэ хүртэл дээд авиагаар нэмнэ]
 LOOP = {'calm': ['hogjim_oi_amgalan', -20, -24.5, 1, 0], 'manan': ['hogjim_oi_manan', -19, -26, 1, -28.5], 'fight': ['hogjim_jijig_tulaan', -16.5, -22.5, 1, 0], 'suuder': ['hogjim_suuder', -17, -24, 1, -25], 'boss': ['hogjim_boss', -15.5, -22, 1, 0], 'sahiul': ['hogjim_sahiul_nutag', -20, -23.5, 1, 0], 'end': ['hogjim_tugsgul', -18.5, -24.5, 1, -25], 'tuulch': ['hogjim_tuulch', -19.5, -25, 1, -26],
@@ -84,6 +101,7 @@ if __name__ == '__main__':
         if n in CODE: x, g, v = B.S[n]; x = x * .92
         else: s, want, v, o = SFX[n]; x, g = reach(cut(s, o), want); clip[n] = (x, at)
         X += [x, np.zeros(int(.12 * SR))]; M['sfx'][n] = [round(at, 3), round(len(x) / SR, 3), round(g, 3)]; vary[n] = v; at += (len(x) + int(.12 * SR)) / SR
+    for n, (f, want, v) in MIX.items(): x, g = reach(f(), want); X += [x, np.zeros(int(.12 * SR))]; M['sfx'][n] = [round(at, 3), round(len(x) / SR, 3), round(g, 3)]; vary[n] = v; at += (len(x) + int(.12 * SR)) / SR
     for n, (o, a, l, want) in PART.items(): x, t0 = clip[o]; y = x[int(a * SR):int((a + l) * SR)]; M['sfx'][n] = [round(t0 + a, 3), round(len(y) / SR, 3), round(min(1.0, amp(want - loud(y))), 3)]; vary[n] = SFX[o][2]
     enc(f'{OUT}/duu.mp3', np.concatenate([np.zeros(int(.1 * SR))] + X)[None], 32000, 72); print('богино дуу', len(M['sfx']), 'нийт', round(at, 1), 'сек')
     for n, w in READY_SFX.items(): x, g = reach(cut(n, {}), w); enc(f'{OUT}/beldsen/{n}.mp3', x[None] * g, 32000, 72)

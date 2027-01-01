@@ -5,8 +5,8 @@ var pre := {}; var flow := Vector2.ZERO; var calls := 0
 func _wind() -> Vector2:   # баатрын ойролцоох навчнууд хаашаа нисэж байна
 	var W: Node3D = D.salhi; var h: Vector3 = D.hero.position; var s := Vector2.ZERO; var m := Vector2.ZERO; var n := 0; var now_ := {}
 	if W.g >= 0.0: for i in W.L.size():
-		var l: Dictionary = W.L[i]; if not l.has("at") or l.big < .02: continue
-		now_[i] = l.at; if pre.has(i) and l.at.distance_to(pre[i]) < .4 and l.at.distance_to(h) < 3.2: var d: Vector3 = l.at - pre[i]; s += Vector2(d.x, d.z); m += Vector2(l.at.x - h.x, l.at.z - h.z); n += 1
+		var l: RefCounted = W.L[i]; if not l.up or l.late > 0.0 or l.grow < .3: continue   # зөвхөн нисэж буй навч
+		now_[i] = l.p; if pre.has(i) and l.p.distance_to(pre[i]) < .4 and l.p.distance_to(h) < 3.2: var d: Vector3 = l.p - pre[i]; s += Vector2(d.x, d.z); m += Vector2(l.p.x - h.x, l.p.z - h.z); n += 1
 	pre = now_; if n < 2 or s.length() < .001: return Vector2.ZERO
 	var w := s.normalized(); m /= n; return (w + (m - w * m.dot(w)) * .7).normalized()   # урсгалын голоор
 func chase(id: String, most: int) -> float:
@@ -31,7 +31,7 @@ func goals() -> void:   # цэг бүр рүү: тухайн даалгавры�
 	done.emit()
 func rules() -> void:
 	var Q: Control = D.quest; var W: Node3D = D.salhi; Q.LIST[0].at = func(): return Vector3(-3, 0, -40)
-	Q.sync(); W.seen = -1; var b: int = W.blows; put(1.0, -20.0, 0); await wait(3); ok(W.blows == b + 1 and W.g >= 0.0, "a new goal raises the wind"); await wait(340); ok(W.g < 0.0, "calm again"); ok(not W.can() and not D.buttons().has("wind"), "no whistle before Munkh")
+	Q.sync(); W.seen = -1; var b: int = W.blows; put(1.0, -20.0, 0); await wait(3); ok(W.blows == b + 1 and W.g >= 0.0, "a new goal raises the wind"); await wait(440); ok(W.g < 0.0, "calm again"); ok(not W.can() and not D.buttons().has("wind"), "no whistle before Munkh")
 	b = W.blows; await wait(560); ok(W.blows - b >= 1 and W.blows - b <= 2, "blows by itself while standing: %d" % (W.blows - b)); ok(Q.lost == 0.0 and Q.pin != Vector2.INF, "no arrow though the way is known")
 	D.munkh.state = "follow"; D.munkh.body.position = D.hero.position + Vector3(.6, 0, .4); await wait(400); b = W.blows; await wait(600); ok(W.blows == b, "with Munkh it waits for the whistle"); ok(D.buttons().has("wind"), "whistle button"); D.do("wind"); await wait(60); ok(W.blows == b + 1 and W.g >= 0.0, "whistle raises it")
 	var B: Dictionary = D.buttons(); for x in B: if x != "wind": ok(B[x][0].distance_to(B.wind[0]) > B[x][1] + B.wind[1] - 2.0, "clear of " + x)

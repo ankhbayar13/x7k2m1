@@ -23,7 +23,7 @@ func pad(w: Vector2) -> void:
 func push(b: String) -> void:   # бодит товч дээр дарна: харагдахгүй бол алдаа
 	var B: Dictionary = T.buttons() if T.on else D.buttons(); if not B.has(b): ok(false, "no button " + b); return
 	tap(1, B[b][0], true); await frame(); tap(1, B[b][0], false)
-func names() -> Array: var B: Array = (T.buttons() if T.on else D.buttons()).keys(); B.sort(); return B
+func names() -> Array: var B: Array = (T.buttons() if T.on else D.buttons()).keys(); B.erase("use"); B.sort(); return B
 func walk() -> void:   # сум, тэмдгийг дагана
 	var Q: Control = D.quest; var w := Vector2.ZERO
 	if Q.mark != Vector2.INF: var g: Vector3 = Q.goal().at.call() - D.hero.position; w = Vector2(g.x, g.z)

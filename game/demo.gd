@@ -192,6 +192,7 @@ func u() -> float: return size.y / 390.0        # 1 нэгж = iPhone-ы 1 pt о
 const NAME := {"bag": "Цүнх", "hit": "Цохих", "dodge": "Бултах", "duck": "Суух", "jump": "Үсрэх", "sling": "Чавх", "whistle": "Исгэр", "mirror": "Эргүүл", "power": "Хүч", "borts": "Борц", "wind": "Исгэр", "pause": "", "use": ""}
 func using() -> Node3D:   # яг энд хийх зүйлтэй үзэгдэл
 	if fight or f3.on or trans >= 0.0: return null
+	if bag.use() != "": return bag   # хажууд нь мангасаас унасан уут
 	for s in plays: if s != coda and s.use() != "": return s
 	return null
 func solve_puzzles(v := true) -> void:   # шалгалтад: эхний 4 оньсогыг тайлсан, эсвэл цоо шинэ болгоно
@@ -204,9 +205,11 @@ func buttons() -> Dictionary:
 	all["pause"] = [Vector2(size.x - 80 * u(), 40 * u()), 21.0 * u()]
 	if fight: all.dodge = [c.call(200, 54), 34.0 * u()]; all.duck = [c.call(184, 138), 34.0 * u()]
 	else: all["bag"] = [c.call(204, 36), 22.0 * u()]   # «Бултах»-ын доор
-	if tseej.near(): all["mirror"] = [c.call(194, 252), 36.0 * u()]
+	var here := using()
+	if here == bag: all["use"] = [c.call(194, 252), 36.0 * u()]   # уутыг нээсний дараа доорх товчнууд буцаж гарна
+	elif tseej.near(): all["mirror"] = [c.call(194, 252), 36.0 * u()]
 	elif not fight and signs.whistle_near(): all["whistle"] = [c.call(194, 252), 36.0 * u()]
-	if not all.has("mirror") and not all.has("whistle") and using(): all["use"] = [c.call(194, 252), 36.0 * u()]
+	elif here: all["use"] = [c.call(194, 252), 36.0 * u()]
 	if power.shown(): all["power"] = [c.call(284, 96), 36.0 * u()]
 	if can_eat(): all["borts"] = [c.call(300, 180), 31.0 * u()]
 	if not fight:
@@ -268,6 +271,7 @@ func _input(ev: InputEvent) -> void:
 			if not fight and zaa.tap(p): return
 			var near := ""; var best := 1.3   # хамгийн ойрын товч
 			var B: Dictionary = pad.live(buttons()); for b in B: var r: float = p.distance_to(B[b][0]) / B[b][1]; if r < best: best = r; near = b
+			if near == "" and not fight and bag.touch(p): near = "use"   # уутыг өөрийг нь дарсан
 			if near == "" and pad.mouse: near = "hit"   # хулганы товшилт цохино
 			if near != "": press[ev.index] = near; do(near); ui.queue_redraw(); return
 			if joy_id < 0 and pad.mine(p): joy_id = ev.index; joy_at = p; joy = Vector2.ZERO
@@ -550,7 +554,7 @@ func _draw_ui() -> void:
 	for s in sparks: fx.spark(ui, s, k)
 	if not hide:
 		foes.draw(ui); if not fight: munkh.murmur(ui); munkh.mark(); tseej.mark(); hongor.mark(); signs.mark(); road.mark()
-		power.draw(ui); salhi.draw(ui)
+		power.draw(ui)
 		for n in nums: _text(n[1], at(n[0]) - Vector2(0, 46 * k * n[2]), (26 if n[1] != "!" else 34) if n.size() < 5 else n[4], Color(n[3], 1.0 - smoothstep(0.55, 0.9, n[2])))
 		if over > 0.5 and trans < 0.45: _text(("Яллаа!" if mob.kind != "avarga" else "Зангилаа хагарлаа!") if mhp <= 0.0 else "Ялагдлаа", Vector2(size.x / 2, 92 * k), 40, YELLOW if mhp <= 0.0 else Color(0.85, 0.80, 0.95))
 	if trans < 0.0 and not fight and spot.is_empty() and hero.act_name != "vault" and not zaa.sure.has("w:climb") and not Field.spot(hero.position).is_empty(): _text("Дээш түлхэж авирна", at(hero.position + Vector3(0, 1.3, 0)), 15)

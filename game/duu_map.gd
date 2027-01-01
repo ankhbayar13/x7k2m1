@@ -38,6 +38,7 @@ const SFX := {
 	"fog": [33.005, 1.245, true],
 	"grind": [34.37, 0.8, true],
 	"growl": [73.09, 0.85, true],
+	"gust": [102.719, 6.4, true],
 	"heal": [35.29, 2.505, false],
 	"hit": [37.915, 0.385, true],
 	"hit_big": [38.42, 0.57, true],
@@ -93,6 +94,8 @@ const SFX := {
 	"tick": [92.539, 0.025, true],
 	"tread": [92.684, 0.85, true],
 	"treefly": [93.654, 1.395, false],
+	"uut_buuh": [109.239, 0.85, true],
+	"uut_neeh": [110.209, 1.75, false],
 	"web": [95.169, 0.475, true],
 	"whistle": [95.764, 2.175, false],
 	"win": [98.059, 2.61, false],
@@ -100,5 +103,5 @@ const SFX := {
 	"yast": [101.614, 0.985, true],
 	"yast_s": [101.814, 0.7, true],
 	"yelp": [56.21, 0.55, true]}
-const MUSIC := ["calm", "manan", "fight", "boss", "suuder", "sahiul", "end", "tuulch"]
+const MUSIC := ["calm", "manan", "fight", "suuder", "boss", "sahiul", "end", "tuulch"]
 const LOOPS := ["shuvuu", "salhi", "har", "gol", "gorhi", "sal", "namag", "gal", "zurh", "mori"]

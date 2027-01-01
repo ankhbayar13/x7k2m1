@@ -55,6 +55,7 @@ var P := {}             # энэ кадрын өнцөг: яс -> Vector3
 var from := {}          # өмнөх цохилтын сүүлийн поз
 var O := Vector3.ZERO   # аарцгийн шилжилт
 var air := 0.0          # газраас хөндийрсөн өндөр
+var wind := Vector3.ZERO   # салхи (дэлхийн зүг, хүч 0..1): salhi.gd өгнө, дээл үс түүгээр хийснэ
 var spr := {}           # пүрш: нэр -> [өнцөг, хурд]
 var last_y := 0.0
 var face: Face              # царай: face.mood, face.speak(бичвэр)
@@ -393,18 +394,22 @@ func _action() -> void:
 func _key(D: Dictionary, b: String, L: Dictionary) -> Vector3: return L.get(b, Vector3.ZERO) if D.is_empty() or (act_name in UPPER and not D.has(b)) else D.get(b, Vector3.ZERO)
 
 # ---- пүрш: гэзэг, тууз, бүс, хормой
+# салхинд: [урагш хойш хэр, хажуу тийш хэр, хажуугийн салхинд хэр дэрвэх]
+const WIND := {"skF": [26.0, 18.0, 0.0], "skB": [8.0, 20.0, 8.0], "skL": [12.0, 26.0, 0.0], "skR": [12.0, 26.0, 0.0], "sash1": [10.0, 22.0, 0.0], "sash2": [14.0, 24.0, 0.0], "tail1": [12.0, 20.0, 0.0], "tail2": [14.0, 22.0, 0.0], "tail3": [14.0, 22.0, 0.0], "rib1": [14.0, 26.0, 0.0], "rib2": [18.0, 26.0, 0.0], "capB": [6.0, 14.0, 8.0], "capL": [4.0, 8.0, 0.0], "capR": [4.0, 8.0, 0.0]}
 func _springs(d: float) -> void:
 	var y := sk.get_bone_global_pose(rest.head).origin.y; var vy := clampf((y - last_y) / maxf(d, 0.001), -2.5, 2.5); last_y = y; if act_name in ["roll", "vault", "flip"] or climb != "": vy = 0.0
-	var v := clampf(vel, -2.5, 3.2); var k := clampf(turn, -500.0, 500.0); var gust := sin(t * 7.0) * v * 1.6
+	var v := clampf(vel, -2.5, 3.2); var k := clampf(turn, -500.0, 500.0); var gust := sin(t * 7.0) * v * 1.6; var wf := 0.0; var ws := 0.0
+	if wind != Vector3.ZERO: var b := global_basis.orthonormalized(); wf = wind.dot(b.z); ws = wind.dot(b.x); var w_ := wind.length(); v = clampf(v - wf * 3.4, -4.0, 3.4); gust = gust + (sin(t * 11.0) + .6 * sin(t * 17.3)) * 5.0 * w_   # араас үлээвэл урагш, хажуугаас үлээвэл хажуу тийш хийснэ
 	# хоёр сүлжээ: доош унжина, хурдаар хойш хийснэ, мөр, хүзүү рүү орохгүй
 	var dn := sk.get_bone_global_pose(rest.head).basis.inverse() * Vector3.DOWN; var hx := clampf(rad_to_deg(atan2(-dn.z, maxf(0.15, -dn.y))), -26.0, 60.0); var hz := clampf(rad_to_deg(atan2(dn.x, maxf(0.15, -dn.y))), -50.0, 50.0)
 	for s in [["L", 1.0], ["R", -1.0]]:
 		var side: float = s[1]; var out := maxf(-4.0, hz * side) * side
-		for w in [["br%s1" % s[0], hx * 0.8 + v * 7.0 - vy * 9.0, out * 0.8 - k * 0.03, 90.0, 8.5], ["br%s2" % s[0], hx * 0.2 + v * 7.0 - vy * 12.0 + gust, out * 0.2 - k * 0.04, 65.0, 6.0]]: _spring(w[0], Vector3(clampf(w[1], -28.0, 70.0), 0, w[2]), w[3], w[4], d, Vector3(-32, -5, -8 if side > 0.0 else -60), Vector3(80, 5, 60 if side > 0.0 else 8))
+		for w in [["br%s1" % s[0], hx * 0.8 + v * 7.0 - vy * 9.0, out * 0.8 - k * 0.03, 90.0, 8.5], ["br%s2" % s[0], hx * 0.2 + v * 7.0 - vy * 12.0 + gust, out * 0.2 - k * 0.04, 65.0, 6.0]]: _spring(w[0], Vector3(clampf(w[1], -28.0, 70.0), 0, w[2] + ws * 34.0), w[3], w[4], d, Vector3(-32, -5, -8 if side > 0.0 else -60), Vector3(80, 5, 60 if side > 0.0 else 8))
 	for w in [["tail1", v * 11.0 - vy * 16.0, -k * 0.05, 120.0, 9.0], ["tail2", v * 9.0 - vy * 22.0 + gust, -k * 0.07, 80.0, 6.5], ["tail3", v * 6.0 - vy * 26.0 + gust * 1.6, -k * 0.08, 55.0, 5.0],
 			["rib1", v * 15.0 - vy * 18.0 + gust, -k * 0.07, 95.0, 6.5], ["rib2", v * 7.0 - vy * 26.0 - gust * 2.4, -k * 0.09, 60.0, 4.5], ["sash1", -v * 3.0 + vy * 8.0 + minf(0.0, float(P.get("skF", Vector3.ZERO).x)) * 0.75, -k * 0.05, 90.0, 8.0], ["sash2", v * 9.0 - vy * 16.0 + gust, -k * 0.08, 60.0, 5.0],
 			["capB", v * 5.0 - vy * 9.0 + gust * 0.8, -k * 0.03, 90.0, 7.0], ["capL", v * 2.0 - vy * 3.0, -k * 0.02, 110.0, 9.0], ["capR", v * 2.0 - vy * 3.0, -k * 0.02, 110.0, 9.0],
 			["skF", vy * 4.0, -k * 0.02, 110.0, 10.0], ["skB", v * 3.0 - vy * 9.0 + gust * 0.5, -k * 0.03, 90.0, 8.0], ["skL", v * 1.5, -k * 0.02, 100.0, 9.0], ["skR", v * 1.5, -k * 0.02, 100.0, 9.0]]:
+		if wind != Vector3.ZERO and WIND.has(w[0]): var q_: Array = WIND[w[0]]; w[1] += -wf * q_[0] + absf(ws) * q_[2] + sin(t * 13.0 + q_[1]) * 8.0 * wind.length(); w[2] += ws * q_[1]
 		if not spr.has(w[0]): spr[w[0]] = [Vector3.ZERO, Vector3.ZERO]
 		var s: Array = spr[w[0]]; var n := 2 if d > 0.02 else 1; var h := d / n
 		for i in n: s[1] += ((Vector3(clampf(w[1], -50.0, 60.0), 0, clampf(w[2], -32.0, 32.0)) - s[0]) * w[3] - s[1] * w[4]) * h; s[0] += s[1] * h

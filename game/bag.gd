@@ -10,6 +10,8 @@ const AT := Vector3(60, 0, 0)          # doll зогсох газар
 const BG := Color(0.215, 0.235, 0.285)
 const LENS := 7.6                      # холоос, нарийн өнцгөөр: дүр гажихгүй
 const YELLOW := Color(1.0, 0.85, 0.47)
+const HAND := 1.15                    # уутанд ийм ойртоход нээж болно (м)
+const SAY := "Нээх"
 const PICK := "shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; " + Tex.HEAD + "uniform vec2 at; uniform vec2 size = vec2(2048., 1024.); uniform float when = 0.;
 void fragment(){ vec2 q = (UV - .5) * 1.75; vec4 c = textureLod(tex, (at + clamp(q + .5, .01, .99) * 126.) / size, 0.); c.a *= step(max(abs(q.x), abs(q.y)), .5); if (tex_ok() < .5) c = vec4(.93, .62, .16, step(abs(q.x) + abs(q.y), .42));
 	float r = length(UV - .5) * 2.; float g = smoothstep(1., .1, r) * (.62 + .16 * sin(when * 3.5)); ALBEDO = mix(vec3(1., .80, .32), pow(c.rgb, vec3(2.2)), c.a); ALPHA = max(c.a, g * g * 1.3); }"
@@ -33,6 +35,8 @@ var kills := 0
 var toast: Array = []          # [зураг, бичвэр, хугацаа]
 var card: Array = []           # уутнаас гарсан хувцас дэлгэцэнд: [зүйл, түвшин, мөр, хугацаа, уутны байрлал]
 var opening: Array = []        # нээгдэж байгаа уутнууд
+var hand: Array = []           # яг одоо дарж нээж болох уут (lying-ийн мөр)
+var hand_at := -99             # hand хамгийн сүүлд аль кадрт шалгагдсан: тулаан, үзэгдлийн үед өөрөө хүчингүй болно
 var after: Array = []          # [хэдэн секундийн дараа, газар дээрх мөр]: Мөнхийн үг
 var note := ""
 var diff := {}                 # сүүлийн солилтоор үзүүлэлт хэд өөрчлөгдсөн
@@ -54,7 +58,7 @@ func restore(d: Dictionary) -> void:
 	for w in lying: w[1].queue_free()
 	for u in opening: u.queue_free()
 	opening.clear(); after = []; card = []
-	lying.clear(); worn = {}; have = {}; fresh = int(d.get("fresh", 0)); neu = d.get("neu", []).filter(func(n): return I.ITEM.has(n)); kills = int(d.get("kills", 0)); var W: Dictionary = d.get("worn", {}); var X: Dictionary = d.get("have", {})
+	lying.clear(); hand = []; worn = {}; have = {}; fresh = int(d.get("fresh", 0)); neu = d.get("neu", []).filter(func(n): return I.ITEM.has(n)); kills = int(d.get("kills", 0)); var W: Dictionary = d.get("worn", {}); var X: Dictionary = d.get("have", {})
 	lvl = {}; var V: Dictionary = d.get("lvl", {}); for n in V: if n in I.LEVELS: lvl[n] = clampi(int(V[n]), 1, 3)
 	var was := not d.has("lvl"); var A := {"muruvch": "huyag", "gutal2": "gutal"} if was else {}   # түвшин нэмэгдэхээс өмнөх хадгалалт: үслэг мөрөвч -> хуяг, хөнгөн гутал -> 2-р түвшний гутал
 	for s in W: var n: String = A.get(W[s], W[s]); if I.SLOT.has(s) and I.ITEM.has(n): worn[s] = n; if W[s] == "gutal2" and was: lvl.gutal = 2
@@ -95,7 +99,24 @@ func drop(p: Vector3, big := false) -> void:   # мангас ялсны дар�
 	var best := h; for i in 8:   # Жангараас 0.9 зайд, саадгүй газар
 		var q: Vector3 = D.field.solve(h + to.normalized().rotated(Vector3.UP, i * PI / 4) * 0.9); best = q; if q.distance_to(h) > 0.7 and absf(q.y - h.y) < 0.5: break
 	_lay(n, best, big); lying[-1].append(true); var a := Vector3(p.x, best.y, p.z); lying[-1][1].from = best + (a - best).limit_length(2.2); if D.zaa.first("w:uut" + ("_" if big else "")): say("", "Мангасаас алтан уяатай уут уналаа" if big else "Мангасаас уут уналаа")
-	D.duu.play("cloth", .7, .8)
+
+# ---- уутыг дарж нээнэ (эзэн 2027-01-01). demo.gd using(), buttons(): ойртоход «Нээх» дүрс, компьютер дээр E; уутыг өөрийг нь дарж бас болно
+func use() -> String: return SAY if not hand.is_empty() and Engine.get_process_frames() - hand_at < 3 else ""
+func pressed() -> void: if use() != "": var w := hand; hand = []; lying.erase(w); _unpack(w)
+func touch(p: Vector2) -> bool:   # дэлгэцийн p дээр яг нээж болох уут байна уу. Цохиж, дарж гүйлгэж байхад үгүй
+	if use() == "" or D.gap < .35 or D.calm < 1.0 or D.cam.is_position_behind(hand[3]): return false
+	return D.at(hand[3] + Vector3(0, .2, 0)).distance_to(p) < 34.0 * D.u()
+func _reach(h: Vector3) -> void:   # аль уутанд гар хүрэх вэ. Дөнгөж унасан, эсвэл тоглогч товч дарж гүйлгэж байвал түр хүлээнэ: санамсаргүй нээгдэхгүй
+	var best := HAND; var w: Array = []
+	for q in lying:
+		if not q[1] is Uut or q[2] < Uut.HOP + .5: continue
+		var o: Vector3 = h - q[3]; var l := Vector2(o.x, o.z).length() - (.2 if is_same(q, hand) else 0.0)
+		if l < best and absf(o.y) < .7: best = l; w = q
+	if w.is_empty() or not is_same(w, hand) and (D.calm < .8 or D.idle < .35): hand = []
+	elif not is_same(w, hand): hand = w; D.ui.queue_redraw()
+	hand_at = Engine.get_process_frames(); for q in lying: if q[1] is Uut: q[1].near = is_same(q, hand)
+func _landed(w: Array) -> void:   # уут газарт буулаа
+	D.duu.play("uut_buuh", 1.0, .84 if w[1].big else 1.0); D.fx.dust(w[3], 5, .7, 1)
 func say(n: String, s: String) -> void: toast = [n, s, 2.6]
 func quiet() -> bool: return toast.is_empty() and card.is_empty()
 func low() -> float: return 114.0 if not card.is_empty() else 106.0 if not toast.is_empty() else 0.0   # дэлгэцийн дээд голын мэдэгдэл хаа хүрч байгаа (D.u() нэгж)
@@ -109,16 +130,17 @@ func step(d: float) -> void:
 	for w in lying.duplicate():
 		w[2] += d; var o: Vector3 = h - w[3]; var near: bool = w[2] > 0.6 and Vector2(o.x, o.z).length() < 0.48 and o.y > -0.3 and o.y < 0.7
 		if w[1] is Uut:
-			w[1].tick(d, clock); if near: lying.erase(w); _unpack(w)
+			var t0: float = w[1].t; w[1].tick(d, clock); if w[1].from != Vector3.INF and t0 < Uut.HOP and w[1].t >= Uut.HOP: _landed(w)
 			continue
 		var q: MeshInstance3D = w[1]; q.position = w[3] + Vector3(0, 0.36 + 0.04 * sin(clock * 2.6 + w[3].x) + 0.5 * maxf(0.0, sin(minf(w[2] * 2.2, 1.0) * PI)), 0); q.rotation.x = -deg_to_rad(D.tilt); q.material_override.set_shader_parameter("when", clock)
 		if near: lying.erase(w); q.queue_free(); take(w[0])
+	_reach(h)
 	for u in opening.duplicate(): if u.tick(d, clock): opening.erase(u); u.queue_free()
 	if not after.is_empty(): after[0] -= d; if after[0] <= 0.0: var w: Array = after[1]; after = []; _ours(w)
 	if not card.is_empty(): card[3] += d; D.ui.queue_redraw(); if card[3] > SHOW: card = []
 const SHOW := 3.4
 func _unpack(w: Array) -> void:   # уут задарна: хувцас нь тэр даруй цүнхэнд орно, зураг, нэр, тоо нь дэлгэцэнд гарна
-	var n: String = w[0]; var up := owns(n); take(n); toast = []; card = [n, level(n), "%d-р түвшинд хүрлээ" % level(n) if up else "Шинэ хувцас", 0.0, w[3]]; w[1].start(); opening.append(w[1]); D.duu.play("rope", .7, 1.5); D.duu.play("orb", .8, 1.0, .25); after = [1.5, w]
+	var n: String = w[0]; var up := owns(n); take(n); toast = []; card = [n, level(n), "%d-р түвшинд хүрлээ" % level(n) if up else "Шинэ хувцас", 0.0, w[3]]; w[1].start(); opening.append(w[1]); D.duu.play("uut_neeh", 1.0, .92 if w[1].big else 1.0); after = [1.5, w]
 	for i in 3: D.fx.burst(w[3] + Vector3(0, .25 + .1 * i, 0), Vector3.UP, "ervee", 5, 1.6)
 
 func take(n: String) -> void:   # авах: байгаа хувцас дахин олдвол түвшин нь ахина

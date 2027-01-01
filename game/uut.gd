@@ -7,6 +7,7 @@ const FLOOR := "shader_type spatial; render_mode unshaded, blend_add, depth_draw
 const HOP := .62                      # үсрэн унах хугацаа
 const OPEN := 1.5                     # нээгдээд алга болох хугацаа
 static var kit := {}
+var near := false; var lit := 0.0   # near: Жангар хажууд нь, дарж нээж болно -> гэрэл нь тодорно
 var big := false; var t := 0.0; var gone := -1.0; var from := Vector3.INF; var base := Vector3.ZERO
 var shut := MeshInstance3D.new(); var wide := MeshInstance3D.new(); var tie := MeshInstance3D.new(); var glow := MeshInstance3D.new(); var gm := ShaderMaterial.new(); var hub := Node3D.new(); var floor_ := MeshInstance3D.new(); var fm := ShaderMaterial.new()
 func _init(b := false) -> void:
@@ -22,7 +23,7 @@ func tick(d: float, clock: float) -> bool:
 	t += d; var s := size(); var q := Vector3.ONE; var y := 0.0; var p := base
 	if from != Vector3.INF and t < HOP: var u := t / HOP; p = from.lerp(base, u); y = sin(u * PI) * .75; hub.rotation = Vector3(0, u * 5.0, sin(u * TAU) * .35); q = Vector3(1.0 - .10 * sin(u * PI), 1.0 + .16 * sin(u * PI), 1.0 - .10 * sin(u * PI))
 	elif gone < 0.0: var u := t - (HOP if from != Vector3.INF else 0.0); var b := exp(-u * 6.5) * cos(u * 21.0) if from != Vector3.INF else 0.0; hub.rotation = Vector3(0, .35, .05 * sin(clock * 1.7)); q = Vector3(1.0 + .24 * b, 1.0 - .30 * b, 1.0 + .24 * b)
-	var g := (.62 if big else .46) + .12 * sin(clock * 3.1)
+	lit = move_toward(lit, 1.0 if near and gone < 0.0 else 0.0, d * 4.0); var g := (.62 if big else .46) + .12 * sin(clock * 3.1) + lit * (.34 + .16 * sin(clock * 5.0))
 	if gone >= 0.0:
 		gone += d; var u := gone; hub.rotation = Vector3(0, .35, 0); from = Vector3.INF
 		if u < .20: q = Vector3(1.0 + .16 * u / .2, 1.0 - .26 * u / .2, 1.0 + .16 * u / .2); hub.rotation.z = .10 * sin(u * 60.0)
