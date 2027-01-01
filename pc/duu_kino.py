@@ -9,7 +9,7 @@ for d in ('duu', 'yaria', 'kino'): os.makedirs(f'{O}/pc/{d}', exist_ok=True)
 J = json.load(open(f'{G}/web/duu/duu.json')); n = 0
 for k, (at, s, v) in J['sfx'].items():
     o = f'{O}/pc/duu/{k}.ogg'
-    if old(o, f'{D}/duu.mp3'): ff('-i', f'{D}/duu.mp3', '-ss', at, '-t', s, '-af', f'afade=t=out:st={max(0, s - .03):.3f}:d=0.03', '-ac', 1, '-ar', 44100, '-c:a', 'libvorbis', '-q:a', 5, o); n += 1
+    if old(o, f'{D}/duu.mp3', __file__): ff('-i', f'{D}/duu.mp3', '-af', f'atrim=start={at}:duration={s},asetpts=PTS-STARTPTS,afade=t=out:st={max(0, s - .03):.3f}:d=0.03', '-ac', 1, '-ar', 44100, '-c:a', 'libvorbis', '-q:a', 5, o); n += 1
 for k, m in J['loops'].items():
     o = f'{O}/pc/duu/~{k}.ogg'
     if old(o, f'{D}/{m[0]}'): ff('-i', f'{D}/{m[0]}', '-t', m[2], '-ar', 44100, '-c:a', 'libvorbis', '-q:a', 5, o); n += 1
