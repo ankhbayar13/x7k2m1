@@ -14,7 +14,7 @@ const TABS := [
 	["Мэдрэг байдал", [["s", "move", "Явах дугуй", 0.5, 1.6, 0.1, "%d%%", 100.0], ["s", "turn", "Камерын хурд", 0.5, 2.0, 0.1, "%d%%", 100.0], ["s", "tilt", "Камерын өнцөг", 15.0, 80.0, 1.0, "%d°", 1.0], ["s", "dist", "Камерын зай", 3.0, 10.0, 0.1, "%.1f", 1.0], ["f", "tools", "Камерыг тоглож байхдаа тохируулах"]]],
 	["Гар, хулгана", [["k"]]],
 	["Бусад", [["f", "shake", "Цохилтод дэлгэц чичрэх"], ["p", "txt", "Бичвэрийн хэмжээ", ["Энгийн", "Том", "Маш том"], [1.0, 1.15, 1.3]], ["b", "reset", "Бүх тохиргоо", "Анхных нь болгох"]]]]
-const KEYROWS := [["up", "down", "left", "right", "hit", "jump"], ["dodge", "duck", "use", "sling", "bag", "wind"]]
+const KEYROWS := [["up", "down", "left", "right", "hit", "jump"], ["dodge", "duck", "use", "sling", "borts", "bag", "wind"]]
 var D: Node
 var on := false
 var page := "main"; var tab := 1
@@ -50,7 +50,7 @@ func boxes() -> Dictionary:   # дарж болох бүх зүйл: нэр -> �
 			"b": B["b%d" % i] = Rect2(WS - 204, y - 19, 184, 38)
 			"p": for j in q[3].size(): var w: float = (WS - X - 172 - 20) / q[3].size(); B["p%d_%d" % [i, j]] = Rect2(X + 172 + w * j, y - 19, w - 6, 38)
 			"k":
-				for c in 2: for r in KEYROWS[c].size(): B["k" + KEYROWS[c][r]] = Rect2(X + 4 + c * 212, 60 + r * 41, 204, 36)
+				for c in 2: for r in KEYROWS[c].size(): B["k" + KEYROWS[c][r]] = Rect2(X + 4 + c * 212, 60 + r * 35, 204, 31)
 	return B
 func hit(p: Vector2) -> String:
 	var B := boxes(); for n in B: if area(B[n]).has_point(p): return n

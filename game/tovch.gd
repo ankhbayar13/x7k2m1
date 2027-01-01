@@ -7,9 +7,10 @@ const YELLOW := Color(1.0, 0.85, 0.47)
 const FILL := {"hit": Color(0.76, 0.20, 0.13, 0.95), "dodge": Color(0.15, 0.30, 0.66, 0.95), "duck": Color(0.42, 0.28, 0.17, 0.95), "jump": Color(0.16, 0.45, 0.24, 0.95), "bag": Color(0.13, 0.16, 0.22, 0.88), "sling": Color(0.68, 0.36, 0.10, 0.95), "whistle": Color(0.12, 0.42, 0.56, 0.95), "mirror": Color(0.66, 0.46, 0.10, 0.95), "power": Color(0.80, 0.50, 0.06, 0.95), "borts": Color(0.50, 0.20, 0.14, 0.95), "pause": Color(0.13, 0.16, 0.22, 0.88), "use": Color(0.66, 0.46, 0.10, 0.95), "wind": Color(0.12, 0.42, 0.56, 0.95)}
 const ICON := ["hit", "dodge", "jump", "duck", "sling", "whistle", "power", "borts", "use", "mirror", "bag", "pause"]   # эзний зурсан дүрсний хуудас (env/tovch.bin, tools/build_tovch.py) дахь дараалал, 4x3 нүд. Файл байхгүй бол өнгөт зөөлөн дугуй хэвээр
 const FIXED := ["pause"]             # баруун дээд булангийнх: томордоггүй, зөөгддөггүй, компьютер дээр ч үлдэнэ
-const KEYS := {"up": KEY_W, "down": KEY_S, "left": KEY_A, "right": KEY_D, "hit": KEY_J, "jump": KEY_SPACE, "dodge": KEY_SHIFT, "duck": KEY_C, "use": KEY_E, "sling": KEY_Q, "borts": KEY_F, "wind": KEY_R, "bag": KEY_B, "pause": KEY_ESCAPE}
+const KEYS := {"up": KEY_W, "down": KEY_S, "left": KEY_A, "right": KEY_D, "hit": KEY_J, "jump": KEY_SPACE, "dodge": KEY_SHIFT, "duck": KEY_C, "use": KEY_E, "sling": KEY_1, "borts": KEY_2, "wind": KEY_R, "bag": KEY_B, "pause": KEY_ESCAPE}
 const WHAT := {"up": "Урагш", "down": "Хойш", "left": "Зүүн тийш", "right": "Баруун тийш", "hit": "Цохих", "jump": "Үсрэх", "dodge": "Бултах", "duck": "Суух", "use": "Ярих, хэрэглэх", "sling": "Чавх", "borts": "Борц идэх", "wind": "Салхи дуудах", "bag": "Цүнх", "pause": "Цэс"}
-const MORE := {KEY_K: "dodge", KEY_L: "duck", KEY_P: "pause", KEY_U: "use"}   # өмнөх товчлуурууд: сул бол хэвээр ажиллана
+const MORE := {KEY_K: "dodge", KEY_L: "duck", KEY_P: "pause", KEY_U: "use", KEY_Q: "sling", KEY_F: "borts", KEY_KP_1: "sling", KEY_KP_2: "borts"}   # өмнөх товчлуурууд: сул бол хэвээр ажиллана
+const HELP := ["sling", "borts"]     # туслах зүйлс ҮРГЭЛЖ тоон товчлуурт (эзэн 2027-01-01): 1, 2, дараагийнх нь 3, 4... Дэлгэцийн жижиг дүрс дээр тоо нь үлдэнэ
 const SHORT := {KEY_SPACE: "Зай", KEY_SHIFT: "Shift", KEY_ESCAPE: "Esc", KEY_CTRL: "Ctrl", KEY_ALT: "Alt", KEY_TAB: "Tab", KEY_ENTER: "Enter", KEY_UP: "↑", KEY_DOWN: "↓", KEY_LEFT: "←", KEY_RIGHT: "→", KEY_BACKSPACE: "⌫"}
 const TOUCH := 9                     # хулганы товшилтыг ийм дугаартай хуруу болгоно
 var D: Node
@@ -90,6 +91,7 @@ func live(B: Dictionary) -> Dictionary:   # хуруу, хулганаар да�
 func code(a: String) -> int: return int(o("keys").get(a, KEYS[a]))
 func act_of(ev: InputEventKey) -> String:
 	var c := int(ev.physical_keycode) if ev.physical_keycode != 0 else int(ev.keycode)
+	for a in KEYS: if o("keys").has(a) and code(a) == c: return a   # тоглогчийн өөрийн сонголт түрүүлнэ
 	for a in KEYS: if code(a) == c: return a
 	return MORE.get(c, "")
 func cap(a: String) -> String: var c := code(a); return "Хулгана" if a == "hit" and not o("keys").has("hit") else name_of(c)
@@ -148,7 +150,7 @@ func short_(b: String) -> bool: return icons != null and D.zaa.name_a(b, label(b
 func icon_at(b: String, B: Dictionary) -> Vector2: var k: float = D.u(); var p := spot_of(b, B); return Vector2(D.size.x - 40 * k, p.y) if icons and D.zaa.name_a(b) <= .01 else p - Vector2(maxf(26 * k, D.bi.wide(cap(b), 14) + 18 * k) / 2 + 23 * k + D.bi.wide(D.NAME[b], 14), 0)
 func middle() -> Vector2: return Vector2(D.size.x / 2, D.size.y - (62 if not D.fight else 74) * D.u())
 func rows_(B: Dictionary) -> Array:
-	var out := []; for b in ["borts", "wind", "power", "sling", "duck", "dodge", "jump", "hit"]: if B.has(b) and (b in LIVE or not icons or D.zaa.name_a(b) > .01): out.append(b)
+	var out := []; for b in HELP + ["wind", "power", "duck", "dodge", "jump", "hit"]: if B.has(b) and (b in LIVE or not icons or D.zaa.name_a(b) > .01): out.append(b)
 	return out
 func spot_of(b: String, B: Dictionary) -> Vector2:   # заавар аль мөрийг заахыг асууна
 	var k: float = D.u(); var M := rows_(B); var i := M.find(b); return Vector2(D.size.x - 74 * k, D.size.y - ((74 if B.has("bag") else 22) + 27 * (M.size() - 1 - i)) * k) if i >= 0 else (B[b][0] if B.has(b) else Vector2.INF)
@@ -159,7 +161,9 @@ func _hints(ui: Control, B: Dictionary) -> void:
 	var k: float = D.u(); for b in B: if b in FIXED or b == "bag": _button(ui, b, B[b][0], B[b][1])
 	for b in rows_(B):
 		var p := spot_of(b, B); var on: bool = D.press.values().has(b) or b == "duck" and D.low; var off := off_(b); var na: float = D.zaa.name_a(b) if icons else 1.0
-		if na <= .01: own_(ui, b, Vector2(D.size.x - 40 * k, p.y), 15 * k, 1.0, on); continue
+		if na <= .01:
+			own_(ui, b, Vector2(D.size.x - 40 * k, p.y), 15 * k, 1.0, on); if b in HELP: D.bi.text(ui, cap(b), Vector2(D.size.x - 66 * k, p.y), 14, Color(1, 1, 1, .5 if off else 1.0))
+			continue
 		var w := plate(ui, cap(b), p, Color(1, 1, 1, .45 * na) if off else Color(YELLOW if on else Color.WHITE, na)); D.bi.text(ui, D.NAME[b], p - Vector2(w / 2 + 7 * k, 0), 14, Color(1, 0.97, 0.9, (0.45 if off else 1.0) * na), 1); if icons: icon(ui, b, p - Vector2(w / 2 + 7 * k + D.bi.wide(D.NAME[b], 14) + 16 * k, 0), 13.5 * k, Color(1, 1, 1, (0.45 if off else 1.0) * na))
 	for b in MIDDLE:
 		if B.has(b):
