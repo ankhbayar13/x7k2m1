@@ -727,7 +727,8 @@ func _paint_boss(ui: Control, k: float, hint: String) -> void:
 			var p: Vector3 = m.crown(); if B.hide_ > 1.0 and (D.cam.is_position_behind(p) or not Rect2(Vector2.ZERO, D.size).has_point(D.at(p))): var x: float = right().dot(to); var q := Vector2(D.size.x - 40 * k if x > 0.0 else 40 * k, D.size.y * 0.42); var s := signf(x) if x != 0.0 else 1.0; ui.draw_colored_polygon(PackedVector2Array([q + Vector2(16 * s, 0) * k, q + Vector2(-10 * s, -16) * k, q + Vector2(-10 * s, 16) * k]), Color(1, 0.30, 0.2))
 	B.draw(ui, k)
 	if B.flying() and not F_.won:   # модноос бултах тэмдэг: хугацаа нь цагираг болж багасна
-		var q: float = clampf(F_.t / B.FLY, 0.0, 1.0); var p := Vector2(D.size.x * 0.70, D.size.y * 0.28); var g_: Array = D.pad.live(buttons()).dodge; D.pad.aura(g_[0], g_[1] * (1.02 + 0.08 * sin(F_.real * 16.0)), Color(1, 0.80, 0.35)); var z := 1.0 + 0.08 * sin(F_.real * 18.0); D.bi.glow(ui, p, 96 * k * z, Color(0.10, 0.05, 0.05, 0.9)); ui.draw_arc(p, 58 * k * z, -PI / 2, -PI / 2 + TAU * (1.0 - q), 48, Color(1, 0.42, 0.20), 7 * k, true); D.pad.icon(ui, "dodge", p, 40 * k)
+		var q: float = clampf(F_.t / B.FLY, 0.0, 1.0); var p := Vector2(D.size.x * 0.70, D.size.y * 0.28); var g_: Array = D.pad.live(buttons()).get("dodge", []); if not g_.is_empty(): D.pad.aura(g_[0], g_[1] * (1.02 + 0.08 * sin(F_.real * 16.0)), Color(1, 0.80, 0.35))   # гар, хулганаар тоглоход дэлгэцийн товч байхгүй: шууд .dodge гэж авбал гаргасан хувилбар дээр тоглоом унадаг
+		var z := 1.0 + 0.08 * sin(F_.real * 18.0); D.bi.glow(ui, p, 96 * k * z, Color(0.10, 0.05, 0.05, 0.9)); ui.draw_arc(p, 58 * k * z, -PI / 2, -PI / 2 + TAU * (1.0 - q), 48, Color(1, 0.42, 0.20), 7 * k, true); D.pad.icon(ui, "dodge", p, 40 * k)
 		if D.zaa.brief("w:mod", 12.0): D._text("Бултах!", p + Vector2(0, 78 * k), 24, Color(1, 0.90, 0.62))
 func _paint(ui: Control) -> void:
 	var k: float = D.u()
