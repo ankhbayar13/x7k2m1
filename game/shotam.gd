@@ -30,9 +30,10 @@ func hid(p: Vector3) -> int:   # камераас p хүртэл энгэр ха
 	var e: Vector3 = D.cam.global_position; p.y += .35
 	for k in range(1, 12): var q := e.lerp(p, k / 12.0); if D.Field.height(q.x, q.z) > q.y: return 1
 	return 0
+func sees(p: Vector3) -> int: var q: Vector3 = D.cam.global_transform.affine_inverse() * (p + Vector3(0, .4, 0)); var w := -q.z * tan(deg_to_rad(D.cam.fov * .5)); return int(w > 0.0 and absf(q.x) < w * 2.16 and absf(q.y) < w)   # утасны өргөнөөр харагдаж байна уу
 var hid_ := [0, 0, 0, 0]
 func brawl() -> void:
-	var f: Node3D = D.f3; var n := 0; var k: float = D.u(); var j := Vector2(130 * k, D.size.y - 110 * k); var last := ""; var P: Node3D = D.ard; var b: Node3D = D.hongor.body; var acts := {}; var was := ""; var seen := 0; var see := 0; var hp_ := 999.0; var hurts := 0
+	var f: Node3D = D.f3; var n := 0; var k: float = D.u(); var j := Vector2(130 * k, D.size.y - 110 * k); var last := ""; var P: Node3D = D.ard; var b: Node3D = D.hongor.body; var acts := {}; var was := ""; var seen := 0; var mseen := 0; var see := 0; var hp_ := 999.0; var hurts := 0
 	while f.on and n < 60 * 150:
 		n += 1; await wait(1); await frame(); if not f.on: break
 		if b.act_name != "" and (b.act_name != was): acts[b.act_name] = acts.get(b.act_name, 0) + 1
@@ -40,7 +41,7 @@ func brawl() -> void:
 		hp_ = D.hp; var s := "%s/%s/%d/%d" % [f.m.kind, f.pal.kind if f.pal else "-", hong(), f.dead.size()]
 		if s != last: last = s; print("   %5.1f  m %s  hp %d  mhp %d" % [n / 60.0, s, D.hp, D.mhp])
 		for q in [[b, "Hongor"], [D.hero, "hero"], [f.m, "m " + f.m.kind + " " + f.m.act]] + ([[f.pal, "pal"]] if f.pal else []) + P.hos.his.map(func(e): return [e.n, "his " + e.n.kind + " " + e.n.act]): var z: float = q[0].position.z; if (z < D.Field.HOLD.y - 1.1 or not q[0].visible) and f.state == "fight" and not out_.has(q[1]): out_[q[1]] = 1; ok(false, "%.1f %s beyond the fog or hidden %s" % [n / 60.0, q[1], q[0].position.snapped(Vector3.ONE * .1)])
-		if f.state == "fight" and D.over <= 0.0: see += 1; hid_[0] += 1; hid_[1] += hid(D.hero.position); hid_[2] += hid(f.m.position); hid_[3] += hid(b.position); var q: Vector3 = b.position + Vector3(0, .5, 0); var v: Vector2 = D.at(q); if not D.cam.is_position_behind(q) and v.x > 0 and v.x < D.size.x and v.y > 0 and v.y < D.size.y: seen += 1
+		if f.state == "fight" and D.over <= 0.0: see += 1; hid_[0] += 1; hid_[1] += hid(D.hero.position); hid_[2] += hid(f.m.position); hid_[3] += hid(b.position); seen += sees(b.position); mseen += sees(f.m.position)
 		if pic and n % 90 == 0: await shoot("f_%04d" % n)
 		if OS.has_environment("LOG") and n % 20 == 0: var H: Node3D = P.hos; print("    %.1f %s t%.2f act %s b%s e %s | %s" % [n / 60.0, H.st, H.t, b.act_name, (b.position - f.mid).snapped(Vector3.ONE * .1), H.e_.n.act if not H.e_.is_empty() else "-", H.his.map(func(e): return [e.n.kind, e.n.act, snappedf(e.n.lift, .1), (e.n.position - f.mid).snapped(Vector3.ONE * .1), roundi(e.hp), snappedf(e.cool, .1)])])
 		if pic and P.hos.fin > 0 and n % 6 == 0 and (D.over < .5): await shoot("g_%04d" % n); if OS.has_environment("LOG"): print("  g%d cam %s hero %s m %s %s b %s %s w%s" % [n, D.cam.global_position.snapped(Vector3.ONE * .1), D.hero.position.snapped(Vector3.ONE * .1), f.m.position.snapped(Vector3.ONE * .1), f.m.act, b.position.snapped(Vector3.ONE * .1), b.visible, P.wall.visible])
@@ -48,13 +49,22 @@ func brawl() -> void:
 		if lose or style == "still": tap(0, j, false); continue
 		var h: String = f.HINT.get(f.m.act, "") if not f.prey_ else "Түүнийг цохь!"
 		if style == "far": tap(0, j, true); drag(0, j + Vector2(sin(n * .01), cos(n * .01)) * 58 * k); continue
-		if h == "Бултах!" and f.m.t > .35: tap(0, j, true); drag(0, j + Vector2(1, 0) * 58 * k); await wait(2); await frame(); await act_("dodge"); for i in 20: await wait(1); await frame(); n += 1
+		if h == "Бултах!" and f.m.t > .35: go(j, Vector2(1, 0), true); await wait(2); await frame(); await act_("dodge"); for i in 20: await wait(1); await frame(); n += 1
 		elif h == "Үсэр!": await act_("jump") if f.m.t > .4 else null
 		elif D.can_eat(): await act_("borts")
-		elif f.gap < 1.5: tap(0, j, false); await act_("hit") if style == "fast" or n % 120 < 6 else null
-		else: tap(0, j, true); drag(0, j + Vector2(0, -58 * k))
-		if h == "Бултах!": tap(0, j, false)
-	tap(0, j, false); print("  %.1f s, hp %.0f, hurts %d, Hongor on screen %d%%, behind the slope: hero %d%%, monster %d%%, Hongor %d%%, acts %s" % [n / 60.0, D.hp, hurts, 100 * seen / maxi(see, 1), 100 * hid_[1] / maxi(hid_[0], 1), 100 * hid_[2] / maxi(hid_[0], 1), 100 * hid_[3] / maxi(hid_[0], 1), acts])
+		elif f.gap < 1.5: go(j, Vector2.ZERO, false); await act_("hit") if style == "fast" or n % 120 < 6 else null
+		else: go(j, Vector2(0, -1), true)
+		if h == "Бултах!": go(j, Vector2.ZERO, false)
+	go(j, Vector2.ZERO, false); print("  %.1f s, hp %.0f, hurts %d, on screen: Hongor %d%%, monster %d%%, behind the slope: hero %d%%, monster %d%%, Hongor %d%%, acts %s" % [n / 60.0, D.hp, hurts, 100 * seen / maxi(see, 1), 100 * mseen / maxi(see, 1), 100 * hid_[1] / maxi(hid_[0], 1), 100 * hid_[2] / maxi(hid_[0], 1), 100 * hid_[3] / maxi(hid_[0], 1), acts])
+var down := 0
+func go(j: Vector2, v: Vector2, on_: bool) -> void:   # хуруугаар бариулыг, keys үед W, D товчийг дарна
+	if not keys:
+		tap(0, j, on_)
+		if on_: drag(0, j + v * 58 * D.u())
+		return
+	var c := (KEY_D if v.x > 0.0 else KEY_W) if on_ else 0
+	for x in [[down, false], [c, true]]: if x[0] != 0 and down != c: var e := InputEventKey.new(); e.keycode = x[0]; e.physical_keycode = x[0]; e.pressed = x[1]; Input.parse_input_event(e)
+	down = c
 func act_(b: String) -> void:
 	if not keys: D.f3.do(b); return
-	var c: int = {"hit": KEY_J, "dodge": KEY_SHIFT, "jump": KEY_SPACE, "borts": KEY_F}.get(b, 0); if c: await key(c)
+	var c: int = {"hit": KEY_J, "dodge": KEY_SHIFT, "jump": KEY_SPACE, "borts": KEY_2}.get(b, 0); if c: await key(c)

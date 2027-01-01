@@ -671,7 +671,7 @@ func _camera(d: float) -> void:
 		if D.over > 0.0 and D.mhp <= 0.0 and not more():
 			if D.over > 0.5: cy += angle_difference(cy, D.hero.rotation.y + PI - 0.45) * (1.0 - exp(-d * 2.6)); far = lerpf(far, BACK - 0.5, 1.0 - exp(-d * 2.0))   # ялсны дараа тойроод царайг нь харуулна
 		else:
-			var g := angle_difference(cy, _aim()); var top: float = (3.4 + 2.2 * smoothstep(1.2, 2.2, absf(g))) * clampf(D.menu.o.turn, 0.6, 2.0); if gap > 0.35 and blind <= 0.0: cy += clampf(g * (1.0 - exp(-d * 5.5 * D.menu.o.turn)), -top * d, top * d)   # мангас ард гарчихвал хурдан эргэнэ
+			var g := angle_difference(cy, _aim() + (D.ard.hos.lean(_aim(), look, d) if plan.get("ally", false) else 0.0)); var top: float = (3.4 + 2.2 * smoothstep(1.2, 2.2, absf(g))) * clampf(D.menu.o.turn, 0.6, 2.0); if gap > 0.35 and blind <= 0.0: cy += clampf(g * (1.0 - exp(-d * 5.5 * D.menu.o.turn)), -top * d, top * d)   # мангас ард гарчихвал хурдан эргэнэ
 			far = lerpf(far, BACK + (0.45 if plan.get("ally", false) else 0.0) + clampf(gap - 2.2, 0.0, 1.4) * 0.35 - D.punch * 0.22, 1.0 - exp(-d * 8.0))
 		goal = _want()
 	fv = lerpf(fv, B.fov(), 1.0 - exp(-d * 3.0))

@@ -24,7 +24,7 @@ var bulk := 0.26; var aimed := 0; var foe_hits := 0
 # ---- эхлэл, төгсгөл (ard.gd fight_in, fight_out)
 func begin(P: Dictionary) -> void:
 	on = P.get("ally", false); his.clear(); gone.clear(); e_ = {}; fin = 0; if not on: return
-	f = D.f3; b = D.hongor.body; fresh = D.ard.brought == 0; st = "stance"; t = 0.0; pause = .25; vel = Vector3.ZERO; push = Vector3.ZERO; beaten = 0; heavy = randi() % 3; aimed = 0
+	f = D.f3; b = D.hongor.body; lean_ = 0.0; fresh = D.ard.brought == 0; st = "stance"; t = 0.0; pause = .25; vel = Vector3.ZERO; push = Vector3.ZERO; beaten = 0; heavy = randi() % 3; aimed = 0
 	var s: Array = D.hongor.bulk[2]; if s[1] > 0.0: bulk = s[1]; s[1] = -1.0   # Хонгорын хуучин зогсоолын саад тулаанд хэрэггүй
 	for n in P.rest: _add(n, D.foes.DATA[n.kind].hp * f.TOUGH * float(P.hp[P.all.find(n)]))
 	P.rest.clear(); spot = _spot(); b.visible = true; b.armed = true; b.duck = 0.0; b.tip = Vector3.ZERO; b.gesture({}); b.act_name = ""; b.face.mood = "angry"
@@ -312,6 +312,11 @@ func _both(m: Node3D, to: Vector3) -> void:   # tul3.gd _hurt: сүүлчийн 
 	fin = 4; D.foes.shake(1.1); D.stop = maxf(D.stop, .14); D.punch = 1.7; D.duu.play("hit_big", 1.0, .9); D.duu.play("far_shout", .7, 1.25, .1); b.face.mood = "smile"
 
 # ---- камер: хавцлын энгэр Жангарыг халхлахгүй (tul3.gd _want)
+var lean_ := 0.0
+func lean(a: float, h: Vector3, d: float) -> float:   # Хонгор дэлгэцээс гарах гэвэл камер түүн рүү бага зэрэг эргэнэ, тоглогчийн мангас үлдэнэ. a = камерын өөрийн өнцөг
+	var e: Vector3 = h - Vector3(sin(a), 0, cos(a)) * 3.0; var go := func(n: Node3D) -> float: return angle_difference(a, atan2(n.position.x - e.x, n.position.z - e.z))
+	var g: float = go.call(b); var w := signf(g) * clampf(absf(g) - .46, 0.0, .62); var m_: float = go.call(f.m); if D.over <= 0.0: w = clampf(w, minf(m_ - .52, 0.0), maxf(m_ + .52, 0.0))
+	lean_ = lerpf(lean_, w, 1.0 - exp(-d * 3.0)); return lean_
 func clear(h: Vector3, e: Vector3) -> Vector3:
 	var a := h + Vector3(0, .40, 0); var up := 0.0
 	for i in range(1, 9): var k := i / 8.0; var p := a.lerp(e, k); up = maxf(up, (F_(p) + .22 - p.y) / k)
