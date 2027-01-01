@@ -118,6 +118,7 @@ func _soft(m: ArrayMesh) -> void:
 const BIET := preload("res://pc/sh/biet.gdshader")
 var fsh: Shader
 func _body(n: Node, m: ShaderMaterial) -> bool:
+	if m.shader.code.contains("uniform float melt"): return false   # нууц дүр: нүүр, үс, хувцас, гар бүгд өөрийн хав хар шэйдэрээрээ (эзэн 2026-12-30)
 	var w := n.get_parent(); while w and not w.has_method("_who"): w = w.get_parent()
 	if w == null or not ResourceLoader.exists("res://pc/tex/%s_a.webp" % w._who()) or m.shader.code.begins_with(Tur.MARK) and Tur.kind(m.shader.code) != "": return false
 	var who: String = w._who()
