@@ -27,7 +27,7 @@ func _added(n: Node) -> void:
 func _begin() -> void:
 	_bind()
 	if land and is_instance_valid(land): land.queue_free()
-	kam = Kamer.new(); kam.P = self; kam.D = D; land = Orchin.new(); land.P = self; land.D = D; D.add_child(land); nut = Nutag.new(); nut.P = self; nut.D = D; D.field.add_child(nut); var g := Grafik.new(); g.P = self; g.D = D; D.gfx.queue_free(); D.gfx = g; D.add_child(g); g.set_level(); preload("res://pc/mur.gd").fix(self, D); _early()
+	kam = Kamer.new(); kam.P = self; kam.D = D; D.kino.lit = true; land = Orchin.new(); land.P = self; land.D = D; D.add_child(land); nut = Nutag.new(); nut.P = self; nut.D = D; D.field.add_child(nut); var g := Grafik.new(); g.P = self; g.D = D; D.gfx.queue_free(); D.gfx = g; D.add_child(g); g.set_level(); preload("res://pc/mur.gd").fix(self, D); _early()
 func _early() -> void:   # тоглолтын дундуур анх үүсдэг хоёр материалыг (Урт цагаан мангасын улаан нүд, хар утаа) эхэнд нь модонд гаргана: beldel.gd бусадтай хамт бэлдэнэ
 	for f in D.foes.all: if f.has_method("eyes") and f.has_method("notch"): f.eyes(.02); f.eyes(0.0)
 	var n := MeshInstance3D.new(); n.mesh = D.flee.ball; n.material_override = D.flee.smoke; n.visible = false; D.flee.add_child(n)
@@ -72,8 +72,8 @@ func _process(d: float) -> void:
 
 func _pass(n: MeshInstance3D) -> void:   # ойн захын уулын ам: цаасан уулын оронд tools/uul_am.py-ийн зураг. Саварын сүүдэр хэвээр
 	var q := QuadMesh.new(); q.size = Vector2(140, 51); q.center_offset = Vector3(0, 17, -4.5); n.mesh = q; n.set_meta("pc", true); n.set_meta("k", "fx")
-	var m := ShaderMaterial.new(); m.shader = Shader.new(); m.shader.code = "shader_type spatial; render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled; uniform sampler2D pic : source_color, filter_linear_mipmap, repeat_disable; void fragment(){ vec4 c = texture(pic, UV); ALBEDO = mix(c.rgb, vec3(.62, .56, .50), .04 + .20 * smoothstep(.35, .85, UV.y)); ALPHA = c.a; }"
-	m.set_shader_parameter("pic", t("uul_am.webp")); n.material_override = m; n.sorting_offset = -100.0
+	var m := ShaderMaterial.new(); m.shader = Shader.new(); m.shader.code = "shader_type spatial; render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled; uniform vec3 dim = vec3(1.); uniform sampler2D pic : source_color, filter_linear_mipmap, repeat_disable; void fragment(){ vec4 c = texture(pic, UV); ALBEDO = mix(c.rgb, vec3(.62, .56, .50), .04 + .20 * smoothstep(.35, .85, UV.y)) * pow(dim, vec3(2.2)); ALPHA = c.a; }"
+	m.set_shader_parameter("pic", t("uul_am.webp")); n.material_override = m; D.road.gate.dims.append(m); n.sorting_offset = -100.0
 	for g in n.get_parent().get_parent().gate.mats: for w in GATE: g.set_shader_parameter(w, GATE[w])   # урд нь зогсох 3D хавцал, хаалга (uulam.gd): энэ зургийн манан, чулуутай нэг өнгө
 const GATE := {"air": Vector3(.86, .79, .67), "tint": Vector3(.98, .91, .82), "soil": Vector3(1.02, .98, .66), "mist": .30}
 func _nums(d: float) -> void:   # хохирлын тоо сануулгыг ("Үсэр!") халхлахгүй: доошоо гулсана

@@ -196,6 +196,7 @@ func set_bow(v: float) -> void:
 	if v == bow: return
 	bow = v; for m in mats: m.set_shader_parameter("bow", v)
 var dawn := 0.0                      # эхний агшин: киноны нил ягаан өнгө 0..1 (ehlel.gd)
+var dusk := 0.0                      # төгсгөлийн кино: 0 өдөр, .4 алтан үдэш, 1 хүйтэн хөх бүрий (kino.gd). Утас: kino.gd tone, PC: orchin.gd
 var lamps := PackedVector4Array([Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO])
 var view := 1.0                      # график, тулааны хөнгөлөлт (grafik.gd): манан, холын ургамал үүгээр ойртоно
 var thin := 1.0; var near_ := 13.0   # өвс, цэцгийн хэдэн хувийг, хэдэн м хүртэл

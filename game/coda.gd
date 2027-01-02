@@ -28,7 +28,14 @@ const LINES := [
 	["u", "Мэднэ ээ. Өнөөдрийн бүлэг дууслаа. Дараагийнхыг нь өөр нэг шөнө…", "ger", 0.0],
 	["", "", "toono", 7.5],
 	["", "", "card", 1e9]]
-const TAG := {"b": ["Урт цагаан мангас", Color(0.46, 0.10, 0.12), 186.0], "k": ["Хар хүчний эзэн", Color(0.20, 0.05, 0.26), 172.0], "c": ["Хүүхэд", Color(0.60, 0.34, 0.12), 104.0], "u": ["Туульч", Color(0.42, 0.24, 0.10), 104.0]}
+const SAY := {   # хэлсэн үг (yaria.gd) -> [дууны урт (сек), [хадмал хэзээ гарах, хадмал], ...], kino.gd-ийн адил
+	"Ойн сахиул чөлөөлөгдчихлөө, эзэн минь. Нэг залуу… намайг ч бас ялсан.": [5.15, [0.0, "Ойн сахиул чөлөөлөгдчихлөө, эзэн минь."], [2.75, "Нэг залуу… намайг ч бас ялсан."]],
+	"Намайг цохиж чадах байсан юм. Гэтэл… өршөөчихсөн.": [4.18, [0.0, "Намайг цохиж чадах байсан юм."], [2.28, "Гэтэл… өршөөчихсөн."]],
+	"Гарт нь… тэр сэлэм байсан.": [2.38], "Тэр хүүг би өөрөө иднэ. Өөрөө!": [3.0], "Ямар… сэлэм?": [2.27], "Сэрэхээс нь өмнө ол.": [1.88], "Тэгээд, тэгээд яасан бэ? Ээжийг нь олсон уу?": [2.77], "Ээ, тэгвэл бид хэзээ ч мэдэхгүй юм уу?": [3.37],
+	"Тэгэхээр тэр хүүхэд амьд үлджээ. Хүч нь хараахан сэрээгүй.": [4.75, [0.0, "Тэгэхээр тэр хүүхэд амьд үлджээ."], [2.95, "Хүч нь хараахан сэрээгүй."]],
+	"Жангарын бүх бүлгийг хайлсан туульчийн нас богиносдог гэдэг юм аа.": [4.49, [0.0, "Жангарын бүх бүлгийг хайлсан"], [1.95, "туульчийн нас богиносдог гэдэг юм аа."]],
+	"Мэднэ ээ, мэднэ. Өнөөдрийн бүлэг дууслаа. Дараагийнхыг нь өөр нэг шөнө…": [5.85, [0.0, "Мэднэ ээ, мэднэ."], [1.65, "Өнөөдрийн бүлэг дууслаа."], [3.60, "Дараагийнхыг нь өөр нэг шөнө…"]]}
+const TAIL := {"b": .55, "k": .95, "c": .45, "u": .70}   # мөрийн дараах амьсгаа
 const END := ["«Энэ бол Жангарын жинхэнэ аяллын эхлэл байлаа…»", "НЭГДҮГЭЭР БҮЛЭГ", "ТӨГСӨВ"]
 const CREDIT := "Дуу, хөгжим: ElevenLabs (Eleven Music)"
 const NOISE := "float gh(vec2 q){ q = mod(q, 64.); return fract(sin(dot(q, vec2(12.71, 31.17))) * 437.585); } float gn(vec2 q){ vec2 i = floor(q); vec2 f = q - i; f = f * f * (3. - 2. * f); return mix(mix(gh(i), gh(i + vec2(1., 0.)), f.x), mix(gh(i + vec2(0., 1.)), gh(i + vec2(1.)), f.x), f.y); } "
@@ -42,7 +49,7 @@ void fragment(){ vec2 s = UV; float pa = 1280. / 720.; vec2 q = vec2(.5) + (s - 
 	vec2 t = (q - vec2(.5145, .1125)) / vec2(.0880, .0265); float hole = smoothstep(1.06, .92, length(t)) * star; vec2 sq = (q - vec2(.5145, .1125)) * vec2(pa, 1.) * mix(9., 2.2, sky) + vec2(.9, .42); c = mix(c, stars(sq) * 1.25, hole); c = mix(c, stars(vec2(s.x * ar, s.y)), sky);
 	float rv = smoothstep(reveal * 2.4 - .5, reveal * 2.4 - 1.1, length((s - vec2(.533, .78)) * vec2(ar, 1.))) ; c *= mix(rv, 1., step(.999, reveal)); c *= mix(1. - .35 * pow(length((s - .5) * 1.25), 3.), 1., sky); COLOR = vec4(c, 1.); }"
 var D: Node
-var on := false; var line := -1; var t := 0.0; var full := false; var rows: PackedStringArray = []; var said := 0.0; var clock := 0.0; var card := 0.0
+var on := false; var line := -1; var t := 0.0; var full := false; var said := 0.0; var clock := 0.0; var card := 0.0
 var stage := Node3D.new(); var boss: Node3D; var lord: Node3D; var pic := ColorRect.new(); var pict := ShaderMaterial.new(); var open := 0.0; var near := 0.0; var have := false
 var floor_: MeshInstance3D; var shot := ""; var eye := Vector3.ZERO; var spot := Vector3.ZERO; var lens := 24.0
 var turn := 0.0; var fogs: Array = []; var tex: Array = []
@@ -75,7 +82,7 @@ func next() -> void:
 	elif boss.act == "guard" and l[2] == "wake": boss.play("kneel"); boss.t = 2.0
 	if l[2] == "ember": D.duu.song = "tuulch"
 	elif l[2] == "toono": D.duu.song = "end"
-	full = l[1] == ""; rows = D.munkh._wrap(l[1]); boss.hush(); if l[0] == "b": boss.speak(l[1])
+	full = l[1] == ""; boss.hush(); if l[0] == "b": boss.speak(l[1])
 	pic.visible = l[2] in ["ember", "ger", "toono", "card"]; stage.visible = not pic.visible
 	if l[2] in ["toono", "card"] and have: pict.set_shader_parameter("a", tex[1]); pict.set_shader_parameter("b", tex[2])
 	elif have: pict.set_shader_parameter("a", tex[0]); pict.set_shader_parameter("b", tex[0])
@@ -87,14 +94,12 @@ func tap(p: Vector2) -> void:
 	if L()[2] == "card":
 		if card > 5.2 and button().grow(14 * D.u()).has_point(p): finish()
 		return
-	if L()[1] == "": hurry = true; return
-	if t < .1: return
-	if not full: full = true; boss.hush()
-	else: next()
+	if t > .25: next()   # кино: товчгүй, дарвал дараагийн мөр
+func dur() -> float: var l := L(); return l[3] if l[1] == "" else float(SAY.get(l[1], [l[1].length() / 13.0])[0]) + TAIL[l[0]]
 func button() -> Rect2: var k: float = D.u(); return Rect2(D.size.x / 2 - 98 * k, D.size.y - 78 * k, 196 * k, 46 * k)
 func act(d: float) -> void:
 	t += d; clock += d; var l := L(); said += d * (18.0 if l[0] != "k" else 13.0); if not full and said >= l[1].length(): full = true
-	if l[1] == "" and t > l[3]: next(); l = L()
+	if t > dur(): next(); l = L()
 	var how: String = l[2]
 	if stage.visible:
 		if how == "wake" or how == "void": open = move_toward(open, 1.0, d * (0.9 if t > .7 or open > 0.0 else 0.0))
@@ -136,9 +141,11 @@ func draw(ui: Control) -> void:
 	if how == "void":   # бүх юм харлаж, зөвхөн хүйтэн нүд үлдэнэ
 		var a := smoothstep(0.0, 1.5, t) if l[1] == "" else 1.0; ui.draw_rect(Rect2(Vector2.ZERO, S), Color(0, 0, 0, a)); var m := smoothstep(0.0, 1.5, t) if l[1] == "" else 1.0; var W: Array = _seen_eyes(); _eyes(ui, (W[0] as Vector2).lerp(Vector2(S.x / 2, S.y * .40), m), lerpf(W[1], 1.0, m), 1.0, 0.0)
 	if how == "ember": var f := smoothstep(0.0, 1.5, t); _eyes(ui, Vector2(S.x / 2, S.y * .40).lerp(Vector2(S.x * .533, S.y * .80), f * f * (3.0 - 2.0 * f)), 1.0 - .8 * f, 1.0 - smoothstep(1.3, 2.4, t), smoothstep(.25, 1.2, t))
-	if how == "card": _card(ui, k, S); return
-	if l[1] == "": return
-	D.road.box(ui, TAG[l[0]], l[0] in ["b", "u"], rows, l[1].length() if full else int(said), full, t)
+	if how == "card": D.kino.film(ui, maxf(0.0, 1.0 - card * 1.6), ""); _card(ui, k, S); return
+	var z := ""; if l[1] != "":
+		var q: Array = SAY.get(l[1], [0.0]); z = l[1]; for i in range(1, q.size()): if t >= q[i][0]: z = q[i][1]
+		if q[0] > 0.0 and t > q[0] + .45: z = ""
+	D.kino.film(ui, 1.0, z)
 func _seen_eyes() -> Array:   # зурган дээрх нүдний дэлгэцийн байр, хэмжээ
 	var P: Array = lord.seen(); var a: Vector2 = D.at(P[0]); var b: Vector2 = D.at(P[1]); return [(a + b) / 2, a.distance_to(b) / (92.0 * D.u())]
 func _eyes(ui: Control, p: Vector2, z: float, a: float, hot: float) -> void:   # hot 0: эзний хүйтэн цайвар нүд, 1: голомтын улаан цог

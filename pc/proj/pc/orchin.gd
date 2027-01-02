@@ -7,7 +7,7 @@ var env: Environment
 var sun := DirectionalLight3D.new()
 var sky_mat := ShaderMaterial.new()
 var hills := Node3D.new(); var dome := MeshInstance3D.new(); var dm := ShaderMaterial.new()
-var drift := Vector2.ZERO
+var drift := Vector2.ZERO; var low_sun := false
 func _ready() -> void:
 	env = D.env; sky_mat.shader = load("res://pc/sh/tenger.gdshader"); sky_mat.set_shader_parameter("hdri", P.t("tenger.hdr")); sky_mat.set_shader_parameter("turn", TURN / 360.0)
 	var s := Sky.new(); s.sky_material = sky_mat; s.radiance_size = Sky.RADIANCE_SIZE_128; s.process_mode = Sky.PROCESS_MODE_INCREMENTAL; env.sky = s
@@ -45,13 +45,17 @@ func step(d: float) -> void:
 	for l in F.lamps: b = maxf(b, .45 * smoothstep(-1.0, 3.0, l.z - F.here.distance_to(Vector2(l.x, l.y))))
 	day = lerpf(M[0], 1.0, b); open = lerpf(M[1], 1.0, b); lit = lerpf(M[2], 1.0, b); var a: Color = F.sky(); air = a.lerp(HAZE, clampf(day * day * .92 * (1.0 - F.dawn), 0.0, 1.0)); air = air.lerp(Color(.66, .47, .60), F.dawn * .75); var dawn: float = F.dawn
 	RenderingServer.global_shader_parameter_set("day", day); sun.light_energy = 1.95 * lit * (1.0 - .35 * dawn); sun.light_color = Color(1.0, .87, .70).lerp(Color(.80, .78, 1.0), (1.0 - day) * .75).lerp(Color(1.0, .70, .62), dawn * .8)
-	var low: float = D.cam.global_basis.z.y; env.ambient_light_energy = lerpf(1.1, 1.42, day) + .45 * smoothstep(.55, .75, low); var up: bool = low < .62; hills.visible = up and open > .1 and F.visible
+	var dusk: float = F.dusk; var gold := smoothstep(0.0, .40, dusk); var blue := smoothstep(.42, 1.0, dusk)   # төгсгөлийн кино: алтан үдэш -> хүйтэн хөх бүрий
+	if dusk > 0.0: sun.light_energy *= lerpf(lerpf(1.0, 1.05, gold), .30, blue); sun.light_color = sun.light_color.lerp(Color(1.0, .62, .34), gold * .85).lerp(Color(.40, .52, 1.0), blue); air = air.lerp(Color(.90, .64, .44), gold * .6).lerp(Color(.20, .28, .47), blue * .95); low_sun = true; sun.look_at_from_position(Vector3(SUN.x - .25 * gold, SUN.y - .24 * gold + .20 * blue, SUN.z) * 10.0, Vector3.ZERO)
+	elif low_sun: low_sun = false; sun.look_at_from_position(SUN * 10.0, Vector3.ZERO)
+	var low: float = D.cam.global_basis.z.y; env.ambient_light_energy = (lerpf(1.1, 1.42, day) + .45 * smoothstep(.55, .75, low)) * lerpf(lerpf(1.0, .80, gold), .46, blue); var up: bool = low < .62; hills.visible = up and open > .1 and F.visible
 	dome.visible = up and F.visible; var c := air.srgb_to_linear(); var m := Vector4(c.r, c.g, c.b, 1.0 - open)
 	if m.w < .02 and dawn > 0.0: m.w = dawn * .45
-	var now := [m, snappedf(day, .02), snappedf(dawn, .05)]
+	if dusk > 0.0: m.w = maxf(m.w, lerpf(.42 * gold, .80, blue))
+	var now := [m, snappedf(day, .02), snappedf(dawn, .05), snappedf(dusk, .02)]
 	if now != was:
 		was = now; dm.set_shader_parameter("mist", m); for h in hill: h.set_shader_parameter("mist", Vector4(m.x, m.y, m.z, minf(1.0, m.w * 1.05))); h.set_shader_parameter("show", clampf(open * 1.6 - .2, 0.0, 1.0))
-		var t := Color(.62, .56, 1.0).lerp(Color.WHITE, day); var q_ := Vector4(t.r, t.g, t.b, (1.0 - day) * .75)
+		var t := Color(.62, .56, 1.0).lerp(Color.WHITE, day); var q_ := Vector4(t.r, t.g, t.b, (1.0 - day) * .75) if dusk <= 0.0 else Vector4(lerpf(1.0, .42, blue), lerpf(.80, .55, blue), lerpf(.58, 1.0, blue), maxf(gold * .55, blue * .85))
 		if q_.distance_to(cast) > .08: cast = q_; sky_mat.set_shader_parameter("cast", q_)
 	var v := Vector3(air.r, air.g, air.b); for q in F.mats: q.set_shader_parameter("air", v)
 	if F.visible: D.env.background_color = air

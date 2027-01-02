@@ -20,8 +20,8 @@ func _initialize() -> void:
 	for t in a.slice(1): if has_method("t_" + t): print("-- ", t); await call("t_" + t); ok(D.pad.keys, "still keyboard mode")
 	print("release ", not OS.is_debug_build(), " bad ", bad); quit()
 func t_chain() -> void:   # уулзалт -> хаалга -> эзэн -> бичиг -> чөлөөтэй, нэг дор
-	ready_(true, true); D.flee.spared = [-1, 0, 1][int(OS.get_environment("CUT"))]; await by(-1.5, -287.5); await run(D.Field.RIM, .4, 500); ok(D.road.on and D.road.scene == "edge", "edge"); await watch(D.road, "edge"); ok(D.road.scene == "go", "go"); var n := 0
-	while D.road.on and n < 900: await wait(1); n += 1
+	ready_(true, true); D.flee.spared = [-1, 0, 1][int(OS.get_environment("CUT"))]; await by(-1.5, -287.5); await run(D.Field.RIM, .4, 500); ok(D.kino.on and D.kino.scene == "fire", "film"); var n := 0
+	while D.kino.on and n < 9000: await wait(1); n += 1
 	ok(D.coda.on, "coda"); var C: Node3D = D.coda; n = 0
 	while C.on and n < 5000:
 		await wait(1); n += 1; if not C.on: break

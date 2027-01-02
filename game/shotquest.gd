@@ -38,7 +38,7 @@ func win() -> void:   # тулааныг хурдан ялна
 func chase(id: String, most: int) -> float:   # зөвхөн сум, тэмдгийг дагана
 	var k: float = D.u(); var j := Vector2(130 * k, D.size.y - 110 * k); var n := 0; var Q: Control = D.quest; tap(0, j, true); var stood := 0; var shown := false
 	var near: float = STOP.get(id, 0.0)
-	while now() == id and n < most and not D.road.on and not D.coda.on and not D.hongor.on and not D.ard.on and D.hero.position.distance_to(Q.goal().at.call()) > near and not D.munkh.talking() and not D.saga.on and not D.tseej.on and D.trans < 0.0:
+	while now() == id and n < most and not D.road.on and not D.kino.on and not D.coda.on and not D.hongor.on and not D.ard.on and D.hero.position.distance_to(Q.goal().at.call()) > near and not D.munkh.talking() and not D.saga.on and not D.tseej.on and D.trans < 0.0:
 		if busy(): tap(0, j, false); await talk(); tap(0, j, true)   # замд тааралдах жижиг үзэгдэл
 		if D.using() == D.davaa and D.quest.crosses(): D.do("use"); continue
 		var c: Vector2 = D.at(D.hero.position + Vector3(0, 0.5, 0)); var w := Vector2.ZERO
@@ -77,7 +77,7 @@ func order() -> void:
 	D.foes.all[-2].on = false; D.foes.all[-2].wait = 1e9
 	ok(now() == "tseej" and Q.line() == "Алтанцээжтэй уулз", "next: " + Q.line()); await chase("tseej", 6000); ok(D.tseej.on and not Q.visible, "met Altantseej, hidden in the talk"); await riddle(); ok(D.tseej.done, "riddle solved"); await wait(10); ok(Q.said == "Алтанцээжтэй уулз", "ticked"); await wait(200)
 	await chase("avarga", 9000); await talk(); await win(); await wait(30); ok(now() == "stone" and Q.said == "Ойн аваргыг ол", "last one ticked"); await wait(100); ok(Q.line() == "Нээгдсэн замаар яв", Q.line()); await smash(); await wait(200)
-	ok(now() == "rim" and Q.line() == "Ойн зах руу гар", Q.line()); await chase("rim", 6000); ok(D.road.on and D.road.scene == "edge", "they wait at the edge"); await talk(12000); await wait(20); ok(D.road.ended and now() == "end" and D.field.visible, "chapter over"); await wait(100); ok(Q.line() == "Нэгдүгээр бүлэг төгслөө", "all done line"); await shoot("end"); await wait(420); ok(Q.line() == "", "then nothing")
+	ok(now() == "rim" and Q.line() == "Ойн зах руу гар", Q.line()); await chase("rim", 6000); ok(D.kino.on and D.kino.scene == "fire", "they wait by the fire"); await talk(12000); await wait(20); ok(D.road.ended and now() == "end" and D.field.visible, "chapter over"); await wait(100); ok(Q.line() == "Нэгдүгээр бүлэг төгслөө", "all done line"); await shoot("end"); await wait(420); ok(Q.line() == "", "then nothing")
 func smash() -> void:   # том чулуу: сумыг дагаж очоход үндэс өргөнө
 	var n := 0; while D.hero.position.distance_to(D.quest.goal().at.call()) > 2.4 and n < 12 and not D.road.on: await chase_to("stone", 2.3); n += 1
 	await wait(460); ok(D.road.broken and not D.road.on, "stone is aside")

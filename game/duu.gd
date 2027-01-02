@@ -172,16 +172,16 @@ func _soon(n: String) -> void: if js and not last.has("~" + n): last["~" + n] = 
 func _music(d: float) -> void:
 	slow -= d; if slow > 0.0 or hush > 0: return
 	slow = 0.2; var m := music(); var paused: bool = D.menu.on or D.bag.open; var F: Script = D.Field; var hot: bool = m in ["fight", "boss", "suuder"]
-	for n in MAP.MUSIC: _want(n, (0.35 if paused or D.flee.on else 1.0) if n == m else 0.0, 0.5 if hot else 2.8)
+	for n in MAP.MUSIC: _want(n, (0.35 if paused or D.flee.on else .55 if D.kino.on else 1.0) if n == m else 0.0, 0.5 if hot else 2.8)
 	_soon("fight"); if m == "none": _soon("boss")
 	var p: Vector3 = D.hero.position; var q := Vector2(p.x, p.z); var out: bool = not D.fight and not D.coda.on; var w := [99.0, 99.0]
 	for W in F.map.water: var s: PackedFloat32Array = W[1]; var big := int(W[0] > 1.5); for i in range(0, s.size() - 1, 8 if big else 24): w[big] = minf(w[big], q.distance_to(Vector2(s[i], s[i + 1])) - float(big))
 	var land: bool = q.y < F.LAND.end.y + 1.0 and q.y > F.LAND.position.y; var healed: bool = D.road.awake; var wl: float = 0.0 if healed else F.wilt(q.y); var ger: bool = D.ger.on and D.ger.inside.visible
 	var k := (0.0 if not out else .45 if D.f3.on else .25 if ger else .45 if m == "none" else 1.0); var gol := pow(clampf(1.0 - w[1] / 15.0, 0.0, 1.0), 1.4); var bog := pow(clampf(1.0 - (q.distance_to(F.SWAMP) - 3.5) / 8.0, 0.0, 1.0), 1.3) if land else 0.0; var calm_ := k * (1.0 - .65 * maxf(gol, bog))   # усны дэргэд бусад нь намдана
 	var hill: float = smoothstep(1.0, 3.4, p.y); var raft: bool = out and (D.davaa.on and D.davaa.scene == "sal" or D.gol.on and D.gol.phase == "go")
-	var L := {"shuvuu": calm_ * (.35 if land else .9 * (1.0 - smoothstep(.08, .30, wl)) * (1.0 - .5 * hill)), "salhi": calm_ * ((.30 if land else .40) + .45 * hill) + (.20 * k if D.salhi.g >= 0.0 else 0.0), "har": calm_ * (0.0 if land else .75 * smoothstep(.30, .60, wl) * (.4 if tea else 1.0)),
+	var L := {"shuvuu": calm_ * (.35 if land else .9 * (1.0 - smoothstep(.08, .30, wl)) * (1.0 - .5 * hill)), "salhi": calm_ * ((.30 if land else .40) + .45 * hill) + (.20 * k if D.salhi.g >= 0.0 else 0.0) + (.45 if D.kino.on and D.kino.GATE.has(D.kino.key()) else 0.0), "har": calm_ * (0.0 if land else .75 * smoothstep(.30, .60, wl) * (.4 if tea else 1.0)),
 		"gol": k * .95 * gol * (.6 if raft else 1.0), "gorhi": k * .8 * pow(clampf(1.0 - w[0] / 9.0, 0.0, 1.0), 1.5), "sal": .9 if raft else 0.0, "namag": k * .9 * bog,
-		"gal": .7 if ger and D.ger.fire.visible else (.7 * clampf(1.0 - q.distance_to(F.FIRE) / 6.0, 0.0, 1.0) if out else (.6 if D.coda.on and D.coda.pic.visible and D.coda.L()[2] != "card" else 0.0)),
+		"gal": (0.0 if D.kino.GATE.has(D.kino.key()) else .8) if D.kino.on and D.kino.scene == "fire" else .7 if ger and D.ger.fire.visible else (.7 * clampf(1.0 - minf(q.distance_to(F.FIRE), q.distance_to(D.kino.GAL) if D.kino.camp else 99.0) / 6.0, 0.0, 1.0) if out else (.6 if D.coda.on and D.coda.pic.visible and D.coda.L()[2] != "card" else 0.0)),
 		"zurh": 0.0 if paused or D.over > 0.0 or not (D.fight or D.f3.on) or D.hp <= 0.0 or D.flee.on or D.saga.on else 1.0 * (1.0 - smoothstep(.22, .34, D.hp / D.bag.stat("hp"))),
 		"mori": 0.0 if paused or not D.hongor.horse.visible or D.hongor.horse.gait != "gallop" else (.9 if D.fight else near(D.hongor.horse.position, 14.0))}
 	for n in L: _want(n, snappedf(L[n], .01), .25 if n == "mori" else .6 if n in ["zurh", "sal"] or n == "salhi" and D.salhi.g >= 0.0 else 1.6)

@@ -167,14 +167,15 @@ func mark() -> void:   # газрын зураг дээр: тайраагүй т
 	var p := at(F.NET) + Vector3(0, 1.65, 0); if p.distance_to(D.hero.position) < 8.0 and not D.cam.is_position_behind(p): D._text("!", D.at(p + Vector3(0, 0.04 * sin(Time.get_ticks_msec() * 0.005), 0)), 26, YELLOW)
 
 # ---- сүүлийн тулаан, 2-р үе (docs/ZOHIOL.txt 8): saga.gd "aid1" (мориноосоо үсэрч, хоёр сэлмээрээ үндсийг тулна) -> тоглогч үндсээ тасална -> "aid2" (өвдөглөнө, бэлэг)
-# aid: ready аварга Жангарыг ороохыг хүлээнэ, scene үзэгдэлд, brace бүдүүн үндсийг тулж байна, rest ард нь өвдөглөсөн, grip 3-р үед мөчрийг барьсан (яаран буцсан бол)
+# aid: ready аварга Жангарыг ороохыг хүлээнэ, scene үзэгдэлд, brace бүдүүн үндсийг тулж байна, rest ард нь өвдөглөсөн, grip 3-р үед мөчрийг барьсан (яаран буцсан бол), fling шидэгдэж байна, out өвсөн дээр ухаангүй (тулаан дуустал; kino.gd "wake" сэрээнэ)
 const TAPS := 8                      # **Түр**: үндсээ хэдэн даралтаар таслах
 const GRIP := 4.6                    # **Түр**: мөчрийг хэдэн сек барих
+const WARD := {"uarmL": Vector3(-80, 30, 0), "farmL": Vector3(-70, 0, 0), "uarmR": Vector3(-80, -30, 0), "farmR": Vector3(-70, 0, 0), "chest": Vector3(-8, 0, 0)}   # гараараа хаах
 const HOLD_OUT := {"uarmL": Vector3(-74, 14, 0), "farmL": Vector3(-34, 0, 0), "handL": Vector3(-20, 0, 0)}   # бэлэг сунгах
 var mz := 0.0                       # тулааны доторх үзэгдлийн шугам: x дагуу, z = mz (boss4.gd MID)
 func fight_begin() -> void:
 	mz = D.f3.mid.z
-	horse.visible = false; body.visible = false; gripped = false
+	horse.visible = false; body.visible = false; gripped = false; body.place("", 99.0); body.face.shut = false
 	aid = "ready" if saved() and D.mob.kind == "avarga" else ""; at_ = 0.0; if aid == "": return
 	if away or freed: _vanish()   # замдаа хүмүүсээ хүргэчихсэн
 	horse.land = Callable(); horse.root.rotation.x = 0.0; body.land = Callable(); body.ride = true; ride = 1.0
@@ -184,6 +185,7 @@ func can_grip() -> bool: return aid == "rest" and not gift() and not gripped
 func fight_end() -> void:
 	if aid == "": return
 	aid = ""; _clear_roots(); if sword: sword.queue_free(); sword = null
+	body.place("", 99.0); body.face.shut = false
 	horse.land = F.height; body.land = F.height; body.ride = false; ride = 0.0; body.armed = false; body.act_name = ""; body.rush = 0.0; body.lift = 0.0; body.gesture({}); body.tip = Vector3.ZERO; body.face.hush(); _seen()
 func _clear_roots() -> void:
 	for r in thin: r.n.queue_free()
@@ -196,12 +198,23 @@ func fight_step(d: float) -> void:
 		"rest":
 			if D.over > 0.0 and D.mhp <= 0.0: body.face.mood = "smile"
 			body.step(d); horse.vel = 0.0; horse.step(d)
+		"fling", "out": _flung(d); body.step(d); if horse.visible: horse.vel = 0.0; horse.step(d)
 		"grip":
 			var a: Vector3 = m.global_basis.z * Vector3(1, 0, 1); var p: Vector3 = m.position + a.normalized() * 1.45; var f := smoothstep(0.0, .42, at_); body.position = from_.lerp(p, f); body.lift = .9 * sin(f * PI); body.rotation.y = lerp_angle(body.rotation.y, atan2(-a.x, -a.z), 1.0 - exp(-d * 12.0))
 			if f >= 1.0 and body.act_name != "cross": body.act("cross"); D.foes.shake(.9); D.foes.dust(p.x, p.z); D.sparks.append([p + Vector3(0, 1.0, 0), 0.0]); D.duu.play("clank", 1.0, .8)
 			if f >= 1.0: body.position.x += .010 * sin(at_ * 52.0)
-			body.step(d); horse.step(d); if m.act != "pinned" and at_ > .6: _rest()
+			body.step(d); horse.step(d); if m.act != "pinned" and at_ > .6: _fling()
 func grip() -> void: aid = "grip"; gripped = true; at_ = 0.0; from_ = body.position; body.act_name = ""; body.face.mood = "angry"
+func _lair() -> Vector3: var o := Vector3(side * .80, 0, -.60); var p: Vector3 = D.f3.mid + o * (D.f3.R - 1.15); return Vector3(p.x, F.height(p.x, p.z), p.z)   # шидэгдэж унах өвс
+func _fling() -> void:   # хөөрнө: тоос, навч, сүүдэр доргино
+	var keep := aid == "scene"; aid = "scene" if keep else "fling"; at_ = 0.0; fly = 0; from_ = body.position; body.gesture({}); body.act_name = ""; body.shine = 0.0; body.place("lie", 4.2); body.face.hush(); body.face.mood = "wow"
+	D.foes.shake(1.6); D.punch = 1.0; D.foes.dust(from_.x, from_.z); D.sparks.append([from_ + Vector3(0, .8, .15), 0.0]); D.duu.play("slam", 1.0, .9); D.duu.play("swing_big", .9); for q in 5: D.fx.burst(from_ + Vector3(0, .3 + q * .15, 0), Vector3(side * .8, .8, -.5), "navch", 4, 2.0)
+func _flung(d: float) -> void:   # нум татаж нисээд, нэг ойж, гулсаж зогсоно
+	var b := _lair(); var w := b - from_; var f := at_ / .78
+	if f < 1.0: body.position = from_ + w * (.86 * f); body.lift = 1.22 * sin(f * PI) + .25 * (1.0 - f); body.rotation.y += side * d * 6.5 * (1.0 - f * .5); body.vel = 0.0; return
+	if fly == 0: fly = 1; body.armed = false; body.face.mood = "calm"; body.face.shut = true; D.foes.shake(1.0); D.foes.dust(body.position.x, body.position.z); D.duu.play("land", 1.0, .6); D.duu.play("leaf", .8, .9); for q in 4: D.fx.burst(body.position + Vector3(0, .1, 0), Vector3(cos(q * 1.6), .9, sin(q * 1.6)), "navch", 5, 1.5)
+	var g := clampf((at_ - .78) / .42, 0.0, 1.0); body.position = from_ + w * lerpf(.86, 1.0, 1.0 - pow(1.0 - g, 2.0)); body.lift = .20 * sin(g * PI); body.rotation.y += side * d * 2.6 * (1.0 - g); body.vel = 0.0; if g >= 1.0: body.lift = 0.0; if aid == "fling": aid = "out"
+var fly := 0
 func _rest() -> void:   # ард, хажууд нь морь нь
 	aid = "rest"; at_ = 0.0; var c: Vector3 = D.f3.mid; var o := Vector3(side * .80, 0, -.60); var g := func(r: float, z: float) -> Vector3: var p: Vector3 = c + o * r + Vector3(z, 0, 0); return Vector3(p.x, F.height(p.x, p.z), p.z)
 	body.ride = false; body.position = g.call(D.f3.R - .7, 0.0); body.rotation.y = atan2(-o.x, -o.z); body.lift = 0.0; body.vel = 0.0; body.gesture({}); body.tip = Vector3.ZERO; body.armed = true; body.act("kneel"); body.act_t = 9.0; body.face.hush(); body.face.mood = "calm"; body.visible = true
@@ -224,10 +237,17 @@ func _drop_sword() -> void:   # гараас нь унасан сэлэм: дү�
 	elif b.size.z > b.size.x: hub.rotation = Vector3(0, PI / 2, 0)
 func aid_enter(k: String) -> void:   # мөр солигдоход
 	at_ = 0.0; beat = 0
+	if k in ["bold", "cut", "cross", "beg", "kneel"]:   # өмнөх хэсгийг дарж алгассан бол: газар дээрээ зогссон, үндэс тасарсан байна
+		if body.ride or body.lift > 0.0 or body.act_name == "draw" and absf(body.position.x - post) > .05: _stand(); horse.visible = false
+		if D.saga.name_ == "aid2":
+			D.unbind(); if thick: _shatter()
+			for r in thin: if r.dead < 0.0: r.dead = 0.0
+			if k == "bold" and body.act_name == "cross": body.act_name = ""; body.shine = 0.0
 	match k:
 		"vain": D.munkh.body.armed = true; D.munkh.body.gesture(D.sling.AIM); D.munkh.body.face.mood = "angry"; stone = null
 		"ride": horse.position = Vector3(D.hero.position.x + side * 7.2, 0, mz - .95); run = Vector3(-side, 0, 0); horse.rotation.y = -side * PI / 2; horse.gait = "gallop"; horse.visible = true; body.visible = true; body.ride = true; body.armed = false; body.act_name = ""; body.face.mood = "angry"; body.rush = 1.0; body.spr.clear(); body.lift = 0.0
 		"kneel": body.act("kneel")
+		"down": at_ = 9.0
 		"offer":   # зүүн сэлмээ үүрээд, өврөөсөө жижиг боодол гаргана
 			body.gesture(HOLD_OUT); body.part.swordL.visible = false; body.part.hiltL.visible = true; parcel = Node3D.new(); body.sk.add_child(parcel)
 			for w in [[.052, Color(.80, .52, .24), Vector3.ZERO], [.020, Color(.86, .22, .16), Vector3(0, .05, 0)]]: var n := MeshInstance3D.new(); var b := SphereMesh.new(); b.radius = w[0]; b.height = w[0] * 1.7; b.radial_segments = 12; b.rings = 6; n.mesh = b; var q := StandardMaterial3D.new(); q.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; q.albedo_color = w[1]; n.material_override = q; n.position = w[2]; parcel.add_child(n)
@@ -276,6 +296,16 @@ func aid_step(k: String, t: float, d: float) -> void:
 			if beat == 2 and t > .55: beat = 3; for r in thin: r.dead = 0.0
 			if beat == 3 and t > .62: beat = 4; _shatter()
 			if beat >= 4 and t > .75 and body.act_name == "cross": body.act_name = ""; body.shine = 0.0
+		"fling":
+			if beat == 0: beat = 1; body.act_name = ""; D.duu.play("avarga_s", .8)
+			if beat == 1: body.face.mood = "wow"; body.rotation.y = lerp_angle(body.rotation.y, -side * PI / 2, 1.0 - exp(-d * 9.0)); if t > .30: body.gesture(WARD)
+			if beat == 1 and t > .62: beat = 2; m.play("sweep"); D.duu.play("swing_big", 1.0, .7)
+			if beat == 2 and t > .74: beat = 3; _fling(); M.face.mood = "scared"; h.face.mood = "angry"
+			if beat == 3: _flung(d); var v := body.position - h.position; h.rotation.y = lerp_angle(h.rotation.y, atan2(v.x, v.z), 1.0 - exp(-d * 5.0)); v = body.position - M.position; M.rotation.y = lerp_angle(M.rotation.y, atan2(v.x, v.z), 1.0 - exp(-d * 8.0))
+		"down":
+			if beat == 0: beat = 1; if fly == 0: _fling(); body.place("lie", 99.0)
+			at_ = maxf(at_, 9.0); _flung(d); var v: Vector3 = body.position - m.position; body.rotation.y = atan2(v.x, v.z) - side * 1.25
+			if t > .9: h.rotation.y = lerp_angle(h.rotation.y, -side * PI / 2, 1.0 - exp(-d * 9.0)); h.face.mood = "angry"
 		"charm": if t > .25 and beat == 0: beat = 1; D.hp = D.bag.stat("hp"); D.duu.play("done", .9); D.nums.append([h.position + Vector3(0, .95, 0), "Амь дүүрэн", 0.0, Color(.6, 1.0, .5)])
 	if k in ["cross", "brace"] and body.act_name == "cross" or k == "throw" or k == "" and body.act_name == "cross": _tremble()
 	_roots(d); if k != "ride": body.vel = 0.0
@@ -296,7 +326,10 @@ func aid_done(n: String) -> void:   # дууссан: үлдэх төлөв
 		D.bind(TAPS); D.mob.play("hold"); D.foes.call_out("Цохих дарж үндсээ тасал!" if not D.pad.keys else "Цохиж үндсээ тасал!")
 	else:
 		if gift(): D.hp = D.bag.stat("hp")
-		D.unbind(); _clear_roots(); _rest(); D.foes.call = ["", 9.0]; D.mob.play("stun"); D.mob.daze = 1.6; D.f3.cool = 1.0
+		D.unbind(); _clear_roots(); if not gift(): _rest()
+		else: aid = "out"; if fly == 0: _fling(); aid = "fling"
+		if gift(): at_ = 9.0; body.place("lie", 99.0); body.rotation.y = atan2(_lair().x - D.mob.position.x, _lair().z - D.mob.position.z) - side * 1.25; h.rotation.y = -side * PI / 2
+		D.foes.call = ["", 9.0]; D.mob.play("stun"); D.mob.daze = 1.6; D.f3.cool = 1.0
 # үндэс: нимгэн нь ургаж, цавчуулна; бүдүүн нь дээрээс буун дарна
 func _grow(x: float, z: float) -> void: var n: Node3D = D.foes._thing("root", Vector3(post - side * x, -1.2, mz + z)); n.scale = Vector3.ONE * randf_range(.62, .80); n.rotation = Vector3(0, randf() * TAU, side * .25); thin.append({"n": n, "t": 0.0, "dead": -1.0}); D.duu.play("creak", .5, 1.3)
 func _chop(i: int) -> void:
@@ -323,6 +356,8 @@ func aid_view(k: String, who: String) -> Array:   # [хараа, зай, эрг�
 		"throw": return [Vector3(h.x + s * .12, .84, mz), 4.7, -20.0 * s, 6.0]
 		"loose": return [Vector3(h.x - s * .45, .85, mz), 5.0, -8.0 * s, 6.0]
 		"kneel", "offer": return [q + Vector3(s * .10, .62, 0), 2.9, -40.0 * s, 2.0]
+		"fling": return [Vector3(lerpf(h.x, post, .5) + s * (.2 + (1.1 * smoothstep(0.0, .66, at_) if beat >= 3 else 0.0)), 1.0 + .25 * float(beat >= 3), mz - .3), 6.3, 24.0 * s, 4.0]
+		"down": var p := _lair(); var v: Vector3 = p - D.mob.position; return [(p + D.kino.head(body)) * .5 + Vector3(0, .36, 0), 2.25 + .22 * minf(D.saga.t, 2.0), rad_to_deg(atan2(v.x, v.z)) + 7.0 * s, 9.0]
 		"charm": return [h + Vector3(-s * .3, .72, 0), 3.3, -30.0 * s, 4.0]
 	return [Vector3(h.x, .8, mz), 5.0, 0.0, 5.0]
 func fight_draw(ui: Control) -> void:   # сахиус: амь нөхөгдөх мөчид алтан цагираг

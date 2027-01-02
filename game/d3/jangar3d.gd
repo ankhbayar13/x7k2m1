@@ -65,6 +65,29 @@ var hold_on := false
 var tip := Vector3.ZERO     # толгойн нэмэлт эргэлт: ярианд харах зүг, дохих
 var land := Callable()   # land.call(x, z) -> газрын өндөр; өгвөл хөл налууг дагана. Дүрийн position.y нь голын доорх газрын өндөр байна
 
+# суух, хэвтэх (kino.gd): place("нэр") руу гөлгөр шилжинэ, place("") бол босно. suu: намхан суудалд хоёр хөлөө дэлгэж, sul: нэг хөлөө урагшлуулж, lie: дээшээ харж хэвтсэн, up: өндийж суусан, lean: нэг өвдөг дээрээ сэлмээ тулсан
+var sit := ""; var sit_w := 0.0; var sit_k := 1.0; var sit_v := 1.6; var sit_from := {}
+const SIT_ := {
+	"suu": {"pelvis": Vector3(-4, 0, 0), "belly": Vector3(8, 0, 0), "chest": Vector3(8, 0, 0), "thighL": Vector3(-78, 0, 50), "shinL": Vector3(106, 0, 0), "footL": Vector3(-14, 0, 0), "thighR": Vector3(-78, 0, -50), "shinR": Vector3(106, 0, 0), "footR": Vector3(-14, 0, 0), "skF": Vector3(-70, 0, 0), "skB": Vector3(4, 0, 0), "skL": Vector3(-30, 0, 44), "skR": Vector3(-30, 0, -44), "uarmL": Vector3(-34, 0, 12), "farmL": Vector3(-30, 0, 0), "uarmR": Vector3(-34, 0, -12), "farmR": Vector3(-30, 0, 0)},
+	"sul": {"pelvis": Vector3(-6, 0, 0), "belly": Vector3(6, 0, 0), "chest": Vector3(6, 0, 0), "thighL": Vector3(-84, 0, 26), "shinL": Vector3(72, 0, 0), "footL": Vector3(8, 0, 0), "thighR": Vector3(-80, 0, -50), "shinR": Vector3(112, 0, 0), "footR": Vector3(-14, 0, 0), "skF": Vector3(-72, 0, -6), "skB": Vector3(4, 0, 0), "skL": Vector3(-36, 0, 24), "skR": Vector3(-30, 0, -46), "uarmL": Vector3(-38, 0, 12), "farmL": Vector3(-24, 0, 0), "uarmR": Vector3(-26, 0, -14), "farmR": Vector3(-38, 0, 0)},
+	"lie": {"pelvis": Vector3(-86, 0, 6), "belly": Vector3(-4, 0, 0), "chest": Vector3(-4, 0, 0), "head": Vector3(2, 26, 0), "thighL": Vector3(-34, 0, 12), "shinL": Vector3(58, 0, 0), "footL": Vector3(10, 0, 0), "thighR": Vector3(-2, 0, -10), "shinR": Vector3(6, 0, 0), "footR": Vector3(20, 0, -14), "skF": Vector3(-14, 0, 0), "skB": Vector3(0, 0, 0), "skL": Vector3(0, 0, 12), "skR": Vector3(0, 0, -12), "uarmL": Vector3(4, 0, 74), "farmL": Vector3(-20, 0, 0), "uarmR": Vector3(0, 0, -112), "farmR": Vector3(-30, 0, 0)},
+	"up": {"pelvis": Vector3(-26, 0, 0), "belly": Vector3(10, 0, 0), "chest": Vector3(12, 0, 0), "head": Vector3(-4, 0, 0), "thighL": Vector3(-96, 0, 14), "shinL": Vector3(92, 0, 0), "footL": Vector3(10, 0, 0), "thighR": Vector3(-62, 0, -18), "shinR": Vector3(20, 0, 0), "footR": Vector3(16, 0, 0), "skF": Vector3(-62, 0, 0), "skB": Vector3(10, 0, 0), "skL": Vector3(-30, 0, 20), "skR": Vector3(-30, 0, -20), "uarmL": Vector3(46, 0, 22), "farmL": Vector3(-8, 0, 0), "handL": Vector3(-50, 0, 0), "uarmR": Vector3(-50, 30, -8), "farmR": Vector3(-116, 0, 0)}}
+func place(n: String, v := 1.6) -> void:   # v: секундэд хэдэн удаа шилжих
+	if n == "": sit_v = v; sit_k = -1.0; return
+	sit_from = P.duplicate(); sit = n; sit_k = 0.0; sit_v = v
+func _sitting(d: float) -> void:
+	if sit == "": return
+	if sit_k < 0.0:
+		sit_w = move_toward(sit_w, 0.0, d * sit_v); if sit_w <= 0.0: sit = ""
+		return
+	sit_k = minf(1.0, sit_k + d * sit_v); sit_w = 1.0
+func _seated() -> void:
+	var S: Dictionary = SIT_[sit]; var a := sin(t * 1.9) * .8; var k := smoothstep(0.0, 1.0, sit_k) if sit_k >= 0.0 else 1.0; var w := smoothstep(0.0, 1.0, sit_w)
+	for b in rest:
+		if not S.has(b) and not sit_from.has(b): continue
+		var e: Vector3 = S.get(b, Vector3.ZERO if sit_k < 1.0 else P.get(b, Vector3.ZERO)); if b in ["chest", "uarmL", "uarmR"]: e.x += a
+		if k < 1.0: e = (sit_from.get(b, Vector3.ZERO) as Vector3).lerp(e, k)
+		P[b] = (P.get(b, Vector3.ZERO) as Vector3).lerp(e, w)
 func _file() -> String: return "res://d3/jangar.glb"   # munkh3d.gd эдгээрийг өөрчилнө
 func _who() -> String: return "jangar"
 func _whole() -> Array: return ["body", "deel", "har"]
@@ -104,7 +127,7 @@ func busy() -> bool: return act_name != ""
 func _process(d: float) -> void: step(minf(d, 0.05) * speed)
 func step(d: float) -> void:
 	t += d; var hz := lerpf(1.15, 1.62, clampf((vel - WALK) / (RUN - WALK), 0.0, 1.0)) * clampf(vel / WALK, 0.55, 1.0); ph = fposmod(ph + d * hz, 1.0) if vel > 0.02 else ph
-	_act(d); face.step(d); hold_w = move_toward(hold_w, 1.0 if hold_on else 0.0, d * 4.5)
+	_act(d); _sitting(d); face.step(d); hold_w = move_toward(hold_w, 1.0 if hold_on else 0.0, d * 4.5)
 	pose(d)
 
 # ---- хувиргалт
@@ -133,6 +156,7 @@ func pose(d := 0.0) -> void:
 	if duck > 0.01: _mix(_duck, duck)
 	if climb != "": _climb()
 	elif lift > 0.01: _mix(_jump, clampf(lift * 9.0, 0.0, 1.0))
+	if sit_w > 0.0: _seated()
 	if act_name != "": _action()
 	if hold_w > 0.0:
 		var hw := smoothstep(0.0, 1.0, hold_w)
@@ -147,7 +171,7 @@ func pose(d := 0.0) -> void:
 		sk.set_bone_pose_rotation(rest[b], Quaternion.from_euler(e * (PI / 180.0)))
 	if act_name in ["sheath", "draw"] and _who() == "jangar": _saya()
 	if climb != "" or act_name == "vault": sk.set_bone_pose_position(rest.pelvis, sk.get_bone_rest(rest.pelvis).origin + O); return
-	if land.is_valid() and lift < 0.05 and not act_name in ["roll", "down"]: _slope()
+	if land.is_valid() and lift < 0.05 and not act_name in ["roll", "down"] and sit_w < .05: _slope()
 	_ground()
 # ---- хуй: зүүн гар нь хуйн амыг барьж, сэлэм хуйн тэнхлэгийн дагуу л гулсана. SAYA: гарт байгаа сэлмийг хуйндаа бүрэн орсон байранд нь тавих хувиргалт (загвараас хэмжсэн, алдаагүй)
 static var SAYA := Transform3D(Basis(Vector3(-.98546, .11497, -.12511), Vector3(.16632, .80343, -.5717), Vector3(.03478, -.58419, -.81087)), Vector3(-.11458, .2532, .30604))
@@ -210,6 +234,8 @@ func _ground() -> void:
 		for p in [Vector3(0, -0.055, -0.05), Vector3(0, -0.055, 0.125)]: lo = minf(lo, _low(g * p))
 	if act_name in ["roll", "down"]:   # өнхрөх, унахад толгой, нуруу, суудал ч газарт хүрнэ
 		for w in [["head", Vector3(0, 0.25, -0.04)], ["head", Vector3(0, 0.16, -0.13)], ["chest", Vector3(0, 0.10, -0.09)], ["chest", Vector3(0, 0.0, -0.09)], ["pelvis", Vector3(0, 0.0, -0.09)], ["farmL", Vector3(0, -0.05, 0)], ["farmR", Vector3(0, -0.05, 0)]]: lo = minf(lo, _low(sk.get_bone_global_pose(rest[w[0]]) * (w[1] as Vector3)))
+	elif sit_w > 0.0:
+		for w in [["pelvis", Vector3(0, -.062, -.075)], ["pelvis", Vector3(.06, -.062, -.05)], ["pelvis", Vector3(-.06, -.062, -.05)], ["pelvis", Vector3(0, .0, -.085)], ["chest", Vector3(0, .05, -.09)], ["head", Vector3(0, .16, -.12)]] if sit in ["lie", "up"] else []: lo = minf(lo, _low(sk.get_bone_global_pose(rest[w[0]]) * (w[1] as Vector3)))
 	var to := base + O + Vector3(0, air - lo + lift, 0)
 	if act_name == "flip":   # агаарт хөлөөр биш, биеийн төвөөр (аарцгаас дээш) эргэнэ
 		var f := act_t / LEN.flip; var c := Vector3(0, 0.12, 0.05); var mid := base + O + Vector3(0, lift, 0) + c - Quaternion.from_euler(Vector3(deg_to_rad((P.pelvis as Vector3).x), 0, 0)) * c

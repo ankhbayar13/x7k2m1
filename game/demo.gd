@@ -57,7 +57,7 @@ var tseej: Node3D             # Алтанцээж: яриа, сүүдрийн �
 var hongor: Node3D            # Хонгор, морь, баригдсан хүмүүс (hongor.gd)
 var power: Node3D            # «Хүч» товч: хүчтэй сэлмийн цохилт (power.gd)
 var road: Node3D             # ой сэргэх, хаалт чулуу, ойн зах (road.gd)
-var mur: Node3D; var ger: Node3D; var naimaa: Node3D; var gol: Node3D; var ard: Node3D               # Хонгорын хавцлын ам, хүмүүсийг хүргэх (ard.gd)
+var mur: Node3D; var ger: Node3D; var naimaa: Node3D; var gol: Node3D; var ard: Node3D; var kino: Node3D               # Хонгорын хавцлын ам, хүмүүсийг хүргэх (ard.gd)
 var gurav: Node3D   # эхний 4 оньсого, наймаачин
 var ovoo: Node3D; var shagai: Node3D; var jil: Node3D; var aya: Node3D; var haalga: Node3D; var chad: Node3D; var nuuts: Node3D; var garalt: Node3D           # жижиг мангас анх гарч ирэх үзэгдэл
 var ach: Node3D   # сахиулын нутаг: оньсого 5-8 (nutag.gd-ээс удамшина), дөрвөн дэнтэй хаалга
@@ -141,7 +141,7 @@ func _ready() -> void:
 	field = Field.new(); field.env = env; add_child(field); arena = Arena.new(); add_child(arena); hero = J.new(); add_child(hero); hero.set_process(false); hero.land = Field.height; hero.position = field.solve(Vector3(0.9, 0, -0.7))
 	foes = Foes.new(); foes.D = self; add_child(foes); mob = foes.all[0]
 	bi = load("res://bichees.gd").new(); bi.D = self; add_child(bi); hud = load("res://huree.gd").new(); hud.D = self; add_child(hud); bag = Bag.new(); bag.D = self; add_child(bag); uge = load("res://uge.gd").new(); uge.D = self; add_child(uge); munkh = Munkh.new(); munkh.D = self; add_child(munkh); sling = Sling.new(); sling.D = self; add_child(sling)
-	chad = load("res://chadvar.gd").new(); chad.D = self; add_child(chad); nuuts = load("res://nuuts.gd").new(); nuuts.D = self; flee = Flee.new(); flee.D = self; add_child(flee); saga = Saga.new(); saga.D = self; add_child(saga); tseej = Tseej.new(); tseej.D = self; add_child(tseej); hongor = Hongor.new(); hongor.D = self; add_child(hongor); power = Power.new(); power.D = self; add_child(power); road = Road.new(); road.D = self; add_child(road); signs = Signs.new(); signs.D = self; add_child(signs); coda = Coda.new(); coda.D = self; mur = _part("mur"); ger = _part("ger"); naimaa = _part("naimaa"); gol = _part("gol"); gurav = _part("gurav"); ovoo = _part("ovoo5"); shagai = _part("shagai"); jil = _part("jil"); aya = _part("ayalguu"); haalga = _part("haalga"); ach = _part("ach"); garalt = _part("garalt"); ard = _part("ard"); coil = foes._thing("coil", Vector3.ZERO); coil.visible = false
+	chad = load("res://chadvar.gd").new(); chad.D = self; add_child(chad); nuuts = load("res://nuuts.gd").new(); nuuts.D = self; flee = Flee.new(); flee.D = self; add_child(flee); saga = Saga.new(); saga.D = self; add_child(saga); tseej = Tseej.new(); tseej.D = self; add_child(tseej); hongor = Hongor.new(); hongor.D = self; add_child(hongor); power = Power.new(); power.D = self; add_child(power); road = Road.new(); road.D = self; add_child(road); signs = Signs.new(); signs.D = self; add_child(signs); coda = Coda.new(); coda.D = self; mur = _part("mur"); ger = _part("ger"); naimaa = _part("naimaa"); gol = _part("gol"); gurav = _part("gurav"); ovoo = _part("ovoo5"); shagai = _part("shagai"); jil = _part("jil"); aya = _part("ayalguu"); haalga = _part("haalga"); ach = _part("ach"); garalt = _part("garalt"); ard = _part("ard"); kino = _part("kino"); coil = foes._thing("coil", Vector3.ZERO); coil.visible = false
 	trail = MeshInstance3D.new(); trail.mesh = ImmediateMesh.new(); trail.material_override = _mat("shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never; varying vec4 vc; void vertex(){ vc = COLOR; } void fragment(){ float e = smoothstep(.62, .90, UV.y); float a = smoothstep(0., .45, UV.y) * (1. - smoothstep(.97, 1., UV.y)); ALBEDO = mix(vc.rgb, vec3(1.), e); ALPHA = vc.a * a * smoothstep(0., .45, UV.x) * mix(.72, 1., e); }"); trail.custom_aabb = AABB(Vector3(-90, -5, -330), Vector3(180, 30, 370)); add_child(trail)
 	cam.fov = FOV; cam.near = 0.3; cam.far = 60.0; add_child(cam); cam.current = true
 	font = ThemeDB.fallback_font
@@ -167,7 +167,7 @@ void fragment(){
 	f3 = Tul3.new(); f3.D = self; add_child(f3)
 	var sh_ := Suuder.new(); sh_.D = self; add_child(sh_); fx = Toos.new(); fx.D = self; add_child(fx)
 	mask = preload("res://haar.gd").new(); mask.D = self; add_child(mask)
-	davaa = Davaa.new(); davaa.D = self; add_child(davaa); plays = [mur, ger, naimaa, gol, gurav, ard, ovoo, shagai, jil, aya, haalga, signs, road, coda, davaa, nuuts, chad, garalt]; add_child(nuuts)
+	davaa = Davaa.new(); davaa.D = self; add_child(davaa); plays = [mur, ger, naimaa, gol, gurav, ard, ovoo, shagai, jil, aya, haalga, signs, road, kino, coda, davaa, nuuts, chad, garalt]; add_child(nuuts)
 	if Zaavar.off: solve_puzzles()
 	salhi = load("res://salhi.gd").new(); salhi.D = self; add_child(salhi); menu = Menu.new(); menu.D = self; add_child(menu); save = Save.new(); save.D = self; duu = Duu.new(); duu.D = self; add_child(save); add_child(duu)   # сүүлд: бусад хэсэг бүгд бэлэн
 	get_viewport().size_changed.connect(_fit); _fit(); _camera(1.0); _warm(); var bel := preload("res://beldel.gd").new(); bel.D = self; add_child(bel)

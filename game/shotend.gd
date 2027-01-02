@@ -1,17 +1,17 @@
 # Бүлгийн төгсгөл: godot --fixed-fps 60 --resolution 1688x780 -s shotend.gd -- хавтас heal|stone|edge|coda|signs|fight|behind|gate|save [none] [skip]. bad 0 бол зөв
-# heal: ой сэргэх, сахиул зам нээгээд явах; stone: ногоон үндэс чулууг өргөж, ойн зах хүрэх; edge: уулзалт, уул өөд; coda: эзэн, туульч, бичиг; signs: тэмдэг, суудал, исгэрээ, нууц хуудас; fight, behind: «Хүч» товч 1-р бүлэгт гарахгүй; gate: дутуу ажилтай бол зах дээр эхлэхгүй; save: restore()
+# heal: ой сэргэх, сахиул зам нээгээд явах; stone: ногоон үндэс чулууг өргөж, ойн зах хүрэх; edge: галын дэргэдэх кино; coda: эзэн, туульч, бичиг; signs: тэмдэг, суудал, исгэрээ, нууц хуудас; fight, behind: «Хүч» товч 1-р бүлэгт гарахгүй; gate: дутуу ажилтай бол зах дээр эхлэхгүй; save: restore()
 extends "res://shotfield.gd"
 var bad := 0; var pic := false; var o := ""; var i := 0; var a: PackedStringArray; var seen := {}
 func ok(c: bool, s: String) -> void: print("ok   " if c else "FAIL ", s); if not c: bad += 1
 func shoot(n: String) -> void:
-	if pic: RenderingServer.render_loop_enabled = true; await process_frame; await snap("%s/e%02d_%s.png" % [o, i, n]); print("  %02d %s tris %d draws %d" % [i, n, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]); RenderingServer.render_loop_enabled = false
+	if pic: RenderingServer.render_loop_enabled = true; await process_frame; await process_frame; await snap("%s/e%02d_%s.png" % [o, i, n]); print("  %02d %s tris %d draws %d" % [i, n, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]); RenderingServer.render_loop_enabled = false
 	i += 1
 func once(key: String) -> void: if not seen.has(key): seen[key] = 1; await shoot(key)
 func hit(b: String) -> void: var p: Vector2 = D.buttons()[b][0]; tap(1, p, true); await wait(2); tap(1, p, false); await wait(2)
 func touch(p: Vector2) -> void: tap(1, p, true); await wait(2); tap(1, p, false); await wait(2)
 func run(to: Vector2, rr := 0.35, most := 900) -> int:
 	var k: float = D.u(); var j := Vector2(130 * k, D.size.y - 110 * k); var n := 0; tap(0, j, true); var P: PackedVector2Array = D.quest.route(D.hero.position, Vector3(to.x, 0, to.y))
-	while Vector2(D.hero.position.x, D.hero.position.z).distance_to(to) > rr and n < most and not D.signs.on and not D.road.on:
+	while Vector2(D.hero.position.x, D.hero.position.z).distance_to(to) > rr and n < most and not D.signs.on and not D.road.on and not D.kino.on:
 		var h := Vector2(D.hero.position.x, D.hero.position.z); while P.size() > 1 and h.distance_to(P[0]) < 0.5: P = P.slice(1)
 		drag(0, j + ((P[0] if P.size() > 1 else to) - h).normalized() * 58 * k); await wait(1); n += 1
 	tap(0, j, false); D.joy = Vector2.ZERO; await wait(3); return n
@@ -53,18 +53,14 @@ func t_stone() -> void:
 		await wait(1); n += 1; if "skip" in a and D.road.st > .4: await touch(D.size * .5); continue
 		for q in [.3, .9, 1.4, 2.0, 2.6, 3.2, 3.9, 4.4, 5.0, 5.6, 6.3]: if D.road.on and D.road.st > q: await once("lift%.1f" % q)
 	ok(D.road.broken and D.road.roots.is_empty(), "stone is aside"); await wait(30); await shoot("open"); await wait(60); ok(D.quest.goal().id == "rim", D.quest.line())
-	await run(Vector2(-.6, -280.2), .4, 500); await shoot("lane1"); await run(Vector2(-3.2, -284.6), .4, 400); await shoot("lane2"); await run(Vector2(-1.5, -289.2), .4, 500); await shoot("lane3"); await run(D.Field.RIM, .4, 500); ok(D.road.on and D.road.scene == "edge", "meets them at the edge %s" % D.hero.position)
-func t_edge() -> void:
+	await run(Vector2(-.6, -280.2), .4, 500); await shoot("lane1"); await run(Vector2(-3.2, -284.6), .4, 400); await shoot("lane2"); await run(Vector2(-1.5, -289.2), .4, 500); await shoot("lane3"); await run(D.Field.RIM, .4, 500); ok(D.kino.on and D.kino.scene == "fire", "meets them at the edge %s" % D.hero.position)
+func t_edge() -> void:   # галын дэргэдэх кино (kino.gd) эхлээд хар хүчний эзэн рүү шилжих. Кадруудыг shotkino.gd-гээр хар
 	ready_(true, true); if not "late" in a: await by(-1.2, -277.0); ok(D.road.gathered, "gathered")
-	await by(-1.5, -287.5); await run(D.Field.RIM, .4, 500); ok(D.road.on and D.road.scene == "edge", "edge")
-	if not "skip" in a: for q in [.3, 1.0, 1.8, 2.6, 3.3, 4.1]:
-		while D.road.scene == "edge" and D.road.line == 0 and D.road.t < q: await wait(1)
-		await once("camel%.1f" % q)
-	await wait(20); await watch(D.road, "edge"); ok(D.road.scene == "go", "then go"); var n := 0
-	while D.road.on and n < 900:
-		await wait(1); n += 1; for q in [.6, 2.2, 4.2, 4.8, 6.4, 8.2, 9.2]: if D.road.on and D.road.st > q: await once("go%.1f" % q)
-		if "skip" in a and D.road.on: await touch(D.size * .5)
-	ok(D.coda.on, "coda starts")
+	await by(-1.5, -287.5); await run(D.Field.RIM, .4, 500); ok(D.kino.on and D.kino.scene == "fire", "film starts"); var n := 0; var K: Node3D = D.kino; var keys := {}
+	while K.on and n < 9000:
+		await wait(1); n += 1; if K.on: keys[K.key()] = 1; if K.t > .6 and pic: await once("fire_" + K.key())
+		if "skip" in a and K.on and K.t > .3: await touch(D.size * .5)
+	print("fire %.1f s, %d shots" % [n / 60.0, keys.size()]); ok(keys.size() == K.FIRE.size(), "every shot"); ok(n < 1500 if "skip" in a else n > 5400, "length"); ok(D.coda.on, "coda starts")
 func t_coda() -> void:
 	ready_(true, true); D.flee.spared = 0 if "cut" in a else (1 if "spare" in a else -1); await by(-.6, -280.0); D.coda.start(); var C: Node3D = D.coda; var n := 0; ok(C.have or not pic, "pictures of the teller"); if "skip" in a: await wait(20); var q: int = await rush(C, func(): return C.L()[2] == "card"); ok(C.L()[2] == "card" and q < 1500, "quick taps reach the card, %.1f s" % (q / 60.0))
 	while C.on and n < 5000:

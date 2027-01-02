@@ -31,7 +31,9 @@ const PLAY := {
 		["h", "Алтанцээж хаалгаа онгорхой орхисон байна лээ.", "smile", "happy", "pain", "pain", "bold"],
 		["h", "Миний чадах нь энэ. Үлдсэнийг нь чамд даатгалаа, Жангар.", "bold", "wow", "pain", "pain", "kneel"],
 		["h", "Тэд чамд явуулсан юм.", "wow", "wow", "pain", "pain", "offer", "gift"],
-		["hush", "", "smile", "happy", "pain", "pain", "charm", "gift"]],
+		["hush", "", "smile", "happy", "pain", "pain", "charm", "gift"],
+		["hush", "", "wow", "wow", "rage", "wind_sweep", "fling", "gift"],   # аварга гараараа савж, Хонгор өвсөн дээр шидэгдэн ухаан алдана
+		["hush", "", "angry", "scared", "rage", "sweep", "down", "gift"]],
 	"giant": [
 		["hush", "", "wow", "wow", "", "idle", "net"],     # торон доторх гурван хүн; Жангар тэдэн рүү гүйнэ
 		["hush", "", "wow", "scared", "", "idle", "quake"],  # чимээгүй, газар доргино
@@ -87,7 +89,12 @@ var on := false; var name_ := ""; var line := -1; var t := 0.0; var full := fals
 var aim := Vector3.ZERO; var far := 8.0; var turn := 0.0; var lift := 13.0
 var cloth: MeshInstance3D
 var play: Array = []; var hurry := false
-const WAIT := {"gold": 3.4, "net": 1.6, "quake": 1.9, "eyes": 1.8, "crush": 1.9, "pan": 2.5, "blow": 2.3, "vain": 2.0, "ride": 2.5, "cut": 2.6, "cross": 2.3, "throw": 2.1, "loose": 1.5, "charm": 1.7, "tree": 1.9, "wake": 1.7, "uproot": 2.7, "tower": 2.6, "ring": 1.9, "stand": 2.2, "path": 4.6, "leave": 6.2}   # чимээгүй мөрийн хугацаа
+const SAY := {   # Хонгорын үзэгдэл: киноны хэв (kino.gd film): дууны урт, [хадмал хэзээ, хадмал]
+	"Энэ удаа хоцрохгүй шүү!": [1.85], "Жангар, одоо! Би удаан барьж дийлэхгүй!": [3.40], "Май! Тэр хүмүүс чамд явуулсан юм.": [1.91],
+	"Алтанцээж гуай хаалгаа онгорхой орхичихсон байна лээ!": [4.21, [0.0, "Алтанцээж гуай хаалгаа"], [1.55, "онгорхой орхичихсон байна лээ!"]],
+	"Миний чадах нь энэ. Үлдсэнийг нь чамд даатгалаа, Жангар!": [3.66, [0.0, "Миний чадах нь энэ."], [1.35, "Үлдсэнийг нь чамд даатгалаа, Жангар!"]]}
+var bar := 0.0
+const WAIT := {"gold": 3.4, "net": 1.6, "quake": 1.9, "eyes": 1.8, "crush": 1.9, "pan": 2.5, "blow": 2.3, "vain": 2.0, "ride": 2.5, "cut": 2.6, "cross": 2.3, "throw": 2.1, "loose": 1.5, "charm": 1.7, "fling": 2.05, "down": 1.9, "tree": 1.9, "wake": 1.7, "uproot": 2.7, "tower": 2.6, "ring": 1.9, "stand": 2.2, "path": 4.6, "leave": 6.2}   # чимээгүй мөрийн хугацаа
 func _ready() -> void:
 	fig = D.foes.avarga(); cloth = D.foes._thing("cloth", Vector3.ZERO); cloth.reparent(D.field); var c: Vector3 = av().home + CLOTH; cloth.position = Vector3(c.x, F.base(c.x, c.z) + 0.02, c.z); cloth.rotation.y = 0.5
 func av() -> Node3D: return fig
@@ -105,7 +112,7 @@ func meet(f: Node3D) -> bool:   # тулааны өмнөх яриа, нэг у�
 	if met: return false
 	met = true; begin("meet"); return true
 func begin(n: String) -> void:
-	name_ = n; on = true; play = Yaria.fix(PLAY[n].filter(func(q): return q.size() < 8 or D.hongor.gift())); fig = D.foes.all[-2] if n == "giant" else D.foes.avarga(); line = -1; var H: Node3D = D.hero; var B: Node3D = D.munkh.body; D.joy_id = -1; D.joy = Vector2.ZERO; D.press.clear(); D.grab.clear(); D.want = ""; D.low = false; D.v = Vector3.ZERO; H.duck = 0.0; H.lift = 0.0; D.jv = 0.0; B.duck = 0.0; D.bag.hush()
+	name_ = n; on = true; bar = 0.0; play = Yaria.fix(PLAY[n].filter(func(q): return q.size() < 8 or D.hongor.gift())); fig = D.foes.all[-2] if n == "giant" else D.foes.avarga(); line = -1; var H: Node3D = D.hero; var B: Node3D = D.munkh.body; D.joy_id = -1; D.joy = Vector2.ZERO; D.press.clear(); D.grab.clear(); D.want = ""; D.low = false; D.v = Vector3.ZERO; H.duck = 0.0; H.lift = 0.0; D.jv = 0.0; B.duck = 0.0; D.bag.hush()
 	if H.armed and map(): H.act("sheath")
 	elif H.act_name != "": H.act_name = ""
 	aim = D.cam.position - D.cam.global_basis.z * D.dist; far = D.dist; turn = 0.0; lift = D.tilt; D.sling._drop(); D.sling._clear(); B.gesture({}); B.armed = false
@@ -154,6 +161,7 @@ func finish() -> void:
 func tap(_p: Vector2) -> void:
 	if L()[0] == "hush": hurry = true; return
 	if t < .1: return
+	if aid(): next(); return
 	if not full: full = true; D.hero.face.hush(); D.munkh.body.face.hush(); D.hongor.body.face.hush(); av().hush()
 	else: next()
 func said() -> int: var l := L(); return l[1].length() if full else int(av().at if l[0] == "a" else who().at)
@@ -167,6 +175,8 @@ func act(d: float) -> void:
 		H.face.at += d * 20.0; if H.face.at >= l[1].length(): full = true
 	elif not full and not (a.talking if l[0] == "a" else who().talking): full = true
 	if aid():   # тулааны талбар дээр: Хонгор
+		bar = minf(1.0, bar + d * 2.2); if l[1] != "" and t > SAY.get(l[1], [l[1].length() / 13.0])[0] + .5: next(); if not on: return
+		l = L()
 		D.stop = 0.0; for s in D.sparks: s[1] += d
 		D.sparks = D.sparks.filter(func(s): return s[1] < .22); for n in D.nums: n[2] += d
 		D.nums = D.nums.filter(func(n): return n[2] < .9); D.foes.crumbs(d); D.foes.quake = maxf(0.0, D.foes.quake - d * 2.4); D.foes.clock += d; D.punch = maxf(0.0, D.punch - d * 4.0)
@@ -324,6 +334,10 @@ func draw(ui: Control) -> void:
 		for n in D.nums: D._text(n[1], D.at(n[0]) - Vector2(0, 46 * k * n[2]), 26, Color(n[3], 1.0 - smoothstep(.55, .9, n[2])))
 		D.hongor.fight_draw(ui)
 	D.power.draw(ui)
-	var l := L(); if l[1] == "": return
+	var l := L()
+	if aid():
+		var z := ""; if l[1] != "": var q: Array = SAY.get(l[1], [0.0]); z = l[1]; for i in range(1, q.size()): if t >= q[i][0]: z = q[i][1]
+		D.kino.film(ui, bar, z); return
+	if l[1] == "": return
 	var n: String = {"a": "Ойн аварга" if name_ != "giant" else "Урт цагаан мангас", "m": "Мөнх", "j": "Жангар", "t": "Жангар (дотроо)", "h": "Хонгор"}[l[0]]; var c: Color = {"a": Color(0.20, 0.42, 0.14) if name_ != "giant" else Color(0.46, 0.10, 0.12), "m": Color(0.68, 0.36, 0.10), "j": Color(0.16, 0.30, 0.62), "t": Color(0.24, 0.26, 0.40), "h": Color(0.62, 0.13, 0.11)}[l[0]]
 	D.uge.talk(ui, N.text_box(), n, c, l[0] == "a" if name_ == "heal" else l[0] in ["j", "t"], rows, said(), full, t)

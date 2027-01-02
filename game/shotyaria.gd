@@ -13,10 +13,10 @@ func run(s: Node, n: String, L: Array) -> void:   # тоглогч шиг дар
 	await wait(3)
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args(); o = a[0]; pic = false; root.size = Vector2i(1688, 780); OS.set_environment("JANGAR_SAVE", FILE)
-	var src := ""; for f in ["munkh", "signs", "mur", "garalt", "bag", "ger", "davaa", "naimaa", "gol", "gurav", "saga", "flee", "hongor", "ard", "tseej", "haalga", "ovoo5", "shagai", "jil", "ayalguu", "road", "coda", "nuuts"]: src += FileAccess.get_file_as_string("res://%s.gd" % f)
+	var src := ""; for f in ["munkh", "signs", "mur", "garalt", "bag", "ger", "davaa", "naimaa", "gol", "gurav", "saga", "flee", "hongor", "ard", "tseej", "haalga", "ovoo5", "shagai", "jil", "ayalguu", "road", "kino", "coda", "nuuts"]: src += FileAccess.get_file_as_string("res://%s.gd" % f)
 	var names := {}; for k in Y.LINE: ok(src.contains('"' + k + '"'), "in the game: " + k); names[Y.LINE[k][0]] = 1; if a.size() > 2: ok(FileAccess.file_exists("%s/%s.mp3" % [a[2], Y.LINE[k][0]]), "file " + Y.LINE[k][0])
 	for k in Y.JOIN: ok(names.has(k), "joined " + k); if a.size() > 2: ok(FileAccess.file_exists("%s/%s.mp3" % [a[2], Y.JOIN[k]]), "file " + Y.JOIN[k])
-	ok(names.size() == Y.LINE.size() and names.size() == 294, "%d different sounds" % names.size())
+	ok(names.size() == Y.LINE.size() and names.size() == 310, "%d different sounds" % names.size())
 	await fresh(); D.duu.log.clear(); var N: Node3D = D.munkh; N.begin(); var c := 0
 	while N.talking() and c < 6000: await wait(1); c += 1; if N.talking() and N.t > .5: N.tap(D.size / 2)
 	await wait(3); want("Munkh", 0, 13)
@@ -41,7 +41,7 @@ func rest() -> void:   # 1-р бүлгийн үлдсэн яриа: босс, Х
 	D.set_process(false); D.duu.set_process(false); D.duu.hush = 0; var S: Node3D = D.saga
 	for n in S.PLAY: S.name_ = n; await each("saga " + n, S, S.PLAY[n])
 	await each("hongor", D.hongor, D.hongor.PLAY[D.hongor.PLAY.keys()[0]]); await each("coda", D.coda, D.coda.LINES)
-	for p in [[D.ard, D.ard.PLAY], [D.road, {"edge": D.road.EDGE}]]:
+	for p in [[D.ard, D.ard.PLAY], [D.kino, {"wake": D.kino.WAKE, "fire": D.kino.FIRE}]]:
 		for n in p[1]: p[0].scene = n; await each("%s %s" % [p[0].name, n], p[0], p[1][n])
 	var T: Node3D = D.tseej; for n in T.PLAY: T.state = n; T.on = true; D.duu.log.clear(); for i in T.PLAY[n].size(): T.line = i; D.duu._yaria()
 	T.on = false; T.state = "wait"; D.duu._yaria(); heard("tseej last", T.PLAY.last.map(func(l): return str(l[1])))

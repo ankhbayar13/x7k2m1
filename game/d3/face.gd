@@ -63,6 +63,7 @@ func _mood(v: String) -> void:
 func snap() -> void: eye = moods.get(mood, moods.calm)[0]; was_eye = ""; bk = 1.0; lk = 1.0; bt = -1.0; blink = 0.0; blush = 1.0 if name_ == "hongor" and mood in ["shy", "smile", "laugh"] else 0.0; _send()   # шууд, шилжилтгүй
 func _brow(n: String) -> void: if n != b1: b0 = b1 if bk > 0.5 else b0; b1 = n; bk = 0.0
 func _lip(n: String) -> void: if n != l1: l0 = l1 if lk > 0.5 else l0; l1 = n; lk = 0.0
+var shut := false                       # нүдээ аньсан (ухаангүй, унтаж байгаа)
 func speak(s: String) -> void: say = s; at = 0.0; talking = true; held = 0.0
 func hush() -> void: talking = false; _lip(rest_lip)
 func step(d: float) -> void:
@@ -72,6 +73,7 @@ func step(d: float) -> void:
 		bt += d; blink = clampf(bt / 0.07, 0.0, 1.0) if bt < 0.09 else 1.0 - clampf((bt - 0.09) / 0.11, 0.0, 1.0)
 		if bt >= 0.08 and was_eye != "": eye = was_eye; was_eye = ""
 		if bt > 0.20: bt = -1.0; blink = 0.0
+	if shut: blink = 1.0; bt = -1.0; blink_t = 1.5
 	bk = minf(1.0, bk + d / 0.16); lk = minf(1.0, lk + d / 0.065)
 	drift_t -= d; if drift_t <= 0.0: drift_t = randf_range(0.7, 2.2); drift = Vector2(randf_range(-0.9, 0.9), randf_range(-0.5, 0.5))   # харц амьд байхаар бага зэрэг хөдөлнө
 	gaze = gaze.lerp(look + drift, 1.0 - exp(-d * 18.0)); blush = move_toward(blush, {"shy": 1.0, "smile": 0.7, "laugh": 0.6, "happy": 0.5}.get(mood, 0.0) if name_ == "hongor" else 0.0, d * 2.0); tear = move_toward(tear, 1.0 if mood == "cry" else 0.0, d * 0.8)
@@ -82,7 +84,7 @@ func step(d: float) -> void:
 			var c := say[i].to_lower(); var s: String = SOUND.get(c, "")
 			if c in ".,…!?": s = rest_lip
 			elif s == "" and c != " ": s = "e" if i % 2 == 0 else "m"
-			if s == "a": s = moods[mood][3]
+			if s == "a": s = moods.get(mood, moods.calm)[3]
 			if s == "m": s = rest_lip if rest_lip in ["calm", "sad", "m"] else "calm"   # хаасан ам нь сэтгэлдээ таарна
 			if s != "" and s != l1: _lip(s); held = 0.075
 	_send()
