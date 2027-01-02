@@ -45,7 +45,7 @@ var t := 99.0                        # солигдсоноос хойш
 var path: PackedVector2Array = []; var left := 0.0   # жим, үлдсэн зай (м)
 var wait := 0.0; var from := Vector3.INF
 var dir := Vector2.ZERO; var pin := Vector2.INF       # сумны зүг, байр (дэлгэцийн)
-var lost := 0.0                      # > 0: төөрсөн тул сум ийм сек харагдана (salhi.gd). Бусад үед сум алга, салхи заана
+var lost := 0.0                      # > 0: төөрсөн, салхи алтан тоостойгоо буцаж ирсэн (salhi.gd, altan.gd). Дэлгэцэнд сум зурахгүй (2027-01-02); pin, dir шалгалтад
 var mark := Vector2.INF              # тэмдгийн байр, эсвэл INF
 var grid := AStarGrid2D.new()
 
@@ -191,4 +191,3 @@ func _draw() -> void:   # хүрээгүй: хээ, алтан бичиг, до�
 		if big: p.y = minf(p.y, mark.y - 14 * k)
 		N.glow(self, p, 34 * k, Color(N.DARK, .55)); N.glow(self, p, (28 + 3 * b) * k, Color(1.0, 0.78, 0.30, 0.62)); N.dia(self, p, 14 * k)
 		if not big: N.text(self, steps, p + Vector2(0, (-25 if mark.y > 118 * k else 25) * k), 12)
-	elif pin != Vector2.INF and lost > 0.0: N.arrow(self, pin + dir * 3.0 * b * k, dir, 16 * k, minf(1.0, lost * 2.0)); N.text(self, steps, pin + (Vector2(0, 27 * k) if dir.y > -0.6 else Vector2((52 if dir.x >= 0.0 else -52) * k, 0)), 12.5, Color(1, 1, 1, minf(1.0, lost * 2.0)))   # дээшээ бол бичиг нь хажууд: толгойг халхлахгүй

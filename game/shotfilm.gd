@@ -5,6 +5,7 @@ func put_bag(o: Vector3) -> void: var w: Array = D.bag.lying[-1]; w[3] = D.field
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args(); var o := a[0]; var s := float(a[3]) if a.size() > 3 else 7.0; var mode := a[4] if a.size() > 4 else "stand"; var walk := mode == "walk"; var step := int(a[5]) if a.size() > 5 else 2; root.size = DisplayServer.window_get_size()
 	D = load("res://demo.tscn").instantiate(); root.add_child(D); RenderingServer.render_loop_enabled = false; await wait(4)
+	if OS.has_environment("GOAL"): D.quest.LIST = D.quest.LIST.filter(func(q): return q.id == OS.get_environment("GOAL"))   # GOAL=avarga: зөвхөн тэр даалгавар руу
 	D.munkh.state = "follow"; D.quest.sync(); D.peace = 1e9; for f in D.foes.all: f.on = false; f.wait = 1e9; f.visible = false
 	put(float(a[1]), float(a[2]), 150); D.munkh.body.position = D.hero.position + Vector3(-.5, 0, .5); D.munkh.trail = []; D._camera(1.0); await wait(100); D.salhi.g = -1.0; D.salhi.seen = D.quest.now; RenderingServer.render_loop_enabled = true; await wait(30)
 	D.pad.keys = OS.has_environment("KEYS"); var n := 0; var j := Vector2(130 * D.u(), D.size.y - 110 * D.u()); var on := false

@@ -1,7 +1,7 @@
 # Салхи зам заана (2027-01-01, эзэн «Хий»; «жинхэнэ мэт» болгосон нь мөн өдөр): сумны оронд салхи ард талаас ирж, явах зүг рүү давалгаална. D = demo.gd, хандах нь D.salhi
-# Агаарт зурсан зураас, гэрэл БАЙХГҮЙ. Салхийг зөвхөн түүнд хөдөлж буй зүйл харуулна: өвс, газрын хээ давалгаална, мод бут найгана (field.gd LIFE wind_), навч газраас, модноос босож ирээд буцаж бууна (энд), дээл үс хийснэ (jangar3d.gd wind), шороон замд тоос босно (toos.gd "haze"), дуу нь холоос ирээд өнгөрнө ("gust").
+# Салхитай хамт алтан тоос урсана (altan.gd, `gold`). Үүнээс өөр агаарт зурсан зураас БАЙХГҮЙ. Салхийг зөвхөн түүнд хөдөлж буй зүйл харуулна: өвс, газрын хээ давалгаална, мод бут найгана (field.gd LIFE wind_), навч газраас, модноос босож ирээд буцаж бууна (энд), дээл үс хийснэ (jangar3d.gd wind), шороон замд тоос босно (toos.gd "haze"), дуу нь холоос ирээд өнгөрнө ("gust").
 # Замыг quest.gd-ийн жимээр (шулуун биш) авна, зөвхөн одоогийн даалгавар руу. **Нууц зүйл рүү хэзээ ч заахгүй.**
-# Хэзээ: шинэ даалгавар гарахад; Мөнх хамт биш үед зогсоод байвал өөрөө; Мөнх хамт бол «Исгэр» товч (гар R). Удаан буруу явбал сум түр гарна (quest.gd lost)
+# Хэзээ: шинэ даалгавар гарахад; Мөнх хамт биш үед зогсоод байвал өөрөө; Мөнх хамт бол «Исгэр» товч (гар R). Буруу явбал салхи, алтан тоос өөрөө буцаж ирнэ (lost), сум байхгүй
 extends Node3D
 const Sling := preload("res://sling.gd")
 const TIME_ := 7.0                   # нэг үлээлт хэдэн сек
@@ -10,9 +10,9 @@ const FROM := -4.6                   # баатрын ард хэдэн м-ээ�
 const FAR := 26.0                    # замын хэдэн м-ийг авах
 const BACK := 6.0                    # замыг арагш нь ийм м үргэлжлүүлнэ
 const STILL := [2.6, 9.5]            # зогссоноос хойш, давтах (сек)
-const AWAY := 12.0                   # хамгийн ойртсоноосоо ийм м холдвол төөрсөн
+const AWAY := 8.0                    # хамгийн ойртсоноосоо ийм м холдвол төөрсөн
 const STUCK := 45.0                  # ийм сек явж байгаад ойртохгүй бол төөрсөн
-const SHOW := 6.0; const REST := 25.0   # сум харагдах, дахин гарах хүртэл амрах
+const SHOW := 6.0; const REST := 25.0   # алтан тоос бүдгэрэхгүй байх, дахин гарах хүртэл амрах
 # навчны өнгө: ногоон ойд, хатсан ойд
 const HUE := [[Color(.92, .66, .16), Color(.98, .80, .26), Color(.80, .42, .12), Color(.62, .68, .20), Color(.86, .74, .26)], [Color(.52, .38, .22), Color(.42, .30, .20), Color(.60, .48, .28), Color(.36, .30, .27)]]
 const TREES := {"pine": [1.3, .45], "scots": [1.8, .5], "larchy": [1.3, .5], "larchg": [1.3, .5], "birch": [1.7, .6], "husk": [1.4, .5], "bush": [.35, .3]}   # навч салж унах мод: титмийн өндөр, хагас өргөн
@@ -33,7 +33,10 @@ class Leaf:
 	var z := .05; var k := 1.0; var t := 0.0; var y := 0.0; var ph := 0.0; var up := false; var late := 0.0; var behind := false; var c := Color.WHITE; var grow := 1.0
 var L: Array[Leaf] = []; var leaf: MultiMeshInstance3D; var flying := 0; var turn := 0; var tone := Vector3.ONE
 
+var gold: MeshInstance3D              # алтан тоос (altan.gd)
+
 func _ready() -> void:
+	gold = preload("res://altan.gd").new(); gold.D = D; gold.W = self; add_child(gold)
 	process_priority = 20; rng.seed = 11; zam.resize(8); var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.mesh = _mesh(); mm.instance_count = 72; leaf = MultiMeshInstance3D.new(); leaf.multimesh = mm; leaf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	leaf.material_override = D._mat("shader_type spatial; render_mode unshaded, cull_disabled; uniform vec3 hero = vec3(0.); uniform float wide = 7.5; uniform vec3 tone = vec3(1.); varying vec3 vc; void vertex(){ VERTEX *= 1. - smoothstep(wide - 1.2, wide, length(MODEL_MATRIX[3].xz - hero.xz)); vec3 n = normalize(mat3(MODEL_MATRIX) * NORMAL); vc = COLOR.rgb * tone * (.52 + .58 * abs(dot(n, vec3(-.36, .80, .48)))); } void fragment(){ ALBEDO = vc; }")
 	leaf.custom_aabb = AABB(Vector3(-90, -5, -330), Vector3(180, 40, 370)); D.field.add_child(leaf); D.field.mats.append(leaf.material_override); D.field.sent_at = [Vector3.INF, Vector3.INF]
@@ -59,6 +62,7 @@ func call_() -> void:   # товч: Мөнх исгэрнэ, салхи дахи
 	song = 0.0; D.munkh.body.gesture(Sling.BLOW); D.munkh.body.face.mood = "wow"; D.duu.play("whistle", .8)
 func blow() -> void:
 	off = 0.0; if not _path(): return
+	gold.start(); gold.build(true)
 	g = 0.0; blows += 1; still = 0.0; next = STILL[1]; haze = 0.0; D.duu.play("gust", .95); _shed()
 func _path() -> bool:   # жимийг зөөлрүүлж, газрын өндөртэй нь
 	var Q: Node = D.quest; var h: Vector3 = D.hero.position; var to: Dictionary = Q.goal(); if to.is_empty(): return false
@@ -104,6 +108,7 @@ func _process(d: float) -> void:
 		if g >= TIME_: g = -1.0; power = 0.0
 		else: _track(); _dust(d)
 		gust = Vector4(FROM + C * maxf(g, 0.0), power, len_[-1] + off if not len_.is_empty() else 0.0, 1.0 if wide() < 10.0 else .6); for m in D.field.mats: m.set_shader_parameter("gust", gust)
+	gold.step(d, ok)
 	var q := Vector2(D.hero.position.x, D.hero.position.z); _wear(D.hero, feel(q)); if helper(): _wear(D.munkh.body, feel(Vector2(D.munkh.body.position.x, D.munkh.body.position.z)))
 	if D.field.visible and not D.menu.on and not D.bag.open: _leaves(d)
 var clock := 0.0
@@ -126,7 +131,11 @@ func _track() -> void:   # баатар явсаар байвал хаана я�
 	while i < len_.size() - 1:
 		var d1 := Vector2(pts[i + 1].x - h.x, pts[i + 1].z - h.z).length(); if d1 > d0 + .02: break
 		d0 = d1; i += 1
-	here = maxf(0.0, len_[i]); if d0 > 1.6 and g < TIME_ - 1.5: var o := off; off += here; if not _path(): off = o
+	here = maxf(0.0, len_[i]); if d0 > 1.6 and g < TIME_ - 1.5: _again()
+func _again() -> void:
+	var o := off; off += here
+	if _path(): gold.build(false)
+	else: off = o
 func dirt(x: float, z: float) -> float:   # газар хэр шороотой 0..1
 	var M: Dictionary = D.field.map; var i := clampi(roundi((x - M.x) / M.s), 0, int(M.nx) - 1); var j := clampi(roundi((z - M.z) / M.s), 0, int(M.nz) - 1); return M.c[(j * int(M.nx) + i) * 4] / 255.0
 func _dust(d: float) -> void:   # шороон жим дээр нимгэн тоос газраар гүйнэ
