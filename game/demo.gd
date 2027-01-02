@@ -542,6 +542,7 @@ func _gauge(r: Rect2, f: float, c: Color) -> void:
 func _draw_all() -> void: pad.open(); _draw_ui(); pad.shut()
 func _draw_ui() -> void:
 	if menu.on and pad.edit: pad.draw_edit(ui); return
+	if menu.full(): menu.draw(ui); return   # «Тохиргоо» бүтэн дэлгэц
 	if bag.open: own = true; bag.draw(ui); own = false; return
 	if flee.on: flee.draw(ui); return
 	if saga.on: saga.draw(ui); return

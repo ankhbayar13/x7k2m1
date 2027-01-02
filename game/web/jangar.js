@@ -3,7 +3,7 @@
     const DUU = @DUU@;          // {sfx: {нэр: [эхлэх, урт, чанга]}, loops: {нэр: [файл, давтах эхлэл, төгсгөл, чанга, 1 бол хөгжим]}}. Хөгжим файлын эхнээс эхлээд давтах хэсгээ эргэнэ
     // ---- дуу: бүх богино дуу нэг файлд (duu.mp3), хөгжим тус тусдаа. Godot-ийн дуу тоглуулагч iPhone дээр чимээгүй горимд дуугардаггүй, цохилт бүрд дууг хуулдаг тул ашиглаагүй
     const AC = window.AudioContext || window.webkitAudioContext, OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    let ctx = null, sfx = null, bus = {}, live = false, title = false, seen = false, still_ = false, busy = 0, amount = { hogjim: .7, duu: .9 };
+    let ctx = null, sfx = null, bus = {}, live = false, title = false, seen = false, still_ = false, busy = 0, amount = { hogjim: .7, duu: .9, yaria: .9 };
     const loops = {};
     const raw = {}, get_ = (file) => (raw[file] = raw[file] || again(async () => { const r = await realFetch(file); if (!r.ok) throw new Error(file + ' ' + r.status); return r.arrayBuffer(); }).catch((e) => { raw[file] = null; throw e; }));   // шахсан хэвээр нь санана: дараа нь дахин татахгүй
     const load = async (file, rate) => { const b = await get_(file); return new OC(1, 1, rate).decodeAudioData(b.slice(0)); };
@@ -14,9 +14,9 @@
       try {
         if (!ctx) {
           try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // утас чимээгүй горимд байсан ч дуугарна
-          if (set && typeof set.music === 'number') amount = { hogjim: set.music ** 2, duu: (set.sfx ?? .9) ** 2 };   // хадгалсан чангаар: нэрийн дэлгэц ч дагана
+          if (set && typeof set.music === 'number') amount = { hogjim: set.music ** 2, duu: (set.sfx ?? .9) ** 2, yaria: (set.voice ?? set.sfx ?? .9) ** 2 };   // хадгалсан чангаар: нэрийн дэлгэц ч дагана
           ctx = new AC({ latencyHint: 'interactive' }); const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 6; lim.attack.value = .004; lim.release.value = .16; lim.connect(ctx.destination);
-          for (const k of ['hogjim', 'duu']) { bus[k] = ctx.createGain(); bus[k].gain.value = amount[k]; bus[k].connect(lim); }
+          for (const k of ['hogjim', 'duu', 'yaria']) { bus[k] = ctx.createGain(); bus[k].gain.value = amount[k]; bus[k].connect(lim); }
           load('duu.mp3', 32000).then((b) => { sfx = b; }).catch((e) => console.error(e));
           for (const n in loops) spin(n);
         }
@@ -57,12 +57,12 @@
       if (!ctx) return; const f = (q) => 'yaria/' + q + '.mp3';
       if (YARIA.includes(n)) load(f(n), 32000).then((b) => {
         if (my !== turn || ctx.state !== 'running') return;
-        const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = 1; s.connect(g); g.connect(bus.duu); const v = voice = { s, g };
+        const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = 1; s.connect(g); g.connect(bus.yaria); const v = voice = { s, g };
         s.onended = () => { g.disconnect(); if (voice === v) voice = null; }; s.start(0);
       }).catch((e) => console.error(e));
       if (YARIA.includes(next)) get_(f(next)).catch(() => {});
     };
-    const levels = (h, d) => { amount = { hogjim: h * h, duu: d * d }; for (const k in bus) bus[k].gain.setTargetAtTime(amount[k], ctx.currentTime, .03); };
+    const levels = (h, d, y = d) => { amount = { hogjim: h * h, duu: d * d, yaria: y * y }; for (const k in bus) bus[k].gain.setTargetAtTime(amount[k], ctx.currentTime, .03); };
 
     // ---- хадгалалт: энэ хөтөчид (localStorage) ба claude.ai бүртгэлд (db). iPhone Safari энд хөтөчийнхийг хаагдмагц арчдаг тул бүртгэлийнх нь үндсэн
     const KEY = 'jangar.yavts', SET = 'jangar.tohiruulga'; let rec = null, set = null, ls = false, doc = null, old = null, read = false, ok = false, dirty = false, pushing = false, pushed = 0, timer = 0, game = '', tell = () => {}, godot = null;
@@ -87,7 +87,7 @@
         if (game) { if (c.rec.game !== game) old = db.doc('data/users/' + id + '/jangar_umnuh'), await old.set({ rec: c.rec }).catch(() => {}); }   // бүртгэл уншигдахаас өмнө шинээр эхэлчихсэн: хуучныг нь алдахгүй
         else if (!rec || c.rec.at > rec.at) { rec = c.rec; put(KEY, rec); }
       }
-      if (c.set && !set) { set = c.set; if (ctx && typeof set.music === 'number') levels(set.music, set.sfx ?? .9); }
+      if (c.set && !set) { set = c.set; if (ctx && typeof set.music === 'number') levels(set.music, set.sfx ?? .9, set.voice ?? set.sfx ?? .9); }
       read = true; ok = s.exists; tell(); if (dirty || rec && (!c.rec || c.rec.at < rec.at)) push(true);
     };
     cloud().catch((e) => console.error(e));

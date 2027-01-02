@@ -38,7 +38,7 @@ func play(n: String, vol := 1.0, pitch := 1.0, wait := 0.0) -> void:
 	last[n] = clock; pitch *= 1.0 + rng.randf_range(-0.04, 0.04) if MAP.SFX[n][2] else 1.0
 	if js: js.play(n, vol, pitch, wait)
 	else: log.append([Engine.get_process_frames(), n, vol, pitch, wait])
-func levels(o: Dictionary) -> void: if js: js.levels(o.music, o.sfx)
+func levels(o: Dictionary) -> void: if js: js.levels(o.music, o.sfx, o.voice)
 func _loop(n: String, vol: float, fade: float) -> void:
 	if js: js.loop(n, vol, fade)
 	else: log.append([Engine.get_process_frames(), "~" + n, vol, 1.0, fade])

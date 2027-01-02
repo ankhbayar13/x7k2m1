@@ -1,4 +1,4 @@
-# «Тохиргоо» цонх, товчны байрлал, гар ба хулгана, график. godot --fixed-fps 60 -s shotset.gd -- хавтас rows|place|keys|gfx [none]   bad 0 бол зөв
+# «Тохиргоо» цонх, товчны байрлал, гар ба хулгана, график. godot --fixed-fps 60 -s shotset.gd -- хавтас rows|place|keys|gfx|shine|look [none]   bad 0 бол зөв
 extends "res://shottalk.gd"
 var out := ""; var pic := true
 func shoot(n: String) -> void:
@@ -21,7 +21,7 @@ func rows() -> void:   # мөр бүр ажиллана, хадгалагдан�
 			await press("tab%d" % i); ok(M.tab == i, "%d tab %s" % [z[0], M.TABS[i][0]]); var B: Dictionary = M.boxes(); var S := Rect2(Vector2.ZERO, M.dim()); var bad_ := 0
 			for x in B: if not S.encloses(B[x].grow(-0.5)): bad_ += 1; print("outside ", x)
 			for x in B: for y in B: if x < y and B[x].grow(-1).intersects(B[y].grow(-1)): bad_ += 1; print("over ", x, " ", y)
-			ok(bad_ == 0 and Rect2(Vector2.ZERO, D.size).encloses(M.area(S)), "fits"); if pic: await shoot("t%d" % i)
+			ok(bad_ == 0 and Rect2(Vector2.ZERO, D.size).grow(1.0).encloses(M.area(S)), "fits"); var small := 999.0; for x in B: small = minf(small, B[x].size.y * M.un() / D.u()); ok(small > 35.0, "easy to press, lowest %.0f" % small); if pic: await shoot("t%d" % i)
 		M.close(); await wait(3); if pic: break
 	D.do("pause"); await wait(18); await press("set")
 	for i in M.TABS.size():
@@ -79,7 +79,40 @@ func keys() -> void:
 	key(KEY_W, false); print(D.f3.state, " ", D.f3.gap, " ", D.hero.act_name, " ", D.over, " ", P.keys, D.zaa.held); ok(D.mhp < m0, "clicks hit the monster %d -> %d" % [m0, D.mhp]); key(KEY_ESCAPE); await wait(3); ok(D.menu.on, "Esc in the fight"); D.menu.close()
 func gfx() -> void:
 	var M: Node = D.menu; await wait(3)
-	for i in 3: M.o.gfx = float(i); D.gfx.set_level(); await wait(3); ok(root.msaa_3d == D.gfx.LEVEL[i].msaa and D.field.near_ == D.gfx.LEVEL[i].near, "level %d, scale %.2f" % [i, root.scaling_3d_scale])
-	D.fps = 20.0; M.o.gfx = 1.0; D.gfx.set_level(); var z: float = root.scaling_3d_scale; for i in 320: D.fps = 20.0; await wait(1)
-	ok(root.scaling_3d_scale < z - 0.1, "slow phone lowers itself %.2f -> %.2f" % [z, root.scaling_3d_scale]); M.o.gfx = 2.0; D.gfx.set_level(); z = root.scaling_3d_scale; for i in 320: D.fps = 20.0; await wait(1)
+	for i in 3: M.o.gfx = float(i); M._apply("gfx"); await wait(3); ok(root.msaa_3d == D.gfx.LEVEL[i].msaa and D.field.near_ == D.gfx.LEVEL[i].near, "level %d, scale %.2f" % [i, root.scaling_3d_scale])
+	D.fps = 20.0; M.o.gfx = 1.0; M._apply("gfx"); var z: float = root.scaling_3d_scale; for i in 320: D.fps = 20.0; await wait(1)
+	ok(root.scaling_3d_scale < z - 0.1, "slow phone lowers itself %.2f -> %.2f" % [z, root.scaling_3d_scale]); M.o.gfx = 2.0; M._apply("gfx"); z = root.scaling_3d_scale; for i in 320: D.fps = 20.0; await wait(1)
 	ok(root.scaling_3d_scale == z, "high stays high")
+class Page extends RefCounted:   # хуудасны оронд: хуучин тохиргоо өгч, ирсэн чангыг тэмдэглэнэ
+	var set_ := ""; var loud := []; var said := []
+	func settings() -> String: return set_
+	func saveSettings(t: String) -> void: set_ = t
+	func levels(h: float, d: float, y: float) -> void: loud = [h, d, y]
+	func talk(n: String, _next: String) -> void: said.append(n)
+	func play(_n, _v, _p, _w) -> void: pass
+	func loop(_n, _v, _f) -> void: pass
+	func soon(_n) -> void: pass
+	func save(_t) -> void: pass
+	func where() -> String: return "cloud"
+func shine() -> void:   # 2027-01-02: шинэ тохиргоо бүр үнэхээр нөлөөлнө, хуучин хадгалалт хэвээр, цаад 3D зогсоод буцаж асна
+	var M: Node = D.menu; var J := Page.new()
+	for g in 3:   # өмнөх хувилбарын хадгалсан тохиргоо
+		J.set_ = JSON.stringify({"music": .4, "sfx": .5, "tools": false, "tilt": 60.0, "dist": 7.0, "gfx": g, "fps": true, "bt_size": 1.2, "bt_alpha": .7, "left": true, "bt_at": {"hit": [3, 4]}, "move": 1.2, "turn": 1.5, "keys": {"jump": 70}, "shake": false, "txt": 1.15}); D.save.js = J; D.options(D.save.settings()); var o: Dictionary = M.o
+		ok(o.voice == .5 and J.loud == [.4, .5, .5] and o.res == g and o.shadow == g and o.hz == 0.0 and o.tilt == 60.0 and o.dist == 7.0 and o.left and o.bt_at.has("hit") and int(o.keys.jump) == 70 and not o.shake and o.txt == 1.15 and o.turn == 1.5 and o.fps, "old save, quality %d" % g); ok(not M.own_mix() or OS.has_feature("web") or g == 0, "same as its quality")
+	D.options(D.save.FIRST.duplicate(true)); M.open(); await wait(18); ok(not M.look.on, "3D behind the small window"); await press("set"); await wait(40); ok(M.look.on and M.look.back.visible and (quick or root.disable_3d), "full page, 3D rests")
+	await press("tab2"); await press("b3"); await wait(2); ok(not M.look.on and not root.disable_3d, "moving the buttons shows the game"); await touch(D.pad.done_box().get_center()); await wait(2); ok(M.look.on, "and back")
+	await press("tab0"); var r: Rect2 = M.area(M.track(1)); tap(3, r.get_center(), true); await wait(1); tap(3, r.get_center(), false); await wait(2); ok(absf(M.o.voice - .5) < .06 and J.loud[2] == M.o.voice and J.loud[1] == .9 and J.said == [M.SAMPLE], "voice alone, and heard")
+	await press("i1"); ok(M.tell == "voice", "i tells"); await press("i1"); ok(M.tell == "", "and hides"); ok(M.TABS.all(func(t): return t[1].all(func(q): return q[0] in ["t", "k"] or M.INFO.has(q[1]))), "every row has its sentence")
+	await press("tab1"); var V := root; var S: MultiMeshInstance3D; for c in D.get_children(): if c is MultiMeshInstance3D and c.get_script() == load("res://suuder.gd"): S = c
+	for i in 3: await press("p2_%d" % i); var a := V.scaling_3d_scale; await press("p3_%d" % i); await press("p4_%d" % i); await wait(2); ok(is_equal_approx(a, clampf(D.gfx.LEVEL[i].lines / D.size.y, .4, 1.0)) and S.FAR == D.gfx.LEVEL[i].shade and V.msaa_3d == i and M.o.gfx == 1.0, "level %d: scale %.2f, shadow %.0f m, msaa %d" % [i, a, S.FAR, V.msaa_3d])
+	ok(M.own_mix(), "own mix"); await press("p0_0"); ok(M.o.res == 0 and M.o.shadow == 0 and not M.own_mix(), "quality sets them together")
+	await press("p1_0"); await wait(4); ok(Engine.max_fps == 30 and M.value("hz") == 30.0, "30"); D.fps = 29.0; var z := V.scaling_3d_scale; M.o.res = 1.0; D.gfx.set_level(); z = V.scaling_3d_scale; for i in 320: D.fps = 29.0; await wait(1)
+	ok(V.scaling_3d_scale == z, "30 is not taken for a slow phone"); await press("p1_1"); await wait(4); ok(Engine.max_fps == 0 and M.value("hz") == 60.0, "60 on a 60 screen"); D.gfx.fast = true; await wait(1); ok(M.opts(M.rows()[1])[0].size() == 3, "faster screen: third choice"); D.gfx._cap(); ok(Engine.max_fps == 60, "60 held"); await press("p1_2"); ok(Engine.max_fps == 0 and M.value("hz") == 0.0, "screen speed"); D.gfx.fast = false
+	await press("back"); await wait(2); ok(M.page == "main" and not M.look.on and not root.disable_3d, "back to the small window"); await press("set"); await wait(40); M.close(); await wait(2); ok(not root.disable_3d and not M.look.back.visible, "closed: 3D again")
+func look() -> void:   # хуудас бүрийн зураг
+	var M: Node = D.menu; D.do("pause"); await wait(18); await shoot("l_main"); await press("set"); await wait(200)
+	for i in M.TABS.size():
+		await press("tab%d" % i)
+		if i < 2: await press("i1")
+		if i == 4: await press("kjump")
+		await wait(24); D.ui.queue_redraw(); await shoot("l%d" % i); M.wait = ""

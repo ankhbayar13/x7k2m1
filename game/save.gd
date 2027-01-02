@@ -76,12 +76,13 @@ func _moved(j: Dictionary) -> void:
 		var g: Array = I.GROUND.filter(func(q): return q[0] == w[0]); var p := Vector2(g[0][1], g[0][2]) if not g.is_empty() else to + Vector2(0.5, 0.6); w[1] = p.x; w[2] = y.call(p.x, p.y); w[3] = p.y
 
 # ---- тохиргоо: шинээр эхлэхэд ч үлдэнэ
-# gfx 0 бага, 1 дунд, 2 өндөр; bt_at зөөсөн товч -> [x, y] нэгжээр; keys сольсон товчлуур -> код; txt бичвэрийн хэмжээ
-const FIRST := {"music": 0.7, "sfx": 0.9, "tools": false, "tilt": 48.0, "dist": 5.6, "gfx": 1.0, "fps": false, "bt_size": 1.0, "bt_alpha": 1.0, "left": false, "bt_at": {}, "move": 1.0, "turn": 1.0, "keys": {}, "shake": true, "txt": 1.0}
+# gfx, res (нягтрал), shadow 0 бага, 1 дунд, 2 өндөр; aa ирмэг 0 үгүй, 1 дунд, 2 өндөр; hz 30, 60, 0 дэлгэцийнхээ хурдаар; bt_at зөөсөн товч -> [x, y] нэгжээр; keys сольсон товчлуур -> код; txt бичвэрийн хэмжээ
+const FIRST := {"music": 0.7, "sfx": 0.9, "voice": 0.9, "tools": false, "tilt": 48.0, "dist": 5.6, "gfx": 1.0, "hz": 0.0, "res": 1.0, "shadow": 1.0, "aa": 1.0, "fps": false, "bt_size": 1.0, "bt_alpha": 1.0, "left": false, "bt_at": {}, "move": 1.0, "turn": 1.0, "keys": {}, "shake": true, "txt": 1.0}
 func settings() -> Dictionary:
 	var out := FIRST.duplicate(true); var j: Variant = JSON.parse_string(js.settings()) if js and js.settings() != "" else null
 	if j is Dictionary: for k in out: if typeof(j.get(k)) == typeof(out[k]): out[k] = j[k]
 	if j is Dictionary and not j.has("fps"): out.fps = out.tools   # өмнө нь нэг товч хоёуланг нь асаадаг байсан
+	if j is Dictionary and not j.has("voice"): out.voice = out.sfx; out.res = out.gfx; out.shadow = out.gfx; out.aa = maxf(out.gfx, 1.0) if OS.has_feature("web") else out.gfx   # 2027-01-02-оос өмнөх: сонсогдох, харагдах нь хэвээр
 	return out
 func save_settings(o: Dictionary) -> void: if js: js.saveSettings(JSON.stringify(o))
 func where() -> String: return String(js.where()) if js else ("cloud" if file != "" else "none")   # cloud бүртгэлд, local зөвхөн энэ хөтөчид түр, none хадгалагдахгүй

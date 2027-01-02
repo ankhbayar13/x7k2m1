@@ -114,6 +114,7 @@ func route(ev: InputEvent) -> bool:   # demo.gd _input эхэнд: true бол �
 		elif ev.button_index == MOUSE_BUTTON_RIGHT and ev.pressed: set_keys(true); if D.quest.free_() or D.fight or D.f3.on: (D.f3 if D.f3.on else D).do("dodge")
 		return true
 	if ev is InputEventMouseMotion:
+		if D.menu.on: D.menu.over(D.to_l(ev.position))
 		if ev.button_mask & MOUSE_BUTTON_MASK_LEFT: var e := InputEventScreenDrag.new(); e.index = TOUCH; e.position = ev.position; e.relative = ev.relative; mouse = true; D._input(e); mouse = false
 		return true
 	return false

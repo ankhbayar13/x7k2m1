@@ -10,13 +10,13 @@ var still := false       # still: киноны дууны төгсгөл дуу�
 var rec := {}; var set_ := {}; var game := ""
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for n in ["hogjim", "duu"]: AudioServer.add_bus(); AudioServer.set_bus_name(AudioServer.bus_count - 1, n); AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
+	for n in ["hogjim", "duu", "yaria"]: AudioServer.add_bus(); AudioServer.set_bus_name(AudioServer.bus_count - 1, n); AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
 	var l := AudioEffectHardLimiter.new(); l.ceiling_db = -.5; AudioServer.add_bus_effect(0, l)
 	for i in 20: var a := AudioStreamPlayer.new(); a.bus = "duu"; add_child(a); pool.append(a)
-	voice.bus = "duu"; old_voice.bus = "duu"; add_child(voice); add_child(old_voice)
+	voice.bus = "yaria"; old_voice.bus = "yaria"; add_child(voice); add_child(old_voice)
 	var t := FileAccess.get_file_as_string("res://pc/duu/duu.json"); if t != "": J = JSON.parse_string(t)
 	rec = _read(SAVE); set_ = _read(SET); if not rec.get("text") is String: rec = {}
-	levels(set_.get("music", .7), set_.get("sfx", .9))
+	levels(set_.get("music", .7), set_.get("sfx", .9), set_.get("voice", set_.get("sfx", .9)))
 func _clip(p: String) -> AudioStream:
 	if not clips.has(p): clips[p] = load("res://pc/" + p) if ResourceLoader.exists("res://pc/" + p) else null
 	return clips[p]
@@ -34,7 +34,7 @@ func soon(_n: String) -> void: pass
 func talk(n: String, _next: String) -> void:
 	if voice.playing: var o := old_voice; old_voice = voice; voice = o; var t := create_tween(); t.tween_property(old_voice, "volume_db", -50.0, .08); t.tween_callback(old_voice.stop)
 	var s := _clip("yaria/%s.ogg" % n) if n != "" else null; if s and not held: voice.stream = s; voice.volume_db = 0.0; voice.play()
-func levels(h: float, d: float) -> void: AudioServer.set_bus_volume_db(1, linear_to_db(maxf(.0001, h * h))); AudioServer.set_bus_volume_db(2, linear_to_db(maxf(.0001, d * d)))
+func levels(h: float, d: float, y: float) -> void: AudioServer.set_bus_volume_db(3, linear_to_db(maxf(.0001, y * y))); AudioServer.set_bus_volume_db(1, linear_to_db(maxf(.0001, h * h))); AudioServer.set_bus_volume_db(2, linear_to_db(maxf(.0001, d * d)))
 func ner(on: bool, fade := 1.2) -> void: loop("tuulch", 1.0 if on else 0.0, fade); if loops.has("tuulch"): loops.tuulch.own = on
 func _process(d: float) -> void:
 	for n in loops:

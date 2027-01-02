@@ -2,7 +2,7 @@
 # Нэг MultiMesh, нэг удаагийн зураг (утсанд хямд). "suuder" бүлэгт орсон node бүрийн shade() хэлбэрээ хэлнэ: jangar3d.gd (хүн), foe.gd (мангас, морь, амьтан) өөрсдөө бүртгүүлдэг, шинэ дүрт юу ч нэмэх хэрэггүй.
 extends MultiMeshInstance3D
 const MAX := 60
-const FAR := 13.0                    # үүнээс хол дүрд сүүдэр хийхгүй
+var FAR := 13.0                      # үүнээс хол дүрд сүүдэр хийхгүй: «Тохиргоо» Сүүдэр (grafik.gd shade)
 const SUN := Vector2(0.34, -0.10)    # нарны эсрэг зүг: дүрийн өндрийн хувиар
 const DARK := 1.0
 var D: Node
@@ -14,7 +14,7 @@ func _ready() -> void:
 	# хүчийг хувиргалтын Y баганад дамжуулна (хавтгай торонд нөлөөгүй): нэмэлт өгөгдөл хэрэггүй. Камер руу бага зэрэг ойртуулж газарт шигдүүлэхгүй
 	material_override = D._mat("shader_type spatial; render_mode unshaded, blend_mul, depth_draw_never, world_vertex_coords; varying float k; void vertex(){ k = length(MODEL_MATRIX[1].xyz); VERTEX += normalize(CAMERA_POSITION_WORLD - VERTEX) * .07; } void fragment(){ float r = length(UV - .5) * 2.; ALBEDO = mix(vec3(1.), vec3(.075, .105, .19), k * (1. - smoothstep(.22, 1., r))); }"); material_override.render_priority = -1
 func _process(_d: float) -> void:
-	n = 0; var eye: Vector3 = D.cam.global_position; var vp := get_viewport()
+	n = 0; FAR = D.gfx.pick("shadow").shade; var eye: Vector3 = D.cam.global_position; var vp := get_viewport()
 	if not D.bag.open: for c in get_tree().get_nodes_in_group("suuder"):
 		if n > MAX - 3: break
 		if not c.is_visible_in_tree() or c.get_viewport() != vp: continue
