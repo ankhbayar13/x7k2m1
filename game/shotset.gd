@@ -1,4 +1,4 @@
-# «Тохиргоо» цонх, товчны байрлал, гар ба хулгана, график. godot --fixed-fps 60 -s shotset.gd -- хавтас rows|place|keys|gfx|shine|look [none]   bad 0 бол зөв
+# «Тохиргоо» цонх, товчны байрлал, гар ба хулгана, график. godot --fixed-fps 60 -s shotset.gd -- хавтас rows|place|keys|gfx|shine|look|effect [none]   bad 0 бол зөв
 extends "res://shottalk.gd"
 var out := ""; var pic := true
 func shoot(n: String) -> void:
@@ -104,7 +104,7 @@ func shine() -> void:   # 2027-01-02: шинэ тохиргоо бүр үнэх�
 	await press("tab0"); var r: Rect2 = M.area(M.track(1)); tap(3, r.get_center(), true); await wait(1); tap(3, r.get_center(), false); await wait(2); ok(absf(M.o.voice - .5) < .06 and J.loud[2] == M.o.voice and J.loud[1] == .9 and J.said == [M.SAMPLE], "voice alone, and heard")
 	await press("i1"); ok(M.tell == "voice", "i tells"); await press("i1"); ok(M.tell == "", "and hides"); ok(M.TABS.all(func(t): return t[1].all(func(q): return q[0] in ["t", "k"] or M.INFO.has(q[1]))), "every row has its sentence")
 	await press("tab1"); var V := root; var S: MultiMeshInstance3D; for c in D.get_children(): if c is MultiMeshInstance3D and c.get_script() == load("res://suuder.gd"): S = c
-	for i in 3: await press("p2_%d" % i); var a := V.scaling_3d_scale; await press("p3_%d" % i); await press("p4_%d" % i); await wait(2); ok(is_equal_approx(a, clampf(D.gfx.LEVEL[i].lines / D.size.y, .4, 1.0)) and S.FAR == D.gfx.LEVEL[i].shade and V.msaa_3d == i and M.o.gfx == 1.0, "level %d: scale %.2f, shadow %.0f m, msaa %d" % [i, a, S.FAR, V.msaa_3d])
+	for i in 3: await press("p2_%d" % i); var a := V.scaling_3d_scale; await press("p3_%d" % i); await press("p4_%d" % i); await wait(2); ok(is_equal_approx(a, clampf(D.gfx.of(i).lines / D.size.y, .4, 1.0)) and S.FAR == D.gfx.of(i).shade and V.msaa_3d == i and M.o.gfx == 1.0, "level %d: scale %.2f, shadow %.0f m, msaa %d" % [i, a, S.FAR, V.msaa_3d])
 	ok(M.own_mix(), "own mix"); await press("p0_0"); ok(M.o.res == 0 and M.o.shadow == 0 and not M.own_mix(), "quality sets them together")
 	await press("p1_0"); await wait(4); ok(Engine.max_fps == 30 and M.value("hz") == 30.0, "30"); D.fps = 29.0; var z := V.scaling_3d_scale; M.o.res = 1.0; D.gfx.set_level(); z = V.scaling_3d_scale; for i in 320: D.fps = 29.0; await wait(1)
 	ok(V.scaling_3d_scale == z, "30 is not taken for a slow phone"); await press("p1_1"); await wait(4); ok(Engine.max_fps == 0 and M.value("hz") == 60.0, "60 on a 60 screen"); D.gfx.fast = true; await wait(1); ok(M.opts(M.rows()[1])[0].size() == 3, "faster screen: third choice"); D.gfx._cap(); ok(Engine.max_fps == 60, "60 held"); await press("p1_2"); ok(Engine.max_fps == 0 and M.value("hz") == 0.0, "screen speed"); D.gfx.fast = false
@@ -116,3 +116,15 @@ func look() -> void:   # хуудас бүрийн зураг
 		if i < 2: await press("i1")
 		if i == 4: await press("kjump")
 		await wait(24); D.ui.queue_redraw(); await shoot("l%d" % i); M.wait = ""
+func effect() -> void:   # График мөр бүр зургийг үнэхээр өөрчилж байгаа эсэх: бусдыг нь хэвээр үлдээж нэгийг нь солиод харьцуулна
+	var M: Node = D.menu; var f: Node3D = D.foes.all[0]; f.position = D.field.solve(D.hero.position + Vector3(2.0, 0, -4.5)); f.visible = true; f.on = true; await wait(30); Engine.time_scale = 0.0   # өвс, мод, дүр хөдлөхгүй
+	for k in [["res", 0.0, 2.0], ["aa", 0.0, 2.0], ["shadow", 0.0, 2.0]]:
+		var P: Array[Image] = []
+		for v in [k[1], k[2], k[2]]:
+			D.options(D.save.FIRST.duplicate(true)); M.o.res = 2.0; M.o.aa = 0.0; M.o[k[0]] = v; D.gfx.set_level(); await wait(4)
+			RenderingServer.render_loop_enabled = true; await wait(3); await RenderingServer.frame_post_draw; var im := root.get_texture().get_image(); im.convert(Image.FORMAT_RGB8); P.append(im); im.save_png(out + "/e_%s_%d_%d.png" % [k[0], int(v), P.size()]); RenderingServer.render_loop_enabled = false
+		var a := _diff(P[0], P[1]); var b := _diff(P[1], P[2]); ok(a > b * 1.5 + .0004, "%s changes the picture: %.5f, by itself %.5f" % [k[0], a, b])
+func _diff(a: Image, b: Image) -> float:
+	var x := a.get_data(); var y := b.get_data(); var s := 0.0; var n := 0
+	for i in range(0, x.size(), 7): s += absi(x[i] - y[i]); n += 1
+	return s / n / 255.0

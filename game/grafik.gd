@@ -2,12 +2,12 @@
 # Аль ч түвшинд даалгаврын тэмдэг, оньсогын эд зүйл, анхааруулах цагираг, зам хэвээр: зөвхөн зургийн нягт, холын мод, өвс, тоос өөрчлөгдөнө.
 extends Node
 # Нягтрал (lines), сүүдэр (shade), ирмэг (msaa) гурвыг тоглогч тусад нь сольж болно: pick("res"), pick("shadow"), D.menu.o.aa. Чанар (gfx) солиход гурвуулаа дагана (menu.gd _apply)
-# lines: 3D зургийн өндөр (цэг); msaa ирмэг жигдрүүлэлт; view: манан, холын мод хэр хол; fview: тулаанд; near: өвс хэдэн м хүртэл; thin: өвсний хувь; crisp, fcrisp: нарийн мод хэдэн м хүртэл; fx: тоос, хэлтэрхийн хувь; shade: дүрийн доорх сүүдэр камераас хэдэн м хүртэл
+# lines: 3D зургийн өндөр (цэг); msaa ирмэг жигдрүүлэлт; view: манан, холын мод хэр хол; fview: тулаанд; near: өвс хэдэн м хүртэл; thin: өвсний хувь; crisp, fcrisp: нарийн мод хэдэн м хүртэл; fx: тоос, хэлтэрхийн хувь; shade: дүрийн доорх сүүдэр камераас хэдэн м хүртэл; dark түүний хүч; cast нарны эсрэг зүгт сунасан сүүдрийн хүч
 const LEVEL := [
-	{"name": "Бага", "lines": 560, "msaa": Viewport.MSAA_2X, "view": 0.78, "fview": 0.60, "near": 8.0, "thin": 0.5, "crisp": 6.0, "fcrisp": 4.5, "fx": 0.45, "shade": 9.0},
+	{"name": "Бага", "lines": 560, "msaa": Viewport.MSAA_2X, "view": 0.78, "fview": 0.60, "near": 8.0, "thin": 0.5, "crisp": 6.0, "fcrisp": 4.5, "fx": 0.45, "shade": 9.0, "dark": 0.55},
 	{"name": "Дунд", "lines": 900, "msaa": Viewport.MSAA_2X, "view": 1.0, "fview": 0.72, "near": 13.0, "thin": 1.0, "crisp": 10.0, "fcrisp": 6.0, "fx": 0.8, "shade": 13.0},
-	{"name": "Өндөр", "lines": 4000, "msaa": Viewport.MSAA_4X, "view": 1.0, "fview": 1.0, "near": 13.0, "thin": 1.0, "crisp": 12.0, "fcrisp": 8.0, "fx": 1.0, "shade": 22.0}]
-const SHADE_SAY := ""                # компьютерт өөр тайлбар (pc/grafik.gd)
+	{"name": "Өндөр", "lines": 4000, "msaa": Viewport.MSAA_4X, "view": 1.0, "fview": 1.0, "near": 13.0, "thin": 1.0, "crisp": 12.0, "fcrisp": 8.0, "fx": 1.0, "shade": 22.0, "cast": 0.62}]
+func says() -> Dictionary: return {}   # компьютерт өөр тайлбартай мөрүүд (pc/grafik.gd)
 var D: Node
 var drop := 1.0; var slow := 0.0     # удаан байвал зургийн нягтыг өөрөө бууруулна (нягтрал Өндөрт үгүй)
 var fast := DisplayServer.screen_get_refresh_rate() > 65.0; var quick := 0.0   # дэлгэц нь 60-аас олон зураг гаргадаг эсэх: хөтөч хэлдэггүй тул хэмжиж мэднэ

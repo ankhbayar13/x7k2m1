@@ -18,7 +18,7 @@ const TABS := [
 const INFO := {
 	"music": "Тулаан, аяллын үеийн хөгжмийн чанга.", "voice": "Жангар, Мөнх болон бусад дүрийн ярих дууны чанга.", "sfx": "Сэлэм, алхаа, салхи, амьтны дууны чанга.",
 	"gfx": "Доорх нягтрал, сүүдэр, ирмэгийг нэг дор тааруулж, өвс, холын модыг нэмж хасна.", "hz": "60 бол хөдөлгөөн зөөлөн, 30 бол утас бага халж, цэнэг удаан барина.", "res": "Өндөр байх тусам зураг тод, харин утас илүү ачаална.",
-	"shadow": "Өндөр байх тусам холын дүр, мангас ч доороо сүүдэртэй харагдана.", "aa": "Мод, дүрийн ирмэг дээрх шатласан зураасыг арилгана.", "fps": "Тоглож байхад секундэд хэдэн зураг гарч байгааг тоогоор харуулна.",
+	"shadow": "Өндөр бол дүрийн сүүдэр газарт сунаж тусаж, холын мангас ч сүүдэртэй болно.", "aa": "Мод, дүрийн ирмэг дээрх шатласан зураасыг арилгана.", "fps": "Тоглож байхад секундэд хэдэн зураг гарч байгааг тоогоор харуулна.",
 	"bt_size": "Дэлгэц дээрх тоглох товчнуудыг томруулж, жижигрүүлнэ.", "bt_alpha": "Багасгавал товчнууд бүдгэрч, цаад зураг нь илүү харагдана.", "left": "Явах дугуй баруун талд, цохих товчнууд зүүн талд гарна.", "edit": "Товч бүрийг чирж, гартаа тохирох газарт тавина.", "spots": "Зөөсөн бүх товчийг анхны газарт нь буцаана.",
 	"move": "Их байх тусам дугуйг бага чирэхэд л гүйнэ.", "turn": "Их байх тусам камер Жангарыг хурдан дагаж эргэнэ.", "tilt": "Их байх тусам дээрээс, бага байх тусам нуруун талаас нь харна.", "dist": "Их байх тусам камер Жангараас хол байна.", "tools": "Камерын өнцөг, зайг тохируулах хоёр гулсуур тоглоомын дээд талд гарна.",
 	"shake": "Хүчтэй цохилтод дэлгэц бага зэрэг доргино.", "txt": "Яриа, даалгаврын үсгийн хэмжээ.", "reset": "Бүх тохиргоо анхны байдалдаа орно, тоглоомын явц хэвээр үлдэнэ."}
@@ -50,7 +50,7 @@ func un() -> float: return minf(D.u(), minf(D.size.x / (W + 24.0), D.size.y / (H
 func dim() -> Vector2: return Vector2(W, H) if page == "main" else D.size / un()
 func area(r: Rect2) -> Rect2: return Rect2(D.size / 2 + (r.position - dim() / 2) * un(), r.size * un())
 func rows() -> Array: return TABS[tab][1]
-func edge() -> float: var d := dim(); return maxf((d.x - 790.0) / 2.0, clampf((d.x - 660.0) * .4, 16.0, 60.0))   # хажуугийн зай: урт iPhone-ы камерын ховил, дугуй буланд бичиг орохгүй
+func edge() -> float: var d := dim(); return maxf((d.x - 790.0) / 2.0, clampf((d.x - 640.0) * .5, 16.0, 60.0))   # хажуугийн зай: урт iPhone-ы камерын ховил, дугуй буланд бичиг орохгүй
 func x0() -> float: return edge() + SIDE + 14.0                                # баруун хэсэг
 func x1() -> float: return dim().x - edge()
 func wide_() -> float: return minf(300.0, (x1() - x0()) * .55)                 # гулсуур, сонголтын өргөн
@@ -202,7 +202,7 @@ func _draw_full(ui: Control) -> void:
 				var b: Rect2 = B["b%d" % i]; var s: String = q[3] if q[1] != "reset" or sure <= 0.0 else "Дахин дарж батал"; var e := area(b); if down == "b%d" % i or q[1] == "reset" and sure > 0.0: D.bi.band(ui, e.grow_individual(0, -3 * u_, 0, -3 * u_), Color(D.bi.RED, .95))
 				_g(ui, s, b.get_center(), size_(s, 17, b.size.x - 16)); D.bi.line(ui, Vector2(e.position.x + e.size.x * .10, e.get_center().y + 14 * u_), e.size.x * .80, .8)
 	var say: String = INFO.get(tell, KEYSAY if tab == 4 else "")
-	if tell == "shadow" and not OS.has_feature("web"): say = D.gfx.SHADE_SAY
+	say = D.gfx.says().get(tell, say)
 	if say != "": var b := area(Rect2(x0() - 10, d.y - FOOT + 8, x1() - x0() + 16, 32)); D.bi.band(ui, b, Color(D.bi.DARK, .80)); _g(ui, say, Vector2(x0(), d.y - FOOT + 24), size_(say, 15.5, x1() - x0()), Color(1, .96, .86), -1)
 func _keys(ui: Control, B: Dictionary) -> void:
 	for col in KEYROWS:
